@@ -22,6 +22,7 @@ A reference page is a catalog. You look one thing up in it and go back to your t
 | [Record Export Files](Reference/Record-Export-Files.md) | The layout of the CSV files and the manifest the record export writes for the warehouse |
 | [Work Metrics](Reference/Work-Metrics.md) | The measurement specification of each work metric, with its counting rules |
 | [Warehouse Tables](Reference/Warehouse-Tables.md) | The warehouse's tables in SQL Server, column by column, and the load control table |
+| [System Map](Reference/System-Map.md) | Each stage of a change from its change request to the warehouse, with its folder, its commands, and the tables they fill |
 | [ATC Configuration](Reference/ATC-Configuration.md) | The lines of `atc_config.yaml`, the file that tells ATC where a repository keeps its files and which quality gates to check |
 | [ATC Artifacts](Reference/ATC-Artifacts.md) | The form of each file a developer writes for ATC, with an example of each |
 | [Trace Comments](Reference/Trace-Comments.md) | The form of the comment that ties code to its requirement, and the mistakes a reviewer looks for |

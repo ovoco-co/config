@@ -8,6 +8,8 @@ import pytest
 
 from cmkit import cli, settings
 from cmkit.record import types
+from cmkit.warehouse import plan
+from tests.unit.warehouse_catalog import cm_listing
 
 DOCS = Path(__file__).parent.parent.parent / "docs"
 PAGES = sorted(DOCS.rglob("*.md"))
@@ -189,6 +191,14 @@ def test_every_placeholder_a_page_uses_is_named_on_the_placeholders_page() -> No
 
 def test_the_records_page_is_what_the_kit_generates() -> None:
     assert (DOCS / "Reference" / "Records.md").read_text() == types.markdown() + "\n"
+
+
+def test_the_system_map_names_each_record_type_and_each_warehouse_table() -> None:
+    page = (DOCS / "Reference" / "System-Map.md").read_text()
+    names = [t.name for t in types.RECORD_TYPES] + [
+        t.name for t in plan.plan(cm_listing(), "wh").tables
+    ]
+    assert [name for name in names if f"`{name}`" not in page] == []
 
 
 def _commands(parser: argparse.ArgumentParser, prefix: str = "cm") -> list[tuple[str, list[str]]]:

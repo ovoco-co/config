@@ -95,6 +95,18 @@ adaption:
 
 generic:
   custom:
+    - name: Change requests to requirements
+      plugin_id: lab.plugins.change_request_conversion.change_requests_to_requirements
+      settings:
+        required:
+          input_path: $ATC_CHANGE_REQUEST_EXPORT
+          output_path: "./atc_output/change-requests"
+          separate_md_files: true
+        optional:
+          default_requirement_type: HLR
+          origin_system: "Change request export"
+          requirement_id_regex: "SRS-\\d{4}"
+          unallocated_id_regex: "SRS-NEW\\b"
     - name: ADO gate status
       plugin_id: lab.plugins.ado_status.report_gate_status
       settings:

@@ -114,7 +114,7 @@ For a further repository's integration branch, which the settings file names in 
 
 `converted` counts as passing too. A commit made after the control commit, a copy of a converted commit among them, is judged by the rule.
 
-A commit made before the day passes, whatever status the rule gives it, and keeps its pull request and its change in the list. The rule judges the first pull request's commits and each commit after them. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. The chief engineer accepts the push instead, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows. Recording another day replaces the one the store has, and the next list follows it. The kit refuses a day after today.
+A commit made before the day passes, whatever status the rule gives it, and keeps its pull request and its change in the list. The rule judges the first pull request's commits and each commit after them. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. The chief engineer accepts the push instead, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows. The same goes for the commit that started the repository where its date is the first pull request's day. That commit then reads `unauthorized` after this page, and the chief engineer accepts it. Recording another day replaces the one the store has, and the next list follows it. The kit refuses a day after today.
 
 ## Another Repository On The Branch
 

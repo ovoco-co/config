@@ -74,6 +74,7 @@ A requirement file is a Markdown file. A requirement is a heading with its level
 | `Verification Method` | Required. `Test`, `Demonstration`, `Inspection`, or `Analysis` |
 | `Verification Method Rationale` | Required where the method is other than `Test` |
 | `Software Level` | Required on a high level and a low level requirement, unless the requirement has `Level of Rigor`. A requirement's level is no lower than its parent's |
+| `Development Assurance Level` | Required on a system requirement, unless the requirement has `Level of Rigor`. A letter from `A` to `E` |
 | `Trace Parent`, under `Relations` | The identifier of the requirement above this one, or a link to it, as Parent Links below says. A high level or a low level requirement has a parent, or is derived. The parent is a requirement in the repository. ATC matches the identifier without regard to capital letters |
 | `Derived Rationale` | Required on a derived requirement. It says why the requirement is there with no requirement above it |
 | `Safety Relevant Rationale` | Required where `Safety Relevant` is `Yes` |
@@ -284,6 +285,8 @@ A label says what kind of test a sub-case is. ATC accepts the labels of this tab
 | `ROBUSTNESS_DEGRADATION_SYSTEM_ON_TIME` | Degradation of the system after a long time switched on |
 | `ROBUSTNESS_OTHER` | Other tests of abnormal inputs and conditions that fit none of the labels above |
 | `DEFAULT` | A sub-case that was written with no label. ATC's source says it is not for a sub-case you are writing |
+
+ATC's checks accept `ROBUSTNESS_SECURITY_FOCUSED`, `ROBUSTNESS_SATURATION_ROLLOVER`, `ROBUSTNESS_MATHEMATICAL_EXPRESSIONS`, and `ROBUSTNESS_DEGRADATION_SYSTEM_ON_TIME`, and `post_build` then stops on them with `KeyError` and the label, since the summary that counts the labels lacks those four. Use another label from the table until a build of ATC counts them.
 
 ATC's source ties the labels for boundary values and invalid values to real and integer inputs, so an input that is no number has no label of its own. The example under Equivalence Classes uses `NORMAL_RANGE_OTHER` for a status a route can have and `ROBUSTNESS_OTHER` for text that is no status. Where a label's meaning leaves you in doubt, use the label the folder's other test cases use for the same kind of sub-case, and ask the person who wrote them.
 

@@ -1,0 +1,66 @@
+[workspace]
+name = "CM System"
+network = "north"
+
+[work_tracking]
+collection = "http://172.25.224.1/DefaultCollection"
+project = "CM-System"
+
+[code]
+repository = "CM-System"
+integration_branch = "DevMaster"
+
+[policies]
+build = "CM-System ATC build"
+
+[[policies.required_reviewers]]
+group = "Chief Engineers"
+filename_patterns = ["/cm-decisions.json"]
+
+[atc]
+evidence_store = "C:/cm/evidence"
+requirement_field = "Custom.Requirements"
+
+[intake]
+export_type = "Change Request"
+number_field = "Formal Number"
+reference_field = "Requirement Reference"
+category_field = "CR Type"
+
+[intake.fields]
+"Formal Number" = "Custom.ChangeRequestNumber"
+
+[intake.categories]
+"Enhancement" = "ER"
+"Discrepancy" = "DR"
+
+[release.types]
+"Engineering" = "Release-.*-ER-B[0-9]+"
+"Maintenance" = "Release-[0-9]+[.][0-9]+[.][1-9][0-9]*-FR-B[0-9]+"
+"Formal" = "Release-.*-FR-B[0-9]+"
+
+[svd]
+sections_folder = "svd"
+system = "PLN"
+prepared_for = "The program office"
+prepared_by = "The software team"
+distribution = "Distribution A. Approved for public release."
+fields = ["LUM_Version"]
+
+[warehouse]
+server = "localhost"
+cm_database = "CM"
+authentication = "sql"
+user = "cmdbkit"
+rebuildable = true
+rebuild_user = "rebuilder"
+
+[manual]
+export-folder = "C:\\cm\\projects\\cm-workspace\\inputs\\cr-exports"
+clone-folder = "C:\\cm\\projects\\CM-System"
+requirements-folder = "C:\\cm\\projects\\CM-System\\high_level_requirements"
+media-folder = "C:\\cm\\projects\\cm-workspace\\inputs\\media\\Release-6.0.0-FR-B1"
+release-values-file = "C:\\cm\\projects\\cm-workspace\\inputs\\exchange\\release-values.csv"
+records-folder = "C:\\cm\\projects\\cm-workspace\\output\\records"
+cmdb-workspace-folder = "C:\\cm\\projects\\cmdb-workspace"
+docs-folder = "C:\\Users\\Artist\\projects\\cm-kit\\docs"
