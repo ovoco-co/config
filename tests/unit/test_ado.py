@@ -516,11 +516,6 @@ def test_the_group_id_is_none_where_the_server_has_no_such_group(
     ("call", "url", "body"),
     [
         (
-            lambda c: c.copy_type("p1", "Microsoft.VSTS.WorkItemTypes.Bug"),
-            f"{PROCESS}/workitemtypes?api-version=7.0",
-            {"inheritsFrom": "Microsoft.VSTS.WorkItemTypes.Bug", "isDisabled": False},
-        ),
-        (
             lambda c: c.make_type("p1", "Service Change"),
             f"{PROCESS}/workitemtypes?api-version=7.0",
             {
@@ -585,10 +580,34 @@ def test_the_process_writes_post_their_bodies(
     assert json.loads(request.data) == body
 
 
+BUG = {"referenceName": "Microsoft.Bug", "color": "CC293D", "icon": "icon_insect"}
+
+
+def test_a_copy_takes_its_parents_color_and_icon_which_the_server_requires(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, rec = client([{"value": [BUG]}, {"referenceName": "Demo.Bug"}], monkeypatch)
+    c.copy_type("p1", "Microsoft.Bug")
+    request = rec.requests[1]
+    assert (request.full_url, request.get_method()) == (
+        f"{PROCESS}/workitemtypes?api-version=7.0",
+        "POST",
+    )
+    assert json.loads(request.data) == {
+        "inheritsFrom": "Microsoft.Bug",
+        "color": "CC293D",
+        "icon": "icon_insect",
+        "isDisabled": False,
+    }
+
+
 def test_a_copy_and_a_new_type_return_the_reference_name_the_server_gives(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    c, _ = client([{"referenceName": "Demo.Bug"}, {"referenceName": "Demo.Made"}], monkeypatch)
+    c, _ = client(
+        [{"value": [BUG]}, {"referenceName": "Demo.Bug"}, {"referenceName": "Demo.Made"}],
+        monkeypatch,
+    )
     assert (c.copy_type("p1", "Microsoft.Bug"), c.make_type("p1", "Made")) == (
         "Demo.Bug",
         "Demo.Made",

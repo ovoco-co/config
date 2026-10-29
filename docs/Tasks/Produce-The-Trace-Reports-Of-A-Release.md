@@ -59,7 +59,7 @@ The reports read these lines of the settings file. The first steps find each val
 
    On a work item, the field's value is the requirements as ATC spells them, divided by commas or semicolons. Capitals make no difference.
 
-2. Find the folders the build agents check the repository out to. `<sources-folder>` is such a folder. ATC writes a source file's path as it was on the agent, and the kit keeps the part below this folder. Give one folder for each agent or container that runs ATC, each in quotation marks, with commas between them. A run in a container often has the repository at `/project`.
+2. Find the folders the build agents check the repository out to. `<sources-folder>` is such a folder. ATC writes a source file's path as it was on the agent, and the kit keeps the part below this folder. Give one folder for each agent that runs ATC, each in quotation marks, with commas between them.
 
    Write the folder of a Windows agent with forward slashes, as in `"C:/agent/_work/1/s"`, or with its backslashes in single quotation marks, as in `'C:\agent\_work\1\s'`. The kit reads a backslash and a forward slash as the same divider, in the folder and in the path ATC wrote, so either way fits a path ATC wrote with backslashes. Capitals count. Write the drive letter and each folder name with the capitals ATC wrote.
 

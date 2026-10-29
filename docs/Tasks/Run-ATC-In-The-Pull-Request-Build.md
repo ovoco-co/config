@@ -2,55 +2,18 @@
 
 Put ATC's commands and the kit's steps in one pipeline, and require it on pull requests into the integration branch. From then on a build links the pull request to its change, runs ATC and its quality gates, stores the run in the evidence store, and, in a build of the integration branch, runs the kit's gate. The pipeline engineer does this once for a repository, after [Add ATC To A Repository](Add-ATC-To-A-Repository.md). [ATC](../Concepts/ATC.md) explains what each tool does and describes the evidence store.
 
-The page has three forms of the pipeline. Use the wheel form on a Linux agent that installs ATC from a wheel folder in each build. Use the Windows form on a Windows agent that does the same in Windows PowerShell, from a wheel folder made for Windows. Use the container form on an agent with Docker that runs ATC from a container image.
+The page has two forms of the pipeline. Use the wheel form on a Linux agent that installs ATC from a wheel folder in each build. Use the Windows form on a Windows agent that does the same in Windows PowerShell, from a wheel folder made for Windows.
 
 ## Prerequisites
 
 - The repository with its `atc_config.yaml`, from [Add ATC To A Repository](Add-ATC-To-A-Repository.md), and ATC installed on your own computer as that page shows.
 - For the wheel form, a build agent on Linux with Python 3.12 or later, Git, and `curl`, and the ATC wheel folder on that agent where the agent's account can read it. [Add ATC To A Repository](Add-ATC-To-A-Repository.md) says under Wheel Folder how the folder is built and checked. A repository that keeps files with Git Large File Storage needs Git LFS on the agent too.
 - For the Windows form, a build agent on Windows with Python 3.12 or later, which the agent finds as `py`, and Git for Windows, and the ATC wheel folder made for Windows and for the agent's Python, where the agent's account can read it. [Install ATC With The Additions](Install-ATC-With-The-Additions.md) makes the folder under Make The Wheel Folder. The store step runs with the `bash.exe` that Git for Windows installs.
-- For the container form, a build agent on Windows with Docker, and your ATC image on that agent. Container Image below says how the image is built and checked.
 - The kit's wheel folder, as [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) makes it, with the kit's wheel and the wheel of `python-tds`, in a folder on the agent that the agent's account can read, and the agent's own Python for it. The kit's install step installs from that folder alone, so a folder with the kit's wheel and no other stops it.
 - The settings file your team uses. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers it.
 - A personal access token for the kit's steps, with the scopes Work Items (Read and write) and Code (Read). [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) says which account's token to use.
 - The path of the evidence store, as the agent reaches it. The Evidence Store section of [ATC](../Concepts/ATC.md) says how to choose the folder.
 - `Edit build pipeline` and `Queue builds` on the pipelines, and `Edit policies` on the repository, which [Server Requirements](../Reference/Server-Requirements.md) lists under Permissions. [ATC Configuration](../Reference/ATC-Configuration.md) lists what the build itself needs permission for, under Access.
-
-## Container Image
-
-Your ATC image has the three parts of ATC in it, put there in the order [Add ATC To A Repository](Add-ATC-To-A-Repository.md) gives under ATC Parts. The image starts from the runtime image ATC's maker releases, which has ATC's release in it. The build then installs your build of ATC over the release and adds your additions. The image also has Git and a shell, so the agent needs Docker alone.
-
-The recipe is the file `lab/container/Containerfile` in the repository of your additions. Build the image on a computer that has Docker, the runtime image, and a package index for the build's tools. Run the command at the top of a clone of that repository. `<atc-runtime-image>` is the name of the runtime image, `<atc-source>` is the folder of your copy of ATC's source code, checked out at the tag of your build, and `<atc-image>` is the name to give the image, such as `atc-additions:6.13.0-0.1.0`. `<atc-release>` and `<atc-build>` are the versions of ATC's release and of your build.
-
-PowerShell:
-
-```powershell
-docker build -f lab\container\Containerfile --no-cache-filter atc-build --build-context atc-source=<atc-source> --build-arg ATC_BUILD=<atc-build> --build-arg ATC_IMAGE=<atc-runtime-image> --build-arg ATC_VERSION=<atc-release> -t <atc-image> .
-```
-
-Bash:
-
-```bash
-docker build -f lab/container/Containerfile --no-cache-filter atc-build --build-context atc-source=<atc-source> --build-arg ATC_BUILD=<atc-build> --build-arg ATC_IMAGE=<atc-runtime-image> --build-arg ATC_VERSION=<atc-release> -t <atc-image> .
-```
-
-A good build ends with `OK: ATC 6.13.0+local.1 with the additions package`, with your build's version. The build stops with a line that starts `FAIL: the image holds ATC` when the runtime image has another release, or when your build did not go in.
-
-Take the image to the agent with `docker save` and `docker load`, then check it on the agent.
-
-PowerShell:
-
-```powershell
-docker run --rm <atc-image> version
-```
-
-Bash:
-
-```bash
-docker run --rm <atc-image> version
-```
-
-The last line ends with `ATC Version:` and the version of your build, such as `6.13.0+local.1`. A version without the part after the plus sign means the image was built without your build.
 
 ## Steps
 
@@ -86,7 +49,7 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
 
    The command prints one path, which ends in `site-packages/lab`. It is `<atc-package-folder>` in the next step.
 
-3. Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Make the branch once the pull request of [Add ATC To A Repository](Add-ATC-To-A-Repository.md) has completed, so the branch starts with `atc_config.yaml` from the integration branch, and the pull request build has a configuration to validate. Then, in the clone's folder on that branch, copy one definition to the top of the clone. The first pair of commands copies the wheel form, the second pair the container form, and the third pair the Windows form. The file you copy is `<pipeline-file>` in the step that makes the pipeline.
+3. Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Make the branch once the pull request of [Add ATC To A Repository](Add-ATC-To-A-Repository.md) has completed, so the branch starts with `atc_config.yaml` from the integration branch, and the pull request build has a configuration to validate. Then, in the clone's folder on that branch, copy one definition to the top of the clone. The first pair of commands copies the wheel form, and the second pair the Windows form. The file you copy is `<pipeline-file>` in the step that makes the pipeline.
 
    PowerShell:
 
@@ -98,18 +61,6 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
 
    ```bash
    cp <atc-package-folder>/pipeline/azure-pipelines-atc.yml .
-   ```
-
-   PowerShell:
-
-   ```powershell
-   Copy-Item <atc-package-folder>\pipeline\azure-pipelines-atc-container.yml .
-   ```
-
-   Bash:
-
-   ```bash
-   cp <atc-package-folder>/pipeline/azure-pipelines-atc-container.yml .
    ```
 
    PowerShell:
@@ -134,11 +85,10 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
    | `agentPool` under `variables` | The name of the agent pool the agent is in |
    | `evidenceRoot` under `variables` | `<evidence-store>`, as a full path. The file's default is a folder under the agent's home folder, which is a different folder on each agent, so two agents would store the runs in two places |
    | `atcVenv` under `variables` | A folder of its own for the repository, under the agent's folder: `$(Agent.HomeDirectory)/<repository>-atc-venv` in the wheel form and `$(Agent.HomeDirectory)\<repository>-atc-venv` in the Windows form. Two definitions on one agent otherwise share one ATC environment and install over each other |
-   | `atcImage` under `variables`, in the container form | `<atc-image>` |
    | `fetchLfs` under `variables` | `true` for a repository that keeps files with Git Large File Storage. The reports then have the images in them |
    | The `checkout` step | Add the line `clean: true` under `- checkout: self`. A build then starts with an empty `atc_output` folder. Without the line an agent keeps the folder between builds, and the store step stores the earlier runs with the build's own |
 
-5. Add the kit's variables under `variables`. Use the first block in the wheel form, the second in the container form, and the third in the Windows form. The Windows form installs the kit into the ATC environment, `atcVenv`, so it needs no `CM_ENV`.
+5. Add the kit's variables under `variables`. Use the first block in the wheel form, and the second in the Windows form. The Windows form installs the kit into the ATC environment, `atcVenv`, so it needs no `CM_ENV`.
 
    ```yaml
      CM_WORKSPACE: $(Build.SourcesDirectory)
@@ -147,14 +97,9 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
 
    ```yaml
      CM_WORKSPACE: $(Build.SourcesDirectory)
-     CM_ENV: $(Agent.TempDirectory)\cm-env
    ```
 
-   ```yaml
-     CM_WORKSPACE: $(Build.SourcesDirectory)
-   ```
-
-6. Add the kit's install step and link step after the step named `Determine branch protection` and before the step named `Validate the configuration`. `<wheel-folder>` is the folder on the agent that has the kit's wheel. Use the first block in the wheel form, the second in the container form, and the third in the Windows form. Where your settings file has a `token_variable` line with another name, write that name in place of `CM_TOKEN` in each `env` block of the kit's steps.
+6. Add the kit's install step and link step after the step named `Determine branch protection` and before the step named `Validate the configuration`. `<wheel-folder>` is the folder on the agent that has the kit's wheel. Use the first block in the wheel form, and the second in the Windows form. Where your settings file has a `token_variable` line with another name, write that name in place of `CM_TOKEN` in each `env` block of the kit's steps.
 
    ```yaml
      - script: |
@@ -163,19 +108,6 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
        displayName: Install the kit from the wheel folder
 
      - script: $(CM_ENV)/bin/cm pipeline link --pull-request $(System.PullRequest.PullRequestId)
-       displayName: Link the pull request to its change
-       condition: and(succeeded(), ne(variables['System.PullRequest.PullRequestId'], ''))
-       env:
-         CM_TOKEN: $(cm-token)
-   ```
-
-   ```yaml
-     - script: |
-         py -m venv $(CM_ENV)
-         $(CM_ENV)\Scripts\pip install --no-index --find-links <wheel-folder> cm-kit
-       displayName: Install the kit from the wheel folder
-
-     - script: $(CM_ENV)\Scripts\cm pipeline link --pull-request $(System.PullRequest.PullRequestId)
        displayName: Link the pull request to its change
        condition: and(succeeded(), ne(variables['System.PullRequest.PullRequestId'], ''))
        env:
@@ -227,7 +159,7 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
 
    The command after them installs the wheel of your additions, and the one after that prints the version.
 
-8. Add the kit's gate just before the step named `Store the evidence in a directory`, and its evidence step at the end of the file, after the step named `Publish the evidence set`. Use the first two blocks in the wheel form, the second and third in the container form, and the second and fourth in the Windows form. The store step runs when an earlier step failed, so a build the gate stopped stores its ATC run with the job's status `Failed`, and the run list and the release status read it as `failed`.
+8. Add the kit's gate just before the step named `Store the evidence in a directory`, and its evidence step at the end of the file, after the step named `Publish the evidence set`. Use the first two blocks in the wheel form, and the second and third in the Windows form. The store step runs when an earlier step failed, so a build the gate stopped stores its ATC run with the job's status `Failed`, and the run list and the release status read it as `failed`.
 
    The gate, before the store step, in the wheel form:
 
@@ -248,16 +180,6 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
        inputs:
          PathtoPublish: $(Build.SourcesDirectory)/output/evidence
          ArtifactName: cm-evidence
-   ```
-
-   The gate, before the store step, in the container form:
-
-   ```yaml
-     - script: $(CM_ENV)\Scripts\cm pipeline gate --commit $(Build.SourceVersion)
-       displayName: Stop the build when the change is not approved
-       condition: and(succeeded(), eq(variables['System.PullRequest.PullRequestId'], ''))
-       env:
-         CM_TOKEN: $(cm-token)
    ```
 
    The gate, before the store step, in the Windows form:
@@ -290,7 +212,7 @@ The last line ends with `ATC Version:` and the version of your build, such as `6
 
 ## Move The Pipeline To A New Build
 
-Do this when the pipeline already runs on pull requests and you have a new build of ATC or a new version of your additions, such as the move from the additions package `atc_program_additions` to `atc_additions`. The pipeline on the server, its variables, and its branch policy stay as they are. You put the new wheels or the new image on the agent, and change the repository's copy of the definition by a pull request. In the wheel form and the Windows form, each build installs the newest additions wheel the folder has, so from the moment the new wheel is on the agent, a pull request still on the earlier definition builds with the new additions too. In the container form the definition names its image, so leave the earlier image on the agent until the pull request completes.
+Do this when the pipeline already runs on pull requests and you have a new build of ATC or a new version of your additions, such as the move from the additions package `atc_program_additions` to `atc_additions`. The pipeline on the server, its variables, and its branch policy stay as they are. You put the new wheels on the agent, and change the repository's copy of the definition by a pull request. In the wheel form and the Windows form, each build installs the newest additions wheel the folder has, so from the moment the new wheel is on the agent, a pull request still on the earlier definition builds with the new additions too.
 
 1. Bring your clone of the additions up to date, and build what changed.
 
@@ -344,7 +266,7 @@ Do this when the pipeline already runs on pull requests and you have a new build
 
 3. Put the new build on the agent. `<agent-wheel-folder>` is the folder the pipeline's `atcWheels` variable names, as the agent reaches it. Where the agent runs on your own computer and `<agent-wheel-folder>` is `<atc-wheel-folder>`, the agent has the new build already. Skip the rest of this step and go on to the next one.
 
-   In the wheel form and the Windows form, copy the new folder's wheels into `<agent-wheel-folder>`, beside the earlier ones. The definition names each ATC wheel by its filename, so the earlier wheels do no harm. The Windows form keeps ATC installed between builds and installs again only when a wheel it chooses differs from the last install, so the next build installs the new build. For an agent on another computer, write `<agent-wheel-folder>` as the share's path, such as `\\<agent-computer>\atc-wheels`.
+   Copy the new folder's wheels into `<agent-wheel-folder>`, beside the earlier ones. The definition names each ATC wheel by its filename, so the earlier wheels do no harm. The Windows form keeps ATC installed between builds and installs again only when a wheel it chooses differs from the last install, so the next build installs the new build. For an agent on another computer, write `<agent-wheel-folder>` as the share's path, such as `\\<agent-computer>\atc-wheels`.
 
    PowerShell:
 
@@ -359,38 +281,6 @@ Do this when the pipeline already runs on pull requests and you have a new build
    ```
 
    The command prints no line. `Get-ChildItem <agent-wheel-folder> -Filter atc*` in PowerShell, or `ls <agent-wheel-folder>/atc*` in Bash, then lists the new wheels.
-
-   In the container form, build the new image as Container Image gives, under a new name for `<atc-image>`, such as `atc-additions:6.13.0-0.1.0`. Save it to a file, take the file to the agent, load it there, and check it.
-
-   PowerShell:
-
-   ```powershell
-   docker save -o atc-image.tar <atc-image>
-   ```
-
-   Bash:
-
-   ```bash
-   docker save -o atc-image.tar <atc-image>
-   ```
-
-   Then, on the agent, in the folder you took the file to:
-
-   PowerShell:
-
-   ```powershell
-   docker load -i atc-image.tar
-   docker run --rm <atc-image> version
-   ```
-
-   Bash:
-
-   ```bash
-   docker load -i atc-image.tar
-   docker run --rm <atc-image> version
-   ```
-
-   `docker load` prints `Loaded image:` and the image's name. The last line of the second command ends with `ATC Version:` and the new build's version.
 
 4. Make a Feature for the move and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives, then come back here. Your terminal is then in the clone's folder, on the branch `<id>`.
 
@@ -442,8 +332,6 @@ Do this when the pipeline already runs on pull requests and you have a new build
 
    The Windows form reads `atcWheels` from the pipeline on the server. Where your earlier file set `atcWheels` under `variables`, set it on the server instead. Open Pipelines, the pipeline, Edit, then Variables, select New variable, type `atcWheels` as the name and `<agent-wheel-folder>` as the value, select OK, then Save. The kit's steps, which link each pull request to its change and run the gate, are not needed for ATC to run. Where your team uses them, add them as the Steps section gives them for the Windows form, in its steps that add the kit's variables, the kit's install and link steps, and the kit's gate.
 
-   In the container form, open the file the same way, change the `atcImage` line under `variables` to the new image's name, and save it.
-
    In the wheel form, find the step named `Install ATC and the additions package`, or `Install ATC and the program's package` in a definition copied before the package was renamed. Replace the lines of its `script` from the line that starts `WHEELS=` to the line that starts `echo "program scripts` or `echo "additions scripts`, with these, where `<atc-release>` and `<atc-build>` are the versions of ATC's release and of your new build.
 
    ```yaml
@@ -466,7 +354,7 @@ Do this when the pipeline already runs on pull requests and you have a new build
 
 6. Bring the definition in by a pull request. Save it on your branch, send the branch to the server, and open the pull request, as the first step and the last step of [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) give, with the definition's name as `<pipeline-file>` and a commit message that says what moved, such as `Move the pipeline to additions 0.2.1`. The pipeline exists already, so skip that page's steps between them.
 
-7. Read the pull request's build. In the Windows form, the log of `Install ATC and the additions package` has `additions package:` with the new additions wheel's name, `ATC release:` and `ATC build:` with each wheel's filename, then a line that ends with `ATC Version:` and your build's version. In the wheel form, the log of `Install ATC and the additions package` has `additions package:` with the new wheel's name, and a line that ends with `ATC Version:` and your new build's version, such as `6.13.0+local.1`. In the container form, `Assert the image is on the agent` reads `image present:` with the new image's name. Have the pull request reviewed and completed. After it completes, the earlier image can come off the agent in the container form.
+7. Read the pull request's build. In the Windows form, the log of `Install ATC and the additions package` has `additions package:` with the new additions wheel's name, `ATC release:` and `ATC build:` with each wheel's filename, then a line that ends with `ATC Version:` and your build's version. In the wheel form, the log of `Install ATC and the additions package` has `additions package:` with the new wheel's name, and a line that ends with `ATC Version:` and your new build's version, such as `6.13.0+local.1`. Have the pull request reviewed and completed.
 
 ## Pipeline Variables
 
@@ -479,13 +367,12 @@ The definition declares these variables. Change one in the file.
 | `atcConfiguration` | Each form | The configuration file, `atc_config.yaml` |
 | `atcOutput` | Each form | The folder the `output_directory` line of the configuration names, `atc_output` |
 | `fetchLfs` | Each form | `true` to fetch the files kept with Git Large File Storage |
-| `atcImage` | Container form | The name of your ATC image, `<atc-image>` |
 | `atcVenv` | Wheel form and Windows form | The folder on the agent the build installs ATC into |
 | `changeRequestExport` | Wheel form and Windows form | Leave it empty while the repository has no export folder, and the step that reads it then reads `skipped`. Once the requirements developer has put the folder in the repository, which is `requirements/cr-exports` as [Write Requirement Files From A Change Request Export](Write-Requirement-Files-From-A-Change-Request-Export.md) gives it, set the variable to that folder, and each build runs the conversion |
 | `PYTHONPATH` | Wheel form and Windows form | The checkout folder, so ATC finds a plugin the repository keeps of its own |
 | `PYTHONUTF8` | Windows form | `1`, so ATC writes the check mark of its summary to the build's log |
 | `CM_WORKSPACE` | Each form | The kit's workspace folder |
-| `CM_ENV` | Wheel form and container form | The folder the build installs the kit into. The Windows form installs the kit into `atcVenv` |
+| `CM_ENV` | Wheel form | The folder the build installs the kit into. The Windows form installs the kit into `atcVenv` |
 
 ## Run Identity
 
@@ -499,14 +386,6 @@ The definition gives each ATC command the same identity, and ATC writes it into 
 | `--is_protected_branch` | Present when the branch has a policy that is enabled and blocks a merge |
 
 The step named `Determine branch protection` reads the branch's policies from the server with the build's own token. A pull request's build records the branch as unprotected, since no policy applies to the pull request's merge commit. A build of the integration branch records it as protected once the branch has a blocking policy. When the server refuses the request, the step fails the build, so each run records a value the step read.
-
-The run record of a build differs between the two forms in the fields this table gives.
-
-| Field | Wheel form | Container form |
-| --- | --- | --- |
-| `atc_version` | The version alone, such as `6.13.0+local.1` | The whole line, such as `ATC Version: 6.13.0+local.1` |
-| Branch protection | `measured` | `unknown` |
-| Source paths | The checkout folder on the agent | `/project`, the folder the repository is mounted at in the container |
 
 ## Store By Hand
 
@@ -573,8 +452,6 @@ Read the build's log step by step. `<id>` is the pull request's id, and `<work-i
 | `Assert git is present` | Wheel form and Windows form | `git version` and the version. In the Windows form, then `bash:` and the path of the `bash.exe` Git for Windows installs |
 | `Assert the wheel folder is named` | Wheel form and Windows form | The names of the wheel files |
 | `Install ATC and the additions package` | Wheel form and Windows form | In the Windows form, `additions package:`, `ATC release:`, and `ATC build:` with each wheel's filename, then `installed, and listed the wheels` where the step installed, or `installed already` where the wheels match the last install. In each, a line that ends with `ATC Version:` and the version of your build, such as `6.13.0+local.1`, then the last line of your additions' install, which in this page's example reads `additions scripts:` and a folder |
-| `Identify the agent and assert Docker` | Container form | The agent's name, the image's name, and the version of Docker |
-| `Assert the image is on the agent` | Container form | `image present:` and the image's name |
 | `Determine branch protection` | Each form | `policy lookup HTTP status: 200` |
 | `Link the pull request to its change` | Each form | `Pull request <id> linked to <work-item> (Feature)`, or `Pull request <id> is linked to <work-item> already` where a person or an earlier build linked it first |
 | `Validate the configuration` | Each form | `Issues to address: 0` |
@@ -584,7 +461,7 @@ Read the build's log step by step. `<id>` is the pull request's id, and `<work-i
 | `Store the evidence in a directory` | Each form | `run record written:` and a path, then `job status:`, `address:`, and `files stored:` |
 | `Publish the evidence set` | Each form | The build has an artifact named `atc-evidence` |
 
-The steps from the status post to the publish step also run when a quality gate fails, so a failed run's evidence is stored too. The container form has no step that posts a status. The pull request shows the build itself as passed or failed.
+The steps from the status post to the publish step also run when a quality gate fails, so a failed run's evidence is stored too.
 
 Then complete the pull request. The merge starts a build of the integration branch, since the `trigger` lines name that branch. In that build the link step is skipped, ATC runs, the step named `Stop the build when the change is not approved` prints the commit's row with the status `authorized`, and the store step stores the run. The build has a second artifact, named `cm-evidence`. Set the pipeline's default branch to the integration branch as well, so a build you queue by hand builds that branch, as the Check of [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives at its end.
 
@@ -592,11 +469,11 @@ Have the configuration management lead collect the runs, as [Use ATC With The Ki
 
 ## Untested
 
-The image build under Container Image needs a runtime image and a package index and has not been run. The wheel form and the container form, edited as the steps say, have not run on an agent, and the step that runs the repository's tests has not run. A pull request's build and a build of the integration branch on your agent prove them, with the log lines the Check section gives.
+The wheel form, edited as the steps say, has not run on an agent, and the step that runs the repository's tests has not run. A pull request's build and a build of the integration branch on your agent prove them, with the log lines the Check section gives.
 
 The Windows form, edited as the steps say with the kit's steps, ran on a Windows agent of the evaluation server at agent version 4.275.0, with Windows PowerShell 5.1, Python 3.14, and Git for Windows. A pull request's build passed each step, and its merge started a build of the integration branch, which passed each step on the protected branch, printed the commit's row with `authorized`, and kept both artifacts. The lead's `cm pipeline runs --verify` read both runs as `intact`.
 
-Under Move The Pipeline To A New Build, the Windows form's move to a new version of the additions ran, from the pull request's build through the build of the integration branch. The wheel form's install lines with the earlier package's `uninstall` ran on the evaluation server's agent with ATC chosen by version. The wheel form's lines naming each ATC wheel by its filename have not run, and neither has the container form's move. The first pull request's build after the move proves them, with the log lines that section's last step gives.
+Under Move The Pipeline To A New Build, the Windows form's move to a new version of the additions ran, from the pull request's build through the build of the integration branch. The wheel form's install lines with the earlier package's `uninstall` ran on the evaluation server's agent with ATC chosen by version. The wheel form's lines naming each ATC wheel by its filename have not run. The first pull request's build after the move proves them, with the log lines that section's last step gives.
 
 ## Failures
 
@@ -608,8 +485,6 @@ Under Move The Pipeline To A New Build, the Windows form's move to a new version
 | `FAIL: git is not on PATH` | The agent's account finds no Git | Install Git for the account the agent runs as |
 | `No matching distribution found for` and a package's name, in the step `Install ATC and the additions package` | A wheel is missing from the ATC wheel folder | Copy the whole folder to the agent again |
 | `No matching distribution found for python-tds`, in the step `Install the kit from the wheel folder` | The agent's kit folder has the kit's wheel and not the wheel of `python-tds` | Download the wheel into that folder, as [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) gives, then queue the build again |
-| `Docker did not answer on this agent` | Docker is stopped or missing on the agent | Start Docker, or use the wheel form on a Linux agent |
-| `This agent does not hold` and an image's name | The image is missing on the agent, or `atcImage` has another name | Load the image on the agent, or correct `atcImage` in the file |
 | The install step prints a version with no plus sign | The step installed ATC's release alone, or the wheel folder lacks your build | Change the install step as the steps show, and check the wheel folder |
 | `The build identity was refused by the policy API, HTTP 401`, or `HTTP 403` | The build service cannot read the repository's policies | Give the project's build service Read on the repository |
 | `Could not record the quality gate outcome` with `403` and `TF401027`, in the step `Post the gate outcome to the pull request`, which still passes, and the pull request has no `atc/quality-gates` status | The project's build service lacks `Contribute to pull requests` on the repository | Have the project administrator give it, as [Set Up The Project On The Server](Set-Up-The-Project-On-The-Server.md) gives in its permissions step, then queue the build again |

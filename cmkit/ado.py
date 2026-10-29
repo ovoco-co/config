@@ -546,8 +546,14 @@ class Client:
         return None
 
     def copy_type(self, process: str, parent: str) -> str:
-        """Give the process its own copy of a type it takes from its parent; return its name."""
-        body = {"inheritsFrom": parent, "isDisabled": False}
+        """Copy a parent's type into the process, in its color and icon; return the copy's name."""
+        found = next(t for t in self.process_types(process) if t["referenceName"] == parent)
+        body = {
+            "inheritsFrom": parent,
+            "color": found["color"],
+            "icon": found["icon"],
+            "isDisabled": False,
+        }
         return str(
             self._call(f"{self._process(process)}/workitemtypes?{API}", body)["referenceName"]
         )

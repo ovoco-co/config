@@ -20,9 +20,8 @@ The agent runs a step as the account the agent itself runs as. It finds a progra
 | Git | The checkout step on Linux, and a step that calls `git` on either system. The Windows package has a Git of its own for the checkout step | `git --version` |
 | Git Large File Storage | A checkout of a repository that keeps large files that way | `git lfs version` |
 | The kit's wheel and the wheels of the packages it needs, in `<wheel-folder>` | The install step. The agent's account has to be able to read the folder. Where the agent is on another computer than the one that built the wheel, copy the folder there whole, or share it | The folder has the file `cm_kit-<version>-py3-none-any.whl` and each wheel [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) downloads. A missing wheel fails the install step with `No matching distribution found for` and the package's name |
-| Docker | A pipeline with a step that runs a container. The kit's own steps need no container | `docker --version` |
 
-On Linux, install a program for the whole computer, with the system's package manager. An agent can miss a program that is installed under your home folder alone. On Linux the agent's account also has to be in the `docker` group to run a container.
+On Linux, install a program for the whole computer, with the system's package manager. An agent can miss a program that is installed under your home folder alone.
 
 A Linux agent can run in WSL, the Linux that runs inside Windows. On Ubuntu, the usual system in WSL, `sudo apt install -y python3 python3-venv git` installs Python, its `venv` module, which the install steps use to make an environment, and Git. Run `sudo apt update` before it. `python3 --version` then prints the version, which has to be 3.12 or later.
 
@@ -173,5 +172,4 @@ This page has not been walked from the download to the stop, and the service com
 | The agent's row reads Offline | The agent is stopped, or its computer cannot reach the server | Start the agent. Where it runs and stays offline, read the newest file under `_diag` in the agent's folder |
 | A build fails with `python3: command not found`, or `'py' is not recognized` | The agent's account has no Python on its path, or the agent started before Python was installed | Install Python for the whole computer and start the agent again |
 | A build cannot find a program that your own terminal finds | The program is on your account's path and not on the agent's | Install it for the whole computer and start the agent again |
-| `permission denied while trying to connect to the Docker daemon socket` in a build on Linux | The agent's account is outside the `docker` group | Add the account to the group, sign out and in, and start the agent again |
 | A build waits with `This pipeline needs permission to access a resource` | The pipeline is not yet allowed to use the pool | Permit it, as under Pool Permission For A Pipeline |

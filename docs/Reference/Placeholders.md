@@ -146,8 +146,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-mirror>` | The address of the repository your build of ATC was made in, which has your build's tag | The pipeline engineer, from the notes of your additions |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
 | `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page prints | The command's output, or a message of the kit |
-| `<atc-runtime-image>` | The name of the container image of ATC that its maker releases | The pipeline engineer |
-| `<atc-image>` | The name of your ATC container image | The pipeline engineer |
 | `<atc-project>` | The `project` line of `atc_config.yaml`, the ATC configuration file | The pipeline engineer |
 | `<atc-team>` | The `team` line of `atc_config.yaml` | The pipeline engineer |
 | `<clone-folder>` | The folder of a clone of the repository | You, and the lead writes the lead's own in the settings file |

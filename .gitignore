@@ -13,8 +13,9 @@ output/
 mutants/
 build/
 
-# Source files stay on this computer and out of the repository.
-src/
+# Source files stay on this computer and out of the repository, except the setup pattern.
+src/*
+!src/setup/
 
 # The workspace folder stays on the development computer.
 /cm-workspace/
