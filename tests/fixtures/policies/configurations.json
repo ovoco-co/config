@@ -1,0 +1,96 @@
+{
+  "count": 4,
+  "value": [
+    {
+      "id": 9,
+      "type": {
+        "id": "40e92b44-2fe1-4dd6-b3d8-74a9c21d0c6e",
+        "displayName": "Work item linking"
+      },
+      "isEnabled": true,
+      "isBlocking": true,
+      "settings": {
+        "scope": [
+          {
+            "refName": "refs/heads/DevMaster",
+            "matchKind": "Exact",
+            "repositoryId": "a5f7ca57-30eb-45b8-8c77-70a828fa37f2"
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "type": {
+        "id": "fd2167ab-b0be-447a-8ec8-39368250530e",
+        "displayName": "Required reviewers"
+      },
+      "isEnabled": true,
+      "isBlocking": true,
+      "settings": {
+        "requiredReviewerIds": [
+          "88bfbeff-8b5a-49f6-9968-4d74db6e8990",
+          "a1d3b4c7-52a0-4097-81cf-e8fede1025f9"
+        ],
+        "minimumApproverCount": 1,
+        "creatorVoteCounts": true,
+        "message": "Team lead and project lead approve the merge into DevMaster: the unit test audit",
+        "scope": [
+          {
+            "refName": "refs/heads/DevMaster",
+            "matchKind": "Exact",
+            "repositoryId": "a5f7ca57-30eb-45b8-8c77-70a828fa37f2"
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "type": {
+        "id": "fa4e907d-c16b-4a4c-9dfa-4906e5d171dd",
+        "displayName": "Minimum number of reviewers"
+      },
+      "isEnabled": true,
+      "isBlocking": true,
+      "settings": {
+        "minimumApproverCount": 1,
+        "creatorVoteCounts": true,
+        "allowDownvotes": false,
+        "resetOnSourcePush": false,
+        "requireVoteOnLastIteration": false,
+        "resetRejectionsOnSourcePush": false,
+        "blockLastPusherVote": false,
+        "scope": [
+          {
+            "refName": "refs/heads/DevMaster",
+            "matchKind": "Exact",
+            "repositoryId": "a5f7ca57-30eb-45b8-8c77-70a828fa37f2"
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "type": {
+        "id": "0609b952-1397-4640-95ec-e00a01b2c241",
+        "displayName": "Build"
+      },
+      "isEnabled": true,
+      "isBlocking": true,
+      "settings": {
+        "buildDefinitionId": 14,
+        "queueOnSourceUpdateOnly": false,
+        "manualQueueOnly": false,
+        "displayName": "ATC quality gates",
+        "validDuration": 0.0,
+        "scope": [
+          {
+            "refName": "refs/heads/",
+            "matchKind": "Prefix",
+            "repositoryId": "a5f7ca57-30eb-45b8-8c77-70a828fa37f2"
+          }
+        ]
+      }
+    }
+  ]
+}

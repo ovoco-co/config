@@ -1,0 +1,201 @@
+# Placeholders
+
+A value in angle brackets, such as `<project>`, stands for a value of your own. Type your value in its place and leave the brackets out. This page lists the placeholders the manual uses, and says who gives each value. A value the configuration management lead gives from the settings file is one the lead got from the role that chose it, such as the project administrator for a group's name. [Fill The Manual With Your Values](../Tasks/Fill-The-Manual-With-Your-Values.md) writes a copy of the manual with your values in their place. A task page also explains a placeholder where it first uses it.
+
+## Values You Supply
+
+| Placeholder | Value | Given by |
+| --- | --- | --- |
+| `<kit-repository>` | The folder your copy of the kit's repository is in | You |
+| `<projects-folder>` | The folder your clones and the workspace folder go in, side by side | You |
+| `<wheel-folder>` | The folder the kit's wheel is copied to and installed from | You |
+| `<kit-env>` | The folder of the virtual environment the kit is installed in | You |
+| `<python-version>` | A version of Python, such as `3.14` | You |
+| `<email-address>` | Your email address, which Git writes on your commits | You |
+| `<workspace-folder>` | The folder with the settings file, the store, and the output folder | You, and the lead's is the folder the settings file is in |
+| `<work-item-type>` | The name of a work item type on the server, such as `Feature` | The project administrator |
+| `<text>` | A word to look for in what a command prints, such as part of a field's name | You |
+| `<token-file>` | A file only your account can read, with the line that sets the token for a scheduled run on Linux | You |
+| `<objects-file>` | The archive of the large files delivered beside a bundle | The command's output, or a message of the kit |
+| `<workspace-name>` | The workspace's name as your team's documents give it, such as `Route Planner`. The kit writes it in its evidence files | The configuration management lead, from the settings file |
+| `<network>` | A short name for the network a workspace folder is on, such as `office`. The kit writes it in its evidence files and starts a transfer's reference with it | The configuration management lead, from the settings file |
+| `<server>` | The name of the computer that runs Azure DevOps Server | The project administrator, and the lead writes it in the settings file |
+| `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file |
+| `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file |
+| `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the `code` section's repository | The configuration management lead, from the settings file |
+| `<integration-branch>` | The name of the branch pull requests complete into | The configuration management lead, from the settings file |
+| `<folder>` | A folder the settings file names, where a message of the kit names it | The command's output, or a message of the kit |
+| `<source-folder>` | A folder of the repository with the product's source in it, from the repository's top, such as `src` | The configuration management lead, from the settings file |
+| `<generated-pattern>` | The name pattern of a file a tool generates, such as `*.designer.cs` | The configuration management lead, from the settings file |
+| `<language>` | The name of a programming language, as the lines of code report gives it, such as `Python` | The command's output, or a message of the kit |
+| `<extension>` | A file extension with its dot, such as `.py` | The configuration management lead, from the settings file |
+| `<pipeline>` | The name of the pipeline that validates pull requests into the integration branch, as the server's Pipelines page gives it | The pipeline engineer, and the lead writes it in the settings file |
+| `<group>` | The name of a group on the server, such as `Team Leads` | The project administrator, and the lead writes it in the settings file |
+| `<decision-group>` | The name of the server group whose vote approves a pull request that changes `cm-decisions.json`, the chief engineer's group | The project administrator, on the team's decision, and the lead writes it in the settings file |
+| `<reviewed-path>` | A path in the repository a required reviewer group reviews, as the server's Required reviewers policy gives it, such as `/database/*` | The project administrator |
+| `<default-branch>` | The name of the repository's default branch, which its Branches page on the server marks as default | The project administrator |
+| `<category-field>` | The name of the export field with the change request's type, its CR Type, such as `Change Type` | The requirements developer, and the lead writes it in the settings file |
+| `<cr-type>` | One value of that field, such as `ER Perfective` | The requirements developer |
+| `<person>` | In a pull request's unit test evidence item, the person who ran the unit test plan | The developer |
+| `<YYYY-MM-DD>` | In a pull request's unit test evidence item, the day the unit test plan ran, as the year, the month, and the day, such as `2026-10-24` | The developer |
+| `<outcome>` | In a pull request's unit test evidence item, the result of the unit test plan's run, such as `pass` | The developer |
+| `<iteration-path>` | An iteration path as the server shows it, the project's name then each level after a backslash, such as `<project>\Increment 2`. A work item in that iteration or one below it is in it. Capital letters do not matter. In a command, put the path in single quotes, since it has a backslash and often a space | The requirements developer |
+| `<area-path>` | An area path as the server shows it in a work item's Area field, the project's name then each level after a backslash, such as `<project>\Team A`. An area path names a team. A work item in that area or one below it is in it. Capital letters do not matter. In a command, put the path in single quotes | The team lead |
+| `<file-or-sha256>` | A file, by its path, or the 64 hexadecimal letters of its SHA-256 checksum | You |
+| `<run-folder>` | The folder an ATC run's record, `run.json`, is in, under the evidence store | The pipeline engineer |
+| `<other-repository>` | The name of a second repository, where a message names two | The command's output, or a message of the kit |
+| `<unnamed-repository>` | The name of a repository the settings file does not name, where a message names one | The command's output, or a message of the kit |
+| `<further-repository>` | The name of a repository the settings file names under `code.repositories`, beside the `code` section's repository | The configuration management lead, from the settings file |
+| `<further-branch>` | The name of a further repository's integration branch | The configuration management lead, from the settings file |
+| `<further-pipeline>` | The name of a further repository's pull request pipeline, as the settings file's `policies.builds` section names it | The configuration management lead, from the settings file |
+| `<sheet>` | The path of the release train's objectives sheet, a CSV file | You |
+| `<release>` | A release's name, as a problem's found in release field names it | You, from a problem's found in release on the server |
+| `<increment>` | The name of a program increment, as a Feature's increment field names it and the settings file's `work_tracking.increments` section lists it | The configuration management lead, from the settings file |
+| `<increment-iteration-path>` | The iteration path of a program increment, as the server shows it | The configuration management lead, from the settings file |
+| `<approved-state>` | The name of the work item state that means the product owner approved a change, as the `approved_state` line of the settings file has it. The kit fills it from that line, and with `Approved` where the settings file has no such line | The project administrator, and the lead writes it in the settings file |
+| `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and prints the variable's name alone | The configuration management lead, from the settings file |
+| `<token>` | The text of a personal access token for the server | You |
+| `<certificate-file>` | The path of the certificate of the authority that signed the server's certificate, as a file in PEM form | The pipeline engineer |
+| `<export-folder>` | The folder of change request documents from the customer's tracker | The requirements developer |
+| `<export-type>` | The value of the `Type` field in an export document that is a change request | The requirements developer, and the lead writes it in the settings file |
+| `<export-field>` | The name of an export field to copy to the Feature | The requirements developer |
+| `<server-number-field>` | The reference name of the Feature field the change request's number is written to | The project administrator, and the lead writes it in the settings file |
+| `<server-field>` | The reference name of a Feature field an export field is copied to | The project administrator |
+| `<agent-pool>` | The name of the agent pool a pipeline runs in | The pipeline engineer |
+| `<release-tag-pattern>` | The form of the release tags that start a media build, with `*` for the parts that change | The configuration management lead, after the release forms the team uses |
+| `<media-steps>` | The place in the media build's pipeline file for the steps that build and write the media | The build engineers |
+| `<pool-id>` | The id of an agent pool, as the server lists it | The pipeline engineer |
+| `<agent-package>` | The path of the build agent's package, as downloaded from the server | The pipeline engineer |
+| `<agent-folder>` | The folder a build agent is extracted into and runs from | The pipeline engineer |
+| `<agent-name>` | A name you choose for a build agent, such as the computer's name | The pipeline engineer |
+| `<pipeline-id>` | The number the server gives a pipeline | The pipeline engineer |
+| `<pipeline-name>` | A pipeline's name | The pipeline engineer |
+| `<build-id>` | A build's identifier. The server gives a build its number, and in a run of ATC by hand it is the value after `-i` | The pipeline engineer |
+| `<branch>` | A name you choose for a branch | You |
+| `<change-id>` | The work item id of a change, which is a Feature or a parentless Bug | The command's output, or a message of the kit |
+| `<sha>` | The id of a commit, or its first eight characters | The command's output, or a message of the kit |
+| `<sheet-file>` | The path of the CSV file with what the site systems should run | CMDB-kit's exchange, through the configuration management lead |
+| `<table-file>` | The path of the CSV file with the reported installs | The field service representative |
+| `<site>` | The name of a site | The field service lead |
+| `<file>` | The path of a file, where a message of the kit names a command. In a pull request's unit test evidence item, the unit test plan's file | The command's output, or a message of the kit |
+| `<revisions-file>` | The path of the CSV file with the approved document revisions | CMDB-kit's exchange, through the records owner |
+| `<reviews-file>` | The path of the CSV file with the document reviews | The records owner |
+| `<cdrls-file>` | The path of the CSV file with the CDRL list, which CMDB-kit's exchange writes | CMDB-kit's exchange, through the data manager |
+| `<release-values-file>` | The path of the release values sheet, `release-values.csv`, which CMDB-kit's exchange writes | CMDB-kit's exchange, through the CMDB's owner |
+| `<contract>` | A contract number, as the CDRL sheet's `Contract` column gives it | The data manager |
+| `<order>` | A delivery order's number under a contract, as the CDRL sheet's `Delivery Order` column gives it | The data manager |
+| `<submissions-file>` | The path of the CSV file with the deliverables due and submitted | The data manager |
+| `<path>` | The path of a file or folder, where a message of the kit names one | The command's output, or a message of the kit |
+| `<items-folder>` | The folder with the files a transfer moves | The requester |
+| `<arrival-folder>` | The folder the files of a transfer arrived in | The receiver of a transfer |
+| `<manifest-file>` | The path of a transfer's manifest file | The data transfer agent |
+| `<entry>` | The name of a file or folder inside a folder, where a message names one | The command's output, or a message of the kit |
+| `<record-type>` | The name of a record type, as [Records](Records.md) gives it, such as `install` | The command's output, or a message of the kit |
+| `<records-folder>` | The folder a record export is in, with its `manifest.json`. It is `output/records` under the workspace folder, or the folder a transfer's items arrived in | The command's output, or a message of the kit |
+| `<from>` | The first day of a period, as year-month-day, such as `2026-10-01` | You |
+| `<to>` | The last day of a period, as year-month-day, such as `2026-10-31` | You |
+| `<reference>` | A transfer's or a receipt's reference, such as `north-3` for a transfer and `north-R3` for a receipt. After `--reference` on the exception command, it says where the exception is written down | The command's output, or a message of the kit |
+| `<direction>` | The direction of a transfer, in your own words | The requester |
+| `<requester>` | The name of the person who asks for a transfer | The requester |
+| `<reviewer>` | The name of the person who read a transfer's files | The requester, who names the person who read the files |
+| `<agent>` | The name of the data transfer agent | The data transfer agent |
+| `<media>` | The name or number of the media a transfer moves on | The requester |
+| `<classification>` | The classification of a transfer's batch | The requester |
+| `<map-file>` | The path of the CSV file with the file to component map | The database designer |
+| `<interfaces-file>` | The path of the CSV file with the interfaces | CMDB-kit's exchange, through the database designer |
+| `<component>` | A component's name | The command's output, or a message of the kit |
+| `<reason>` | A reason, in a few words | You |
+| `<name>` | A person's name. After `--by` it is the person who decided the thing or made the record. After `--received-by` or `--authorized-by` it is the person that option names. In a message of the link step, it is a branch's name | You |
+| `<services-file>` | The path of the CSV file with the shared services | CMDB-kit's exchange, through the configuration management lead |
+| `<service>` | The name of a shared service | The command's output, or a message of the kit |
+| `<days>` | A count of days | You |
+| `<commit>` | The first eight characters of a commit's id, as an audit prints it. Among the values the kit prints, it is the same eight characters | The command's output, or a message of the kit |
+| `<count>` | A count the kit prints, such as the number of commits a short id matches | The command's output, or a message of the kit |
+| `<owner>` | The name of the person a finding is assigned to | The chief engineer, whose decision the lead records |
+| `<day>` | A day, written as year, month, and day with hyphens | You |
+| `<kind>` | A kind of approval, as the approvals list names it | The command's output, or a message of the kit |
+| `<sender>` | The organization or person who sent received software | The software receiver |
+| `<agreement>` | What received software is accepted against | The software receiver |
+| `<check>` | An intake check and its result | You |
+| `<exception>` | An exception to the intake checks, in a few words | You |
+| `<media-folder>` | The folder with the files of a release's media | The build engineer |
+| `<copy-folder>` | The folder or drive a copy of the media is on | You |
+| `<scans-file>` | The path of the scans sheet, or of a scanner's SARIF file, with a release's scan results | The product security engineer |
+| `<decision>` | A decision, in a few words | You |
+| `<docs-folder>` | The kit's `docs` folder, in the kit's repository | You |
+| `<backup-folder>` | The folder the copies of the store are kept in | You |
+| `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |
+| `<restore-folder>` | The folder a backup is put back in, where that is another folder than the first workspace folder | You |
+| `<index-address>` | The address of your own package index | The pipeline engineer |
+| `<column>` | A column's name, in a message about a sheet | The command's output, or a message of the kit |
+| `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it in the settings file |
+| `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`; where the file names a folder for each level, it is the high level one | The pipeline engineer, and the lead writes it in the settings file |
+| `<requirement-id-pattern>` | A regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` | The requirements developer, from the identifiers in the repository's requirement files |
+| `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement that has no number yet, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference |
+| `<additions-package>` | The name of the package of your additions to ATC, as the name of its wheel in the wheel folder starts | The pipeline engineer |
+| `<requirement-field>` | The reference name of the work item field that names a work item's requirements | The project administrator, and the lead writes it in the settings file |
+| `<sources-folder>` | The folder a build agent checks the repository out to | The pipeline engineer, and the lead writes it in the settings file |
+| `<specification>` | The name of a specification your requirements trace to | The requirements developer |
+| `<prefix>` | The text a parent in that specification starts with in ATC's requirement files | The requirements developer |
+| `<requirement-file>` | The path of a requirement file in your repository, which is a file whose name ends in `.req.md` | The requirements developer |
+| `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` | The pipeline engineer |
+| `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.1` | The pipeline engineer |
+| `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
+| `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
+| `<atc-source>` | The folder of your copy of ATC's source code | The pipeline engineer |
+| `<atc-mirror>` | The address of the repository your build of ATC was made in, which has your build's tag | The pipeline engineer, from the notes of your additions |
+| `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
+| `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page prints | The command's output, or a message of the kit |
+| `<atc-runtime-image>` | The name of the container image of ATC that its maker releases | The pipeline engineer |
+| `<atc-image>` | The name of your ATC container image | The pipeline engineer |
+| `<atc-project>` | The `project` line of `atc_config.yaml`, the ATC configuration file | The pipeline engineer |
+| `<atc-team>` | The `team` line of `atc_config.yaml` | The pipeline engineer |
+| `<clone-folder>` | The folder of a clone of the repository | You, and the lead writes the lead's own in the settings file |
+| `<further-clone-folder>` | The folder of a clone of a further repository | You |
+| `<bundle-file>` | The path of a bundle file | The command's output, or a message of the kit |
+| `<new-folder>` | A folder that does not exist | You |
+| `<deliverable>` | A deliverable's identifier, as the submissions sheet spells it | The data manager |
+| `<tag>` | The name of a release's tag | The build engineer |
+| `<earlier-tag>` | The name of the tag of an earlier release | The build engineer |
+| `<state>` | The name of a work item state, such as `New` | The project administrator |
+| `<sql-server>` | The name of the SQL Server the warehouse is on, as the settings file's `warehouse.server` gives it | The database designer, and the lead writes it in the settings file |
+| `<sql-port>` | The port that SQL Server listens on, as the settings file's `warehouse.port` or a `designs` section's `port` gives it, 1433 by default | The database designer, and the lead writes it in the settings file |
+| `<cm-database>` | The name of the CM database, where CMDB-kit keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file |
+| `<warehouse-database>` | The name of the database the warehouse is in. It is the settings file's `warehouse.database`, or the CM database where the file names none | The database designer, and the lead writes it in the settings file |
+| `<schema>` | The schema the warehouse's tables are in, `wh` unless the `warehouse.schema` line names another | The configuration management lead, who sets that line |
+| `<sql-user>` | The name of a SQL login, for a command that signs in to SQL Server | The database designer, or the DBA group for a design database, and the lead writes it in the settings file |
+| `<sql-password>` | The password of the account the settings file's `warehouse.user` names, for a SQL login | The database designer, or the DBA group for a design database |
+| `<password-variable>` | The environment variable the settings file's `warehouse.password_variable` names, where it names one | The configuration management lead, from the settings file |
+| `<database>` | The name a database's `designs` section gives it in the settings file, after `designs.` | The configuration management lead, from the settings file |
+| `<design-server>` | The name of the SQL Server a database's designs are on, as its `designs` section's `server` gives it | The DBA group, and the lead writes it in the settings file |
+| `<design-database>` | The name of the design database on that server, as the section's `designed` line gives it | The DBA group, and the lead writes it in the settings file |
+| `<message>` | A commit message, one line that says what the commit does | You |
+| `<scripts-folder>` | A folder of the repository a database's scripts are in, from the top of the repository, as the `designs` section's `folders` line names it | The DBA group, and the lead writes it in the settings file |
+| `<delivered-database>` | The name of the delivered database on that server, as the section's `delivered` line gives it | The DBA group, and the lead writes it in the settings file |
+| `<script>` | The path of a database script from the top of the repository, as the list of a release's scripts prints it | The command's output, or a message of the kit |
+
+## Values The Kit Prints
+
+The kit prints these in its output. Where the table says so, you type the value back in a later command.
+
+| Placeholder | Value |
+| --- | --- |
+| `<version>` | The kit's version |
+| `<number>` | A change request's number |
+| `<id>` | A pull request's id, or a work item's id where the text says so. You also type it after `--pull-request` |
+| `<work-item>` | A work item's id |
+| `<process>` | The name of the process a project is on, such as Agile |
+| `<pipeline-file>` | The name of a pipeline file at the top of the repository, such as `cm-pipeline.yml` |
+| `<agent-wheel-folder>` | The folder the pipeline's `atcWheels` variable names, as the agent reaches it |
+| `<agent-kit-folder>` | The folder on the build agent the pipeline installs the kit from, the folder after `--find-links` in the pipeline file's step `Install the kit from the wheel folder`, as you reach it from your computer | The pipeline engineer |
+| `<agent-computer>` | The name of the computer a build agent runs on |
+| `<windows-account>` | Your account's folder name under `C:\Users` on Windows |
+| `<agent-version>` | The version in the agent package's filename |
+| `<type>` | A work item type, such as User Story. After `--type` it is a value you supply, `Feature` or `Bug`. In a message about `release.types`, it is a release type's name |
+| `<loader>` | A loader's name, such as `work-items` or `code` |
+| `<start>`, `<end>`, `<time>` | A time |
+| `<run>` | A gate run's number in the store |
+| `<dimension>` | The name of a dimension of the warehouse, such as `dim_site` |
+| `<table>` | The name of a table of the warehouse, in a message of `cm warehouse tables check` |
+| `<field>` | A field's name, in a message about a file of the record export, or the reference name of a work item field the settings file names |
+| `<value>` | A value in a file of the record export, in a message that refuses it |

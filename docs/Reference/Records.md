@@ -1,0 +1,833 @@
+# Records
+
+This page lists the record types in the store. A record type has a table of its own, and one module owns it, which means that module writes it and the others read it. The page is generated from the kit's definitions by `cm record types --markdown`.
+
+## Work Item
+
+Table `work_item`. One revision of a work item on the work tracking server, as the server records it. Owned by Record and written by the work-items loader. Its key is `id` with `rev`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The work item's id on the server. |
+| `rev` | integer | The revision number. With `id`, the key. |
+| `type` | text | The work item type, such as Feature, Bug, or User Story. |
+| `title` | text | The title as of this revision. |
+| `state` | text | The state as of this revision. |
+| `parent_id` | integer | The parent's id at this revision, if any. |
+| `created` | text | When the work item was created. |
+| `changed` | text | When this revision was made. |
+| `iteration_path` | text | The iteration path as of this revision. |
+| `area_path` | text | The area path as of this revision, which names the team. |
+| `story_points` | real | The story points as of this revision, where the type has the field. |
+| `severity` | text | The severity as of this revision, where the type has the field. |
+| `state_category` | text | The category of the revision's state, such as Proposed or Completed. |
+| `planned_increment` | text | The increment the field `planned_increment_field` names, at this revision. |
+| `change_type` | text | The change request type, from the field `intake.fields` maps `category_field` to, as of this revision. |
+| `cause` | text | The cause, from the field `cause_field` names, at this revision. |
+| `board_priority` | text | The board's priority, from the field `board_priority_field` names. |
+| `found_in_release` | text | The release it was found in, from the field `found_in_release_field` names. |
+| `duplicate_of` | integer | The work item its Duplicate Of link names at this revision, if any. |
+
+## Work Item State
+
+Table `work_item_state`. One change of a work item's state, with who made it and when. The approval of a change is one of these. Owned by Record and written by the work-items loader. Its key is `work_item_id` with `rev`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `work_item_id` | integer | The work item's id. |
+| `rev` | integer | The revision in which the state changed. With work_item_id, the key. |
+| `state` | text | The state the item moved to. |
+| `changed_by` | text | The display name of the person who moved it. |
+| `changed_at` | text | When they moved it. |
+
+## Change Request
+
+Table `change_request`. One customer change request, keyed by its number. Owned by Intake and written by the intake loader. Its key is `number`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `number` | text | The change request's number, from the export. The key. |
+| `title` | text | The title from the export's title line. |
+| `type` | text | The change request type from the export. |
+| `reference` | text | The requirement the change request names as its parent. |
+| `source_key` | text | The tracker's key for the document. |
+| `feature_id` | integer | The Feature's id on the server, once created or found. |
+| `converted` | text | When the conversion last recorded it. |
+| `fields` | text | The mapped export fields and their values, as JSON. |
+| `category` | text | ER or DR, from the CR Type and the settings file's intake.categories section; empty without the section. |
+| `description` | text | The text of the export's Description section. |
+| `requirement_id` | text | The id ATC's converter gives the change request's requirement: its Formal Number, or the tracker's key where it has none. |
+
+## Commit
+
+Table `commit`. One commit on a repository's integration branch, as the version control system records it. Owned by Record and written by the code loader. Its key is `repository` with `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | text | The commit's SHA-1. With the repository, the key. |
+| `repository` | text | The repository's name. With the id, the key. |
+| `branch` | text | The branch the commit was listed on. |
+| `author` | text | The author's name. |
+| `author_date` | text | When it was authored. |
+| `committer` | text | The committer's name. |
+| `committer_date` | text | When it was committed. |
+| `parents` | text | The parent commit ids, comma separated. |
+| `message` | text | The commit's message, for a person. The rule does not read it. |
+
+## Pull Request
+
+Table `pull_request`. One pull request into a repository's integration branch, with its status and completion. Owned by Record and written by the code loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The pull request's id. The key. |
+| `repository` | text | The repository's name. |
+| `status` | text | active, completed, or abandoned. |
+| `title` | text | The title, for a person. The rule does not read it. |
+| `source_branch` | text | The source branch name. |
+| `target_branch` | text | The target branch name. |
+| `created_by` | text | Who made it. |
+| `created_at` | text | When it was made. |
+| `closed_by` | text | Who completed or abandoned it. |
+| `closed_at` | text | When it was closed. |
+| `merge_commit` | text | The commit the completion made on the target branch. |
+| `source_commit` | text | The source branch's commit at completion. |
+| `bypass_policy` | integer | 1 when the completion bypassed policy. |
+| `merge_strategy` | text | The completion's merge strategy. |
+| `last_push_at` | text | When the source branch was last pushed. |
+| `dod_checked` | integer | The checked task items of the description's definition of done, or empty. |
+| `dod_open` | integer | The open task items of the description's definition of done, or empty. |
+| `dod_unit_test` | integer | 1 when a checked item names the unit test evidence, 0 when none does, or empty. |
+
+## Pull Request Work Item
+
+Table `pull_request_work_item`. One link from a pull request to a work item. Owned by Record and written by the code loader. Its key is `pull_request_id` with `work_item_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `pull_request_id` | integer | The pull request. With `work_item_id`, the key. |
+| `work_item_id` | integer | The linked work item. |
+
+## Pull Request Vote
+
+Table `pull_request_vote`. One reviewer's vote on a pull request. Owned by Record and written by the code loader. Its key is `pull_request_id` with `reviewer`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `pull_request_id` | integer | The pull request. With `reviewer`, the key. |
+| `reviewer` | text | The reviewer's display name. |
+| `vote` | integer | 10 approved, 5 approved with suggestions, 0 none, -5 waiting, -10 rejected. |
+| `required` | integer | 1 when the reviewer was required. |
+| `voted_at` | text | When the reviewer last voted, or empty where not stated. |
+| `voted_for` | text | The groups the vote counted for, separated by `;`. |
+
+## Pull Request Commit
+
+Table `pull_request_commit`. One commit a pull request brought. Owned by Record and written by the code loader. Its key is `pull_request_id` with `commit_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `pull_request_id` | integer | The pull request. With `commit_id`, the key. |
+| `commit_id` | text | A commit the pull request brought. |
+
+## Gate Run
+
+Table `gate_run`. One run of the gate on the commit a build is made from, and when. Owned by Pipeline and written by the pipeline loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The run's number, assigned by the store. The key. |
+| `commit_id` | text | The commit judged. |
+| `status` | text | The rule's status for it, then the count of flagged commits beneath it, when any. |
+| `pull_request_id` | integer | The pull request the rule chose, when any. |
+| `change_id` | integer | The change the rule found, when any. |
+| `ran_at` | text | When the gate ran. |
+| `evidence` | text | The evidence file, relative to the workspace folder. |
+| `repository` | text | The repository the commit was judged in. |
+
+## Tag
+
+Table `tag`. One tag the tag load read from a repository, with the commit it marks. A release is a tag. Owned by Record and written by the tags loader. Its key is `name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | text | The tag's name, without `refs/tags/`. The key. |
+| `repository` | text | The repository's name. |
+| `commit_id` | text | The commit the tag marks. |
+| `annotated` | integer | 1 for an annotated tag, 0 for a lightweight one. |
+| `tagged_by` | text | Who made the tag. |
+| `tagged_at` | text | When an annotated tag was made, or when a lightweight tag's commit was committed. |
+| `message` | text | An annotated tag's message. |
+
+## Tag Commit
+
+Table `tag_commit`. One commit a tag reaches. It is the tagged commit, or a commit before it in history. Owned by Record and written by the tags loader. Its key is `tag` with `commit_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The tag's name. With `commit_id`, the key. |
+| `commit_id` | text | A commit the tag reaches. |
+
+## Release Audit
+
+Table `release_audit`. One audit of a release from its tag, with its result and when it ran. Owned by Release and written by the release loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The run's number, assigned by the store. The key. |
+| `tag` | text | The release's tag. |
+| `since_tag` | text | The earlier release's tag, when there is one. |
+| `ran_at` | text | When the audit ran. |
+| `commits` | integer | The count of commits the release adds. |
+| `flagged` | integer | The count of added commits whose status does not pass. |
+| `off_branch` | integer | The count of added commits not on the integration branch of the tag's repository. |
+| `result` | text | pass or fail. |
+| `evidence` | text | The evidence file, relative to the workspace folder. |
+| `repository` | text | The repository the tag is in. |
+
+## Site Expected
+
+Table `site_expected`. What one site system should run. It names the release and the updates. Owned by Install and written by the install loader. Its key is `site_key` with `system_key`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `site_key` | text | The site's name in lower case. With `system_key`, the key. |
+| `system_key` | text | The system's name in lower case. |
+| `site` | text | The site's name as the sheet spells it. |
+| `system` | text | The system's name as the sheet spells it. |
+| `release` | text | The release the system should run. |
+| `updates` | text | The updates the system should have, separated by semicolons. |
+| `loaded_at` | text | When the row was last written. |
+
+## Install
+
+Table `install`. One install at a site system, as the install report states it. Owned by Install and written by the install loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The row's number, assigned by the store. The key. |
+| `site_key` | text | The site's name in lower case. |
+| `system_key` | text | The system's name in lower case. |
+| `site` | text | The site's name as the report spells it. |
+| `system` | text | The system's name as the report spells it. |
+| `release` | text | The release installed. |
+| `updates` | text | The updates installed, separated by semicolons. |
+| `media` | text | The media the install used. |
+| `date` | text | The day of the install, as year, month, day. |
+| `installed_by` | text | Who installed it. |
+| `case_name` | text | The case the install was made under, when the report names one. |
+| `loaded_at` | text | When the row was written. |
+
+## Document Revision
+
+Table `document_revision`. One approved revision of a controlled document, with a checksum of its file. Owned by Document and written by the document loader. Its key is `document_key` with `revision`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `document_key` | text | The document's identifier in lower case. |
+| `document` | text | The document's identifier as the sheet spells it. |
+| `title` | text | The document's title. |
+| `revision` | text | The revision. With `document_key`, the key. |
+| `approved_on` | text | The day the revision was approved. |
+| `approved_by` | text | Who approved it. |
+| `file` | text | The path of the revision's file in the library. |
+| `sha256` | text | The SHA-256 checksum of the file when it was registered. |
+| `registered_at` | text | When the row was written. |
+
+## Document Review
+
+Table `document_review`. One review of a document revision by one reviewer, with its comment counts. Owned by Document and written by the document loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The row's number, assigned by the store. The key. |
+| `document_key` | text | The document's identifier in lower case. |
+| `document` | text | The document's identifier as the sheet spells it. |
+| `revision` | text | The revision reviewed. |
+| `reviewer` | text | The reviewer. |
+| `reviewed_on` | text | The day of the review. |
+| `comments` | integer | The count of comments the reviewer made. |
+| `open` | integer | The count of those comments with no disposition yet. |
+| `loaded_at` | text | When the row was written. |
+
+## Submission
+
+Table `submission`. One deliverable due, with the document revision delivered and its submission. Owned by Document and written by the document loader. Its key is `contract_key` with `delivery_order_key` with `deliverable_key` with `due`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `deliverable_key` | text | The deliverable's identifier in lower case. |
+| `deliverable` | text | The deliverable's identifier as the sheet spells it. |
+| `document_key` | text | The document's identifier in lower case. |
+| `document` | text | The document delivered. |
+| `revision` | text | The revision delivered. |
+| `due` | text | The day the deliverable is due. With `contract_key`, `delivery_order_key`, and `deliverable_key`, the key. |
+| `submitted` | text | The day it was submitted, blank until then. |
+| `letter` | text | The letter it was submitted under. |
+| `tracking` | text | The tracking number of the submission. |
+| `decision_letter` | text | The customer's letter that gives the decision, blank until it comes. |
+| `loaded_at` | text | When the row was written. |
+| `decision` | text | The government's decision. It is approved, approved with comments, or disapproved. |
+| `decided` | text | The day of the decision, blank until then. |
+| `contract_key` | text | The contract number in lower case. |
+| `contract` | text | The contract it is delivered under, as the CDRL list spells it where one is loaded, else as the sheet does. |
+| `delivery_order_key` | text | The delivery order's number in lower case. |
+| `delivery_order` | text | The delivery order, spelled as `contract` is. |
+
+## Contract Deliverable
+
+Table `contract_deliverable`. One item of the contract data requirements list, from CMDB-kit's exchange. Owned by Document and written by the document loader. Its key is `contract_key` with `delivery_order_key` with `cdrl_key`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `contract_key` | text | The contract number in lower case. With `delivery_order_key` and `cdrl_key`, the key. |
+| `delivery_order_key` | text | The delivery order's number in lower case. |
+| `cdrl_key` | text | The CDRL's number in lower case. |
+| `cdrl` | text | The CDRL's number as the sheet spells it, such as A001. |
+| `title` | text | The deliverable's title. |
+| `did` | text | The data item description it is prepared to. |
+| `contract` | text | The contract number. |
+| `delivery_order` | text | The delivery order under the contract. |
+| `direction` | text | Whether the deliverable is owed or received. |
+| `loaded_at` | text | When the row was written. |
+| `clin` | text | The contract line item the deliverable is priced under. |
+| `charge_code` | text | The charge code its work is charged to. |
+| `did_revision` | text | The revision of the data item description. |
+
+## Transfer
+
+Table `transfer`. One transfer of a batch of items between networks, from request to arrival. Owned by Transfer and written by the transfer loader. Its key is `reference`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `reference` | text | The sending network's name, a dash, and a number. The key. |
+| `network` | text | The network the transfer was requested on. |
+| `direction` | text | The direction, as the requester stated it. |
+| `requester` | text | Who asked for the transfer. |
+| `reviewer` | text | Who read the material before it crossed. |
+| `media` | text | The media the items moved on. |
+| `classification` | text | The classification of the batch. |
+| `requested_at` | text | When the transfer was requested. |
+| `agent` | text | The data transfer agent who approved the batch. |
+| `approved_at` | text | When the batch was approved. |
+| `received_at` | text | When the items were checked on arrival. |
+| `state` | text | requested, approved, or received. |
+| `result` | text | intact or differs, once the items are checked on arrival. |
+| `manifest` | text | The path of the manifest file this store read or wrote. |
+| `received_by` | text | Who checked the items on arrival. |
+
+## Transfer Item
+
+Table `transfer_item`. One item of a transfer, with its hash before and after it crossed. Owned by Transfer and written by the transfer loader. Its key is `reference` with `path`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `reference` | text | The transfer. With `path`, the key. |
+| `path` | text | The item's path under the transfer's folder. |
+| `size` | integer | The item's size in bytes when it was listed. |
+| `sha256` | text | The item's SHA-256 before it crossed. |
+| `arrived_sha256` | text | The item's SHA-256 on arrival. |
+| `result` | text | intact, altered, missing, or not listed. |
+
+## Commit File
+
+Table `commit_file`. One file a commit changed, as the server lists the commit's changes. Owned by Record and written by the files loader. Its key is `commit_id` with `path`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `commit_id` | text | The commit. With `path`, the key. |
+| `path` | text | The file's path in the repository, without a leading slash. |
+| `change` | text | The kind of change, such as add, edit, or delete. |
+| `lines_added` | integer | The lines the commit added to the file, from the clone; empty for a binary file and for a commit not counted. |
+| `lines_removed` | integer | The lines the commit removed from the file, the same way. |
+
+## Commit Scan
+
+Table `commit_scan`. One commit whose changed files have been read from the server. Owned by Record and written by the files loader. Its key is `commit_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `commit_id` | text | The commit. The key. |
+| `files` | integer | The count of files the commit changed. |
+| `scanned_at` | text | When its files were read. |
+| `counted` | integer | 1 where the load read the commit's line counts from the clone. |
+
+## Component Map
+
+Table `component_map`. One line of the file to component map. It names a path pattern and its component. Owned by Excerpt and written by the excerpt loader. Its key is `position`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `position` | integer | The line's place in the sheet. The key. |
+| `pattern` | text | The path pattern, with * for any run of characters. |
+| `component` | text | The component the files that fit belong to. |
+
+## Interface
+
+Table `interface`. One interface of the product, with the component on each side. Owned by Excerpt and written by the excerpt loader. Its key is `name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | text | The interface's name. The key. |
+| `side_a` | text | The component on one side. |
+| `side_b` | text | The component on the other side. |
+
+## Excerpt Mark
+
+Table `excerpt_mark`. One component marked as not affected by a change, with the reason. Owned by Excerpt and written by the excerpt loader. Its key is `change_id` with `component`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `change_id` | integer | The change. With `component`, the key. |
+| `component` | text | The component marked. |
+| `reason` | text | Why the change does not affect it. |
+| `marked_by` | text | Who marked it. |
+| `marked_at` | text | When it was marked. |
+
+## Excerpt
+
+Table `excerpt`. One component list produced for a change, with its counts and its file. Owned by Excerpt and written by the excerpt loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The row's number, assigned by the store. The key. |
+| `change_id` | integer | The change the list is for. |
+| `produced_at` | text | When the list was produced. |
+| `components` | integer | The count of components written to the file. |
+| `interfaces` | integer | The count of interfaces written to the file. |
+| `unmapped` | integer | The count of files that fit no pattern. |
+| `file` | text | The file of names, relative to the workspace folder. |
+
+## Work Item Field
+
+Table `work_item_field`. The current value of a field the settings file has the work item load read. Owned by Record and written by the work-items loader. Its key is `work_item_id` with `field`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `work_item_id` | integer | The work item. With `field`, the key. |
+| `field` | text | The field's reference name on the server. |
+| `value` | text | The field's value at the last load. |
+| `rev` | integer | The work item's revision at the last load. |
+
+## Service
+
+Table `service`. One shared service, with its owner, its support end, and what it depends on. Owned by Service and written by the service loader. Its key is `service_key`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `service_key` | text | The service's name in lower case. The key. |
+| `name` | text | The service's name as the sheet spells it. |
+| `owner` | text | Who keeps the service. |
+| `host` | text | Where it runs. |
+| `version` | text | Its version. |
+| `support_end` | text | The day its support ends, when the sheet gives one. |
+| `depends_on` | text | The services it depends on, separated by semicolons. |
+| `criticality` | text | Its criticality, in your own words. |
+| `loaded_at` | text | When the row was last written. |
+
+## Finding
+
+Table `finding`. What a person decided about one commit a release audit flags. Owned by Governance and written by the governance loader. Its key is `tag` with `commit_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `commit_id`, the key. |
+| `commit_id` | text | The commit the audit flags, or a design finding's id, such as `Planner/audit/added/column/Orders.Region`. |
+| `owner` | text | Who owns the finding. |
+| `due` | text | The day the finding is due to be settled. |
+| `accepted_by` | text | Who accepted the finding, when it is accepted. |
+| `accepted_at` | text | When it was accepted. |
+| `reason` | text | Why it was accepted. |
+| `updated_at` | text | When the row was last written. |
+
+## Receipt
+
+Table `receipt`. One receipt of software from another organization into the library. Owned by Transfer and written by the transfer loader. Its key is `reference`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `reference` | text | The network's name, a dash, R, and a number. The key. |
+| `sender` | text | Who sent the software. |
+| `received_by` | text | Who received it. |
+| `accepted_against` | text | What it was accepted against, such as an agreement. |
+| `checks` | text | The intake checks made, separated by semicolons. |
+| `exception` | text | An exception to the checks, when one was made. |
+| `authorized_by` | text | Who authorized the exception. |
+| `received_at` | text | When the receipt was recorded. |
+
+## Receipt Item
+
+Table `receipt_item`. One file of a receipt, with its hash when it was received. Owned by Transfer and written by the transfer loader. Its key is `reference` with `path`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `reference` | text | The receipt. With `path`, the key. |
+| `path` | text | The file's path under the received folder. |
+| `size` | integer | The file's size in bytes. |
+| `sha256` | text | The file's SHA-256 when it was received. |
+
+## Release Media
+
+Table `release_media`. One file of a release's media, with its hash when the media was recorded. Owned by Release and written by the release loader. Its key is `tag` with `path`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `path`, the key. |
+| `path` | text | The file's path under the media folder. |
+| `size` | integer | The file's size in bytes. |
+| `sha256` | text | The file's SHA-256. |
+| `recorded_at` | text | When the media was recorded. |
+
+## Release Scan
+
+Table `release_scan`. The count of findings one scan tool reported in one category for a release. Owned by Release and written by the release loader. Its key is `tag` with `tool` with `category`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. |
+| `tool` | text | The scan tool. |
+| `category` | text | The category of the findings, in your own words. |
+| `findings` | integer | The count of findings. |
+| `scanned_on` | text | The day of the scan. |
+| `source` | text | sarif for a row counted from a SARIF file, where the category is a level; sheet, or empty, for a row of the scans sheet. |
+
+## Release Decision
+
+Table `release_decision`. One decision a named person made about a release. Owned by Release and written by the release loader. Its key is `tag` with `kind`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `kind`, the key. |
+| `kind` | text | promotion, scan exception, or baseline confirmed. |
+| `decided_by` | text | Who decided. |
+| `text` | text | The decision, or where the exception is written down. |
+| `decided_at` | text | When it was recorded. |
+| `commit_id` | text | For a baseline confirmed, the commit the tag named when it was confirmed. |
+
+## Design Object
+
+Table `design_object`. One object of a database's design, as a reading of the catalog found it. Owned by Release and written by the release loader. Its key is `database` with `side` with `release` with `object_type` with `parent_object` with `object_name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `database` | text | The name the settings file's designs section gives the database. |
+| `side` | text | designed or delivered. |
+| `release` | text | The release's tag the reading is for. |
+| `object_type` | text | table, column, key, function, or stored procedure. |
+| `parent_object` | text | The table a column or a key is in; empty for the others. |
+| `object_name` | text | The name, with its schema where it is not `dbo`. |
+| `data_type` | text | A column's declared type; empty for the others. |
+| `read_at` | text | When the reading was taken. |
+
+## Design Finding
+
+Table `design_finding`. One finding of a release's database design audit or design check. Owned by Release and written by the release loader. Its key is `tag` with `finding`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `finding`, the key. |
+| `database` | text | The name the settings file's designs section gives it. |
+| `source` | text | audit or check, the command that found it. |
+| `finding` | text | The finding's id, which the findings list prints. |
+| `detail` | text | What was found, such as `not requested` or `the two types differ`. |
+| `change` | text | Each change whose request is not shown, with commas; else empty. |
+| `found_at` | text | When the command found it. |
+
+## Control Change
+
+Table `control_change`. The day from which the rule governs a branch, and who decided it. Owned by Governance and written by the governance loader. Its key is `branch`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. The key. |
+| `controlled_from` | text | The first day the rule governs commits on the branch. |
+| `decided_by` | text | Who decided the day. |
+| `reason` | text | Why the day was chosen. |
+| `recorded_at` | text | When the row was written. |
+
+## Control Commit
+
+Table `control_commit`. The commit from which the rule governs a converted branch, and who decided it. The commits it reaches are the branch's converted commits. Owned by Governance and written by the governance loader. Its key is `branch`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. The key. |
+| `commit_id` | text | The control commit's whole id. |
+| `decided_by` | text | Who decided the commit. |
+| `reason` | text | Why the commit was chosen. |
+| `recorded_at` | text | When the row was written. |
+
+## Converted Commit
+
+Table `converted_commit`. A commit the branch's control commit reaches, from the server's history of that commit. It reads converted in the branch list. Owned by Record and written by the code loader. Its key is `branch` with `commit_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. With commit_id, the key. |
+| `commit_id` | text | The converted commit's whole id. |
+
+## Commit Acceptance
+
+Table `commit_acceptance`. A named person's acceptance of a flagged commit on the integration branch. Owned by Governance and written by the governance loader. Its key is `branch` with `commit_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. With `commit_id`, the key. |
+| `commit_id` | text | The commit's id. |
+| `accepted_by` | text | Who accepted the commit. |
+| `reason` | text | Why it was accepted. |
+| `accepted_at` | text | When the acceptance was recorded. |
+
+## ATC Run
+
+Table `atc_run`. One run of ATC, as its store step recorded it in the evidence store. Owned by Pipeline and written by the collect loader. Its key is `folder`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run's folder under the evidence store. The key. |
+| `repository` | text | The repository the run examined. |
+| `project` | text | The project the pipeline is in. |
+| `definition_id` | text | The pipeline's id. |
+| `build_id` | text | The build's id. |
+| `job_attempt` | integer | The attempt of the job that produced the run. |
+| `branch` | text | The branch or the pull request merge ref the run examined. |
+| `commit_hash` | text | The commit the run examined. |
+| `job_status` | text | The job's status when the run was stored. |
+| `atc_version` | text | The ATC version that produced the run. |
+| `stored_at` | text | When the run was stored. |
+| `files` | integer | The count of evidence files the run record lists. |
+| `collected_at` | text | When the row was written. |
+
+## ATC Evidence
+
+Table `atc_evidence`. One ATC run whose evidence the collect has loaded into the store. Owned by Pipeline and written by the collect loader. Its key is `folder`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run's folder under the evidence store. The key. |
+| `loaded_at` | text | When the run's evidence was loaded. |
+
+## ATC Verification
+
+Table `atc_verification`. One record of a run's verification export. It ties a requirement to a test, with the result ATC read for it. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run the row came from. |
+| `position` | integer | The record's place in the export. With `folder`, the key. |
+| `requirement` | text | The requirement, blank for a test that names none or names one ATC did not find. |
+| `test_case` | text | The test case, blank for a requirement with no test. |
+| `procedure` | text | The test procedure. A test with no procedure has its result's class and name. |
+| `sub_case` | text | The sub-case of the test case. |
+| `by_hand` | integer | 1 when a person verified the requirement by hand. |
+| `result` | text | The test's result in ATC's words, such as PASS or FAIL. |
+| `status` | text | Whether the test ran, in ATC's words. |
+| `test_type` | text | The test type, in ATC's words. |
+| `environment` | text | The test environment the result came from. |
+| `result_time` | text | When the test ran. |
+| `requirement_type` | text | The requirement's level, in ATC's words. |
+
+## ATC Design
+
+Table `atc_design`. One record of a run's design trace. It ties a requirement to a design element. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run the row came from. |
+| `position` | integer | The record's place in the export. With `folder`, the key. |
+| `requirement` | text | The requirement, blank where the design element names none. |
+| `design_element` | text | The design element. |
+| `relation` | text | traced, orphan, unpopulated, or derived. |
+
+## ATC Test Total
+
+Table `atc_test_total`. The test counts of one test type in one run, from a test result summary. Owned by Pipeline and written by the collect loader. Its key is `folder` with `test_type` with `name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run the row came from. |
+| `test_type` | text | The test type, in ATC's words. ALL is the whole run. |
+| `name` | text | The summary's name. With `folder` and `test_type`, the key. |
+| `tests` | integer | The count of tests. |
+| `passes` | integer | The count that passed. |
+| `failures` | integer | The count that failed. |
+| `disabled` | integer | The count that were switched off. |
+| `seconds` | text | The seconds the tests took. |
+
+## ATC Source Trace
+
+Table `atc_source_trace`. One trace comment ATC found in a source file in one run. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run the row came from. |
+| `position` | integer | The record's place in the export. With `folder`, the key. |
+| `requirement` | text | The requirement the comment names. |
+| `design_element` | text | The design element the comment names. |
+| `file` | text | The source file, from the top of the repository where the settings file names the sources folder. |
+| `function` | text | The function the comment is on. |
+| `start_line` | integer | The first line of the function. |
+| `stop_line` | integer | The last line of the function. |
+| `status` | text | ATC's status for the trace, such as POPULATED or ORPHAN. |
+| `commit_hash` | text | The commit the run examined. |
+
+## ATC Implementation
+
+Table `atc_implementation`. Whether one requirement has code behind it in one run. Owned by Pipeline and written by the collect loader. Its key is `folder` with `requirement`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run the row came from. |
+| `requirement` | text | The requirement. With `folder`, the key. |
+| `state` | text | implemented, for a source file of its own or of a requirement beneath it, or unimplemented. |
+| `reason` | text | The reason ATC's files give for a requirement with no code. |
+
+## ATC Authorship
+
+Table `atc_authorship`. One author of one artifact, as a run's authorship export states it. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run the row came from. |
+| `position` | integer | The record's place in the export. With `folder`, the key. |
+| `artifact` | text | The artifact, such as a requirement or a test case. |
+| `kind` | text | The kind of artifact, in ATC's words. |
+| `author` | text | The author's name. |
+| `authored_at` | text | When the author committed the artifact. |
+| `commit_hash` | text | The commit the run examined. |
+
+## ATC Requirement Parent
+
+Table `atc_requirement_parent`. One parent of one requirement in one run, with the parent's specification. Owned by Pipeline and written by the collect loader. Its key is `folder` with `requirement` with `parent`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run the row came from. |
+| `requirement` | text | The requirement. |
+| `parent` | text | The parent as ATC traced it, blank where it names none. |
+| `level` | text | The requirement's level, in ATC's words. |
+| `verification_method` | text | How the requirement is verified. |
+| `specification` | text | The specification of the settings file the parent belongs to, blank for none. |
+
+## Delivery Bundle
+
+Table `delivery_bundle`. One Git bundle built from a release tag for delivery, with its checksum. Owned by Document and written by the document loader. Its key is `tag`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. The key. |
+| `commit_id` | text | The commit the tag marks in the repository bundled. |
+| `file` | text | The path of the bundle file. |
+| `sha256` | text | The SHA-256 of the bundle file when it was built. |
+| `built_at` | text | When the bundle was built. |
+
+## Work Item State Category
+
+Table `work_item_state_category`. A state of a work item type, with the category the server gives it. Owned by Record and written by the work-items loader. Its key is `type` with `state`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` | text | The work item type. With `state`, the key. |
+| `state` | text | The state's name. |
+| `category` | text | Proposed, InProgress, Resolved, Completed, or Removed, as the server gave it. |
+
+## Iteration
+
+Table `iteration`. An iteration of the project, as the server lists it, with its days. Owned by Record and written by the work-items loader. Its key is `path`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `path` | text | The iteration's path, written as a work item names it. The key. |
+| `start` | text | Its first day, YYYY-MM-DD, where the server gives one. |
+| `finish` | text | Its last day, YYYY-MM-DD, where the server gives one. |
+
+## Load Run
+
+Table `load_run`. One run of a loader, with when it ran and what it counted. Owned by Record and written by every loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The run's number, assigned by the store. |
+| `loader` | text | The loader's name, such as work-items. |
+| `started` | text | When the run started. |
+| `finished` | text | When the run finished. |
+| `counts` | text | The run's counts as JSON. |
+| `dry_run` | integer | 0, since a dry run rolls back and leaves no row. |
+
+## Work Item Release
+
+Table `work_item_release`. The earliest release that delivers a work item: the tag that reaches one of the commits the work item's completed pull requests brought, and the fewest commits. Owned by Record and written by the tags loader. Its key is `work_item_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `work_item_id` | integer | The work item. The key. |
+| `tag` | text | The release's tag. |
+| `repository` | text | The repository the tag is in. |
+| `tagged_at` | text | When the tag was made, as the tag record gives it. |
+
+## Pi Objective
+
+Table `pi_objective`. One PI objective from the release train's sheet, as one load read it. Each load keeps its rows. Owned by Record and written by the objectives loader. Its key is `id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The row's number, assigned by the store. The key. |
+| `increment` | text | The program increment. |
+| `area_path` | text | The team's area path. |
+| `objective` | text | The objective. |
+| `committed` | integer | 1 for a committed objective, 0 for an uncommitted one. |
+| `planned` | integer | The business value planned, from 1 to 10. |
+| `achieved` | integer | The business value achieved, from 1 to 10, if assessed. |
+| `loaded_at` | text | When the load ran. |
+
+## ATC Measure
+
+Table `atc_measure`. One measure of one ATC run: a numeric field of a summary export, such as the code coverage summary or the traceability summary, named by the export's kind and the field's path. Owned by Pipeline and written by the collect loader. Its key is `folder` with `kind` with `part` with `measure`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `folder` | text | The run's folder under the evidence store. |
+| `kind` | text | The export's kind, such as traceability-summary. |
+| `part` | text | The test type or the name the record gives, or empty. |
+| `measure` | text | The field's path in the record, such as the orphan count, `orphan_count`. |
+| `value` | real | The field's value; a flag is 1 or 0. |
+
+## Problem Declaration
+
+Table `problem_declaration`. The problems a release declared it ships with: its day and the count. Owned by Release and written by the release loader. Its key is `tag`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. The key. |
+| `declared_on` | text | The release's day, in UTC. |
+| `source` | text | baseline confirmed or tagged: where the day came from. |
+| `recorded_at` | text | When the declaration was recorded. |
+| `problems` | integer | The count of problems declared. |
+
+## Declared Problem
+
+Table `declared_problem`. One problem a release declared, with its state on the release's day. Owned by Release and written by the release loader. Its key is `tag` with `work_item_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `work_item_id`, the key. |
+| `work_item_id` | integer | The problem's work item. |
+| `type` | text | The work item's type. |
+| `title` | text | Its title on the release's day. |
+| `state` | text | Its state on the release's day. |
+| `category` | text | DR for a discrepancy report, empty for a defect. |
+
+## Release Value
+
+Table `release_value`. One value of a release's Software Version Description, from the CMDB. Owned by Release and written by the release loader. Its key is `tag` with `part` with `name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `part` and `name`, the key. |
+| `part` | text | field, component, or document. |
+| `name` | text | A field's name, a component's name, or a document's number. |
+| `value` | text | A field's value, or a document's revision. |
+| `detail` | text | A document's type and title. |
+| `record` | text | The CMDB type and attribute the value came from. |
+| `loaded_at` | text | When the sheet was loaded. |
+

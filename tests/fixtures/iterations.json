@@ -1,0 +1,42 @@
+{
+  "id": 53,
+  "identifier": "b2c51300-25fa-4391-bba3-5e24093a439d",
+  "name": "Example-Project",
+  "structureType": "iteration",
+  "hasChildren": true,
+  "path": "\\Example-Project\\Iteration",
+  "children": [
+    {
+      "id": 55,
+      "identifier": "bac9db20-acaf-4fd5-ad1b-7c78d1fb2295",
+      "name": "Iteration 1",
+      "structureType": "iteration",
+      "hasChildren": false,
+      "path": "\\Example-Project\\Iteration\\Iteration 1",
+      "attributes": {
+        "startDate": "2026-10-05T00:00:00Z",
+        "finishDate": "2026-10-16T00:00:00Z"
+      }
+    },
+    {
+      "id": 56,
+      "identifier": "4e180827-a658-4a61-a1e9-9fb59bb85e3e",
+      "name": "Iteration 2",
+      "structureType": "iteration",
+      "hasChildren": false,
+      "path": "\\Example-Project\\Iteration\\Iteration 2",
+      "attributes": {
+        "startDate": "2026-10-19T00:00:00Z",
+        "finishDate": "2026-10-30T00:00:00Z"
+      }
+    },
+    {
+      "id": 57,
+      "identifier": "5ce19ed1-7b33-4f47-8669-978f8111c633",
+      "name": "Iteration 3",
+      "structureType": "iteration",
+      "hasChildren": false,
+      "path": "\\Example-Project\\Iteration\\Iteration 3"
+    }
+  ]
+}

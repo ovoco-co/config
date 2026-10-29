@@ -1,0 +1,199 @@
+"""The component list of a change, the mark, and the release check."""
+
+import csv
+from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
+from pathlib import Path
+from typing import Any
+
+from cmkit import output, sheet
+from cmkit import settings as settings_module
+from cmkit.change import show
+from cmkit.record import store
+from cmkit.release import contents
+from cmkit.status import csvfile, moment
+
+COLUMNS = ["Kind", "Name", "Files", "Note"]
+CHECK_COLUMNS = ["Change", "Type", "Title", "Excerpt", "Produced at"]
+PRODUCED = "produced"
+
+
+@dataclass
+class Listed:
+    """A change's components, interfaces, and unmapped files."""
+
+    change: int
+    rows: list[dict[str, Any]] = field(default_factory=list)
+    unmapped: list[str] = field(default_factory=list)
+
+    def names(self) -> list[tuple[str, str]]:
+        """Return the kinds and names that go in the written file: the unmarked rows."""
+        return [(r["Kind"], r["Name"]) for r in self.rows if not r["Note"]]
+
+
+def component_of(path: str, lines: list[tuple[str, str]]) -> str | None:
+    """Return the component of the first pattern that fits the path, or None for none."""
+    for pattern, component in lines:
+        if fnmatchcase(path, pattern):
+            return component
+    return None
+
+
+def interfaces_of(found: set[str], known: list[tuple[str, str, str]]) -> list[str]:
+    """Return the names of the interfaces with a found component on either side, in order."""
+    return sorted(name for name, a, b in known if a in found or b in found)
+
+
+def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Listed:
+    """Return the components and interfaces of a change, with the files that fit no pattern.
+
+    Outcomes per file: counted for its component, or named as unmapped. A marked component is
+    shown with its reason and brings in no interface.
+    """
+    with store.connect(folder) as db:
+        moment.of(db, "files")
+        moment.of(db, "map")
+        lines = [
+            (str(p), str(c))
+            for p, c in db.execute("SELECT pattern, component FROM component_map ORDER BY position")
+        ]
+        known = [
+            (str(n), str(a), str(b))
+            for n, a, b in db.execute("SELECT name, side_a, side_b FROM interface")
+        ]
+        marks = {
+            str(component): f"not affected: {reason} ({by})"
+            for component, reason, by in db.execute(
+                "SELECT component, reason, marked_by FROM excerpt_mark WHERE change_id = ?",
+                (change_id,),
+            )
+        }
+    change = show.change(settings, folder, change_id)
+    commits = {
+        commit for pr in change.pull_requests if pr.status == "completed" for commit in pr.commits
+    }
+    with store.connect(folder) as db:
+        files = sorted(
+            {
+                str(path)
+                for commit in commits
+                for (path,) in db.execute(
+                    "SELECT path FROM commit_file WHERE commit_id = ?", (commit,)
+                )
+            }
+        )
+    counts: dict[str, int] = {}
+    listed = Listed(change_id)
+    for path in files:
+        component = component_of(path, lines)
+        if component is None:
+            listed.unmapped.append(path)
+        else:
+            counts[component] = counts.get(component, 0) + 1
+    for component in sorted(counts):
+        note = marks.get(component, "")
+        listed.rows.append(
+            dict(zip(COLUMNS, ("component", component, counts[component], note), strict=True))
+        )
+    affected = {c for c in counts if c not in marks}
+    for name in interfaces_of(affected, known):
+        listed.rows.append(dict(zip(COLUMNS, ("interface", name, "", ""), strict=True)))
+    return listed
+
+
+def produce(settings: settings_module.Settings, folder: Path, listed: Listed, at: str) -> Path:
+    """Write the names file for a change and the excerpt row, and return the file's path."""
+    reports = settings.output_folder / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    path = reports / f"excerpt-{listed.change}-{csvfile.stamp(at)}.csv"
+    count = 1
+    while path.exists():
+        count += 1
+        path = reports / f"excerpt-{listed.change}-{csvfile.stamp(at)}-{count}.csv"
+    names = listed.names()
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["Kind", "Name"])
+        writer.writerows(names)
+    with store.connect(folder) as db:
+        db.execute(
+            "INSERT INTO excerpt (change_id, produced_at, components, interfaces, unmapped, file)"
+            " VALUES (?,?,?,?,?,?)",
+            (
+                listed.change,
+                at,
+                sum(1 for kind, _ in names if kind == "component"),
+                sum(1 for kind, _ in names if kind == "interface"),
+                len(listed.unmapped),
+                output.shown(path, folder),
+            ),
+        )
+    return path
+
+
+def spelled(folder: Path, component: str) -> str | None:
+    """Return the component as the map spells it, or None when the map has no such component."""
+    with store.connect(folder) as db:
+        for (name,) in db.execute("SELECT DISTINCT component FROM component_map"):
+            if sheet.key(str(name)) == sheet.key(component):
+                return str(name)
+    return None
+
+
+def mark(
+    folder: Path, change_id: int, component: str, reason: str, by: str, at: str
+) -> tuple[str, str] | None:
+    """Record, or replace, a component's mark as not affected by a change.
+
+    Returns who made the mark it replaced and its reason, or None where there was none.
+    """
+    with store.connect(folder) as db:
+        before = db.execute(
+            "SELECT marked_by, reason FROM excerpt_mark WHERE change_id = ?"
+            " AND lower(component) = lower(?)",
+            (change_id, component),
+        ).fetchone()
+        db.execute(
+            "INSERT OR REPLACE INTO excerpt_mark VALUES (?,?,?,?,?)",
+            (change_id, component, reason, by, at),
+        )
+    return (str(before[0]), str(before[1])) if before else None
+
+
+def clear(folder: Path, change_id: int, component: str) -> bool:
+    """Remove a component's mark for a change, and return whether it had one."""
+    with store.connect(folder) as db:
+        gone = db.execute(
+            "DELETE FROM excerpt_mark WHERE change_id = ? AND lower(component) = lower(?)",
+            (change_id, component),
+        )
+        return bool(gone.rowcount)
+
+
+def check(
+    settings: settings_module.Settings, folder: Path, tag: str, since: str | None
+) -> list[dict[str, Any]]:
+    """Return each change a release installs with the state of its latest component list.
+
+    Outcomes per change: produced; unmapped files, when its latest list named one; not produced.
+    """
+    installed = contents.rows(settings, folder, tag, since)
+    with store.connect(folder) as db:
+        latest = {
+            int(change): (str(at), int(unmapped))
+            for change, at, unmapped in db.execute(
+                "SELECT change_id, produced_at, unmapped FROM excerpt ORDER BY id"
+            )
+        }
+    result = []
+    for row in installed.rows:
+        at, unmapped = latest.get(int(row["Change"]), ("", 0))
+        state = "not produced" if not at else "unmapped files" if unmapped else PRODUCED
+        values = (row["Change"], row["Type"], row["Title"], state, at)
+        result.append(dict(zip(CHECK_COLUMNS, values, strict=True)))
+    return result
+
+
+def flagged(rows: list[dict[str, Any]]) -> bool:
+    """Return whether a change's component list is missing or names an unmapped file."""
+    return any(r["Excerpt"] != PRODUCED for r in rows)

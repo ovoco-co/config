@@ -1,0 +1,137 @@
+{
+ "count": 6,
+ "value": [
+  {
+   "pullRequestId": 44,
+   "status": "completed",
+   "title": "Tidy with no change",
+   "sourceRefName": "refs/heads/nolink-182648",
+   "targetRefName": "refs/heads/DevMaster",
+   "creationDate": "2026-10-10T23:26:52.7463606Z",
+   "closedDate": "2026-10-10T23:28:09.711635Z",
+   "completionOptions": {
+    "mergeStrategy": "noFastForward"
+   },
+   "lastMergeCommit": {
+    "commitId": "abfdd37c7a5ab3276a0719185e342b722ae66161"
+   },
+   "lastMergeSourceCommit": {
+    "commitId": "d4208c471c65e9f9650dfc8754956c3e2f71a606"
+   },
+   "createdBy": {
+    "displayName": "Artist"
+   },
+   "closedBy": null
+  },
+  {
+   "pullRequestId": 43,
+   "status": "completed",
+   "title": "Planning window column",
+   "sourceRefName": "refs/heads/218",
+   "targetRefName": "refs/heads/DevMaster",
+   "creationDate": "2026-10-10T23:26:51.4351875Z",
+   "closedDate": "2026-10-10T23:28:06.8880148Z",
+   "completionOptions": {
+    "mergeStrategy": "noFastForward"
+   },
+   "lastMergeCommit": {
+    "commitId": "168611010fd8bbf7508a91262fd95435147b9f1e"
+   },
+   "lastMergeSourceCommit": {
+    "commitId": "252eb124c80033034370f48b47823c50f485d03c"
+   },
+   "createdBy": {
+    "displayName": "Artist"
+   },
+   "closedBy": null
+  },
+  {
+   "pullRequestId": 38,
+   "status": "completed",
+   "title": "Wrong board",
+   "sourceRefName": "refs/heads/223",
+   "targetRefName": "refs/heads/DevMaster",
+   "creationDate": "2026-10-06T23:00:41.3197835Z",
+   "closedDate": "2026-10-10T23:26:50.0206044Z",
+   "completionOptions": {
+    "mergeStrategy": "noFastForward"
+   },
+   "lastMergeCommit": {
+    "commitId": "a7f3467fb5293d85f718a3c0e8855df7eea75c85"
+   },
+   "lastMergeSourceCommit": {
+    "commitId": "7bf1a441445209052b99380e2dc2cb9a7f3a11e0"
+   },
+   "createdBy": {
+    "displayName": "Artist"
+   },
+   "closedBy": null
+  },
+  {
+   "pullRequestId": 37,
+   "status": "completed",
+   "title": "Flicker fix",
+   "sourceRefName": "refs/heads/222",
+   "targetRefName": "refs/heads/DevMaster",
+   "creationDate": "2026-10-06T22:58:37.2860152Z",
+   "closedDate": "2026-10-10T23:26:53.0792774Z",
+   "completionOptions": {
+    "mergeStrategy": "noFastForward"
+   },
+   "lastMergeCommit": {
+    "commitId": "3d27766f8846120a03a9ce46436221b5a494bec5"
+   },
+   "lastMergeSourceCommit": {
+    "commitId": "7bca0ac0340e629bb93a16dc7c627b4cd398b4e2"
+   },
+   "createdBy": {
+    "displayName": "Artist"
+   },
+   "closedBy": null
+  },
+  {
+   "pullRequestId": 36,
+   "status": "completed",
+   "title": "Last leg fix",
+   "sourceRefName": "refs/heads/artist/last-leg",
+   "targetRefName": "refs/heads/DevMaster",
+   "creationDate": "2026-10-06T22:58:37.0551765Z",
+   "closedDate": "2026-10-10T23:26:53.6219339Z",
+   "completionOptions": {
+    "mergeStrategy": "noFastForward"
+   },
+   "lastMergeCommit": {
+    "commitId": "8657b71bd4747f127929f86cdd925f535eb53031"
+   },
+   "lastMergeSourceCommit": {
+    "commitId": "1e86c05141d505e20c0ae3325286324665a322fc"
+   },
+   "createdBy": {
+    "displayName": "Artist"
+   },
+   "closedBy": null
+  },
+  {
+   "pullRequestId": 34,
+   "status": "completed",
+   "title": "Route summary",
+   "sourceRefName": "refs/heads/217",
+   "targetRefName": "refs/heads/DevMaster",
+   "creationDate": "2026-10-06T22:58:35.941959Z",
+   "closedDate": "2026-10-10T23:26:54.0828015Z",
+   "completionOptions": {
+    "mergeStrategy": "noFastForward"
+   },
+   "lastMergeCommit": {
+    "commitId": "5efa8722a49bc938c60c3c2d0974e93e3c1e05da"
+   },
+   "lastMergeSourceCommit": {
+    "commitId": "2e3a528bf086fc6dda29ad19506a776e67b4f66d"
+   },
+   "createdBy": {
+    "displayName": "Artist"
+   },
+   "closedBy": null
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+# Release Files
+
+This page shows the layout of the scans sheet, which `cm release scans` reads, and says how the kit reads a scanner's own file and a media folder. It also shows the release values sheet, which `cm release values` reads, and the section files of a Software Version Description. [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md), [Record And Verify Media](../Tasks/Record-And-Verify-Media.md), and [Write The Software Version Description](../Tasks/Write-The-Software-Version-Description.md) give the steps.
+
+## Scans Sheet
+
+The sheet is a CSV file, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names, in any order. The sheet has one row for a scan tool and a category of finding.
+
+```text
+Tool,Category,Findings,Scanned On
+Static scan,I,0,2026-10-10
+Static scan,II,2,2026-10-10
+```
+
+| Column | Contents |
+| --- | --- |
+| `Tool` | The scan tool's name |
+| `Category` | The category of finding, as the tool or you name it |
+| `Findings` | The count of findings the tool reported in that category, as a whole number. Write 0 for none |
+| `Scanned On` | The day of the scan, written as year, month, and day with hyphens |
+
+The kit skips a row with an empty cell, a count that is no whole number, a date written another way, and a row that repeats a tool and category from a row above it. A sheet with a skipped row is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run prints `A real run would write nothing: correct the skipped rows first` in its place.
+
+## Scanner File
+
+`cm release scans` also reads a file in the SARIF format, version 2.1.0, which is a JSON file that many scan tools can write. Give the command that file in place of a sheet, and the kit counts the findings itself. The kit tells a SARIF file from a sheet by the file's first character, which is `{` in a SARIF file. One load replaces the release's scan results, so where more than one tool wrote a file, give the command each file's path. One load takes a sheet or SARIF files, and not both. Where one tool wrote a SARIF file and another gave you counts, write both tools' counts in the sheet and load the sheet.
+
+A SARIF file has one or more runs, and a run names its tool and lists its results. The kit makes the same rows a sheet has, from these parts of the file.
+
+| Row | Taken from |
+| --- | --- |
+| `Tool` | The name of the run's tool, at `tool.driver.name`. The counts of runs with the same tool name are added up, across the files given |
+| `Category` | The level of a result, which is `error`, `warning`, `note`, or `none`. A result without a level takes the default level of its rule, and `warning` where the rule has none |
+| `Findings` | The count of results at that level. The kit writes a row with 0 for `error`, `warning`, and `note` when the run has no result at that level, and a row for `none` only when a result has it |
+| `Scanned On` | The day in the latest `endTimeUtc` of the run's `invocations`. Where the run has none, give the day with `--scanned-on <day>`, which goes for each run that has none |
+
+The kit leaves out a result whose `kind` is other than `fail`, such as `pass`. It also leaves out a result the file marks as suppressed, unless the suppression is `underReview` or `rejected`.
+
+The kit refuses a file it cannot count, and leaves the release's earlier scan results as they were. That covers a file that is no SARIF file, a run that names no tool, and a run with no `results` list, which the format uses for a scan that did not finish.
+
+The kit read a SARIF file that the tool ruff wrote. A file written by your own scan tools is still to be tried.
+
+## Blocking Categories
+
+The `blocking_categories` line of the settings file names the categories that stop a release. The kit compares a row's `Category` with that line without regard to capital letters. Without the line, a finding in any category stops a release. [Settings File](Settings-File.md) describes the line.
+
+With a SARIF file, the categories are the levels, so the `blocking_categories` line of the settings file names levels, such as `["error"]`. A line that names only a sheet's categories, such as `["I", "II"]`, matches no level. A release whose results came from a SARIF file then reads `clear` whatever the file's findings.
+
+## Media Folder
+
+`cm release media` and `cm release verify` each read a folder. The kit reads each file under the folder, in its subfolders too, and names a file by its path under the folder with forward slashes. Keep the media's files alone in the folder, since the kit records each file it finds there.
+
+## Release Values Sheet
+
+`cm release values` reads this sheet. CMDB-kit's exchange writes it from the CMDB's release records, as `release-values.csv`, with rows for each release whose record names its tag. It gives the values of each release's Software Version Description that the CMDB keeps. Load the sheet as the exchange wrote it, since a value edited by hand no longer matches the record it names.
+
+```text
+Tag,Part,Name,Value,Detail,Record
+Release-1.0,field,DocNumber,EXT0000599,,Information.documentNumber
+Release-1.0,field,DiskDate,2026-10-28,,Release.diskDate
+Release-1.0,component,Mission Planner,,,Baseline.components
+Release-1.0,document,SRS-1,A,SRS,Information.revision
+```
+
+| Column | Contents |
+| --- | --- |
+| `Tag` | The release's tag |
+| `Part` | `field` for a value of the title page and of section 1.1, `component` for a component of the release's baseline, which section 3.1 lists, and `document` for a document of the baseline, which section 3.5 lists |
+| `Name` | The value's name, such as `DocNumber`, for a field. The component's name, or the document's number, for the other parts |
+| `Value` | The value, for a field. The document's revision, for a document |
+| `Detail` | The document's type and title, for a document. Empty for the other parts |
+| `Record` | The record and attribute the value came from in the CMDB, such as `Information.documentNumber`. The command prints it beside each value |
+
+The kit skips a row with no `Tag`, `Part`, or `Name`, and a row whose `Part` is another word. A sheet with a skipped row is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run prints `A real run would write nothing: correct the skipped rows first` in its place.
+
+## Section Files
+
+`cm release svd` reads the text of each section the records do not hold from a Markdown file in the folder the settings file's `svd.sections_folder` line names. A file is named for its section's number and title, and the folder has one for each of these sections. A file has the section's text alone, since the kit writes each section's heading. Markdown paragraphs, lists, and tables go into the document as written.
+
+| File | What its text gives |
+| --- | --- |
+| `1.2 System Overview.md` | The system's purpose and nature, its history, and the documents it is described in |
+| `1.3 Document Overview.md` | The document's purpose and contents, and any security or privacy points in its use |
+| `2 Referenced Documents.md` | Each document the description refers to, by number, title, revision, and date |
+| `3.4 Adaptation Data.md` | The data the release installs that a site sets for itself, and what changed in it since the earlier release |
+| `3.6 Installation Instructions.md` | How to install the release, with the steps to take before and after, and how to tell that it worked |
+| `4 Notes.md` | The terms and abbreviations the description uses, and other notes the reader needs |
+
+A section listed on the settings file's `svd.tailored_out` line needs no file. The kit writes its text in place of the other sections from the records, and reads no file for them.

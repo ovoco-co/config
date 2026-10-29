@@ -1,0 +1,413 @@
+SVN-fs-dump-format-version: 2
+
+UUID: 59317e70-5b46-4090-b37a-bf6d693240ca
+
+Revision-number: 0
+Prop-content-length: 56
+Content-length: 56
+
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.136521Z
+PROPS-END
+
+Revision-number: 1
+Prop-content-length: 114
+Content-length: 114
+
+K 10
+svn:author
+V 4
+mvey
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.239570Z
+K 7
+svn:log
+V 15
+Make the layout
+PROPS-END
+
+Node-path: branches
+Node-kind: dir
+Node-action: add
+Prop-content-length: 10
+Content-length: 10
+
+PROPS-END
+
+
+Node-path: tags
+Node-kind: dir
+Node-action: add
+Prop-content-length: 10
+Content-length: 10
+
+PROPS-END
+
+
+Node-path: trunk
+Node-kind: dir
+Node-action: add
+Prop-content-length: 10
+Content-length: 10
+
+PROPS-END
+
+
+Revision-number: 2
+Prop-content-length: 126
+Content-length: 126
+
+K 10
+svn:author
+V 4
+mvey
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.336321Z
+K 7
+svn:log
+V 27
+Add the readme and the data
+PROPS-END
+
+Node-path: trunk/data.txt
+Node-kind: file
+Node-action: add
+Text-content-md5: 5bbf5a52328e7439ae6e719dfe712200
+Text-content-sha1: c7059bb19433cc3cabaa6236c83d56668a843dd2
+Prop-content-length: 10
+Text-content-length: 4
+Content-length: 14
+
+PROPS-END
+one
+
+
+Node-path: trunk/readme.txt
+Node-kind: file
+Node-action: add
+Text-content-md5: 658aa3e7426a8afdf434d6cea6d3b7e3
+Text-content-sha1: 62fdf2e3c9819f128785bd6fdf130e058d356870
+Prop-content-length: 10
+Text-content-length: 8
+Content-length: 18
+
+PROPS-END
+Read me
+
+
+Revision-number: 3
+Prop-content-length: 117
+Content-length: 117
+
+K 10
+svn:author
+V 4
+rfen
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.417989Z
+K 7
+svn:log
+V 18
+Add a second value
+PROPS-END
+
+Node-path: trunk/data.txt
+Node-kind: file
+Node-action: change
+Text-content-md5: 2094b601daac3d68f5aed51d3c20f7cd
+Text-content-sha1: c708d7ef841f7e1748436b8ef5670d0b2de1a227
+Text-content-length: 8
+Content-length: 8
+
+one
+two
+
+
+Revision-number: 4
+Prop-content-length: 129
+Content-length: 129
+
+K 10
+svn:author
+V 4
+MVey
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.536796Z
+K 7
+svn:log
+V 30
+Rename the data file to values
+PROPS-END
+
+Node-path: trunk/values.txt
+Node-kind: file
+Node-action: add
+Node-copyfrom-rev: 3
+Node-copyfrom-path: trunk/data.txt
+Text-copy-source-md5: 2094b601daac3d68f5aed51d3c20f7cd
+Text-copy-source-sha1: c708d7ef841f7e1748436b8ef5670d0b2de1a227
+
+
+Node-path: trunk/data.txt
+Node-action: delete
+
+
+Revision-number: 5
+Prop-content-length: 123
+Content-length: 123
+
+K 10
+svn:author
+V 4
+mvey
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.657273Z
+K 7
+svn:log
+V 24
+Branch line-a from trunk
+PROPS-END
+
+Node-path: branches/line-a
+Node-kind: dir
+Node-action: add
+Node-copyfrom-rev: 4
+Node-copyfrom-path: trunk
+
+
+Revision-number: 6
+Prop-content-length: 124
+Content-length: 124
+
+K 10
+svn:author
+V 4
+rfen
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.712699Z
+K 7
+svn:log
+V 25
+Name line a in its readme
+PROPS-END
+
+Node-path: branches/line-a/readme.txt
+Node-kind: file
+Node-action: change
+Text-content-md5: 6550af27b68a1af372e683c3cac95ebe
+Text-content-sha1: f8cf19bb085340a71b92857013bab63cfd9ebcb1
+Text-content-length: 15
+Content-length: 15
+
+Read me
+Line a
+
+
+Revision-number: 7
+Prop-content-length: 105
+Content-length: 105
+
+K 10
+svn:author
+V 4
+mvey
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.853850Z
+K 7
+svn:log
+V 7
+Tag 1.0
+PROPS-END
+
+Node-path: tags/1.0
+Node-kind: dir
+Node-action: add
+Node-copyfrom-rev: 6
+Node-copyfrom-path: trunk
+
+
+Revision-number: 8
+Prop-content-length: 116
+Content-length: 116
+
+K 10
+svn:author
+V 4
+rfen
+K 8
+svn:date
+V 27
+2026-10-21T16:52:47.911057Z
+K 7
+svn:log
+V 17
+Add a third value
+PROPS-END
+
+Node-path: trunk/values.txt
+Node-kind: file
+Node-action: change
+Text-content-md5: deed54b823522e0525693b090363f9df
+Text-content-sha1: 98ce56098daf1a2ffe03a0d108ea841f1e4e6c69
+Text-content-length: 14
+Content-length: 14
+
+one
+two
+three
+
+
+Revision-number: 9
+Prop-content-length: 123
+Content-length: 123
+
+K 10
+svn:author
+V 4
+MVey
+K 8
+svn:date
+V 27
+2026-10-21T16:52:48.039922Z
+K 7
+svn:log
+V 24
+Branch line-b from trunk
+PROPS-END
+
+Node-path: branches/line-b
+Node-kind: dir
+Node-action: add
+Node-copyfrom-rev: 8
+Node-copyfrom-path: trunk
+
+
+Revision-number: 10
+Prop-content-length: 105
+Content-length: 105
+
+K 10
+svn:author
+V 4
+mvey
+K 8
+svn:date
+V 27
+2026-10-21T16:52:48.163420Z
+K 7
+svn:log
+V 7
+Tag 1.1
+PROPS-END
+
+Node-path: tags/1.1
+Node-kind: dir
+Node-action: add
+Node-copyfrom-rev: 9
+Node-copyfrom-path: trunk
+
+
+Revision-number: 11
+Prop-content-length: 128
+Content-length: 128
+
+K 10
+svn:author
+V 4
+rfen
+K 8
+svn:date
+V 27
+2026-10-21T16:52:48.225876Z
+K 7
+svn:log
+V 29
+Correct the readme in tag 1.1
+PROPS-END
+
+Node-path: tags/1.1/readme.txt
+Node-kind: file
+Node-action: change
+Text-content-md5: bf5c137dd94697b075aec84a2615b875
+Text-content-sha1: 7dc92db25f3557b71207e01a018f076e74eb9487
+Text-content-length: 25
+Content-length: 25
+
+Read me
+Fixed in the tag
+
+
+Revision-number: 12
+Prop-content-length: 108
+Content-length: 108
+
+K 8
+svn:date
+V 27
+2026-10-21T16:52:48.296292Z
+K 7
+svn:log
+V 34
+A revision whose author is removed
+PROPS-END
+
+Node-path: trunk/readme.txt
+Node-kind: file
+Node-action: change
+Text-content-md5: 68e8d04c865fbf06d30280b670d45e26
+Text-content-sha1: 5f8af767b368625dcffc9652951a6a1535afb643
+Text-content-length: 27
+Content-length: 27
+
+Read me
+Loaded from a dump
+
+
+Revision-number: 13
+Prop-content-length: 120
+Content-length: 120
+
+K 10
+svn:author
+V 4
+rfen
+K 8
+svn:date
+V 27
+2026-10-21T16:52:48.375349Z
+K 7
+svn:log
+V 21
+Add a value on line b
+PROPS-END
+
+Node-path: branches/line-b/values.txt
+Node-kind: file
+Node-action: change
+Text-content-md5: 6fe10b4fb8bc62ff4c0e1364bf48ccf8
+Text-content-sha1: 6b868c1ce1f657f576c25282c1c86d32dccfc3a7
+Text-content-length: 19
+Content-length: 19
+
+one
+two
+three
+four
+
+

@@ -1,0 +1,15 @@
+{
+  "count": 2,
+  "value": [
+    {
+      "id": "88bfbeff-8b5a-49f6-9968-4d74db6e8990",
+      "providerDisplayName": "[Example-Project]\\Example-Project Team",
+      "isContainer": true
+    },
+    {
+      "id": "a1d3b4c7-52a0-4097-81cf-e8fede1025f9",
+      "providerDisplayName": "[Example-Project]\\Project Administrators",
+      "isContainer": true
+    }
+  ]
+}

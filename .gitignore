@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+output/
+.env
+mutants/
+build/
+
+# Source files stay on this computer and out of the repository.
+src/
+
+# The workspace folder stays on the development computer.
+/cm-workspace/
+

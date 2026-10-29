@@ -1,0 +1,1365 @@
+# Reports
+
+This page explains what the kit's commands print, line by line and column by column. A command prints lines or a table for a person. Each time the kit prints is in UTC and ends with a `Z`. Where a report counts days, or says a day is past, it uses the day on the computer's own clock.
+
+With `--json` after `cm`, a command that prints a list, a report, or a load report prints it as JSON for a script. For most tables the names in the JSON are the column names on this page. The table itself is under `rows`, and each line printed round it has a name of its own, such as `as_of` for the `As of` line. Some results use names of their own, among them the record types and the items of a transfer request, so look at one result before you write a script against it. The JSON of the gate has the commit's row, with the flagged rows beneath it and the path of the evidence file.
+
+A command that records one decision, and on a real run prints one line, prints that line either way. [Commands](Commands.md) lists the exit codes of each command. The sections follow the modules in the order [Kit Overview](../Overviews/Kit-Overview.md) lists them.
+
+## Store Status
+
+`cm record start` prints a line for each part it made. The lines are `Made` and the folder, `Wrote settings.toml`, and `Created record.db with` and the count of record types. A part the folder had is followed by `kept`. Where the store lacks a table for a record type of the kit, the line `Added`, the count, and `record types to record.db` comes first. The last line is `Run cm record resume to see the next step`. On a folder started with the same values it prints the folder and `is already started; nothing changed`. Where the file states a value otherwise, it prints `settings.toml differs from the values given; nothing changed` and a line for each difference, such as `workspace.network: the file has east, start was given south`. With `--dry-run` each line starts with `Would`, and the last is `Dry run: nothing written`.
+
+`cm record resume` prints a table with a row for each step the folder shows done, with the columns `Step`, `State`, and `Shown by`. `Step` is the page's title. `State` is `done`, or `findings` where the step's check found rows for you to act on. `Shown by` says what in the folder shows the step done, and for findings their count and the page. Under the table it prints the next step and the lines this table gives.
+
+| Line | Meaning |
+| --- | --- |
+| `Next:` | The title of the first page not done |
+| `Page:` | The page's file under `docs/Tasks` |
+| `Run:` | The command that does the step, with the newest tag filled in for a release step. A value in angle brackets is yours to give. Absent where the step is done on the server's web pages or in a repository |
+| `Set <token-variable> first` | The next step reads the server, and the terminal has no token |
+| `Not seen from this folder:` | The pages done elsewhere whose result the folder cannot show |
+| `Other work in the store:` | The sections of the manual outside the walk that the store has records of, each with its count, and those the settings file names a section for. The walk is the order of pages `cm record resume` checks, as [Find The Next Step](../Tasks/Find-The-Next-Step.md) gives it |
+
+With `--run`, it prints `Running:` and the command, then what that command prints.
+
+`cm record restart` prints `Rows to empty:` with a line for each record type that has rows, its name and its count. A record type that keeps a person's decision, which no load brings back, has `(a person's decision; no load brings it back)` after its count. `Output to empty:` names the output folder, with a line for each entry in it, and a folder's count of files. `Kept:` lists `settings.toml` and the other entries the command keeps, with `cm-decisions.json` marked `(the gate reads it into the store)`. Then it asks. After `yes` it prints `Emptied`, the count of record types, and the output folder, then `Next:` and `Page:` with the first page to do again. A file it could not remove is on a line of its own that starts `Could not remove`. On a folder with no row and no output it prints `Nothing to empty in` and the folder. With `--dry-run` the last line is `Dry run: nothing emptied`.
+
+`cm record create` prints `Created record.db with`, then the count of record types. Run on a store that exists, it prints `record.db exists; nothing changed`, or `record.db exists; added` with the count of record types and of columns it added.
+
+`cm record status` prints one row for a record type, with the columns `Record type` and `Rows`. `cm record types` prints one row for a field of a record type, with the columns `Record type`, `Field`, `Type`, and `Description`. [Records](Records.md) is the same list as a page.
+
+## Load Report
+
+`cm record load work-items` and `cm record load code` print this report. The kit also writes it to `output/reports/<loader>-<time>.json`, where `<loader>` is `work-items` or `code` and `<time>` is when the load ran. Each load of a sheet writes its report there too, under its own loader's name. A dry run writes no report file. The scans load is the exception and writes no report file. A sheet that was not loaded, for a skipped row, leaves no report file either.
+
+The expected, services, submissions, scans, map, and interfaces sheets are loaded whole or not at all, and so is the CDRL list. A report of such a sheet with a skipped row has the line `Nothing written: correct the skipped rows and load the sheet again`, or on a dry run `A real run would write nothing: correct the skipped rows first`, and has no `Kept` line. The expected and services reports then leave out their `Added`, `Changed`, `Removed`, and `Unchanged` lines too. The store is then as it was.
+
+| Line | Meaning |
+| --- | --- |
+| `Load <loader>, <start> to <end>` | The loader that ran, with the times it started and ended |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read` | What the server returned. The work item load counts work items by type, and the project's iterations as `iteration`. Where the settings file names a field for the load to read, such as the `requirement_field` line of the `atc` section, the line ends with `work_item_field` and the count of field values the server returned. The code load counts commits and pull requests, as in `commit 13, pull_request 4`. Its pull request figure is one count of the active, the completed, and the abandoned pull requests into the integration branch. Where a control commit is recorded for the branch, the line has `converted_commit` too, with the count of commits the control commit reaches, and 0 where the server does not list that commit on the branch. Where the settings file names a further repository under `code.repositories`, the line counts each repository apart, as `commit in <repository> 13, pull_request in <repository> 4`. It shows `converted_commit in <repository>` for a repository whose branch has a recorded control commit |
+| `New` | The rows written to each table. A table reads 0 when the server had no fact for it that the store lacked. `work_item_field` counts the field values the store lacked, so it is above 0 on the first load after a field's line is added and on a load after a value changed on the server. `iteration` counts the iterations the store lacked. On a work item load with `--reload`, `filled` counts the revisions the store had whose values the load filled. The work item load also writes each type's states with their categories, which this line does not count |
+| `Parents absent from the store` | Work items whose parent is missing from the store, or `none` |
+| `Absent from the server` | Work items in the store that the server did not return, or `none` |
+| `States the server no longer lists` | Present where the store has a category for a state its type no longer lists, each as `<type>: <state>`. The store keeps the category it had |
+
+The work item load exits 1 when the `Parents absent from the store` line or the `Absent from the server` line names a work item, or a `States the server no longer lists` line names a state. A parent can be missing when it is in another project. A work item can be absent from the server when it was deleted or moved there.
+
+## Tag Load Report
+
+`cm record load tags` prints this report and writes it to `output/reports/tags-<time>.json`.
+
+| Line | Meaning |
+| --- | --- |
+| `Load tags, <start> to <end>` | The times the load started and ended |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read` | The count of tags the server returned. Where the settings file names a further repository, the line counts each repository apart, as `tag in <repository> 3` |
+| `New` | The count of tags the store did not have, and of rows written for the commits that added and moved tags reach |
+| `Moved tags` | Tags that mark another commit than when they were loaded, or that the load read from another repository the settings file names, or `none`. The kit replaces the tag's row and its commits. [Settings File](Settings-File.md) says under Code Repositories Section how the load treats a tag of a repository the settings file does not name |
+| `Absent from the server` | Tags in the store that the server did not return, or `none`. The kit deletes such a tag from the store, so the next load does not list it again |
+
+The load exits 1 when the `Moved tags` line or the `Absent from the server` line names a tag.
+
+## Objectives Load Report
+
+`cm record load objectives` prints this report.
+
+| Line | Meaning |
+| --- | --- |
+| `Load objectives from`, then the sheet and the time | The sheet read, and the time the load gives each row it writes |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read`, then each increment with a count | The objectives read for each increment |
+| `Skipped line`, then a line and a fault | A row the load skipped, and why. One line for each |
+| `Nothing written: correct the skipped rows and load the sheet again` | Present where a row was skipped. The store is unchanged |
+
+The load exits 1 when it skipped a row.
+
+## Files Load Report
+
+`cm record load files` prints this report. It also writes the report to `output/reports/files-<time>.json`.
+
+| Line | Meaning |
+| --- | --- |
+| `Load files, <start> to <end>` | The times the load started and ended |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read` | The count of commits on the integration branch in the store |
+| `New` | The count of commits read in this load, and of files written for them |
+| `Counted` | Present where the `code` section has a `clone` line. The count of commits whose line counts the load read from the clone in this load. It counts those it read in this load and those an earlier load read with no counts |
+| `Not counted` | Present with `Counted`. Each commit the clone did not have and could not fetch from the server, by its id, or `none` |
+
+## Field List
+
+`cm record fields` prints a row for each field of the work item type, with the columns `Field`, `Reference name`, and `Allowed values`, by the field's name. `Allowed values` has the values a field with a fixed list takes, divided by semicolons, and is empty for another field.
+
+## Record Lookup
+
+`cm record find` prints one line for each record the checksum matches. The line gives the kind of record, then the record, such as `document revision SDD rev C`, `submission CDRL A001 due 2026-11-01`, `transfer item north-3 report.pdf (before crossing)`, or `ATC run <run-folder>: reports/r.html`. Where it matches none, it prints the checksum and `matches no record`.
+
+## Model Files
+
+`cm record model` prints the paths of the files it wrote under `output/cameo`.
+
+| File | Columns | Rows |
+| --- | --- | --- |
+| `elements.csv` | `Kind`, `Name`, `View` | One for a capability, a module, or a record type. For a module, `View` names the framework view the module creates. For a record type it reads `Rs-If Resources Information Model`, and for a capability it is empty |
+| `relations.csv` | `From`, `Relation`, `To` | One for a module and the capability it serves, and one for a module and a record type it owns |
+| `model.xmi` | A UML file with no columns | The same elements and relations as packages, with a record type's fields as attributes. [Export The Model To Cameo](../Tasks/Export-The-Model-To-Cameo.md) describes it |
+
+## Record Export
+
+`cm record export` prints one row for a file it wrote, with the columns `Record type`, `File`, and `Rows`, then `Wrote` and the path of the manifest. With `--json` it prints the manifest. [Record Export Files](Record-Export-Files.md) shows the files.
+
+## Manual Fill Report
+
+`cm record manual` prints this report.
+
+| Line | Meaning |
+| --- | --- |
+| `Manual filled` | The count of pages copied, and of blocks shown again with your values |
+| `Values unused` | The lines of the `manual` section that fit no placeholder on any page, or `none` |
+| `A settings line would fill` | Each placeholder left that a line of the settings file would fill, with the line, or `none` |
+| `Lines with several entries` | Each line of the settings file with several entries whose placeholder is left, with the entries, since a command takes one of them, or `none` |
+| `For the PowerShell blocks` | Each placeholder left in the PowerShell blocks alone, since its value is a Linux path, with the `manual.powershell` line that gives the Windows value, or `none` |
+| `The reader's` | The placeholders no file fills, or `none` |
+| `Folder` | The folder the copy is in |
+
+The command exits 1 when the `Values unused` line names a line.
+
+## Conversion Report
+
+`cm intake convert` prints this report. Its first line reads `Convert change requests`, and a dry run adds the line `Dry run: nothing written`.
+
+| Line | Meaning |
+| --- | --- |
+| `Converted` | The numbers of the change requests recorded or updated in this run |
+| `Unchanged` | The numbers of the change requests that the store had with the same content |
+| `Skipped` | The documents left out for a fault, with the reason for each in brackets |
+| `Other types` | The documents whose type is another one than the `export_type` line names, with the type in brackets. They are left out on purpose |
+| `Unresolved references` | The numbers of the change requests whose requirement reference is empty |
+
+A document is skipped for one of these reasons.
+
+| Reason | Meaning |
+| --- | --- |
+| `no field table` | The document has no table of fields |
+| `type absent` | The document's field table has no `Type` value. A document of another type is on the `Other types` line instead |
+| `no`, then a field name | The document lacks the field that has the change request's number |
+| `duplicate of`, then a number | An earlier document in the folder has the same number |
+| The name of the number field, the number, and `cannot name a file` | The number has a character a filename cannot have, such as a slash |
+| `not UTF-8 text` | The document is saved in another encoding |
+| The name of the field `category_field` names, a value in quotation marks, and `is in no line of intake.categories` | The settings file has the `intake.categories` section, and no line of it names the document's CR Type. Add the line, and convert again |
+
+The command exits 1 when the `Skipped` or `Unresolved references` line lists an item.
+
+## Create Report
+
+`cm intake create` prints the line `Create Features`, which on a dry run ends with `(dry run, nothing sent)`. Then it prints one line for a change request. The line starts with the change request's number.
+
+| Word on the line | Meaning |
+| --- | --- |
+| `created`, then an id | The kit made the Feature, and this is its id |
+| `found`, then an id | A Feature on the server had the number, and the kit recorded its id |
+| `to create` | A dry run. The real run would make the Feature |
+| `refused`, then a reason in brackets | The server refused the Feature and gave this reason |
+| `branch created` | The kit made the feature branch |
+| `branch found` | The feature branch was there |
+| `branch refused` | The server refused the feature branch |
+| `branch to create` | A dry run. The real run would make the feature branch |
+| `absent fields`, then names | Export fields that the settings file maps and the document lacks |
+| `skipped (no category)` | The settings file has the `intake.categories` section, and the change request has no category, so the kit made no Feature for it. Add the line for its CR Type, and convert the export again |
+
+The command exits 2 when a line reads `refused` or `branch refused`, and 1 when a line reads `skipped`. With no change request in the store, it prints `No change request in the store; run cm intake convert`.
+
+The command prints no report where a line of the settings file's `intake.fields` section names a server field that is not the reference name of a field on the Feature type. It prints a message for each such line on standard error and exits 2, on a dry run and on a real run. A message starts `Settings file intake.fields`, then has the line and what is wrong with its value. [Settings File](Settings-File.md) lists the messages under Intake Fields Section.
+
+## Change Request List
+
+`cm intake list` prints one row for a change request.
+
+| Column | Contents |
+| --- | --- |
+| `Number` | The change request's number |
+| `Title` | The title from the export |
+| `Feature` | The Feature's id. Blank until `cm intake create` has run |
+| `State` | The Feature's latest state in the store |
+| `Approved by` | The person who moved the Feature into the approved state. Blank for a Feature with no approval that stands |
+| `Approved at` | The time of that move |
+| `Requirement file` | `found` or `missing`, for ATC's file `<number>.req.md` in the folder the `atc.requirements` line names. The list has this column where the settings file has that line |
+
+## Branch List
+
+`cm change list` prints one row for a commit on the `code` section's integration branch, newest first. With `--repository <repository>`, it prints the rows of that repository's integration branch, each commit judged by that repository's pull requests.
+
+| Column | Contents |
+| --- | --- |
+| `Commit` | The first eight characters of the commit's id |
+| `Author` | The commit's author. The person who pushed the commit can be another, and the server's Pushes page for the branch names that person |
+| `Date` | The commit's date |
+| `Pull request` | The id of the completed pull request that brought the commit. Blank for a commit pushed without one |
+| `Change` | The id of the change the pull request leads to |
+| `Type` | `Feature` or `Bug` |
+| `Title` | The change's title. The table shortens a long title and ends it with three dots. `--json` prints it whole |
+| `State` | The change's latest state. It can be a later state than the approved one, such as `Active`, on a row that reads `authorized`, since an approval stands from the move into the approved state and through the states that follow. [Approvals](../Concepts/Approvals.md) explains it under Change Approval |
+| `Approved by` | The person who approved the change. Blank for an unapproved change |
+| `Approved at` | The time of the approval |
+| `Status` | The kit's verdict on the commit, from the next table |
+
+| Status | Meaning |
+| --- | --- |
+| `authorized` | A completed pull request ties the commit to a change whose approval stands. It passes |
+| `bypassed` | The pull request was completed with the branch policies bypassed, and no approved change is behind the commit. It does not pass |
+| `accepted` | A named person accepted the commit as it is, with `cm governance settle`. It passes. Where the commit's change is approved later, the row reads `authorized`. The row keeps the pull request and the change the rule found |
+| `before control` | The commit was authored before the day the rule began to govern the branch. It passes. The row keeps the pull request and the change the rule found |
+| `converted` | The commit is one the branch's control commit reaches, from the history converted from Subversion. It passes |
+| `unapproved` | The commit's change has no approval that stands. It has no move into the approved state, it was sent back after one, or a person off the `approvers` line approved it. It does not pass |
+| `unlinked` | The pull request's linked work items lead to no Feature and no parentless Bug. It does not pass |
+| `unauthorized` | The commit reached the branch without a completed pull request. It does not pass |
+
+The command exits 1 when a row has a status that does not pass.
+
+A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Concepts/Limits.md) says under Rule that an approval counts whenever it is given.
+
+## Change Detail
+
+`cm change show <change-id>` prints these lines.
+
+| Line | Contents |
+| --- | --- |
+| First line | The change's id, type, and state, then its title |
+| `Pull request`, then an id | A pull request tied to the change, with the work item it links, the person who completed it, and the time. The line has the pull request's status before the word `by`, such as `completed`, and `policy bypassed` where it was completed that way |
+| `vote`, indented | A reviewer's vote on that pull request |
+| `commit`, indented | A commit that pull request brought |
+| `No completed pull request is tied to it` | Present when the change has no completed pull request |
+| `Files:` | Present when the change's commits on the integration branch altered a file. Each line after it gives the kind of change, such as `add`, `edit`, `delete`, or `rename`, the file's path, and `in` and the commit that made that change. A file appears once, with its latest change, and a renamed file appears under each path |
+| `Files not read for commit`, then a commit | A commit of the change on the integration branch whose files `cm record load files` has not read, or a hotfix's commit on the release branch, whose files the load reads once it is merged back. Run that load, then show the change again |
+
+The server records a vote as a number.
+
+| Vote | Meaning |
+| --- | --- |
+| 10 | Approved |
+| 5 | Approved with suggestions |
+| 0 | No vote |
+| -5 | Waiting for the author |
+| -10 | Rejected |
+
+## Gate Verdict
+
+`cm pipeline gate` prints the commit's row in the layout of the branch list. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it prints the commit's row with two more entries, `Flagged` with the flagged rows and `Evidence` with the path. [Build Evidence](../Concepts/Build-Evidence.md) describes the file.
+
+## Release Check
+
+`cm pipeline release-check` prints `Release check of`, the tag, and the release it compares with, then a row for each finding in the layout of the findings list, or `No finding`. A `Baseline:` line follows, `confirmed by` with the person and the time, or `not confirmed` or `withdrawn`. Where the folder has a decisions file, a `Decisions:` line names what it read. The next line is the verdict: `The release may ship`, `The release may not ship:` with the count of findings open or overdue, or `The baseline is not confirmed; the release may not ship`. The last line starts with `Evidence:` and gives the path of the evidence file, `release-check-<tag>-<time>-<run>.json`, with the findings, the confirmation, and the verdict.
+
+## Link Result
+
+`cm pipeline link` prints one line.
+
+| Line | Meaning |
+| --- | --- |
+| `Pull request <id> linked to <work-item>`, then the type in brackets | The step added the link |
+| `Pull request <id> is linked to <work-item> already` | The link was there, and the step added no second one |
+| `Pull request <id> is linked to <work-item> by hand; its change is <change-id>` | A person linked the pull request to work under a change |
+| `Would link pull request <id> to <work-item>` | A dry run. The real run would add the link |
+| `Branch <name> names no work item` | The source branch has a name other than a work item's id, and the pull request has no link to work under a change |
+| `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by work under a change, and the pull request has no link |
+
+## Policy Check
+
+`cm pipeline policies` prints a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. With `--write`, a policy it added reads `added`.
+
+`cm pipeline create` prints a row for the pipeline, a row for its trigger, named `Trigger from the file`, and a row for its right to use the agent pool, each with its result and, where it differs, what differs.
+
+`cm project setup` prints a first line with the process and the projects on it, then a row for each item the settings file needs. The Type column names the work item type the item is on. The Item column names the state, field, or rule. The Result column reads `present`, `absent`, `different`, or `added`, and the Detail column says what differs or what to make first.
+
+| Column | Contents |
+| --- | --- |
+| `Repository` | The repository whose integration branch the row is for |
+| `Policy` | The policy's type as the server names it, such as `Minimum number of reviewers`. For a build, the pipeline's name follows, and for a required reviewer, the group's name. On a `not stated` row, the pipeline's name or the policy's groups follow as the server names them |
+| `Result` | `present`, `absent`, `different`, or `not stated`, as the next table gives |
+| `Detail` | For `different`, each setting that differs, by the server's name for it, with its value on the server and in the settings file, joined by `; `. [Settings File](Settings-File.md) says under Policies Section which line each name is. For `not stated`, the policy's number on the server |
+
+| Result | Meaning |
+| --- | --- |
+| `present` | A policy of the type covers the branch, is on, blocks completion, and has each setting the settings file states |
+| `absent` | No policy of the type covers the branch. For a build or a required reviewer, no such policy names the pipeline or the group |
+| `different` | Such a policy covers the branch, but a setting differs, or the policy is off, `isEnabled false`, or does not block completion, `isBlocking false` |
+| `not stated` | A policy on the branch that no line of the `policies` section states. It does not change the exit code |
+
+The evidence file in `output/evidence` is named `policies-`, then the time. It has the workspace's name and network, the time the server was read, the rows, and the exit code.
+
+## Unit Test Audit
+
+`cm pipeline audit` prints a first line with the time of the code load, then one row for a completed pull request into the integration branch, newest first, and the path of the CSV file. The code load also reads the active and the abandoned pull requests into that branch, and the audit has no row for them. `cm change show` lists such a pull request under its change, with its status.
+
+| Column | Contents |
+| --- | --- |
+| `Pull request` | The pull request's id |
+| `Title` | Its title |
+| `Change` | The change its linked work items lead to |
+| `Completed by` | The person who completed it |
+| `Approvals` | The count of approving votes from people other than the one who opened it |
+| `Approvers` | Each person who approved, by name, with `team lead` or `project lead` in brackets where their vote counted for the group the settings file's `team_lead_group` or `project_lead_group` line names. The author is named where the author approved, and that approval counts for no group in the `Approvals` count or the findings |
+| `Finding` | Each finding the pull request has, joined by `; `, in the order the next table gives, or empty |
+| `ATC` | Present where the settings file has the `evidence_store` line of the `atc` section, before `Finding`. The result of the pull request's latest ATC run, `passed`, `passed with issues`, or `failed`, or `none` |
+
+| Finding | Meaning |
+| --- | --- |
+| `no commit brought` | The server completed it with no merge commit and it brought no commit, so the integration branch stayed as it was. The row has no other finding |
+| `policies bypassed` | The pull request was completed with its branch policies bypassed |
+| `no change linked` | Its linked work items lead to no change |
+| `more than one change:`, then ids | Its linked work items lead to more than one change, each named |
+| `self-approved` | Only the person who opened it approved it |
+| `no approval` | Its reviewers gave no approving vote |
+| `team lead approval missing` | No reviewer other than its author approved it with a vote that counted for the team lead group |
+| `project lead approval missing` | No reviewer other than its author approved it with a vote that counted for the project lead group |
+| `approval before the last push` | A team lead's or project lead's approval was given before the last push to the pull request, so it does not cover the last push's changes |
+| `definition of done items open` | Its description's definition of done has an item not checked |
+| `unit test evidence missing` | No checked item of its definition of done contains the settings file's `unit_test_evidence` words, `unit test` unless the line names others |
+| `ATC gates failed` | Its latest ATC run failed |
+| `no ATC run` | It has no ATC run |
+
+Under the table, `Not completed:` gives the count of pull requests into the integration branch that are active and the count that were abandoned, where the store has one. The JSON form has the line under `notes`.
+
+The findings from `more than one change` to `unit test evidence missing` come from the pull request's pushes and description, which the code load reads. A row has them once a code load has read the pull request's pushes and description, and lacks them until that load.
+
+The audit reads no test. `passed` means the build job that ran ATC succeeded, and [ATC](../Concepts/ATC.md) says under Run Result what that does and does not show.
+
+## ATC Collection Report
+
+`cm pipeline collect` prints this report. It also writes the report to `output/reports/collect-<time>.json`, where `<time>` is when the collect ran. A dry run writes no report file.
+
+| Line | Meaning |
+| --- | --- |
+| `Collect ATC runs`, then a time | When the collection ran |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read` | The count of run records under the evidence store |
+| `New` | The count of runs written |
+| `Already loaded` | The count of runs the store had, by the run's folder, or by its project, repository, build, and attempt where its folder under the evidence store changed. Such a run takes its new folder |
+| `Another project's` | Present where the evidence store has runs of a project other than the settings file's. Their count. They are not written |
+| `Another project's removed` | Present where the store had runs of another project from an earlier collect. Their count. The collect takes them and their evidence out of the store |
+| `Read again` | Present with `--reload`. The count of runs the store had evidence of, whose evidence this collect read again. The rows it read take the place of the run's stored rows |
+| `Skipped` | Each file named `run.json` that is no run record, by its path under the evidence store, or `none` |
+| `No bundle file` | Present when a run has no bundle file. Each such run, by its folder under the evidence store. Its run record is collected, and it has no evidence to load |
+| `Refused` | Present when a run's evidence was refused. Each such run with the reason. Its run record is collected and none of its evidence is written |
+
+Under those lines the report has a block for each run whose evidence this collect wrote, or on a dry run would write. A run whose evidence the store has is not read again and has no block. With `--reload` each stored run is read again and has a block. On a reload, a run that is refused or has lost its bundle file keeps the rows the store had for it.
+
+| Line | Meaning |
+| --- | --- |
+| `Evidence of`, then a folder | The run, by its folder under the evidence store |
+| `Written` | The count of rows of each kind. [Records](Records.md) lists the record type of each. `measures` is the count of the run's measures, which the paragraph after this table explains |
+| `Verification` | The records of the verification export, counted four ways. `verified` names a requirement and a test case. `requirements with no test case` names a requirement alone. `tests with no requirement` names a test alone, or a test whose requirement ATC did not find. `records with no requirement and no test` names a design element alone |
+| `Design` | The records of the design trace. `traced` ties a requirement to a design element. `orphan` names a requirement that ATC did not find. `unpopulated` is a design element that names no requirement. `derived` is a design element that needs none |
+| `Implementation records with a design element and no requirement` | The count of such records that also have no source path. They are no requirement's implementation |
+| `Parents that name no listed specification` | The count of parents that start with no prefix in the `atc.specifications` section of the settings file. A parent that is another requirement is counted here |
+| `Requirements that name no parent` | The count of requirements that name no parent in ATC's requirements export. A system requirement is counted here, and so is a derived requirement. Each has one row among the `requirement parents` on the `Written` line, with a blank parent. So `requirement parents`, less this count and the count on the line above, is the count of parents that belong to a listed specification |
+| `Export kinds not loaded` | The kinds of export file in the run that the kit reads no rows from, or `none` |
+| `Exports with no row that has a field the kit reads` | Each export kind and field that the kit reads and no record of the run has, or `none`. A name here means ATC wrote that export in another form |
+| `Rows whose commit the store does not have` | The count of source trace and authorship rows whose commit the code load has not read. For the build of a pull request a count above 0 is expected. That run examined the merge the server made to try the pull request, and that commit is not on the integration branch, so the code load does not read it. For a build of the integration branch a count above 0 means the code load is behind the build. Run `cm record load code`. The rows are in the store either way and meet their commit once the code load has read it, so the run needs no second collect |
+| `Source paths not made relative` | The count of source files whose path starts at a root, such as `/` or a drive letter, and with no folder on the `sources_folders` line of the settings file. The path is kept as ATC wrote it. A path that starts at no root counts as relative |
+
+A measure is a number in one of the run's summary exports. The code coverage summary gives the statements, branches, and conditions the tests covered. The traceability summary gives the counts of requirements, design elements, and tests with and without each kind of trace, and the orphan count. The volatility summary, which ATC writes where a build compares its artifacts with an earlier build's, gives the count of requirements, design elements, source files, tests, and other artifacts added, removed, and modified. The quality gate results give each gate's verdict. Each measure is named by the export's kind, such as `code-coverage-summary` or `calculate-artifact-volatility-summary`, and the number's path in the export's record, such as `code_coverage_details.covered_statements` or `orphan_count`. A yes or no field reads 1 or 0, and text is not a measure. The fields that name the run are not measures. They are the build, the commit, and the branch it ran on, and whether that branch is protected. A record that names a test type, or a part other than the whole project, keeps it as the measure's part. A run with no export of a kind has no measure of that kind, which reads as none and not as 0. ATC 6.13.0 writes no quality gate export, so its runs have no `quality-gates` measures. `cm warehouse facts` loads the measures into `fact_atc_measure`, as [Warehouse Tables](Warehouse-Tables.md) gives under ATC Measures.
+
+| Reason on the `Refused` line | Cause |
+| --- | --- |
+| `more than one bundle file`, then their paths | The run's folder has two bundle files, so two runs are in one folder |
+| A path, then `is not a bundle file` | The bundle file is not a list with one record that names its export files |
+| `bundle format version`, then a version, then `is not one the kit reads` | The store step wrote the bundle in a form this version of the kit does not know |
+| `no export file`, then a path | The bundle names an export file that is not in the run's folder |
+| A path, then `is not a list of records` | An export file is not in the form ATC writes |
+| `the exports disagree on`, then the facts | The records of the run's exports name more than one branch, build, pipeline, commit, project, team, or ATC version |
+| `no export has a record` | Each export file of the run is empty |
+| `an implementation record names neither a requirement nor a design element` | A record of the implementation export has no requirement and no design element in it |
+
+The command exits 1 when the `Skipped` line names a file or the `Refused` line names a run.
+
+## ATC Run List
+
+`cm pipeline runs` prints one row for an ATC run, newest first.
+
+| Column | Contents |
+| --- | --- |
+| `Stored at` | The time ATC's store step stored the run |
+| `Repository` | The repository the run examined |
+| `Build` | The build's id on the server |
+| `Branch` | The branch the run examined, `pull request` and its id for the build of a pull request, or `tag` and its name for a build queued on a tag |
+| `Commit` | The first eight characters of the commit the run examined. For a pull request it is the merge the server made to try the pull request |
+| `Result` | `passed`, `passed with issues`, or `failed`, from the status of the job that ran ATC when its store step ran. With the kit's gate before the store step, a build the gate stopped reads `failed`. Where the gate comes after it, such a build reads the status the job had before the gate, and the release audit shows the stop |
+| `ATC version` | The ATC version that produced the run |
+| `Files` | The count of evidence files the run record lists |
+| `Evidence` | Present with `--verify`. `intact` when each file has its recorded checksum, `altered` when one differs, and `missing` when a file or the run record is gone |
+
+The command exits 1 when a row's `Evidence` reads `altered` or `missing`.
+
+## Pipeline Definition
+
+`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. [Set Up The Pull Request Build](../Tasks/Set-Up-The-Pull-Request-Build.md) says where the file goes.
+
+## Status Report Lines
+
+The change status, approved changes, planned changes, and peer review reports share a first line and a last line.
+
+| Line | Contents |
+| --- | --- |
+| `As of`, then a time and a load's name in brackets | The finish time of the last run of that load. The report describes the store as of that time |
+| `File:`, then a path | The CSV file the kit wrote. It has the table's columns, then an `As of` column |
+
+## Change Status Report
+
+`cm status changes` prints one row for a change, in order of id.
+
+| Column | Contents |
+| --- | --- |
+| `Change` | The change's work item id |
+| `Type` | `Feature` or `Bug` |
+| `Title` | The change's title. The table shortens a long title, and the file has it whole |
+| `Change request` | The number of the change request the Feature was made from. Blank for a change made on the server |
+| `State` | The change's latest state |
+| `Since` | The time the change entered that state |
+| `Days` | The whole days from that time to the report's `As of` time |
+| `Approved by` | The person who moved the change into the approved state. Blank for a change with no approval that stands |
+| `Approved at` | The time of the approval |
+| `Pull requests` | The count of completed pull requests whose linked work items lead to the change |
+| `Commits` | The count of commits on the integration branch that the rule ties to the change |
+
+## Approved Changes Report
+
+`cm status approved` prints the changes in the approved state, oldest approval first. Its columns are `Change`, `Type`, `Title`, `Change request`, `Approved by`, `Approved at`, and `Days`, with the meanings above. With `--iteration`, it lists only the changes whose iteration path is the one given or below it.
+
+## Planned Changes Report
+
+`cm status planned --iteration <iteration-path>` prints one row for each change planned for the iteration, in order of id. A planned change is a Bug with no parent, or a Feature with a change request, whose iteration path is the one given or below it. Its columns are `Change`, `Type`, `Title`, `Change request`, and `State`, with the meanings above, and `Iteration`, the change's iteration path.
+
+## Design Documents Report
+
+`cm status design-documents` prints a first line with the time of the work item load, then one row for each Feature, in a state the `withdrawn_states` line does not name, that names no design document, in order of id, and the path of the CSV file. Where each such Feature names a design document, the table reads `(no rows)`, and the command exits 0.
+
+| Column | Contents |
+| --- | --- |
+| `Feature` | The Feature's id |
+| `Title` | Its latest title |
+| `State` | Its latest state |
+
+## Lines Of Code Report
+
+`cm status lines` prints a first line with the time of the files load, then the rows, then a line that says the counts are Git's changed lines, with no weighting by language, and the path of the CSV file. The counts cover the merge commit of each pull request completed into the integration branch that the release adds, or that completed on the period's days in UTC, so a change is counted once. A commit made straight to the branch is not counted, and the table counts only the commits the files load counted.
+
+| Column | Contents |
+| --- | --- |
+| `Class` | `source`, `generated`, `untracked`, or `outside`, as [Settings File](Settings-File.md) gives them under Tracked Files Section |
+| `Language` | For a `source` row, the language, and `Total` on the row after the languages. Empty on the other rows |
+| `Files` | The count of file changes. A file two of the commits changed counts twice |
+| `Added` | For a `source` row, the lines added. A binary file adds none. A file in Git Large File Storage adds the lines of its pointer file |
+| `Removed` | For a `source` row, the lines removed |
+
+The `source` rows come first, the language with the most lines added first. A line `Lines not counted for commit`, then a commit, names a commit the files load has not read the counts of. Run the files load with the `code` section's `clone` line set, then the report again.
+
+## Work Metrics Report
+
+`cm status metrics` prints a heading, then a table of figures and a table of days. Lines after the tables name the work items a data check found, and give the path of each CSV file. [Work Metrics](Work-Metrics.md) gives each metric's counting rules.
+
+| Line | Contents |
+| --- | --- |
+| `Work metrics for`, then the iteration and its days, or the period and its iterations | What the figures cover, the area or `all areas`, and the time of the warehouse's last facts load. The days end on the day of that load where the iteration runs past it, and a period that runs past it reads `counted to`, then that day. The iterations are the project's own, which the settings file's `work_tracking` section names |
+| `Members:`, then a count | The work items the metrics count, which are in the iteration and the area at the end of the last day counted, and not `Removed` |
+| A line that starts `Scope:` | How the days table counts its points |
+| `Finished with no points, counted as 0:`, then work item ids | Finished work items with no story points. The command exits 1 |
+| `Finished with no move into a started state, timed from the first revision:`, then work item ids | Finished work items with no move into an `InProgress` or `Resolved` state. The command exits 1 |
+| `Finished defects with no severity, counted apart:`, then work item ids | Finished defects with no severity. The command exits 1 |
+| `Past the 85th percentile of cycle time:`, then work item ids | Finished work items whose cycle time is longer than the eighty-fifth percentile |
+| `Added to the scope after the first day:`, then work item ids and a day | Work items that joined the iteration on that day |
+| `File:`, then a path | One for each CSV file, `status-metrics-`, `status-metrics-days-`, and `status-metrics-items-`. Each file has the table's columns, then an `As of` column with the time of the facts load |
+
+The figures table, which the `status-metrics-` file also has, gives one row for each figure.
+
+| Column | Contents |
+| --- | --- |
+| `Metric` | The figure's name, such as `Velocity`. Cycle time and lead time have a row for the median and a row for the eighty-fifth percentile. Work by type has a row for each type finished. The defect rate has a row for the defects together, a row for each severity, and a row for no severity |
+| `Figure` | The value. Points have no trailing zeros, days have one decimal, and a share has three. A work by type row gives the count, then the share in brackets. Empty where no work item finished |
+| `Rule` | The rule the figure was counted by |
+
+The days table, which the `status-metrics-days-` file also has, gives one row for each day counted.
+
+| Column | Contents |
+| --- | --- |
+| `Day` | The day, in UTC |
+| `Scope` | The points of the members in the iteration at the end of the day and not `Removed` |
+| `Done` | The points of those in a `Completed` state |
+| `Remaining` | The scope less done |
+| `Ideal` | The straight line from the first day's scope to 0 on the last day |
+| `Proposed`, `InProgress`, `Resolved`, `Completed` | The count of members in the iteration in a state of each category at the end of the day |
+| `Added` | The ids of the work items in the iteration on this day and not on the day before. Empty on the first day |
+
+The `status-metrics-items-` file gives one row for each work item finished within the days, in order of id.
+
+| Column | Contents |
+| --- | --- |
+| `Work item` | The work item's id |
+| `Type` | Its type at its finish |
+| `Points` | The story points it has when it finishes. Empty where it has none |
+| `Severity` | The severity it has when it finishes. Empty where it has none |
+| `Started` | The time of its first move into an `InProgress` or `Resolved` state. Empty where it has none |
+| `Finished` | The time of its first move into a `Completed` state |
+| `Cycle days` | The days from its start, or from its first revision where it has none, to its finish |
+| `Lead days` | The days from its first revision to its finish |
+
+## Engineering Metrics Report
+
+`cm status engineering` prints a heading, then a table of figures. Lines after the table name the pull requests, the runs, and the repositories a data check found, and give the path of the CSV file. [Work Metrics](Work-Metrics.md) gives each metric's counting rules under Engineering Metrics.
+
+| Line | Contents |
+| --- | --- |
+| `Engineering metrics for`, then the iteration and its days, or the period and its iterations | What the figures cover, the repository or `all repositories`, and the time of the warehouse's last facts load. A period that runs past that load reads `counted to`, then its day. The iterations are the project's own, which the settings file's `work_tracking` section names |
+| `Completed without another person's review:`, then pull requests | Each pull request completed into an integration branch whose review result is `self-approved` or `no approval`, by its repository and number, with the result in brackets. The command exits 1 |
+| `Past the 85th percentile of review time:`, then pull requests | Each pull request whose review time is longer than the eighty-fifth percentile of the program's |
+| `Completed with its policy bypassed:`, then pull requests | Each pull request whose completion bypassed the branch's policies |
+| `Failed:`, then a repository, a build, and the hours | A failed run of an integration branch and the hours until the next passed run |
+| `Failed and not restored:`, then runs | Each failed run of an integration branch with no later passed run, by its repository and build. The command exits 1 |
+| `The latest run has no traceability summary:`, then a repository and a build | The repository's latest run within the days has no traceability summary, so the requirements test coverage reads an earlier run |
+| `File:`, then a path | The CSV file `status-engineering-`, with the table's columns, then an `As of` column with the time of the facts load |
+
+The figures table gives one row for each metric and repository, and one for each metric and the program, which counts every repository together.
+
+| Column | Contents |
+| --- | --- |
+| `Metric` | `Peer review`, `Review time`, `Build health`, `Time to restore`, `Requirements test coverage`, or `Statement coverage` |
+| `Repository` | The repository, or `Program` |
+| `Figure` | A share has three decimals, then the counts it was worked out from. Hours have one decimal. The requirements test coverage gives a share for the system, high-level, and low-level requirements, then the build of the run it read. `none` where the days have no pull request or run to count. A coverage row reads `none`, then the build, where that build's summary counts no requirement of the level or no statement |
+| `Rule` | The rule the figure was counted by |
+
+## Release And Delivery Metrics Report
+
+`cm status delivery` prints a heading, then a table of figures. Lines after the table name the releases, the installs, and the deliverables a data check found, and give the path of the CSV file. [Work Metrics](Work-Metrics.md) gives each metric's counting rules under Release And Delivery Metrics.
+
+| Line | Contents |
+| --- | --- |
+| `Release and delivery metrics for`, then the iteration and its days, or the period and its iterations | What the figures cover, and the time of the warehouse's last facts load. The days end on the day of that load, and a period that runs past it reads `counted to`, then that day. The iterations are the project's own, which the settings file's `work_tracking` section names |
+| `Failed:`, then a release and the defects found in it | A release within the days that a defect names as its found-in release |
+| `Installed with no release tag:`, then a release, a site, a system, and a day | An install within the days whose release is no release tag in the warehouse. It is not counted in the lead time |
+| `Late:`, then a deliverable, its document in brackets, its due day, and its submitted day | A submission made after its due day. The command exits 1 |
+| `Overdue:`, then a deliverable and its due day | A submission due within the days, not submitted by the day of the last facts load. The command exits 1 |
+| `Not accepted:`, then a deliverable, the decision, and its day | A decision within the days that did not read `approved` or `approved with comments`. The command exits 1 where it is the deliverable's latest decision within the days |
+| `File:`, then a path | The CSV file `status-delivery-`, with the table's columns, then an `As of` column with the time of the facts load |
+
+A deliverable is named by its contract, or `no contract`, its number, its revision, and the document it delivers in brackets where the sheet names one.
+
+| Column | Contents |
+| --- | --- |
+| `Metric` | `Release frequency`, `Change failure rate`, `Delivery lead time`, `On-time delivery`, or `Acceptance` |
+| `Group` | A release type or `All releases` for the release metrics, and a contract or `All contracts` for the deliverable metrics |
+| `Figure` | A count of releases, a share with three decimals then the counts it was worked out from, or days with one decimal. `none` where the days have no release, install, submission, or decision to count |
+| `Rule` | The rule the figure was counted by |
+
+## Release Quality Metrics Report
+
+`cm status release-quality` prints a heading, then a table of figures. Lines after the table name the releases and the site systems a data check found, and give the path of the CSV file. [Work Metrics](Work-Metrics.md) gives each metric's counting rules under Release Quality Metrics.
+
+| Line | Contents |
+| --- | --- |
+| `Release quality metrics for`, then the iteration and its days, or the period and its iterations | What the figures cover, and the time of the warehouse's last facts load, as the release and delivery metrics give it |
+| `Blocking findings:`, then a release and its blocking findings of all | A release within the days whose scans have findings that block. The command exits 1 |
+| `Not scanned:`, then a release | A release within the days with no scan result |
+| `Database findings:`, then a release and a count | A release within the days with design findings |
+| `Design not read:`, then a release | A release within the days with no design reading |
+| `Not at the expected release:`, then a site, a system, the expected release, and the release it runs or `not installed` | An expected site system whose latest install by the last day counted is of another release, or that has no install |
+| `File:`, then a path | The CSV file `status-release-quality-`, with the table's columns, then an `As of` column with the time of the facts load |
+
+| Column | Contents |
+| --- | --- |
+| `Metric` | `Security findings`, `Scan coverage`, `Database findings`, `Design coverage`, or `Sites at the expected release` |
+| `Group` | A release type or `All releases` for the release metrics, and a site or `All sites` for the sites |
+| `Figure` | Counts of findings, or a share with three decimals then the counts it was worked out from. `none` where the days have no release scanned, no release read, or no expected site system |
+| `Rule` | The rule the figure was counted by |
+
+## Increment Commitment Report
+
+`cm status commitment` prints a heading, then a table of figures and a table of Features. Lines after the tables name the Features the increment did not commit and the data checks, and give the path of each CSV file. [Work Metrics](Work-Metrics.md) gives the counting rules under Increment Commitment.
+
+| Line | Contents |
+| --- | --- |
+| `Increment commitment for`, then the increment, its iteration, and its days | What the report covers, the area or `all areas`, and the time of the warehouse's last facts load. The days end on the day of that load where the increment runs past it. `no iteration` where the settings file names none for the increment |
+| `Committed:`, then a count | The Features of category ER or DR that name the increment at the end of the last day counted |
+| `The settings file names no iteration for` | The settings file's `work_tracking.increments` section has no line for the increment |
+| `Taken on after planning:`, then Feature ids, each with the increment it names | Features in the increment's iteration that name another increment |
+| `States no increment, out of the totals:`, then Feature ids and titles | Features in the increment's iteration whose increment field is empty. The command exits 1 |
+| `No category, out of the totals:`, then Feature ids and titles | Features committed or in the iteration whose change request type maps to no category. The command exits 1 |
+| `Increment changed after the first day:`, then Feature ids | Committed Features whose increment field named otherwise at the end of the increment's first day |
+| `File:`, then a path | One for each CSV file, `status-commitment-figures-` and `status-commitment-`. Each file has the table's columns, then an `As of` column with the time of the facts load |
+
+The figures table, which the `status-commitment-figures-` file also has, gives one row for each figure, with the columns `Metric`, `Figure`, and `Rule` of the work metrics' figures table. Its rows are the points planned, now, and done, the share of planned points done, and the counts of the Features moved out, taken on after planning, stating no increment, and with no category.
+
+The Features table, which the `status-commitment-` file also has, gives one row for each Feature the report lists, committed Features first, each list in order of id.
+
+| Column | Contents |
+| --- | --- |
+| `List` | `committed`, `taken on after planning`, `states no increment`, or `no category` |
+| `Feature` | The Feature's id |
+| `Title` | Its title at the end of the last day counted |
+| `Category` | `ER` or `DR`, from its change request type. Empty where the type maps to neither |
+| `Increment` | The increment its increment field names. Empty where it names none |
+| `Iteration` | Its iteration at the end of the last day counted |
+| `Moved` | `moved` for a committed Feature whose iteration is outside the increment's |
+| `Planned` | The points of its children, not `Removed`, at the end of the increment's first day. Empty where the increment has no iteration |
+| `Now` | The points of its children, not `Removed`, at the end of the last day counted. A committed Feature's alone |
+| `Done` | The points of those children in a `Completed` state. A committed Feature's alone |
+
+## PI Predictability Report
+
+`cm status predictability` prints a heading and its rule, then a table with one row for each team and a last row for the program. A line after the table names the objectives with no achieved value, once the increment's last day has passed, and the last line gives the path of the CSV file, `status-predictability-`, which has the table's columns, then an `As of` column with the time of the facts load. [Work Metrics](Work-Metrics.md) gives the rule under PI Predictability.
+
+| Line | Contents |
+| --- | --- |
+| `PI predictability for`, then the increment and the area | The area or `all areas`, the time of the objectives load the report reads, which is the increment's latest, and the time of the warehouse's facts load |
+| `Predictability:`, then the rule | How the share is counted |
+| `Not assessed:`, then teams and objectives | Each objective of the latest load with no achieved value, after the increment's last day. The command exits 1 |
+
+| Column | Contents |
+| --- | --- |
+| `Team` | The team's area path, or `Program` on the last row |
+| `Committed` | The count of committed objectives |
+| `Uncommitted` | The count of uncommitted objectives |
+| `Planned value` | The business value planned for the committed objectives |
+| `Achieved value` | The business value achieved by all the objectives, committed and uncommitted |
+| `Predictability` | The achieved value over the planned value, with three decimals. Empty where no value is planned |
+
+## Problem Status Report
+
+`cm status problems` prints a heading, then a table of figures and a table of problems. Lines after the tables name the Duplicates and the data checks, and give the path of each CSV file. [Work Metrics](Work-Metrics.md) gives the counting rules under Problem Status.
+
+| Line | Contents |
+| --- | --- |
+| `Problem status`, then the area | The area or `all areas`, and the time of the warehouse's last facts load |
+| `Problems:`, then a count | The problems the report lists, as they stand at the end of the day of that load, with the Duplicates left out |
+| `Duplicates, left out:`, then work item ids | Each problem whose Duplicate Of link names another work item, with that work item's id in brackets |
+| `No Board Priority:`, then work item ids | Problems with no Board Priority. The command exits 1 |
+| `No found in release:`, then work item ids | Problems with no found in release. The command exits 1 |
+| `File:`, then a path | One for each CSV file, `status-problems-figures-` and `status-problems-`. Each file has the table's columns, then an `As of` column with the time of the facts load |
+
+The figures table, which the `status-problems-figures-` file also has, has the columns `Metric`, `Figure`, and `Rule`. Its rows count the open problems and the closed ones. Then come the days the oldest open problem has stood, the median of the open problems' days, and last the count of Duplicates left out.
+
+The problems table, which the `status-problems-` file also has, gives one row for each problem, open ones first, the oldest first, then closed ones, the latest closed first.
+
+| Column | Contents |
+| --- | --- |
+| `Problem` | The work item's id |
+| `Type` | Its type |
+| `Title` | Its title |
+| `State` | Its state |
+| `Board priority` | The priority the board gave it. Empty where it has none |
+| `Found in` | The release it was found in. Empty where it names none |
+| `Fixed in` | The earliest release whose tag reaches a commit that a completed pull request linked to the problem, or to one of its children, brought. Empty where no release delivers it. An open problem with one has a fix in that release that the team has not verified and closed |
+| `Closed` | The time of its latest move into a `Completed` or `Removed` state, for a closed problem |
+| `Age days` | The days from its first revision to the day of the facts load, for an open problem |
+| `Cause` | Its Cause. Empty where it has none |
+
+## Pareto Of Causes Report
+
+`cm status pareto` prints a heading, then a table with one row for each Cause, largest first. A line after the table names the problems with no Cause, and the last line gives the path of the CSV file.
+
+| Line | Contents |
+| --- | --- |
+| `Pareto of causes`, then the release and the area | The release whose problems it counts, or `all releases`, the area or `all areas`, and the time of the warehouse's last facts load |
+| `Problems with a Cause:`, then two counts | The problems counted with a Cause, and those with none |
+| `No Cause, counted apart:`, then work item ids | Problems with no Cause. The command exits 1 |
+| `File:`, then a path | The CSV file, `status-pareto-`, with the table's columns, then an `As of` column with the time of the facts load |
+
+| Column | Contents |
+| --- | --- |
+| `Cause` | The Cause |
+| `Problems` | The count of problems with that Cause |
+| `Share` | That count over the problems with a Cause, with three decimals |
+| `Running share` | The shares of this Cause and the Causes above it, added, with three decimals |
+
+## Problem Screening Report
+
+`cm status screening` prints a heading, then a table of figures and a table with one row for each open problem, in the order of the problem status. The last lines give the path of each CSV file, `status-screening-figures-` and `status-screening-`. Each file has the table's columns, then an `As of` column with the time of the facts load. [Work Metrics](Work-Metrics.md) gives the rules under Problem Screening.
+
+| Line | Contents |
+| --- | --- |
+| `Problem screening`, then the day and the area | The day `--since` gives, or `every day`, the area or `all areas`, and the time of the warehouse's last facts load |
+| `Open problems screened:`, then a count | The open problems the problem status lists, with the Duplicates left out |
+
+The figures table, with the columns `Metric`, `Figure`, and `Rule`, first counts the site systems with an install, whose release the screening reads. Then come the counts of each screening's outcomes: the non-conformances and the non-conformance screenings that read `undetermined`, then the corrective actions and the corrective action screenings that read `undetermined`.
+
+| Column | Contents |
+| --- | --- |
+| `Problem` | The problem's id |
+| `Title` | Its title |
+| `Non-conformance` | `yes`, `no`, or `undetermined` |
+| `Non-conformance reason` | Why: the release it is in and the site system that runs it, the Board Priority that is not 1, `In no release a site system runs`, or each input that is missing, divided by semicolons |
+| `Corrective action` | `yes`, `no`, or `undetermined` |
+| `Corrective action reason` | The Cause and the count of other problems that share it, or `No Cause` |
+
+## Peer Review Report
+
+`cm status reviews` prints one row for a completed pull request into the integration branch, newest first.
+
+| Column | Contents |
+| --- | --- |
+| `Pull request` | The pull request's id |
+| `Title` | The pull request's title |
+| `Change` | The change the pull request's linked work items lead to. Blank for an unlinked pull request |
+| `Opened by` | The person who opened the pull request |
+| `Completed by` | The person who completed it |
+| `Completed at` | The time of the completion |
+| `Approvals` | The count of approving votes from people other than the one who opened it |
+| `Rejections` | The count of votes that read waiting for the author or rejected |
+| `Override` | `yes` when the pull request was completed with the branch policies bypassed |
+| `Review` | The review result, from the next table |
+
+| Review | Meaning |
+| --- | --- |
+| `reviewed` | A person other than the one who opened the pull request approved it. The unit test audit says whether the vote counted for the team lead group or the project lead group |
+| `self-approved` | The one approval is from the person who opened it |
+| `no approval` | The pull request was completed with no approving vote |
+
+The command exits 1 when a row reads `self-approved` or `no approval`.
+
+## Deliverable Evidence
+
+`cm status evidence <deliverable>` prints a first line with the deliverable, its contract and delivery order where the submission has them, and the time of the submissions load. Then it prints the rows in the table below with the columns `Item`, `State`, and `Detail`, then the path of the evidence file. The rows come from the deliverable's latest row on the contract `--contract` names, or the settings file's contract where you give no option. Where the number is on two delivery orders of that contract, `--order <order>` chooses one.
+
+| Item | States |
+| --- | --- |
+| `Submission` | `submitted`, `late`, `due`, or `overdue` |
+| `Decision` | `approved`, `approved with comments`, `disapproved`, or `awaiting` for a submission with no decision, with the day of the decision. Empty before the submission |
+| `Revision` | `registered` or `not registered` |
+| `Library copy` | `intact`, `altered`, or `missing`. Empty for a revision that is not registered |
+| `Reviews` | `reviewed`, `open comments`, or `no review` |
+| `CDRL` | `listed`, with the CDRL's values from the CDRL sheet in the detail. `not listed` when the CDRL list is loaded and lacks the deliverable on its contract and order. `not checked` when no CDRL list is loaded |
+
+`not listed` is a gap. The evidence file also has the deliverable's `contract` and `delivery_order`.
+
+## Trace Report Lines
+
+The trace reports put what ATC found in a run beside the kit's record of a release. They share their first lines and the lines under each table.
+
+| Line | Contents |
+| --- | --- |
+| `As of`, then a time and the loads in brackets | The earliest finish time among the last runs of those loads. The report describes the store as of that time |
+| A sentence | What the report found, with its counts |
+| A title, then a table | One of the report's tables. An empty table reads `(no rows)` |
+| `File:`, then a path | The CSV file the kit wrote for the table above it, under `output/reports`. Its name starts with `status-` and the report's name, and ends with the time of the run. Between them are the table's name and the tag. It has the table's columns, then an `As of` column |
+
+With `--json` the result has `as_of`, `load`, `statement`, and `tables`, and each table has `name`, `title`, `file`, and `rows`.
+
+The runs of a release are the collected runs of the commit its tag marks, leaving out the build of a pull request. Where a release has more than one, the report names each build it read.
+
+The sentence of the requirements trace and of the matrix starts with the tag, then `since` and the earlier release the kit compares it with. The report lists the changes the release adds to that earlier one. It reads `since the start` for a release with no earlier tag in its history. Such a release is compared with the start of the repository, so the report lists each change up to the tag. Where the release installs no change, the requirements trace's sentence starts `<tag> installs no change, so no change can be traced.`, with no `since` part, while the matrix's keeps its `since` part and gives `0 changes.` The requirements trace's sentence then names each part of the trace with no rows for the release, after `Parts of the trace with no rows for the release:`, and ends `The settings file names no atc.requirement_field.` where the settings file names none. [Releases](../Concepts/Releases.md) explains how the kit finds the earlier release.
+
+A trace report prints a requirement as ATC spells it. The requirements trace and the matrix read a change's requirements from its work items, and print each as the latest collected run that has the requirement spells it. A requirement that no collected run has is printed as the work item spells it. Such a requirement is one ATC does not know, or one whose build has not been collected.
+
+## Unimplemented Requirements
+
+`cm status unimplemented <tag>` lists each requirement that the runs of the release found no code for. A requirement with a trace comment in a source file is left out. So is a requirement with such a comment on a requirement beneath it, which is how ATC's own implementation report counts a high level requirement.
+
+| Column | Contents |
+| --- | --- |
+| `Requirement` | The requirement, as ATC spells it |
+| `Builds` | The builds whose run found no code for it |
+| `Reason` | The reason ATC's files give for a requirement that needs no function, where they give one |
+
+A release with no collected run prints `No build of <tag> has been loaded, so the report lists nothing. An unread release is not an implemented one.` and no table.
+
+## Test Trace
+
+`cm status test-trace <tag>` prints the tables below. The first, `Requirements`, has a row for each test of a requirement, and one row for a requirement with no test.
+
+| Column | Contents |
+| --- | --- |
+| `Requirement` | The requirement |
+| `Type` | The requirement's level, copied from ATC. `HLR` is a high level requirement, `LLR` is a low level requirement, and `SYSTEM` is a system requirement. The heading of a requirement in its requirement file names the level, as [ATC Artifacts](ATC-Artifacts.md) shows under Requirements |
+| `State` | `verified` when the latest result of each of its tests is `PASS`. `failing` when one is not, which includes a test with no result. `unverified` when no test case names it |
+| `By hand` | `yes` when ATC's record of the requirement has a manual verification. That is a file in which a person records a demonstration, an inspection, or an analysis of the requirement, as [ATC Artifacts](ATC-Artifacts.md) shows under Manual Verifications. The state comes from the requirement's tests |
+| `Test case`, `Procedure`, `Sub-case` | The test. The test case is its identifier in ATC's files. The procedure is the test method that runs it. The sub-case is the row of the test case's sub-cases table that the result is for, which is one set of input values, as [ATC Artifacts](ATC-Artifacts.md) shows under Test Cases. A test with no sub-case has a blank there |
+| `Result` | The test's latest result in ATC's words, such as `PASS` or `FAIL`. A test with no result reads `UNSPECIFIED` or blank. The paragraph under the `Tests` table lists ATC's other words |
+| `Build` | The build the result came from |
+
+The table lists each requirement the release's runs have, whether or not a change of the release names it. [ATC](../Concepts/ATC.md) says under Run Result why a build that reads `passed` in the run list can have a requirement that reads `failing` or `unverified` here.
+
+The table `Tests` has one row for a test, with the requirements it verifies in the `Verifies` column and, after `Result`, the columns `Status`, `Type`, `Environment`, and `Result time` from ATC's test result, then `Build`.
+
+`Status` and `Result` are separate fields of the test result in ATC's verification export, and the kit copies each as ATC wrote it. `Status` says whether the test ran, and reads `RUN` or `NOTRUN`. `Result` says how it came out. Beside `PASS` and `FAIL`, ATC writes `SKIP`, `DISABLED`, `CRASH`, and `TIMEOUT` there. Both read `UNSPECIFIED` for a test ATC has no result for. The kit works a requirement's state out from `Result` alone, and reads no `Status`.
+
+The `Type` of the `Tests` table is the test's type, copied from ATC. `RBUT` is a requirements based unit test and `DBUT` is a developer based one, which the `@globalTestType` line of the test's file states, as [ATC Artifacts](ATC-Artifacts.md) shows under Test Procedures. A test ATC has no type for reads `UNSPECIFIED`.
+
+The table `Tests That Ran With No Requirement` lists each test that names no requirement, with the columns `Procedure`, `Test case`, `Result`, and `Build`. The table `Test Results By Type` has ATC's totals for each test type, with the columns `Build`, `Type`, `Name`, `Tests`, `Passes`, `Failures`, and `Disabled`. Its `Type` and `Name` are ATC's names for the group of tests a row counts, such as `RBUT` and `RBUT_TESTS`, with `ALL` for the tests of each type together.
+
+## Requirements Trace
+
+`cm status requirements-trace <tag>` has one row for each change the release installs and each requirement the change names. A change that names no requirement has one row with the two middle cells blank.
+
+| Column | Contents |
+| --- | --- |
+| `Change` | The change's id |
+| `Work items` | The change, and the work items under it that the release's completed pull requests link |
+| `Requirement` | A requirement those work items name, in the field the `requirement_field` line of the settings file gives. It reads as ATC spells it, as Trace Report Lines says |
+| `Design elements` | The design elements ATC traced the requirement to, in the latest collected run that traces it. A blank cell means no collected run has a design element traced to the requirement |
+| `Pull requests` | The completed pull requests that delivered the change in this release |
+| `Commits` | The commits of the release those pull requests tie to the change |
+
+The sentence starts with the tag and the earlier release, as Trace Report Lines says of `since the start`. It names each part of the trace that has no row for the release, among `changes`, `requirements named on a work item`, and `design traces`.
+
+A blank `Design elements` cell is information for the reviewer of the release, and the lead has no step to take on it. The command's exit code stays as it is. The command exits 1 only for a release that installs no change.
+
+## Traceability Matrix
+
+`cm status matrix <tag>` has one row for each change the release installs, in id order.
+
+| Column | Contents |
+| --- | --- |
+| `Change request` | The customer's change request number, where Intake recorded one for the change |
+| `Category` | The change request's category, `ER` or `DR`, where the settings file has the `intake.categories` section, and otherwise the value of the export field the `category_field` line names |
+| `Change` | The change's id |
+| `Title` | Its title |
+| `Specification trace` | Each parent of the change's requirements that belongs to a specification, as the specification then the parent |
+| `Requirement trace` | The requirements the change's work items name |
+| `Requirements paper` | The change's id, copied from the `Change` cell. The kit keeps no other record of a requirements paper |
+| `Design paper` | The design elements ATC traced those requirements to, copied from the design trace of the latest collected run that has them, or `none`. The kit keeps no other record of a design paper |
+| `Code and unit test` | The change, then its completed pull requests |
+| `Test plan traces` | Each test of those requirements, as its test case, procedure, sub-case, and result. The sub-case is the row of the test case's sub-cases table the result is for, as Test Trace says |
+| `Verification method` | How those requirements are verified, in ATC's words, such as `TEST` or `INSPECTION`. A requirement file states the method on its `Verification Method` line, as test, demonstration, inspection, or analysis |
+
+For a requirement the matrix reads the latest collected run that has rows for it. Under the matrix are its lists. `Requirements With No Test Case` lists a requirement with its change. It has the requirements a change of the release names and no others. The test trace lists each requirement of the release's runs, so it can show more requirements as `unverified` than this list has rows. `Changes That Name No Requirement` and `Changes With No Completed Pull Request` each list a change. The kit finds the changes of a release through their completed pull requests, so the last list is empty for a release read that way.
+
+The command exits 1 while a list has a row. A row of `Requirements With No Test Case` or of `Changes That Name No Requirement` goes to the developer who did the change.
+
+| List | What the developer does |
+| --- | --- |
+| `Requirements With No Test Case` | Writes a test case that names the requirement, and brings it in by a pull request. Where the build does not have the requirement at all, the developer corrects its name in the work item's field |
+| `Changes That Name No Requirement` | Fills in the requirement field on the change's work items on the server. You then run `cm record load work-items` |
+
+A requirement tested through the requirements beneath it, or verified by hand with no test case, stays on the list `Requirements With No Test Case`, and the command exits 1 on each run for it. [Produce The Trace Reports Of A Release](../Tasks/Produce-The-Trace-Reports-Of-A-Release.md) says more under Matrix Lists.
+
+## Requirement Parents
+
+`cm status parents <tag>` reads one collected run, and its sentence names that run. With a tag, the run is the one of the highest build number among the runs of the release, and the sentence starts with the tag. Without a tag, it is the one of the highest build number among the builds of a branch of your repository, which the `repository` line of the settings file's `code` section names. Capitals in the repository's name make no difference. The build of a pull request is left out, and so is a run that has no evidence in the store.
+
+The report prints a table for each specification in the `atc.specifications` section of the settings file, then the table `Requirements Lacking A Parent Paragraph`, then the table `Parents That Name No Listed Specification`. With a tag, each file's name has the tag before the time. A requirement of the system level is left out of the specifications' tables and of the lacking table, since it is a paragraph of a specification itself.
+
+| Column | Contents |
+| --- | --- |
+| `Requirement` | The requirement |
+| `Paragraph` | The paragraph of the specification, which is the parent without its prefix |
+| `Parent` | The parent as ATC traced it |
+| `Verification method` | How the requirement is verified |
+
+The table `Requirements Lacking A Parent Paragraph` has the columns `Requirement` and `Reason`. The reason reads `names <specification> and no paragraph` or `states no parent`.
+
+The table `Parents That Name No Listed Specification` has a row for each parent of the run that fits no prefix in the settings file. They are the parents the collect counts on its line of the same words, for a requirement of any level.
+
+| Column | Contents |
+| --- | --- |
+| `Requirement` | The requirement that names the parent |
+| `Parent` | The parent as ATC traced it |
+| `Parent is a requirement` | `yes` when the parent is another requirement of the same run, whatever its capitals. Such a requirement traces up to a requirement. A blank means the run has no requirement of that name, so the parent is a paragraph written with a prefix the settings file lacks, or a requirement the build does not have. A parent that fits a prefix of the settings file is on that specification's table and not in this one, whether or not it is also a requirement of the run |
+
+The command exits 1 when the lacking table has a row. The last table's rows leave the exit code as it is.
+
+A row of the lacking table goes to the requirements developer, who keeps the requirement files. For `names <specification> and no paragraph`, the requirements developer writes the paragraph on the requirement's `Trace Parent` line. For `states no parent`, the requirements developer adds the parent, or records in the requirement file that the requirement is derived, which means it has no parent by decision. A derived requirement names no parent, so it stays in the table and the command exits 1 on each run for it. [Produce The Trace Reports Of A Release](../Tasks/Produce-The-Trace-Reports-Of-A-Release.md) says more under Requirements Lacking A Parent.
+
+Where the store has no run to read, the report prints `No build of <tag> has been loaded, so the report lists nothing.`, or without a tag `No build of a branch of <repository> has been loaded, so the report lists nothing.`, and no table. Where the run has no requirements, the sentence names the run and ends `has no requirements, so the report lists nothing.`, and the report has no table. The command exits 1 in both cases.
+
+## Release List
+
+`cm release list` prints a first line with the time of the tag load, then one row for a tag. The tag that reaches the most commits comes first.
+
+| Column | Contents |
+| --- | --- |
+| `Tag` | The tag's name |
+| `Type` | The release type, from the first pattern in the settings file that fits the name. Blank when none fits |
+| `Commit` | The first eight characters of the id of the commit the tag marks |
+| `Tagged by` | The person who made an annotated tag, by the name in that person's Git settings. For a tag made without `-a`, the account that pushed the tag |
+| `Tagged at` | The time an annotated tag was made, in UTC with `Z`. The server gives that time in the local time of the person who made the tag, with no zone, and the tag load reads the zone from the clone the settings file's `code.clone` line names. Without such a clone that has the tag, the time is the server's, followed by `local`. For a lightweight tag, the time of the commit it marks, in UTC with `Z`. A time followed by `local` cannot be compared with the others, so the `Commits` column gives the order |
+| `Commits` | The count of commits the tag reaches |
+| `Previous` | The earlier release the kit compares this one with. Blank for a release with no tag before it |
+
+## Release Contents
+
+`cm release contents <tag>` prints a first line that names the release, the earlier release, and the time the figures describe. That time is the earliest of the last work item load, code load, and tag load. Then it prints one row for a change the release installs, in order of id, and the path of the CSV file.
+
+| Column | Contents |
+| --- | --- |
+| `Change` | The change's work item id |
+| `Type` | `Feature` or `Bug` |
+| `Title` | The change's title |
+| `Change request` | The number of the change request the Feature was made from |
+| `State` | The change's latest state |
+| `Approved by` | The person who approved the change. Blank for a change with no approval that stands |
+| `Approved at` | The time of the approval |
+| `Pull requests` | The count of completed pull requests behind the commits the release adds for this change |
+| `Commits` | The count of commits the release adds for this change |
+
+With `--files`, the rows and the CSV file have these columns instead, one row for each file a change's commits in the release altered, by change and then by path. A line `Files not read for commit`, then a commit, follows the table for each of the release's commits whose files `cm record load files` has not read.
+
+| Column | Contents |
+| --- | --- |
+| `Change` | The change's work item id |
+| `Path` | The file's path |
+| `Change kind` | The kind of its latest change in the release, such as `add`, `edit`, `delete`, or `rename` |
+| `Commit` | The first eight characters of the id of the commit that made that change |
+
+## Release Audit
+
+`cm release audit <tag>` prints the same first line, then one row for a commit the release adds, newest first. Where the settings file names more than one repository, the first line names the repository the tag is in, as `Release <tag> in <repository> since <earlier-tag>, as of <time>`. The evidence file, the JSON, and the release audit record always name the repository.
+
+| Column | Contents |
+| --- | --- |
+| `Commit` | The first eight characters of the commit's id |
+| `Author` | The commit's author |
+| `Date` | The commit's date |
+| `Pull request` | The completed pull request that brought the commit |
+| `Change` | The change the pull request leads to |
+| `Type` | `Feature` or `Bug` |
+| `Title` | The change's title |
+| `State` | The change's latest state |
+| `Approved by` | The person who approved the change |
+| `Status` | A status from the branch list, or `off branch` for a commit not on the integration branch of the tag's repository or its release branch. A commit on the release branch that a hotfix brought reads `not merged back` until a completed pull request into the integration branch links its change, and is a finding |
+
+| Line | Contents |
+| --- | --- |
+| `Plan:` | Present with `--iteration`. `planned, not delivered:` and a change planned for the iteration that no release up to the tag delivers, or `delivered, not planned:` and a change this release is the first to deliver that the iteration did not plan |
+| `Result:` | `pass` or `fail`, then the count of commits the release adds, the count whose status does not pass, as the Branch List section lists them, and the count that are off branch. A `Plan:` line does not change it |
+| `Evidence:` | The path of the evidence file. The file has the rows and the result, and with `--iteration` it also has the `Plan:` lines |
+
+The command exits 1 when the result reads `fail` or a `Plan:` line is present.
+
+## Scan Load Report
+
+`cm release scans` prints this report.
+
+| Line | Meaning |
+| --- | --- |
+| `Scans of <tag> loaded` | The release whose scan results the load replaced. On a dry run, and for a sheet with a skipped row, it reads `to load` |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Nothing written: correct the skipped rows and load the sheet again` | Present for a sheet with a skipped row. The release's earlier scan results stay. On a dry run the line reads `A real run would write nothing: correct the skipped rows first` |
+| `Read` | The count of rows in the sheet. For a SARIF file, the count of rows the kit made from it, one for each tool and level |
+| `Kept` | The count of rows in the store for the release after the load. On a dry run, the count a real run would keep. Absent for a sheet with a skipped row |
+| `Skipped` | The rows left out, each with its line number and the reason in brackets, or `none` |
+
+The load exits 1 when the `Skipped` line names a row.
+
+## Release Status
+
+`cm release status <tag>` prints one row for each check, with the columns `Check`, `State`, and `Detail`.
+
+| Row | State | Detail |
+| --- | --- | --- |
+| `Scans` | `not loaded`, `clear`, `blocked`, or `exception` | For `blocked` and `exception`, the count of findings in a blocking category of the sheet or at a blocking level of a SARIF file, with the exception where one is recorded |
+| `Media` | `recorded` or `not recorded` | The count of files and the time |
+| `Baseline` | `confirmed`, `not confirmed`, or `withdrawn`, where the tag names another commit than the one confirmed | The person, the time, and the reason |
+| `Problems` | `declared` or `not declared` | The count of problems and the day they were declared as open on |
+| `Promotion` | `decided` or `not decided` | The person, the time, and the decision |
+| `ATC` | `passed`, `passed with issues`, `failed`, or `not run`. Present where the settings file has the `evidence_store` line of the `atc` section | The build and the ATC version of the latest ATC run of the commit the tag marks on the integration branch |
+
+The `ATC` row reads the newest run of the release's commit on the integration branch or built from the tag, with the job's status when ATC's store step ran. With the kit's gate before the store step, a build the gate stopped reads `failed` here. Where the gate comes after it, such a build reads `passed` where ATC's gates passed, and the release audit shows the stop.
+
+## Problem Declaration
+
+`cm release problems <tag>` prints a first line and a count, a table of the problems, and a line for the Duplicates it left out.
+
+| Line | Contents |
+| --- | --- |
+| `Problems of`, the tag, `declared, as open on`, then a day | The declaration this run recorded, with the release's day and whether it is the day of the baseline's confirmation or of the tag. With `--dry-run`, `to declare` in place of `declared`, and a last line `Dry run: nothing written` |
+| The tag, `declared its problems on`, then a day | The declaration recorded earlier. This run left the store as it was |
+| `Problems:`, then a count | The count of problems, or `none open on`, then the day |
+| `Duplicates left out:`, then work item ids | The work items open on the day that are marked a Duplicate of another |
+
+| Column | Contents |
+| --- | --- |
+| `Work item` | The problem's work item |
+| `Type` | Its work item type |
+| `Category` | `DR` for a Feature that is a discrepancy report, empty for a defect |
+| `Title` | Its title on the release's day |
+| `State at delivery` | Its state on the release's day |
+| `State now` | Its state at its latest revision in the store. Present when the declaration was recorded earlier |
+
+## Release Values Load
+
+`cm release values` prints `Release values loaded from` and the sheet's path, or `to load` in place of `loaded` on a dry run and for a sheet with a skipped row. A dry run adds `Dry run: nothing written`. A sheet with a skipped row adds the line the Release Values Sheet section of [Release Files](Release-Files.md) gives. Then it prints `Read:` and the count of rows, a line for each tag with its count of rows, and `Skipped:` with each skipped row's line and reason, or `none`. With `--json` it prints the counts read and kept, the count of each tag, and the skipped rows.
+
+## Software Version Description
+
+`cm release svd <tag>` prints `Software Version Description of` and the tag, then a line for each value of the release values sheet, its name, the value, and `from` the record it came from. When the description is written, its last line is `Wrote` and the document's path, `output/reports/svd-<tag>-<time>.md`. Otherwise a line names each thing absent, and the last line is `No document written`.
+
+| Line | Meaning |
+| --- | --- |
+| `absent:`, a value's name, `from`, and a record | The release values sheet has no such value for the tag |
+| `absent: svd.`, a line's name, `in the settings file` | The `svd` section lacks the line |
+| `absent: section`, a number and title, `from the file`, and its name | The sections folder has no file of that name, or the file is empty |
+| `absent: the media; record it with cm release media` | The release's media is not recorded |
+| The tag, `has not declared its problems; run cm release problems` | The release has not declared its problems |
+| `absent: the Proposed Fix of problem`, or `the Workaround of problem`, and the work item | The declared problem has no value in that field in the store |
+
+The document has a title page and the sections of DI-IPSC-81442A in order. The title page's revision is the `SVD Rev` value, and its date the `DocDate` value. Each section comes from the records, from its section file, or reading `This paragraph has been tailored out.` Section 1.1 lists each value with the record it came from. Section 3.1 lists the baseline's components and the media's date, and 3.2 lists the media's files with their sizes and SHA-256 hashes. Section 3.3 lists the changes `cm release contents` gives, and 3.5 the baseline's documents with their revisions. Section 3.7 lists each declared problem with its state on the release's day, its Proposed Fix, and its Workaround. With `--json` the command prints the tag and each value with its record. It also prints the absent lines, and the document's path where it wrote one.
+
+## Design Readings
+
+`cm release design` prints `Read`, the database, the side, `at`, the tag, and the count of each kind of object, then `Kept`, `Replaced the earlier reading`, or with `--dry-run` `Dry run: nothing written`. With `--json` it prints the database, the side, the release, the counts, and `kept`, `replaced`, or `dry run`. `cm release design-check` prints that the design and delivered databases are the same, or the count of differences and a row for each, with `Object type`, `Table`, `Object`, `Designed`, and `Delivered`. Its last line is `Evidence:` and the evidence file's path. With `--json` it prints the database, the release, the result, `same` or `differ`, the differences, and the evidence file's path.
+
+`cm release design-audit` first prints a line that names the two releases and counts the changes, the changes not requested, and the requests not shown. A table of the changes follows, with `Change`, `Object type`, `Table`, `Object`, `Before`, `After`, and `Requested by`. Then, where they have rows, it prints the requests not shown, the requests of a commit made for no change, and the data scripts, each under its own line. Its last line is `Evidence:` and the evidence file's path. With `--json` it prints the database, the release, the release before, the result, `pass` or `fail`, the changes, the three lists, and the evidence file's path.
+
+## Media Lists
+
+`cm release media` prints `Media of`, the tag, and `recorded`, then one row for a file, with `Item`, `Size`, and `Hash`. `cm release verify` prints the columns of the transfer items, then a `Result` line that reads `intact` or `differs`.
+
+## Expected Load Report
+
+`cm install expect` prints this report.
+
+| Line | Meaning |
+| --- | --- |
+| `Load expected, <start> to <end>` | The times the load started and ended |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Nothing written: correct the skipped rows and load the sheet again` | Present for a sheet with a skipped row. The store keeps the last sheet loaded. On a dry run the line reads `A real run would write nothing: correct the skipped rows first` |
+| `Read` | The count of rows in the sheet |
+| `Added` | The site systems the store lacked, or `none`. Absent for a sheet with a skipped row, as are the `Changed`, `Removed`, and `Unchanged` lines |
+| `Changed` | The site systems whose release or updates differ from the last load, or `none` |
+| `Removed` | The site systems in the store that the sheet does not have, or `none` |
+| `Unchanged` | The count of site systems that are the same as before |
+| `Skipped` | The rows left out, each with its line number and the reason in brackets, or `none` |
+
+## Install Load Report
+
+`cm install report` prints this report.
+
+| Line | Meaning |
+| --- | --- |
+| `Load installs, <start> to <end>` | The times the load started and ended |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read` | The count of rows in the table |
+| `New` | The count of installs written |
+| `Already loaded` | The count of installs the store had from an earlier table, the same in each cell |
+| `Corrected` | The installs the store had with other updates, media, installer, or case. The row replaces them. Each is named by its site, system, and date, or the line reads `none` |
+| `Skipped` | The rows left out, each with its line number and the reason in brackets, or `none` |
+
+Both loads exit 1 when the `Skipped` line names a row.
+
+## Install List
+
+`cm install list` prints one row for an install, newest first, with the columns `Date`, `Site`, `System`, `Release`, `Updates`, `Media`, `Installed by`, and `Case`, as the install table gave them.
+
+## Site Comparison
+
+`cm install compare` prints a first line with the time the figures describe, which is the earlier of the last sheet load and the last table load. Then it prints one row for a site system that differs, and the path of the CSV file.
+
+| Column | Contents |
+| --- | --- |
+| `Site` | The site's name |
+| `System` | The system's name |
+| `Expected release` | The release the sheet names |
+| `Installed release` | The release of the latest install |
+| `Expected updates` | The updates the sheet names |
+| `Installed updates` | The updates of the latest install |
+| `Installed on` | The day of the latest install |
+| `Difference` | `not installed`, `release differs`, `updates differ`, or `not expected`. With `--all`, also `matches` |
+
+The latest install of a site system is the one with the latest date. Where two installs have one date, it is the one loaded later.
+
+## Document Load Reports
+
+`cm document register` and `cm document reviews` print a report with these lines. `cm document submissions` and `cm document cdrls` print the first three, then `Kept` with the count of valid rows in the sheet, which are the rows in the store after a load. A sheet that was not loaded has no `Kept` line, then `Skipped`. `cm document submissions` also prints `CDRL list:` after the first lines, with the count of CDRLs it checked each deliverable against, or `not loaded; deliverables not checked`. The count takes in the CDRLs of every contract.
+
+| Line | Meaning |
+| --- | --- |
+| `Load <loader>, <start> to <end>` | The load that ran, with the times it started and ended |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read` | The count of rows in the sheet |
+| `New` | The count of rows written |
+| `Already registered`, or `Already loaded` for reviews | The count of rows the store had |
+| `Corrected` | Present for reviews. Reviews the store had with other counts for the same reviewer and day, which the row replaces, or `none` |
+| `Changed` | Present for the register. Registered revisions whose file or approval differs in this sheet, or `none`. The stored row stays |
+| `Moved` | Present for the register. Registered revisions whose file is unchanged and at another path in this sheet, or `none`. The register records the path in this sheet |
+| `Skipped` | The rows left out, each with its line number and the reason in brackets, or `none` |
+
+## Document List
+
+`cm document list` prints one row for a registered revision, in order of document and approval day.
+
+| Column | Contents |
+| --- | --- |
+| `Document` | The document's identifier |
+| `Title` | The document's title |
+| `Revision` | The revision |
+| `Approved on` | The day the revision was approved |
+| `Approved by` | The person who approved it |
+| `Reviewers` | The count of people who reviewed the revision. A reviewer who reviewed it twice counts once |
+| `Open comments` | The comments open, counted from the latest review of each reviewer |
+| `Review state` | `reviewed`, `open comments`, or `no review` |
+
+## Library Check
+
+`cm document verify` prints one row for a registered revision, with the columns `Document`, `Revision`, `File`, and `Result`. The result reads `intact` when the file's checksum equals the registered one, `altered` when it differs, and `missing` when the file is absent.
+
+## Delivery Status
+
+`cm document deliveries` prints a first line with the time of the submissions load, in UTC, then the day on this computer's clock that the statuses go by. The second line is `Contract:` with the contract the report lists as you gave it, or `all`. Then it prints one row for a deliverable in order of due day, and the path of the CSV file. The columns `Deliverable`, `Document`, `Revision`, `Due`, `Submitted`, `Letter`, and `Tracking` are as the sheet gave them. With `--json` the result also has `contract`, which is empty where the report lists every contract.
+
+| Column | Contents |
+| --- | --- |
+| `Contract` | The contract the deliverable is on, as the CDRL list spells it, or as the sheet does where no list is loaded |
+| `Delivery Order` | The delivery order the deliverable is on, spelled as `Contract` is |
+| `Registered` | `yes` when the revision delivered is in the register, `no` otherwise |
+| `Decision` | The government's decision as the sheet gave it, `approved`, `approved with comments`, or `disapproved`. `awaiting` for a submitted row with no decision, and empty before the submission |
+| `Decided` | The day of the decision, as the sheet gave it |
+| `Decision Letter` | The number of the government's letter that gives the decision, as the sheet gave it |
+| `Status` | `submitted`, `late`, `due`, or `overdue`. The kit counts against the day of the submissions load |
+
+The report lists one contract's deliverables, or every contract's. With `--contract <contract>` it lists that contract's, and with `--contract all` every contract's. Without the option it lists the contract the settings file names under `[document]`, or every contract where the file names none. A submission with no contract, loaded before any CDRL list and with no `Contract` cell, is listed only with `--contract all`. The command exits 1 when a row it lists reads `overdue`, or when the latest row of a deliverable it lists reads `disapproved`. A deliverable is its contract, delivery order, and number together.
+
+## Bundle List
+
+`cm document bundles` prints one row for a bundle, with the columns `Tag`, `Commit`, `File`, `Built at`, and `Result`. The result reads `intact` when the file's checksum equals the recorded one, `altered` when it differs, and `missing` when the file is absent.
+
+## Transfer List
+
+`cm transfer list` prints one row for a transfer, newest first.
+
+| Column | Contents |
+| --- | --- |
+| `Transfer` | The reference, which is the sending network's name, a dash, and a number |
+| `Direction` | The direction, as the requester stated it |
+| `Requester` | The person who asked for the transfer |
+| `Reviewer` | The person who read the files before they crossed |
+| `Agent` | The data transfer agent who approved the batch. Blank until the approval |
+| `Media` | The media the files moved on |
+| `Classification` | The classification of the batch |
+| `Items` | The count of files the request listed |
+| `State` | `requested`, `approved`, or `received` |
+| `Result` | `intact` or `differs`, once the files are checked on arrival |
+| `Requested at` | The time of the request |
+
+## Transfer Items
+
+`cm transfer request`, `cm transfer receive`, and `cm transfer show` print one row for a file. The request shows `Item`, `Size`, and `Hash`. The other commands show these columns.
+
+| Column | Contents |
+| --- | --- |
+| `Item` | The file's path under the folder, with forward slashes |
+| `Size` | The file's size in bytes |
+| `Hash before` | The SHA-256 hash the request recorded. Blank for a file the manifest does not list |
+| `Hash after` | The SHA-256 hash on arrival. Blank for a file that did not arrive |
+| `Result` | `intact`, `altered`, `missing`, or `not listed` |
+
+`cm transfer show` prints the transfer's facts above the rows, one to a line, each as a name, a colon, and a value. `Received by` names the person who checked the files on arrival, and is empty until then.
+
+## Receipt List
+
+`cm transfer receipts` prints one row for a receipt, newest first.
+
+| Column | Contents |
+| --- | --- |
+| `Receipt` | The reference, which is the network's name, a dash, the letter R, and a number |
+| `Sender` | The organization or person who sent the software |
+| `Received by` | The person who received it |
+| `Accepted against` | What the software was accepted against |
+| `Checks` | The intake checks made, with a semicolon between them |
+| `Exception` | An exception to the checks, when one was made |
+| `Authorized by` | The person who authorized the exception |
+| `Items` | The count of files |
+| `Received at` | The time the receipt was recorded |
+
+With `--reference`, the command prints one row for a file of that receipt, with the columns `Item`, `Size`, and `Hash`.
+
+## Excerpt Load Reports
+
+`cm excerpt map` and `cm excerpt interfaces` print a report with the lines `Load map` or `Load interfaces`, `Read`, `Kept`, and `Skipped`. `Kept` counts the valid rows of the sheet, which are the rows in the store after a load. A sheet that was not loaded has no `Kept` line. `Skipped` names a row left out by its line number, with the reason in brackets.
+
+The map and interfaces sheets are loaded whole or not at all. The Load Report section above gives the lines a report of such a sheet has when a row is skipped.
+
+## Component List
+
+`cm excerpt components <change-id>` prints a first line with the change's id, then one row for a component and one for an interface.
+
+| Column | Contents |
+| --- | --- |
+| `Kind` | `component` or `interface` |
+| `Name` | The component's or the interface's name |
+| `Files` | For a component, the count of files the change touched in it |
+| `Note` | For a marked component, `not affected:`, the reason, and the name of the person who marked it |
+
+| Line | Contents |
+| --- | --- |
+| `Unmapped files:` | The files that fit no pattern of the map, or `none` |
+| `File:` | The path of the names file, which leaves out the marked components |
+
+## Release Excerpt Check
+
+`cm excerpt check <tag>` prints one row for a change the release installs, with the columns `Change`, `Type`, and `Title`, then these.
+
+| Column | Contents |
+| --- | --- |
+| `Excerpt` | `produced`, `unmapped files`, or `not produced`, from the change's latest component list |
+| `Produced at` | The time of that list |
+
+## Services Load Report
+
+`cm service register` prints the lines of the expected load report, with services in place of site systems, and one more line.
+
+| Line | Meaning |
+| --- | --- |
+| `Unknown dependencies` | A service and a service it depends on that has no row in the sheet, or `none` |
+
+The load exits 1 when the `Skipped` line names a row or the `Unknown dependencies` line names a service.
+
+## Service List
+
+`cm service list` prints one row for a service, with the columns `Service`, `Owner`, `Host`, `Version`, `Support end`, `Criticality`, and `Depends on`, as the sheet gave them.
+
+## Support Report
+
+`cm service support` prints a first line with the time of the last register load, then one row for a service whose support has ended or ends soon, soonest first.
+
+| Column | Contents |
+| --- | --- |
+| `Service` | The service's name |
+| `Owner` | Its owner |
+| `Version` | Its version |
+| `Support end` | The day its support ends |
+| `Days left` | The days from the day of the load to that day. A minus sign means the day is past |
+| `Support` | `ended` or `ends soon` |
+
+## Service Impact
+
+`cm service impact <service>` prints one row for a service that depends on the one you named.
+
+| Column | Contents |
+| --- | --- |
+| `Service` | The dependent service's name |
+| `Criticality` | Its criticality |
+| `Through` | The path from it to the service you named, with `>` between the services |
+
+## Service Requests
+
+`cm service requests` prints a first line `As of` with the later of the work item load's and the services load's times, then one row for a work item of the request type, and for one of the change type that names a service, then `File:` with the CSV file it wrote under `output/reports`, whose name starts with `service-requests-`.
+
+| Column | Contents |
+| --- | --- |
+| `Id` | The work item's id |
+| `Kind` | `request` or `change` |
+| `Title` | The work item's title |
+| `Service` | The service the work item names |
+| `State` | The work item's latest state |
+| `Decided by` | For a change whose approval stands, the person who moved it into the approved state |
+| `Decided at` | The time of that move |
+| `Finding` | `no service named`, `unknown service`, `approved outside the board`, or empty |
+
+## Findings List
+
+`cm governance findings <tag>` prints the first line of the release audit, then one row for a finding, then a line that says whether the release may ship. A design finding is a difference that the last `cm release design-audit` or `cm release design-check` of a database found for the release. Its id has one of these forms, with a hyphen for a space in a name.
+
+| Column | Contents |
+| --- | --- |
+| `Commit` | The first eight characters of the commit's id, or a design finding's id, such as `Planner/audit/added/column/Orders.Region` |
+| `Status` | The commit's status in the release audit. For a design finding of the audit, `not requested` or `not shown`. For one of the comparison, `on the designed side alone`, `on the delivered side alone`, or `the two types differ`. A design finding's status ends with `found` and the day of the run that last found it, so an old day says the databases have not been read since |
+| `Change` | The change the commit's pull request leads to. For a request not shown, each change whose script asked for it |
+| `Owner` | The person the finding is assigned to |
+| `Due` | The day the finding is due to be settled |
+| `Disposition` | `open`, `overdue`, `accepted`, or `resolved`. A finding is overdue when its due date is before the day of the audit's `As of` time |
+| `Accepted by` | The person who accepted the finding |
+| `Reason` | The reason for the acceptance |
+
+A resolved design finding has an empty `Status` and `Change`.
+
+| Design finding | Id |
+| --- | --- |
+| A change no script asked for | `<database>/audit/`, then `added`, `removed`, or `retyped`, then the kind of object and the object, as in `Planner/audit/added/column/Orders.Region` |
+| An object a script asked for that the design does not show | `<database>/audit/not-shown/`, then `add`, `delete`, or `update`, then the kind of object and the object |
+| A difference of the comparison | `<database>/check/`, then the kind of object and the object, as in `Planner/check/table/Log` |
+
+A column's or a key's object is its table and its name, joined by a period.
+
+The last line reads `The release may ship`, or `The release may not ship`, a colon, and the count, and `open or overdue`.
+
+## Approvals List
+
+`cm governance approvals` prints one row for an approval, newest first.
+
+| Column | Contents |
+| --- | --- |
+| `Kind` | The kind of approval, as the next table lists |
+| `Item` | What was approved. For a change it is the id and the title. For a transfer it is the reference. For a document revision it is the document and the revision. For a finding it is the release tag and the commit, or the design finding's id. For an accepted commit it is the branch and the commit |
+| `Approved by` | The person who approved or accepted it |
+| `Approved at` | The time, or for a document revision the day |
+
+| Kind | Approval |
+| --- | --- |
+| `change` | The approval of a change |
+| `service change` | The approval of a change to a shared service |
+| `transfer` | The approval of a transfer |
+| `document revision` | The approval of a document revision |
+| `finding accepted` | A person's acceptance of a finding of a release audit |
+| `commit accepted` | A person's acceptance of a flagged commit on the integration branch |
+| `baseline confirmed` | The configuration management lead's confirmation of a release's baseline. The item is the release's tag |
+
+## Control Day
+
+`cm governance control` with a day prints the branch's name, `is controlled from`, the day, and the person who decided it. Without a day it prints the record the store has, with the columns `Branch`, `Controlled from`, `Decided by`, `Reason`, and `Recorded at`. Where the store has no such record, it prints `No control change is recorded for`, then the branch's name. A dry run with a day prints the `is controlled from` line too, then `Dry run: nothing written`.
+
+## Accepted Commits
+
+`cm governance settle` prints `Commit`, the first eight characters of the commit's id, `on`, the branch's name, `is accepted by`, and the person's name. With `--withdraw` it prints `The acceptance of commit`, the id, `on`, the branch's name, and `is withdrawn`. A dry run prints the same line, then `Dry run: nothing written`.
+
+`cm governance settled` prints a row for each accepted commit of the integration branch, newest first. Where the branch has no accepted commit, it prints `No commit on`, the branch's name, and `is accepted`.
+
+| Column | Meaning |
+| --- | --- |
+| `Commit` | The first eight characters of the commit's id |
+| `Accepted by` | The person who accepted the commit |
+| `Reason` | The reason given |
+| `Accepted at` | The time the acceptance was recorded |
+
+`cm governance decisions` prints `Decisions file:` and the path of the file it wrote, then a line that says a build reads it as `cm-decisions.json` in its workspace folder.
+
+| In the file | Meaning |
+| --- | --- |
+| `workspace` | The workspace's name, from the settings file |
+| `network` | The network's name, from the settings file |
+| `branch` | The integration branch |
+| `written_at` | The time the file was written |
+| `controlled_from` | The control day, with who decided it, the reason, and when it was recorded. It is `null` where the store has no control day |
+| `controlled_from_commit` | The control commit of a branch converted from Subversion, with who decided it, the reason, and when it was recorded. It is `null` where the store has none |
+| `accepted` | One entry for each accepted commit. An entry has the commit's whole id in `commit` and the person in `by`. Its `reason` and `at` are the reason given and the time of the record |
+
+A build reads six of these entries. It refuses a file whose `workspace` and `network` are not its settings file's, and one where `branch`, `controlled_from`, `controlled_from_commit`, or `accepted` is missing or in another form, as [Accept A Commit On The Branch](../Tasks/Accept-A-Commit-On-The-Branch.md) gives under Failures. It reads no other entry. The build's log names the file and the control day it read on the line `Decisions:`.
+
+## Warehouse Tables
+
+The `cm warehouse tables` commands print these lines.
+
+| Command | What it prints |
+| --- | --- |
+| `cm warehouse tables plan` | The warehouse database, the count of dimensions and facts, and the schema, then a line for each CM table a dimension reads and the CM database lacks |
+| `cm warehouse tables check` | The database and `ready` where it has the whole plan. Otherwise a line `lacks:` with the first line of each statement it lacks, a line `describes otherwise:` with each description `apply` sets, and a line for each column the database types otherwise and each table the plan does not state |
+| `cm warehouse tables script` | `Wrote`, the path of the script, and its count of statements. The script is `output/scripts/<warehouse-database>-<schema>.sql` under the workspace folder, one batch of statements after another, each ended with `GO`, to run by hand |
+| `cm warehouse tables apply` | The count of statements it ran |
+| `cm warehouse tables drop` | The database and the count of tables it dropped. With `--dry-run`, the script. With `--json` and no `--dry-run`, an object with `database` and `dropped`, the count |
+
+`cm warehouse dimensions` prints a line for each dimension with the rows it opened, closed, and retired, and the rows it left unchanged. With `--dry-run` it prints a line for each row it would open, close, or retire, with the Name of its record, then the line `Dry run: nothing written`.
+
+`cm warehouse control` prints a table with a row for each loader in each workspace and network: `Loader`, `Network`, `Workspace`, `Last run` in UTC, `Watermark`, and `Message`, what the last run reported. With no run it prints `No load has run in`, then the warehouse database.
+
+`cm warehouse settings` prints `Added to`, the settings file's path, and the section it added.
+
+`cm warehouse facts` prints a line for each fact with the rows it read, added, changed, and left unchanged. A line `fact_install:` follows for each Name that joins no dimension row. A line `Not loaded:` names the record types of the export the load does not read. With `--dry-run` it prints a line for each row it would add or change, then the line `Dry run: nothing written`.
+
+## Result Lines
+
+A command that records one decision prints one line to confirm it. The table shows the line of a real run. Each of these commands except `cm excerpt mark` takes `--dry-run`. On a dry run the line reads `to record`, `to approve`, `to confirm`, or `to build` in place of `recorded`, `approved`, `confirmed`, or `built`, and the line `Dry run: nothing written` follows it. The lines of `cm governance assign` and `cm governance accept` read the same on a dry run, with that line after them.
+
+| Command | Line |
+| --- | --- |
+| `cm excerpt mark` | The component's name, then `marked as not affected by change` and the change's id. Where it replaced a mark, `, in place of the mark by`, the earlier mark's name, and its reason. With `--clear`, `Mark cleared for`, then the component and the change |
+| `cm transfer approve` | `Transfer <reference> approved by <agent>`, then the path of the manifest |
+| `cm transfer receipt` | `Receipt <reference> recorded`, then one row for a file with `Item`, `Size`, and `Hash` |
+| `cm release exception` | `Scan exception for <tag> recorded, by <name>` |
+| `cm release confirm` | `Baseline of <tag> confirmed, by <name>, at commit`, then the first eight characters of the commit the tag names. While the release may not ship, `<tag> may not ship:`, the count of findings open or overdue, and the findings |
+| `cm release promote` | `Promotion decision for <tag> recorded, by <name>`. While the baseline is not confirmed, `The baseline of <tag> is not confirmed` or `is withdrawn` |
+| `cm governance assign` | `Finding <commit> of <tag> assigned to <owner>, due <day>` |
+| `cm governance accept` | `Finding <commit> of <tag> accepted by <name>`. With `--withdraw`, `Acceptance withdrawn for finding <commit> of <tag>` |
+| `cm governance settle` | `Commit <commit> on <integration-branch> is accepted by <name>`. With `--withdraw`, `The acceptance of commit <commit> on <integration-branch> is withdrawn` |
+| `cm governance control`, with a day | `<integration-branch> is controlled from <day>, decided by <name>` |
+| `cm document bundle` | `Bundle of <tag> built`, then a `File:` line with the bundle's path and a `SHA-256:` line with its checksum. Where the tag has files kept with Git Large File Storage, a line `Outside the bundle:` with their count, then a line for each path |

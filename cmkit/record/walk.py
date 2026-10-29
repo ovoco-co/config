@@ -1,0 +1,716 @@
+"""Walk the manual's task order against a workspace folder and name the next step."""
+
+import json
+import sqlite3
+from collections import Counter
+from collections.abc import Callable, Mapping
+from contextlib import closing
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from cmkit import __version__, table
+from cmkit import settings as settings_module
+from cmkit.change import listing, rule
+from cmkit.excerpt import components
+from cmkit.governance import findings
+from cmkit.intake import listing as intake_listing
+from cmkit.pipeline import atc, audit
+from cmkit.record import store, types
+from cmkit.release import audit as release_audit
+from cmkit.release import baseline, history, kinds
+from cmkit.status import moment, traces
+
+KIT = "kit"
+VALUES = "kit, values"
+ELSEWHERE = "elsewhere"
+DONE = "done"
+FINDINGS = "findings"
+NOT_DONE = "not done"
+NOT_SEEN = "not seen"
+LEFT_OUT = "left out"
+START = (
+    "cm record start --name <workspace-name> --network <network> --collection <collection>"
+    " --project <project> --repository <repository> --integration-branch <integration-branch>"
+)
+SERVER = ("record load", "intake create")
+TRACES = ("unimplemented", "test-trace", "requirements-trace", "matrix", "parents")
+OTHER_WORK: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
+    ("Site expectations", (("", "site_expected"),)),
+    ("Installs", (("", "install"),)),
+    (
+        "Documents",
+        (
+            ("", "document_revision"),
+            ("", "document_review"),
+            ("", "submission"),
+            ("", "contract_deliverable"),
+        ),
+    ),
+    ("Transfers", (("", "transfer"),)),
+    ("Receipts", (("", "receipt"),)),
+    ("Warehouse", ()),
+    ("Shared Services", (("", "service"),)),
+    ("Map rows", (("", "component_map"),)),
+    ("Component lists", (("", "excerpt"), ("marks", "excerpt_mark"))),
+)
+REFUSALS = (
+    moment.NoLoad,
+    history.NoTag,
+    listing.NoCommits,
+    listing.NoWorkItems,
+    settings_module.SettingMissing,
+    findings.Refused,
+    release_audit.UnknownRepository,
+)
+
+
+class Unreadable(Exception):
+    """The settings file or the store cannot be read; the message names it."""
+
+
+@dataclass
+class State:
+    """A step's state, with the text that shows it and its command where it is not done."""
+
+    state: str
+    shown_by: str = ""
+    findings: str = ""
+    command: str = ""
+    argv: list[str] = field(default_factory=list)
+    kind: str = ""
+
+
+@dataclass
+class Folder:
+    """What a step's check reads: the folder, its Settings, its store, and the environment."""
+
+    path: Path
+    settings: settings_module.Settings
+    db: sqlite3.Connection
+    environ: Mapping[str, str]
+    tag: str | None
+    states: dict[str, State] = field(default_factory=dict)
+
+    def rows(self, sql: str, values: tuple[Any, ...] = ()) -> list[Any]:
+        """Return the rows of a read of the store."""
+        return list(self.db.execute(sql, values))
+
+    def loaded(self, loader: str) -> str:
+        """Return the finish time of the loader's latest run that wrote, or blank."""
+        try:
+            return moment.of(self.db, loader)
+        except moment.NoLoad:
+            return ""
+
+    def reports(self, start: str, tag: str = "") -> bool:
+        """Return whether the output folder's reports have a file whose name starts so."""
+        folder = self.settings.output_folder / "reports"
+        if not folder.is_dir():
+            return False
+        marked = release_audit.safe(tag)
+        return any(
+            p.name.startswith(start) and (not tag or f"-{marked}-" in p.name)
+            for p in folder.iterdir()
+        )
+
+
+Check = Callable[[Folder], State]
+Applies = Callable[[Folder], bool]
+
+
+@dataclass(frozen=True)
+class Step:
+    """One page of the walk: its order, title, file, kind, when it applies, and its check."""
+
+    key: str
+    page: str
+    kind: str
+    applies: Applies
+    check: Check
+
+    @property
+    def file(self) -> str:
+        """Return the page's file under docs/Tasks."""
+        return self.page.replace(" ", "-") + ".md"
+
+
+def _run(command: str, kind: str = KIT, argv: list[str] | None = None) -> State:
+    words = command.removeprefix("cm ").split()
+    return State(NOT_DONE, command=command, kind=kind, argv=words if argv is None else argv)
+
+
+def _values(command: str) -> State:
+    return State(NOT_DONE, command=command, kind=VALUES)
+
+
+def _page() -> State:
+    return State(NOT_DONE, kind=ELSEWHERE)
+
+
+def _counted(rows: list[str], noun: str, total: int | None = None) -> str:
+    counts = sorted(Counter(rows).items())
+    whole = len(rows) if total is None else total
+    return f"{whole} {noun}: " + ", ".join(f"{name} {n}" for name, n in counts)
+
+
+def _always(found: Folder) -> bool:
+    return True
+
+
+def _tracking(found: Folder) -> bool:
+    return bool(found.settings.collection)
+
+
+def _code(found: Folder) -> bool:
+    return bool(found.settings.repository)
+
+
+def _atc(found: Folder) -> bool:
+    return bool(found.settings.atc_evidence_store)
+
+
+def _code_loaded(found: Folder) -> bool:
+    return _code(found) and bool(found.loaded("code"))
+
+
+def _items_loaded(found: Folder) -> bool:
+    return bool(found.loaded("work-items"))
+
+
+def _tagged(found: Folder) -> bool:
+    return found.tag is not None
+
+
+def _kit(found: Folder) -> State:
+    return State(DONE, f"cm {__version__}", kind=KIT)
+
+
+def _set_up(found: Folder) -> State:
+    shown = f"{found.settings.name}, {found.settings.network}"
+    return State(DONE, f"{shown}, {len(types.RECORD_TYPES)} record types", kind=KIT)
+
+
+def _token(found: Folder) -> State:
+    variable = found.settings.token_variable
+    if found.environ.get(variable):
+        return State(DONE, f"{variable} is set")
+    finished = found.loaded("work-items") or found.loaded("code")
+    if finished:
+        return State(DONE, f"a load from the server finished {finished}")
+    return _page()
+
+
+def _work_items(found: Folder) -> State:
+    finished = found.loaded("work-items")
+    return (
+        State(DONE, f"work-items load finished {finished}")
+        if finished
+        else _run("cm record load work-items")
+    )
+
+
+def _branch(found: Folder) -> State:
+    finished = found.loaded("code")
+    if not finished:
+        return _run("cm record load code")
+    try:
+        rows = listing.rows(found.settings, found.path)
+    except listing.NoCommits:
+        return State(DONE, f"code load finished {finished}, 0 commits")
+    except listing.NoWorkItems:
+        return _run("cm record load work-items")
+    shown = f"code load finished {finished}, {len(rows)} commits"
+    flagged = [r["Status"] for r in rows if r["Status"] not in listing.PASSING]
+    return State(FINDINGS, shown, _counted(flagged, "commits")) if flagged else State(DONE, shown)
+
+
+def _policies(found: Folder) -> bool:
+    return _code(found) and found.settings.policies is not None
+
+
+def _policy_check(found: Folder) -> State:
+    folder = found.settings.output_folder / "evidence"
+    files = sorted(folder.glob("policies-*.json")) if folder.is_dir() else []
+    if not files:
+        return _run("cm pipeline policies")
+    try:
+        body = json.loads(files[-1].read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return _run("cm pipeline policies")
+    shown = f"policy check of {body.get('as_of', files[-1].name)}"
+    if body.get("exit") == 0:
+        return State(DONE, shown)
+    rows = body.get("rows") or []
+    return State(FINDINGS, shown, f"{len(rows)} policies not as stated")
+
+
+def _control(found: Folder) -> State:
+    branch = found.settings.integration_branch
+    for table_name, column, form in (
+        ("control_commit", "commit_id", "commit {}"),
+        ("control_change", "controlled_from", "{}"),
+    ):
+        row = found.rows(
+            f"SELECT {column}, decided_by FROM {table_name} WHERE branch = ?", (branch,)
+        )
+        if row:
+            value = str(row[0][0])
+            value = value[:8] if column == "commit_id" else value
+            return State(DONE, f"controlled from {form.format(value)}, by {row[0][1]}")
+    return _values('cm governance control <day> --by "<name>" --reason "<reason>"')
+
+
+def _collected(found: Folder) -> State:
+    runs = found.rows("SELECT build_id FROM atc_run ORDER BY stored_at, folder")
+    if not runs:
+        return _run("cm pipeline collect")
+    return State(DONE, f"{len(runs)} ATC runs, newest build {runs[-1][0]}")
+
+
+def _pull_request_build(found: Folder) -> State:
+    runs = found.rows(
+        "SELECT build_id FROM atc_run WHERE branch LIKE ? ORDER BY stored_at, folder",
+        (f"{atc.PULL}%",),
+    )
+    if not runs:
+        return State(NOT_SEEN)
+    return State(DONE, f"build {runs[-1][0]}, read from the evidence store")
+
+
+def _unseen(found: Folder) -> State:
+    return State(NOT_SEEN)
+
+
+def _intake(found: Folder) -> bool:
+    return bool(found.settings.export_type)
+
+
+def _requirements(found: Folder) -> bool:
+    return _intake(found) and bool(found.settings.atc_requirements)
+
+
+def _converted(found: Folder) -> State:
+    rows = intake_listing.rows(found.settings, found.path)
+    if not rows:
+        return _values("cm intake convert <export>")
+    if any(r["Feature"] == "" for r in rows):
+        return _run("cm intake create")
+    features = ", ".join(str(r["Feature"]) for r in rows)
+    return State(DONE, f"{len(rows)} change requests, Features {features}")
+
+
+def _requirement_files(found: Folder) -> State:
+    rows = intake_listing.rows(found.settings, found.path)
+    if rows and all(r["Requirement file"] == "found" for r in rows):
+        return State(DONE, f"{len(rows)} found")
+    return _page()
+
+
+def _traced(found: Folder) -> State:
+    items, _, _ = listing.facts(found.db)
+    prs, _ = listing.pull_requests(found.db, settings=found.settings)
+    completed = found.rows(
+        "SELECT id FROM pull_request WHERE status = 'completed' AND target_branch = ?"
+        " AND (repository IS NULL OR repository = ? COLLATE NOCASE)"
+        " ORDER BY closed_at DESC, id DESC",
+        (found.settings.integration_branch, found.settings.repository),
+    )
+    for (pr_id,) in completed:
+        changes = rule.changes_of(prs[int(pr_id)], items, found.settings.change_types)
+        if changes:
+            return State(DONE, f"pull request {pr_id}, change {changes[0]}")
+    return _page()
+
+
+def _audited(found: Folder) -> State:
+    rows = audit.rows(found.settings, found.path).rows
+    shown = f"{len(rows)} pull requests"
+    flagged = [f for r in rows for f in str(r["Finding"]).split("; ") if f]
+    with_findings = sum(1 for r in rows if r["Finding"])
+    return (
+        State(FINDINGS, shown, _counted(flagged, "pull requests", with_findings))
+        if flagged
+        else State(DONE, shown)
+    )
+
+
+def _status_reports(found: Folder) -> State:
+    for name in ("changes", "approved", "reviews"):
+        if not found.reports(f"status-{name}-"):
+            return _run(f"cm status {name}")
+    return State(DONE, "status-changes, status-approved, and status-reviews files")
+
+
+def _tags(found: Folder) -> State:
+    if not found.loaded("tags"):
+        return _run("cm record load tags")
+    return State(DONE, str(found.tag)) if found.tag else _page()
+
+
+def _release(found: Folder) -> State:
+    tag = str(found.tag)
+    if not found.reports("release-contents-", tag):
+        return _run(f"cm release contents {tag}")
+    ran = found.rows("SELECT result, ran_at FROM release_audit WHERE tag = ? ORDER BY id", (tag,))
+    if not ran:
+        return _run(f"cm release audit {tag}")
+    result, at = ran[-1]
+    shown = f"audit {result} at {at}"
+    return State(FINDINGS, shown, shown) if result == "fail" else State(DONE, shown)
+
+
+def _baseline(found: Folder) -> State:
+    tag = str(found.tag)
+    report = findings.rows(found.settings, found.path, tag, None)
+    if report.may_ship:
+        standing = baseline.confirmation(found.path, tag)
+        if standing.state == "confirmed":
+            return State(DONE, f"baseline confirmed by {standing.by} at {standing.at}")
+        return _values(f"cm release confirm {tag} --by <name> --reason <reason>")
+    dispositions = [str(r["Disposition"]) for r in report.rows]
+    return State(FINDINGS, f"{len(report.rows)} findings", _counted(dispositions, "findings"))
+
+
+def _declared(found: Folder) -> State:
+    tag = str(found.tag)
+    made = baseline.declaration(found.path, tag)
+    if made is None:
+        return _run(f"cm release problems {tag}")
+    return State(DONE, f"problems declared on {made.day}: {len(made.problems)}")
+
+
+def _trace_reports(found: Folder) -> State:
+    tag = str(found.tag)
+    if not traces.release_runs(found.db, tag):
+        state = _page()
+        state.findings = (
+            f"No ATC run of {tag}'s commit is loaded; run ATC in a build of the tag's commit,"
+            " then cm pipeline collect"
+        )
+        return state
+    for name in TRACES:
+        if not found.reports(f"status-{name}-", tag):
+            return _run(f"cm status {name} {tag}")
+    return State(DONE, "the five trace reports")
+
+
+def _mapped(found: Folder) -> bool:
+    return _tagged(found) and bool(found.rows("SELECT 1 FROM component_map LIMIT 1"))
+
+
+def _excerpts(found: Folder) -> State:
+    if not found.loaded("files"):
+        return _run("cm record load files")
+    tag = str(found.tag)
+    rows = components.check(found.settings, found.path, tag, None)
+    produced = sum(1 for r in rows if r["Excerpt"] == components.PRODUCED)
+    shown = f"{produced} of {len(rows)} produced"
+    if components.flagged(rows):
+        flagged = [str(r["Excerpt"]) for r in rows if r["Excerpt"] != components.PRODUCED]
+        state = State(FINDINGS, shown, _counted(flagged, "changes"))
+        state.command = f"cm excerpt check {tag}"
+        return state
+    return State(DONE, shown)
+
+
+def _scans(found: Folder) -> State:
+    tag = str(found.tag)
+    decided = found.rows(
+        "SELECT kind, text FROM release_decision WHERE tag = ? AND kind <> 'baseline confirmed'"
+        " ORDER BY decided_at",
+        (tag,),
+    )
+    if found.rows("SELECT 1 FROM release_scan WHERE tag = ?", (tag,)) and decided:
+        return State(DONE, f"{decided[-1][0]}: {decided[-1][1]}")
+    return _values(f"cm release scans {tag} <sheet>")
+
+
+def _media(found: Folder) -> State:
+    tag = str(found.tag)
+    count = len(found.rows("SELECT path FROM release_media WHERE tag = ?", (tag,)))
+    return State(DONE, f"{count} files") if count else _values(f"cm release media {tag} <folder>")
+
+
+def _svd_section(found: Folder) -> bool:
+    return _tagged(found) and bool(found.settings.svd_sections_folder)
+
+
+def _svd(found: Folder) -> State:
+    tag = str(found.tag)
+    folder = found.settings.output_folder / "reports"
+    marked = release_audit.safe(tag)
+    written = sorted(folder.glob(f"svd-{marked}-*.md")) if folder.is_dir() else []
+    return State(DONE, written[-1].name) if written else _values(f"cm release svd {tag}")
+
+
+def _bundle(found: Folder) -> State:
+    tag = str(found.tag)
+    row = found.rows("SELECT file FROM delivery_bundle WHERE tag = ?", (tag,))
+    return (
+        State(DONE, str(row[0][0]))
+        if row
+        else _values(f"cm document bundle {tag} --repository <clone-folder>")
+    )
+
+
+STEPS: tuple[Step, ...] = (
+    Step("S1", "Install The Kit From A Folder", KIT, _always, _kit),
+    Step("S2", "Set Up The Settings File", VALUES, _always, _set_up),
+    Step("S3", "Make A Personal Access Token", ELSEWHERE, _tracking, _token),
+    Step("S4", "Load The Work Items", KIT, _tracking, _work_items),
+    Step("S5", "Check A Branch Before Integration Testing", KIT, _code, _branch),
+    Step("S6", "Record The Control Change", VALUES, _code, _control),
+    Step("S7", "Use ATC With The Kit", KIT, _atc, _collected),
+    Step("S8", "Set Up A Build Agent", ELSEWHERE, _code, _pull_request_build),
+    Step("S9", "Set Up The Pull Request Build", ELSEWHERE, _code, _pull_request_build),
+    Step("S9b", "Check The Branch Policies", KIT, _policies, _policy_check),
+    Step("S10", "Add The Deployment Gate To A Pipeline", ELSEWHERE, _code, _unseen),
+    Step("S11", "Add ATC To A Repository", ELSEWHERE, _atc, _pull_request_build),
+    Step("S12", "Run ATC In The Pull Request Build", ELSEWHERE, _atc, _pull_request_build),
+    Step("S13", "Convert A Change Request Export", VALUES, _intake, _converted),
+    Step(
+        "S14",
+        "Write Requirement Files From A Change Request Export",
+        ELSEWHERE,
+        _requirements,
+        _requirement_files,
+    ),
+    Step("S15", "Set Up ATC On Your Workstation", ELSEWHERE, _atc, _unseen),
+    Step("S16", "Branch And Open A Pull Request That Traces", ELSEWHERE, _code_loaded, _traced),
+    Step("S17", "Write The ATC Files For A Change", ELSEWHERE, _atc, _unseen),
+    Step("S18", "Run The Unit Test Audit", KIT, _code_loaded, _audited),
+    Step("S19", "Produce A Status Report", KIT, _items_loaded, _status_reports),
+    Step("S20", "Run The Checks On A Schedule", ELSEWHERE, _items_loaded, _unseen),
+    Step("S21", "Tag A Release", ELSEWHERE, _code, _tags),
+    Step("S22", "Load And Audit A Release", KIT, _tagged, _release),
+    Step("S23", "Run The Baseline Audit", KIT, _tagged, _baseline),
+    Step("S23b", "Declare The Problems A Release Ships With", KIT, _tagged, _declared),
+    Step(
+        "S24",
+        "Produce The Trace Reports Of A Release",
+        KIT,
+        lambda found: _tagged(found) and _atc(found),
+        _trace_reports,
+    ),
+    Step("S25", "Produce A Model Excerpt", KIT, _mapped, _excerpts),
+    Step("S26", "Record Scan Results And The Promotion Decision", VALUES, _tagged, _scans),
+    Step("S27", "Record And Verify Media", VALUES, _tagged, _media),
+    Step("S27b", "Write The Software Version Description", VALUES, _svd_section, _svd),
+    Step("S28", "Build The Delivery Bundle", VALUES, _tagged, _bundle),
+)
+
+
+@dataclass
+class Walk:
+    """The walked steps with their states, the next step, and what the walk names after it."""
+
+    steps: list[tuple[Step, State]] = field(default_factory=list)
+    tag: str | None = None
+    other_work: list[str] = field(default_factory=list)
+    token_note: str = ""
+
+    no_server: bool = False
+    output_folder: Path | None = None
+
+    @property
+    def next(self) -> tuple[Step, State] | None:
+        """Return the first step whose state is not done, or None."""
+        return next(((s, f) for s, f in self.steps if f.state == NOT_DONE), None)
+
+    @property
+    def unseen(self) -> list[Step]:
+        """Return the steps done elsewhere that the folder does not show."""
+        return [s for s, f in self.steps if f.state == NOT_SEEN]
+
+    @property
+    def exit(self) -> int:
+        """Return 0 when each walked step is done, else 1."""
+        return 1 if any(f.state in (NOT_DONE, FINDINGS) for _, f in self.steps) else 0
+
+
+def newest_tag(db: sqlite3.Connection) -> str | None:
+    """Return the tag whose commit is newest by its committer date, then by the tag's name."""
+    tags = db.execute(
+        "SELECT t.name, COALESCE(c.committer_date, '') FROM tag t LEFT JOIN \"commit\" c"
+        " ON c.id = t.commit_id"
+    ).fetchall()
+    return max(tags, key=lambda t: (t[1], t[0]))[0] if tags else None
+
+
+def _first(
+    walked: Walk, folder: Path
+) -> tuple[settings_module.Settings, sqlite3.Connection] | None:
+    """Walk S1 and S2, and return the Settings and the store where S2 is done."""
+    walked.steps.append((STEPS[0], State(DONE, f"cm {__version__}", kind=KIT)))
+    try:
+        found = settings_module.load(folder)
+    except settings_module.NoSettingsFile:
+        walked.steps.append((STEPS[1], _values(START)))
+        return None
+    except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
+        raise Unreadable(str(error)) from error
+    if not (folder / store.STORE_FILE).exists():
+        walked.steps.append((STEPS[1], _run("cm record create")))
+        return None
+    try:
+        db = store.connect(folder)
+        db.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+    except (store.NotAStore, store.StoreBusy) as error:
+        raise Unreadable(str(error)) from error
+    columns = {
+        t.name: {r[1] for r in db.execute(f'PRAGMA table_info("{t.name}")')}
+        for t in types.RECORD_TYPES
+    }
+    lacking = any(f.name not in columns[t.name] for t in types.RECORD_TYPES for f in t.fields)
+    if lacking:
+        db.close()
+        walked.steps.append((STEPS[1], _run("cm record create")))
+        return None
+    return found, db
+
+
+def _other_work(found: Folder) -> list[str]:
+    """Return each section of other work with its count of rows, or where the file names it."""
+    named = []
+    for section, record_types in OTHER_WORK:
+        if section == "Warehouse":
+            if found.settings.warehouse_server:
+                named.append(section)
+            continue
+        counts: dict[str, int] = {}
+        for label, record_type in record_types:
+            count = found.rows(f'SELECT COUNT(*) FROM "{record_type}"')[0][0]
+            counts[label] = counts.get(label, 0) + count
+        if not counts.get(""):
+            continue
+        shown = [f"{section} {counts.pop('')}"] + [f"{n} {c}" for n, c in counts.items() if c]
+        named.append(", ".join(shown))
+    return named
+
+
+def walk(folder: Path, environ: Mapping[str, str]) -> Walk:
+    """Return the state of each step that applies to the folder, read without a write.
+
+    Outcomes: a walk whose next step is the first not done; a walk with none, each step done or
+    with findings; Unreadable for a settings file the kit cannot read or a store that is no store.
+    """
+    walked = Walk()
+    first = _first(walked, folder)
+    if first is None:
+        return walked
+    settings, db = first
+    with closing(db):
+        found = Folder(folder, settings, db, environ, newest_tag(db))
+        walked.tag = found.tag
+        walked.output_folder = settings.output_folder
+        walked.steps.append((STEPS[1], STEPS[1].check(found)))
+        walked.no_server = not _tracking(found) and not _code(found)
+        kind = kinds.kind(found.tag, settings.release_types) if found.tag else ""
+        leave_out = settings.release_leave_out.get(kind, []) if kind else []
+        for step in STEPS[2:]:
+            if not step.applies(found):
+                continue
+            if step.page in leave_out:
+                left = State(LEFT_OUT, f"not taken by {kind} releases", kind=step.kind)
+                walked.steps.append((step, left))
+                continue
+            try:
+                state = step.check(found)
+            except REFUSALS as error:
+                state = State(NOT_DONE, findings=str(error), kind=step.kind)
+            state.kind = state.kind or step.kind
+            found.states[step.key] = state
+            walked.steps.append((step, state))
+        walked.other_work = _other_work(found)
+        upcoming = walked.next
+        if (
+            upcoming
+            and upcoming[1].command.removeprefix("cm ").startswith(SERVER)
+            and not environ.get(settings.token_variable)
+        ):
+            walked.token_note = settings.token_variable
+    return walked
+
+
+def argv(walked: Walk, workspace: str | None) -> list[str]:
+    """Return the argument list that runs the next step, with the workspace folder where given."""
+    upcoming = walked.next
+    if upcoming is None or not upcoming[1].argv:
+        return []
+    return (["--workspace", workspace] if workspace else []) + upcoming[1].argv
+
+
+def page_line(step: Step, output_folder: Path | None) -> str:
+    """Return the page's title, with its path in the filled copy of the manual where it is."""
+    filled = output_folder / "manual" / "Tasks" / step.file if output_folder else None
+    return f"{step.page}, {filled}" if filled and filled.is_file() else step.page
+
+
+def _shown(step: Step, state: State) -> str:
+    if state.state == FINDINGS:
+        said = state.findings.startswith(state.shown_by)
+        shown = state.findings if said else f"{state.shown_by}; {state.findings}"
+        return f"{shown}; see {step.page}"
+    return state.shown_by
+
+
+def text(walked: Walk) -> str:
+    """Return the table of the done steps and the lines that name the next step."""
+    rows = [
+        {"Step": step.page, "State": state.state, "Shown by": _shown(step, state)}
+        for step, state in walked.steps
+        if state.state in (DONE, FINDINGS, LEFT_OUT)
+    ]
+    lines = [table.render(rows)] if rows else []
+    upcoming = walked.next
+    if walked.no_server:
+        lines.append("This folder has no server; the walk is for a folder with one")
+    elif upcoming:
+        step, state = upcoming
+        lines += [f"Next: {step.page}", f"Page: {page_line(step, walked.output_folder)}"]
+        if state.command:
+            lines.append(f"Run: {state.command}")
+        if state.findings:
+            lines.append(state.findings)
+    elif any(state.state == FINDINGS for _, state in walked.steps):
+        lines.append("Each step of the walk is done, with findings open")
+    else:
+        lines.append("Each step of the walk is done")
+    if walked.token_note:
+        lines.append(f"Set {walked.token_note} first, as Make A Personal Access Token shows")
+    if walked.unseen:
+        lines.append("Not seen from this folder: " + "; ".join(s.page for s in walked.unseen))
+    if walked.other_work:
+        lines.append("Other work in the store: " + ", ".join(walked.other_work))
+    return "\n".join(lines)
+
+
+def as_json(walked: Walk) -> str:
+    """Return the walk as JSON for a script."""
+    upcoming = walked.next
+    body = {
+        "steps": [
+            {
+                "step": step.key,
+                "page": step.page,
+                "state": state.state,
+                "shown_by": state.shown_by,
+                "findings": state.findings,
+            }
+            for step, state in walked.steps
+        ],
+        "next": None
+        if upcoming is None
+        else {
+            "step": upcoming[0].key,
+            "page": upcoming[0].page,
+            "file": upcoming[0].file,
+            "kind": upcoming[1].kind,
+            "command": upcoming[1].command,
+        },
+        "unseen": [step.page for step in walked.unseen],
+        "other_work": walked.other_work,
+        "token_note": walked.token_note,
+    }
+    return json.dumps(body, indent=2)

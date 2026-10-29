@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cm-kit"
+version = "0.1.0"
+description = "Configuration management from the systems the developers already use"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["python-tds"]
+
+[project.scripts]
+cm = "cmkit.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut"]
+
+[tool.setuptools.packages.find]
+include = ["cmkit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: reaches a real instance of a system the team uses"]
+addopts = "-q --tb=short"
+
+[tool.coverage.run]
+source = ["cmkit"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "D"]
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"internal/tests/*" = ["D"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["cmkit", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["pytds", "pytds.*"]
+ignore_missing_imports = true
+
+[tool.mutmut]
+source_paths = ["cmkit"]
+pytest_add_cli_args_test_selection = ["tests/unit", "--ignore=tests/unit/test_docs.py", "--ignore=tests/unit/test_cdrl_evidence.py"]
+also_copy = ["model"]

@@ -1,0 +1,210 @@
+"""Start a workspace folder: write the settings file and create the store."""
+
+import json
+import sqlite3
+from contextlib import closing
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from cmkit import settings as settings_module
+from cmkit.record import store, types
+
+OPTIONS = (
+    "name",
+    "network",
+    "collection",
+    "project",
+    "token_variable",
+    "repository",
+    "integration_branch",
+)
+SECTION = {line: section for section, line in settings_module.START_LINES}
+NEXT = "Run cm record resume to see the next step"
+
+
+class Refused(Exception):
+    """Start cannot go on; the message names the value, the file, or the folder."""
+
+
+@dataclass(frozen=True)
+class Difference:
+    """A start line the file states otherwise, or lacks."""
+
+    line: str
+    found: str | None
+    given: str
+
+    def __str__(self) -> str:
+        """Return the line as start prints it."""
+        has = "has no line" if self.found is None else f"has {self.found}"
+        return f"{SECTION[self.line]}.{self.line}: the file {has}, start was given {self.given}"
+
+
+@dataclass
+class Planned:
+    """What start makes and keeps in a folder, or how the file differs from the values."""
+
+    folder: Path
+    values: dict[str, str]
+    dry_run: bool
+    made: list[str] = field(default_factory=list)
+    kept: list[str] = field(default_factory=list)
+    differences: list[Difference] = field(default_factory=list)
+
+    @property
+    def already(self) -> bool:
+        """Return whether the folder is started with these values and needs nothing."""
+        return not self.made and not self.differences
+
+
+def _option(line: str) -> str:
+    return "--" + line.replace("_", "-")
+
+
+def values(given: dict[str, str | None]) -> dict[str, str]:
+    """Return the start values given, or raise Refused naming an option given without its pair.
+
+    Outcomes: the values; Refused for a missing name or network, a collection or project given
+    alone, a repository or integration branch given alone, and a repository or token variable
+    given without a collection.
+    """
+    chosen = {line: str(value) for line, value in given.items() if value}
+    for line in ("name", "network"):
+        if line not in chosen:
+            raise Refused(f"Give {_option(line)}")
+    for first, second in (("collection", "project"), ("repository", "integration_branch")):
+        if (first in chosen) != (second in chosen):
+            raise Refused(f"Give {_option(first)} and {_option(second)} together")
+    for line in ("repository", "token_variable"):
+        if line in chosen and "collection" not in chosen:
+            raise Refused(f"{_option(line)} needs --collection")
+    return chosen
+
+
+def differences(chosen: dict[str, str], found: settings_module.Settings) -> list[Difference]:
+    """Return each start line given whose value the file, as the kit reads it, states otherwise.
+
+    Outcomes: none where each matches; a difference with the file's value; a difference with no
+    value where the file lacks the line. A line start was not given is not compared.
+    """
+    result = []
+    for line in OPTIONS:
+        if line not in chosen:
+            continue
+        have = getattr(found, line) or None
+        if have != chosen[line]:
+            lacking = line == "token_variable" and have == "CM_TOKEN"
+            result.append(Difference(line, None if lacking else have, chosen[line]))
+    return result
+
+
+def _store_state(folder: Path) -> str:
+    """Return absent, whole, or lacking for the folder's store; raise Refused where it cannot."""
+    path = folder / store.STORE_FILE
+    if not path.exists():
+        return "absent"
+    try:
+        with closing(store.connect(folder, timeout=0.2)) as db:
+            present = {
+                r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+            }
+            db.execute("BEGIN IMMEDIATE")
+            db.rollback()
+    except (store.NotAStore, store.StoreBusy) as error:
+        raise Refused(str(error)) from error
+    return "whole" if all(t.name in present for t in types.RECORD_TYPES) else "lacking"
+
+
+def plan(folder: Path, chosen: dict[str, str], dry_run: bool) -> Planned:
+    """Check the values, the file, the store, and the folder, and return what start would make.
+
+    Outcomes: the parts to make and keep; the differences with the file; Refused for a parent
+    folder that does not exist, a value the Settings rules refuse, a file the kit cannot read,
+    and a store that is a folder, no store, or in use.
+    """
+    if not folder.parent.is_dir():
+        raise Refused(f"No folder {folder.parent}; make it first")
+    if folder.exists() and not folder.is_dir():
+        raise Refused(f"{folder} is a file, not a folder")
+    path = folder / settings_module.SETTINGS_FILE
+    errors = (settings_module.BadSettingsFile, settings_module.SettingMissing)
+    try:
+        settings_module.parse(settings_module.start_text(chosen), path)
+    except errors as error:
+        raise Refused(str(error)) from error
+    planned = Planned(folder, chosen, dry_run)
+    if not folder.exists():
+        planned.made.append("folder")
+    if path.exists():
+        try:
+            found = settings_module.load(folder)
+        except errors as error:
+            raise Refused(str(error)) from error
+        planned.differences = differences(chosen, found)
+        planned.kept.append(settings_module.SETTINGS_FILE)
+    else:
+        planned.made.append(settings_module.SETTINGS_FILE)
+    state = _store_state(folder) if folder.is_dir() else "absent"
+    if state == "whole":
+        planned.kept.append(store.STORE_FILE)
+    else:
+        planned.made.append(store.STORE_FILE)
+    return planned
+
+
+def make(folder: Path, planned: Planned) -> store.Created | store.Existed | None:
+    """Make the planned parts and return what creating the store did, or None where it was kept.
+
+    Outcomes: the store's result; None where the store was kept; Refused, with the settings file
+    it wrote removed, where creating the store fails.
+    """
+    folder.mkdir(exist_ok=True)
+    wrote = None
+    if settings_module.SETTINGS_FILE in planned.made:
+        wrote = settings_module.write_start(folder, settings_module.start_text(planned.values))
+    if store.STORE_FILE not in planned.made:
+        return None
+    try:
+        return store.create(folder)
+    except (OSError, sqlite3.Error, store.NotAStore, store.StoreBusy) as error:
+        if wrote is not None:
+            wrote.unlink()
+        raise Refused(f"Could not create {store.STORE_FILE}: {error}") from error
+
+
+def text(planned: Planned, created: store.Created | store.Existed | None, as_json: bool) -> str:
+    """Return what start prints: each part made or kept and the next command, or the dry run."""
+    if as_json:
+        body = {
+            "folder": str(planned.folder),
+            "made": planned.made,
+            "kept": planned.kept,
+            "dry_run": planned.dry_run,
+        }
+        return json.dumps(body, indent=2)
+    if planned.already:
+        return f"{planned.folder} is already started; nothing changed"
+    would = planned.dry_run
+    lines = []
+    count = len(types.RECORD_TYPES)
+    for part in planned.made:
+        if part == "folder":
+            lines.append(f"{'Would make' if would else 'Made'} {planned.folder}")
+        elif part == settings_module.SETTINGS_FILE:
+            lines.append(f"{'Would write' if would else 'Wrote'} {part}")
+        elif would:
+            lines.append(f"Would create {part} with {count} record types")
+        elif isinstance(created, store.Existed):
+            lines.append(f"Added {created.added} record types to {part}")
+        else:
+            lines.append(f"Created {part} with {count} record types")
+    if would:
+        return "\n".join([*lines, "Dry run: nothing written"])
+    lines += [f"{part} kept" for part in planned.kept]
+    return "\n".join([*lines, NEXT])
+
+
+def refusal(planned: Planned) -> str:
+    """Return the message for a file that differs from the values given, a line per difference."""
+    head = f"{settings_module.SETTINGS_FILE} differs from the values given; nothing changed"
+    return "\n".join([head, *(str(d) for d in planned.differences)])
