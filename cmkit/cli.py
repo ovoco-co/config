@@ -294,8 +294,9 @@ def _parser() -> argparse.ArgumentParser:
     started = verbs.add_parser(
         "start", help="write the settings file from its values and create the store"
     )
-    started.add_argument("--name", required=True, help="the workspace's name")
-    started.add_argument("--network", required=True, help="the network this folder is on")
+    started.add_argument("--name", help="the workspace's name, by default the folder's")
+    started.add_argument("--network", help="the network this folder is on, by default local")
+    started.add_argument("--clone", help="a clone of the code repository to read the server from")
     started.add_argument("--collection", help="the collection's address on the server")
     started.add_argument("--project", help="the project the work items are in")
     started.add_argument("--token-variable", help="the variable the token is in")
@@ -778,11 +779,35 @@ def _settings_on(args: argparse.Namespace) -> settings.Settings:
         raise Failure(str(error)) from error
 
 
+def _kit_manual_lines(clone: Path | None) -> dict[str, str]:
+    """Return the manual lines start knows: the kit's environment, its folder, and the clone."""
+    found: dict[str, str] = {}
+    if sys.prefix != sys.base_prefix:
+        found["kit-env"] = sys.prefix
+    kit = Path(__file__).resolve().parent.parent
+    if (kit / "docs" / "Manual.md").is_file():
+        found["kit-repository"] = str(kit)
+        found["docs-folder"] = str(kit / "docs")
+    if clone is not None:
+        found["clone-folder"] = str(clone.resolve())
+    return found
+
+
 def _record_start(args: argparse.Namespace) -> tuple[int, str]:
     folder = settings.workspace_folder(args.workspace)
+    clone = Path(args.clone) if args.clone else None
     try:
-        chosen = start.values({line: getattr(args, line) for line in start.OPTIONS})
-        planned = start.plan(folder, chosen, args.dry_run)
+        given = {line: getattr(args, line) for line in start.OPTIONS}
+        from_clone = start.from_clone(clone) if clone is not None else {}
+        new = not (folder / settings.SETTINGS_FILE).exists()
+        chosen, sources = start.chosen_values(
+            given, from_clone, start.defaults(folder) if new else {}
+        )
+        if clone is not None and "integration_branch" not in chosen:
+            raise start.Refused(f"{clone} records no default branch; give --integration-branch")
+        start.values({line: chosen.get(line) for line in start.OPTIONS})
+        manual = _kit_manual_lines(clone) if new else {}
+        planned = start.plan(folder, chosen, args.dry_run, sources, manual)
         if planned.differences:
             raise Failure(start.refusal(planned))
         created = None if args.dry_run or planned.already else start.make(folder, planned)

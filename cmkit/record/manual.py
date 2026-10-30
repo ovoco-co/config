@@ -159,6 +159,22 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
 }
 
 
+# The manual's default folder layout, which fills a folder placeholder no settings line gives and
+# no manual line names.
+LAYOUT: Values = {
+    "projects-folder": "C:\\cm\\projects",
+    "cmdb-workspace-folder": "C:\\cm\\projects\\cmdb-workspace",
+    "kit-repository": "C:\\cm\\kits\\cm-kit",
+    "docs-folder": "C:\\cm\\kits\\cm-kit\\docs",
+    "atc-source": "C:\\cm\\kits\\atc",
+    "additions-clone": "C:\\cm\\kits\\atcv1",
+    "wheel-folder": "C:\\cm\\kits\\cm-wheels",
+    "atc-wheel-folder": "C:\\cm\\kits\\atc-wheels",
+    "kit-env": "C:\\cm\\env\\kit-env",
+    "atc-env": "C:\\cm\\env\\atc-env",
+}
+
+
 def stated(settings: settings_module.Settings) -> tuple[Values, dict[str, str]]:
     """Return each settings-backed placeholder's value, and the lines that give several values."""
     common: Values = {}
@@ -185,7 +201,8 @@ def values(settings: settings_module.Settings) -> tuple[Values, Values]:
                 raise Refused(
                     f"Settings file manual.{name}: leave the quotation marks out of the value"
                 )
-    common, _ = stated(settings)
+    common = dict(LAYOUT)
+    common.update(stated(settings)[0])
     common.update(settings.manual)
     bash = {name: _posix(value) for name, value in common.items() if "\\" in value}
     bash.update(settings.manual_bash)
@@ -359,9 +376,11 @@ def build(settings: settings_module.Settings, docs: Path) -> Report:
 
 def text(report: Report) -> str:
     """Render the report for a person."""
+    pages = f"{report.pages} page{'' if report.pages == 1 else 's'}"
+    blocks = f"{report.filled} block{'' if report.filled == 1 else 's'}"
     return "\n".join(
         [
-            f"Manual filled: {report.pages} pages, {report.filled} blocks with your values",
+            f"Manual filled: {pages}, {blocks} with your values",
             f"Values unused: {', '.join(report.unused) or 'none'}",
             "A settings line would fill: "
             + (", ".join(f"{n} ({line})" for n, line in report.fillable.items()) or "none"),

@@ -2,6 +2,7 @@ import hashlib
 import json
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -39,9 +40,22 @@ def resume(
     return code, out, err
 
 
-def started(folder: Path, workspace: str = TRACKING) -> None:
+def started(folder: Path, workspace: str = TRACKING, fill: bool = True) -> None:
     (folder / "settings.toml").write_text(workspace)
     store.create(folder)
+    if fill:
+        filled(folder)
+
+
+def filled(folder: Path) -> None:
+    (folder / "output" / "manual").mkdir(parents=True, exist_ok=True)
+    (folder / "output" / "manual" / "Manual.md").write_text("# Manual\n")
+
+
+def loaded(folder: Path, **options: Any) -> None:
+    """Load the status store's rows, with the manual filled, as a walk past the fill reads."""
+    status_store.loaded(folder, **options)
+    filled(folder)
 
 
 def sql(folder: Path, statement: str, values: tuple[object, ...] = ()) -> None:
@@ -111,7 +125,7 @@ def test_resume_run_runs_the_work_item_load_and_exits_with_its_code(
 def test_resume_run_on_a_step_done_elsewhere_names_the_page_and_runs_nothing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     control(tmp_path)
     sql(tmp_path, "DELETE FROM pull_request")
     monkeypatch.setenv("CM_TOKEN", "secret-token")
@@ -127,7 +141,7 @@ def test_resume_run_on_a_step_done_elsewhere_names_the_page_and_runs_nothing(
 def test_an_unauthorized_branch_row_reads_done_with_findings_and_the_walk_goes_on(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     result = walk.walk(tmp_path, TOKEN)
     found = state(result, "S5")
     assert found.state == walk.FINDINGS
@@ -142,7 +156,7 @@ def test_an_unauthorized_branch_row_reads_done_with_findings_and_the_walk_goes_o
 def test_with_a_tag_loaded_and_audited_the_next_release_step_has_the_tag(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     control(tmp_path)
     monkeypatch.setenv("CM_TOKEN", "secret-token")
     tag = "Release-1.0.0-FR-B2"
@@ -166,7 +180,7 @@ def test_with_a_tag_loaded_and_audited_the_next_release_step_has_the_tag(
 def test_resume_without_run_changes_no_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     before = hashes(tmp_path)
     resume(tmp_path, capsys)
     resume(tmp_path, capsys, json_out=True)
@@ -179,7 +193,7 @@ def test_a_folder_with_no_settings_file_names_set_up_the_settings_file(
     code, out, _ = resume(tmp_path, capsys)
     assert code == 1
     assert "Next: Set Up The Settings File" in out
-    assert "Run: cm record start --name <workspace-name> --network <network>" in out
+    assert "Run: cm record start --clone <clone-folder>" in out
 
 
 # The step list
@@ -191,6 +205,7 @@ def test_each_step_has_a_page_file_and_kind() -> None:
     assert len(keys) == len(set(keys))
     assert sorted(keys) == sorted(
         [
+            "S3b",
             *(f"S{n}" for n in range(1, 10)),
             "S9b",
             *(f"S{n}" for n in range(10, 24)),
@@ -217,8 +232,22 @@ def test_s2_with_no_settings_file_gives_start_with_placeholders(tmp_path: Path) 
     result = walk.walk(tmp_path, {})
     found = state(result, "S2")
     assert (found.state, found.kind) == (walk.NOT_DONE, walk.VALUES)
-    assert found.command.startswith("cm record start --name <workspace-name>")
+    assert found.command == "cm record start --clone <clone-folder>"
     assert found.argv == []
+
+
+def test_the_fill_follows_the_token_until_the_workspace_has_a_filled_copy(tmp_path: Path) -> None:
+    started(tmp_path, TRACKING + '[manual]\ndocs-folder = "/kit/docs"\n', fill=False)
+    found = state(walk.walk(tmp_path, TOKEN), "S3b")
+    assert (found.state, found.command) == (walk.NOT_DONE, "cm record manual /kit/docs")
+    assert (
+        keys(walk.walk(tmp_path, TOKEN)).index("S3b")
+        == keys(walk.walk(tmp_path, TOKEN)).index("S3") + 1
+    )
+    filled = tmp_path / "output" / "manual"
+    filled.mkdir(parents=True)
+    (filled / "Manual.md").write_text("# Manual\n")
+    assert state(walk.walk(tmp_path, TOKEN), "S3b").state == walk.DONE
 
 
 def test_s2_with_the_file_and_no_store_gives_record_create(tmp_path: Path) -> None:
@@ -256,7 +285,7 @@ def test_s3_is_done_with_the_variable_set_shown_by_its_name_alone(tmp_path: Path
 
 
 def test_s3_is_done_with_a_server_load_and_the_variable_unset(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, code=False)
+    loaded(tmp_path, code=False)
     assert state(walk.walk(tmp_path, {}), "S3").state == walk.DONE
 
 
@@ -284,7 +313,7 @@ def test_s4_is_done_with_a_work_item_load_and_not_with_a_dry_run(tmp_path: Path)
 
 
 def test_s5_is_not_done_with_no_code_load(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, code=False)
+    loaded(tmp_path, code=False)
     found = state(walk.walk(tmp_path, TOKEN), "S5")
     assert (found.state, found.command, found.argv) == (
         walk.NOT_DONE,
@@ -294,7 +323,7 @@ def test_s5_is_not_done_with_no_code_load(tmp_path: Path) -> None:
 
 
 def test_s5_is_done_when_each_row_passes(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     sql(tmp_path, "INSERT INTO control_change VALUES ('DevMaster', '2030-01-01', 'L', 'r', 't')")
     found = state(walk.walk(tmp_path, TOKEN), "S5")
     assert found.state == walk.DONE
@@ -302,13 +331,13 @@ def test_s5_is_done_when_each_row_passes(tmp_path: Path) -> None:
 
 
 def test_s5_counts_its_findings_by_status(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     found = state(walk.walk(tmp_path, TOKEN), "S5")
     assert found.findings == "6 commits: unapproved 2, unauthorized 2, unlinked 2"
 
 
 def test_s6_is_done_with_a_control_day_or_a_control_commit(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     found = state(walk.walk(tmp_path, TOKEN), "S6")
     assert (found.state, found.kind) == (walk.NOT_DONE, walk.VALUES)
     assert found.command == 'cm governance control <day> --by "<name>" --reason "<reason>"'
@@ -322,7 +351,7 @@ def test_s6_is_done_with_a_control_day_or_a_control_commit(tmp_path: Path) -> No
 
 
 def test_s7_is_walked_with_atc_and_done_with_runs(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     assert "S7" not in keys(walk.walk(tmp_path, TOKEN))
     (tmp_path / "settings.toml").write_text(status_store.WORKSPACE + ATC)
     found = state(walk.walk(tmp_path, TOKEN), "S7")
@@ -338,7 +367,7 @@ def test_s7_is_walked_with_atc_and_done_with_runs(tmp_path: Path) -> None:
 def test_the_pull_request_build_steps_are_done_with_a_run_of_a_pull_request_build(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path, workspace=status_store.WORKSPACE + ATC)
+    loaded(tmp_path, workspace=status_store.WORKSPACE + ATC)
     result = walk.walk(tmp_path, TOKEN)
     for key in ("S8", "S9", "S11", "S12"):
         assert state(result, key).state == walk.NOT_SEEN
@@ -352,7 +381,7 @@ def test_the_pull_request_build_steps_are_done_with_a_run_of_a_pull_request_buil
 
 
 def test_the_steps_no_folder_shows_are_never_seen(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, workspace=status_store.WORKSPACE + ATC)
+    loaded(tmp_path, workspace=status_store.WORKSPACE + ATC)
     atc_run(tmp_path)
     result = walk.walk(tmp_path, TOKEN)
     for key in ("S10", "S15", "S17", "S20"):
@@ -364,7 +393,7 @@ def test_the_steps_no_folder_shows_are_never_seen(tmp_path: Path) -> None:
 
 
 def test_s13_is_walked_with_intake_and_names_convert_then_create(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     assert "S13" not in keys(walk.walk(tmp_path, TOKEN))
     (tmp_path / "settings.toml").write_text(status_store.WORKSPACE + INTAKE)
     found = state(walk.walk(tmp_path, TOKEN), "S13")
@@ -383,7 +412,7 @@ def test_s13_is_walked_with_intake_and_names_convert_then_create(tmp_path: Path)
 
 
 def test_s13_is_done_when_each_change_request_has_a_feature(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, workspace=status_store.WORKSPACE + INTAKE)
+    loaded(tmp_path, workspace=status_store.WORKSPACE + INTAKE)
     sql(
         tmp_path, "INSERT INTO change_request (number, title, feature_id) VALUES ('CR-1', 'T', 216)"
     )
@@ -395,7 +424,7 @@ def test_s14_is_walked_with_requirements_and_done_when_each_file_is_found(
     tmp_path: Path,
 ) -> None:
     workspace = status_store.WORKSPACE + INTAKE + '[atc]\nrequirements = "reqs"\n'
-    status_store.loaded(tmp_path, workspace=workspace)
+    loaded(tmp_path, workspace=workspace)
     sql(
         tmp_path, "INSERT INTO change_request (number, title, feature_id) VALUES ('CR-1', 'T', 216)"
     )
@@ -408,9 +437,9 @@ def test_s14_is_walked_with_requirements_and_done_when_each_file_is_found(
 
 
 def test_s16_is_done_with_a_completed_pull_request_that_links_a_change(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, code=False)
+    loaded(tmp_path, code=False)
     assert "S16" not in keys(walk.walk(tmp_path, TOKEN))
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     found = state(walk.walk(tmp_path, TOKEN), "S16")
     assert found.state == walk.DONE
     assert found.shown_by.startswith("pull request ")
@@ -422,7 +451,7 @@ def test_s16_is_done_with_a_completed_pull_request_that_links_a_change(tmp_path:
 
 
 def test_s18_has_findings_with_an_audit_finding_and_is_done_without(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     found = state(walk.walk(tmp_path, TOKEN), "S18")
     assert found.state == walk.FINDINGS
     assert found.findings == "6 pull requests: no approval 6, no change linked 1"
@@ -432,7 +461,7 @@ def test_s18_has_findings_with_an_audit_finding_and_is_done_without(tmp_path: Pa
 
 
 def test_s19_names_the_first_missing_status_report(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     found = state(walk.walk(tmp_path, TOKEN), "S19")
     assert (found.state, found.command) == (walk.NOT_DONE, "cm status changes")
     reports = tmp_path / "output" / "reports"
@@ -448,26 +477,26 @@ def test_s19_names_the_first_missing_status_report(tmp_path: Path) -> None:
 
 
 def test_s21_names_the_tags_load_then_its_page_then_is_done(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     found = state(walk.walk(tmp_path, TOKEN), "S21")
     assert (found.state, found.command) == (walk.NOT_DONE, "cm record load tags")
     sql(tmp_path, "INSERT INTO load_run VALUES (99, 'tags', 's', 'f', '{}', 0)")
     found = state(walk.walk(tmp_path, TOKEN), "S21")
     assert (found.state, found.kind, found.command) == (walk.NOT_DONE, walk.ELSEWHERE, "")
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     found = state(walk.walk(tmp_path, TOKEN), "S21")
     assert (found.state, found.shown_by) == (walk.DONE, "Release-1.0.0-FR-B2")
 
 
 def test_the_newest_tag_is_by_its_commits_time_and_else_by_name(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     assert walk.walk(tmp_path, TOKEN).tag == "Release-1.0.0-FR-B2"
     sql(tmp_path, 'DELETE FROM "commit"')
     assert walk.walk(tmp_path, TOKEN).tag == "scratch"
 
 
 def test_the_release_steps_are_not_walked_with_no_tag(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     result = walk.walk(tmp_path, TOKEN)
     assert not {f"S{n}" for n in range(22, 29)} & set(keys(result))
 
@@ -475,7 +504,7 @@ def test_the_release_steps_are_not_walked_with_no_tag(tmp_path: Path) -> None:
 def test_s22_names_contents_then_audit_with_the_tag_and_reads_a_failed_audit(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     tag = "Release-1.0.0-FR-B2"
     found = state(walk.walk(tmp_path, TOKEN), "S22")
     assert (found.command, found.argv) == (
@@ -496,7 +525,7 @@ def test_s22_names_contents_then_audit_with_the_tag_and_reads_a_failed_audit(
 def test_s23_reads_findings_while_a_finding_is_open_and_done_when_it_may_ship(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     found = state(walk.walk(tmp_path, TOKEN), "S23")
     assert found.state == walk.FINDINGS
     assert "open" in found.findings
@@ -523,7 +552,7 @@ def test_s23_reads_findings_while_a_finding_is_open_and_done_when_it_may_ship(
 
 
 def test_s24_is_walked_with_atc_and_names_the_first_missing_trace_report(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     assert "S24" not in keys(walk.walk(tmp_path, TOKEN))
     (tmp_path / "settings.toml").write_text(status_store.WORKSPACE + ATC)
     tag = "Release-1.0.0-FR-B2"
@@ -553,7 +582,7 @@ def release_run(folder: Path, tag: str) -> None:
 def test_s24_with_no_atc_run_of_the_tags_commit_names_its_page_and_no_command(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path, tags=True, workspace=status_store.WORKSPACE + ATC)
+    loaded(tmp_path, tags=True, workspace=status_store.WORKSPACE + ATC)
     found = state(walk.walk(tmp_path, TOKEN), "S24")
     assert (found.state, found.kind, found.argv) == (walk.NOT_DONE, walk.ELSEWHERE, [])
     assert found.findings.startswith("No ATC run of Release-1.0.0-FR-B2's commit is loaded")
@@ -562,7 +591,7 @@ def test_s24_with_no_atc_run_of_the_tags_commit_names_its_page_and_no_command(
 def test_s25_is_walked_with_a_map_and_names_the_files_load_then_the_check(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     assert "S25" not in keys(walk.walk(tmp_path, TOKEN))
     sql(tmp_path, "INSERT INTO component_map VALUES (1, '*', 'All')")
     found = state(walk.walk(tmp_path, TOKEN), "S25")
@@ -575,7 +604,7 @@ def test_s25_is_walked_with_a_map_and_names_the_files_load_then_the_check(
 
 
 def test_s26_to_s28_are_done_with_their_rows_and_name_their_commands(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     tag = "Release-1.0.0-FR-B2"
     result = walk.walk(tmp_path, TOKEN)
     assert state(result, "S26").command == f"cm release scans {tag} <sheet>"
@@ -601,7 +630,7 @@ def test_s26_to_s28_are_done_with_their_rows_and_name_their_commands(tmp_path: P
 def test_s27b_is_walked_with_the_svd_section_and_done_once_the_svd_is_written(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     tag = "Release-1.0.0-FR-B2"
     assert "S27b" not in keys(walk.walk(tmp_path, TOKEN))
     (tmp_path / "settings.toml").write_text(
@@ -626,7 +655,7 @@ def test_s27b_is_walked_with_the_svd_section_and_done_once_the_svd_is_written(
 def test_the_next_step_is_the_first_not_done_and_later_done_steps_are_listed(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     result = walk.walk(tmp_path, TOKEN)
     assert result.next is not None and result.next[0].key == "S6"
     assert state(result, "S21").state == walk.DONE
@@ -640,7 +669,7 @@ def test_the_walk_exits_0_with_each_step_done(tmp_path: Path) -> None:
 
 
 def test_the_walk_exits_1_with_findings_alone(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     control(tmp_path)
     result = walk.walk(tmp_path, TOKEN)
     assert result.exit == 1
@@ -683,7 +712,7 @@ def test_the_other_work_is_named_by_section_and_never_as_next(tmp_path: Path) ->
 
 
 def test_a_next_step_that_reads_the_server_with_no_token_adds_the_note(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, code=False)
+    loaded(tmp_path, code=False)
     result = walk.walk(tmp_path, {})
     assert result.next is not None and result.next[0].key == "S5"
     assert result.token_note == "CM_TOKEN"
@@ -691,7 +720,7 @@ def test_a_next_step_that_reads_the_server_with_no_token_adds_the_note(tmp_path:
 
 
 def test_a_resume_leaves_the_store_and_the_folder_as_they_were(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, tags=True, workspace=status_store.WORKSPACE + ATC + INTAKE)
+    loaded(tmp_path, tags=True, workspace=status_store.WORKSPACE + ATC + INTAKE)
     before = hashes(tmp_path)
     listed = sorted(p.name for p in tmp_path.iterdir())
     walk.walk(tmp_path, TOKEN)
@@ -709,7 +738,7 @@ def test_the_next_steps_argument_list_has_the_workspace_folder_where_given(tmp_p
 def test_run_on_a_step_that_needs_values_prints_the_page_and_runs_nothing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     code, out, _ = resume(tmp_path, capsys, "--run")
     assert code == 1
     assert "Next: Record The Control Change" in out
@@ -719,7 +748,7 @@ def test_run_on_a_step_that_needs_values_prints_the_page_and_runs_nothing(
 def test_the_text_has_the_columns_and_the_json_has_the_keys(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     _, out, _ = resume(tmp_path, capsys)
     assert out.splitlines()[0].split() == ["Step", "State", "Shown", "by"]
     _, out, _ = resume(tmp_path, capsys, json_out=True)
@@ -736,7 +765,7 @@ def test_the_record_resume_row_is_in_the_commands_list() -> None:
 def test_s23_names_the_audits_refusal_where_the_tags_repository_is_not_named(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path, tags=True)
+    loaded(tmp_path, tags=True)
     sql(tmp_path, "UPDATE tag SET repository = 'Gone'")
     found = state(walk.walk(tmp_path, TOKEN), "S23")
     assert (found.state, found.findings.endswith("name it under code.repositories")) == (
@@ -748,14 +777,14 @@ def test_s23_names_the_audits_refusal_where_the_tags_repository_is_not_named(
 def test_s18_reads_the_pull_requests_of_the_code_sections_repository_alone(
     tmp_path: Path,
 ) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     status_store.copy_pull_request(tmp_path, 34, 9999, repository="Gone")
     found = state(walk.walk(tmp_path, TOKEN), "S18")
     assert found.findings == "6 pull requests: no approval 6, no change linked 1"
 
 
 def test_s16_names_a_pull_request_of_the_code_sections_repository_alone(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path)
+    loaded(tmp_path)
     before = state(walk.walk(tmp_path, TOKEN), "S16").shown_by
     status_store.copy_pull_request(
         tmp_path, 34, 9999, repository="Gone", closed_at="2099-01-01T00:00:00Z"
@@ -771,9 +800,7 @@ def test_a_page_the_newest_tags_kind_leaves_out_is_passed_with_its_reason(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     leave = '[release.leave_out]\n"Post" = ["Record Scan Results And The Promotion Decision"]\n'
-    status_store.loaded(
-        tmp_path, tags=True, workspace=status_store.WORKSPACE + status_store.TYPES + leave
-    )
+    loaded(tmp_path, tags=True, workspace=status_store.WORKSPACE + status_store.TYPES + leave)
     control(tmp_path)
     monkeypatch.setenv("CM_TOKEN", "secret-token")
     tag = status_store.FR
@@ -797,7 +824,7 @@ def test_a_page_the_newest_tags_kind_leaves_out_is_passed_with_its_reason(
 
 def test_the_policy_check_is_walked_and_done_from_its_evidence_file(tmp_path: Path) -> None:
     policies = '[policies]\nbuild = "CI"\n'
-    status_store.loaded(tmp_path, workspace=status_store.WORKSPACE + policies)
+    loaded(tmp_path, workspace=status_store.WORKSPACE + policies)
     result = walk.walk(tmp_path, TOKEN)
     assert state(result, "S9b").state == walk.NOT_DONE
     assert state(result, "S9b").command == "cm pipeline policies"
@@ -873,7 +900,7 @@ def test_the_last_line_says_findings_are_open_where_a_step_reads_findings(
 
 
 def test_a_pull_request_build_found_in_the_evidence_store_says_so(tmp_path: Path) -> None:
-    status_store.loaded(tmp_path, workspace=status_store.WORKSPACE + ATC)
+    loaded(tmp_path, workspace=status_store.WORKSPACE + ATC)
     atc_run(tmp_path, build="636")
     result = walk.walk(tmp_path, TOKEN)
     assert state(result, "S9").shown_by == "build 636, read from the evidence store"

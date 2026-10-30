@@ -22,169 +22,175 @@ A page of this manual shows a command for PowerShell and then for Bash. On Windo
 
 ## Steps
 
-1. Run the Python installer, then the Git for Windows installer. Close the terminals that were open and open a PowerShell window or a Git Bash window. A terminal that was open during an install does not find the programs.
+### Install The Programs
 
-2. Check Python.
+Run the Python installer, then the Git for Windows installer. Close the terminals that were open and open a PowerShell window or a Git Bash window. A terminal that was open during an install does not find the programs.
 
-   PowerShell:
+### Check Python
 
-   ```powershell
-   py --version
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+py --version
+```
 
-   ```bash
-   py --version
-   ```
+Bash:
 
-   The command prints `Python`, then the version, which has to be 3.12 or later.
+```bash
+py --version
+```
 
-3. Check Git.
+The command prints `Python`, then the version, which has to be 3.12 or later.
 
-   PowerShell:
+### Check Git
 
-   ```powershell
-   git --version
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+git --version
+```
 
-   ```bash
-   git --version
-   ```
+Bash:
 
-   The command prints `git version`, then the version, which ends in `.windows.` and a number.
+```bash
+git --version
+```
 
-4. Check Git Large File Storage.
+The command prints `git version`, then the version, which ends in `.windows.` and a number.
 
-   PowerShell:
+### Check Git Large File Storage
 
-   ```powershell
-   git lfs version
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+git lfs version
+```
 
-   ```bash
-   git lfs version
-   ```
+Bash:
 
-   The command prints a line that starts `git-lfs/`, then the version.
+```bash
+git lfs version
+```
 
-5. Check that Git signs in through Git Credential Manager.
+The command prints a line that starts `git-lfs/`, then the version.
 
-   PowerShell:
+### Check The Sign-In
 
-   ```powershell
-   git config --get credential.helper
-   ```
+Check that Git signs in through Git Credential Manager.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   git config --get credential.helper
-   ```
+```powershell
+git config --get credential.helper
+```
 
-   The command prints `manager`.
+Bash:
 
-6. Tell Git who you are. Git writes this name and address on your commits. `<name>` is your name, and `<email-address>` is your email address.
+```bash
+git config --get credential.helper
+```
 
-   PowerShell:
+The command prints `manager`.
 
-   ```powershell
-   git config --global user.name "<name>"
-   git config --global user.email "<email-address>"
-   ```
+### Tell Git Who You Are
 
-   Bash:
+Tell Git who you are. Git writes this name and address on your commits. `<name>` is your name, and `<email-address>` is your email address.
 
-   ```bash
-   git config --global user.name "<name>"
-   git config --global user.email "<email-address>"
-   ```
+PowerShell:
 
-   The commands print no line.
+```powershell
+git config --global user.name "<name>"
+git config --global user.email "<email-address>"
+```
 
-7. Read the execution policy. The policy decides whether PowerShell runs a script file, and the kit's environment is activated by a script. Git Bash has no such policy, and it can ask PowerShell for the value.
+Bash:
 
-   PowerShell:
+```bash
+git config --global user.name "<name>"
+git config --global user.email "<email-address>"
+```
 
-   ```powershell
-   Get-ExecutionPolicy
-   ```
+The commands print no line.
 
-   Bash:
+### Read The Execution Policy
 
-   ```bash
-   powershell.exe -NoProfile -Command "Get-ExecutionPolicy"
-   ```
+Read the execution policy. The policy decides whether PowerShell runs a script file, and the kit's environment is activated by a script. Git Bash has no such policy, and it can ask PowerShell for the value.
 
-   The command prints the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to the folder. With `Restricted` or `AllSigned` it refuses the script, and you do the next step.
+PowerShell:
 
-8. Where the policy refuses scripts, allow them for your own account. `RemoteSigned` runs a script made on this computer and asks for a signature on a script downloaded from elsewhere.
+```powershell
+Get-ExecutionPolicy
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-   ```
+```bash
+powershell.exe -NoProfile -Command "Get-ExecutionPolicy"
+```
 
-   Bash:
+The command prints the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to the folder. With `Restricted` or `AllSigned` it refuses the script, and you do the next step.
 
-   ```bash
-   powershell.exe -NoProfile -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned"
-   ```
+### Allow Your Own Scripts
 
-   The command prints no line, and `Get-ExecutionPolicy` then prints `RemoteSigned`. Where a policy for the whole computer is set, the command is refused. Execution Policy By Window, below, says what to do then.
+Where the policy refuses scripts, allow them for your own account. `RemoteSigned` runs a script made on this computer and asks for a signature on a script downloaded from elsewhere.
 
-9. Make the folder your work goes in, and go into it. `<projects-folder>` is that folder, such as `projects` in your home folder. Keep it on a disk of the computer. A folder on a network drive, or one that a file sync program copies elsewhere, slows Git down and can lock the kit's store.
+PowerShell:
 
-   PowerShell:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
 
-   ```powershell
-   mkdir <projects-folder>; cd <projects-folder>
-   ```
+Bash:
 
-   Bash:
+```bash
+powershell.exe -NoProfile -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned"
+```
 
-   ```bash
-   mkdir <projects-folder> && cd <projects-folder>
-   ```
+The command prints no line, and `Get-ExecutionPolicy` then prints `RemoteSigned`. Where a policy for the whole computer is set, the command is refused. Execution Policy By Window, below, says what to do then.
 
-   PowerShell prints the folder it made, and Bash prints no line.
+### Make The Projects Folder
 
-10. Clone the repository into the folder. `<collection>` is the address of the collection on the server, `<project>` is the project's name, and `<repository>` is the repository's name.
+Make the folder your work goes in, and go into it. `<projects-folder>` is that folder, `C:\cm\projects` in the default layout. Keep it on a disk of the computer. A folder on a network drive, or one that a file sync program copies elsewhere, slows Git down and can lock the kit's store.
 
-    The clone is for the tasks that work in the repository's files on your computer. [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) makes the bundle from the clone. [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) commits the decisions file in it. The developer's and the pipeline engineer's pages commit their work in it. The loads and the reports read the server and the workspace folder, and they read no clone. Where you run those alone, skip this step.
+PowerShell:
 
-    Git leaves the clone on the repository's default branch. For the bundle and for the decisions file you can leave it there. The bundle is made from a release's tag, and a task that commits starts a branch of its own first, so the branch the clone is on makes no difference to them. A developer checks out the branch the work goes on before changing a file. [Developer Guide](../Overviews/Developer-Guide.md) says under Branch Checkout how you learn that branch's name, and gives the commands.
+```powershell
+mkdir <projects-folder>; cd <projects-folder>
+```
 
-    PowerShell:
+Bash:
 
-    ```powershell
-    git clone <collection>/<project>/_git/<repository>
-    ```
+```bash
+mkdir <projects-folder> && cd <projects-folder>
+```
 
-    Bash:
+PowerShell prints the folder it made, and Bash prints no line.
 
-    ```bash
-    git clone <collection>/<project>/_git/<repository>
-    ```
+### Clone The Repository
 
-    Git prints `Cloning into '<repository>'...`, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. On a computer without Git Credential Manager, pass a token in the command's header, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git, and the clone keeps no token. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. [Server Connection Faults](../Reference/Server-Connection-Faults.md) covers that warning, and a clone that asks for a password or stops with a message.
+Clone the repository into the folder. `<collection>` is the address of the collection on the server, `<project>` is the project's name, and `<repository>` is the repository's name.
+
+The clone is for the tasks that work in the repository's files on your computer. [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) makes the bundle from the clone. [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) commits the decisions file in it. The developer's and the pipeline engineer's pages commit their work in it. The loads and the reports read the server and the workspace folder, and they read no clone. Where you run those alone, skip this step.
+
+Git leaves the clone on the repository's default branch. For the bundle and for the decisions file you can leave it there. The bundle is made from a release's tag, and a task that commits starts a branch of its own first, so the branch the clone is on makes no difference to them. A developer checks out the branch the work goes on before changing a file. [Developer Guide](../Overviews/Developer-Guide.md) says under Branch Checkout how you learn that branch's name, and gives the commands.
+
+PowerShell:
+
+```powershell
+git clone <collection>/<project>/_git/<repository>
+```
+
+Bash:
+
+```bash
+git clone <collection>/<project>/_git/<repository>
+```
+
+Git prints `Cloning into '<repository>'...`, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. On a computer without Git Credential Manager, pass a token in the command's header, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git, and the clone keeps no token. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. [Server Connection Faults](../Reference/Server-Connection-Faults.md) covers that warning, and a clone that asks for a password or stops with a message.
 
 ## Folder Layout
 
-The checkouts and the workspace folder go side by side in `<projects-folder>`. A checkout is a clone of a repository. The workspace folder is the folder with the settings file and the kit's store, and [Set Up The Settings File](Set-Up-The-Settings-File.md) makes it. Keep it outside the checkouts, so that Git does not offer the store for a commit.
-
-| Folder | Contents |
-| --- | --- |
-| `<projects-folder>\<repository>` | The clone of the repository the kit reads |
-| `<projects-folder>\<kit-repository>` | Your copy of the kit's repository, where you have one |
-| `<projects-folder>\<workspace-folder>` | The settings file, the store, and the output folder |
-
-The kit's virtual environment, `<kit-env>`, and the folder with the wheel, `<wheel-folder>`, can go anywhere on a disk of the computer. The install page suggests your home folder for the environment.
+The manuals take a default folder layout, with the kits under `C:\cm\kits`, the environments under `C:\cm\env`, and the clones and the workspaces under `C:\cm\projects`. [Set Up The System](Set-Up-The-System.md) gives the layout under Folder Layout, and makes the folders. Keep the workspace folder outside the clones, so that Git does not offer the store for a commit.
 
 ## Execution Policy By Window
 

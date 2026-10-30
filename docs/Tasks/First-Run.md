@@ -1,6 +1,6 @@
 # First Run
 
-Take the kit from its repository to a checked branch on this one page. A person trying the kit for the first time does this on one computer, against an Azure DevOps Server project they can read. The run reads the server and changes no work item, branch, or pull request on it. The pages for the single tasks, listed on [Tasks](../Tasks.md), explain the same steps in more depth.
+Take the kit from its repository to a checked branch on this one page. A person trying the kit for the first time does this on one computer, against an Azure DevOps Server project they can read. To set the system up for real, follow [Set Up The System](Set-Up-The-System.md) in its place. The run reads the server and changes no work item, branch, or pull request on it. The pages for the single tasks, listed on [Tasks](../Tasks.md), explain the same steps in more depth.
 
 ## Prerequisites
 
@@ -28,181 +28,203 @@ A value in angle brackets stands for a value of your own. Type your value in its
 
 ## Steps
 
-1. Go to the kit's repository.
+### Go To The Kit's Repository
 
-   PowerShell:
+Go to the kit's repository.
 
-   ```powershell
-   cd <kit-repository>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cd <kit-repository>
+```
 
-   ```bash
-   cd <kit-repository>
-   ```
+Bash:
 
-2. Build the wheel, which is the one file the kit installs from.
+```bash
+cd <kit-repository>
+```
 
-   PowerShell:
+### Build The Wheel
 
-   ```powershell
-   py -m pip wheel . --no-deps --wheel-dir dist
-   ```
+Build the wheel, which is the one file the kit installs from.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   python3 -m pip wheel . --no-deps --wheel-dir dist
-   ```
+```powershell
+py -m pip wheel . --no-deps --wheel-dir dist
+```
 
-   The output has the line `Successfully built cm-kit` at or near its end.
+Bash:
 
-3. Make a virtual environment for the kit. This is a folder with its own copy of Python.
+```bash
+python3 -m pip wheel . --no-deps --wheel-dir dist
+```
 
-   PowerShell:
+The output has the line `Successfully built cm-kit` at or near its end.
 
-   ```powershell
-   py -m venv <kit-env>
-   ```
+### Make A Virtual Environment
 
-   Bash:
+Make a virtual environment for the kit. This is a folder with its own copy of Python.
 
-   ```bash
-   python3 -m venv <kit-env>
-   ```
+PowerShell:
 
-4. Install the wheel into the environment.
+```powershell
+py -m venv <kit-env>
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   <kit-env>\Scripts\pip install --no-index --find-links dist cm-kit
-   ```
+```bash
+python3 -m venv <kit-env>
+```
 
-   Bash:
+### Install The Wheel
 
-   ```bash
-   <kit-env>/bin/pip install --no-index --find-links dist cm-kit
-   ```
+Install the wheel into the environment.
 
-   The output has the line `Successfully installed cm-kit-` followed by the version, at or near its end.
+PowerShell:
 
-5. Activate the environment, so this terminal finds the `cm` command.
+```powershell
+<kit-env>\Scripts\pip install --no-index --find-links dist cm-kit
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   <kit-env>\Scripts\Activate.ps1
-   ```
+```bash
+<kit-env>/bin/pip install --no-index --find-links dist cm-kit
+```
 
-   Bash:
+The output has the line `Successfully installed cm-kit-` followed by the version, at or near its end.
 
-   ```bash
-   source <kit-env>/bin/activate
-   ```
+### Activate The Environment
 
-   The prompt gains the environment's name in brackets.
+Activate the environment, so this terminal finds the `cm` command.
 
-6. Make the workspace folder, write the settings file in it, and create the store, which is the database the kit keeps what it reads in. Replace the values in angle brackets. `<workspace-name>` and `<network>` are the team's workspace name and network, as [Set Up The Settings File](Set-Up-The-Settings-File.md) explains them, or any names for a trial. Where this folder is to become the team's workspace, add `--token-variable <token-variable>` where your token is in a variable other than `CM_TOKEN`. That page's command then finds the folder started and leaves each file as it is.
+PowerShell:
 
-   PowerShell:
+```powershell
+<kit-env>\Scripts\Activate.ps1
+```
 
-   ```powershell
-   cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
-   ```
+Bash:
 
-   Bash:
+```bash
+source <kit-env>/bin/activate
+```
 
-   ```bash
-   cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
-   ```
+The prompt gains the environment's name in brackets.
 
-   The kit prints `Made` and the folder, `Wrote settings.toml`, and `Created record.db` followed by the count of record types.
+### Start The Workspace
 
-7. Go into the workspace folder.
+Make the workspace folder, write the settings file in it, and create the store, which is the database the kit keeps what it reads in. Replace the values in angle brackets. `<workspace-name>` and `<network>` are the team's workspace name and network, as [Set Up The Settings File](Set-Up-The-Settings-File.md) explains them, or any names for a trial. Where this folder is to become the team's workspace, add `--token-variable <token-variable>` where your token is in a variable other than `CM_TOKEN`. That page's command then finds the folder started and leaves each file as it is.
 
-   PowerShell:
+PowerShell:
 
-   ```powershell
-   cd <workspace-folder>
-   ```
+```powershell
+cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
+```
 
-   Bash:
+Bash:
 
-   ```bash
-   cd <workspace-folder>
-   ```
+```bash
+cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
+```
 
-8. Put your token in the `CM_TOKEN` environment variable, or in the variable you gave after `--token-variable`.
+The kit prints `Made` and the folder, `Wrote settings.toml`, and `Created record.db` followed by the count of record types.
 
-   PowerShell:
+### Go Into The Workspace Folder
 
-   ```powershell
-   $env:<token-variable> = "<token>"
-   ```
+Go into the workspace folder.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   export <token-variable>=<token>
-   ```
+```powershell
+cd <workspace-folder>
+```
 
-9. Load the project's work items.
+Bash:
 
-    PowerShell:
+```bash
+cd <workspace-folder>
+```
 
-    ```powershell
-    cm record load work-items
-    ```
+### Set The Token
 
-    Bash:
+Put your token in the `CM_TOKEN` environment variable, or in the variable you gave after `--token-variable`.
 
-    ```bash
-    cm record load work-items
-    ```
+PowerShell:
 
-    The kit prints a report like this one. The `Read` line counts the work items by type. The `New` line counts rows, and a work item has one row for each of its revisions, so that count is the larger.
+```powershell
+$env:<token-variable> = "<token>"
+```
 
-    ```text
-    Load work-items, 2026-10-11T17:07:10Z to 2026-10-11T17:07:10Z
-    Read: Feature 6, User Story 1, Bug 2
-    New: work_item 38, work_item_state 13
-    Parents absent from the store: none
-    Absent from the server: none
-    ```
+Bash:
 
-10. Load the commits on the integration branch and the pull requests into it.
+```bash
+export <token-variable>=<token>
+```
 
-    PowerShell:
+### Load The Work Items
 
-    ```powershell
-    cm record load code
-    ```
+Load the project's work items.
 
-    Bash:
+ PowerShell:
 
-    ```bash
-    cm record load code
-    ```
+ ```powershell
+ cm record load work-items
+ ```
 
-    The kit prints a report whose `Read` line counts the commits and the pull requests.
+ Bash:
 
-11. List the branch.
+ ```bash
+ cm record load work-items
+ ```
 
-    PowerShell:
+ The kit prints a report like this one. The `Read` line counts the work items by type. The `New` line counts rows, and a work item has one row for each of its revisions, so that count is the larger.
 
-    ```powershell
-    cm change list
-    ```
+ ```text
+ Load work-items, 2026-10-11T17:07:10Z to 2026-10-11T17:07:10Z
+ Read: Feature 6, User Story 1, Bug 2
+ New: work_item 38, work_item_state 13
+ Parents absent from the store: none
+ Absent from the server: none
+ ```
 
-    Bash:
+### Load The Code
 
-    ```bash
-    cm change list
-    ```
+Load the commits on the integration branch and the pull requests into it.
 
-    The kit prints a table with one row for a commit, newest first.
+PowerShell:
+
+```powershell
+cm record load code
+```
+
+Bash:
+
+```bash
+cm record load code
+```
+
+The kit prints a report whose `Read` line counts the commits and the pull requests.
+
+### List The Branch
+
+List the branch.
+
+PowerShell:
+
+```powershell
+cm change list
+```
+
+Bash:
+
+```bash
+cm change list
+```
+
+The kit prints a table with one row for a commit, newest first.
 
 ## Check
 

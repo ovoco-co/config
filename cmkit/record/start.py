@@ -1,10 +1,13 @@
 """Start a workspace folder: write the settings file and create the store."""
 
 import json
+import re
 import sqlite3
+import subprocess
 from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from cmkit import settings as settings_module
 from cmkit.record import store, types
@@ -20,6 +23,11 @@ OPTIONS = (
 )
 SECTION = {line: section for section, line in settings_module.START_LINES}
 NEXT = "Run cm record resume to see the next step"
+NETWORK = "local"
+GIVEN = "given"
+REMOTE = "the clone's remote"
+DEFAULT_BRANCH = "the clone's default branch"
+SERVER_PATH = re.compile(r"^(?P<collection>.*)/(?P<project>[^/]+)/_git/(?P<repository>[^/]+?)/?$")
 
 
 class Refused(Exception):
@@ -47,6 +55,8 @@ class Planned:
     folder: Path
     values: dict[str, str]
     dry_run: bool
+    sources: dict[str, str] = field(default_factory=dict)
+    manual: dict[str, str] = field(default_factory=dict)
     made: list[str] = field(default_factory=list)
     kept: list[str] = field(default_factory=list)
     differences: list[Difference] = field(default_factory=list)
@@ -61,17 +71,76 @@ def _option(line: str) -> str:
     return "--" + line.replace("_", "-")
 
 
+def from_remote(remote: str) -> tuple[str, str, str]:
+    """Return the collection, the project, and the repository an Azure DevOps Server address names.
+
+    Outcomes: the three, with a sign-in name left out of the collection and escaped characters
+    read; Refused for an address of another form.
+    """
+    parts = urlsplit(remote)
+    found = SERVER_PATH.match(parts.path)
+    if parts.scheme not in ("http", "https") or not parts.hostname or not found:
+        raise Refused(f"{remote} is no Azure DevOps Server repository address")
+    host = parts.hostname + (f":{parts.port}" if parts.port else "")
+    collection = f"{parts.scheme}://{host}{found['collection']}"
+    return collection, unquote(found["project"]), unquote(found["repository"])
+
+
+def _git(clone: Path, *words: str) -> str | None:
+    done = subprocess.run(
+        ["git", "-C", str(clone), *words], capture_output=True, text=True, check=False
+    )
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def from_clone(clone: Path) -> dict[str, tuple[str, str]]:
+    """Return the server values a clone's origin and default branch give, each with its source.
+
+    Outcomes: the collection, the project, and the repository from the remote, and the
+    integration branch where the clone records origin's default branch; Refused for a folder
+    with no origin, or an origin that is no server address.
+    """
+    remote = _git(clone, "remote", "get-url", "origin")
+    if not remote:
+        raise Refused(f"{clone} is no clone with an origin")
+    collection, project, repository = from_remote(remote)
+    found = {
+        "collection": (collection, REMOTE),
+        "project": (project, REMOTE),
+        "repository": (repository, REMOTE),
+    }
+    head = _git(clone, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+    if head and head.startswith("origin/"):
+        found["integration_branch"] = (head.removeprefix("origin/"), DEFAULT_BRANCH)
+    return found
+
+
+def defaults(folder: Path) -> dict[str, tuple[str, str]]:
+    """Return the name and network a new settings file takes where they are not given."""
+    return {"name": (folder.name, "the folder's name"), "network": (NETWORK, "the default")}
+
+
+def chosen_values(
+    given: dict[str, str | None], *found: dict[str, tuple[str, str]]
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Return the start values and each one's source: an option given, then each set found."""
+    sources = {line: GIVEN for line, value in given.items() if value}
+    picked = {line: str(value) for line, value in given.items() if value}
+    for values_found in found:
+        for line, (value, source) in values_found.items():
+            if line not in picked:
+                picked[line], sources[line] = value, source
+    return picked, sources
+
+
 def values(given: dict[str, str | None]) -> dict[str, str]:
     """Return the start values given, or raise Refused naming an option given without its pair.
 
-    Outcomes: the values; Refused for a missing name or network, a collection or project given
-    alone, a repository or integration branch given alone, and a repository or token variable
-    given without a collection.
+    Outcomes: the values; Refused for a collection or project given alone, a repository or
+    integration branch given alone, and a repository or token variable given without a
+    collection.
     """
     chosen = {line: str(value) for line, value in given.items() if value}
-    for line in ("name", "network"):
-        if line not in chosen:
-            raise Refused(f"Give {_option(line)}")
     for first, second in (("collection", "project"), ("repository", "integration_branch")):
         if (first in chosen) != (second in chosen):
             raise Refused(f"Give {_option(first)} and {_option(second)} together")
@@ -115,7 +184,13 @@ def _store_state(folder: Path) -> str:
     return "whole" if all(t.name in present for t in types.RECORD_TYPES) else "lacking"
 
 
-def plan(folder: Path, chosen: dict[str, str], dry_run: bool) -> Planned:
+def plan(
+    folder: Path,
+    chosen: dict[str, str],
+    dry_run: bool,
+    sources: dict[str, str] | None = None,
+    manual: dict[str, str] | None = None,
+) -> Planned:
     """Check the values, the file, the store, and the folder, and return what start would make.
 
     Outcomes: the parts to make and keep; the differences with the file; Refused for a parent
@@ -128,18 +203,26 @@ def plan(folder: Path, chosen: dict[str, str], dry_run: bool) -> Planned:
         raise Refused(f"{folder} is a file, not a folder")
     path = folder / settings_module.SETTINGS_FILE
     errors = (settings_module.BadSettingsFile, settings_module.SettingMissing)
-    try:
-        settings_module.parse(settings_module.start_text(chosen), path)
-    except errors as error:
-        raise Refused(str(error)) from error
-    planned = Planned(folder, chosen, dry_run)
-    if not folder.exists():
-        planned.made.append("folder")
+    found = None
     if path.exists():
         try:
             found = settings_module.load(folder)
         except errors as error:
             raise Refused(str(error)) from error
+    # The values are checked as the file they would make; a started folder lends its own name
+    # and network where start was given none.
+    checked = dict(chosen)
+    if found is not None:
+        checked.setdefault("name", found.name)
+        checked.setdefault("network", found.network)
+    try:
+        settings_module.parse(settings_module.start_text(checked), path)
+    except errors as error:
+        raise Refused(str(error)) from error
+    planned = Planned(folder, chosen, dry_run, dict(sources or {}), dict(manual or {}))
+    if not folder.exists():
+        planned.made.append("folder")
+    if found is not None:
         planned.differences = differences(chosen, found)
         planned.kept.append(settings_module.SETTINGS_FILE)
     else:
@@ -161,7 +244,8 @@ def make(folder: Path, planned: Planned) -> store.Created | store.Existed | None
     folder.mkdir(exist_ok=True)
     wrote = None
     if settings_module.SETTINGS_FILE in planned.made:
-        wrote = settings_module.write_start(folder, settings_module.start_text(planned.values))
+        text_of = settings_module.start_text(planned.values, planned.manual)
+        wrote = settings_module.write_start(folder, text_of)
     if store.STORE_FILE not in planned.made:
         return None
     try:
@@ -192,6 +276,11 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
             lines.append(f"{'Would make' if would else 'Made'} {planned.folder}")
         elif part == settings_module.SETTINGS_FILE:
             lines.append(f"{'Would write' if would else 'Wrote'} {part}")
+            for line in OPTIONS:
+                if line in planned.values:
+                    source = planned.sources.get(line, GIVEN)
+                    lines.append(f"  {line}: {planned.values[line]}, {source}")
+            lines += [f"  manual.{name}: {value}" for name, value in planned.manual.items()]
         elif would:
             lines.append(f"Would create {part} with {count} record types")
         elif isinstance(created, store.Existed):
@@ -201,7 +290,8 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
     if would:
         return "\n".join([*lines, "Dry run: nothing written"])
     lines += [f"{part} kept" for part in planned.kept]
-    return "\n".join([*lines, NEXT])
+    docs = planned.manual.get("docs-folder", "<docs-folder>")
+    return "\n".join([*lines, NEXT, f"Fill the manual: cm record manual {docs}"])
 
 
 def refusal(planned: Planned) -> str:

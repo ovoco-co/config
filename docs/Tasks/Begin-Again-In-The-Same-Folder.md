@@ -1,6 +1,6 @@
 # Begin Again In The Same Folder
 
-Empty what the pages of this manual made in a workspace folder, and keep the settings file, so the pages start again from the top in the same folder. The configuration management lead does this to rehearse the pages, or to start over. The command deletes the rows of each record type in the store and the contents of the output folder. The settings file and the other files it keeps stay where they are, and it makes no copy. [Back Up The Store](Back-Up-The-Store.md) covers keeping a copy first, and [Find The Next Step](Find-The-Next-Step.md) covers finding where to start.
+Empty what the pages of this manual made in a workspace folder, and keep the settings file, so the pages start again from the top in the same folder. The configuration management lead does this to rehearse the pages, or to start over. The command deletes the rows of each record type in the store and the contents of the output folder, apart from your filled copy of the manual in its `manual` folder. The settings file and the other files it keeps stay where they are, and it makes no copy. [Back Up The Store](Back-Up-The-Store.md) covers keeping a copy first, and [Find The Next Step](Find-The-Next-Step.md) covers finding where to start.
 
 ## Prerequisites
 
@@ -10,51 +10,55 @@ Empty what the pages of this manual made in a workspace folder, and keep the set
 
 ## Steps
 
-1. Go to the workspace folder. `<workspace-folder>` is the folder Set Up The Settings File made.
+### Go To The Workspace Folder
 
-   PowerShell:
+`<workspace-folder>` is the folder Set Up The Settings File made.
 
-   ```powershell
-   cd <workspace-folder>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cd <workspace-folder>
+```
 
-   ```bash
-   cd <workspace-folder>
-   ```
+Bash:
 
-2. See what the command would empty.
+```bash
+cd <workspace-folder>
+```
 
-   PowerShell:
+### See What It Empties
 
-   ```powershell
-   cm record restart --dry-run
-   ```
+See what the command would empty.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record restart --dry-run
-   ```
+```powershell
+cm record restart --dry-run
+```
 
-   The kit prints `Rows to empty:` with a line for each record type that has rows and their count. A record type that keeps a person's decision says so. Under `Output to empty:` it prints each file and folder in the output folder, with a folder's count of files. Under `Kept:` it prints `settings.toml` and each other file and folder in the workspace folder, such as a sheet you load. Where a record type keeps a decision, the line `Copy the store first, as Back Up The Store gives, to keep the decisions` follows. The last line is `Dry run: nothing emptied`.
+Bash:
 
-3. Empty them.
+```bash
+cm record restart --dry-run
+```
 
-   PowerShell:
+The kit prints `Rows to empty:` with a line for each record type that has rows and their count. A record type that keeps a person's decision says so. Under `Output to empty:` it prints each file and folder in the output folder but `manual`, with a folder's count of files. Under `Kept:` it prints `settings.toml` and each other file and folder in the workspace folder, such as a sheet you load. Where a record type keeps a decision, the line `Copy the store first, as Back Up The Store gives, to keep the decisions` follows. The last line is `Dry run: nothing emptied`.
 
-   ```powershell
-   cm record restart
-   ```
+### Empty The Folder
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record restart
-   ```
+```powershell
+cm record restart
+```
 
-   The kit prints the same list, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit prints `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Any other answer leaves the folder as it was. In a script, add `--yes` to empty without the question.
+Bash:
+
+```bash
+cm record restart
+```
+
+The kit prints the same list, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit prints `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Any other answer leaves the folder as it was. In a script, add `--yes` to empty without the question.
 
 ## Check
 

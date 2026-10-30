@@ -375,6 +375,7 @@ FIRST_USE = (
     "Install The Kit From A Folder",
     "Set Up The Settings File",
     "Make A Personal Access Token",
+    "Fill The Manual With Your Values",
     "Load The Work Items",
     "Check A Branch Before Integration Testing",
     "Record The Control Change",
@@ -388,7 +389,15 @@ def test_the_first_use_steps_follow_the_order_first_use_names_them() -> None:
     paragraph = index.split("## First Use")[1].split("| Page |")[0]
     named = sorted(FIRST_USE, key=paragraph.index)
     assert [s.page for s in walk.STEPS if s.page in FIRST_USE] == named
-    assert [s.key for s in walk.STEPS if s.page in FIRST_USE] == [f"S{n}" for n in range(1, 7)]
+    assert [s.key for s in walk.STEPS if s.page in FIRST_USE] == [
+        "S1",
+        "S2",
+        "S3",
+        "S3b",
+        "S4",
+        "S5",
+        "S6",
+    ]
 
 
 PLACEHOLDER_ROW = re.compile(r"^\| (`<[^|]+) \| ([^|]*) \| ([^|]*) \|$")

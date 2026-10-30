@@ -56,10 +56,10 @@ def _files(path: Path) -> int:
 
 
 def _emptied(output: Path) -> list[Path]:
-    """Return the output folder's entries restart removes, in name order."""
+    """Return the output folder's entries restart removes, in name order, the filled manual kept."""
     if not output.is_dir():
         return []
-    return sorted(output.iterdir())
+    return sorted(entry for entry in output.iterdir() if entry.name != "manual")
 
 
 def listing(settings: settings_module.Settings) -> Listing:

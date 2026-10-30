@@ -123,6 +123,9 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<scans-file>` | The path of the scans sheet, or of a scanner's SARIF file, with a release's scan results | The product security engineer |
 | `<decision>` | A decision, in a few words | You |
 | `<docs-folder>` | The kit's `docs` folder, in the kit's repository | You |
+| `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it | The configuration management lead |
+| `<cmdb-kit-address>` | The address of CMDB-kit's repository, or the folder of a copy of it | The configuration management lead |
+| `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead |
 | `<cmdb-workspace-folder>` | CMDB-kit's workspace folder, with its settings file and its `model` folder | The CMDB's owner |
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
 | `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |

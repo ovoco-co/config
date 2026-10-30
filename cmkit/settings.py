@@ -502,8 +502,8 @@ START_LINES = (
 )
 
 
-def start_text(values: dict[str, str]) -> str:
-    """Return the settings file's text for the start lines given, one section per part."""
+def start_text(values: dict[str, str], manual: dict[str, str] | None = None) -> str:
+    """Return the settings file's text for the start lines and manual lines, one section each."""
     sections: list[str] = []
     for section in dict.fromkeys(name for name, _ in START_LINES):
         lines = [
@@ -513,6 +513,11 @@ def start_text(values: dict[str, str]) -> str:
         ]
         if lines:
             sections.append(f"[{section}]\n" + "".join(lines))
+    if manual:
+        lines = [
+            f"{name} = {json.dumps(value, ensure_ascii=False)}\n" for name, value in manual.items()
+        ]
+        sections.append("[manual]\n" + "".join(lines))
     return "\n".join(sections)
 
 

@@ -1,6 +1,8 @@
 import hashlib
 import json
 import sqlite3
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -61,7 +63,8 @@ def test_start_in_an_empty_folder_writes_the_settings_file_and_the_store(
     assert f"Made {folder}" in out
     assert "Wrote settings.toml" in out
     assert f"Created record.db with {len(types.RECORD_TYPES)} record types" in out
-    assert out.rstrip().endswith("Run cm record resume to see the next step")
+    assert "Run cm record resume to see the next step" in out
+    assert out.rstrip().splitlines()[-1].startswith("Fill the manual: cm record manual ")
 
 
 def test_a_second_start_with_the_same_values_changes_nothing(
@@ -129,13 +132,6 @@ def test_start_on_a_folder_whose_file_has_an_added_section_reads_started(
 
 def given(**values: str | None) -> dict[str, str | None]:
     return {option: values.get(option) for option in start.OPTIONS}
-
-
-def test_name_and_network_are_required() -> None:
-    with pytest.raises(start.Refused, match="--name"):
-        start.values(given(network="east"))
-    with pytest.raises(start.Refused, match="--network"):
-        start.values(given(name="Demo"))
 
 
 def test_a_collection_without_a_project_and_the_reverse_are_refused() -> None:
@@ -322,7 +318,7 @@ def test_a_dry_run_makes_nothing_and_its_lines_start_would(
     assert code == 0
     assert not folder.exists()
     lines = out.strip().splitlines()
-    assert all(line.startswith("Would") for line in lines[:-1])
+    assert all(line.startswith(("Would", "  ")) for line in lines[:-1])
     assert lines[-1] == "Dry run: nothing written"
 
 
@@ -352,15 +348,6 @@ def test_start_honors_cm_workspace_and_needs_no_settings_file(
     assert settings.load(tmp_path).name == "Demo"
 
 
-def test_start_without_a_name_is_refused_by_the_parser(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    with pytest.raises(SystemExit) as stop:
-        cli.main(["--workspace", str(tmp_path), "record", "start", "--network", "east"])
-    assert stop.value.code == 2
-    assert "--name" in capsys.readouterr().err
-
-
 def test_start_on_an_unreadable_settings_file_gives_its_message_and_keeps_it(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -373,3 +360,133 @@ def test_start_on_an_unreadable_settings_file_gives_its_message_and_keeps_it(
 
 def test_the_record_start_row_is_in_the_commands_list() -> None:
     assert any(name.startswith("record start") for name, _ in cli.COMMANDS)
+
+
+# Acceptance: the short start
+
+
+SERVER = "http://server/DefaultCollection/Demo-Project/_git/Demo-Repo"
+
+
+def git(folder: Path, *words: str) -> str:
+    done = subprocess.run(["git", *words], cwd=folder, check=True, capture_output=True, text=True)
+    return done.stdout.strip()
+
+
+def clone_of(tmp_path: Path, remote: str = SERVER, branch: str = "DevMaster") -> Path:
+    """Return a clone whose origin is the remote given and whose default branch is the branch."""
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    git(origin, "init", "-q", "-b", branch)
+    git(
+        origin,
+        "-c",
+        "user.email=t@invalid",
+        "-c",
+        "user.name=t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "a",
+    )
+    clone = tmp_path / "clone"
+    git(tmp_path, "clone", "-q", str(origin), str(clone))
+    git(clone, "remote", "set-url", "origin", remote)
+    return clone
+
+
+def test_start_with_no_values_names_the_workspace_by_its_folder_on_the_local_network(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "cm-workspace"
+    code, out, err = run(folder, [], capsys)
+    assert code == 0, err
+    found = settings.load(folder)
+    assert (found.name, found.network) == ("cm-workspace", "local")
+    assert "name: cm-workspace, the folder's name" in out
+    assert "network: local, the default" in out
+
+
+def test_a_second_start_with_no_values_on_a_started_folder_changes_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "workspace"
+    assert run(folder, SIX, capsys)[0] == 0
+    before = hashes(folder)
+    code, out, _ = run(folder, [], capsys)
+    assert code == 0
+    assert "is already started" in out
+    assert hashes(folder) == before
+
+
+def test_start_with_a_clone_reads_the_server_values_from_its_remote_and_default_branch(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clone = clone_of(tmp_path)
+    folder = tmp_path / "workspace"
+    code, out, err = run(folder, ["--clone", str(clone)], capsys)
+    assert code == 0, err
+    found = settings.load(folder)
+    assert found.collection == "http://server/DefaultCollection"
+    assert (found.project, found.repository) == ("Demo-Project", "Demo-Repo")
+    assert found.integration_branch == "DevMaster"
+    assert "project: Demo-Project, the clone's remote" in out
+    assert "integration_branch: DevMaster, the clone's default branch" in out
+
+
+def test_a_given_option_wins_over_the_clone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clone = clone_of(tmp_path)
+    folder = tmp_path / "workspace"
+    argv = ["--clone", str(clone), "--integration-branch", "Integration"]
+    assert run(folder, argv, capsys)[0] == 0
+    assert settings.load(folder).integration_branch == "Integration"
+
+
+def test_a_clone_whose_remote_is_no_server_repository_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clone = clone_of(tmp_path, remote="git@example.invalid:team/repo.git")
+    code, _, err = run(tmp_path / "workspace", ["--clone", str(clone)], capsys)
+    assert code != 0
+    assert "is no Azure DevOps Server repository address" in err
+    assert not (tmp_path / "workspace").exists()
+
+
+def test_a_folder_that_is_no_clone_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code, _, err = run(tmp_path / "workspace", ["--clone", str(tmp_path)], capsys)
+    assert code != 0
+    assert f"{tmp_path} is no clone with an origin" in err
+
+
+@pytest.mark.parametrize(
+    ("remote", "found"),
+    [
+        (SERVER, ("http://server/DefaultCollection", "Demo-Project", "Demo-Repo")),
+        (
+            "https://someone@dev.example/org/My%20Project/_git/Repo",
+            ("https://dev.example/org", "My Project", "Repo"),
+        ),
+    ],
+)
+def test_a_server_address_gives_its_collection_project_and_repository(
+    remote: str, found: tuple[str, str, str]
+) -> None:
+    assert start.from_remote(remote) == found
+
+
+def test_the_new_settings_file_names_the_kits_environment_and_the_clone_for_the_manual(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clone = clone_of(tmp_path)
+    folder = tmp_path / "workspace"
+    code, out, _ = run(folder, ["--clone", str(clone)], capsys)
+    assert code == 0
+    manual = settings.load(folder).manual
+    assert manual["kit-env"] == sys.prefix
+    assert manual["clone-folder"] == str(clone.resolve())
+    assert out.rstrip().splitlines()[-1].startswith("Fill the manual: cm record manual ")

@@ -29,10 +29,7 @@ FINDINGS = "findings"
 NOT_DONE = "not done"
 NOT_SEEN = "not seen"
 LEFT_OUT = "left out"
-START = (
-    "cm record start --name <workspace-name> --network <network> --collection <collection>"
-    " --project <project> --repository <repository> --integration-branch <integration-branch>"
-)
+START = "cm record start --clone <clone-folder>"
 SERVER = ("record load", "intake create")
 TRACES = ("unimplemented", "test-trace", "requirements-trace", "matrix", "parents")
 OTHER_WORK: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
@@ -199,6 +196,13 @@ def _token(found: Folder) -> State:
     if finished:
         return State(DONE, f"a load from the server finished {finished}")
     return _page()
+
+
+def _filled(found: Folder) -> State:
+    if (found.settings.output_folder / "manual" / "Manual.md").is_file():
+        return State(DONE, "output/manual/Manual.md")
+    docs = found.settings.manual.get("docs-folder")
+    return _run(f"cm record manual {docs}") if docs else _values("cm record manual <docs-folder>")
 
 
 def _work_items(found: Folder) -> State:
@@ -458,6 +462,7 @@ STEPS: tuple[Step, ...] = (
     Step("S1", "Install The Kit From A Folder", KIT, _always, _kit),
     Step("S2", "Set Up The Settings File", VALUES, _always, _set_up),
     Step("S3", "Make A Personal Access Token", ELSEWHERE, _tracking, _token),
+    Step("S3b", "Fill The Manual With Your Values", KIT, _always, _filled),
     Step("S4", "Load The Work Items", KIT, _tracking, _work_items),
     Step("S5", "Check A Branch Before Integration Testing", KIT, _code, _branch),
     Step("S6", "Record The Control Change", VALUES, _code, _control),

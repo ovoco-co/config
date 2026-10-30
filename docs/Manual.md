@@ -2,7 +2,7 @@
 
 This manual is for the people who run the kit and the people whose work it reads. The kit is a command-line program named `cm`. It reads the work items, pull requests, and commits that Azure DevOps Server records. Its first job is to report whether a commit on the integration branch came from an approved change. It also keeps the rest of the configuration management record, such as the status reports, the audit of a release, and the comparison of what the sites run.
 
-To try the kit, follow [First Run](Tasks/First-Run.md). That one page takes you from the kit's repository to a checked branch. To learn what the kit is before you run it, read [Kit Overview](Overviews/Kit-Overview.md).
+To set up the configuration management system, follow [Set Up The System](Tasks/Set-Up-The-System.md). It takes you from a new Windows account to your filled copy of this manual, and of CMDB-kit's. To try the kit, follow [First Run](Tasks/First-Run.md). That one page takes you from the kit's repository to a checked branch. To learn what the kit is before you run it, read [Kit Overview](Overviews/Kit-Overview.md).
 
 ## Page Kinds
 

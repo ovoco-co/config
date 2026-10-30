@@ -9,61 +9,69 @@ Write a copy of this manual in which each command is shown twice, once with its 
 
 ## Steps
 
-1. Add a `manual` section to `settings.toml`, with one line for each placeholder you want filled. The name on the left is the placeholder without its angle brackets. Write a backslash twice inside the quotation marks, as TOML requires.
+### Add The Values The Settings File Lacks
 
-   ```toml
-   [manual]
-   kit-repository = "C:\\work\\cm-kit"
-   kit-env = "C:\\work\\kit-env"
-   wheel-folder = "C:\\work\\wheels"
-   ```
+`cm record start` writes a `manual` section into a new settings file, with the kit's environment, the kit's folder where the kit runs from a clone of its repository, and your clone. The manual's default folder layout fills each folder placeholder no line gives, such as `<wheel-folder>` with `C:\cm\kits\cm-wheels`; [Set Up The System](Set-Up-The-System.md) gives the layout. For another placeholder you want filled, add a line under the `manual` section, one for each. Where the file has no `[manual]` line, add the section as the block below shows, since a file that declares a section twice is refused. The name on the left is the placeholder without its angle brackets. Write a backslash twice inside the quotation marks, as TOML requires.
 
-   The kit knows the values the other sections of the settings file state, so they need no line here. The table lists them. Where you give one of them a line in the `manual` section, the kit fills the value on that line.
+```toml
+[manual]
+kit-repository = "C:\\work\\cm-kit"
+kit-env = "C:\\work\\kit-env"
+wheel-folder = "C:\\work\\wheels"
+```
 
-   | Placeholder | Read from |
-   | --- | --- |
-   | `<collection>`, `<server>`, `<project>`, `<token-variable>` | The `work_tracking` section |
-   | `<approved-state>` | The `approved_state` line of the `work_tracking` section. Where the settings file has no such line, the kit fills `Approved`, the name it reads an approval from |
-   | `<repository>`, `<integration-branch>`, `<clone-folder>` | The `code` section |
-   | `<further-repository>`, `<further-branch>` | The `code.repositories` section, where it names one repository |
-   | `<workspace-name>`, `<network>` | The `workspace` section |
-   | `<workspace-folder>` | The folder the settings file is in |
-   | `<export-type>`, `<category-field>` | The `intake` section |
-   | `<server-number-field>` | The line of the `intake.fields` section for the export field that `number_field` names |
-   | `<pipeline>`, `<group>` | The `policies` section, the group where one `required_reviewers` section names it |
-   | `<decision-group>` | The `policies` section, the group of the `required_reviewers` section whose `filename_patterns` has `/cm-decisions.json` |
-   | `<evidence-store>`, `<requirements-folder>`, `<requirement-field>`, `<sources-folder>` | The `atc` section, the folder where `sources_folders` has one entry |
-   | `<source-folder>`, `<generated-pattern>`, `<extension>` | The `tracked_files` section, each where its line has one entry |
-   | `<cm-database>`, `<warehouse-database>` | The `warehouse` section |
-   | `<sql-server>`, `<sql-port>`, `<sql-user>`, `<password-variable>` | The `warehouse` section, or the one `designs` section where the file has no `warehouse` section |
-   | `<database>`, `<design-server>`, `<design-database>`, `<delivered-database>`, `<scripts-folder>` | The one `designs` section |
+The kit knows the values the other sections of the settings file state, so they need no line here. The table lists them. Where you give one of them a line in the `manual` section, the kit fills the value on that line.
 
-2. Where a value differs between the shells, add a `manual.bash` section with the value for Bash. A folder path is the usual case. On a Linux computer the opposite happens: a value that is a Linux path is left as its placeholder in a PowerShell block, the `For the PowerShell blocks` line of the report names it, and a `manual.powershell` section gives the Windows value. Without such a line, the kit writes a Windows path the Git Bash way in a Bash block, with the drive as a folder and forward slashes, so `C:\\cm\\kit` in the settings file becomes `/c/cm/kit`. In a block of the settings file it writes the path with forward slashes. It leaves a Windows path out of a block of a pipeline definition, since the agent's folders are not your computer's.
+| Placeholder | Read from |
+| --- | --- |
+| `<collection>`, `<server>`, `<project>`, `<token-variable>` | The `work_tracking` section |
+| `<approved-state>` | The `approved_state` line of the `work_tracking` section. Where the settings file has no such line, the kit fills `Approved`, the name it reads an approval from |
+| `<repository>`, `<integration-branch>`, `<clone-folder>` | The `code` section |
+| `<further-repository>`, `<further-branch>` | The `code.repositories` section, where it names one repository |
+| `<workspace-name>`, `<network>` | The `workspace` section |
+| `<workspace-folder>` | The folder the settings file is in |
+| `<export-type>`, `<category-field>` | The `intake` section |
+| `<server-number-field>` | The line of the `intake.fields` section for the export field that `number_field` names |
+| `<pipeline>`, `<group>` | The `policies` section, the group where one `required_reviewers` section names it |
+| `<decision-group>` | The `policies` section, the group of the `required_reviewers` section whose `filename_patterns` has `/cm-decisions.json` |
+| `<evidence-store>`, `<requirements-folder>`, `<requirement-field>`, `<sources-folder>` | The `atc` section, the folder where `sources_folders` has one entry |
+| `<source-folder>`, `<generated-pattern>`, `<extension>` | The `tracked_files` section, each where its line has one entry |
+| `<cm-database>`, `<warehouse-database>` | The `warehouse` section |
+| `<sql-server>`, `<sql-port>`, `<sql-user>`, `<password-variable>` | The `warehouse` section, or the one `designs` section where the file has no `warehouse` section |
+| `<database>`, `<design-server>`, `<design-database>`, `<delivered-database>`, `<scripts-folder>` | The one `designs` section |
 
-   ```toml
-   [manual.bash]
-   kit-repository = "/c/work/cm-kit"
-   kit-env = "/c/work/kit-env"
-   wheel-folder = "/c/work/wheels"
-   ```
+### Give The Values Of Each Shell
 
-3. Fill the manual. `<docs-folder>` is the folder of the manual.
+Where a value differs between the shells, add a `manual.bash` section with the value for Bash. A folder path is the usual case. On a Linux computer the opposite happens: a value that is a Linux path is left as its placeholder in a PowerShell block, the `For the PowerShell blocks` line of the report names it, and a `manual.powershell` section gives the Windows value. Without such a line, the kit writes a Windows path the Git Bash way in a Bash block, with the drive as a folder and forward slashes, so `C:\\cm\\kit` in the settings file becomes `/c/cm/kit`. In a block of the settings file it writes the path with forward slashes. It leaves a Windows path out of a block of a pipeline definition, since the agent's folders are not your computer's.
 
-   PowerShell:
+```toml
+[manual.bash]
+kit-repository = "/c/work/cm-kit"
+kit-env = "/c/work/kit-env"
+wheel-folder = "/c/work/wheels"
+```
 
-   ```powershell
-   cm record manual <docs-folder>
-   ```
+### Fill The Manual
 
-   Bash:
+`<docs-folder>` is the folder of the manual.
 
-   ```bash
-   cm record manual <docs-folder>
-   ```
+PowerShell:
 
-   The kit prints the count of pages and of blocks it filled, then the lines that say what it did not fill, and the folder it wrote. [Reports](../Reference/Reports.md) gives the lines under Manual Fill Report.
+```powershell
+cm record manual <docs-folder>
+```
 
-4. Open `Manual.md` under `output/manual` in the workspace folder, and read from there.
+Bash:
+
+```bash
+cm record manual <docs-folder>
+```
+
+The kit prints the count of pages and of blocks it filled, then the lines that say what it did not fill, and the folder it wrote. [Reports](../Reference/Reports.md) gives the lines under Manual Fill Report.
+
+### Read The Copy
+
+Open `Manual.md` under `output/manual` in the workspace folder, and read from there.
 
 ## Check
 

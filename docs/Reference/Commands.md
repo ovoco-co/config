@@ -32,9 +32,11 @@ A command exits 2 with a message when the settings file is missing or has a faul
 
 ## Record
 
-### `cm record start --name <workspace-name> --network <network>`
+### `cm record start`
 
-It writes `settings.toml` from the values and creates `record.db`, each where it is absent. On a started folder it compares the file's lines with the values and leaves the folder as it was. [Reports](Reports.md) lists the lines it prints. It takes `--collection <collection> --project <project>`, `--token-variable <token-variable>`, `--repository <repository> --integration-branch <integration-branch>`, and `--dry-run` where you need them.
+It writes `settings.toml` from the values and creates `record.db`, each where it is absent. On a started folder it compares the file's lines with the values given and leaves the folder as it was. [Reports](Reports.md) lists the lines it prints.
+
+`--clone <clone-folder>` reads the collection, the project, and the repository from the clone's `origin`, and the integration branch from `origin`'s default branch. A new settings file takes the folder's name as the workspace's name and `local` as its network. It also gets a `manual` section with the kit's environment, the kit's folder where the kit runs from a clone of its repository, and the clone. It takes `--name <workspace-name>`, `--network <network>`, `--collection <collection> --project <project>`, `--token-variable <token-variable>`, `--repository <repository> --integration-branch <integration-branch>`, and `--dry-run` where you need them, and a value given wins over one read or defaulted.
 
 It returns these exit codes.
 

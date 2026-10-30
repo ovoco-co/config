@@ -5,88 +5,92 @@ Make the workspace folder, write the settings file in it, and create the store, 
 ## Prerequisites
 
 - The kit installed, and its environment active in the terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) covers both.
-- The address of the collection on Azure DevOps Server, such as `https://<server>/DefaultCollection`. A folder on a network that only receives transfers needs none of the server's values.
-- The name of the project the work items are in, and the name of the repository the code is in.
-- The name of the integration branch, which is the branch pull requests complete into.
+- A clone of the code repository on this computer, as [Set Up A Windows Computer](Set-Up-A-Windows-Computer.md) gives. The kit reads the server's values from it. Without a clone, you type them yourself: the address of the collection on Azure DevOps Server, such as `https://<server>/DefaultCollection`, the project the work items are in, the repository the code is in, and the integration branch, which is the branch pull requests complete into. A folder on a network that only receives transfers needs none of them.
 - The project set up as [Server Requirements](../Reference/Server-Requirements.md) lists, for the results to mean what the pages say. You can make the settings file before that work is done.
 
 ## Steps
 
-1. Write the settings file and create the store with one command. `<workspace-folder>` is a folder name you choose, such as `cm-workspace` in your home folder. The kit makes the folder where it is absent, as long as the folder it goes in is there. Type the command on one line, with your own values in place of the ones in angle brackets.
+### Start The Workspace
 
-   PowerShell:
+Write the settings file and create the store with one command. `<workspace-folder>` is the folder the workspace goes in, such as `C:\cm\projects\cm-workspace`. The kit makes the folder where it is absent, as long as the folder it goes in is there. `<clone-folder>` is your clone of the code repository.
 
-   ```powershell
-   cm --workspace <workspace-folder> record start --name "<workspace-name>" --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm --workspace <workspace-folder> record start --clone <clone-folder>
+```
 
-   ```bash
-   cm --workspace <workspace-folder> record start --name "<workspace-name>" --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
-   ```
+Bash:
 
-   The kit prints `Made` and the folder, `Wrote settings.toml`, `Created record.db with` and the count of record types, then `Run cm record resume to see the next step`. It writes `settings.toml` as UTF-8 in the form [Settings File](../Reference/Settings-File.md) shows.
+```bash
+cm --workspace <workspace-folder> record start --clone <clone-folder>
+```
 
-   | Placeholder | Value to type |
-   | --- | --- |
-   | `<workspace-name>` | The workspace's name, such as `Route Planner`. The kit writes it in each evidence file and in the decisions file, so a person who opens one sees which workspace it is from. Use the name your team's documents use. Keep the quotation marks where the name has a space |
-   | `<network>` | A short name for the network this folder is on, such as `north` or `south`. The kit writes it beside the workspace's name in the same files. It also starts each transfer's reference with it, as in `north-1`, and the reference is in the name of the transfer's manifest file. Give the workspace folder on each network a name of its own, so a reference says which network a transfer left |
-   | `<collection>` | The address of the collection |
-   | `<project>` | The name of the project |
-   | `<repository>` | The name of the repository |
-   | `<integration-branch>` | The name of the integration branch, without `refs/heads/` |
+The kit prints `Made` and the folder, then `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. It reads the collection, the project, and the repository from the clone's `origin`, and the integration branch from `origin`'s default branch. The workspace takes the folder's name as its name, and `local` as its network. Lines that start `manual.` follow, which are the folders the kit knows for the manual: its own environment, its own folder where it runs from a clone of its repository, and your clone. Then come `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and last the command that fills the manual. The kit writes `settings.toml` as UTF-8 in the form [Settings File](../Reference/Settings-File.md) shows.
 
-   Both names go into filenames, so neither can have a slash, a colon, or another character a filename cannot have. The kit checks each value before it writes, and on a refused value it writes no file.
+Give a value yourself where the one the kit reads or takes is not the one you want. A value you give wins.
 
-   Give `--collection` and `--project` together, and `--repository` and `--integration-branch` together. Some folders leave values out.
+| Option | Give it where |
+| --- | --- |
+| `--name "<workspace-name>"` | The workspace's name differs from the folder's, such as `Route Planner`. The kit writes the name in each evidence file and in the decisions file. Keep the quotation marks where the name has a space |
+| `--network <network>` | The team keeps a workspace on more than one network, such as `north` and `south`. The kit writes the network beside the name, and starts each transfer's reference with it, as in `north-1`. Give each network's folder a name of its own |
+| `--integration-branch <integration-branch>` | The integration branch is not `origin`'s default branch as the clone records it. A clone records the server's default branch when it is made, so where the project changed its default branch since, the line under `Wrote settings.toml` names the earlier one. Give the branch, without `refs/heads/`, or run `git remote set-head origin --auto` in the clone first, which reads the default branch from the server again |
+| `--collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>` | You have no clone. Give the four in place of `--clone` |
+| `--token-variable <token-variable>` | Your token is in a variable other than `CM_TOKEN`, as [Make A Personal Access Token](Make-A-Personal-Access-Token.md) gives |
+| `--dry-run` | You want to see what the command would make before it writes. Each line it prints then starts with `Would`, or with spaces under the settings file, and the last line is `Dry run: nothing written` |
 
-   | Folder | Values it takes |
-   | --- | --- |
-   | A folder that reads the server | Each value in the command above |
-   | A folder for the warehouse alone | Each value but `--repository` and `--integration-branch` |
-   | A folder on a network that only receives transfers and receipts, where your team has no server | `--name` and `--network` alone. Where that network has no configuration management lead, the person who receives the media makes it |
-   | A folder for a trial | `--name` and `--network`, and the other values where the trial reads the server |
+The name and the network go into filenames, so neither can have a slash, a colon, or another character a filename cannot have. The kit checks each value before it writes, and on a refused value it writes no file.
 
-   Where your token is in a variable other than `CM_TOKEN`, add `--token-variable <token-variable>`, as [Make A Personal Access Token](Make-A-Personal-Access-Token.md) gives. To see what the command would make before it writes, add `--dry-run`. Each line it prints then starts with `Would`, and the last line is `Dry run: nothing written`.
+Some folders leave the server's values out.
 
-   These lines are enough to load the work items and the code, and to check a branch. Converting an export needs an `intake` section as well, which [Convert A Change Request Export](Convert-A-Change-Request-Export.md) adds. A workspace that runs ATC, the traceability tool, needs an `atc` section, which [Use ATC With The Kit](Use-ATC-With-The-Kit.md) adds after the first loads. Counting lines of code needs the `clone` line of the `code` section, which [Produce A Status Report](Produce-A-Status-Report.md) adds. A task that needs another section says so under its prerequisites or in its first step. [Settings File](../Reference/Settings-File.md) lists the sections with their lines.
+| Folder | Values it takes |
+| --- | --- |
+| A folder that reads the server | `--clone`, or the four server values |
+| A folder for the warehouse alone | `--collection` and `--project` |
+| A folder on a network that only receives transfers and receipts, where your team has no server | No server value. Where that network has no configuration management lead, the person who receives the media makes it |
+| A folder for a trial | The server's values where the trial reads the server |
 
-2. Go into the workspace folder.
+These lines are enough to load the work items and the code, and to check a branch. Converting an export needs an `intake` section as well, which [Convert A Change Request Export](Convert-A-Change-Request-Export.md) adds. A workspace that runs ATC, the traceability tool, needs an `atc` section, which [Use ATC With The Kit](Use-ATC-With-The-Kit.md) adds. Counting lines of code needs the `clone` line of the `code` section, which [Produce A Status Report](Produce-A-Status-Report.md) adds. A task that needs another section says so under its prerequisites or in its first step. [Settings File](../Reference/Settings-File.md) lists the sections with their lines.
 
-   PowerShell:
+### Fill The Manual
 
-   ```powershell
-   cd <workspace-folder>
-   ```
+Run the command the kit printed last. It writes your copy of this manual, with your values under each command, and the copy is the one to read from here on. [Fill The Manual With Your Values](Fill-The-Manual-With-Your-Values.md) gives the lines the copy needs that the settings file does not state.
 
-   Bash:
+### Go Into The Workspace Folder
 
-   ```bash
-   cd <workspace-folder>
-   ```
+PowerShell:
 
-   The terminal is then in the workspace folder, and the later pages' commands run there.
+```powershell
+cd <workspace-folder>
+```
 
-3. Read the status.
+Bash:
 
-   PowerShell:
+```bash
+cd <workspace-folder>
+```
 
-   ```powershell
-   cm record status
-   ```
+The terminal is then in the workspace folder, and the later pages' commands run there.
 
-   Bash:
+### Read The Status
 
-   ```bash
-   cm record status
-   ```
+PowerShell:
 
-   The kit prints a table with the columns `Record type` and `Rows`, one row for each record type, and `0` in each row's `Rows` column.
+```powershell
+cm record status
+```
+
+Bash:
+
+```bash
+cm record status
+```
+
+The kit prints a table with the columns `Record type` and `Rows`, one row for each record type, and `0` in each row's `Rows` column.
 
 ## Check
 
-Run the command that wrote the settings file again, with the same values. The kit prints the folder and `is already started; nothing changed`, and leaves each file as it was. The folder has `settings.toml` and `record.db` in it.
+Run the command that wrote the settings file again. The kit prints the folder and `is already started; nothing changed`, and leaves each file as it was. The folder has `settings.toml` and `record.db` in it.
 
 ## Workspace Folder Choice
 
@@ -110,6 +114,9 @@ A settings file names one project, and the kit looks a further repository up in 
 | --- | --- | --- |
 | `settings.toml differs from the values given; nothing changed`, then a line for each value | The folder has a settings file with another value, or without a line you gave | Give the value the file has, or start a folder of its own for the other values |
 | `No folder <path>; make it first` | The folder the workspace folder goes in is absent | Make that folder, or give a workspace folder in one that is there |
+| `<clone-folder> is no clone with an origin` | The folder after `--clone` is no clone of a repository, or its clone has no remote named `origin` | Give the folder of your clone of the code repository |
+| `is no Azure DevOps Server repository address` | The clone's `origin` is on another kind of server | Give the four server values in place of `--clone` |
+| `records no default branch; give --integration-branch` | The clone does not record which branch `origin` starts on, as happens in a clone made without a checkout | Add `--integration-branch` |
 | `Give --collection and --project together`, or the same for `--repository` and `--integration-branch` | One value of a pair is missing | Add the other value of the pair |
 | `--repository needs --collection`, or the same for `--token-variable` | The code or the token is given without the server | Add `--collection` and `--project` |
 | `Settings file workspace.name has a character a filename cannot have`, or the same for `workspace.network` | The value has a slash, a colon, or a like character | Take the character out of the value |

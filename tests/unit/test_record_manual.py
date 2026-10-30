@@ -301,3 +301,26 @@ def test_the_decision_group_is_left_where_no_reviewer_names_the_decisions_file(
     (tmp_path / "settings.toml").write_text(FULL)
     common, _ = manual.values(settings_module.load(tmp_path))
     assert "decision-group" not in common
+
+
+def test_a_folder_placeholder_with_no_manual_line_fills_from_the_default_layout(
+    tmp_path: Path,
+) -> None:
+    common, bash = manual.values(workspace(tmp_path))
+    assert common["projects-folder"] == "C:\\cm\\projects"
+    assert common["kit-env"] == "C:\\cm\\env\\kit-env"
+    assert common["docs-folder"] == "C:\\cm\\kits\\cm-kit\\docs"
+    assert bash["projects-folder"] == "/c/cm/projects"
+    assert "evidence-store" not in common
+
+
+def test_a_manual_line_wins_over_the_default_layout(tmp_path: Path) -> None:
+    common, _ = manual.values(workspace(tmp_path, '[manual]\nprojects-folder = "D:\\\\work"\n'))
+    assert common["projects-folder"] == "D:\\work"
+
+
+def test_the_count_line_names_one_page_and_one_block_in_the_singular(tmp_path: Path) -> None:
+    lines = manual.text(manual.Report(tmp_path, pages=1, filled=1)).split("\n")
+    assert lines[0] == "Manual filled: 1 page, 1 block with your values"
+    lines = manual.text(manual.Report(tmp_path, pages=2, filled=3)).split("\n")
+    assert lines[0] == "Manual filled: 2 pages, 3 blocks with your values"

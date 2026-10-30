@@ -131,12 +131,25 @@ def test_after_restart_resume_starts_after_set_up_the_settings_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     filled(tmp_path)
+    (tmp_path / "output" / "manual").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "output" / "manual" / "Manual.md").write_text("# Manual\n")
     restart_cli(tmp_path, capsys, "--yes")
     monkeypatch.setenv("CM_TOKEN", "secret-token")
     code = cli.main(["--workspace", str(tmp_path), "record", "resume"])
     out = capsys.readouterr().out
     assert code == 1
     assert "Next: Load The Work Items" in out
+
+
+def test_restart_keeps_the_filled_manual(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    filled(tmp_path)
+    copy = tmp_path / "output" / "manual" / "Manual.md"
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    copy.write_text("# Manual\n")
+    restart_cli(tmp_path, capsys, "--yes")
+    assert copy.is_file()
 
 
 def test_a_store_held_open_for_writing_is_refused_and_keeps_each_row(
