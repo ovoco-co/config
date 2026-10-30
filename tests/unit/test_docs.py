@@ -83,6 +83,59 @@ def test_every_page_is_in_its_folder_order_file_and_no_other_name_is() -> None:
     assert wrong == []
 
 
+def ordered(folder: Path) -> list[str]:
+    return (folder / ".order").read_text().split()
+
+
+def test_each_section_page_lists_its_pages_in_the_order_its_folder_gives() -> None:
+    wrong: list[str] = []
+    for section in SECTIONS:
+        text = section.read_text()
+        if "## First Use" in text:
+            text = text[text.index("## First Use") :]
+        listed = []
+        for target in re.findall(rf"^\| \[[^\]]+\]\(({section.stem}/[^)#]+)\.md\)", text, re.M):
+            name = Path(target).stem
+            if name not in listed:
+                listed.append(name)
+        order = [name for name in ordered(DOCS / section.stem) if name in listed]
+        if listed != order:
+            wrong.append(section.name)
+    assert wrong == []
+
+
+# A page's prerequisites can point ahead for a detail or for a case that applies later, as these do.
+POINTERS_AHEAD = {
+    ("First-Run", "Build-The-Kit-Wheel-Folder"),
+    ("Record-The-Control-Change", "Bring-The-Decisions-To-The-Builds"),
+    ("Accept-A-Commit-On-The-Branch", "Run-The-Baseline-Audit"),
+    ("Set-Up-The-Pull-Request-Build", "Require-The-Pipeline-On-Pull-Requests"),
+    ("Require-The-Pipeline-On-Pull-Requests", "Add-The-Pull-Request-Build-Of-A-Further-Repository"),
+    ("Add-ATC-To-A-Repository", "Write-The-ATC-Files-For-A-Change"),
+    ("Use-ATC-With-The-Kit", "Run-The-Unit-Test-Audit"),
+    ("Use-ATC-With-The-Kit", "Load-And-Audit-A-Release"),
+    ("Write-The-ATC-Files-For-A-Change", "Produce-The-Trace-Reports-Of-A-Release"),
+    ("Fix-The-File-To-Component-Map", "Produce-A-Model-Excerpt"),
+    ("Fix-The-File-To-Component-Map", "Back-Up-The-Store"),
+}
+
+
+def test_a_task_pages_prerequisites_name_only_task_pages_before_it() -> None:
+    order = ordered(DOCS / "Tasks")
+    later: list[str] = []
+    for page in HOW_TOS:
+        text = page.read_text()
+        if "## Prerequisites" not in text:
+            continue
+        prerequisites = text.split("## Prerequisites")[1].split("\n## ")[0]
+        for target in LINK.findall(prerequisites):
+            name = Path(target).stem
+            ahead = name in order and order.index(name) > order.index(page.stem)
+            if ahead and (page.stem, name) not in POINTERS_AHEAD:
+                later.append(f"{page.stem} names {name}")
+    assert later == []
+
+
 def test_every_file_is_named_for_its_title_so_the_wiki_shows_the_title() -> None:
     wrong = [
         relative(page)
@@ -325,7 +378,6 @@ FIRST_USE = (
     "Load The Work Items",
     "Check A Branch Before Integration Testing",
     "Record The Control Change",
-    "Use ATC With The Kit",
 )
 
 
@@ -336,7 +388,7 @@ def test_the_first_use_steps_follow_the_order_first_use_names_them() -> None:
     paragraph = index.split("## First Use")[1].split("| Page |")[0]
     named = sorted(FIRST_USE, key=paragraph.index)
     assert [s.page for s in walk.STEPS if s.page in FIRST_USE] == named
-    assert [s.key for s in walk.STEPS if s.page in FIRST_USE] == [f"S{n}" for n in range(1, 8)]
+    assert [s.key for s in walk.STEPS if s.page in FIRST_USE] == [f"S{n}" for n in range(1, 7)]
 
 
 PLACEHOLDER_ROW = re.compile(r"^\| (`<[^|]+) \| ([^|]*) \| ([^|]*) \|$")

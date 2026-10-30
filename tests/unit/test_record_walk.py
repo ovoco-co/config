@@ -186,15 +186,20 @@ def test_a_folder_with_no_settings_file_names_set_up_the_settings_file(
 
 
 def test_each_step_has_a_page_file_and_kind() -> None:
-    assert [step.key for step in walk.STEPS] == [
-        *(f"S{n}" for n in range(1, 10)),
-        "S9b",
-        *(f"S{n}" for n in range(10, 24)),
-        "S23b",
-        *(f"S{n}" for n in range(24, 28)),
-        "S27b",
-        "S28",
-    ]
+    # A key names its step; the order of the steps follows the Tasks page, which test_docs holds.
+    keys = [step.key for step in walk.STEPS]
+    assert len(keys) == len(set(keys))
+    assert sorted(keys) == sorted(
+        [
+            *(f"S{n}" for n in range(1, 10)),
+            "S9b",
+            *(f"S{n}" for n in range(10, 24)),
+            "S23b",
+            *(f"S{n}" for n in range(24, 28)),
+            "S27b",
+            "S28",
+        ]
+    )
     for step in walk.STEPS:
         assert step.file == step.page.replace(" ", "-") + ".md"
         assert step.kind in (walk.KIT, walk.VALUES, walk.ELSEWHERE)

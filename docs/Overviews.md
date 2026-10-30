@@ -9,15 +9,15 @@ An overview page says what one module does, lists its commands, and names the re
 | [Role Guide](Overviews/Role-Guide.md) | What reaches each role, what the role does with it, and what the kit reads from its work |
 | [Developer Guide](Overviews/Developer-Guide.md) | One piece of a developer's work from its change to the build of the integration branch, with who acts when a build stops |
 | [Record](Overviews/Record.md) | The store and the loads from the server |
+| [Governance](Overviews/Governance.md) | The findings of a release audit, their acceptance, and the approvals the record has |
+| [Pipeline](Overviews/Pipeline.md) | The link step and the gate that a build runs |
 | [Intake](Overviews/Intake.md) | A customer change request becoming a Feature with its branch |
 | [Change](Overviews/Change.md) | The rule that ties a commit to an approved change |
-| [Pipeline](Overviews/Pipeline.md) | The link step and the gate that a build runs |
 | [Status](Overviews/Status.md) | The status reports read from the store |
 | [Release](Overviews/Release.md) | The releases, what each installs, and the audit of a release |
+| [Excerpt](Overviews/Excerpt.md) | The file to component map and the component list of a change |
 | [Install](Overviews/Install.md) | What the site systems should run, the installs reported, and the comparison |
-| [Warehouse](Overviews/Warehouse.md) | The warehouse's tables in SQL Server, and the loads of the dimensions and the facts the dashboards read |
 | [Document](Overviews/Document.md) | The register of document revisions, their reviews, and the deliverable submissions |
 | [Transfer](Overviews/Transfer.md) | The request, the approval, and the check on arrival of a move between networks |
-| [Excerpt](Overviews/Excerpt.md) | The file to component map and the component list of a change |
+| [Warehouse](Overviews/Warehouse.md) | The warehouse's tables in SQL Server, and the loads of the dimensions and the facts the dashboards read |
 | [Service](Overviews/Service.md) | The register of shared services, what a change reaches, and the requests |
-| [Governance](Overviews/Governance.md) | The findings of a release audit, their acceptance, and the approvals the record has |

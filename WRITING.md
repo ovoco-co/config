@@ -69,7 +69,7 @@ A paragraph opens with its own sentence. A bold label at the start of a paragrap
 
 ## Lists And Tables
 
-A list item names its subject. Number a list only where the reader works through the steps in order. A page points at a step by what the step does, never by its number, so that adding a step breaks no other page.
+A list item names its subject. Lists take bullets, not numbers. A step of a task is a heading, not a numbered item, and a page points at a step by its heading.
 
 A comparison of the same things made several times over is a table. Failures are a table of the message, its cause, and the fix. Table cells have plain text, code, and links in them, and no bold.
 
@@ -105,7 +105,7 @@ A task page runs in this order.
 
 - The opening, which says what the task is, who does it, and when.
 - Prerequisites, which say what the reader has before starting and name the page that gets them there. A token is named with its scopes.
-- Steps, numbered. A step gives the action, then the command, then what it prints.
+- Steps, each under a heading of its own that names it. A step gives the action, then the command, then what it prints. A page written with numbered steps takes headings when it is next worked on.
 - Check, which says what a good result looks like.
 - Untested, where a step has yet to be run end to end, with the run that would prove it.
 - Failures, as a table of the message, its cause, and the fix.
