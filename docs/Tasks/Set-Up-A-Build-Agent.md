@@ -5,10 +5,10 @@ Set up a build agent on a Windows computer or on a Linux computer, so that the k
 ## Prerequisites
 
 - A computer for the agent that reaches the collection's address. On Windows, [Set Up A Windows Computer](Set-Up-A-Windows-Computer.md) installs what the agent's steps call.
-- An agent pool on the server for the agent to join. A pool is a named group of agents, and a pipeline names the pool it runs in. `<agent-pool>` is the pool's name. Keep Windows agents and Linux agents in pools of their own, since a pipeline's steps are written for one system. The first step makes a pool where you need one.
+- An agent pool on the server for the agent to join. A pool is a named group of agents, and a pipeline names the pool it runs in. `<agent-pool>` is the pool's name. Keep Windows agents and Linux agents in pools of their own, since a pipeline's steps are written for one system. Make The Pool makes one where you need one.
 - The Administrator role on that pool for your account. The role is set under Collection settings, then Agent pools, then the pool, then Security.
 - On Linux, or on a Windows computer whose account the server does not know, a personal access token with the scope Agent Pools (Read and manage). The agent uses it once, to register. [Make A Personal Access Token](Make-A-Personal-Access-Token.md) gives the steps. A token can do no more than its account, so the account needs the role above as well.
-- The agent package for the computer's system, which the first step gets.
+- The agent package for the computer's system, which Get The Agent Package gets.
 
 ## Programs On The Agent
 
@@ -27,64 +27,80 @@ A Linux agent can run in WSL, the Linux that runs inside Windows. On Ubuntu, the
 
 ## Steps
 
-1. Make the pool, where the agent is to join a new one. Open the project, then Project settings, then Agent pools, and select Add pool. Choose New, then Self-hosted as the pool type, type the pool's name, leave Grant access permission to all pipelines clear, and select Create. The pool is then on the collection's list and the project's both. A pipeline gets its permission for the pool on its own, as Pool Permission For A Pipeline says.
+### Make The Pool
 
-2. Get the agent package. In a browser, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the tab for the computer's system, which is Windows or Linux, and select Download. The Download button fetches the package from the internet. `<agent-package>` is the path of the downloaded file, which is a `.zip` file for Windows and a `.tar.gz` file for Linux. For an agent in WSL, choose Linux. The browser saves the file in Windows, and WSL reaches it under `/mnt/c`, such as `/mnt/c/Users/<windows-account>/Downloads/vsts-agent-linux-x64-<agent-version>.tar.gz`.
+Make the pool, where the agent is to join a new one. Open the project, then Project settings, then Agent pools, and select Add pool. Choose New, then Self-hosted as the pool type, type the pool's name, leave Grant access permission to all pipelines clear, and select Create. The pool is then on the collection's list and the project's both. A pipeline gets its permission for the pool on its own, as Pool Permission For A Pipeline says.
 
-3. Make a folder for the agent and extract the package into it. `<agent-folder>` is that folder, such as `C:\agent` on Windows or `agent` in the home folder on Linux. Keep its path short on Windows, since a build makes deep folders under it. In WSL, keep it in your Linux home folder, such as `~/agent`, and not under `/mnt/c`, where Linux programs run slowly and some fail.
+### Get The Agent Package
 
-   PowerShell:
+In a browser, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the tab for the computer's system, which is Windows or Linux, and select Download. The Download button fetches the package from the internet. `<agent-package>` is the path of the downloaded file, which is a `.zip` file for Windows and a `.tar.gz` file for Linux. For an agent in WSL, choose Linux. The browser saves the file in Windows, and WSL reaches it under `/mnt/c`, such as `/mnt/c/Users/<windows-account>/Downloads/vsts-agent-linux-x64-<agent-version>.tar.gz`.
 
-   ```powershell
-   mkdir <agent-folder>; cd <agent-folder>
-   Add-Type -AssemblyName System.IO.Compression.FileSystem
-   [System.IO.Compression.ZipFile]::ExtractToDirectory("<agent-package>", "$PWD")
-   ```
+### Extract The Package
 
-   Bash:
+Make a folder for the agent and extract the package into it. `<agent-folder>` is that folder, such as `C:\agent` on Windows or `agent` in the home folder on Linux. Keep its path short on Windows, since a build makes deep folders under it. In WSL, keep it in your Linux home folder, such as `~/agent`, and not under `/mnt/c`, where Linux programs run slowly and some fail.
 
-   ```bash
-   mkdir <agent-folder> && cd <agent-folder>
-   tar zxf <agent-package>
-   ```
+PowerShell:
 
-   The folder then has the configuration script, which is `config.cmd` on Windows and `config.sh` on Linux. It has the run script beside it, which is `run.cmd` or `run.sh`, and the folders `bin` and `externals`.
+```powershell
+mkdir <agent-folder>; cd <agent-folder>
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory("<agent-package>", "$PWD")
+```
 
-4. Configure the agent, as the account it is to run as. `<collection>` is the address of the collection, and `<agent-name>` is a name you choose for the agent, such as the computer's name. On Windows, where the server knows your account, `--auth integrated` signs in with your Windows account. On Linux, `--auth pat` makes the script ask for the token, and you paste it at the prompt, where it does not show.
+Bash:
 
-   PowerShell:
+```bash
+mkdir <agent-folder> && cd <agent-folder>
+tar zxf <agent-package>
+```
 
-   ```powershell
-   .\config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name>
-   ```
+The folder then has the configuration script, which is `config.cmd` on Windows and `config.sh` on Linux. It has the run script beside it, which is `run.cmd` or `run.sh`, and the folders `bin` and `externals`.
 
-   Bash:
+### Configure The Agent
 
-   ```bash
-   ./config.sh --url <collection> --auth pat --pool <agent-pool> --agent <agent-name>
-   ```
+Configure the agent, as the account it is to run as. `<collection>` is the address of the collection, and `<agent-name>` is a name you choose for the agent, such as the computer's name. On Windows, where the server knows your account, `--auth integrated` signs in with your Windows account. On Linux, `--auth pat` makes the script ask for the token, and you paste it at the prompt, where it does not show.
 
-   The script asks for what the command left out. Press Enter to accept `_work` as the work folder, which is where the agent checks repositories out. It then connects to the server, adds the agent to the pool, and prints a line that the settings were saved. On Windows it then asks whether to run the agent as a service, and whether to sign in to Windows by itself and start the agent when the computer starts. Answer `N` to both for an agent you start by hand. Signing in by itself needs a PowerShell window run as administrator. Where you answer `Y` without one, the script ends with `Needs Administrator privileges for configuring agent with autologon`. The settings were saved before that line, so the agent still runs.
+PowerShell:
 
-   Where the server's address starts with `https` and its certificate comes from an authority of your own, add the option for it. On Windows add `--gitUseSChannel`, which has the agent's Git read the computer's trusted certificates. On Linux add `--sslcacert <certificate-file>`, where `<certificate-file>` is the path of that authority's certificate in PEM form. Windows trusts the company's authority where WSL does not, so an agent in WSL needs the option even where Windows reaches the server with no warning. To get the file, open the collection in Edge, select the padlock beside the address, then Connection is secure, then the certificate icon. On the Details tab choose the top certificate of the hierarchy, select Export, and save it as `Base64-encoded ASCII, single certificate`. WSL reaches the saved file under `/mnt/c`, as it reaches the package.
+```powershell
+.\config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name>
+```
 
-5. Run the agent.
+Bash:
 
-   PowerShell:
+```bash
+./config.sh --url <collection> --auth pat --pool <agent-pool> --agent <agent-name>
+```
 
-   ```powershell
-   .\run.cmd
-   ```
+The script asks for what the command left out. Press Enter to accept `_work` as the work folder, which is where the agent checks repositories out. It then connects to the server, adds the agent to the pool, and prints a line that the settings were saved. On Windows it then asks whether to run the agent as a service, and whether to sign in to Windows by itself and start the agent when the computer starts. Answer `N` to both for an agent you start by hand. Signing in by itself needs a PowerShell window run as administrator. Where you answer `Y` without one, the script ends with `Needs Administrator privileges for configuring agent with autologon`. The settings were saved before that line, so the agent still runs.
 
-   Bash:
+To answer the script's questions on the command line, add `--unattended --work _work`. The script then takes `N` for both questions.
 
-   ```bash
-   ./run.sh
-   ```
+Where the server's address starts with `https` and its certificate comes from an authority of your own, add the option for it. On Windows add `--gitUseSChannel`, which has the agent's Git read the computer's trusted certificates. On Linux add `--sslcacert <certificate-file>`, where `<certificate-file>` is the path of that authority's certificate in PEM form. Windows trusts the company's authority where WSL does not, so an agent in WSL needs the option even where Windows reaches the server with no warning. To get the file, open the collection in Edge, select the padlock beside the address, then Connection is secure, then the certificate icon. On the Details tab choose the top certificate of the hierarchy, select Export, and save it as `Base64-encoded ASCII, single certificate`. WSL reaches the saved file under `/mnt/c`, as it reaches the package.
 
-   The agent prints `Scanning for tool capabilities.`, then `Connecting to the server.`, then a line that ends `Listening for Jobs`. Keep the window open. The agent takes jobs while this command runs, and it prints a line for each job it runs.
+### Run The Agent
 
-6. Stop the agent when you need to. Press Ctrl+C in its window. The agent finishes and the window returns to its prompt. The pool then shows the agent as offline, and a build that asks for the pool waits until an agent is online again.
+PowerShell:
+
+```powershell
+.\run.cmd
+```
+
+Bash:
+
+```bash
+./run.sh
+```
+
+The agent prints `Scanning for tool capabilities.`, then `Connecting to the server.`, then a line that ends `Listening for Jobs`. Keep the window open. The agent takes jobs while this command runs, and it prints a line for each job it runs.
+
+### Stop The Agent
+
+Press Ctrl+C in its window when you need to stop the agent. The agent finishes and the window returns to its prompt. The pool then shows the agent as offline, and a build that asks for the pool waits until an agent is online again.
+
+### Retire An Agent It Replaces
+
+Where the agent takes the place of another agent in the pool, retire the other one once a build has run on the new one. Stop the other agent, then turn it off on the server, so that the server sends it no job while its last signal is still fresh. Open Collection settings, then Agent pools, then the pool, then Agents, and turn its Enabled switch off. A build the server gave the stopped agent before that fails with `We stopped hearing from agent` and the agent's name; run the build again. Then, in the other agent's folder, run the configuration script with `remove`, or delete its row on the Agents tab where its folder is gone.
 
 ## Agent As A Service
 
@@ -157,7 +173,7 @@ Then run a build in the pool. [Set Up The Pull Request Build](Set-Up-The-Pull-Re
 
 ## Untested
 
-This page has not been walked from the download to the stop, and the service commands and the steps on Linux have not been run from it. A walk of this page on a computer with no agent, on Windows and on Linux, ending with a build that runs in the pool, proves it.
+On Windows, Extract The Package, Configure The Agent with `--auth integrated --unattended --work _work`, Run The Agent, and Retire An Agent It Replaces have been run, and a pull request build and a branch build then ran on the new agent. Get The Agent Package from the browser, the service, and the steps on Linux have not been run from this page. A walk of them on a computer with no agent, ending with a build that runs in the pool, proves them.
 
 ## Failures
 
@@ -169,6 +185,7 @@ This page has not been walked from the download to the stop, and the service com
 | `Must not run with sudo` from `config.sh` | The script was started as the administrator account | Run it as the account the agent is to run as |
 | `Must run as sudo` from `svc.sh` | The service script needs the administrator account | Put `sudo` before it |
 | A line that dependencies are missing, which names `./bin/installdependencies.sh` | The Linux computer lacks libraries the agent needs | Run `sudo ./bin/installdependencies.sh` in the agent's folder. It uses the system's package manager, so the computer needs its package source |
+| `Error reported in diagnostic logs` after `Settings Saved.`, with the newest file under `_diag` naming `CustomerIntelligence/Events is not authorized` | The server refused the agent's usage report, which the agent sends after it saved its settings | None. The same file ends `Agent configuration completed successfully`, and the agent runs |
 | The agent's row reads Offline | The agent is stopped, or its computer cannot reach the server | Start the agent. Where it runs and stays offline, read the newest file under `_diag` in the agent's folder |
 | A build fails with `python3: command not found`, or `'py' is not recognized` | The agent's account has no Python on its path, or the agent started before Python was installed | Install Python for the whole computer and start the agent again |
 | A build cannot find a program that your own terminal finds | The program is on your account's path and not on the agent's | Install it for the whole computer and start the agent again |
