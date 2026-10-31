@@ -557,6 +557,16 @@ It returns these exit codes.
 - Exit 1 when a list has a row.
 - Exit 2 as for `cm status requirements-trace`.
 
+### `cm status requirement-changes <tag>`
+
+It prints each requirement file the release's commits changed, with the change request of each commit, then each change request the release installs, with the requirements its own requirement names as parents in the ATC run of the release's build, and writes a CSV file for each table.
+
+It returns these exit codes.
+
+- Exit 0 when each file changed under a change request and each change request names one parent.
+- Exit 1 when a file changed under no change request, a change request names several parents or none, the run lacks a change request's requirement, a commit of the release is not scanned, or no build of the release is loaded.
+- Exit 2 when the collect or the tag load has not run, or the store lacks the tag.
+
 ### `cm status parents [<tag>]`
 
 It prints, for each specification the settings file names, the requirements with their parent paragraphs, then the requirements that lack one, then the parents that name no listed specification, and writes a CSV file for each table. With `<tag>` it reads the ATC run of that release's build. Without it, it reads the run of the highest build number among the builds of a branch of the `code` section's repository, or with `--repository <repository>` of that repository.

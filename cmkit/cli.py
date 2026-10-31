@@ -64,6 +64,7 @@ from cmkit.status import parents as status_parents
 from cmkit.status import predictability as status_predictability
 from cmkit.status import problems as status_problems
 from cmkit.status import quality as status_quality
+from cmkit.status import requirement_changes as status_requirement_changes
 from cmkit.status import reviews as status_reviews
 from cmkit.status import screening as status_screening
 from cmkit.status import trace_command, traces
@@ -279,6 +280,10 @@ COMMANDS = [
     ("status test-trace <tag>", "list each requirement of a release with its tests and results"),
     ("status requirements-trace <tag>", "trace each change of a release to its requirements"),
     ("status matrix <tag>", "write the traceability matrix of a release"),
+    (
+        "status requirement-changes <tag>",
+        "list a release's requirement changes with the change request of each",
+    ),
     (
         "status parents [<tag>] [--repository <repository>]",
         "list each requirement's parent paragraph in a specification",
@@ -796,6 +801,7 @@ def _parser() -> argparse.ArgumentParser:
         ("test-trace", "list a release's requirements with their tests"),
         ("requirements-trace", "trace a release's changes to their requirements"),
         ("matrix", "write the traceability matrix of a release"),
+        ("requirement-changes", "list a release's requirement changes and their change requests"),
     ):
         traced = status_verbs.add_parser(verb, help=text)
         traced.add_argument("tag", help="the release's tag")
@@ -1749,6 +1755,7 @@ TRACES = {
     "test-trace": traces.test_trace,
     "requirements-trace": status_matrix.requirements_trace,
     "matrix": status_matrix.matrix,
+    "requirement-changes": status_requirement_changes.changes,
 }
 
 
@@ -1860,6 +1867,7 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("status", "test-trace"): _status_trace,
     ("status", "requirements-trace"): _status_trace,
     ("status", "matrix"): _status_trace,
+    ("status", "requirement-changes"): _status_trace,
     ("status", "parents"): _status_parents,
     ("intake", "convert"): _intake_convert,
     ("intake", "create"): _intake_create,

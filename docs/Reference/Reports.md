@@ -836,6 +836,33 @@ The command exits 1 while a list has a row. A row of `Requirements With No Test 
 
 A requirement tested through the requirements beneath it, or verified by hand with no test case, stays on the list `Requirements With No Test Case`, and the command exits 1 on each run for it. [Produce The Trace Reports Of A Release](../Tasks/Produce-The-Trace-Reports-Of-A-Release.md) says more under Matrix Lists.
 
+## Requirement Changes
+
+`cm status requirement-changes <tag>` checks that each requirement change of a release has a change request of its own, and each change request is one requirement change. The sentence names the tag and the release before it, counts the requirement files changed and those changed under no change request, and counts the change requests and those that change several requirements. It goes on to name the commits of the release the files load has not scanned, and says where no build of the release is loaded.
+
+A requirement file is a file whose name ends in `.req.md`. The table `Requirement Files Changed` has a row for each one a commit of the release changed.
+
+| Column | Contents |
+| --- | --- |
+| `File` | The file's path in the repository |
+| `Commits` | The commits of the release that changed it |
+| `Changes` | The changes those commits were made for |
+| `Change requests` | The change requests of those changes |
+| `Status` | `under a change request`, or `no change request` where a commit that changed it was made for no change, such as a commit pushed without a pull request, or for a change that has no change request |
+
+Two change requests that change one file both pass, since a file such as the system requirements file has many requirements written in it and each change request is one change to them.
+
+The table `Change Requests And The Requirements They Change` has a row for each change request the release installs. A change request's own requirement is the one its conversion wrote, named by the change request's number, and its `Trace Parent` names the requirement it changes. The parents come from the run of the highest build number among the runs of the release.
+
+| Column | Contents |
+| --- | --- |
+| `Change request` | The change request's number |
+| `Change` | Its Feature |
+| `Parents` | The parents its requirement names in the run |
+| `Status` | `one requirement`, `several requirements`, `no parent`, or `not in the run` where the run has no requirement of that number |
+
+The command exits 1 when a row reads `no change request`, `several requirements`, `no parent`, or `not in the run`, when a commit of the release is not scanned, and when no build of the release is loaded. A commit not scanned reads as no file changed, so run `cm record load files` and the report again.
+
 ## Requirement Parents
 
 `cm status parents <tag>` reads one collected run, and its sentence names that run. With a tag, the run is the one of the highest build number among the runs of the release, and the sentence starts with the tag. Without a tag, it is the one of the highest build number among the builds of a branch of your repository, which the `repository` line of the settings file's `code` section names. Capitals in the repository's name make no difference. The build of a pull request is left out, and so is a run that has no evidence in the store.
