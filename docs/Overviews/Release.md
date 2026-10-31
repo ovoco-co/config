@@ -14,6 +14,8 @@ The audit command judges those same commits with Change's rule and prints the st
 
 The media command records the files of a release's media with a hash of each, and the verify command checks a copy against that record. The scans command loads the count of findings each scan tool reported, from a sheet a person fills in or from the tool's own SARIF file. The exception and promote commands record a named person's exception to those findings and the decision to promote the release. The status command shows the three together, and exits 1 while the scans block the release. With the `evidence_store` line of the `atc` section in the settings file, the status command also shows the result of the ATC run of the commit the release is built from, and exits 1 when that run failed.
 
+The bill of materials command, `cm release sbom`, records the software bill of materials the release's media build wrote, from the build or from the file, with its packages, its files, and their hashes, and the security advisories it gives. It compares the packages with the earlier release's and with the CMDB's components and supplied products, and the files with the media record. [Record The Software Bill Of Materials](../Tasks/Record-The-Software-Bill-Of-Materials.md) gives the steps.
+
 The design command reads the design of a database at a release from SQL Server's own list of the database's objects, and keeps it in the store. It reads one side at a time, the design database or the delivered database, as the settings file's `designs` section names them. The design check command compares the two readings of a release, keeps each difference as a finding of the release, and exits 1 when they differ, which means the Database Design Description describes another database than the one that ships. [Read And Compare The Database Designs](../Tasks/Read-And-Compare-The-Database-Designs.md) gives the steps.
 
 The design audit command compares the delivered database's readings at a release and at the release before. It reads the database scripts of each commit the release audit judges for the release, and credits each difference to the change of the commit whose script asked for it. It keeps each difference no script asked for, and each request the design does not show, as a finding of the release, and exits 1 for either. [Audit The Database Design Of A Release](../Tasks/Audit-The-Database-Design-Of-A-Release.md) gives the steps.
@@ -33,7 +35,9 @@ The release commands read the tags in the store. The tag load writes them from e
 | `cm release scans <tag> <scans-file>` | Loads a release's scan results |
 | `cm release exception <tag>` | Records an exception to the scan findings |
 | `cm release promote <tag>` | Records the promotion decision |
-| `cm release status <tag>` | Shows the release's scans, media, and promotion |
+| `cm release sbom <tag> [<sbom-file>]` | Records a release's software bill of materials, from its media build or a file |
+| `cm release sbom <tag> --compare <earlier-tag>`, `--check`, or `--media` | Compares the bill of materials with the earlier release's, the CMDB, or the media |
+| `cm release status <tag>` | Shows the release's scans, media, bill of materials, and promotion |
 | `cm release design <tag> --database <database> --side designed\|delivered` | Reads one side of a database's design and keeps it for the release |
 | `cm release design-check <tag> --database <database>` | Compares the design database with the delivered database |
 | `cm release design-audit <tag> --database <database>` | Credits each change of a release's database design to the change that asked for it |
@@ -42,4 +46,4 @@ The release commands read the tags in the store. The tag load writes them from e
 
 ## Records
 
-Release owns the records of its audits, of its media, and of its database design readings and findings. It also owns the records of the scan results, and of the scan exception and the promotion decision. It owns the evidence files whose names start with `release-audit-`, `design-check-`, or `design-audit-`, and the report files whose names start with `release-contents-`. Record owns the tag and tag commit records, since its loader writes them. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who tags a release and who receives the audit.
+Release owns the records of its audits, of its media and its software bill of materials, and of its database design readings and findings. It also owns the records of the scan results, and of the scan exception and the promotion decision. It owns the evidence files whose names start with `release-audit-`, `design-check-`, or `design-audit-`, and the report files whose names start with `release-contents-`. Record owns the tag and tag commit records, since its loader writes them. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who tags a release and who receives the audit.

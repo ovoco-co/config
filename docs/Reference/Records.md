@@ -824,10 +824,62 @@ Table `release_value`. One value of a release's Software Version Description, fr
 | Field | Type | Description |
 | --- | --- | --- |
 | `tag` | text | The release's tag. With `part` and `name`, the key. |
-| `part` | text | field, component, or document. |
-| `name` | text | A field's name, a component's name, or a document's number. |
-| `value` | text | A field's value, or a document's revision. |
-| `detail` | text | A document's type and title. |
+| `part` | text | field, component, document, or supplied. |
+| `name` | text | A field's name, a component's or supplied product's name, or a document's number. |
+| `value` | text | A field's value, a supplied product's version, or a document's revision. |
+| `detail` | text | A document's type and title, or a supplied product's origin. |
 | `record` | text | The CMDB type and attribute the value came from. |
 | `loaded_at` | text | When the sheet was loaded. |
+
+## Release SBOM
+
+Table `release_sbom`. A release's software bill of materials, as the pipeline wrote it. Owned by Release and written by the release loader. Its key is `tag`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag, the key. |
+| `source` | text | The file, or the build and artifact, it was read from. |
+| `sha256` | text | The file's SHA-256. |
+| `form` | text | The file's format, SPDX. |
+| `version` | text | The format's version, 2.2 or 2.3. |
+| `created` | text | When the tool wrote it, as the file states. |
+| `creators` | text | The organization and the tool that wrote it. |
+| `recorded_at` | text | When it was recorded. |
+
+## Release Package
+
+Table `release_package`. One package a release's bill of materials lists. Owned by Release and written by the release loader. Its key is `tag` with `name` with `version`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `name` and `version`, the key. |
+| `name` | text | The package's name. |
+| `version` | text | The package's version. |
+| `supplier` | text | Who supplied it, where the file states it. |
+| `license` | text | Its license, where the file states it. |
+| `purl` | text | Its package URL, where the file states it. |
+| `described` | integer | 1 for the package the document describes, the release. |
+
+## Release SBOM File
+
+Table `release_sbom_file`. One file a release's bill of materials lists, with its hash. Owned by Release and written by the release loader. Its key is `tag` with `path`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With `path`, the key. |
+| `path` | text | The file's path under the build's output. |
+| `sha256` | text | The file's SHA-256, as the bill of materials states it. |
+
+## Release Advisory
+
+Table `release_advisory`. One security advisory a release's bill of materials gives for a package. Owned by Release and written by the release loader. Its key is `tag` with `package` with `version` with `identifier`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `tag` | text | The release's tag. With the package and identifier, the key. |
+| `package` | text | The package's name. |
+| `version` | text | The package's version. |
+| `identifier` | text | The advisory's identifier, such as a GHSA identifier. |
+| `severity` | text | Its severity, or unknown where the file states none. |
+| `summary` | text | Its summary. |
 

@@ -678,6 +678,18 @@ It returns these exit codes.
 - Exit 1 when a value, a setting, a section file, the media, the declaration, or a problem's Proposed Fix or Workaround is absent. It names each one and writes no document.
 - Exit 2 when the tag is missing from the store.
 
+### `cm release sbom <tag> [<sbom-file>]`
+
+It records the release's software bill of materials, an SPDX 2.2 or 2.3 file in JSON, in place of an earlier record. With `<sbom-file>` it reads that file. Without it, it reads `_manifest/spdx_2.2/manifest.spdx.json` from an artifact of the newest completed build of the tag, with the token the settings file's `token_variable` line names. `--dry-run` as above.
+
+`--compare <earlier-tag>` lists the packages added, removed, and changed in version since the earlier release. `--check` compares the packages with the components and supplied products of the release values sheet. `--media` compares the files the bill of materials lists with the release's media record. Each reads the recorded bill of materials and leaves the store as it was, and each runs alone.
+
+It returns these exit codes.
+
+- Exit 0 when it records the file, and when a comparison runs to the end and, for `--check` and `--media`, finds no difference.
+- Exit 1 when `--check` or `--media` finds a difference.
+- Exit 2 when the tag is missing from the store, the file is no SPDX 2.2 or 2.3 file in JSON, the tag's builds kept no bill of materials, the token is not set, or a comparison's record is absent.
+
 ### `cm release promote <tag>`
 
 It records the decision to promote the release. `--by <name>` and `--decision <decision>` are required. `--dry-run` as above.
@@ -726,7 +738,7 @@ With `--since <earlier-tag>`, it audits the commits since that release in place 
 
 ### `cm release status <tag>`
 
-It prints the state of the release's scans, media, baseline confirmation, problem declaration, and promotion, and with the `evidence_store` line of the `atc` section the result of its ATC run.
+It prints the state of the release's scans, media, bill of materials, baseline confirmation, problem declaration, and promotion, and with the `evidence_store` line of the `atc` section the result of its ATC run.
 
 It returns these exit codes.
 

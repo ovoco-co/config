@@ -1781,6 +1781,7 @@ def test_release_media_verify_scans_exception_promote_and_status(
     assert code == 1 and rows == {
         "Scans": "exception",
         "Media": "recorded",
+        "Bill of materials": "not recorded",
         "Baseline": "not confirmed",
         "Problems": "not declared",
         "Promotion": "not decided",

@@ -64,6 +64,9 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<agent-pool>` | The name of the agent pool a pipeline runs in | The pipeline engineer |
 | `<release-tag-pattern>` | The form of the release tags that start a media build, with `*` for the parts that change | The configuration management lead, after the release forms the team uses |
 | `<media-steps>` | The place in the media build's pipeline file for the steps that build and write the media | The build engineers |
+| `<downloaded-tool>` | The path of the `sbom-tool` program downloaded from the sbom-tool project's releases | The pipeline engineer |
+| `<product-name>` | The name of the product a release is a version of, as its software bill of materials names it | The configuration management lead |
+| `<supplier>` | The name of the organization that supplies the product, as its software bill of materials names it | The configuration management lead |
 | `<pool-id>` | The id of an agent pool, as the server lists it | The pipeline engineer |
 | `<agent-package>` | The path of the build agent's package, as downloaded from the server | The pipeline engineer |
 | `<agent-folder>` | The folder a build agent is extracted into and runs from | The pipeline engineer |
@@ -121,6 +124,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<media-folder>` | The folder with the files of a release's media | The build engineer |
 | `<copy-folder>` | The folder or drive a copy of the media is on | You |
 | `<scans-file>` | The path of the scans sheet, or of a scanner's SARIF file, with a release's scan results | The product security engineer |
+| `<sbom-file>` | The path of a release's software bill of materials, the `manifest.spdx.json` file the media build wrote | The build engineer |
 | `<decision>` | A decision, in a few words | You |
 | `<docs-folder>` | The kit's `docs` folder, in the kit's repository | You |
 | `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it | The configuration management lead |

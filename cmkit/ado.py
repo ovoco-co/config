@@ -1,6 +1,7 @@
 """The work tracking server through its own REST calls."""
 
 import base64
+import gzip
 import json
 import urllib.error
 from typing import Any
@@ -67,14 +68,23 @@ class Client:
     ) -> dict[str, Any]:
         data = json.dumps(body).encode() if body is not None else None
         request = Request(url, data=data, method=method or ("POST" if body is not None else "GET"))
-        request.add_header("Authorization", self._auth)
-        request.add_header("Accept", "application/json")
         if body is not None:
             request.add_header("Content-Type", content_type)
+        answer: dict[str, Any] = json.loads(self._send(request, "application/json"))
+        return answer
+
+    def _send(self, request: Request, accept: str) -> bytes:
+        """Return the answer's bytes, unzipped where the server zipped them."""
+        request.add_header("Authorization", self._auth)
+        request.add_header("Accept", accept)
+        url = request.full_url
         try:
             with urlopen(request, timeout=TIMEOUT) as response:
-                answer: dict[str, Any] = json.loads(response.read())
-                return answer
+                read: bytes = response.read()
+                headers = getattr(response, "headers", None) or {}
+                if str(headers.get("Content-Encoding", "")).lower() == "gzip":
+                    return gzip.decompress(read)
+                return read
         except urllib.error.HTTPError as error:
             if error.code in (401, 403):
                 raise CredentialRefused(
@@ -407,6 +417,33 @@ class Client:
     def create_policy(self, project: str, body: dict[str, Any]) -> None:
         """Add a branch policy configuration."""
         self._call(f"{self.collection}/{quote(project)}/_apis/policy/configurations?{API}", body)
+
+    def tag_builds(self, project: str, tag: str) -> list[dict[str, Any]]:
+        """Return the builds whose source is the tag, newest first."""
+        url = (
+            f"{self.collection}/{quote(project)}/_apis/build/builds"
+            f"?branchName={quote('refs/tags/' + tag, safe='')}&queryOrder=queueTimeDescending&{API}"
+        )
+        return list(self._call(url).get("value", []))
+
+    def build_artifacts(self, project: str, build: int) -> list[dict[str, Any]]:
+        """Return a build's artifacts."""
+        url = f"{self.collection}/{quote(project)}/_apis/build/builds/{build}/artifacts?{API}"
+        return list(self._call(url).get("value", []))
+
+    def _container(self, container: int, path: str) -> str:
+        return (
+            f"{self.collection}/_apis/resources/Containers/{container}"
+            f"?itemPath={quote(path, safe='')}&api-version=7.0-preview"
+        )
+
+    def container_items(self, container: int, path: str) -> list[dict[str, Any]]:
+        """Return the items of an artifact's container under the path."""
+        return list(self._call(self._container(container, path)).get("value", []))
+
+    def container_file(self, container: int, path: str) -> bytes:
+        """Return the bytes of one file of an artifact's container."""
+        return self._send(Request(self._container(container, path)), "application/octet-stream")
 
     def build_definition_id(self, project: str, name: str) -> int | None:
         """Return the id of the pipeline of that name, or None where the project has none."""

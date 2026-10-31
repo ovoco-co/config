@@ -218,7 +218,11 @@ def decide(
 
 
 def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[dict[str, Any]]:
-    """Return the state of a release's scans, media, promotion decision, and ATC run."""
+    """Return the state of a release's checks, one row each, with the ATC run's where kept.
+
+    Outcomes: rows for the scans, the media, the bill of materials, the baseline, the problems,
+    and the promotion decision, then the ATC run where the settings name an evidence store.
+    """
     with store.connect(folder) as db:
         _known(db, tag)
         scanned = [
@@ -236,6 +240,13 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         }
         files, recorded = db.execute(
             "SELECT COUNT(*), MAX(recorded_at) FROM release_media WHERE tag = ?", (tag,)
+        ).fetchone()
+        billed = db.execute(
+            "SELECT source, sha256,"
+            " (SELECT COUNT(*) FROM release_package p WHERE p.tag = s.tag),"
+            " (SELECT COUNT(*) FROM release_advisory a WHERE a.tag = s.tag)"
+            " FROM release_sbom s WHERE tag = ?",
+            (tag,),
         ).fetchone()
         ran = None
         if settings.atc_evidence_store:
@@ -280,6 +291,15 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
             "Check": "Media",
             "State": "recorded" if files else "not recorded",
             "Detail": f"{files} files at {recorded}" if files else "",
+        },
+        {
+            "Check": "Bill of materials",
+            "State": "recorded" if billed else "not recorded",
+            "Detail": (
+                f"{billed[0]}, SHA-256 {billed[1]}, {billed[2]} packages, {billed[3]} advisories"
+                if billed
+                else ""
+            ),
         },
         {
             "Check": "Baseline",

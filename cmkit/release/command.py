@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -10,6 +11,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet, table
+from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing as change_listing
 from cmkit.errors import Failure
 from cmkit.record import numstat, store
@@ -22,6 +24,7 @@ from cmkit.release import (
     kinds,
     listing,
     sarif,
+    sbom,
     shipping,
     svd,
     values,
@@ -52,6 +55,10 @@ def _build[Built](build: Callable[[], Built]) -> Built:
         numstat.NotAClone,
         settings_module.SettingMissing,
         sarif.Refused,
+        sbom.Refused,
+        CredentialRefused,
+        ServerError,
+        Unreachable,
         manifest.NoItems,
         sheet.NoFile,
         sheet.NoColumn,
@@ -411,6 +418,133 @@ def svds(settings: settings_module.Settings, tag: str, as_json: bool) -> tuple[i
     if missing:
         return 1, "\n".join([*lines, *missing, "No document written"])
     return 0, "\n".join([*lines, f"Wrote {path}"])
+
+
+def _bill_lines(bill: sbom.Bill) -> list[str]:
+    packages = [
+        {
+            "Package": p.name,
+            "Version": p.version,
+            "Supplier": p.supplier,
+            "License": p.license,
+            "Package URL": p.purl,
+            "Described": "yes" if p.described else "",
+        }
+        for p in bill.packages
+    ]
+    advisories = [
+        {
+            "Package": a.package,
+            "Version": a.version,
+            "Advisory": a.identifier,
+            "Severity": a.severity,
+            "Summary": a.summary,
+        }
+        for a in bill.advisories
+    ]
+    return [
+        f"SHA-256: {bill.sha256}",
+        f"Format: {bill.form} {bill.version}",
+        f"Created: {bill.created}",
+        f"Creators: {bill.creators}",
+        f"Packages: {len(bill.packages)}",
+        *([table.render(packages)] if packages else []),
+        f"Files: {len(bill.files)}",
+        f"Advisories: {len(bill.advisories)}",
+        *([table.render(advisories)] if advisories else []),
+    ]
+
+
+def _kept_bill(settings: settings_module.Settings, tag: str) -> sbom.Bill:
+    kept = sbom.recorded(settings.folder, tag)
+    if kept is None:
+        raise Failure(f"No bill of materials is recorded for {tag}; run cm release sbom {tag}")
+    return kept.bill
+
+
+def _compared(
+    settings: settings_module.Settings,
+    tag: str,
+    as_json: bool,
+    compare: str | None,
+    check: bool,
+) -> tuple[int, str]:
+    """Run the one comparison asked for, on the recorded bill of materials."""
+    _ready(settings)
+    bill = _kept_bill(settings, tag)
+    if compare:
+        rows = sbom.compare(_kept_bill(settings, compare).packages, bill.packages)
+        heading, verdict, code = f"against {compare}", "", 0
+    elif check:
+        found = sbom.values_of(settings.folder, tag)
+        if not found:
+            raise Failure(f"No release values are loaded for {tag}; run cm release values")
+        rows = sbom.check(bill.packages, found)
+        heading, code = "against the CMDB", 1 if rows else 0
+        verdict = f"Result: {'differs from' if rows else 'matches'} the CMDB"
+    else:
+        media = sbom.media_of(settings.folder, tag)
+        if not media:
+            raise Failure(f"No media is recorded for {tag}; run cm release media")
+        rows = sbom.against_media(bill.files, media)
+        heading, code = "against the media", 1 if rows else 0
+        verdict = f"Result: {'differs from' if rows else 'matches'} the media"
+    if as_json:
+        return code, json.dumps({"tag": tag, "rows": rows, "result": verdict}, indent=2)
+    lines = [
+        f"Bill of materials of {tag} {heading}",
+        table.render(rows) if rows else "No difference",
+        *([verdict] if verdict else []),
+    ]
+    return code, "\n".join(lines)
+
+
+def sboms(
+    settings: settings_module.Settings,
+    tag: str,
+    path: str | None,
+    dry_run: bool,
+    as_json: bool,
+    compare: str | None = None,
+    check: bool = False,
+    media: bool = False,
+) -> tuple[int, str]:
+    """Record a release's bill of materials, or compare the recorded one.
+
+    Outcomes: the file recorded and printed; the comparison asked for, exit 1 where the check or
+    the media comparison finds a difference; Failure for a comparison given with a file.
+    """
+    asked = sum([bool(compare), check, media])
+    if asked > 1 or (asked and (path or dry_run)):
+        raise Failure("Give a file to record, or one of --compare, --check, and --media")
+    if asked:
+        return _build(lambda: _compared(settings, tag, as_json, compare, check))
+
+    def build() -> tuple[sbom.Bill, str]:
+        _ready(settings)
+        if path is None:
+            collection, project = settings.require_work_tracking()
+            token = os.environ.get(settings.token_variable)
+            if not token:
+                raise Failure(f"Environment variable {settings.token_variable} is not set")
+            data, source = sbom.from_build(Client(collection, token), project, tag)
+        else:
+            given = Path(path)
+            if not given.is_file():
+                raise sheet.NoFile(f"No file: {given}")
+            data, source = given.read_bytes(), str(given)
+        bill = sbom.read(data)
+        sbom.record(settings.folder, tag, bill, source, _now(), dry_run)
+        return bill, source
+
+    bill, source = _build(build)
+    if as_json:
+        body = {"tag": tag, "source": source, "dry_run": dry_run, **asdict(bill)}
+        return 0, json.dumps(body, indent=2)
+    first = f"Bill of materials of {tag} {'to record' if dry_run else 'recorded'}"
+    return 0, "\n".join(
+        [first, *([DRY] if dry_run else []), f"Source: {source}", *_bill_lines(bill)]
+    )
 
 
 def statuses(settings: settings_module.Settings, tag: str, as_json: bool) -> tuple[int, str]:

@@ -8,63 +8,76 @@ Write a release's Software Version Description. The description is the document 
 - The `svd` section of the settings file, with the folder of the section files, the system's name, the notices of the title page, and any section tailored out. [Settings File](../Reference/Settings-File.md) gives it under SVD Section.
 - The Proposed Fix and Workaround fields on the Bug and on each type a change can be. Once the settings file has the `svd` section, give it to the project administrator, who adds both fields with `cm project setup --write`, as [Set Up The Project On The Server](Set-Up-The-Project-On-The-Server.md) gives. That command changes the project's process, so it needs the administrator's token and rights. The engineer responsible for each problem fills in both fields on the server: the Proposed Fix with the steps being taken to correct the problem, and the Workaround with how to recognize, avoid, or correct it until then.
 - The release's problems declared, as [Declare The Problems A Release Ships With](Declare-The-Problems-A-Release-Ships-With.md) gives, and its media recorded, as [Record And Verify Media](Record-And-Verify-Media.md) gives.
+- The release's software bill of materials, where it has one, recorded as [Record The Software Bill Of Materials](Record-The-Software-Bill-Of-Materials.md) gives. Section 3.1 then lists it with its SHA-256.
 - The release values sheet, `release-values.csv`, which CMDB-kit's exchange writes from the CMDB, with the release's tag on its release record. The CMDB's owner gives you the sheet. [Release Files](../Reference/Release-Files.md) shows its layout under Release Values Sheet.
 
 ## Steps
 
-1. Write the section files. Make the folder the `svd` section's `sections_folder` line names, under the workspace folder. In it, write one Markdown file for each section the records do not hold, named as [Release Files](../Reference/Release-Files.md) gives under Section Files, such as `1.2 System Overview.md`. Write a section's text as the data item description asks for it. A file has the section's text alone, since the kit writes each section's heading. Markdown paragraphs, lists, and tables go into the document as written. A section the program's contract tailors out needs no file once its number is on the `tailored_out` line. The files stay from one release to the next, so change only the text that changed.
+### Write The Section Files
 
-2. Load the work items, as [Load The Work Items](Load-The-Work-Items.md) gives, so the store has each problem's latest Proposed Fix and Workaround.
+Make the folder the `svd` section's `sections_folder` line names, under the workspace folder. In it, write one Markdown file for each section the records do not hold, named as [Release Files](../Reference/Release-Files.md) gives under Section Files, such as `1.2 System Overview.md`. Write a section's text as the data item description asks for it. A file has the section's text alone, since the kit writes each section's heading. Markdown paragraphs, lists, and tables go into the document as written. A section the program's contract tailors out needs no file once its number is on the `tailored_out` line. The files stay from one release to the next, so change only the text that changed.
 
-3. Check the release values sheet as a dry run. `<release-values-file>` is the path of the sheet. The store is left as it was.
+### Load The Work Items
 
-   PowerShell:
+Load the work items, as [Load The Work Items](Load-The-Work-Items.md) gives, so the store has each problem's latest Proposed Fix and Workaround.
 
-   ```powershell
-   cm release values <release-values-file> --dry-run
-   ```
+### Check The Release Values Sheet
 
-   Bash:
+Check the release values sheet as a dry run. `<release-values-file>` is the path of the sheet. The store is left as it was.
 
-   ```bash
-   cm release values <release-values-file> --dry-run
-   ```
+PowerShell:
 
-   The kit prints `Release values to load from` and the path, `Dry run: nothing written`, the count of rows read, a line for each tag with its count of rows, and `Skipped: none`. A skipped row is named with its line and the reason. Ask the CMDB's owner for a sheet the exchange wrote again, since the kit loads no sheet with a skipped row.
+```powershell
+cm release values <release-values-file> --dry-run
+```
 
-4. Load the sheet.
+Bash:
 
-   PowerShell:
+```bash
+cm release values <release-values-file> --dry-run
+```
 
-   ```powershell
-   cm release values <release-values-file>
-   ```
+The kit prints `Release values to load from` and the path, `Dry run: nothing written`, the count of rows read, a line for each tag with its count of rows, and `Skipped: none`. A skipped row is named with its line and the reason. Ask the CMDB's owner for a sheet the exchange wrote again, since the kit loads no sheet with a skipped row.
 
-   Bash:
+### Load The Release Values Sheet
 
-   ```bash
-   cm release values <release-values-file>
-   ```
+Load the sheet.
 
-   The first line reads `Release values loaded from` and the path. The rest is the dry run's. The rows of each tag in the sheet replace the rows the store had for that tag.
+PowerShell:
 
-5. Write the description. `<tag>` is the release's tag.
+```powershell
+cm release values <release-values-file>
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm release svd <tag>
-   ```
+```bash
+cm release values <release-values-file>
+```
 
-   Bash:
+The first line reads `Release values loaded from` and the path. The rest is the dry run's. The rows of each tag in the sheet replace the rows the store had for that tag.
 
-   ```bash
-   cm release svd <tag>
-   ```
+### Write The Description
 
-   The kit prints `Software Version Description of` and the tag, then a line for each value with the record it came from, such as `DocNumber: EXT0000599, from Information.documentNumber`. The last line reads `Wrote` and the path of the document under `output/reports`. Where an input of the document is absent, a line names each one, the last line reads `No document written`, and the command exits 1. The Failures table says how to supply each one. Supply them all, then run the command again.
+Write the description. `<tag>` is the release's tag.
 
-6. Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence, as [Deliverable Evidence](../Reference/Deliverable-Evidence.md) lists under Software Version Description. The kit keeps no record of the review, so keep the chief engineer's answer in your own note, as [Role Guide](../Overviews/Role-Guide.md) gives under Chief Engineer. Once the description is approved and in the library, the records owner registers its revision, as [Register A Document Revision](Register-A-Document-Revision.md) gives.
+PowerShell:
+
+```powershell
+cm release svd <tag>
+```
+
+Bash:
+
+```bash
+cm release svd <tag>
+```
+
+The kit prints `Software Version Description of` and the tag, then a line for each value with the record it came from, such as `DocNumber: EXT0000599, from Information.documentNumber`. The last line reads `Wrote` and the path of the document under `output/reports`. Where an input of the document is absent, a line names each one, the last line reads `No document written`, and the command exits 1. The Failures table says how to supply each one. Supply them all, then run the command again.
+
+### Pass The Description For Review
+
+Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence, as [Deliverable Evidence](../Reference/Deliverable-Evidence.md) lists under Software Version Description. The kit keeps no record of the review, so keep the chief engineer's answer in your own note, as [Role Guide](../Overviews/Role-Guide.md) gives under Chief Engineer. Once the description is approved and in the library, the records owner registers its revision, as [Register A Document Revision](Register-A-Document-Revision.md) gives.
 
 ## Check
 

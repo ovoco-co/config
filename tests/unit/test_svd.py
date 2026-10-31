@@ -56,7 +56,10 @@ def test_a_row_with_no_tag_or_an_unknown_part_loads_nothing(
     bad = SHEET + ",field,DocNumber,X,,Information.documentNumber\n" + f"{FR},table,X,Y,,Z\n"
     made = values.load(ready, tmp_path, written(tmp_path, bad), "T1", dry_run=False)
     assert not made.written
-    assert made.skipped == [(7, "no Tag"), (8, "Part table is not field, component, or document")]
+    assert made.skipped == [
+        (7, "no Tag"),
+        (8, "Part table is not field, component, document, or supplied"),
+    ]
     with store.connect(tmp_path) as db:
         assert db.execute("SELECT COUNT(*) FROM release_value").fetchone() == (0,)
 

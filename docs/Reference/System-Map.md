@@ -118,7 +118,7 @@ cm pipeline runs --verify
 
 ## Release
 
-The build engineer tags the release on the integration branch, and the tag load reads it. The release commands write their reports to `output\reports` and their evidence to `output\evidence` in the workspace folder. The media folder has the release's files, and the release values sheet has the values of its Software Version Description. `<tag>` is the release's tag. [Load And Audit A Release](../Tasks/Load-And-Audit-A-Release.md) and [Write The Software Version Description](../Tasks/Write-The-Software-Version-Description.md) give the steps.
+The build engineer tags the release on the integration branch, and the tag load reads it. The release commands write their reports to `output\reports` and their evidence to `output\evidence` in the workspace folder. The media folder has the release's files, and the release values sheet has the values of its Software Version Description. `<tag>` is the release's tag. [Load And Audit A Release](../Tasks/Load-And-Audit-A-Release.md), [Write The Software Version Description](../Tasks/Write-The-Software-Version-Description.md), and [Record The Software Bill Of Materials](../Tasks/Record-The-Software-Bill-Of-Materials.md) give the steps.
 
 PowerShell:
 
@@ -129,6 +129,7 @@ cm release problems <tag>
 cm release media <tag> <media-folder>
 cm release values <release-values-file>
 cm release svd <tag>
+cm release sbom <tag>
 Get-ChildItem <workspace-folder>\output\reports
 ```
 
@@ -141,6 +142,7 @@ cm release problems <tag>
 cm release media <tag> <media-folder>
 cm release values <release-values-file>
 cm release svd <tag>
+cm release sbom <tag>
 ls <workspace-folder>/output/reports
 ```
 
@@ -244,6 +246,10 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 | `declared_problem` | Release | `cm release problems`, where a problem is open on the release's day |
 | `release_media` | Release | `cm release media` |
 | `release_value` | Release | `cm release values` |
+| `release_sbom` | Release | `cm release sbom` |
+| `release_package` | Release | `cm release sbom` |
+| `release_sbom_file` | Release | `cm release sbom` |
+| `release_advisory` | Release | `cm release sbom`, where the file gives an advisory |
 | `release_scan` | Release | `cm release scans` |
 | `release_decision` | Release | `cm release confirm`, `cm release promote`, and `cm release exception` |
 | `design_object` | Release | `cm release design` |

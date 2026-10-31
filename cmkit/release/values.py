@@ -8,7 +8,7 @@ from cmkit import sheet
 from cmkit.record import store
 
 COLUMNS = ["Tag", "Part", "Name", "Value", "Detail", "Record"]
-PARTS = ("field", "component", "document")
+PARTS = ("field", "component", "document", "supplied")
 
 
 @dataclass
@@ -28,7 +28,7 @@ def load(
     """Load the sheet's rows, each tag's in place of the store's.
 
     Outcomes: nothing written for a sheet with a row that names no tag, no name, or a part
-    other than field, component, or document; the store as it was on a dry run.
+    other than field, component, document, or supplied; the store as it was on a dry run.
     """
     rows = sheet.read(path, COLUMNS)
     report = Loaded(read=len(rows))
@@ -36,7 +36,7 @@ def load(
     for line, cells in rows:
         fault = next((f"no {c}" for c in ("Tag", "Part", "Name") if not cells[c].strip()), None)
         if not fault and cells["Part"].strip() not in PARTS:
-            fault = f"Part {cells['Part']} is not field, component, or document"
+            fault = f"Part {cells['Part']} is not field, component, document, or supplied"
         if fault:
             report.skipped.append((line, fault))
             continue

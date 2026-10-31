@@ -131,6 +131,7 @@ def test_status_reads_the_scans_the_exception_the_media_and_the_promotion(
     assert rows == [
         {"Check": "Scans", "State": "not loaded", "Detail": ""},
         {"Check": "Media", "State": "not recorded", "Detail": ""},
+        {"Check": "Bill of materials", "State": "not recorded", "Detail": ""},
         {"Check": "Baseline", "State": "not confirmed", "Detail": ""},
         {"Check": "Problems", "State": "not declared", "Detail": ""},
         {"Check": "Promotion", "State": "not decided", "Detail": ""},
@@ -157,6 +158,7 @@ def test_status_reads_the_scans_the_exception_the_media_and_the_promotion(
             "Detail": "2 findings; exception by Jem: Report 14",
         },
         {"Check": "Media", "State": "recorded", "Detail": "2 files at T3"},
+        {"Check": "Bill of materials", "State": "not recorded", "Detail": ""},
         {"Check": "Baseline", "State": "not confirmed", "Detail": ""},
         {"Check": "Problems", "State": "not declared", "Detail": ""},
         {"Check": "Promotion", "State": "decided", "Detail": "by Fen at T2: Promote the increment"},
@@ -171,7 +173,8 @@ def test_a_later_decision_of_a_kind_replaces_the_earlier(
 ) -> None:
     shipping.decide(ready, tmp_path, FR, "promotion", "Fen", "Hold", "T1", False)
     shipping.decide(ready, tmp_path, FR, "promotion", "Fen", "Promote", "T2", False)
-    assert shipping.status(ready, tmp_path, FR)[4]["Detail"] == "by Fen at T2: Promote"
+    rows = {r["Check"]: r["Detail"] for r in shipping.status(ready, tmp_path, FR)}
+    assert rows["Promotion"] == "by Fen at T2: Promote"
 
 
 def test_the_settings_read_the_blocking_categories(tmp_path: Path) -> None:

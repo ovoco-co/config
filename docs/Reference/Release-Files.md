@@ -1,6 +1,6 @@
 # Release Files
 
-This page shows the layout of the scans sheet, which `cm release scans` reads, and says how the kit reads a scanner's own file and a media folder. It also shows the release values sheet, which `cm release values` reads, and the section files of a Software Version Description. [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md), [Record And Verify Media](../Tasks/Record-And-Verify-Media.md), and [Write The Software Version Description](../Tasks/Write-The-Software-Version-Description.md) give the steps.
+This page shows the layout of the scans sheet, which `cm release scans` reads, and says how the kit reads a scanner's own file and a media folder. It also shows the release values sheet, which `cm release values` reads, and the section files of a Software Version Description. It says which parts of a software bill of materials `cm release sbom <tag> [<sbom-file>]` reads. [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md), [Record And Verify Media](../Tasks/Record-And-Verify-Media.md), [Record The Software Bill Of Materials](../Tasks/Record-The-Software-Bill-Of-Materials.md), and [Write The Software Version Description](../Tasks/Write-The-Software-Version-Description.md) give the steps.
 
 ## Scans Sheet
 
@@ -59,19 +59,33 @@ Tag,Part,Name,Value,Detail,Record
 Release-1.0,field,DocNumber,EXT0000599,,Information.documentNumber
 Release-1.0,field,DiskDate,2026-10-28,,Release.diskDate
 Release-1.0,component,Mission Planner,,,Baseline.components
+Release-1.0,supplied,SQL Server,16.0,COTS,Version.inVersion
 Release-1.0,document,SRS-1,A,SRS,Information.revision
 ```
 
 | Column | Contents |
 | --- | --- |
 | `Tag` | The release's tag |
-| `Part` | `field` for a value of the title page and of section 1.1, `component` for a component of the release's baseline, which section 3.1 lists, and `document` for a document of the baseline, which section 3.5 lists |
-| `Name` | The value's name, such as `DocNumber`, for a field. The component's name, or the document's number, for the other parts |
-| `Value` | The value, for a field. The document's revision, for a document |
-| `Detail` | The document's type and title, for a document. Empty for the other parts |
+| `Part` | `field` for a value of the title page and of section 1.1, `component` for a component of the release's baseline, which section 3.1 lists, and `document` for a document of the baseline, which section 3.5 lists. `supplied` is a product another organization made or supplied for the release's product version, which `cm release sbom --check` compares with the bill of materials |
+| `Name` | The value's name, such as `DocNumber`, for a field. The component's name, the supplied product's name, or the document's number, for the other parts |
+| `Value` | The value, for a field. The supplied product's version, for a supplied part. The document's revision, for a document |
+| `Detail` | The document's type and title, for a document. The supplied product's origin, such as `COTS`, `GOTS`, `Co-Contractor`, or `Transitive`, for a supplied part. Empty for the other parts |
 | `Record` | The record and attribute the value came from in the CMDB, such as `Information.documentNumber`. The command prints it beside each value |
 
 The kit skips a row with no `Tag`, `Part`, or `Name`, and a row whose `Part` is another word. A sheet with a skipped row is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run prints `A real run would write nothing: correct the skipped rows first` in its place.
+
+## Software Bill Of Materials File
+
+`cm release sbom` reads a software bill of materials in SPDX 2.2 or 2.3, as JSON. The SBOM Tool's task writes it as `manifest.spdx.json`, under `_manifest/spdx_2.2` in the folder its `manifestOutputPath` input names. The task writes SPDX 2.3 where it adds security advisories, under the same folder name. The kit keeps the file as it is and records these parts of it.
+
+| Part of the file | What the kit records |
+| --- | --- |
+| `spdxVersion` | The format's version, `SPDX-2.2` or `SPDX-2.3`. Another value, or a file that is not SPDX in JSON, is refused |
+| `creationInfo` | Its `created` time and its `creators`, such as the organization and the tool |
+| `packages` | A row for each package, with the package's `name` and `versionInfo`. The supplier is the `supplier` value without `Organization:` or `Person:` before it. The license is `licenseConcluded`, or `licenseDeclared` where the first reads `NOASSERTION` or `NONE`. The package URL, which names the package in its package manager, is the reference whose category is `PACKAGE-MANAGER` and type `purl` |
+| `documentDescribes`, or a `DESCRIBES` relationship from the document | The package the document describes, which is the release itself. The comparisons leave it out |
+| A package's reference of category `SECURITY` and type `advisory` | A security advisory. Its identifier is the last part of the reference's address, and its severity the word in brackets that opens the reference's comment, such as `[HIGH]` |
+| `files` | Each file's `fileName`, without the `./` it opens with, and its `SHA256` checksum |
 
 ## Section Files
 

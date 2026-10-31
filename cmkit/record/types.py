@@ -3,6 +3,8 @@
 import json
 from dataclasses import asdict, dataclass
 
+ACRONYMS = ("atc", "sbom")
+
 
 @dataclass(frozen=True)
 class Field:
@@ -1172,12 +1174,76 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         key=("tag", "part", "name"),
         fields=(
             Field("tag", "text", "The release's tag. With `part` and `name`, the key."),
-            Field("part", "text", "field, component, or document."),
-            Field("name", "text", "A field's name, a component's name, or a document's number."),
-            Field("value", "text", "A field's value, or a document's revision."),
-            Field("detail", "text", "A document's type and title."),
+            Field("part", "text", "field, component, document, or supplied."),
+            Field(
+                "name",
+                "text",
+                "A field's name, a component's or supplied product's name, or a document's number.",
+            ),
+            Field(
+                "value",
+                "text",
+                "A field's value, a supplied product's version, or a document's revision.",
+            ),
+            Field("detail", "text", "A document's type and title, or a supplied product's origin."),
             Field("record", "text", "The CMDB type and attribute the value came from."),
             Field("loaded_at", "text", "When the sheet was loaded."),
+        ),
+    ),
+    RecordType(
+        name="release_sbom",
+        description="A release's software bill of materials, as the pipeline wrote it.",
+        loader="release",
+        key=("tag",),
+        fields=(
+            Field("tag", "text", "The release's tag, the key."),
+            Field("source", "text", "The file, or the build and artifact, it was read from."),
+            Field("sha256", "text", "The file's SHA-256."),
+            Field("form", "text", "The file's format, SPDX."),
+            Field("version", "text", "The format's version, 2.2 or 2.3."),
+            Field("created", "text", "When the tool wrote it, as the file states."),
+            Field("creators", "text", "The organization and the tool that wrote it."),
+            Field("recorded_at", "text", "When it was recorded."),
+        ),
+    ),
+    RecordType(
+        name="release_package",
+        description="One package a release's bill of materials lists.",
+        loader="release",
+        key=("tag", "name", "version"),
+        fields=(
+            Field("tag", "text", "The release's tag. With `name` and `version`, the key."),
+            Field("name", "text", "The package's name."),
+            Field("version", "text", "The package's version."),
+            Field("supplier", "text", "Who supplied it, where the file states it."),
+            Field("license", "text", "Its license, where the file states it."),
+            Field("purl", "text", "Its package URL, where the file states it."),
+            Field("described", "integer", "1 for the package the document describes, the release."),
+        ),
+    ),
+    RecordType(
+        name="release_sbom_file",
+        description="One file a release's bill of materials lists, with its hash.",
+        loader="release",
+        key=("tag", "path"),
+        fields=(
+            Field("tag", "text", "The release's tag. With `path`, the key."),
+            Field("path", "text", "The file's path under the build's output."),
+            Field("sha256", "text", "The file's SHA-256, as the bill of materials states it."),
+        ),
+    ),
+    RecordType(
+        name="release_advisory",
+        description="One security advisory a release's bill of materials gives for a package.",
+        loader="release",
+        key=("tag", "package", "version", "identifier"),
+        fields=(
+            Field("tag", "text", "The release's tag. With the package and identifier, the key."),
+            Field("package", "text", "The package's name."),
+            Field("version", "text", "The package's version."),
+            Field("identifier", "text", "The advisory's identifier, such as a GHSA identifier."),
+            Field("severity", "text", "Its severity, or unknown where the file states none."),
+            Field("summary", "text", "Its summary."),
         ),
     ),
 )
@@ -1197,6 +1263,11 @@ def _writer(record_type: RecordType) -> str:
     return f"Owned by {record_type.module} and written by the {record_type.loader} loader."
 
 
+def _title(name: str) -> str:
+    """Return a table's name as a heading, with an acronym in capitals."""
+    return " ".join(word.upper() if word in ACRONYMS else word.title() for word in name.split("_"))
+
+
 def markdown() -> str:
     """Render the records reference page."""
     lines = [
@@ -1210,7 +1281,7 @@ def markdown() -> str:
     for record_type in RECORD_TYPES:
         key = " with ".join(f"`{k}`" for k in record_type.key)
         lines += [
-            f"## {record_type.name.replace('_', ' ').title().replace('Atc', 'ATC')}",
+            f"## {_title(record_type.name)}",
             "",
             f"Table `{record_type.name}`. {record_type.description} {_writer(record_type)}"
             f" Its key is {key}.",

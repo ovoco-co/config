@@ -65,6 +65,10 @@ def test_three_types_each_field_typed_and_described_each_type_naming_its_loader(
         "problem_declaration",
         "declared_problem",
         "release_value",
+        "release_sbom",
+        "release_package",
+        "release_sbom_file",
+        "release_advisory",
     ]
     for t in types.RECORD_TYPES:
         assert t.loader
@@ -146,6 +150,10 @@ def test_definitions_as_json_round_trip() -> None:
         "problem_declaration",
         "declared_problem",
         "release_value",
+        "release_sbom",
+        "release_package",
+        "release_sbom_file",
+        "release_advisory",
     ]
     assert data[0]["fields"][0] == {
         "name": "id",

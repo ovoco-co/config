@@ -756,3 +756,55 @@ def test_a_pools_grant_is_read_and_given_with_the_preview_api(
     url = f"{COLLECTION}/Demo/_apis/pipelines/pipelinePermissions/queue/5?api-version=7.0-preview.1"
     assert [(r.full_url, r.get_method()) for r in rec.requests] == [(url, "GET"), (url, "PATCH")]
     assert json.loads(rec.requests[1].data) == {"pipelines": [{"id": 17, "authorized": True}]}
+
+
+def test_a_tags_builds_and_a_builds_artifacts_and_items_read_their_calls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    items = {"value": [{"path": "drop/_manifest", "itemType": "folder"}]}
+    c, rec = client([{"value": [{"id": 9}]}, {"value": [{"name": "drop"}]}, items], monkeypatch)
+    assert c.tag_builds("Example-Project", "Release-1.0") == [{"id": 9}]
+    assert c.build_artifacts("Example-Project", 9) == [{"name": "drop"}]
+    assert c.container_items(14, "drop") == items["value"]
+    assert [r.full_url for r in rec.requests] == [
+        f"{COLLECTION}/Example-Project/_apis/build/builds?branchName=refs%2Ftags%2FRelease-1.0"
+        "&queryOrder=queueTimeDescending&api-version=7.0",
+        f"{COLLECTION}/Example-Project/_apis/build/builds/9/artifacts?api-version=7.0",
+        f"{COLLECTION}/_apis/resources/Containers/14?itemPath=drop&api-version=7.0-preview",
+    ]
+
+
+@pytest.mark.parametrize("encoding", ["gzip", ""])
+def test_a_container_file_is_read_as_bytes_and_unzipped_where_the_server_zipped_it(
+    monkeypatch: pytest.MonkeyPatch, encoding: str
+) -> None:
+    import gzip
+
+    body = b'{"spdxVersion": "SPDX-2.2"}'
+    sent = gzip.compress(body) if encoding else body
+    requests: list[Any] = []
+
+    class Response:
+        headers = {"Content-Encoding": encoding} if encoding else {}
+
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return sent
+
+    def opened(request: Any, timeout: float = 0) -> Response:
+        requests.append(request)
+        return Response()
+
+    monkeypatch.setattr(ado, "urlopen", opened)
+    c = ado.Client(COLLECTION, "secret-token")
+    assert c.container_file(14, "drop/_manifest/spdx_2.2/manifest.spdx.json") == body
+    assert requests[0].get_header("Accept") == "application/octet-stream"
+    assert requests[0].full_url == (
+        f"{COLLECTION}/_apis/resources/Containers/14"
+        "?itemPath=drop%2F_manifest%2Fspdx_2.2%2Fmanifest.spdx.json&api-version=7.0-preview"
+    )

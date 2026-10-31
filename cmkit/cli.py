@@ -190,6 +190,13 @@ COMMANDS = [
     ("release problems <tag>", "declare the problems a release ships with, once, and read them"),
     ("release values <release-values-file>", "load the CMDB's values of each release's SVD"),
     ("release svd <tag>", "write a release's Software Version Description from the records"),
+    ("release sbom <tag> [<sbom-file>]", "record a release's software bill of materials"),
+    (
+        "release sbom <tag> --compare <earlier-tag>",
+        "list the packages added, removed, and changed since the earlier release",
+    ),
+    ("release sbom <tag> --check", "compare the packages with the CMDB's product version"),
+    ("release sbom <tag> --media", "compare the files the bill of materials lists with the media"),
     ("release promote <tag>", "record the promotion decision for a release"),
     ("release status <tag>", "print the state of a release's scans, media, and promotion"),
     (
@@ -618,6 +625,13 @@ def _parser() -> argparse.ArgumentParser:
     valued = release_verbs.add_parser("values", help="load the CMDB's release values sheet")
     valued.add_argument("path", help="the release values sheet, release-values.csv")
     valued.add_argument("--dry-run", action="store_true", help="check, write nothing")
+    billed = release_verbs.add_parser("sbom", help="record a release's bill of materials")
+    billed.add_argument("tag", help="the release's tag")
+    billed.add_argument("path", nargs="?", help="the SPDX file; default the release build's")
+    billed.add_argument("--dry-run", action="store_true", help="print, write nothing")
+    billed.add_argument("--compare", metavar="EARLIER_TAG", help="list the packages that changed")
+    billed.add_argument("--check", action="store_true", help="compare the packages with the CMDB")
+    billed.add_argument("--media", action="store_true", help="compare the files with the media")
     described = release_verbs.add_parser("svd", help="write the release's SVD")
     described.add_argument("tag", help="the release's tag")
     declared = release_verbs.add_parser("problems", help="declare the problems it ships with")
@@ -1433,6 +1447,19 @@ def _release_values(args: argparse.Namespace) -> tuple[int, str]:
     return release_command.loads_values(_settings(args), args.path, args.dry_run, args.json)
 
 
+def _release_sbom(args: argparse.Namespace) -> tuple[int, str]:
+    return release_command.sboms(
+        _settings(args),
+        args.tag,
+        args.path,
+        args.dry_run,
+        args.json,
+        compare=args.compare,
+        check=args.check,
+        media=args.media,
+    )
+
+
 def _release_svd(args: argparse.Namespace) -> tuple[int, str]:
     return release_command.svds(_settings(args), args.tag, args.json)
 
@@ -1702,6 +1729,7 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("release", "confirm"): _release_confirm,
     ("release", "problems"): _release_problems,
     ("release", "values"): _release_values,
+    ("release", "sbom"): _release_sbom,
     ("release", "svd"): _release_svd,
     ("release", "promote"): _release_promote,
     ("release", "status"): _release_status,

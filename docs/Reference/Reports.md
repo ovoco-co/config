@@ -950,6 +950,7 @@ The load exits 1 when the `Skipped` line names a row.
 | --- | --- | --- |
 | `Scans` | `not loaded`, `clear`, `blocked`, or `exception` | For `blocked` and `exception`, the count of findings in a blocking category of the sheet or at a blocking level of a SARIF file, with the exception where one is recorded |
 | `Media` | `recorded` or `not recorded` | The count of files and the time |
+| `Bill of materials` | `recorded` or `not recorded`. The row does not block the release | Where it was read from, its SHA-256, and the counts of its packages and advisories |
 | `Baseline` | `confirmed`, `not confirmed`, or `withdrawn`, where the tag names another commit than the one confirmed | The person, the time, and the reason |
 | `Problems` | `declared` or `not declared` | The count of problems and the day they were declared as open on |
 | `Promotion` | `decided` or `not decided` | The person, the time, and the decision |
@@ -994,13 +995,37 @@ The `ATC` row reads the newest run of the release's commit on the integration br
 | The tag, `has not declared its problems; run cm release problems` | The release has not declared its problems |
 | `absent: the Proposed Fix of problem`, or `the Workaround of problem`, and the work item | The declared problem has no value in that field in the store |
 
-The document has a title page and the sections of DI-IPSC-81442A in order. The title page's revision is the `SVD Rev` value, and its date the `DocDate` value. Each section comes from the records, from its section file, or reading `This paragraph has been tailored out.` Section 1.1 lists each value with the record it came from. Section 3.1 lists the baseline's components and the media's date, and 3.2 lists the media's files with their sizes and SHA-256 hashes. Section 3.3 lists the changes `cm release contents` gives, and 3.5 the baseline's documents with their revisions. Section 3.7 lists each declared problem with its state on the release's day, its Proposed Fix, and its Workaround. With `--json` the command prints the tag and each value with its record. It also prints the absent lines, and the document's path where it wrote one.
+The document has a title page and the sections of DI-IPSC-81442A in order. The title page's revision is the `SVD Rev` value, and its date the `DocDate` value. Each section comes from the records, from its section file, or reading `This paragraph has been tailored out.` Section 1.1 lists each value with the record it came from. Section 3.1 lists the baseline's components and the media's date, and the software bill of materials, with its file's name, its format, and its SHA-256, where one is recorded. Section 3.2 lists the media's files with their sizes and SHA-256 hashes. Section 3.3 lists the changes `cm release contents` gives, and 3.5 the baseline's documents with their revisions. Section 3.7 lists each declared problem with its state on the release's day, its Proposed Fix, and its Workaround. With `--json` the command prints the tag and each value with its record. It also prints the absent lines, and the document's path where it wrote one.
 
 ## Design Readings
 
 `cm release design` prints `Read`, the database, the side, `at`, the tag, and the count of each kind of object, then `Kept`, `Replaced the earlier reading`, or with `--dry-run` `Dry run: nothing written`. With `--json` it prints the database, the side, the release, the counts, and `kept`, `replaced`, or `dry run`. `cm release design-check` prints that the design and delivered databases are the same, or the count of differences and a row for each, with `Object type`, `Table`, `Object`, `Designed`, and `Delivered`. Its last line is `Evidence:` and the evidence file's path. With `--json` it prints the database, the release, the result, `same` or `differ`, the differences, and the evidence file's path.
 
 `cm release design-audit` first prints a line that names the two releases and counts the changes, the changes not requested, and the requests not shown. A table of the changes follows, with `Change`, `Object type`, `Table`, `Object`, `Before`, `After`, and `Requested by`. Then, where they have rows, it prints the requests not shown, the requests of a commit made for no change, and the data scripts, each under its own line. Its last line is `Evidence:` and the evidence file's path. With `--json` it prints the database, the release, the release before, the result, `pass` or `fail`, the changes, the three lists, and the evidence file's path.
+
+## Software Bill Of Materials
+
+`cm release sbom <tag>` prints `Bill of materials of`, the tag, and `recorded`, or `to record` with the line `Dry run: nothing written` on a dry run. These lines follow.
+
+| Line | Meaning |
+| --- | --- |
+| `Source:` | The file's path, or the build's number and id, the artifact, and the file's path in it |
+| `SHA-256:` | The file's SHA-256 hash |
+| `Format:` | `SPDX 2.2` or `SPDX 2.3` |
+| `Created:` and `Creators:` | When the tool wrote the file, and the organization and the tool that wrote it, as the file states them |
+| `Packages:` | The count of packages, then a table of them with `Package`, `Version`, `Supplier`, `License`, `Package URL`, and `Described`. `yes` under `Described` marks the package the document describes, which is the release |
+| `Files:` | The count of files the bill of materials lists |
+| `Advisories:` | The count of security advisories, then a table of them with `Package`, `Version`, `Advisory`, `Severity`, and `Summary`, where the file has any. `Severity` reads `unknown` where the file states none |
+
+A comparison prints `Bill of materials of`, the tag, and what it compares with: `against` and the earlier tag, `against the CMDB`, or `against the media`. A table of the differences follows, or `No difference`. `--check` and `--media` end with `Result:`, then `matches` or `differs from`, and the CMDB or the media.
+
+| Comparison | Columns | Rows |
+| --- | --- | --- |
+| `--compare` | `Package`, `Change`, `Version`, `Earlier version` | `added`, `removed`, or `changed`, for a package other than the one the document describes |
+| `--check` | `Name`, `Finding`, `Bill of materials`, `CMDB` | `not in the CMDB`, `not in the bill of materials` for a COTS or GOTS product, or `version differs`. The `CMDB` column gives the supplied product's version and origin |
+| `--media` | `File`, `Finding`, `Bill of materials`, `Media` | `only in the bill of materials`, `only in the media`, or `hash differs`, with each side's hash |
+
+With `--json` the record prints the tag, the source, and what the file states, and a comparison prints the tag, its rows, and its result.
 
 ## Media Lists
 
