@@ -354,7 +354,7 @@ Do this when the pipeline already runs on pull requests and you have a new build
 
 6. Bring the definition in by a pull request. Save it on your branch, send the branch to the server, and open the pull request, as the first step and the last step of [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) give, with the definition's name as `<pipeline-file>` and a commit message that says what moved, such as `Move the pipeline to additions 0.2.1`. The pipeline exists already, so skip that page's steps between them.
 
-7. Read the pull request's build. In the Windows form, the log of `Install ATC and the additions package` has `additions package:` with the new additions wheel's name, `ATC release:` and `ATC build:` with each wheel's filename, then a line that ends with `ATC Version:` and your build's version. In the wheel form, the log of `Install ATC and the additions package` has `additions package:` with the new wheel's name, and a line that ends with `ATC Version:` and your new build's version, such as `6.13.0+local.1`. Have the pull request reviewed and completed.
+7. Read the pull request's build. In the Windows form, the log of `Install ATC and the additions package` has `additions package:` with the new additions wheel's name, `ATC release:` and `ATC build:` with each wheel's filename, then a line that ends with `ATC Version:` and your build's version. In the wheel form, the log of `Install ATC and the additions package` has `additions package:` with the new wheel's name, and a line that ends with `ATC Version:` and your new build's version, such as `6.13.0+local.2`. Have the pull request reviewed and completed.
 
 ## Pipeline Variables
 
@@ -451,7 +451,7 @@ Read the build's log step by step. `<id>` is the pull request's id, and `<work-i
 | --- | --- | --- |
 | `Assert git is present` | Wheel form and Windows form | `git version` and the version. In the Windows form, then `bash:` and the path of the `bash.exe` Git for Windows installs |
 | `Assert the wheel folder is named` | Wheel form and Windows form | The names of the wheel files |
-| `Install ATC and the additions package` | Wheel form and Windows form | In the Windows form, `additions package:`, `ATC release:`, and `ATC build:` with each wheel's filename, then `installed, and listed the wheels` where the step installed, or `installed already` where the wheels match the last install. In each, a line that ends with `ATC Version:` and the version of your build, such as `6.13.0+local.1`, then the last line of your additions' install, which in this page's example reads `additions scripts:` and a folder |
+| `Install ATC and the additions package` | Wheel form and Windows form | In the Windows form, `additions package:`, `ATC release:`, and `ATC build:` with each wheel's filename, then `installed, and listed the wheels` where the step installed, or `installed already` where the wheels match the last install. In each, a line that ends with `ATC Version:` and the version of your build, such as `6.13.0+local.2`, then the last line of your additions' install, which in this page's example reads `additions scripts:` and a folder |
 | `Determine branch protection` | Each form | `policy lookup HTTP status: 200` |
 | `Link the pull request to its change` | Each form | `Pull request <id> linked to <work-item> (Feature)`, or `Pull request <id> is linked to <work-item> already` where a person or an earlier build linked it first |
 | `Validate the configuration` | Each form | `Issues to address: 0` |

@@ -71,10 +71,6 @@ The line `Report period:` names the acceptance and `until` the end day.
 
 In a build of the integration branch with a flagged commit, the gate's log prints `Reported, not stopped:` with the acceptance and the end day, the build goes on, and the gate's evidence file names the mode `report`. From the day after the end day the gate stops the build as before, and prints that the period ended. The release audit and the release's findings list judge each release as before.
 
-## Untested
-
-A build inside a period on the Windows agent, with the gate's evidence published, is still to be run end to end with a decisions file brought in by a pull request.
-
 ## Failures
 
 | Message | Cause | Fix |

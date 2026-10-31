@@ -16,12 +16,12 @@ ATC goes onto a computer or a build agent as three parts, in this order.
 | Part | What it is |
 | --- | --- |
 | ATC's release | ATC as its maker releases it, with the packages it needs. `<atc-release>` is its version, such as `6.13.0` |
-| Your build of ATC | That release with your fix in it. `<atc-build>` is its version, such as `6.13.0+local.1` |
+| Your build of ATC | That release with your fix in it. `<atc-build>` is its version, such as `6.13.0+local.2` |
 | Your additions | The command `atc-lab`, your report plugins, the store script, and the pipeline definitions |
 
 The order matters. The release brings the packages ATC needs. Your build then replaces the release's own files and brings no package. The additions go in last, into the same environment, since they run the ATC they find there.
 
-This page writes `atc_additions` for the additions' package, `+local.1` for your build's version, and `additions scripts:` for the last line the install prints. The notes that come with your additions give your own names for these. Write yours in their place.
+This page writes `atc_additions` for the additions' package, `+local.2` for your build's version, and `additions scripts:` for the last line the install prints. The notes that come with your additions give your own names for these. Write yours in their place.
 
 Install the release from its wheel file by name. A command that asks for `atc==<atc-release>` from a folder with both ATC wheels gets your build alone, and `pip` skips the release.
 
@@ -131,7 +131,7 @@ The build needs Bash, Git, and Python on the building computer. It also needs a 
    python3 -m pip install --dry-run --ignore-installed --no-deps --no-index <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl
    ```
 
-   The last line is `Would install atc-6.13.0+local.1`, with your build's version.
+   The last line is `Would install atc-6.13.0+local.2`, with your build's version.
 
 6. Take the whole folder to the computer or the agent that installs from it. Put the developers' copy on a share they reach, one folder for Windows and one for Linux, and tell them the path. On a network apart from this one, the folder goes as a transfer, which [Request And Record A Transfer](Request-And-Record-A-Transfer.md) covers.
 
@@ -173,7 +173,7 @@ The build needs Bash, Git, and Python on the building computer. It also needs a 
    ATC prints its name in large letters. The last line starts with three asterisks, and after them it reads as below. A version without the part after the plus sign means your build is missing, so run the step that installs it again.
 
    ```text
-   ATC Version: 6.13.0+local.1
+   ATC Version: 6.13.0+local.2
    ```
 
 4. Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Run each later command from the top of the clone, since ATC reads its folders and the commit from the folder it runs in.

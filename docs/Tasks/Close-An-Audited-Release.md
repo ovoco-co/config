@@ -106,10 +106,6 @@ cm governance close <tag> --withdraw --by <name>
 
 The record stays, marked withdrawn, and after the next code load the commits read their own status again. Bring the withdrawal to the builds the same way.
 
-## Untested
-
-A build of the integration branch on the Windows agent, with a decisions file that closes a release brought in by a pull request, is still to be run end to end.
-
 ## Failures
 
 | Message | Cause | Fix |

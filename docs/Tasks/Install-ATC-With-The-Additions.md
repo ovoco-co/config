@@ -11,7 +11,7 @@ ATC goes onto a computer as three parts, in this order.
 | Part | What it is |
 | --- | --- |
 | ATC's release | ATC as its maker releases it, with the packages it needs. `<atc-release>` is its version, such as `6.13.0` |
-| Your build of ATC | That release with your fixes in it. `<atc-build>` is its version, such as `6.13.0+local.1` |
+| Your build of ATC | That release with your fixes in it. `<atc-build>` is its version, such as `6.13.0+local.2` |
 | Your additions | The command `atc-lab`, your report plugins, the store script, and the pipeline definitions. `<additions-package>` is the name its wheel starts with, such as `atc_additions` |
 
 The release brings the packages ATC needs. Your build replaces the release's own files and brings no package. The additions go in last, into the same environment, since they run the ATC they find there. `atc-lab` accepts the release alone as well as your build, so a team with no build of its own installs the release and the additions, as Release Alone says below.
@@ -22,7 +22,7 @@ On the computer that makes the folder:
 
 - Bash, Git, and Python. On Windows, the Bash that Git for Windows installs.
 - A clone of the repository of your additions, set up as that repository's notes say. `<additions-clone>` is the top of that clone.
-- Your copy of ATC's source code, a Git clone, with the tags of the release and of your build. `<atc-source>` is that copy. The release's tag, such as `v6.13.0`, comes from ATC's maker. Your build's tag, such as `v6.13.0+local.1`, is in the repository your build was made in, which the notes of your additions name. `<atc-mirror>` is that repository's address. List the tags the copy has:
+- Your copy of ATC's source code, a Git clone, with the tags of the release and of your build. `<atc-source>` is that copy. The release's tag, such as `v6.13.0`, comes from ATC's maker. Your build's tag, such as `v6.13.0+local.2`, is in the repository your build was made in, which the notes of your additions name. `<atc-mirror>` is that repository's address. List the tags the copy has:
 
   PowerShell:
 

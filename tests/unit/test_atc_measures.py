@@ -62,3 +62,39 @@ def test_a_record_naming_another_part_than_the_project_keeps_it_and_none_reads_n
         (kind, "", "requirement_changes.removed", 0.0),
     ]
     assert evidence.measures({}) == []
+
+
+def test_each_gate_of_the_gate_results_is_a_part_with_its_threshold_value_and_verdict() -> None:
+    gate = {
+        **IDENTITY,
+        "atc_version": "6.13.0+local.2",
+        "export_type": "QUALITY_GATES",
+        "setting": "",
+    }
+    records = [
+        {
+            **gate,
+            "name": "TESTS_PASSING_PERCENT ALL",
+            "gate_type": "TESTS_PASSING_PERCENT",
+            "setting": "ALL",
+            "threshold": 50.0,
+            "measured": 62.5,
+            "passed": True,
+        },
+        {
+            **gate,
+            "name": "ORPHAN_ARTIFACT_COUNT",
+            "gate_type": "ORPHAN_ARTIFACT_COUNT",
+            "threshold": 0.0,
+            "measured": 3.0,
+            "passed": False,
+        },
+    ]
+    assert evidence.measures({"quality-gates": records}) == [
+        ("quality-gates", "ORPHAN_ARTIFACT_COUNT", "measured", 3.0),
+        ("quality-gates", "ORPHAN_ARTIFACT_COUNT", "passed", 0.0),
+        ("quality-gates", "ORPHAN_ARTIFACT_COUNT", "threshold", 0.0),
+        ("quality-gates", "TESTS_PASSING_PERCENT ALL", "measured", 62.5),
+        ("quality-gates", "TESTS_PASSING_PERCENT ALL", "passed", 1.0),
+        ("quality-gates", "TESTS_PASSING_PERCENT ALL", "threshold", 50.0),
+    ]
