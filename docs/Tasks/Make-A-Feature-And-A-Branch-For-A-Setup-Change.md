@@ -50,5 +50,5 @@ Git prints `Switched to a new branch '<id>'` and `branch '<id>' set up to track 
 | --- | --- | --- |
 | `fatal: 'origin/<integration-branch>' is not a commit` | The branch name is spelled another way on the server, or the fetch did not run | Run `git branch -r`, which lists the server's branches, and use the name as it shows it |
 | `fatal: a branch named '<id>' already exists` | You made the branch before | Switch to it with `git switch <id>` |
-| The product owner sees `VS800075` and cannot open the Feature | The product owner's account has no access to the project | Add the account to the project's Contributors group, as [Set Up The Project On The Server](Set-Up-The-Project-On-The-Server.md) gives under its permissions step |
+| The product owner sees `VS800075` and cannot open the Feature | The product owner's account has no access to the project | Add the account to the project's Contributors group, as [Set Up The Project On The Server](Set-Up-The-Project-On-The-Server.md) gives under Add The People To The Groups |
 | New Work Item offers no Feature | The project's process names its change type another way, such as Change Request | Make the type the settings file's `change_types` line names |

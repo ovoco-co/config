@@ -171,6 +171,23 @@ def test_the_unit_test_audit_lines_read_the_values_the_settings_file_gives(tmp_p
     )
 
 
+def test_the_tag_groups_are_the_build_engineers_and_configuration_management_where_absent(
+    tmp_path: Path,
+) -> None:
+    s = _load(tmp_path, BASE + '[code]\nrepository = "Example"\n')
+    assert s.tag_groups == ["Build Engineers", "Configuration Management"]
+
+
+def test_the_tag_groups_are_the_names_the_line_gives(tmp_path: Path) -> None:
+    s = _load(tmp_path, BASE + '[code]\nrepository = "Example"\ntag_groups = ["Release Team"]\n')
+    assert s.tag_groups == ["Release Team"]
+
+
+def test_a_tag_groups_line_that_is_no_list_of_names_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(settings.BadSettingsFile, match="code.tag_groups has to be a list"):
+        _load(tmp_path, BASE + '[code]\nrepository = "Example"\ntag_groups = "Release Team"\n')
+
+
 def test_the_integration_branch_is_the_workspaces_to_name(tmp_path: Path) -> None:
     s = _load(tmp_path, BASE + '[code]\nrepository = "Example"\n')
     with pytest.raises(settings.SettingMissing, match="code.integration_branch"):

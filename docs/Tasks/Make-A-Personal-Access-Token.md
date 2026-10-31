@@ -22,7 +22,7 @@ A scope limits what a token can do. Choose the scopes for the commands you run, 
 | Check the branch policies | `cm pipeline policies` | Code (Read) and Build (Read) |
 | Add the missing branch policies | `cm pipeline policies --write` | Code (Read and write) and Build (Read) |
 | Make the pull request pipeline | `cm pipeline create` | Code (Read) and Build (Read and execute) |
-| Set up the work item types | `cm project setup` | Work Items (Read and write) and Project and Team (Read) |
+| Set up the work item types, the groups, and the repository permissions | `cm project setup` | Work Items (Read and write), Project and Team (Read), Code (Read), Identity (Read and manage), and Security (Manage) |
 | Audit a release's database design, where the clone lacks a commit | `cm release design-audit` | Code (Read) |
 
 A dry run of one of these commands reads the server, so it needs the token too. [Commands](../Reference/Commands.md) has the same scopes by command. A command that reads the store or a file needs no token.

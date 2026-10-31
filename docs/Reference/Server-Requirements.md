@@ -1,6 +1,6 @@
 # Server Requirements
 
-This page lists what the kit expects of the project on Azure DevOps Server. The project administrator sets up the work items, the groups, and the branch policies once, before the team relies on the kit's results, as [Set Up The Project On The Server](../Tasks/Set-Up-The-Project-On-The-Server.md) gives it. The pipeline engineer adds the build validation policy after making the kit's pipeline, and needs `Edit policies` on the repository for that. The token and the build agent are the pipeline engineer's. The Permissions section lists what each role's account needs. The kit checks the work item types with `cm project setup` and the integration branch's policies with `cm pipeline policies`, and each adds what is missing with `--write`. It checks no group membership and no permission, so a setting left out there shows up later as a wrong status.
+This page lists what the kit expects of the project on Azure DevOps Server. The project administrator sets up the work items, the groups, and the branch policies once, before the team relies on the kit's results, as [Set Up The Project On The Server](../Tasks/Set-Up-The-Project-On-The-Server.md) gives it. The pipeline engineer adds the build validation policy after making the kit's pipeline, and needs `Edit policies` on the repository for that. The token and the build agent are the pipeline engineer's. The Permissions section lists what each role's account needs. The kit checks the work item types, the groups, and the repository permissions with `cm project setup`, and the integration branch's policies with `cm pipeline policies`, and each adds what is missing with `--write`. It reads no person's membership of a group, so a person left out of a group shows up later as a refused vote or a wrong status.
 
 ## Work Items
 
@@ -74,7 +74,7 @@ A person's account needs these permissions on the server for their part in the w
 
 | Role | Action | Permission on the server | Set under |
 | --- | --- | --- | --- |
-| Project administrator | Add a state, a field, a group, a branch policy, or a permission | Membership of the project's Project Administrators group | Project settings, then Permissions |
+| Project administrator | Add a group, a member, a branch policy, or a permission, with `cm project setup --write`, `cm pipeline policies --write`, or by hand | Membership of the project's Project Administrators group | Project settings, then Permissions |
 | Configuration management lead, analyst | Read the work items, for the work item load | `View work items in this node` | Project settings, then Project configuration, then Areas, then Security on the area |
 | Configuration management lead, analyst | Read the commits, pull requests, tags, and files, for the code loads | `Read` on the repository | Project settings, then Repositories, then the repository, then Security |
 | Requirements developer | Create a Feature and its branch, for `cm intake create` | `Edit work items in this node`, and `Contribute` and `Create branch` on the repository | The same two places |
@@ -104,7 +104,7 @@ The permission names are the server's own, as a collection on Azure DevOps Serve
 
 ## Tags
 
-Give `Create tag` on the repository to the build engineers' group and the configuration management group alone. [Set Up The Project On The Server](../Tasks/Set-Up-The-Project-On-The-Server.md) makes both groups. Without `Create tag` the server refuses the push of a tag, as [Tag A Release](../Tasks/Tag-A-Release.md) says. Leave `Force push (rewrite history, delete branches and tags)` unset for every group, so a tag stays on the commit it was made on.
+Give `Create tag` on the repository to the groups the settings file's `tag_groups` line names alone, the build engineers' group and the configuration management group unless it names others. `cm project setup --write` makes the groups and gives them `Read` and `Create tag`, and reads Contributors, Build Administrators, Project Administrators, and the build service as `different` where they have `Create tag`, as [Set Up The Project On The Server](../Tasks/Set-Up-The-Project-On-The-Server.md) gives. Without `Create tag` the server refuses the push of a tag, as [Tag A Release](../Tasks/Tag-A-Release.md) says. Leave `Force push (rewrite history, delete branches and tags)` unset for every group and person, so a tag stays on the commit it was made on. `cm project setup` reads a holder of it as `different`, apart from the collection's own Project Collection Administrators and Project Collection Service Accounts.
 
 ## Bypass
 

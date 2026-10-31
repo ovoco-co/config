@@ -274,6 +274,8 @@ The server records a vote as a number.
 
 `cm project setup` prints a first line with the process and the projects on it, then a row for each item the settings file needs. The Type column names the work item type the item is on. The Item column names the state, field, or rule. The Result column reads `present`, `absent`, `different`, or `added`, and the Detail column says what differs or what to make first.
 
+A Groups table follows, with the columns Group, Item, Result, and Detail. Its Item column reads `Group` for the group itself and `Member of Contributors` for its membership of the project's Contributors group. Then comes a Repository permissions table, with the columns Repository, Holder, Permission, Result, and Detail. The Holder column names the group or person, and the Permission column the permission as the repository's Security page names it, such as `Create tag`. With `--json`, the rows are under `groups` and `permissions` beside the process's `rows`.
+
 | Column | Contents |
 | --- | --- |
 | `Repository` | The repository whose integration branch the row is for |

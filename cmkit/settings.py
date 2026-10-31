@@ -154,6 +154,9 @@ class Settings:
     more_repositories: dict[str, str] = field(default_factory=dict)
     team_lead_group: str = "Team Leads"
     project_lead_group: str = "Project Leads"
+    tag_groups: list[str] = field(
+        default_factory=lambda: ["Build Engineers", "Configuration Management"]
+    )
     unit_test_evidence: str = "unit test"
     withdrawn_states: list[str] = field(default_factory=lambda: ["Removed"])
     approvers: list[str] = field(default_factory=list)
@@ -344,6 +347,7 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "repositories",
         "team_lead_group",
         "project_lead_group",
+        "tag_groups",
         "unit_test_evidence",
         "clone",
     ),
@@ -719,6 +723,9 @@ def parse(body: str, path: Path) -> Settings:
         release_branch=text("code", code, "release_branch"),
         team_lead_group=text("code", code, "team_lead_group") or "Team Leads",
         project_lead_group=text("code", code, "project_lead_group") or "Project Leads",
+        tag_groups=texts("code", code, "tag_groups")
+        if "tag_groups" in code
+        else ["Build Engineers", "Configuration Management"],
         unit_test_evidence=text("code", code, "unit_test_evidence") or "unit test",
         more_repositories=unique(
             text("code", code, "repository"),

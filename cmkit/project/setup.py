@@ -9,6 +9,7 @@ from cmkit import settings as settings_module
 from cmkit import table
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
+from cmkit.project import access
 
 __all__ = ["Client", "command"]
 
@@ -423,8 +424,48 @@ def _rows(results: list[Result]) -> list[dict[str, str]]:
     ]
 
 
+def check_access(
+    found: settings_module.Settings, client: Client, write: bool
+) -> tuple[list[access.Row], list[access.Row]]:
+    """Read the groups and permissions, add the absent ones with write, and return the rows."""
+    _, project = found.require_work_tracking()
+    wanted = access.wanted_groups(found)
+    groups = access.read_groups(client, project)
+    group_rows = access.compare_groups(wanted, groups)
+    if write:
+        done = access.apply_groups(group_rows, wanted, groups, client)
+        group_rows = access.mark(group_rows, done)
+        if done:
+            groups = access.read_groups(client, project)
+    needs, kept = access.permission_needs(found, groups, access.build_service(found, client))
+    repositories = access.read_repositories(found, needs, client)
+    rows = access.compare_permissions(needs, kept, repositories)
+    if write:
+        rows = access.mark(rows, access.apply_permissions(rows, client))
+    return group_rows, rows
+
+
+def _group_rows(rows: list[access.Row]) -> list[dict[str, str]]:
+    return [
+        {"Group": r.subject, "Item": r.item, "Result": r.result, "Detail": r.detail} for r in rows
+    ]
+
+
+def _permission_rows(rows: list[access.Row]) -> list[dict[str, str]]:
+    return [
+        {
+            "Repository": r.subject,
+            "Holder": r.holder,
+            "Permission": r.item,
+            "Result": r.result,
+            "Detail": r.detail,
+        }
+        for r in rows
+    ]
+
+
 def command(found: settings_module.Settings, write: bool, as_json: bool) -> tuple[int, str]:
-    """Run the setup from the command: print the items and exit 0, 1, or 2."""
+    """Run the setup from the command: print the items, groups, and permissions; exit 0, 1, or 2."""
     try:
         collection, _ = found.require_work_tracking()
     except settings_module.SettingMissing as error:
@@ -434,6 +475,7 @@ def command(found: settings_module.Settings, write: bool, as_json: bool) -> tupl
         raise Failure(f"Environment variable {found.token_variable} is not set")
     client = Client(collection, token)
     try:
+        group_rows, permission_rows = check_access(found, client, write)
         process = read(found, client)
         refuse_system(process)
         results = compare(needed(found), process)
@@ -441,9 +483,24 @@ def command(found: settings_module.Settings, write: bool, as_json: bool) -> tupl
     except (CredentialRefused, Unreachable, ServerError, SystemProcess) as error:
         raise Failure(str(error)) from error
     marked = mark(results, done)
-    code, rows = exit_code(marked), _rows(marked)
+    unsettled = any(r.result in (ABSENT, DIFFERENT) for r in [*group_rows, *permission_rows])
+    code = 1 if unsettled else exit_code(marked)
+    rows, groups, permissions = (
+        _rows(marked),
+        _group_rows(group_rows),
+        _permission_rows(permission_rows),
+    )
     if as_json:
-        body = {"process": process.name, "projects": list(process.projects), "rows": rows}
+        body = {
+            "process": process.name,
+            "projects": list(process.projects),
+            "rows": rows,
+            "groups": groups,
+            "permissions": permissions,
+        }
         return code, json.dumps({**body, "exit": code}, indent=2)
     head = f"Process {process.name}, on the projects {', '.join(process.projects)}"
-    return code, "\n".join([head, table.render(rows)])
+    parts = [head, table.render(rows), "", "Groups", table.render(groups)]
+    if permissions:
+        parts += ["", "Repository permissions", table.render(permissions)]
+    return code, "\n".join(parts)

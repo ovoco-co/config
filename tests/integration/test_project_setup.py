@@ -90,7 +90,7 @@ def server(tmp_path: Path) -> Iterator[tuple[Path, Process, str, str]]:
         '[workspace]\nname = "Setup"\nnetwork = "office"\n'
         f'[work_tracking]\ncollection = "{found.collection}"\nproject = "{found.project}"\n'
         f'token_variable = "{found.token_variable}"\nwithdrawn_states = ["{state}"]\n'
-        f'design_document_field = "{field}"\napprover_group = "No Such Group {stamp}"\n'
+        f'design_document_field = "{field}"\n'
     )
     process = Process(found, token)
     yield tmp_path, process, state, field
@@ -120,7 +120,7 @@ def test_the_setup_reads_adds_and_then_reads_present_a_state_and_a_field(
     assert result(written, "Feature", f"State {state}") == "added"
     assert result(written, "Bug", f"State {state}") == "added"
     assert result(written, "Feature", f"Field {field}") == "added"
-    assert result(written, "Feature", "Rule on Approved") != "added"
+    assert result(written, "Feature", "Rule on Approved") == "present"
     again = rows(folder, capsys, "--write")
     assert "added" not in {r["Result"] for r in again}
     assert result(again, "Feature", f"State {state}") == "present"

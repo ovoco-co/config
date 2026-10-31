@@ -16,6 +16,15 @@ WORKSPACE = (
 )
 GROUP = "11111111-1111-1111-1111-111111111111"
 OTHER = "22222222-2222-2222-2222-222222222222"
+GROUPS = (
+    "Product Owners",
+    "Team Leads",
+    "Project Leads",
+    "Build Engineers",
+    "Configuration Management",
+)
+CODE = '[code]\nrepository = "Demo"\nintegration_branch = "develop"\n'
+TOKEN = "repoV2/p/Demo-id"
 
 
 def _rule(group: str) -> dict[str, Any]:
@@ -36,6 +45,8 @@ class Server:
     rules: ClassVar[dict[str, list[dict[str, Any]]]] = {}
     writes: ClassVar[list[tuple[str, ...]]] = []
     refuse: ClassVar[bool] = False
+    found_groups: ClassVar[list[tuple[str, str, str, tuple[str, ...]]]] = []
+    acls: ClassVar[dict[str, dict[str, tuple[int, int, int]]]] = {}
 
     def __init__(self, collection: str, token: str) -> None:
         pass
@@ -49,6 +60,10 @@ class Server:
         cls.rules = {k: [_rule(rule)] if rule else [] for k in cls.states}
         cls.writes = []
         cls.refuse = False
+        cls.found_groups = [("c-id", "d;c", "Contributors", ())] + [
+            (f"{name}-id", f"d;{name}", name, ("d;c",)) for name in GROUPS
+        ]
+        cls.acls = {}
 
     def project_process(self, project: str) -> str:
         return "p1"
@@ -80,7 +95,7 @@ class Server:
         return []
 
     def group_id(self, project: str, group: str) -> str | None:
-        return GROUP
+        return GROUP if any(name == group for _, _, name, _ in self.found_groups) else None
 
     def identity_names(self, ids: list[str]) -> dict[str, str]:
         return {OTHER: "[Demo]\\Feature Approvers"}
@@ -120,6 +135,41 @@ class Server:
 
     def add_control(self, process: str, kind: str, group: str, reference: str) -> None:
         self._write("control", kind, reference)
+
+    def project_scope(self, project: str) -> tuple[str, str]:
+        return "scope-id", "S-1-9-1"
+
+    def groups(self, scope: str) -> list[tuple[str, str, str, tuple[str, ...]]]:
+        return list(self.found_groups)
+
+    def make_group(self, scope: str, descriptor: str, name: str, description: str) -> str:
+        self._write("make group", name, description)
+        self.found_groups.append((f"{name}-id", f"d;{name}", name, ()))
+        return f"{name}-id"
+
+    def add_member(self, group: str, member: str) -> None:
+        self._write("member", group, member)
+        found = type(self).found_groups
+        found[:] = [(i, d, n, (*m, "d;c") if i == member else m) for i, d, n, m in found]
+
+    def identity_descriptor(self, name: str) -> str | None:
+        return "d;bs"
+
+    def repository(self, project: str, name: str) -> tuple[str, str]:
+        return f"{name}-id", "p"
+
+    def acl(
+        self, token: str, descriptors: list[str] | None = None
+    ) -> dict[str, tuple[int, int, int]]:
+        return dict(self.acls.get(token, {}))
+
+    def descriptor_names(self, descriptors: list[str]) -> dict[str, str]:
+        return {d: d.split(";")[1] for d in descriptors}
+
+    def grant(self, token: str, descriptor: str, bits: int) -> None:
+        self._write("grant", token, descriptor, str(bits))
+        allow, deny, effective = self.acls.setdefault(token, {}).get(descriptor, (0, 0, 0))
+        self.acls[token][descriptor] = (allow | bits, deny, effective | bits)
 
 
 @pytest.fixture(autouse=True)
@@ -240,3 +290,103 @@ def test_the_result_is_given_to_a_machine_with_json(
         "rows"
     ]
     assert body["exit"] == 1
+
+
+def _granted() -> dict[str, tuple[int, int, int]]:
+    return {
+        "d;Build Engineers": (34, 0, 34),
+        "d;Configuration Management": (34, 0, 34),
+        "d;bs": (16386, 0, 16386),
+        "d;c": (0, 0, 16470),
+    }
+
+
+def test_a_group_the_project_lacks_reads_absent_and_nothing_is_sent(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code, out = run(tmp_path, capsys, extra=CODE + 'tag_groups = ["Release Team"]\n')
+    assert code == 1
+    lines = out.splitlines()
+    assert any(line.split()[:4] == ["Release", "Team", "Group", "absent"] for line in lines)
+    assert any("Release Team" in line and "Member of Contributors" in line for line in lines)
+    assert Server.writes == []
+
+
+def test_the_write_makes_the_group_adds_it_to_contributors_and_gives_its_permissions(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    Server.acls = {TOKEN: _granted()}
+    code, out = run(tmp_path, capsys, "--write", extra=CODE + 'tag_groups = ["Release Team"]\n')
+    assert code == 0
+    assert Server.writes == [
+        ("make group", "Release Team", "The group the settings file's code.tag_groups line names"),
+        ("member", "c-id", "Release Team-id"),
+        ("grant", TOKEN, "d;Release Team", "34"),
+    ]
+    assert "absent" not in out
+    Server.writes = []
+    code, _ = run(tmp_path, capsys, "--write", extra=CODE + 'tag_groups = ["Release Team"]\n')
+    assert (code, Server.writes) == (0, [])
+
+
+def test_a_denied_permission_reads_different_and_is_kept(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    Server.acls = {TOKEN: {**_granted(), "d;Build Engineers": (2, 32, 2)}}
+    code, out = run(tmp_path, capsys, "--write", extra=CODE)
+    assert code == 1
+    assert any(
+        "Build Engineers" in line and "Create tag" in line and "different" in line
+        for line in out.splitlines()
+    )
+    assert Server.writes == []
+
+
+def test_tagging_held_by_contributors_reads_different_and_is_kept(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    Server.acls = {TOKEN: {**_granted(), "d;c": (0, 0, 16502)}}
+    code, out = run(tmp_path, capsys, "--write", extra=CODE)
+    assert code == 1
+    assert "set it to Not set on All Repositories" in out
+    assert Server.writes == []
+
+
+def test_the_groups_and_permissions_are_given_to_a_machine_with_json(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    Server.acls = {TOKEN: _granted()}
+    (tmp_path / "settings.toml").write_text(WORKSPACE + CODE)
+    code = cli.main(["--workspace", str(tmp_path), "--json", "project", "setup"])
+    body = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert {
+        "Group": "Team Leads",
+        "Item": "Member of Contributors",
+        "Result": "present",
+        "Detail": "",
+    } in body["groups"]
+    assert {
+        "Repository": "Demo",
+        "Holder": "Build Engineers",
+        "Permission": "Create tag",
+        "Result": "present",
+        "Detail": "",
+    } in body["permissions"]
+
+
+def test_the_write_makes_the_approver_group_before_the_rule_that_names_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    Server.reset(rule=None)
+    Server.found_groups = [g for g in Server.found_groups if g[2] != "Product Owners"]
+    code, _ = run(tmp_path, capsys, "--write")
+    assert code == 0
+    made = Server.writes.index(
+        (
+            "make group",
+            "Product Owners",
+            "The group the settings file's work_tracking.approver_group line names",
+        )
+    )
+    assert made < Server.writes.index(("rule", "Demo.Feature", "Approved", GROUP))

@@ -808,3 +808,137 @@ def test_a_container_file_is_read_as_bytes_and_unzipped_where_the_server_zipped_
         f"{COLLECTION}/_apis/resources/Containers/14"
         "?itemPath=drop%2F_manifest%2Fspdx_2.2%2Fmanifest.spdx.json&api-version=7.0-preview"
     )
+
+
+def test_project_scope_reads_the_projects_valid_users_group(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    found = {
+        "providerDisplayName": "[Example-Project]\\Project Valid Users",
+        "descriptor": "Microsoft.TeamFoundation.Identity;S-1-9-10-20-30-40-50-0-0-0-0-3",
+        "properties": {"ScopeId": {"$type": "System.Guid", "$value": "scope-id"}},
+    }
+    c, rec = client([{"value": [found]}], monkeypatch)
+    assert c.project_scope("Example-Project") == ("scope-id", "S-1-9-10-20-30-40-50")
+    assert "filterValue=%5BExample-Project%5D%5CProject%20Valid%20Users" in rec.requests[0].full_url
+
+
+def test_groups_list_the_scopes_groups_with_their_names_and_memberships(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    group = {
+        "id": "g-1",
+        "descriptor": "d;g-1",
+        "properties": {"Account": {"$type": "System.String", "$value": "DBA"}},
+    }
+    c, rec = client(
+        [{"value": [group]}, {"value": [{"id": "g-1", "memberOf": ["d;contributors"]}]}],
+        monkeypatch,
+    )
+    assert c.groups("scope-id") == [("g-1", "d;g-1", "DBA", ("d;contributors",))]
+    assert rec.requests[0].full_url.endswith("/_apis/groups?scopeIds=scope-id&api-version=7.0")
+    assert rec.requests[1].full_url.endswith(
+        "/_apis/identities?identityIds=g-1&queryMembership=Direct&api-version=7.0"
+    )
+
+
+def test_make_group_posts_the_group_in_the_scope_and_returns_its_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, rec = client([{"value": [{"id": "new-id"}]}], monkeypatch)
+    assert c.make_group("scope-id", "d;new", "DBA", "The DBA group") == "new-id"
+    request = rec.requests[0]
+    assert request.full_url.endswith("/_apis/groups?api-version=7.0")
+    text = {"$type": "System.String", "$value": "DBA"}
+    assert json.loads(request.data) == {
+        "scopeId": "scope-id",
+        "groups": [
+            {
+                "descriptor": "d;new",
+                "providerDisplayName": "DBA",
+                "isContainer": True,
+                "properties": {
+                    "Account": text,
+                    "Description": {"$type": "System.String", "$value": "The DBA group"},
+                },
+            }
+        ],
+    }
+
+
+def test_add_member_puts_the_member_in_the_group(monkeypatch: pytest.MonkeyPatch) -> None:
+    c, rec = client([True], monkeypatch)
+    c.add_member("c-id", "g-id")
+    request = rec.requests[0]
+    assert request.get_method() == "PUT"
+    assert request.full_url.endswith(
+        "/_apis/identities/c-id/members/g-id?api-version=7.0-preview.1"
+    )
+
+
+def test_identity_descriptor_finds_the_user_by_its_display_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    found = {
+        "descriptor": "Microsoft.TeamFoundation.ServiceIdentity;h:Build:p",
+        "providerDisplayName": "p",
+        "customDisplayName": "Example-Project Build Service (DefaultCollection)",
+    }
+    c, _ = client([{"value": [found]}], monkeypatch)
+    name = "Example-Project Build Service (DefaultCollection)"
+    assert c.identity_descriptor(name) == found["descriptor"]
+    c, _ = client([{"value": []}], monkeypatch)
+    assert c.identity_descriptor(name) is None
+
+
+def test_descriptor_names_give_the_display_name_or_the_users_own(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answer = {
+        "value": [
+            {"descriptor": "d;1", "providerDisplayName": "[P]\\Readers"},
+            {"descriptor": "d;2", "providerDisplayName": "p", "customDisplayName": "P Build"},
+            None,
+        ]
+    }
+    c, rec = client([answer], monkeypatch)
+    assert c.descriptor_names(["d;1", "d;2", "d;3"]) == {"d;1": "[P]\\Readers", "d;2": "P Build"}
+    assert "descriptors=d%3B1,d%3B2,d%3B3" in rec.requests[0].full_url
+
+
+def test_acl_reads_each_holders_entry_on_the_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    aces = {
+        "d;1": {
+            "descriptor": "d;1",
+            "allow": 34,
+            "deny": 0,
+            "extendedInfo": {"effectiveAllow": 50},
+        },
+        "d;2": {"descriptor": "d;2", "allow": 0, "deny": 8, "extendedInfo": {}},
+    }
+    c, rec = client([{"value": [{"token": "repoV2/p/r", "acesDictionary": aces}]}], monkeypatch)
+    assert c.acl("repoV2/p/r", ["d;1", "d;2"]) == {"d;1": (34, 0, 50), "d;2": (0, 8, 0)}
+    url = rec.requests[0].full_url
+    assert "/_apis/accesscontrollists/2e9eb7ed-3c0a-47d4-87c1-0ffdd275fd87?token=repoV2/p/r" in url
+    assert "&descriptors=d%3B1,d%3B2&includeExtendedInfo=true" in url
+
+
+def test_acl_of_a_token_with_no_list_is_empty(monkeypatch: pytest.MonkeyPatch) -> None:
+    c, _ = client([{"value": []}], monkeypatch)
+    assert c.acl("repoV2/p") == {}
+
+
+def test_grant_merges_the_permissions_into_the_holders_entry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, rec = client([{"value": []}], monkeypatch)
+    c.grant("repoV2/p/r", "d;1", 34)
+    request = rec.requests[0]
+    assert request.full_url.endswith(
+        "/_apis/accesscontrolentries/2e9eb7ed-3c0a-47d4-87c1-0ffdd275fd87?api-version=7.0"
+    )
+    assert json.loads(request.data) == {
+        "token": "repoV2/p/r",
+        "merge": True,
+        "accessControlEntries": [{"descriptor": "d;1", "allow": 34, "deny": 0}],
+    }

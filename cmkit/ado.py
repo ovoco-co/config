@@ -15,6 +15,7 @@ BATCH = 200
 PAGE = 200
 COMMITS = 1000
 TIMEOUT = 60.0
+GIT_SECURITY = "2e9eb7ed-3c0a-47d4-87c1-0ffdd275fd87"
 
 
 class CredentialRefused(Exception):
@@ -654,6 +655,110 @@ class Client:
         label = reference.split(".")[-1]
         control = {"id": reference, "label": label, "visible": True, "isContribution": False}
         self._call(url, {"label": label, "visible": True, "controls": [control]})
+
+    def _search(self, name: str) -> list[dict[str, Any]]:
+        url = (
+            f"{self.collection}/_apis/identities?searchFilter=General"
+            f"&filterValue={quote(name)}&{API}"
+        )
+        return [found for found in self._call(url).get("value", []) if found]
+
+    def project_scope(self, project: str) -> tuple[str, str]:
+        """Return the project's group scope and the security identifier its groups start with."""
+        found = self._search(f"[{project}]\\Project Valid Users")[0]
+        sid = str(found["descriptor"]).split(";", 1)[1].rsplit("-", 5)[0]
+        return str(found["properties"]["ScopeId"]["$value"]), sid
+
+    def groups(self, scope: str) -> list[tuple[str, str, str, tuple[str, ...]]]:
+        """Return each group of the scope: its id, descriptor, name, and its groups' descriptors."""
+        found = self._call(f"{self.collection}/_apis/groups?scopeIds={scope}&{API}")["value"]
+        ids = ",".join(str(g["id"]) for g in found)
+        url = f"{self.collection}/_apis/identities?identityIds={ids}&queryMembership=Direct&{API}"
+        member_of = {
+            str(m["id"]): tuple(str(d) for d in m.get("memberOf") or [])
+            for m in (self._call(url).get("value", []) if found else [])
+            if m
+        }
+        return [
+            (
+                str(g["id"]),
+                str(g["descriptor"]),
+                str(g["properties"]["Account"]["$value"]),
+                member_of.get(str(g["id"]), ()),
+            )
+            for g in found
+        ]
+
+    def make_group(self, scope: str, descriptor: str, name: str, description: str) -> str:
+        """Make a group in the scope under the descriptor given; return its id."""
+
+        def text(value: str) -> dict[str, str]:
+            return {"$type": "System.String", "$value": value}
+
+        group = {
+            "descriptor": descriptor,
+            "providerDisplayName": name,
+            "isContainer": True,
+            "properties": {"Account": text(name), "Description": text(description)},
+        }
+        body = {"scopeId": scope, "groups": [group]}
+        return str(self._call(f"{self.collection}/_apis/groups?{API}", body)["value"][0]["id"])
+
+    def add_member(self, group: str, member: str) -> None:
+        """Make the member a member of the group."""
+        url = (
+            f"{self.collection}/_apis/identities/{group}/members/{member}?api-version=7.0-preview.1"
+        )
+        self._call(url, method="PUT")
+
+    def identity_descriptor(self, name: str) -> str | None:
+        """Return the descriptor of the identity of that display name, or None."""
+        for found in self._search(name):
+            shown = (found.get("customDisplayName"), found.get("providerDisplayName"))
+            if any(str(s or "").casefold() == name.casefold() for s in shown):
+                return str(found["descriptor"])
+        return None
+
+    def descriptor_names(self, descriptors: list[str]) -> dict[str, str]:
+        """Return each identity's display name by its descriptor, a user's own where it has one."""
+        names: dict[str, str] = {}
+        for start in range(0, len(descriptors), PAGE // 4):
+            chunk = ",".join(quote(d, safe="") for d in descriptors[start : start + PAGE // 4])
+            url = f"{self.collection}/_apis/identities?descriptors={chunk}&{API}"
+            for found in self._call(url).get("value", []):
+                if found:
+                    shown = found.get("customDisplayName") or found["providerDisplayName"]
+                    names[str(found["descriptor"])] = str(shown)
+        return names
+
+    def acl(
+        self, token: str, descriptors: list[str] | None = None
+    ) -> dict[str, tuple[int, int, int]]:
+        """Return each holder's allowed, denied, and effective permissions on the token."""
+        chosen = (
+            "&descriptors=" + ",".join(quote(d, safe="") for d in descriptors)
+            if descriptors
+            else ""
+        )
+        url = (
+            f"{self.collection}/_apis/accesscontrollists/{GIT_SECURITY}?token={token}"
+            f"{chosen}&includeExtendedInfo=true&{API}"
+        )
+        entries: dict[str, tuple[int, int, int]] = {}
+        for found in self._call(url).get("value", []):
+            for descriptor, ace in (found.get("acesDictionary") or {}).items():
+                effective = (ace.get("extendedInfo") or {}).get("effectiveAllow", 0)
+                entries[str(descriptor)] = (int(ace["allow"]), int(ace["deny"]), int(effective))
+        return entries
+
+    def grant(self, token: str, descriptor: str, bits: int) -> None:
+        """Add the permissions to the holder's entry on the token, keeping its others."""
+        body = {
+            "token": token,
+            "merge": True,
+            "accessControlEntries": [{"descriptor": descriptor, "allow": bits, "deny": 0}],
+        }
+        self._call(f"{self.collection}/_apis/accesscontrolentries/{GIT_SECURITY}?{API}", body)
 
     def work_item_relations(self, work_item_id: int) -> dict[str, Any]:
         """Return the work item with its fields and its relations."""
