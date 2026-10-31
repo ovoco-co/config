@@ -9,6 +9,7 @@ from typing import Any
 from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.change import listing, rule
+from cmkit.pipeline import policies
 from cmkit.record import store
 from cmkit.release import contents, history
 from cmkit.status import changes, csvfile
@@ -135,6 +136,7 @@ def rows(
         control = listing.controlled_from(db, branch)
         accepted = listing.accepted_commits(db, branch)
         converted = listing.converted_commits(db, branch)
+        reached_reads = listing.converted_reads(db, branch)
         plan = (
             against(db, tag, items, iteration, settings.change_types, settings) if iteration else []
         )
@@ -150,6 +152,7 @@ def rows(
         converted,
         kinds=settings.change_types,
         promoted=promoted,
+        converted_reads=reached_reads,
     )
     if released:
         merged_changes = {
@@ -267,6 +270,7 @@ def record(settings: settings_module.Settings, folder: Path, report: Report, ran
             ),
         )
         run = cursor.lastrowid
+        stepped = policies.gate_reading(db, report.repository or settings.repository or "")
         name = f"release-audit-{safe(report.tag)}-{csvfile.stamp(ran_at)}-{run}.json"
         path = evidence_folder / name
         path.write_text(
@@ -288,6 +292,9 @@ def record(settings: settings_module.Settings, folder: Path, report: Report, ran
                     "exit": report.exit,
                     "iteration": report.iteration,
                     "plan": report.plan,
+                    "gate_step": dict(zip(("reading", "detail", "read_at"), stepped, strict=True))
+                    if stepped
+                    else None,
                 },
                 indent=2,
             )

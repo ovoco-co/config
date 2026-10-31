@@ -309,15 +309,18 @@ def test_audit_of_a_further_repositorys_release_reads_that_branchs_control_and_a
     s = further(tmp_path)
     with store.connect(tmp_path) as db:
         db.execute(
-            "INSERT INTO control_change VALUES"
+            "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+            "VALUES"
             " ('line-a', '2019-05-02', 'Fen', 'port', '2026-10-22')"
         )
         db.execute(
-            "INSERT INTO commit_acceptance VALUES ('line-a', ?, 'Fen', 'ported', '2026-10-22')",
+            "INSERT INTO commit_acceptance (branch, commit_id, accepted_by, reason, accepted_at)"
+            " VALUES ('line-a', ?, 'Fen', 'ported', '2026-10-22')",
             ("2" * 40,),
         )
         db.execute(
-            "INSERT INTO control_change VALUES"
+            "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+            "VALUES"
             " ('DevMaster', '2000-01-01', 'Fen', 'x', '2026-10-22')"
         )
         db.commit()

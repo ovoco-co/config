@@ -286,3 +286,29 @@ def test_the_evidence_lists_the_policy_added(
         "Result": "added",
         "Detail": "",
     } in kept
+
+
+def test_the_gate_step_reads_present_and_the_store_keeps_the_reading(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from cmkit.record import store
+
+    FakeClient.prepare = reviewers_as_stated
+    code, out = run(tmp_path, POLICIES, capsys)
+    assert code == 0 and "present" in row(out, "Gate step")
+    with store.connect(tmp_path) as db:
+        assert db.execute("SELECT repository, reading FROM gate_step").fetchall() == [
+            ("Example", "present")
+        ]
+
+
+def test_a_gate_step_that_continues_on_error_fails_the_check(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def prepare(reader: FakeReader) -> None:
+        reviewers_as_stated(reader)
+        reader.pipeline_file += "    continueOnError: true\n"
+
+    FakeClient.prepare = prepare
+    code, out = run(tmp_path, POLICIES, capsys)
+    assert code == 1 and "continues on error" in row(out, "Gate step")

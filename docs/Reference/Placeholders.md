@@ -108,14 +108,29 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<interfaces-file>` | The path of the CSV file with the interfaces | CMDB-kit's exchange, through the database designer |
 | `<component>` | A component's name | The command's output, or a message of the kit |
 | `<reason>` | A reason, in a few words | You |
+| `<control-tag>` | The tag of the last release audited before the kit was in use | The configuration management lead, with the chief engineer's decision |
+| `<audit-reference>` | Where the record of that release's audit is kept, such as a document number or a folder | The configuration management lead |
+| `<plan-reference>` | The part of the program's CM plan that names the milestone at which the branch comes under control | The configuration management lead, from the plan |
+| `<report-end-day>` | The last day of a report period, as year-month-day | The configuration management lead, with the chief engineer's approval |
+| `<class>` | An acceptance's classification, `minor` or `major`, by the criteria of the program's CM plan | The configuration management lead |
+| `<cause>` | The condition that led to a departure from the rule, such as pull requests completed before the team linked them | The configuration management lead |
+| `<action>` | The corrective action that keeps a departure from recurring | The configuration management lead |
+| `<description>` | A departure and its effect, in a sentence | The configuration management lead |
+| `<limitations>` | What an acceptance limits, such as a release that ships with an unreviewed commit | The configuration management lead |
+| `<closure>` | How and when an acceptance closes | The configuration management lead |
 | `<name>` | A person's name. After `--by` it is the person who decided the thing or made the record. After `--received-by` or `--authorized-by` it is the person that option names. In a message of the link step, it is a branch's name | You |
 | `<services-file>` | The path of the CSV file with the shared services | CMDB-kit's exchange, through the configuration management lead |
 | `<service>` | The name of a shared service | The command's output, or a message of the kit |
 | `<days>` | A count of days | You |
 | `<commit>` | The first eight characters of a commit's id, as an audit prints it. Among the values the kit prints, it is the same eight characters | The command's output, or a message of the kit |
+| `<from-commit>` | The first commit of a run, the oldest, as the branch list prints it | The command's output |
+| `<through-commit>` | The last commit of a run, the newest, as the branch list prints it | The command's output |
+| `<disposition>` | An acceptance's disposition: `proposed`, `approved`, `deferred`, `disapproved`, or `closed` | The command's output |
+| `<acceptance-id>` | An acceptance's identifier, `A-` and a number | The command's output |
 | `<count>` | A count the kit prints, such as the number of commits a short id matches | The command's output, or a message of the kit |
-| `<owner>` | The name of the person a finding is assigned to | The chief engineer, whose decision the lead records |
+| `<owner>` | The name of the person a finding is assigned to, or who owns an acceptance's corrective action | The chief engineer, whose decision the lead records |
 | `<day>` | A day, written as year, month, and day with hyphens | You |
+| `<due-day>` | The day an acceptance's corrective action is due, as year-month-day | The chief engineer, whose decision the lead records |
 | `<kind>` | A kind of approval, as the approvals list names it | The command's output, or a message of the kit |
 | `<sender>` | The organization or person who sent received software | The software receiver |
 | `<agreement>` | What received software is accepted against | The software receiver |

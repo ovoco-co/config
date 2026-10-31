@@ -34,7 +34,11 @@ For `unapproved`, `bypassed`, and `unlinked`, the step passes in the new build o
 
 The gate judges the commit a build is made from and each commit of the integration branch beneath it. After a direct push, the pushed commit stays on the branch, so each later build stops on it, and the branch check and the release audit flag it, until it is accepted.
 
-The gate reads the decisions file in the repository in each build. Under the table its log has the line `Decisions:` with the file, the control day and who set it, and the count of accepted commits, and the evidence file kept with the build records the same. Where the configuration management lead's branch check flags a commit the gate passed, compare that line with the lead's control day: the file in the repository and the lead's store disagree. The last row of the Failures table says what to do.
+The gate reads the decisions file in the repository in each build. Under the table its log has the line `Decisions:` with the file, then a line for each part of the branch's policy in effect, as [Reports](../Reference/Reports.md) gives under Control Day. The evidence file kept with the build records the decisions too. Where the configuration management lead's branch check flags a commit the gate passed, compare those lines with `cm governance control` in the lead's workspace: the file in the repository and the lead's store disagree. The last row of the Failures table says what to do.
+
+Inside an approved report period, a gate that meets a flagged commit prints `Reported, not stopped:` with the period's acceptance and end day, and the build goes on, as [Report For A Set Period](Report-For-A-Set-Period.md) gives. The row still names the commit's status, so act on it as the table above gives. After the end day, the gate prints that the period ended and stops the build.
+
+Where the log has a line that starts `Closed release`, the gate stopped because the closed release's commit left the branch or its tag moved. Send it to the configuration management lead, as [Close An Audited Release](Close-An-Audited-Release.md) gives under Failures.
 
 The build has an artifact named `cm-evidence`, with a file that records the commit, the status, and the time. It is kept for a stopped build too.
 

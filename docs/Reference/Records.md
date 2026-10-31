@@ -544,10 +544,11 @@ Table `control_change`. The day from which the rule governs a branch, and who de
 | `decided_by` | text | Who decided the day. |
 | `reason` | text | Why the day was chosen. |
 | `recorded_at` | text | When the row was written. |
+| `plan` | text | The part of the program's CM plan that names the milestone. |
 
 ## Control Commit
 
-Table `control_commit`. The commit from which the rule governs a converted branch, and who decided it. The commits it reaches are the branch's converted commits. Owned by Governance and written by the governance loader. Its key is `branch`.
+Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. Owned by Governance and written by the governance loader. Its key is `branch`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -556,6 +557,10 @@ Table `control_commit`. The commit from which the rule governs a converted branc
 | `decided_by` | text | Who decided the commit. |
 | `reason` | text | Why the commit was chosen. |
 | `recorded_at` | text | When the row was written. |
+| `kind` | text | `converted`, where its commits read converted, or `audited release`, where they read before control. |
+| `tag` | text | The audited release's tag, for that kind. |
+| `audit` | text | Where the record of the earlier audit is kept. |
+| `plan` | text | The part of the program's CM plan that names the milestone. |
 
 ## Converted Commit
 
@@ -568,15 +573,97 @@ Table `converted_commit`. A commit the branch's control commit reaches, from the
 
 ## Commit Acceptance
 
-Table `commit_acceptance`. A named person's acceptance of a flagged commit on the integration branch. Owned by Governance and written by the governance loader. Its key is `branch` with `commit_id`.
+Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that an earlier kit accepted on its own. Owned by Governance and written by the governance loader. Its key is `branch` with `commit_id` with `acceptance_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. With `commit_id` and `acceptance_id`, the key. |
+| `commit_id` | text | The commit's id. |
+| `accepted_by` | text | Who approved the acceptance, or who accepted the commit. |
+| `reason` | text | Why it was accepted: the acceptance's justification. |
+| `accepted_at` | text | When it was approved or accepted. |
+| `acceptance_id` | text | The acceptance that covers the commit, `A-` and a number, or blank for a commit an earlier kit accepted on its own. |
+| `status` | text | The commit's status in the branch list when it was proposed. |
+| `withdrawn_by` | text | Who withdrew an earlier kit's acceptance of the commit. |
+| `withdrawn_at` | text | When it was withdrawn. |
+
+## Closed Release
+
+Table `closed_release`. A release of the integration branch whose audit is decided, closed as the team's internal baseline, so the gate judges only the commits after it. Owned by Governance and written by the governance loader. Its key is `branch` with `tag`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. With `tag`, the key. |
+| `tag` | text | The release's tag. |
+| `commit_id` | text | The commit the tag marked when the release was closed. |
+| `decided_by` | text | Who decided the close. |
+| `reason` | text | Why. |
+| `acceptance_id` | text | The acceptance made of the findings accepted at the audit, if any. |
+| `recorded_at` | text | When the close was recorded. |
+| `withdrawn_by` | text | Who withdrew the close. |
+| `withdrawn_at` | text | When it was withdrawn. |
+
+## Closed Commit
+
+Table `closed_commit`. A commit the newest closed release's commit reaches, from the server's history of that commit. Where its own status does not pass, it reads closed in the branch list. Owned by Record and written by the code loader. Its key is `branch` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `branch` | text | The integration branch. With `commit_id`, the key. |
-| `commit_id` | text | The commit's id. |
-| `accepted_by` | text | Who accepted the commit. |
-| `reason` | text | Why it was accepted. |
-| `accepted_at` | text | When the acceptance was recorded. |
+| `commit_id` | text | The commit's whole id. |
+
+## Commit Flag
+
+Table `commit_flag`. The first time the kit judged a commit of the integration branch flagged, and the first time after that it read the commit as passing. Owned by Governance and written by the governance loader. Its key is `branch` with `commit_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. With `commit_id`, the key. |
+| `commit_id` | text | The commit, as the branch list prints it. |
+| `first_flagged_at` | text | When it was first judged flagged. |
+| `first_status` | text | Its status then. |
+| `settled_at` | text | When it first read as passing after that. |
+| `settled_as` | text | Its status then, such as authorized or accepted. |
+
+## Gate Step
+
+Table `gate_step`. The newest reading of the gate step in the pipeline a repository's Build policy names, on its integration branch. Owned by Pipeline and written by the pipeline loader. Its key is `repository`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `repository` | text | The repository. The key. |
+| `reading` | text | `present`, `absent`, or `continues on error`, as `cm pipeline policies` read it. |
+| `detail` | text | The pipeline and its file, or why the step is absent. |
+| `read_at` | text | When the server was read. |
+
+## Acceptance
+
+Table `acceptance`. A person's acceptance of a departure from the rule on the integration branch: flagged commits, or a period in which the gate reports and does not stop. Owned by Governance and written by the governance loader. Its key is `branch` with `acceptance_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `branch` | text | The integration branch. With `acceptance_id`, the key. |
+| `acceptance_id` | text | `A-` and a number, unique in the workspace. |
+| `classification` | text | `minor` or `major`. |
+| `description` | text | The departure and its effect. |
+| `justification` | text | Why it is accepted, and what happens without it. |
+| `effectivity` | text | `commits` or `period`. |
+| `until` | text | The last day of a period, for a period. |
+| `limitations` | text | What the acceptance limits. |
+| `cause` | text | The condition that led to the departure. |
+| `action` | text | The corrective action that keeps it from recurring. |
+| `owner` | text | Who owns the corrective action. |
+| `due` | text | The day the corrective action is due. |
+| `closure` | text | How and when the acceptance closes. |
+| `proposed_by` | text | Who proposed it. |
+| `proposed_at` | text | When it was proposed. |
+| `evidence` | text | The evidence file of the proposed list. |
+| `disposition` | text | `proposed`, `approved`, `deferred`, `disapproved`, or `closed`. |
+| `decided_by` | text | Who gave the latest disposition. |
+| `decided_at` | text | When. |
+| `decision_reason` | text | The reason given with the disposition. |
+| `withdrawn_by` | text | Who withdrew it. |
+| `withdrawn_at` | text | When it was withdrawn. |
 
 ## ATC Run
 

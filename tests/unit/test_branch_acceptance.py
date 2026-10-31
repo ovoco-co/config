@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from cmkit.change import listing, rule
-from cmkit.governance import settle
+from cmkit.governance import acceptance, settle
 from cmkit.pipeline import gate
 from cmkit.record import store
 from cmkit.release import audit
@@ -13,6 +13,14 @@ from tests.unit.status_store import FR, loaded, stray_commit
 
 DIRECT = "6bc31dc5"
 AUTHORIZED = "5efa8722"
+FIELDS = acceptance.Fields("minor", "seen", "not linked", "link them", "Jem", "2026-12-01")
+
+
+def accept(folder: Path, settings, commits: list[str], by: str = "Jem") -> str:  # type: ignore[no-untyped-def]
+    """Propose and approve one acceptance of the commits; return its identifier."""
+    proposal = acceptance.propose(settings, folder, commits, FIELDS, by, "T1", False)
+    acceptance.decide(settings, folder, proposal.id, "approved", by, "", "T1", False)
+    return proposal.id
 
 
 def status(folder: Path, settings, short: str) -> str:  # type: ignore[no-untyped-def]
@@ -37,40 +45,23 @@ def test_an_accepted_commit_reads_accepted_and_passes() -> None:
 
 def test_an_acceptance_changes_nothing_for_a_commit_that_passes(tmp_path: Path) -> None:
     s = loaded(tmp_path)
-    with pytest.raises(settle.Refused, match="reads authorized"):
-        settle.record(s, tmp_path, AUTHORIZED, "Jem", "seen", "T", False)
+    with pytest.raises(settle.Refused, match="each passes"):
+        acceptance.propose(s, tmp_path, [AUTHORIZED], FIELDS, "Jem", "T", False)
 
 
-def test_settle_records_replaces_and_withdraws(tmp_path: Path) -> None:
-    s = loaded(tmp_path)
-    assert status(tmp_path, s, DIRECT) == "unauthorized"
-    settle.record(s, tmp_path, DIRECT, "Jem", "seen", "T1", True)
-    assert status(tmp_path, s, DIRECT) == "unauthorized"
-    settle.record(s, tmp_path, DIRECT, "Jem", "seen", "T1", False)
-    assert status(tmp_path, s, DIRECT) == "accepted"
-    settle.record(s, tmp_path, DIRECT, "Fen", "seen again", "T2", False)
-    assert [(r["Accepted by"], r["Reason"]) for r in settle.rows(s, tmp_path)] == [
-        ("Fen", "seen again")
-    ]
-    settle.withdraw(s, tmp_path, DIRECT, False)
-    assert status(tmp_path, s, DIRECT) == "unauthorized" and settle.rows(s, tmp_path) == []
-
-
-def test_settle_refuses_a_commit_that_is_not_on_the_branch(tmp_path: Path) -> None:
+def test_an_acceptance_refuses_a_commit_that_is_not_on_the_branch(tmp_path: Path) -> None:
     s = loaded(tmp_path)
     with pytest.raises(settle.Refused, match="is not on DevMaster"):
-        settle.record(s, tmp_path, "ffffffff", "Jem", "seen", "T", False)
+        acceptance.propose(s, tmp_path, ["ffffffff"], FIELDS, "Jem", "T", False)
     with pytest.raises(settle.Refused, match="has no acceptance"):
-        settle.withdraw(s, tmp_path, DIRECT, False)
+        acceptance.withdraw(s, tmp_path, DIRECT, "Jem", "T", False)
 
 
 def test_the_release_audit_passes_an_accepted_commit(tmp_path: Path) -> None:
     s = loaded(tmp_path, tags=True)
     before = audit.rows(s, tmp_path, FR, None)
     assert before.result == "fail"
-    for row in before.rows:
-        if row["Status"] not in audit.PASSING:
-            settle.record(s, tmp_path, str(row["Commit"]), "Jem", "seen", "T", False)
+    accept(tmp_path, s, [str(r["Commit"]) for r in before.rows if r["Status"] not in audit.PASSING])
     after = audit.rows(s, tmp_path, FR, None)
     assert after.result == "pass" and "accepted" in {r["Status"] for r in after.rows}
 
@@ -80,7 +71,7 @@ def test_the_decisions_file_has_the_control_day_and_the_accepted_commits(tmp_pat
 
     s = loaded(tmp_path)
     control.record(s, tmp_path, "2026-10-07", "Jem", "start", "T0", False)
-    settle.record(s, tmp_path, "16861101", "Jem", "seen", "T1", False)
+    accept(tmp_path, s, ["16861101"])
     path = settle.export(s, tmp_path, "T2")
     assert path == tmp_path / "output" / "decisions" / "decisions.json"
     body = json.loads(path.read_text())
@@ -97,9 +88,11 @@ def test_the_gate_takes_the_decisions_from_the_file_in_its_folder(tmp_path: Path
     lead.mkdir()
     s = loaded(lead)
     control.record(s, lead, "2026-10-07", "Jem", "start", "T0", False)
-    for row in listing.rows(s, lead):
-        if row["Status"] not in listing.PASSING:
-            settle.record(s, lead, str(row["Commit"]), "Jem", "seen", "T1", False)
+    accept(
+        lead,
+        s,
+        [str(r["Commit"]) for r in listing.rows(s, lead) if r["Status"] not in listing.PASSING],
+    )
     build = tmp_path / "build"
     build.mkdir()
     (build / "settings.toml").write_text((lead / "settings.toml").read_text())
@@ -147,34 +140,46 @@ def cm(argv: list[str], capsys: pytest.CaptureFixture[str]) -> tuple[int, str, s
     return code, out, err
 
 
-def test_the_commands_accept_list_withdraw_and_write_the_file(
+def test_the_commands_propose_approve_list_withdraw_and_write_the_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     s = loaded(tmp_path)
     base = ["--workspace", str(tmp_path), "governance"]
+    fields = [
+        "--reason", "seen", "--classification", "minor", "--cause", "not linked",
+        "--action", "link them", "--owner", "Jem", "--due", "2026-12-01",
+    ]  # fmt: skip
     code, out, _ = cm([*base, "settled"], capsys)
-    assert code == 0 and "No commit on DevMaster is accepted" in out
-    code, _, err = cm([*base, "settle", DIRECT], capsys)
-    assert code == 2 and "Give --by and --reason" in err
-    code, out, _ = cm(
-        [*base, "settle", DIRECT, "--by", "Jem", "--reason", "seen", "--dry-run"], capsys
-    )
+    assert code == 0 and "No acceptance on DevMaster" in out
+    code, _, err = cm([*base, "settle", DIRECT, "--by", "Jem", "--reason", "seen"], capsys)
+    assert code == 2 and "Give --classification, --cause, --action, --owner, --due" in err
+    code, out, _ = cm([*base, "settle", DIRECT, "--by", "Jem", *fields, "--dry-run"], capsys)
     assert code == 0 and "Dry run: nothing written" in out
+    code, out, _ = cm([*base, "settle", DIRECT, "--by", "Jem", *fields], capsys)
+    assert code == 0 and "Acceptance A-1 proposed for 1 commits on DevMaster by Jem" in out
+    assert "cm governance settle A-1 --approve --by <name>" in out
     assert status(tmp_path, s, DIRECT) == "unauthorized"
-    code, out, _ = cm([*base, "settle", DIRECT, "--by", "Jem", "--reason", "seen"], capsys)
-    assert code == 0 and f"Commit {DIRECT} on DevMaster is accepted by Jem" in out
+    code, _, err = cm([*base, "settle", "A-1"], capsys)
+    assert code == 2 and "one of --approve" in err
+    code, out, _ = cm([*base, "settle", "A-1", "--approve", "--by", "Chief"], capsys)
+    assert code == 0 and "Acceptance A-1 on DevMaster is approved by Chief" in out
+    assert status(tmp_path, s, DIRECT) == "accepted"
     code, out, _ = cm([*base[:2], "--json", "governance", "settled"], capsys)
-    assert code == 0 and json.loads(out)[0]["Accepted by"] == "Jem"
+    assert code == 0 and json.loads(out)["acceptances"][0]["Disposition"] == "approved"
+    code, out, _ = cm(
+        [*base, "settle", "A-1", "--reschedule", "--due", "2026-12-20", "--by", "Chief"], capsys
+    )
+    assert code == 0 and "due 2026-12-20" in out
     code, out, _ = cm([*base, "decisions"], capsys)
     path = tmp_path / "output" / "decisions" / "decisions.json"
     assert code == 0 and str(path) in out and "cm-decisions.json" in out
     assert len(json.loads(path.read_text())["accepted"]) == 1
-    code, _, err = cm([*base, "settle", AUTHORIZED, "--by", "Jem", "--reason", "seen"], capsys)
-    assert code == 2 and "needs no acceptance" in err
-    code, _, err = cm([*base, "settle", DIRECT, "--withdraw", "--by", "Jem"], capsys)
-    assert code == 2 and "--withdraw takes the commit alone" in err
-    code, out, _ = cm([*base, "settle", DIRECT, "--withdraw"], capsys)
-    assert code == 0 and f"The acceptance of commit {DIRECT} on DevMaster is withdrawn" in out
+    code, _, err = cm([*base, "settle", AUTHORIZED, "--by", "Jem", *fields], capsys)
+    assert code == 2 and "each passes" in err
+    code, _, err = cm([*base, "settle", "A-1", "--withdraw"], capsys)
+    assert code == 2 and "Give --by" in err
+    code, out, _ = cm([*base, "settle", "A-1", "--withdraw", "--by", "Jem"], capsys)
+    assert code == 0 and "A-1 on DevMaster is withdrawn by Jem" in out
     assert status(tmp_path, s, DIRECT) == "unauthorized"
 
 
@@ -182,11 +187,14 @@ def test_the_approvals_list_has_the_accepted_commits(tmp_path: Path) -> None:
     from cmkit.governance import approvals
 
     s = loaded(tmp_path)
-    settle.record(s, tmp_path, DIRECT, "Jem", "seen", "2026-10-11T00:00:00Z", False)
-    assert approvals.rows(s, tmp_path, "commit accepted") == [
+    proposal = acceptance.propose(s, tmp_path, [DIRECT], FIELDS, "Jem", "T", False)
+    acceptance.decide(
+        s, tmp_path, proposal.id, "approved", "Jem", "", "2026-10-11T00:00:00Z", False
+    )
+    assert approvals.rows(s, tmp_path, "acceptance") == [
         {
-            "Kind": "commit accepted",
-            "Item": f"DevMaster {DIRECT}",
+            "Kind": "acceptance",
+            "Item": "DevMaster A-1, 1 commits",
             "Approved by": "Jem",
             "Approved at": "2026-10-11T00:00:00Z",
         }
@@ -227,6 +235,16 @@ def test_settle_in_a_store_with_no_commits_is_a_plain_message(
             "K",
             "--reason",
             "x",
+            "--classification",
+            "minor",
+            "--cause",
+            "c",
+            "--action",
+            "a",
+            "--owner",
+            "K",
+            "--due",
+            "2026-12-01",
         ],
         capsys,
     )
@@ -239,7 +257,7 @@ def test_settle_refuses_a_commit_stored_on_the_branch_under_another_repository(
     s = loaded(tmp_path)
     stray_commit(tmp_path, "9" * 40, "DevMaster")
     with pytest.raises(settle.Refused, match="is not on DevMaster"):
-        settle.record(s, tmp_path, "9" * 8, "Jem", "seen", "T", False)
+        acceptance.propose(s, tmp_path, ["9" * 8], FIELDS, "Jem", "T", False)
 
 
 def test_a_decisions_file_of_another_workspace_or_network_is_refused_naming_both(
@@ -271,7 +289,10 @@ def test_the_gate_names_the_decisions_file_it_read_and_records_it(
     result = gate.run(
         settings_module.load(tmp_path), FakeReader(), tmp_path, AUTHORIZED, load=False
     )
-    assert result.decisions == "cm-decisions.json, control day 2026-10-07 by Jem, 0 accepted"
+    assert result.decisions.splitlines()[:2] == [
+        "cm-decisions.json",
+        "  Control: from 2026-10-07, decided by Jem; plan not stated",
+    ]
     evidence = json.loads(result.evidence.read_text())
     assert evidence["decisions"] == {
         "file": "cm-decisions.json",
@@ -283,7 +304,7 @@ def test_the_gate_names_the_decisions_file_it_read_and_records_it(
         ["--workspace", str(tmp_path), "pipeline", "gate", "--commit", AUTHORIZED, "--no-load"],
         capsys,
     )
-    assert "Decisions: cm-decisions.json, control day 2026-10-07 by Jem, 0 accepted" in out
+    assert "Decisions: cm-decisions.json\n  Control: from 2026-10-07, decided by Jem" in out
 
 
 def test_a_gate_with_no_decisions_file_says_so_in_its_evidence(tmp_path: Path) -> None:

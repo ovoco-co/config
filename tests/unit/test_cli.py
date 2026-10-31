@@ -1785,6 +1785,7 @@ def test_release_media_verify_scans_exception_promote_and_status(
         "Baseline": "not confirmed",
         "Problems": "not declared",
         "Promotion": "not decided",
+        "Gate": "not read",
     }
     code, _, err = run([*base, "status", "v9"], capsys)
     assert code == 2 and "Tag v9 is not in the store" in err
@@ -1805,7 +1806,7 @@ def test_governance_control_records_shows_and_changes_the_branch_list(
 ) -> None:
     base = ["--workspace", str(release_folder), "governance", "control"]
     code, out, _ = run(base, capsys)
-    assert code == 0 and out.strip() == "No control change is recorded for DevMaster"
+    assert code == 0 and "Control: none" in out
     code, _, err = run([*base, "2026-10-07"], capsys)
     assert code == 2 and "Give --by and --reason with the day" in err
     record = [*base, "2026-10-07", "--by", "Jem", "--reason", "Policy turned on"]
@@ -1814,7 +1815,7 @@ def test_governance_control_records_shows_and_changes_the_branch_list(
     code, out, _ = run(record, capsys)
     assert code == 0 and out.strip() == "DevMaster is controlled from 2026-10-07, decided by Jem"
     code, out, _ = run(base, capsys)
-    assert code == 0 and "2026-10-07" in out and "Policy turned on" in out
+    assert code == 0 and "Control: from 2026-10-07, decided by Jem; plan not stated" in out
     code, out, _ = run(["--workspace", str(release_folder), "change", "list"], capsys)
     assert code == 1 and "before control" in out
     code, out, _ = run(
@@ -1846,9 +1847,9 @@ def test_governance_with_a_repository_reads_and_writes_that_repositorys_branch(
     code, out, _ = run([*base, "control", "--repository", "history", *record], capsys)
     assert code == 0 and out.strip() == "line-a is controlled from 2026-10-07, decided by Jem"
     code, out, _ = run([*base, "control"], capsys)
-    assert out.strip() == "No control change is recorded for DevMaster"
+    assert "Control: none" in out
     code, out, _ = run([*base, "settled", "--repository", "History"], capsys)
-    assert (code, out.strip()) == (0, "No commit on line-a is accepted")
+    assert (code, out.strip()) == (0, "No acceptance on line-a")
     code, out, _ = run([*base, "decisions", "--repository", "History"], capsys)
     written = release_folder / "output" / "decisions" / "History" / "decisions.json"
     assert code == 0 and f"Decisions file: {written}" in out
@@ -2381,12 +2382,12 @@ def test_governance_control_records_a_commit_on_a_dry_run_or_not_and_prints_it(
     record = [*base, "--commit", "d4208c47", "--by", "Jem", "--reason", "The port"]
     code, out, _ = run([*record, "--dry-run"], capsys)
     assert (code, out.splitlines()[-1]) == (0, "Dry run: nothing written")
-    assert run(base, capsys)[1].strip() == "No control change is recorded for DevMaster"
+    assert "Control: none" in run(base, capsys)[1]
     assert run(record, capsys)[0] == 0
     code, out, _ = run(base, capsys)
-    assert (code, out.splitlines()[-1]) == (
-        0,
-        f"DevMaster is controlled from commit {CONVERTED[0]}, decided by Jem: The port",
+    assert code == 0 and (
+        f"Control: from commit {CONVERTED[0][:8]}, converted, decided by Jem; plan not stated"
+        in out
     )
     code, _, err = run([*base, "--commit", "d4208c47"], capsys)
     assert (code, err.strip()) == (2, "Give --by and --reason with the commit")

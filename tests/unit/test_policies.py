@@ -313,3 +313,33 @@ def test_a_present_different_or_not_stated_policy_is_left_as_it_is() -> None:
 def test_an_added_policy_does_not_fail_the_check() -> None:
     row = policies.Result("Example", policies.LINKING, policies.ADDED, "")
     assert policies.exit_code([row]) == 0
+
+
+GATE = "  - script: cm pipeline gate --commit $(Build.SourceVersion)\n    displayName: Gate\n"
+
+
+def test_a_pipeline_file_with_the_gate_step_reads_present() -> None:
+    assert policies.gate_step("steps:\n" + GATE) == ("present", "")
+
+
+def test_a_windows_step_that_runs_cm_exe_reads_present() -> None:
+    text = 'steps:\n  - powershell: |\n      & "$(env)\\Scripts\\cm.exe" pipeline gate --commit x\n'
+    assert policies.gate_step(text)[0] == "present"
+
+
+def test_a_pipeline_file_with_no_gate_step_reads_absent() -> None:
+    text = "steps:\n  - script: cm pipeline link --pull-request 3\n  # cm pipeline gate\n"
+    assert policies.gate_step(text) == ("absent", "no step runs cm pipeline gate")
+
+
+def test_a_gate_step_that_continues_on_error_reads_so() -> None:
+    text = "steps:\n" + GATE + "    continueOnError: true\n  - script: echo next\n"
+    assert policies.gate_step(text) == (
+        "continues on error",
+        "the step that runs cm pipeline gate has continueOnError: true",
+    )
+
+
+def test_a_later_steps_continue_on_error_leaves_the_gate_step_present() -> None:
+    text = "steps:\n" + GATE + "  - script: echo next\n    continueOnError: true\n"
+    assert policies.gate_step(text)[0] == "present"

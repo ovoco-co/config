@@ -8,9 +8,9 @@ from typing import Any
 from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.change import listing
+from cmkit.governance import acceptance, close
 from cmkit.record import store
 
-COLUMNS = ["Commit", "Accepted by", "Reason", "Accepted at"]
 FILE = "decisions.json"
 TEXTS = ("commit", "by", "reason", "at")
 IN_A_BUILD = "cm-decisions.json"
@@ -72,62 +72,6 @@ def _whole(db: Any, repository: str, branch: str, commit: str) -> str:
     return found[0]
 
 
-def record(
-    settings: settings_module.Settings,
-    folder: Path,
-    commit: str,
-    by: str,
-    reason: str,
-    at: str,
-    dry_run: bool,
-) -> str:
-    """Record a person's acceptance of a flagged commit on the branch, in place of an earlier.
-
-    Outcomes: recorded; Refused for a commit that is not on the branch, or one that passes.
-    """
-    branch = settings.integration_branch
-    rows = {r["Commit"]: r for r in listing.rows(settings, folder)}
-    with store.connect(folder) as db:
-        whole = _whole(db, settings.require_repository(), branch, commit)
-        reads = rows[whole[:8]]["Status"]
-        if reads in listing.PASSING and reads != listing.ACCEPTED:
-            raise Refused(f"Commit {whole[:8]} reads {reads}; it needs no acceptance")
-        if not dry_run:
-            db.execute(
-                "INSERT OR REPLACE INTO commit_acceptance VALUES (?,?,?,?,?)",
-                (branch, whole, by, reason, at),
-            )
-    return whole
-
-
-def withdraw(settings: settings_module.Settings, folder: Path, commit: str, dry_run: bool) -> str:
-    """Remove a commit's acceptance; Refused when it has none."""
-    branch = settings.integration_branch
-    with store.connect(folder) as db:
-        whole = _whole(db, settings.require_repository(), branch, commit)
-        had = db.execute(
-            "SELECT 1 FROM commit_acceptance WHERE branch = ? AND commit_id = ?", (branch, whole)
-        ).fetchone()
-        if not had:
-            raise Refused(f"Commit {whole[:8]} has no acceptance to withdraw")
-        if not dry_run:
-            db.execute(
-                "DELETE FROM commit_acceptance WHERE branch = ? AND commit_id = ?", (branch, whole)
-            )
-    return whole
-
-
-def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any]]:
-    """Return the accepted commits of the integration branch, newest acceptance first."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT commit_id, accepted_by, reason, accepted_at FROM commit_acceptance"
-            " WHERE branch = ? ORDER BY accepted_at DESC, commit_id",
-            (settings.integration_branch,),
-        ).fetchall()
-    return [dict(zip(COLUMNS, (str(c)[:8], by, why, at), strict=True)) for c, by, why, at in found]
-
-
 FINDING = ("commit_id", "owner", "due", "accepted_by", "accepted_at", "reason", "updated_at")
 CONFIRMATION = ("by", "reason", "at", "commit")
 
@@ -174,6 +118,94 @@ def _whole_releases(releases: Any) -> bool:
     )
 
 
+def _written(record: dict[str, Any]) -> dict[str, Any]:
+    """Return an acceptance as the decisions file gives it, by `id`, without its branch."""
+    return {
+        "id": record["acceptance_id"],
+        **{k: v for k, v in record.items() if k not in ("branch", "acceptance_id")},
+    }
+
+
+def _whole_acceptances(given: Any) -> bool:
+    """Return whether the file's acceptances are as export writes them."""
+    return isinstance(given, list) and all(
+        isinstance(r, dict)
+        and isinstance(r.get("id"), str)
+        and isinstance(r.get("disposition"), str)
+        and isinstance(r.get("commits"), list)
+        and all(isinstance(c, str) for c in r["commits"])
+        and all(
+            r.get(c) is None or isinstance(r.get(c), str)
+            for c in acceptance.COLUMNS
+            if c not in ("branch", "acceptance_id")
+        )
+        for r in given
+    )
+
+
+def in_effect(path: Path, accepted: list[dict[str, Any]], given: list[dict[str, Any]]) -> None:
+    """Refuse an accepted commit whose acceptance the file does not give as approved or closed."""
+    named = {r["id"]: r for r in given}
+    for entry in accepted:
+        identifier = entry.get("acceptance") or ""
+        if not identifier:
+            continue
+        record = named.get(identifier)
+        if record is None:
+            reads = "which the file does not give"
+        elif record.get("withdrawn_at"):
+            reads = "which is withdrawn"
+        elif record["disposition"] not in acceptance.IN_EFFECT:
+            reads = f"which is {record['disposition']}"
+        else:
+            continue
+        raise Refused(
+            f"{path} accepts commit {entry['commit'][:8]} under acceptance {identifier}, {reads};"
+            " write the file again with cm governance decisions"
+        )
+
+
+def _text(value: Any) -> str | None:
+    """Return the value where it is text, and None for an entry an earlier kit did not write."""
+    return value if isinstance(value, str) else None
+
+
+def _whole_closes(closes: Any) -> bool:
+    """Return whether the file's closed releases are as export writes them."""
+    return isinstance(closes, list) and all(
+        isinstance(c, dict)
+        and isinstance(c.get("tag"), str)
+        and isinstance(c.get("commit"), str)
+        and all(v is None or isinstance(v, str) for v in c.values())
+        for c in closes
+    )
+
+
+def _reporting(path: Path, until: Any, given: list[dict[str, Any]]) -> None:
+    """Refuse a report period the file does not give as an approved acceptance."""
+    if until is None:
+        return
+    if not (
+        isinstance(until, dict)
+        and isinstance(until.get("acceptance"), str)
+        and isinstance(until.get("until"), str)
+    ):
+        raise Refused(f"{path} has a report_until the kit did not write")
+    record = next((r for r in given if r["id"] == until["acceptance"]), None)
+    if record is None:
+        reads = "which the file does not give"
+    elif record.get("withdrawn_at"):
+        reads = "which is withdrawn"
+    elif record["disposition"] != acceptance.APPROVED:
+        reads = f"which is {record['disposition']}"
+    else:
+        return
+    raise Refused(
+        f"{path} gives report period {until['acceptance']}, {reads}; write the file again"
+        " with cm governance decisions"
+    )
+
+
 def export(settings: settings_module.Settings, folder: Path, at: str, further: str = "") -> Path:
     """Write the control day, the accepted commits, and the releases' decisions to the file.
 
@@ -184,34 +216,55 @@ def export(settings: settings_module.Settings, folder: Path, at: str, further: s
     store.create(folder)
     with store.connect(folder) as db:
         day = db.execute(
-            "SELECT controlled_from, decided_by, reason, recorded_at FROM control_change"
+            "SELECT controlled_from, decided_by, reason, recorded_at, plan FROM control_change"
             " WHERE branch = ?",
             (branch,),
         ).fetchone()
+        in_effect = listing.accepted_commits(db, branch)
         accepted = db.execute(
-            "SELECT commit_id, accepted_by, reason, accepted_at FROM commit_acceptance"
-            " WHERE branch = ? ORDER BY commit_id",
+            "SELECT c.commit_id, c.accepted_by, c.reason, c.accepted_at,"
+            " COALESCE(c.acceptance_id, '') FROM commit_acceptance c LEFT JOIN acceptance a"
+            " ON a.branch = c.branch AND a.acceptance_id = c.acceptance_id"
+            " WHERE c.branch = ? AND ((COALESCE(c.acceptance_id, '') = ''"
+            " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
+            " AND a.withdrawn_at IS NULL)) ORDER BY c.commit_id",
             (branch,),
         ).fetchall()
         commit = db.execute(
-            "SELECT commit_id, decided_by, reason, recorded_at FROM control_commit"
-            " WHERE branch = ?",
+            "SELECT commit_id, decided_by, reason, recorded_at, COALESCE(kind, 'converted'),"
+            " tag, audit, plan FROM control_commit WHERE branch = ?",
             (branch,),
         ).fetchone()
         releases = _releases(db)
+        closes = [
+            {k: v for k, v in r.items() if k != "branch"} | {"commit": r["commit_id"]}
+            for r in close.records(db, branch)
+        ]
+    held_period = acceptance.period(folder, branch)
     body = {
         "workspace": settings.name,
         "network": settings.network,
         "branch": branch,
         "written_at": at,
-        "controlled_from": dict(zip(("day", "by", "reason", "at"), day, strict=True))
+        "controlled_from": dict(zip(("day", "by", "reason", "at", "plan"), day, strict=True))
         if day
         else None,
-        "controlled_from_commit": dict(zip(TEXTS, commit, strict=True)) if commit else None,
+        "controlled_from_commit": dict(
+            zip((*TEXTS, "kind", "tag", "audit", "plan"), commit, strict=True)
+        )
+        if commit
+        else None,
         "accepted": [
-            dict(zip(("commit", "by", "reason", "at"), row, strict=True)) for row in accepted
+            dict(zip(("commit", "by", "reason", "at", "acceptance"), row, strict=True))
+            for row in accepted
+            if row[0] in in_effect
         ],
+        "acceptances": [_written(r) for r in acceptance.records(folder, branch)],
+        "report_until": dict(zip(("acceptance", "until"), held_period, strict=True))
+        if held_period
+        else None,
         "releases": releases,
+        "closed_releases": [{k: v for k, v in c.items() if k != "commit_id"} for c in closes],
     }
     path = output.folder(settings.output_folder) / "decisions" / further / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -258,8 +311,20 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     )
     releases = body.get("releases") if isinstance(body, dict) else None
     whole = whole and (releases is None or _whole_releases(releases))
-    if not whole or not isinstance(accepted, list) or not isinstance(body, dict):
+    given = body.get("acceptances", []) if isinstance(body, dict) else None
+    whole = whole and _whole_acceptances(given)
+    if (
+        not whole
+        or not isinstance(accepted, list)
+        or not isinstance(body, dict)
+        or not isinstance(given, list)
+    ):
         raise Refused(f"{path} is not a decisions file for {settings.integration_branch}")
+    in_effect(path, accepted, given)
+    closes = body.get("closed_releases", [])
+    if not _whole_closes(closes):
+        raise Refused(f"{path} has closed_releases the kit did not write")
+    _reporting(path, body.get("report_until"), given)
     if "workspace" not in body:
         raise Refused(
             f"{path} names no workspace, so an earlier version of the kit wrote it; write it again"
@@ -274,22 +339,72 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     branch = settings.integration_branch
     with store.connect(folder) as db:
         db.execute("DELETE FROM control_change WHERE branch = ?", (branch,))
+        acceptance.ready(db)
         db.execute("DELETE FROM commit_acceptance WHERE branch = ?", (branch,))
+        db.execute("DELETE FROM acceptance WHERE branch = ?", (branch,))
         db.execute("DELETE FROM control_commit WHERE branch = ?", (branch,))
         if isinstance(held, dict):
             db.execute(
-                "INSERT INTO control_commit VALUES (?,?,?,?,?)",
-                (branch, held["commit"], held["by"], held["reason"], held["at"]),
+                "INSERT INTO control_commit (branch, commit_id, decided_by, reason, recorded_at,"
+                " kind, tag, audit, plan) VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    branch,
+                    held["commit"],
+                    held["by"],
+                    held["reason"],
+                    held["at"],
+                    _text(held.get("kind")) or "converted",
+                    _text(held.get("tag")),
+                    _text(held.get("audit")),
+                    _text(held.get("plan")),
+                ),
             )
         if isinstance(day, dict):
             db.execute(
-                "INSERT INTO control_change VALUES (?,?,?,?,?)",
-                (branch, day["day"], day["by"], day["reason"], day["at"]),
+                "INSERT INTO control_change (branch, controlled_from, decided_by, reason,"
+                " recorded_at, plan) VALUES (?,?,?,?,?,?)",
+                (branch, day["day"], day["by"], day["reason"], day["at"], _text(day.get("plan"))),
             )
         db.executemany(
-            "INSERT INTO commit_acceptance VALUES (?,?,?,?,?)",
-            [(branch, a["commit"], a["by"], a["reason"], a["at"]) for a in accepted],
+            "INSERT INTO commit_acceptance"
+            " (branch, commit_id, accepted_by, reason, accepted_at, acceptance_id)"
+            " VALUES (?,?,?,?,?,?)",
+            [
+                (branch, a["commit"], a["by"], a["reason"], a["at"], a.get("acceptance") or "")
+                for a in accepted
+            ],
         )
+        db.execute("DELETE FROM closed_release WHERE branch = ?", (branch,))
+        db.executemany(
+            "INSERT INTO closed_release (branch, tag, commit_id, decided_by, reason,"
+            " acceptance_id, recorded_at, withdrawn_by, withdrawn_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            [
+                (
+                    branch,
+                    c["tag"],
+                    c["commit"],
+                    c.get("decided_by"),
+                    c.get("reason"),
+                    c.get("acceptance_id"),
+                    c.get("recorded_at"),
+                    c.get("withdrawn_by"),
+                    c.get("withdrawn_at"),
+                )
+                for c in closes
+            ],
+        )
+        for record in given:
+            columns = [c for c in acceptance.COLUMNS if c not in ("branch", "acceptance_id")]
+            db.execute(
+                f"INSERT INTO acceptance (branch, acceptance_id, {', '.join(columns)})"
+                f" VALUES (?, ?, {', '.join('?' for _ in columns)})",
+                (branch, record["id"], *(record.get(c) for c in columns)),
+            )
+            db.executemany(
+                "INSERT OR IGNORE INTO commit_acceptance (branch, commit_id, acceptance_id)"
+                " VALUES (?,?,?)",
+                [(branch, c, record["id"]) for c in record["commits"]],
+            )
         for release in releases or []:
             tag = release["tag"]
             db.execute("DELETE FROM finding WHERE tag = ?", (tag,))

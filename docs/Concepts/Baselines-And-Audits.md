@@ -8,6 +8,8 @@ The kit's baseline is a release. A release is marked by a tag, and the tag fixes
 
 What the baseline should contain is the approved changes. The release audit compares the two.
 
+A closed release is the team's internal baseline of its development line: a release whose audit is decided, which the configuration management lead closes on the chief engineer's decision, as [Close An Audited Release](../Tasks/Close-An-Audited-Release.md) gives. It is tied to the commit its tag marks, and from then on the gate judges only the commits after it. The customer's baselines are outside the kit. They change only through the customer's change process, and neither a closed release nor an acceptance the kit records stands in for any part of it. A release audit prepares a release for the customer's audits, and closing it changes no release audit.
+
 ## Checks
 
 The kit runs a check at each point where an unapproved item could get through. The table lists them.

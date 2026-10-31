@@ -13,67 +13,75 @@ Run the kit's gate before a deploy step, so a build stops when its commit, or a 
 
 ## Steps
 
-1. Try the gate from your own terminal, in your workspace folder, with the token in `CM_TOKEN`. Keep `cm-decisions.json` out of your workspace folder. The gate copies that file's decisions into the folder's store in place of the ones there, and they stay after the file is gone, so an old copy removes a control day or an acceptance you recorded since. `<sha>` is the commit's id, and the eight characters `cm change list` prints are enough. [Run The Gate From Your Terminal](Run-The-Gate-From-Your-Terminal.md) has this step by itself, for a person who is not setting up a pipeline.
+### Try The Gate From Your Terminal
 
-   PowerShell:
+Try the gate from your own terminal, in your workspace folder, with the token in `CM_TOKEN`. Keep `cm-decisions.json` out of your workspace folder. The gate copies that file's decisions into the folder's store in place of the ones there, and they stay after the file is gone, so an old copy removes a control day or an acceptance you recorded since. `<sha>` is the commit's id, and the eight characters `cm change list` prints are enough. [Run The Gate From Your Terminal](Run-The-Gate-From-Your-Terminal.md) has this step by itself, for a person who is not setting up a pipeline.
 
-   ```powershell
-   cm pipeline gate --commit <sha>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm pipeline gate --commit <sha>
+```
 
-   ```bash
-   cm pipeline gate --commit <sha>
-   ```
+Bash:
 
-   The gate loads the work items and the branch, then prints the commit's row and the path of the evidence file. The row ends with the status. Where a commit of the branch beneath it is flagged, the gate prints `Flagged commits beneath it:` and those rows as well. Where the folder has a `cm-decisions.json`, the gate prints `Decisions:` with the file, the control day and who set it, and the count of accepted commits it read. The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, or `converted`, and 1 when one of them has another status.
+```bash
+cm pipeline gate --commit <sha>
+```
 
-2. Decide which pipeline runs the gate. The pipeline from the pull request build page has the gate in it already, and so does the pipeline from [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md). Queue that pipeline on the integration branch before a deployment, or copy its steps into the pipeline that deploys.
+The gate loads the work items and the branch, then prints the commit's row and the path of the evidence file. The row ends with the status. Where a commit of the branch beneath it is flagged, the gate prints `Flagged commits beneath it:` and those rows as well. Where the folder has a `cm-decisions.json`, the gate prints `Decisions:` with the file, then the branch's policy in effect. The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, `converted`, `promotion`, or `closed`, and 1 when one of them has another status.
 
-3. To copy the steps, add the lines under `variables` to the `variables` of the deploying pipeline's definition, and the lines under `steps` before its deploy step. A definition has one `variables` key and one `steps` key, so merge these into the ones it has. Replace `<wheel-folder>` with the folder on the agent that has the wheel. These lines are for a Linux agent and a pipeline that builds no pull request, so the gate step has no `condition` line, and the publish step runs where the gate wrote its evidence.
+### Choose The Pipeline That Runs The Gate
 
-   | Case | What to do |
-   | --- | --- |
-   | The agent is on Windows | Take the install step, the gate step, and the publish step from the output of `cm pipeline template --agent windows`, and leave out the link step. Remove the `condition` line of the gate step, and keep the publish step's `condition` line as the output gives it. Take the `CM_WORKSPACE` and `CM_ENV` lines under `variables` from that output as well |
-   | The definition has gate steps already, printed for another agent or by an earlier run of `cm pipeline template` | Replace them with these lines |
-   | The pipeline's default branch on the server is another branch | Set it to the integration branch, as the Check of [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives at its end. A build you queue then builds that branch unless you choose another |
+The pipeline from the pull request build page has the gate in it already, and so does the pipeline from [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md). Their gate runs without `--stop`, so inside an approved report period it reports a flagged commit and the build goes on, as [Report For A Set Period](Report-For-A-Set-Period.md) gives. A deployment stops on a flagged commit in any period, so copy the steps below, with `--stop`, into the pipeline that deploys. Queue the pull request pipeline before a deployment only where the team has no report period.
 
-   ```yaml
-   variables:
-     CM_WORKSPACE: $(Build.SourcesDirectory)
-     CM_ENV: $(Agent.TempDirectory)/cm-env
+### Copy The Steps Into The Deploying Pipeline
 
-   steps:
-     - checkout: self
-       clean: true
-     - script: |
-         python3 -m venv $(CM_ENV)
-         $(CM_ENV)/bin/pip install --no-index --find-links <wheel-folder> cm-kit
-       displayName: Install the kit from the wheel folder
+Add the lines under `variables` to the `variables` of the deploying pipeline's definition, and the lines under `steps` before its deploy step. A definition has one `variables` key and one `steps` key, so merge these into the ones it has. Replace `<wheel-folder>` with the folder on the agent that has the wheel. These lines are for a Linux agent and a pipeline that builds no pull request, so the gate step has no `condition` line, and the publish step runs where the gate wrote its evidence.
 
-     - script: $(CM_ENV)/bin/cm pipeline gate --commit $(Build.SourceVersion)
-       displayName: Stop the build when the change is not approved
-       env:
-         CM_TOKEN: $(cm-token)
+| Case | What to do |
+| --- | --- |
+| The agent is on Windows | Take the install step, the gate step, and the publish step from the output of `cm pipeline template --agent windows`, and leave out the link step. Add `--stop` to the gate step's command, remove its `condition` line, and keep the publish step's `condition` line as the output gives it. Take the `CM_WORKSPACE` and `CM_ENV` lines under `variables` from that output as well |
+| The definition has gate steps already, printed for another agent or by an earlier run of `cm pipeline template` | Replace them with these lines |
+| The pipeline's default branch on the server is another branch | Set it to the integration branch, as the Check of [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives at its end. A build you queue then builds that branch unless you choose another |
 
-     - task: PublishBuildArtifacts@1
-       displayName: Keep the gate's evidence with the build
-       condition: and(always(), ne(variables['cmGateEvidence'], ''))
-       inputs:
-         PathtoPublish: $(Build.SourcesDirectory)/output/evidence
-         ArtifactName: cm-evidence
-   ```
+```yaml
+variables:
+  CM_WORKSPACE: $(Build.SourcesDirectory)
+  CM_ENV: $(Agent.TempDirectory)/cm-env
 
-   The checkout step cleans the agent's folder, so the build starts with no store and no evidence of an earlier build. Where the deploying pipeline has a checkout step of its own, add `clean: true` to that one. The gate step fails the build when the gate exits 1, or exits 2 because it could not judge, so the steps after it are skipped. The gate names the folder it wrote its evidence to in the pipeline variable `cmGateEvidence`, and the publish step runs where that variable is set, so the evidence is kept for a build the gate stopped with exit 1 as well. A gate that could not judge writes no evidence file, sets no variable, and the publish step is skipped.
+steps:
+  - checkout: self
+    clean: true
+  - script: |
+      python3 -m venv $(CM_ENV)
+      $(CM_ENV)/bin/pip install --no-index --find-links <wheel-folder> cm-kit
+    displayName: Install the kit from the wheel folder
 
-4. Add the `cm-token` secret variable to the deploying pipeline, with the same token. The first build of a pipeline that is new waits for permission to use the agent pool, as [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) describes.
+  - script: $(CM_ENV)/bin/cm pipeline gate --stop --commit $(Build.SourceVersion)
+    displayName: Stop the build when the change is not approved
+    env:
+      CM_TOKEN: $(cm-token)
+
+  - task: PublishBuildArtifacts@1
+    displayName: Keep the gate's evidence with the build
+    condition: and(always(), ne(variables['cmGateEvidence'], ''))
+    inputs:
+      PathtoPublish: $(Build.SourcesDirectory)/output/evidence
+      ArtifactName: cm-evidence
+```
+
+The gate step's `--stop` stops a flagged commit inside a report period too. The checkout step cleans the agent's folder, so the build starts with no store and no evidence of an earlier build. Where the deploying pipeline has a checkout step of its own, add `clean: true` to that one. The gate step fails the build when the gate exits 1, or exits 2 because it could not judge, so the steps after it are skipped. The gate names the folder it wrote its evidence to in the pipeline variable `cmGateEvidence`, and the publish step runs where that variable is set, so the evidence is kept for a build the gate stopped with exit 1 as well. A gate that could not judge writes no evidence file, sets no variable, and the publish step is skipped.
+
+### Add The Token Variable
+
+Add the `cm-token` secret variable to the deploying pipeline, with the same token. The first build of a pipeline that is new waits for permission to use the agent pool, as [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) describes.
 
 ## Gate Runs
 
 The pipeline from the pull request build page starts for a pull request and when a person queues it. It does not start for a merge into the integration branch. So until its steps are in the pipeline that builds the product, the gate judges a commit only when a person queues that pipeline. The pipeline from [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) starts for a merge into the integration branch as well, and runs the gate in that build.
 
-The gate judges the commit a build is made from and each commit of the integration branch beneath it. A build has a store of its own, so it reads the control day and the accepted commits from `cm-decisions.json` at the top of the repository. [Limits](../Concepts/Limits.md) says which commits each check covers.
+The gate judges the commit a build is made from and each commit of the integration branch beneath it. A build has a store of its own, so it reads the governance decisions from `cm-decisions.json` at the top of the repository. [Limits](../Concepts/Limits.md) says which commits each check covers.
 
 ## Check
 

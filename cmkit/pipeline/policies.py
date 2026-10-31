@@ -2,8 +2,11 @@
 
 import json
 import os
+import re
+import sqlite3
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Protocol
 
 from cmkit import output, table
@@ -11,6 +14,7 @@ from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 from cmkit.pipeline.audit import group_named
+from cmkit.record import store
 from cmkit.settings import Policies
 
 __all__ = ["Client", "command"]
@@ -22,6 +26,10 @@ MERGE = "Require a merge strategy"
 REQUIRED = "Required reviewers"
 PRESENT, ABSENT, DIFFERENT, NOT_STATED = "present", "absent", "different", "not stated"
 ADDED = "added"
+GATE_STEP, CONTINUES = "Gate step", "continues on error"
+RUNS_GATE = re.compile(r"\bcm(?:\.exe)?[\"']?\s+pipeline\s+gate\b")
+ITEM = re.compile(r"^(\s*)- ")
+CONTINUE = re.compile(r"^\s*continueOnError:\s*(?:true|True|yes)\s*$")
 
 
 @dataclass(frozen=True)
@@ -173,9 +181,40 @@ def compare(repository: str, wanted: list[Stated], branch: list[Branch]) -> list
     return rows
 
 
+def _step(lines: list[str], at: int) -> list[str]:
+    """Return the lines of the step a line is in: from its list item to the next at its depth."""
+    start = next((i for i in range(at, -1, -1) if ITEM.match(lines[i])), 0)
+    found = ITEM.match(lines[start])
+    depth = len(found.group(1)) if found else 0
+    end = next(
+        (
+            i
+            for i in range(start + 1, len(lines))
+            if lines[i].strip() and len(lines[i]) - len(lines[i].lstrip()) <= depth
+        ),
+        len(lines),
+    )
+    return lines[start:end]
+
+
+def gate_step(text: str) -> tuple[str, str]:
+    """Read a pipeline file for the step that runs the gate.
+
+    Outcomes: present, where a step runs cm pipeline gate; continues on error, where that step
+    has continueOnError: true; absent, where no step runs it, a comment aside.
+    """
+    lines = text.splitlines()
+    found = [i for i, line in enumerate(lines) if RUNS_GATE.search(line.split("#", 1)[0])]
+    if not found:
+        return ABSENT, "no step runs cm pipeline gate"
+    if any(CONTINUE.match(line) for i in found for line in _step(lines, i)):
+        return CONTINUES, "the step that runs cm pipeline gate has continueOnError: true"
+    return PRESENT, ""
+
+
 def exit_code(rows: list[Result]) -> int:
     """Return 1 where a stated policy is absent or different, and 0 otherwise."""
-    return 1 if any(r.result in (ABSENT, DIFFERENT) for r in rows) else 0
+    return 1 if any(r.result in (ABSENT, DIFFERENT, CONTINUES) for r in rows) else 0
 
 
 def body(
@@ -274,6 +313,10 @@ class Reader(Protocol):
 
     def build_definition_name(self, project: str, definition_id: int) -> str: ...
 
+    def build_definition(self, project: str, name: str) -> dict[str, Any] | None: ...
+
+    def file_text(self, project: str, repository_id: str, path: str, branch: str) -> str | None: ...
+
 
 class NoBranch(Exception):
     """The repository has no branch of the integration branch's name."""
@@ -350,7 +393,50 @@ def check(
         if writer is not None:
             compared = add(project, wanted, compared, repository_id, branch, writer)
         rows.extend(compared)
+        pipeline = next(w.name for w in wanted if w.kind == BUILD)
+        rows.append(_gate_row(reader, project, repository, repository_id, branch, pipeline))
     return Report(now, rows)
+
+
+def _gate_row(
+    reader: Reader, project: str, repository: str, repository_id: str, branch: str, name: str
+) -> Result:
+    """Read the gate step of the pipeline the repository's Build policy names, on its branch."""
+    definition = reader.build_definition(project, name)
+    path = str((definition or {}).get("process", {}).get("yamlFilename", ""))
+    text = reader.file_text(project, repository_id, path, branch) if path else None
+    if text is None:
+        missing = f"no pipeline {name}" if definition is None else f"no {path} on {branch}"
+        return Result(repository, GATE_STEP, ABSENT, missing)
+    reading, detail = gate_step(text)
+    return Result(repository, GATE_STEP, reading, detail or f"{name}, {path}")
+
+
+def gate_reading(db: Any, repository: str) -> tuple[str, str, str] | None:
+    """Return the repository's newest gate step reading, its detail, and when, or None."""
+    try:
+        found = db.execute(
+            "SELECT reading, detail, read_at FROM gate_step WHERE repository = ? COLLATE NOCASE",
+            (repository,),
+        ).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    return (str(found[0]), str(found[1] or ""), str(found[2])) if found else None
+
+
+def keep_readings(folder: Path, report: Report) -> None:
+    """Keep each repository's gate step reading in the store, in place of the one before."""
+    store.create(folder)
+    with store.connect(folder) as db:
+        db.executemany(
+            "INSERT OR REPLACE INTO gate_step (repository, reading, detail, read_at)"
+            " VALUES (?,?,?,?)",
+            [
+                (r.repository, r.result, r.detail, report.as_of)
+                for r in report.rows
+                if r.policy == GATE_STEP
+            ],
+        )
 
 
 COLUMNS = {"repository": "Repository", "policy": "Policy", "result": "Result", "detail": "Detail"}
@@ -383,6 +469,7 @@ def command(
     except (CredentialRefused, Unreachable, ServerError, NoBranch) as error:
         raise Failure(str(error)) from error
     rows = _rows(report)
+    keep_readings(settings.folder, report)
     evidence = output.evidence_path(settings.output_folder, "policies", report.as_of)
     kept = {
         "workspace": settings.name,

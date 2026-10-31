@@ -39,7 +39,10 @@ def filled(folder: Path) -> None:
     """Load the fixtures, add a decision, report files, and the kept files a person placed."""
     status_store.loaded(folder, tags=True)
     with sqlite3.connect(folder / "record.db") as db:
-        db.execute("INSERT INTO control_change VALUES ('DevMaster', '2026-10-01', 'L', 'r', 't')")
+        db.execute(
+            "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+            " VALUES ('DevMaster', '2026-10-01', 'L', 'r', 't')"
+        )
     reports = folder / "output" / "reports"
     reports.mkdir(parents=True)
     (reports / "status-changes-1.csv").write_text("x")

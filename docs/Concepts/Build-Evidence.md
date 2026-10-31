@@ -14,7 +14,10 @@ A gate run judges the commit it is given and the commits of the branch beneath i
 | `commit` | The id of the commit the gate judged |
 | `decisions` | What the gate read from `cm-decisions.json` in the folder. It names the file and the control day with the person who set it. It counts the accepted commits. It is empty where the folder has no such file |
 | `ran_at` | The time the gate ran |
-| `row` | The commit's row as `cm change list` prints it, ending with the status |
+| `mode` | `report` where an approved report period kept the gate from stopping the build, and `stop` otherwise |
+| `report_period` | The approved report period the gate read, by its `acceptance` and its end day `until`. It is empty where none is approved |
+| `closed_fault` | Why the gate stopped on the newest closed release, where its commit left the branch or its tag moved. It is blank otherwise |
+| `row` | The commit's row as `cm change list` prints it, ending with the status, then its `Own status`, judged with no acceptance and no close, and its `Acceptance` |
 | `flagged` | The rows of the flagged commits beneath the commit, in the same layout. It is empty when each of them passes |
 | `loads` | The reports of the work item load and the code load the gate ran before it judged |
 | `exit` | The exit code the gate returned to the build |

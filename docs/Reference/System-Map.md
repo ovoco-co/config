@@ -227,6 +227,11 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 | `control_change` | Pull Request | `cm governance control` with a day |
 | `control_commit` | Pull Request | `cm governance control --commit` |
 | `commit_acceptance` | Pull Request | `cm governance settle` |
+| `closed_release` | Release | `cm governance close` |
+| `closed_commit` | Release | `cm record load code`, from the newest closed release |
+| `commit_flag` | Pull Request | `cm change list`, `cm pipeline gate`, `cm release audit`, and an approval with `cm governance settle` |
+| `gate_step` | Pull Request | `cm pipeline policies` |
+| `acceptance` | Pull Request | `cm governance settle` |
 | `finding` | Release | `cm governance assign` and `cm governance accept` |
 | `atc_run` | ATC Run | `cm pipeline collect` |
 | `atc_evidence` | ATC Run | `cm pipeline collect` |

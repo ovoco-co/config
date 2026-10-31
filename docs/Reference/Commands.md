@@ -246,9 +246,11 @@ It returns these exit codes.
 
 It judges the integration branch of one repository. `--repository <repository>` names it, from the settings file's `code` section or its `code.repositories` section. Without it, in a build, the gate judges the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. It makes the store where the folder has none. It reads the decisions from `cm-decisions.json` where the folder has that file. It runs the work item load, and the code load for that repository alone. It then judges the commit and each commit beneath it, and writes the evidence file and a gate run record. `--commit <sha>` names the commit. Without it the gate reads the commit from the `BUILD_SOURCEVERSION` environment variable, which a build sets. With `--no-load` the gate skips the loads and judges the one commit from that repository's rows in the store.
 
+Through the end day of an approved report period, a gate that would exit 1 exits 0. It prints `Reported, not stopped:` with the period's acceptance and end day, and its evidence file names the mode `report`. From the day after the end day it stops as before, and prints that the period ended. With `--stop` it stops on a flagged commit inside a period too, which the deployment gate uses.
+
 It returns these exit codes.
 
-- Exit 0 when the commit and each commit beneath it have a status that passes.
+- Exit 0 when the commit and each commit beneath it have a status that passes, or inside an approved report period without `--stop`.
 - Exit 1 when one of them has another status.
 - Exit 2 when it could not judge, or the decisions file is not one the kit wrote.
 
@@ -1082,34 +1084,73 @@ It returns these exit codes.
 
 ### `cm governance control`
 
-It prints the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--dry-run` it checks the day or the commit and writes no record. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+It prints the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--dry-run` it checks the day or the commit and writes no record. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 2 when a day or a commit lacks its name or reason, a day is written another way or is after today, a commit is shorter than seven characters, names none the store lists on the branch, or names more than one, and when the settings file lacks a `code` line.
+- Exit 2 when a day, a commit, or a tag lacks its name or reason, a tag lacks its audit reference or is not in the store, a day is written another way or is after today, a commit is shorter than seven characters, names none the store lists on the branch, or names more than one, and when the settings file lacks a `code` line.
 
 ### `cm governance settle <commit>`
 
-It records a person's acceptance of a commit that the rule flags on the integration branch, in place of an earlier one. `--by <name>` and `--reason <reason>` are required. With `--withdraw` it removes the acceptance, and needs the commit alone. With `--dry-run` it checks the commit and writes no record. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+It proposes an acceptance of a commit the rule flags on the integration branch. With `--report` and `--until <report-end-day>` in place of the commit, it proposes a report period from today through that day, in which the gate reports a flagged commit and does not stop. The end day can be today or later, and no further ahead than the settings file's `report_period_days` line allows. With `--from <from-commit>` and `--through <through-commit>` in place of the commit, it proposes one acceptance of the flagged commits of a run: the commits the `--through` commit reaches that the `--from` commit does not, with the `--from` commit. The run reads each commit's history from the server, so it needs the token. Each commit of the run that passes is left out of the acceptance and keeps its status.
+
+A proposal takes these options, each required unless the table says otherwise.
+
+| Option | What it gives |
+| --- | --- |
+| `--by <name>` | The person who proposes it, the configuration management lead |
+| `--reason <reason>` | The justification: why it is accepted, and what happens without it |
+| `--classification <class>` | `minor` or `major`, from the criteria of the program's CM plan |
+| `--cause <cause>` | The condition that led to the departure |
+| `--action <action>` | The corrective action that keeps it from recurring |
+| `--owner <name>` | Who owns the corrective action |
+| `--due <day>` | The day the corrective action is due |
+| `--description <description>` | The departure and its effect. Optional; the kit writes one that counts the commits |
+| `--limitations <limitations>` | What the acceptance limits, such as a release that ships with an unreviewed commit. Optional |
+| `--closure <closure>` | How and when it closes. Optional; `When the corrective action is done` where absent |
+
+The kit records the acceptance as `proposed` with its identifier, `A-` and a number, and writes the list of its commits, each with its pull request, status, and date, as an evidence file. Its commits read as before until it is approved.
+
+With an acceptance's identifier in place of the commit, one of these records its disposition, each with `--by <name>`: `--approve`, `--defer`, `--disapprove`, or `--close` once its corrective action is done, each with `--reason <reason>` where the person gives one. `--approve` refuses where a commit of the acceptance reads otherwise than when it was proposed. `--reschedule` with `--due <day>` sets a new due day for the corrective action. `--withdraw` withdraws it, and keeps its record with who withdrew it and when. `--withdraw` with a commit in place of the identifier withdraws a commit an earlier version of the kit accepted on its own.
+
+A commit reads `accepted` while an approved or closed acceptance covers it. With `--dry-run` it checks the command and leaves the store as it was. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 2 when the commit is not on the branch, passes, or has no acceptance to withdraw, and when the name or the reason is absent, or the settings file lacks a `code` line.
+- Exit 2 when a commit is not on the branch, each commit given passes, a commit is covered by an acceptance in effect, a field is absent, the `--through` commit does not reach the `--from` commit, a disposition does not follow the acceptance's own, or the acceptance's commits changed since it was proposed, and when the settings file lacks a `code` line.
 
 ### `cm governance settled`
 
-It prints the accepted commits of the integration branch with who accepted each, why, and when. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+It prints the acceptances of the integration branch: each one's identifier, classification, disposition, what it covers, the owner and due day of its corrective action, the action's state, `open`, `overdue` past its due day, or `closed`, and who withdrew it. A table of the commits an earlier version of the kit accepted on their own follows, where there are any. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 2 when the settings file lacks a `code` line.
 
+### `cm governance measures <tag>`
+
+It prints the governance measures of the commits a release adds since the release before it, by the question each answers. `--trend` in place of the tag prints, for each release of the repository the store has, oldest first, its flagged commits and its findings, then their mean and standard deviation. The days to settle count from the first time the kit judged a commit flagged, in the branch list, a gate, a release audit, or an approval in this workspace folder, to the first time after that it read the commit as passing. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 2 when neither a tag nor `--trend` is given, the store lacks the tag, or the settings file lacks a `code` line.
+
+### `cm governance close <tag>`
+
+It closes a release whose audit is decided, as the team's internal baseline of its development line, so the gate judges only the commits after it. `--by <name>` and `--reason <reason>` are required. It refuses the close until the release's findings list reads that the release may ship. Where findings were accepted at the audit, `--classification <class>` is required, and the close makes those findings one acceptance, which it records approved, then closed. After the next code load, a commit the release's commit reaches reads `closed` where its own status does not pass. With `--withdraw` and `--by` it withdraws the close and keeps its record. With `--dry-run` it checks the close and leaves the store as it was. Without `--repository <repository>` it works on the `code` section's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 2 when the store lacks the tag, a finding is open or overdue, accepted findings have no classification, the release is not closed for `--withdraw`, the name or the reason is absent, or the settings file lacks a `code` line.
+
 ### `cm governance decisions`
 
-It writes `decisions.json` under `output/decisions`, with the control day and the accepted commits of the integration branch, for a build to read as `cm-decisions.json`. With `--repository <repository>` it writes the decisions of that repository's integration branch, under `output/decisions/<repository>`, so each repository has a file of its own.
+It writes `decisions.json` under `output/decisions`, with the governance decisions of the integration branch, for a build to read as `cm-decisions.json`. [Reports](Reports.md) gives its entries under Decisions File. With `--repository <repository>` it writes the decisions of that repository's integration branch, under `output/decisions/<repository>`, so each repository has a file of its own.
 
 It returns these exit codes.
 

@@ -72,7 +72,11 @@ def keys(result: walk.Walk) -> list[str]:
 
 
 def control(folder: Path) -> None:
-    sql(folder, "INSERT INTO control_change VALUES ('DevMaster', '2026-10-01', 'Lead', 'r', 't')")
+    sql(
+        folder,
+        "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+        " VALUES ('DevMaster', '2026-10-01', 'Lead', 'r', 't')",
+    )
 
 
 def atc_run(folder: Path, branch: str = "refs/pull/43/merge", build: str = "77") -> None:
@@ -324,7 +328,11 @@ def test_s5_is_not_done_with_no_code_load(tmp_path: Path) -> None:
 
 def test_s5_is_done_when_each_row_passes(tmp_path: Path) -> None:
     loaded(tmp_path)
-    sql(tmp_path, "INSERT INTO control_change VALUES ('DevMaster', '2030-01-01', 'L', 'r', 't')")
+    sql(
+        tmp_path,
+        "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+        " VALUES ('DevMaster', '2030-01-01', 'L', 'r', 't')",
+    )
     found = state(walk.walk(tmp_path, TOKEN), "S5")
     assert found.state == walk.DONE
     assert "14 commits" in found.shown_by
@@ -341,7 +349,11 @@ def test_s6_is_done_with_a_control_day_or_a_control_commit(tmp_path: Path) -> No
     found = state(walk.walk(tmp_path, TOKEN), "S6")
     assert (found.state, found.kind) == (walk.NOT_DONE, walk.VALUES)
     assert found.command == 'cm governance control <day> --by "<name>" --reason "<reason>"'
-    sql(tmp_path, "INSERT INTO control_commit VALUES ('DevMaster', 'abcdef12345', 'L', 'r', 't')")
+    sql(
+        tmp_path,
+        "INSERT INTO control_commit (branch, commit_id, decided_by, reason, recorded_at)"
+        " VALUES ('DevMaster', 'abcdef12345', 'L', 'r', 't')",
+    )
     found = state(walk.walk(tmp_path, TOKEN), "S6")
     assert (found.state, found.shown_by) == (walk.DONE, "controlled from commit abcdef12, by L")
     control(tmp_path)
@@ -529,7 +541,11 @@ def test_s23_reads_findings_while_a_finding_is_open_and_done_when_it_may_ship(
     found = state(walk.walk(tmp_path, TOKEN), "S23")
     assert found.state == walk.FINDINGS
     assert "open" in found.findings
-    sql(tmp_path, "INSERT INTO control_change VALUES ('DevMaster', '2030-01-01', 'L', 'r', 't')")
+    sql(
+        tmp_path,
+        "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+        " VALUES ('DevMaster', '2030-01-01', 'L', 'r', 't')",
+    )
     found = state(walk.walk(tmp_path, TOKEN), "S23")
     tag = status_store.FR
     assert (found.state, found.command) == (

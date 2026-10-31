@@ -121,11 +121,13 @@ def test_rows_for_a_repository_judge_its_branch_with_that_branchs_records(
     s, folder = two
     with store.connect(folder) as db:
         db.execute(
-            "INSERT INTO commit_acceptance VALUES ('line-a', ?, 'Fen', 'converted', '2026-10-22')",
+            "INSERT INTO commit_acceptance (branch, commit_id, accepted_by, reason, accepted_at)"
+            " VALUES ('line-a', ?, 'Fen', 'converted', '2026-10-22')",
             ("2" * 40,),
         )
         db.execute(
-            "INSERT INTO control_change VALUES"
+            "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+            "VALUES"
             " ('line-a', '2019-05-02', 'Fen', 'port', '2026-10-22')"
         )
         db.commit()

@@ -6,7 +6,8 @@ This page defines the words the manual uses in its own sense, and the roles it n
 
 | Word | Meaning |
 | --- | --- |
-| Accepted commit | A flagged commit on the integration branch that a named person accepted as it is. It reads `accepted` and passes |
+| Acceptance | A record that a flagged commit or a run of them, or a report period, departs from the rule with the chief engineer's approval. It has an identifier, `A-` and a number, a classification, a cause, and a corrective action. It is the team's own disposition on its development line |
+| Accepted commit | A flagged commit on the integration branch that an approved or closed acceptance covers. It reads `accepted` and passes |
 | Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. [Approvals](../Concepts/Approvals.md) says more |
 | As of | The time of the oldest of the latest runs of the loads a status report reads; the report describes the store as of that time. The kit prints a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the printed day can be the day after the computer's own |
 | ATC | The traceability tool your builds run. [ATC](../Concepts/ATC.md) says more |
@@ -29,15 +30,16 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Component list | The components and interfaces a change touched, which the Excerpt module produces |
 | Condition | A required line above the sub-cases of a test case in ATC's files. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC accepts any words there. [ATC Artifacts](ATC-Artifacts.md) shows the line under Test Cases |
 | Configuration item | A part of the product, or a document or tool, that you control under its own number |
+| Closed release | A release whose audit is decided, closed as the team's internal baseline. The commits its commit reaches read `closed` where their own status does not pass, and the gate judges only the commits after it |
 | Control change | The record of the control day, with who decided it and why. It is no change in the sense of a Feature |
-| Control commit | The last commit converted from Subversion on a branch. The conversion prints it when it pushes the branch |
+| Control commit | The commit the rule governs a branch from: the last commit converted from Subversion, which the conversion prints when it pushes the branch, or the commit of a release audited before the kit |
 | Control day | The first day the rule governs the integration branch. Commits authored before it read `before control`. The chief engineer decides it, and `cm governance control` prints the day the store has |
 | Controlled document | A document with an identifier, whose approved revisions are registered |
 | Conversion | The one-time move of a Subversion history to Git, done with a script outside the kit. When it pushes a branch, it prints the branch's last converted commit |
 | Converted commit | A commit of the history converted from Subversion, one the branch's control commit reaches. It reads `converted` and passes |
 | Customer's tracker | The system the customer files change requests in. The kit reads its exports and has no connection to it |
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type names no test case |
-| Decisions file | The file `cm governance decisions` writes, with the control day, the control commit, and the accepted commits. A build reads it as `cm-decisions.json` at the top of the repository |
+| Decisions file | The file `cm governance decisions` writes, with the integration branch's governance decisions. A build reads it as `cm-decisions.json` at the top of the repository |
 | Deliverable | A document owed by a due day |
 | Derived requirement | ATC's word for a high level or a low level requirement with no requirement above it. Its heading starts with `Derived`, and its `Derived Rationale` line says why it is there. [ATC Artifacts](ATC-Artifacts.md) shows one under Requirements |
 | Design element | A part of the design, written in ATC's files, that a requirement traces to |
@@ -87,6 +89,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Release audit | The check of each commit a release adds against the rule, which `cm release audit` runs |
 | Release type | The kind of a release, read from its tag's name by the forms the settings file states |
 | Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command printed, and a load's report is a JSON file |
+| Report period | An acceptance whose effectivity is a period ending on a day. Through that day the gate reports a flagged commit and the build goes on, and after it the gate stops as before |
 | Reporting schedule | The set of days on which the status reports and the checks are run. The configuration management lead sets it |
 | Requirement file | A file of requirements that ATC reads, ending in `.req.md`, in which each requirement has the safety and security lines. ATC's conversion of a change request export writes one for each change request, named by the request's number, and the kit checks that the file is there. A requirement file a developer writes follows the repository's own naming |
 | Requirements paper, design paper | Columns of the traceability matrix. The requirements paper column has the change's id, and the design paper column has the design elements ATC traced the change's requirements to. The kit keeps no other record of either paper |

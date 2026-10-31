@@ -135,6 +135,7 @@ def test_status_reads_the_scans_the_exception_the_media_and_the_promotion(
         {"Check": "Baseline", "State": "not confirmed", "Detail": ""},
         {"Check": "Problems", "State": "not declared", "Detail": ""},
         {"Check": "Promotion", "State": "not decided", "Detail": ""},
+        {"Check": "Gate", "State": "not read", "Detail": ""},
     ]
     assert shipping.blocked(rows)
     shipping.load_scans(ready, tmp_path, FR, write(tmp_path, "s.csv", SCANS), "T", False)
@@ -162,6 +163,7 @@ def test_status_reads_the_scans_the_exception_the_media_and_the_promotion(
         {"Check": "Baseline", "State": "not confirmed", "Detail": ""},
         {"Check": "Problems", "State": "not declared", "Detail": ""},
         {"Check": "Promotion", "State": "decided", "Detail": "by Fen at T2: Promote the increment"},
+        {"Check": "Gate", "State": "not read", "Detail": ""},
     ]
     assert not shipping.blocked([r for r in rows if r["Check"] != "Baseline"])
     with pytest.raises(history.NoTag):
@@ -184,3 +186,22 @@ def test_the_settings_read_the_blocking_categories(tmp_path: Path) -> None:
     assert settings_module.load(tmp_path).release_blocking == ["I", "II"]
     (tmp_path / "settings.toml").write_text(WORKSPACE)
     assert settings_module.load(tmp_path).release_blocking == []
+
+
+def test_the_status_gives_the_newest_gate_step_reading_of_the_releases_repository(
+    tmp_path: Path,
+) -> None:
+    from cmkit.record import store
+
+    s = loaded(tmp_path, tags=True)
+    with store.connect(tmp_path) as db:
+        db.execute(
+            "INSERT INTO gate_step VALUES"
+            " ('Example-Project', 'continues on error', 'PR build, cm.yml', 'T9')"
+        )
+    rows = {r["Check"]: r for r in shipping.status(s, tmp_path, FR)}
+    assert rows["Gate"] == {
+        "Check": "Gate",
+        "State": "continues on error",
+        "Detail": "PR build, cm.yml, read T9",
+    }

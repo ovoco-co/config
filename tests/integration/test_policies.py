@@ -18,7 +18,7 @@ pytestmark = pytest.mark.integration
 REVIEWERS = "fa4e907d-c16b-4a4c-9dfa-4906e5d171dd"
 LINKING = "40e92b44-2fe1-4dd6-b3d8-74a9c21d0c6e"
 BUILD = "0609b952-1397-4640-95ec-e00a01b2c241"
-PIPELINE = "steps:\n- script: echo checked\n"
+PIPELINE = "steps:\n- script: cm pipeline gate --commit $(Build.SourceVersion)\n"
 
 
 class Server:
@@ -170,6 +170,7 @@ def test_the_check_reads_the_policies_absent_then_present_then_different(
         "Minimum number of reviewers": "absent",
         "Work item linking": "absent",
         build: "absent",
+        "Gate step": f"present: {made.pipeline}, check.yml",
     }
     reviewers = made.make(
         REVIEWERS,
@@ -193,7 +194,7 @@ def test_the_check_reads_the_policies_absent_then_present_then_different(
     )
     before = made.read()
     code, rows = checked(folder, capsys)
-    assert (code, set(rows.values())) == (0, {"present"})
+    assert (code, {v.split(":")[0] for v in rows.values()}) == (0, {"present"})
     assert made.read() == before
     made.change(reviewers, {"creatorVoteCounts": True})
     code, rows = checked(folder, capsys)
@@ -231,9 +232,10 @@ def test_the_write_adds_the_absent_policies_and_leaves_a_changed_one(
         "Minimum number of reviewers": "added",
         "Work item linking": "added",
         build: "present",
+        "Gate step": "present",
     }
     code, rows = checked(folder, capsys)
-    assert (code, set(rows.values())) == (0, {"present"})
+    assert (code, {v.split(":")[0] for v in rows.values()}) == (0, {"present"})
     reviewers = next(
         n
         for n in made.scoped()

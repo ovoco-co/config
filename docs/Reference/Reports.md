@@ -1324,20 +1324,62 @@ The last line reads `The release may ship`, or `The release may not ship`, a col
 
 ## Control Day
 
-`cm governance control` with a day prints the branch's name, `is controlled from`, the day, and the person who decided it. Without a day it prints the record the store has, with the columns `Branch`, `Controlled from`, `Decided by`, `Reason`, and `Recorded at`. Where the store has no such record, it prints `No control change is recorded for`, then the branch's name. A dry run with a day prints the `is controlled from` line too, then `Dry run: nothing written`.
+`cm governance control` with a day prints the branch's name, `is controlled from`, the day, and the person who decided it. With `--commit` or `--tag` it prints the commit, or the release and its commit, in place of the day. A dry run prints the same line, then `Dry run: nothing written`.
 
-## Accepted Commits
+Without a day, a commit, or a tag, it prints `Policy in effect on` and the branch's name, then one line for each part of the branch's policy. The gate prints the same lines under `Decisions:` in the build's log, after the name of the decisions file it read. With `--json` the parts are the entries of one object.
 
-`cm governance settle` prints `Commit`, the first eight characters of the commit's id, `on`, the branch's name, `is accepted by`, and the person's name. With `--withdraw` it prints `The acceptance of commit`, the id, `on`, the branch's name, and `is withdrawn`. A dry run prints the same line, then `Dry run: nothing written`.
+| Line | Contents |
+| --- | --- |
+| `Control` | The control point: the day, the converted commit, or the audited release with its commit and audit reference, with who decided it and the plan reference, `not stated` where none was given. `none` where no control is recorded |
+| `Report period` | The approved report period with the latest end day, by its acceptance, `until` its end day, or `ended` after it. `none` where none is approved |
+| `Closed release` | The newest closed release and the commit its tag marked. `none` where none is closed |
+| `Acceptances` | The acceptances of commits in effect, by identifier, and the count of commits an earlier kit accepted. `none` where there are none |
 
-`cm governance settled` prints a row for each accepted commit of the integration branch, newest first. Where the branch has no accepted commit, it prints `No commit on`, the branch's name, and `is accepted`.
+## Acceptances
+
+`cm governance settle` with a commit, or with `--from` and `--through`, prints `Acceptance`, the new identifier, `proposed for`, the count of its commits, the branch, and the person who proposed it. A table of its commits follows, with the columns `Commit`, `Pull request`, `Status`, and `Date`, then `Evidence:` and the path of the list it wrote, and the command the chief engineer runs to decide it. With `--report` it prints the same first line for a report period, with its end day in place of the count. A dry run prints `Dry run: nothing written` in place of the evidence line.
+
+With a disposition it prints `Acceptance`, the identifier, `on`, the branch, `is`, the disposition, `by`, and the person. After an approval a line names `cm governance decisions`, which brings the decision to the builds. `--reschedule` prints the action's new due day. `--withdraw` prints that the acceptance, or an earlier kit's acceptance of a commit, is withdrawn, and by whom.
+
+`cm governance settled` prints a row for each acceptance of the integration branch, by identifier. Where the branch has none, it prints `No acceptance on` and the branch's name.
 
 | Column | Meaning |
 | --- | --- |
-| `Commit` | The first eight characters of the commit's id |
-| `Accepted by` | The person who accepted the commit |
-| `Reason` | The reason given |
-| `Accepted at` | The time the acceptance was recorded |
+| `Acceptance` | The identifier, `A-` and a number |
+| `Class` | `minor` or `major` |
+| `Disposition` | `proposed`, `approved`, `deferred`, `disapproved`, or `closed` |
+| `Covers` | The count of its commits, or `until` and the end day of a report period |
+| `Owner` | Who owns the corrective action |
+| `Due` | The corrective action's due day |
+| `Action` | `open`, `overdue` once the due day has passed, or `closed` |
+| `Withdrawn by` | The person who withdrew the acceptance, blank where it stands |
+
+A table of the commits an earlier version of the kit accepted on their own follows, where there are any, with the columns `Commit`, `Accepted by`, `Reason`, `Accepted at`, and `Withdrawn by`. With `--json` the acceptances are under `acceptances`, and those commits under `earlier`.
+
+`cm governance findings` lists, after its verdict, each approved acceptance whose corrective action is open, under `Corrective actions open:`, with the columns of `cm governance settled`. With `--json` they are `actions`.
+
+## Closed Release
+
+`cm governance close` prints `Release`, the tag, `on`, the branch, `is closed at commit`, the first eight characters of the commit, and the person. Where the close made an acceptance of the findings accepted at the audit, a line names it. A last line says to load the code and bring the decisions file to the integration branch. With `--withdraw` it prints `The close of`, the tag, the branch, and the person who withdrew it.
+
+The branch list reads a commit the newest closed release reaches as `closed` where its own status does not pass. `cm change list --json` gives each row two more entries: `Own status`, the commit's status judged with no acceptance and no close, and `Acceptance`, the acceptance in effect that covers it, `earlier` for an earlier kit's, or blank.
+
+## Governance Measures
+
+`cm governance measures <tag>` prints `Governance measures of`, the tag, `since`, and the release before it, then a row for each measure, with the columns `Question`, `Measure`, and `Count`.
+
+| Measure | Count |
+| --- | --- |
+| `Commits` | The commits the release adds, by status |
+| `Report days` | The days of an approved report period after the release before, through this release's tag |
+| `Days to settle` | For the flagged commits the kit judged, the mean and the longest days from the first flag to the first passing reading, then the counts settled and not settled |
+| `Corrected` | The flagged commits that read `authorized` now |
+| `Acceptances` | The acceptances that cover the release's commits, by classification and disposition, then their corrective actions open and closed |
+| `Findings` | The release's findings open, accepted, and resolved |
+
+`cm governance measures --trend` prints a row for each release with the columns `Release`, `Flagged`, and `Findings`, then the rows `Mean` and `Standard deviation`.
+
+## Decisions File
 
 `cm governance decisions` prints `Decisions file:` and the path of the file it wrote, then a line that says a build reads it as `cm-decisions.json` in its workspace folder.
 
@@ -1349,9 +1391,13 @@ The last line reads `The release may ship`, or `The release may not ship`, a col
 | `written_at` | The time the file was written |
 | `controlled_from` | The control day, with who decided it, the reason, and when it was recorded. It is `null` where the store has no control day |
 | `controlled_from_commit` | The control commit of a branch converted from Subversion, with who decided it, the reason, and when it was recorded. It is `null` where the store has none |
-| `accepted` | One entry for each accepted commit. An entry has the commit's whole id in `commit` and the person in `by`. Its `reason` and `at` are the reason given and the time of the record |
+| `accepted` | One entry for each commit an acceptance in effect covers. Its `commit` is the commit's whole id. Its `by` is the person who approved the acceptance, and `reason` the justification. Its `at` is the time of the approval, and `acceptance` the identifier, blank for an earlier kit's acceptance |
+| `acceptances` | Each acceptance of the branch whole, by `id`, with its disposition and its commits, withdrawn ones too |
+| `report_until` | The approved report period with the latest end day: its `acceptance` and its `until`. It is `null` where none is approved |
+| `closed_releases` | Each closed release of the branch. An entry has the release's `tag` and the `commit` its tag marked. It names who decided the close and why, the acceptance the close made, and the withdrawal where the close was withdrawn |
+| `releases` | Each release's finding records and baseline confirmation |
 
-A build reads six of these entries. It refuses a file whose `workspace` and `network` are not its settings file's, and one where `branch`, `controlled_from`, `controlled_from_commit`, or `accepted` is missing or in another form, as [Accept A Commit On The Branch](../Tasks/Accept-A-Commit-On-The-Branch.md) gives under Failures. It reads no other entry. The build's log names the file and the control day it read on the line `Decisions:`.
+A build refuses a file whose `workspace` and `network` are not its settings file's, and one where an entry is missing or in another form, as [Accept A Commit On The Branch](../Tasks/Accept-A-Commit-On-The-Branch.md) gives under Failures. It refuses a file whose `accepted` names an acceptance the file does not give as approved or closed, and a `report_until` that names an acceptance the file does not give as approved. The build's log names the file and the decisions it read under `Decisions:`.
 
 ## Warehouse Tables
 

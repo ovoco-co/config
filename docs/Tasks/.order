@@ -27,6 +27,7 @@ Add-The-Deployment-Gate-To-A-Pipeline
 Add-The-Pull-Request-Build-Of-A-Further-Repository
 Set-Up-ATC-On-Your-Workstation
 Bring-The-Decisions-To-The-Builds
+Report-For-A-Set-Period
 Convert-A-Change-Request-Export
 Write-Requirement-Files-From-A-Change-Request-Export
 Branch-And-Open-A-Pull-Request-That-Traces
@@ -43,6 +44,7 @@ Act-On-A-Stopped-Build
 Tag-A-Release
 Load-And-Audit-A-Release
 Run-The-Baseline-Audit
+Close-An-Audited-Release
 Declare-The-Problems-A-Release-Ships-With
 Produce-The-Trace-Reports-Of-A-Release
 Fix-The-File-To-Component-Map

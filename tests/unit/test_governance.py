@@ -216,6 +216,7 @@ def test_control_records_the_day_and_a_second_record_replaces_the_first(
         "Decided by": "Jem",
         "Reason": "Policy turned on",
         "Recorded at": "T1",
+        "Plan": "not stated",
     }
     control.record(ready, tmp_path, "2026-10-08", "Fen", "Corrected", "T2", dry_run=False)
     found = control.current(tmp_path, "DevMaster")
@@ -279,7 +280,17 @@ def test_the_store_keeps_a_control_commit_and_the_converted_commits_of_a_branch(
     commit, converted = found["control_commit"], found["converted_commit"]
     assert (commit.key, [f.name for f in commit.fields], commit.module) == (
         ("branch",),
-        ["branch", "commit_id", "decided_by", "reason", "recorded_at"],
+        [
+            "branch",
+            "commit_id",
+            "decided_by",
+            "reason",
+            "recorded_at",
+            "kind",
+            "tag",
+            "audit",
+            "plan",
+        ],
         "Governance",
     )
     assert (converted.key, [f.name for f in converted.fields], converted.module) == (
@@ -306,6 +317,10 @@ def test_a_control_commit_is_one_the_branch_lists_named_whole_or_by_a_prefix_of_
             "Decided by": "Jem",
             "Reason": "The port",
             "Recorded at": "T1",
+            "Kind": "converted",
+            "Tag": "",
+            "Audit": "",
+            "Plan": "not stated",
         },
     )
     for given, message in (
@@ -359,6 +374,10 @@ def test_the_decisions_file_carries_the_control_commit_and_a_build_takes_it(
         "by": "Jem",
         "reason": "The port",
         "at": "T1",
+        "kind": "converted",
+        "tag": None,
+        "audit": None,
+        "plan": None,
     }
     with store.connect(tmp_path) as db:
         db.execute("DELETE FROM control_commit")

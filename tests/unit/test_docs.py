@@ -346,7 +346,11 @@ def test_the_gate_page_installs_and_runs_the_kit_as_the_template_does() -> None:
     page = DOCS / "Tasks" / "Add-The-Deployment-Gate-To-A-Pipeline.md"
     yaml = next(lines for language, _, lines in blocks(page) if language == "yaml")
     differing = [
-        line for line in yaml if line and not line.startswith("condition:") and line not in printed
+        line
+        for line in yaml
+        if line
+        and not line.startswith("condition:")
+        and line.replace(" --stop", "", 1) not in printed
     ]
     assert differing == []
 

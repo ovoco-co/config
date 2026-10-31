@@ -427,7 +427,8 @@ def test_a_control_commit_the_branch_does_not_list_keeps_no_converted_commit_and
     load_code.load(s, reader, tmp_path, dry_run=False)
     with store.connect(tmp_path) as db:
         db.execute(
-            "INSERT INTO control_commit VALUES ('DevMaster', ?, 'Jem', 'The port', 'T1')",
+            "INSERT INTO control_commit (branch, commit_id, decided_by, reason, recorded_at)"
+            " VALUES ('DevMaster', ?, 'Jem', 'The port', 'T1')",
             ("9" * 40,),
         )
         db.commit()

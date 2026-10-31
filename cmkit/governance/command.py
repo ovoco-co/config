@@ -1,14 +1,26 @@
 """Run the governance commands."""
 
 import json
+import os
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing
 from cmkit.errors import Failure
-from cmkit.governance import approvals, control, findings, settle
+from cmkit.governance import (
+    acceptance,
+    approvals,
+    close,
+    control,
+    findings,
+    measures,
+    policy,
+    settle,
+)
 from cmkit.record import store
 from cmkit.release import audit, history
 from cmkit.status import moment
@@ -28,7 +40,8 @@ FAULTS = (
 )
 
 
-def _now() -> str:
+def now() -> str:
+    """Return the time now, in UTC, to the second."""
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -54,7 +67,7 @@ def assigns(
     short = _guard(
         settings,
         lambda: findings.assign(
-            settings, settings.folder, tag, since, commit, owner, due, _now(), dry_run
+            settings, settings.folder, tag, since, commit, owner, due, now(), dry_run
         ),
     )
     line = f"Finding {short} of {tag} assigned to {owner}, due {due}"
@@ -76,7 +89,7 @@ def accepts(
     if withdraw:
         short = _guard(
             settings,
-            lambda: findings.withdraw(settings, folder, tag, since, commit, _now(), dry_run),
+            lambda: findings.withdraw(settings, folder, tag, since, commit, now(), dry_run),
         )
         line = f"Acceptance withdrawn for finding {short} of {tag}"
     elif not by or not reason:
@@ -85,7 +98,7 @@ def accepts(
         short = _guard(
             settings,
             lambda: findings.accept(
-                settings, folder, tag, since, commit, by, reason, _now(), dry_run
+                settings, folder, tag, since, commit, by, reason, now(), dry_run
             ),
         )
         line = f"Finding {short} of {tag} accepted by {by}"
@@ -98,6 +111,13 @@ def lists(
     """List a release's findings; exit 1 when one is open or overdue."""
     report = _guard(settings, lambda: findings.rows(settings, settings.folder, tag, since))
     code = 0 if report.may_ship else 1
+    actions = [
+        r
+        for r in _guard(settings, lambda: acceptance.rows(settings, settings.folder, now()[:10]))
+        if r["Action"] != "closed"
+        and r["Disposition"] == acceptance.APPROVED
+        and not r["Withdrawn by"]
+    ]
     if as_json:
         body = {
             "tag": report.tag,
@@ -105,6 +125,7 @@ def lists(
             "as_of": report.as_of,
             "may_ship": report.may_ship,
             "rows": report.rows,
+            "actions": actions,
         }
         return code, json.dumps(body, indent=2)
     still = sum(1 for r in report.rows if r["Disposition"] in findings.STOPPING)
@@ -118,6 +139,8 @@ def lists(
         table.render(report.rows, limits={"Reason": 40}),
         verdict,
     ]
+    if actions:
+        lines += ["Corrective actions open:", table.render(actions)]
     return code, "\n".join(lines)
 
 
@@ -137,20 +160,37 @@ def controls(
     dry_run: bool,
     as_json: bool,
     commit: str | None = None,
+    tag: str | None = None,
+    audit: str = "",
+    plan: str = "",
 ) -> tuple[int, str]:
-    """Record the day or the commit the rule governs the integration branch from, or print them."""
+    """Record the day, commit, or audited release the branch is governed from, or print them."""
     try:
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
     branch = settings.integration_branch
+    if tag is not None:
+        if not by or not reason:
+            raise Failure("Give --by and --reason with the tag")
+        marked = _guard(
+            settings,
+            lambda: control.record_tag(
+                settings, settings.folder, tag, by, reason, audit, plan, now(), dry_run
+            ),
+        )
+        line = (
+            f"{branch} is controlled from release {tag}, commit {marked[:8]}, decided by {by};"
+            " the commits it reaches read before control after the next code load"
+        )
+        return 0, "\n".join([line, *([DRY] if dry_run else [])])
     if commit is not None:
         if not by or not reason:
             raise Failure("Give --by and --reason with the commit")
         whole = _guard(
             settings,
             lambda: control.record_commit(
-                settings, settings.folder, commit, by, reason, _now(), dry_run
+                settings, settings.folder, commit, by, reason, now(), dry_run, plan
             ),
         )
         line = f"{branch} is controlled from commit {whole}, decided by {by}"
@@ -158,22 +198,17 @@ def controls(
     if day is None and (by or reason):
         raise Failure("Give the day before --by and --reason")
     if day is None:
-        found = _guard(settings, lambda: control.current(settings.folder, branch))
+        found = _guard(settings, lambda: policy.lines(settings.folder, branch, now()[:10]))
         if as_json:
-            return 0, json.dumps(found, indent=2)
-        held = _guard(settings, lambda: control.current_commit(settings.folder, branch))
-        lines = [table.render([found])] if found is not None else []
-        if held is not None:
-            lines.append(
-                f"{branch} is controlled from commit {held['Commit']},"
-                f" decided by {held['Decided by']}: {held['Reason']}"
-            )
-        return 0, "\n".join(lines or [f"No control change is recorded for {branch}"])
+            return 0, json.dumps(dict(found), indent=2)
+        return 0, "\n".join(
+            [f"Policy in effect on {branch}", *(f"{part}: {text}" for part, text in found)]
+        )
     if not by or not reason:
         raise Failure("Give --by and --reason with the day")
     _guard(
         settings,
-        lambda: control.record(settings, settings.folder, day, by, reason, _now(), dry_run),
+        lambda: control.record(settings, settings.folder, day, by, reason, now(), dry_run, plan),
     )
     line = f"{branch} is controlled from {day}, decided by {by}"
     return 0, "\n".join([line, *([DRY] if dry_run else [])])
@@ -187,41 +222,270 @@ def _branch(settings: settings_module.Settings) -> str:
     return settings.integration_branch
 
 
-def settles(
-    settings: settings_module.Settings,
-    commit: str,
-    by: str | None,
-    reason: str | None,
-    withdraw: bool,
-    dry_run: bool,
-) -> tuple[int, str]:
-    """Record a person's acceptance of a commit on the integration branch, or withdraw it."""
+@dataclass(frozen=True)
+class Settle:
+    """What `cm governance settle` was given: the commit or acceptance, the run, and the options."""
+
+    named: str | None = None
+    start: str | None = None
+    through: str | None = None
+    by: str | None = None
+    reason: str | None = None
+    classification: str | None = None
+    cause: str | None = None
+    action: str | None = None
+    owner: str | None = None
+    due: str | None = None
+    description: str | None = None
+    limitations: str | None = None
+    closure: str | None = None
+    decision: str | None = None
+    repository: str | None = None
+    report: bool = False
+    until: str | None = None
+    dry_run: bool = False
+
+
+DECISIONS = {
+    "approve": acceptance.APPROVED,
+    "defer": acceptance.DEFERRED,
+    "disapprove": acceptance.DISAPPROVED,
+    "close": acceptance.CLOSED,
+}
+
+
+def hint(command: str, repository: str | None) -> str:
+    """Return a command a message suggests, with the further repository it was run for."""
+    return f"{command} --repository {repository}" if repository else command
+
+
+def _fields(asked: Settle) -> acceptance.Fields:
+    wanted = {
+        "--reason": asked.reason,
+        "--classification": asked.classification,
+        "--cause": asked.cause,
+        "--action": asked.action,
+        "--owner": asked.owner,
+        "--due": asked.due,
+    }
+    missing = [name for name, value in wanted.items() if not value]
+    if missing:
+        raise Failure(f"Give {', '.join(missing)} with the commits; each acceptance has them")
+    return acceptance.Fields(
+        classification=str(asked.classification),
+        justification=str(asked.reason),
+        cause=str(asked.cause),
+        action=str(asked.action),
+        owner=str(asked.owner),
+        due=str(asked.due),
+        description=asked.description or "",
+        limitations=asked.limitations or "",
+        closure=asked.closure or "When the corrective action is done",
+    )
+
+
+def _run_of(settings: settings_module.Settings, start: str, through: str) -> list[str]:
+    try:
+        collection, project = settings.require_work_tracking()
+        repository = settings.require_repository()
+    except settings_module.SettingMissing as error:
+        raise Failure(str(error)) from error
+    token = os.environ.get(settings.token_variable)
+    if not token:
+        raise Failure(f"Environment variable {settings.token_variable} is not set")
+    client = Client(collection, token)
+    with store.connect(settings.folder) as db:
+        named = [
+            settle.matching(db, repository, settings.integration_branch, c)
+            for c in (start, through)
+        ]
+    for given, found in zip((start, through), named, strict=True):
+        problem = settle.unfound(given, found, settings.integration_branch)
+        if problem:
+            raise settle.Refused(problem)
+    try:
+        repository_id, _ = client.repository(project, repository)
+        return acceptance.run(client, project, repository_id, named[0][0], named[1][0])
+    except (CredentialRefused, Unreachable, ServerError) as error:
+        raise Failure(str(error)) from error
+
+
+def _proposed(settings: settings_module.Settings, asked: Settle) -> tuple[int, str]:
+    if not asked.by:
+        raise Failure("Give --by, the person who proposes the acceptance")
+    fields = _fields(asked)
+    if asked.report:
+        if asked.named or asked.start or asked.through:
+            raise Failure("--report takes no commit")
+        if not asked.until:
+            raise Failure("Give --until, the last day of the report period, with --report")
+        until = asked.until
+        proposal = _guard(
+            settings,
+            lambda: acceptance.propose(
+                settings, settings.folder, [], fields, str(asked.by), now(), asked.dry_run, until
+            ),
+        )
+        lines = [
+            f"Acceptance {proposal.id} proposed for a report period on"
+            f" {settings.integration_branch} until {until}, by {asked.by}",
+            *([DRY] if asked.dry_run else [f"Evidence: {proposal.evidence}"]),
+            "The chief engineer decides it: "
+            + hint(f"cm governance settle {proposal.id} --approve --by <name>", asked.repository),
+        ]
+        return 0, "\n".join(lines)
+    if asked.start or asked.through:
+        if not (asked.start and asked.through) or asked.named:
+            raise Failure("Give --from and --through together, with no commit")
+        commits = _guard(settings, lambda: _run_of(settings, str(asked.start), str(asked.through)))
+    else:
+        commits = [str(asked.named)]
+    proposal = _guard(
+        settings,
+        lambda: acceptance.propose(
+            settings, settings.folder, commits, fields, str(asked.by), now(), asked.dry_run
+        ),
+    )
+    shown = [{k: r[k] for k in ("Commit", "Pull request", "Status", "Date")} for r in proposal.rows]
+    lines = [
+        f"Acceptance {proposal.id} proposed for {len(shown)} commits on"
+        f" {settings.integration_branch} by {asked.by}",
+        table.render(shown),
+        *([DRY] if asked.dry_run else [f"Evidence: {proposal.evidence}"]),
+        "The chief engineer decides it: "
+        + hint(f"cm governance settle {proposal.id} --approve --by <name>", asked.repository),
+    ]
+    return 0, "\n".join(lines)
+
+
+def settles(settings: settings_module.Settings, asked: Settle) -> tuple[int, str]:
+    """Propose an acceptance, record its disposition, set a new due day, or withdraw it."""
     branch = _branch(settings)
     folder = settings.folder
-    if withdraw:
-        if by or reason:
-            raise Failure("--withdraw takes the commit alone")
-        whole = _guard(settings, lambda: settle.withdraw(settings, folder, commit, dry_run))
-        line = f"The acceptance of commit {whole[:8]} on {branch} is withdrawn"
-    else:
-        if not by or not reason:
-            raise Failure("Give --by and --reason with the commit")
-        whole = _guard(
-            settings, lambda: settle.record(settings, folder, commit, by, reason, _now(), dry_run)
+    named = asked.named or ""
+    if asked.decision is None:
+        if acceptance.is_identifier(named):
+            raise Failure(
+                f"Give {named} one of --approve, --defer, --disapprove, --close, --reschedule,"
+                " or --withdraw"
+            )
+        return _proposed(settings, asked)
+    if not asked.by:
+        raise Failure(f"Give --by, the person who decides, with --{asked.decision}")
+    by = asked.by
+    if asked.decision == "withdraw":
+        found = _guard(
+            settings,
+            lambda: acceptance.withdraw(settings, folder, named, by, now(), asked.dry_run),
         )
-        line = f"Commit {whole[:8]} on {branch} is accepted by {by}"
-    return 0, "\n".join([line, *([DRY] if dry_run else [])])
+        what = found if acceptance.is_identifier(found) else f"the acceptance of commit {found[:8]}"
+        line = f"{what[0].upper()}{what[1:]} on {branch} is withdrawn by {by}"
+        return 0, "\n".join([line, *([DRY] if asked.dry_run else [])])
+    if not acceptance.is_identifier(named):
+        raise Failure(f"--{asked.decision} takes an acceptance's identifier, such as A-1")
+    if asked.decision == "reschedule":
+        if not asked.due:
+            raise Failure("Give --due, the new due day, with --reschedule")
+        due = asked.due
+        _guard(
+            settings,
+            lambda: acceptance.reschedule(settings, folder, named, due, by, now(), asked.dry_run),
+        )
+        line = f"The corrective action of {named} on {branch} is due {due}, set by {by}"
+        return 0, "\n".join([line, *([DRY] if asked.dry_run else [])])
+    disposition = DECISIONS[asked.decision]
+    _guard(
+        settings,
+        lambda: acceptance.decide(
+            settings, folder, named, disposition, by, asked.reason or "", now(), asked.dry_run
+        ),
+    )
+    line = f"Acceptance {named} on {branch} is {disposition} by {by}"
+    after = (
+        [
+            "Write the decisions file and bring it to the integration branch: "
+            + hint("cm governance decisions", asked.repository)
+        ]
+        if disposition == acceptance.APPROVED and not asked.dry_run
+        else []
+    )
+    return 0, "\n".join([line, *([DRY] if asked.dry_run else after)])
 
 
 def settled(settings: settings_module.Settings, as_json: bool) -> tuple[int, str]:
-    """List the commits on the integration branch that a person accepted."""
+    """List the acceptances of the integration branch, then the commits an earlier kit accepted."""
     branch = _branch(settings)
-    rows = _guard(settings, lambda: settle.rows(settings, settings.folder))
+    today = now()[:10]
+    found = _guard(settings, lambda: acceptance.rows(settings, settings.folder, today))
+    earlier = _guard(settings, lambda: acceptance.earlier(settings, settings.folder))
+    if as_json:
+        return 0, json.dumps({"acceptances": found, "earlier": earlier}, indent=2)
+    if not found and not earlier:
+        return 0, f"No acceptance on {branch}"
+    lines = [table.render(found)] if found else [f"No acceptance on {branch}"]
+    if earlier:
+        lines += ["", "Commits an earlier kit accepted on their own:", table.render(earlier)]
+    return 0, "\n".join(lines)
+
+
+def closes(
+    settings: settings_module.Settings,
+    tag: str,
+    by: str | None,
+    reason: str | None,
+    classification: str,
+    withdraw: bool,
+    dry_run: bool,
+    repository: str | None = None,
+) -> tuple[int, str]:
+    """Close an audited release, or withdraw its close."""
+    branch = _branch(settings)
+    folder = settings.folder
+    if withdraw:
+        if not by:
+            raise Failure("Give --by, the person who withdraws the close")
+        named = by
+        _guard(settings, lambda: close.withdraw(settings, folder, tag, named, now(), dry_run))
+        line = f"The close of {tag} on {branch} is withdrawn by {by}"
+        return 0, "\n".join([line, *([DRY] if dry_run else [])])
+    if not by or not reason:
+        raise Failure("Give --by and --reason with the tag")
+    decider, why = by, reason
+    closed = _guard(
+        settings,
+        lambda: close.close(settings, folder, tag, decider, why, classification, now(), dry_run),
+    )
+    lines = [f"Release {tag} on {branch} is closed at commit {closed.commit[:8]}, by {by}"]
+    if closed.acceptance:
+        lines.append(f"The findings accepted at its audit are acceptance {closed.acceptance}")
+    lines += (
+        [DRY]
+        if dry_run
+        else [
+            "Load the code, then write the decisions file and bring it to the integration branch: "
+            + hint("cm governance decisions", repository)
+        ]
+    )
+    return 0, "\n".join(lines)
+
+
+def measured(
+    settings: settings_module.Settings, tag: str | None, trend: bool, as_json: bool
+) -> tuple[int, str]:
+    """Print a release's governance measures, or the trend across the releases the store has."""
+    _branch(settings)
+    if trend:
+        rows = _guard(settings, lambda: measures.trend(settings, settings.folder))
+        return 0, table.render(rows, as_json=as_json)
+    if not tag:
+        raise Failure("Give a tag or --trend")
+    named = tag
+    rows = _guard(settings, lambda: measures.release(settings, settings.folder, named))
     if as_json:
         return 0, json.dumps(rows, indent=2)
-    if not rows:
-        return 0, f"No commit on {branch} is accepted"
-    return 0, table.render(rows, limits={"Reason": 48})
+    since = _guard(settings, lambda: audit.rows(settings, settings.folder, named, None).since)
+    head = f"Governance measures of {tag} since {since or 'the start'}"
+    return 0, "\n".join([head, table.render(rows)])
 
 
 def decisions(settings: settings_module.Settings, further: str = "") -> tuple[int, str]:
@@ -230,7 +494,7 @@ def decisions(settings: settings_module.Settings, further: str = "") -> tuple[in
     Outcomes: a further repository's file in a folder of its name, so each has its own.
     """
     _branch(settings)
-    path = _guard(settings, lambda: settle.export(settings, settings.folder, _now(), further))
+    path = _guard(settings, lambda: settle.export(settings, settings.folder, now(), further))
     lines = [
         f"Decisions file: {path}",
         f"A build reads it as {settle.IN_A_BUILD} in its workspace folder",

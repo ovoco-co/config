@@ -14,6 +14,7 @@ from cmkit import sheet, table
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing as change_listing
 from cmkit.errors import Failure
+from cmkit.governance import measures
 from cmkit.record import numstat, store
 from cmkit.release import (
     audit,
@@ -169,6 +170,11 @@ def audits(
     _ready(settings)
     report = _build(lambda: audit.rows(settings, settings.folder, tag, since, iteration))
     path = audit.record(settings, settings.folder, report, _now())
+    branch = settings.branch_of(report.repository) or settings.integration_branch
+    with store.connect(settings.folder) as db:
+        measures.note(
+            db, branch, [r for r in report.rows if r["Status"] != audit.OFF_BRANCH], _now()
+        )
     if as_json:
         body = {
             "tag": report.tag,

@@ -8,7 +8,7 @@ The link step runs in the build of a pull request. It reads the name of the pull
 
 The gate runs in a build of the integration branch. It runs Record's work item load and code load, applies Change's rule to the commit being built and to each commit of the branch beneath it, and prints the built commit's row and the rows it flags. It writes an evidence file under `output/evidence` and a gate run record in the store. It exits 0 when each of those commits has a status that passes, 1 when one has another status, and 2 when it could not judge. [Reports](../Reference/Reports.md) lists the statuses under Branch List. A pipeline that runs the gate before its deploy step stops on a build with a commit that has no approved change behind it.
 
-A build makes a store of its own, so the gate reads the control day and the accepted commits from the file `cm-decisions.json` at the top of the repository. [Accept A Commit On The Branch](../Tasks/Accept-A-Commit-On-The-Branch.md) shows how the file gets there.
+A build makes a store of its own, so the gate reads the governance decisions from the file `cm-decisions.json` at the top of the repository. [Bring The Decisions To The Builds](../Tasks/Bring-The-Decisions-To-The-Builds.md) shows how the file gets there.
 
 The audit command lists each completed pull request with its approvals. It flags a pull request that was bypassed, links no change, or lacks an approval from another person. Whether a change is tested is ATC's to say. Where the settings file names ATC's evidence store, the audit shows the result of each pull request's latest ATC run.
 

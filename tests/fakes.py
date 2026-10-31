@@ -50,6 +50,7 @@ class FakeReader:
         self.definitions: dict[int, str] = {
             14: fixture("policies/build-definition-14.json")["name"]
         }
+        self.pipeline_file = PIPELINE_FILE
         self.code_history: dict[str, list[str]] = {}
         self.created_policies: list[dict[str, Any]] = []
         self.repositories: dict[str, dict[str, Any]] = {}
@@ -259,6 +260,15 @@ class FakeReader:
     def build_definition_id(self, project: str, name: str) -> int | None:
         return next((i for i, n in self.definitions.items() if n == name), None)
 
+    def build_definition(self, project: str, name: str) -> dict[str, Any] | None:
+        found = self.build_definition_id(project, name)
+        if found is None:
+            return None
+        return {"id": found, "name": name, "process": {"yamlFilename": "cm-pipeline.yml"}}
+
+    def file_text(self, project: str, repository_id: str, path: str, branch: str) -> str | None:
+        return self.pipeline_file if path == "cm-pipeline.yml" else None
+
     def group_id(self, project: str, group: str) -> str | None:
         wanted = f"[{project}]\\{group}".casefold()
         return next((i for i, n in self.identities.items() if n.casefold() == wanted), None)
@@ -384,6 +394,12 @@ class FakeClient:
     def build_definition_id(self, project: str, name: str) -> int | None:
         return self.reader.build_definition_id(project, name)
 
+    def build_definition(self, project: str, name: str) -> dict[str, Any] | None:
+        return self.reader.build_definition(project, name)
+
+    def file_text(self, project: str, repository_id: str, path: str, branch: str) -> str | None:
+        return self.reader.file_text(project, repository_id, path, branch)
+
     def group_id(self, project: str, group: str) -> str | None:
         return self.reader.group_id(project, group)
 
@@ -451,6 +467,16 @@ class FakeClient:
 
 
 BENEATH = ("d4208c47", "252eb124", "0ad769a7")
+PIPELINE_FILE = """trigger: none
+steps:
+  - script: $(CM_ENV)/bin/cm pipeline link --pull-request $(System.PullRequest.PullRequestId)
+    displayName: Link the pull request to its change
+
+  - script: $(CM_ENV)/bin/cm pipeline gate --commit $(Build.SourceVersion)
+    displayName: Stop the build when the change is not approved
+    env:
+      CM_TOKEN: $(cm-token)
+"""
 
 
 def accept_beneath(

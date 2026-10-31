@@ -11,129 +11,161 @@ For the monthly status report, which the project manager reads, take the change 
 
 ## Steps
 
-1. Load the work items, then the commits and the pull requests, so the reports describe the server as it stands. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second in its step that loads the commits on the integration branch. Where both ran in this session already, the step is done.
+### Load The Records
 
-2. Print the change status report.
+Load the work items, then the commits and the pull requests, so the reports describe the server as it stands. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second in its step that loads the commits on the integration branch. Where both ran in this session already, the step is done.
 
-   PowerShell:
+### Print The Change Status Report
 
-   ```powershell
-   cm status changes
-   ```
+Print the change status report.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm status changes
-   ```
+```powershell
+cm status changes
+```
 
-   The first line reads `As of`, then the time of the work item load. Under it is a table with one row for a change. The last line reads `File:`, then the path of the CSV file the kit wrote.
+Bash:
 
-   To list one kind of change, add `--type` with `Feature` or `Bug`. To list the changes in one state, add `--state` with the state's name.
+```bash
+cm status changes
+```
 
-   PowerShell:
+The first line reads `As of`, then the time of the work item load. Under it is a table with one row for a change. The last line reads `File:`, then the path of the CSV file the kit wrote.
 
-   ```powershell
-   cm status changes --type Bug
-   ```
+To list one kind of change, add `--type` with `Feature` or `Bug`. To list the changes in one state, add `--state` with the state's name.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm status changes --type Bug
-   ```
+```powershell
+cm status changes --type Bug
+```
 
-3. Print the approved changes report.
+Bash:
 
-   PowerShell:
+```bash
+cm status changes --type Bug
+```
 
-   ```powershell
-   cm status approved
-   ```
+### Print The Approved Changes Report
 
-   Bash:
+Print the approved changes report.
 
-   ```bash
-   cm status approved
-   ```
+PowerShell:
 
-   The table lists the changes that are in the approved state as of the work item load, oldest approval first, with the days since each approval. A change that was approved and has since moved on to a later state, such as `Active`, is off this table. The change status report still shows who approved it and when.
+```powershell
+cm status approved
+```
 
-   To list the approved changes of one increment, add `--iteration` with the increment's iteration path, as [Placeholders](../Reference/Placeholders.md) gives `<iteration-path>`. The table then has the approved changes whose iteration path is the one given or one below it.
+Bash:
 
-   PowerShell:
+```bash
+cm status approved
+```
 
-   ```powershell
-   cm status approved --iteration '<iteration-path>'
-   ```
+The table lists the changes that are in the approved state as of the work item load, oldest approval first, with the days since each approval. A change that was approved and has since moved on to a later state, such as `Active`, is off this table. The change status report still shows who approved it and when.
 
-   Bash:
+To list the approved changes of one increment, add `--iteration` with the increment's iteration path, as [Placeholders](../Reference/Placeholders.md) gives `<iteration-path>`. The table then has the approved changes whose iteration path is the one given or one below it.
 
-   ```bash
-   cm status approved --iteration '<iteration-path>'
-   ```
+PowerShell:
 
-4. Print the peer review report.
+```powershell
+cm status approved --iteration '<iteration-path>'
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm status reviews
-   ```
+```bash
+cm status approved --iteration '<iteration-path>'
+```
 
-   Bash:
+### Print The Peer Review Report
 
-   ```bash
-   cm status reviews
-   ```
+Print the peer review report.
 
-   The first line gives the time of the code load. The table has one row for a completed pull request, and its `Review` column reads `reviewed`, `self-approved`, or `no approval`. `reviewed` says that a person other than the one who opened the pull request approved it, and no more. The unit test audit says whether that vote counted for the team lead group or the project lead group, and whether the pull request links a change, so give the team lead the audit beside this report, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives it.
+PowerShell:
 
-5. Where your Features name their design documents, print the Features that name none. The settings file's `design_document_field` line names the field, as [Settings File](../Reference/Settings-File.md) gives it, and the work item load in the first step reads it.
+```powershell
+cm status reviews
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm status design-documents
-   ```
+```bash
+cm status reviews
+```
 
-   Bash:
+The first line gives the time of the code load. The table has one row for a completed pull request, and its `Review` column reads `reviewed`, `self-approved`, or `no approval`. `reviewed` says that a person other than the one who opened the pull request approved it, and no more. The unit test audit says whether that vote counted for the team lead group or the project lead group, and whether the pull request links a change, so give the team lead the audit beside this report, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives it.
 
-   ```bash
-   cm status design-documents
-   ```
+### Print The Features That Name No Design Document
 
-   The table has one row for each Feature, not withdrawn, that names no design document, with its title and state. Follow up each one with the Feature's owner. Where each Feature names one, the table reads `(no rows)`.
+Where your Features name their design documents, print the Features that name none. The settings file's `design_document_field` line names the field, as [Settings File](../Reference/Settings-File.md) gives it, and the load under Load The Records reads it.
 
-6. To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the `code` section and the `tracked_files` section, as [Settings File](../Reference/Settings-File.md) gives them under Code Section and Tracked Files Section. A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit an earlier files load read.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm status design-documents
+```
 
-   ```powershell
-   cm record load files
-   ```
+Bash:
 
-   Bash:
+```bash
+cm status design-documents
+```
 
-   ```bash
-   cm record load files
-   ```
+The table has one row for each Feature, not withdrawn, that names no design document, with its title and state. Follow up each one with the Feature's owner. Where each Feature names one, the table reads `(no rows)`.
 
-   The load report's `Counted` line gives the commits whose counts it read, and `Not counted` the commits the clone could not give. Then count the release's lines. `<tag>` is the release's tag.
+### Count The Lines Of Code
 
-   PowerShell:
+To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the `code` section and the `tracked_files` section, as [Settings File](../Reference/Settings-File.md) gives them under Code Section and Tracked Files Section. A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit an earlier files load read.
 
-   ```powershell
-   cm status lines --release <tag>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm record load files
+```
 
-   ```bash
-   cm status lines --release <tag>
-   ```
+Bash:
 
-   The table has a row for each language of the product's source, with the files and the lines added and removed, then the total, then a row for each other class of file. The counts cover the merge commits of pull requests, so a commit made straight to the integration branch is not counted. The table counts only the commits the files load counted, and a line under it names each commit it did not. To count a period in place of a release, give `--period` with the first and the last day, as `--period 2026-10-01:2026-10-31`. The days are those of the server's times, in UTC, so a pull request completed late in the evening in a time zone behind UTC counts on the next day.
+```bash
+cm record load files
+```
+
+The load report's `Counted` line gives the commits whose counts it read, and `Not counted` the commits the clone could not give. Then count the release's lines. `<tag>` is the release's tag.
+
+PowerShell:
+
+```powershell
+cm status lines --release <tag>
+```
+
+Bash:
+
+```bash
+cm status lines --release <tag>
+```
+
+The table has a row for each language of the product's source, with the files and the lines added and removed, then the total, then a row for each other class of file. The counts cover the merge commits of pull requests, so a commit made straight to the integration branch is not counted. The table counts only the commits the files load counted, and a line under it names each commit it did not. To count a period in place of a release, give `--period` with the first and the last day, as `--period 2026-10-01:2026-10-31`. The days are those of the server's times, in UTC, so a pull request completed late in the evening in a time zone behind UTC counts on the next day.
+
+### Print The Governance Measures
+
+For each release since the last report, print its governance measures, and the trend across the releases. `<tag>` is the release's tag.
+
+PowerShell:
+
+```powershell
+cm governance measures <tag>
+cm governance measures --trend
+```
+
+Bash:
+
+```bash
+cm governance measures <tag>
+cm governance measures --trend
+```
+
+The first prints `Governance measures of`, the tag, and the release before it, then a row for each measure, by the question it answers. The second prints each release's flagged commits and findings, then their mean and standard deviation. [Reports](../Reference/Reports.md) gives each row under Governance Measures.
 
 ## Check
 

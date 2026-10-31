@@ -14,6 +14,7 @@ DECISIONS = frozenset(
         "control_change",
         "control_commit",
         "commit_acceptance",
+        "acceptance",
         "finding",
         "release_decision",
         "transfer",

@@ -26,7 +26,8 @@ These steps replace, add, or refuse when run again.
 | [Declare The Problems A Release Ships With](Tasks/Declare-The-Problems-A-Release-Ships-With.md) | A second run leaves the first declaration as it was, and lists it with each problem's state now |
 | [Write The Software Version Description](Tasks/Write-The-Software-Version-Description.md) | A second load of the values sheet replaces the rows of each tag it has. A second description writes one more file beside the first |
 | [Record The Software Bill Of Materials](Tasks/Record-The-Software-Bill-Of-Materials.md) | A second record of a tag's bill of materials replaces the first. The comparisons change no record |
-| [Record The Control Change](Tasks/Record-The-Control-Change.md), [Accept A Commit On The Branch](Tasks/Accept-A-Commit-On-The-Branch.md), and the decisions of [Run The Baseline Audit](Tasks/Run-The-Baseline-Audit.md) and [Record Scan Results And The Promotion Decision](Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) | A second decision replaces the first, with its name, reason, and time |
+| [Record The Control Change](Tasks/Record-The-Control-Change.md), [Close An Audited Release](Tasks/Close-An-Audited-Release.md), and the decisions of [Run The Baseline Audit](Tasks/Run-The-Baseline-Audit.md) and [Record Scan Results And The Promotion Decision](Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) | A second decision replaces the first, with its name, reason, and time |
+| [Accept A Commit On The Branch](Tasks/Accept-A-Commit-On-The-Branch.md) and [Report For A Set Period](Tasks/Report-For-A-Set-Period.md) | A second proposal makes another acceptance with the next identifier. The kit refuses a proposal of a commit an acceptance in effect covers, and a disposition that does not follow the one the acceptance has |
 | [Record What A Site Should Run](Tasks/Record-What-A-Site-Should-Run.md), [Register The Shared Services](Tasks/Register-The-Shared-Services.md), [Fix The File To Component Map](Tasks/Fix-The-File-To-Component-Map.md), [Record A Deliverable Submission](Tasks/Record-A-Deliverable-Submission.md), [Record Scan Results And The Promotion Decision](Tasks/Record-Scan-Results-And-The-Promotion-Decision.md), and [Record And Verify Media](Tasks/Record-And-Verify-Media.md) | A second load replaces what the store has with the sheet or folder, and removes each row you left off |
 | [Read And Compare The Database Designs](Tasks/Read-And-Compare-The-Database-Designs.md) | A second reading of the same database, side, and tag replaces the first. A second comparison writes one more evidence file |
 | [Audit The Database Design Of A Release](Tasks/Audit-The-Database-Design-Of-A-Release.md) | A second audit writes one more evidence file |
@@ -66,8 +67,8 @@ To update the record before a report, run the loads and the collect one after an
 | --- | --- | --- |
 | [Load The Work Items](Tasks/Load-The-Work-Items.md) | Bring the work items and their state history into the store | Configuration management lead or analyst |
 | [Check A Branch Before Integration Testing](Tasks/Check-A-Branch-Before-Integration-Testing.md) | List the integration branch's commits with the change behind each | Configuration management lead or analyst |
-| [Record The Control Change](Tasks/Record-The-Control-Change.md) | Record the day from which the rule governs the integration branch | Configuration management lead |
-| [Accept A Commit On The Branch](Tasks/Accept-A-Commit-On-The-Branch.md) | Record a person's acceptance of a flagged commit, and give the decision to the builds | Configuration management lead |
+| [Record The Control Change](Tasks/Record-The-Control-Change.md) | Record the day, the audited release, or the converted commit from which the rule governs the integration branch | Configuration management lead |
+| [Accept A Commit On The Branch](Tasks/Accept-A-Commit-On-The-Branch.md) | Correct a flagged commit, or record an acceptance of it or of a run that the chief engineer approves | Configuration management lead |
 | [Run The Gate From Your Terminal](Tasks/Run-The-Gate-From-Your-Terminal.md) | See what a build of a commit would do, before a release or when a build has stopped | Configuration management lead |
 
 ## Pipeline Setup
@@ -91,6 +92,7 @@ The project administrator sets up the project first, and the pipeline engineer d
 | [Add The Pull Request Build Of A Further Repository](Tasks/Add-The-Pull-Request-Build-Of-A-Further-Repository.md) | Give a repository beside the code repository its own pull request build, policies, and gate | Pipeline engineer |
 | [Set Up ATC On Your Workstation](Tasks/Set-Up-ATC-On-Your-Workstation.md) | Install ATC from a folder, and the check that runs before each commit | Developer |
 | [Bring The Decisions To The Builds](Tasks/Bring-The-Decisions-To-The-Builds.md) | Write the decisions file and bring it to the integration branch with the chief engineer's approval | Configuration management lead |
+| [Report For A Set Period](Tasks/Report-For-A-Set-Period.md) | Let the gate report a flagged commit and not stop the build, for a period that ends by itself | Configuration management lead |
 
 ## Change Requests
 
@@ -146,6 +148,7 @@ Several commands together say whether a release is ready. [Baselines And Audits]
 | --- | --- | --- |
 | [Load And Audit A Release](Tasks/Load-And-Audit-A-Release.md) | Load a release's tag, list what the release installs, and audit it | Configuration management lead |
 | [Run The Baseline Audit](Tasks/Run-The-Baseline-Audit.md) | Audit a release, settle its findings, see whether it may ship, and confirm its baseline | Configuration management lead |
+| [Close An Audited Release](Tasks/Close-An-Audited-Release.md) | Close a release whose audit is decided, so the gate judges only the commits after it | Configuration management lead |
 | [Declare The Problems A Release Ships With](Tasks/Declare-The-Problems-A-Release-Ships-With.md) | Record, once, the problems open on the release's day, and read them beside their states now | Configuration management lead |
 | [Produce The Trace Reports Of A Release](Tasks/Produce-The-Trace-Reports-Of-A-Release.md) | Report a release's requirements with their code, tests, design, changes, and parents, from ATC's runs | Configuration management lead |
 | [Fix The File To Component Map](Tasks/Fix-The-File-To-Component-Map.md) | Load the map from a file to its component, and add a line for an unmapped file | Database designer |

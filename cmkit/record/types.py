@@ -809,13 +809,15 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("decided_by", "text", "Who decided the day."),
             Field("reason", "text", "Why the day was chosen."),
             Field("recorded_at", "text", "When the row was written."),
+            Field("plan", "text", "The part of the program's CM plan that names the milestone."),
         ),
     ),
     RecordType(
         name="control_commit",
         description=(
-            "The commit from which the rule governs a converted branch, and who decided it."
-            " The commits it reaches are the branch's converted commits."
+            "The commit from which the rule governs the branch, and who decided it: a converted"
+            " branch's, or the commit of a release audited before the kit. The commits it reaches"
+            " are kept as the branch's converted commits."
         ),
         loader="governance",
         key=("branch",),
@@ -825,6 +827,15 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("decided_by", "text", "Who decided the commit."),
             Field("reason", "text", "Why the commit was chosen."),
             Field("recorded_at", "text", "When the row was written."),
+            Field(
+                "kind",
+                "text",
+                "`converted`, where its commits read converted, or `audited release`, where they"
+                " read before control.",
+            ),
+            Field("tag", "text", "The audited release's tag, for that kind."),
+            Field("audit", "text", "Where the record of the earlier audit is kept."),
+            Field("plan", "text", "The part of the program's CM plan that names the milestone."),
         ),
     ),
     RecordType(
@@ -842,15 +853,145 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="commit_acceptance",
-        description="A named person's acceptance of a flagged commit on the integration branch.",
+        description=(
+            "A flagged commit on the integration branch that an acceptance covers, or that an"
+            " earlier kit accepted on its own."
+        ),
+        loader="governance",
+        key=("branch", "commit_id", "acceptance_id"),
+        fields=(
+            Field(
+                "branch",
+                "text",
+                "The integration branch. With `commit_id` and `acceptance_id`, the key.",
+            ),
+            Field("commit_id", "text", "The commit's id."),
+            Field(
+                "accepted_by", "text", "Who approved the acceptance, or who accepted the commit."
+            ),
+            Field("reason", "text", "Why it was accepted: the acceptance's justification."),
+            Field("accepted_at", "text", "When it was approved or accepted."),
+            Field(
+                "acceptance_id",
+                "text",
+                "The acceptance that covers the commit, `A-` and a number, or blank for a commit"
+                " an earlier kit accepted on its own.",
+            ),
+            Field("status", "text", "The commit's status in the branch list when it was proposed."),
+            Field(
+                "withdrawn_by", "text", "Who withdrew an earlier kit's acceptance of the commit."
+            ),
+            Field("withdrawn_at", "text", "When it was withdrawn."),
+        ),
+    ),
+    RecordType(
+        name="closed_release",
+        description=(
+            "A release of the integration branch whose audit is decided, closed as the team's"
+            " internal baseline, so the gate judges only the commits after it."
+        ),
+        loader="governance",
+        key=("branch", "tag"),
+        fields=(
+            Field("branch", "text", "The integration branch. With `tag`, the key."),
+            Field("tag", "text", "The release's tag."),
+            Field("commit_id", "text", "The commit the tag marked when the release was closed."),
+            Field("decided_by", "text", "Who decided the close."),
+            Field("reason", "text", "Why."),
+            Field(
+                "acceptance_id",
+                "text",
+                "The acceptance made of the findings accepted at the audit, if any.",
+            ),
+            Field("recorded_at", "text", "When the close was recorded."),
+            Field("withdrawn_by", "text", "Who withdrew the close."),
+            Field("withdrawn_at", "text", "When it was withdrawn."),
+        ),
+    ),
+    RecordType(
+        name="closed_commit",
+        description=(
+            "A commit the newest closed release's commit reaches, from the server's history of"
+            " that commit. Where its own status does not pass, it reads closed in the branch list."
+        ),
+        loader="code",
+        key=("branch", "commit_id"),
+        fields=(
+            Field("branch", "text", "The integration branch. With `commit_id`, the key."),
+            Field("commit_id", "text", "The commit's whole id."),
+        ),
+    ),
+    RecordType(
+        name="commit_flag",
+        description=(
+            "The first time the kit judged a commit of the integration branch flagged, and the"
+            " first time after that it read the commit as passing."
+        ),
         loader="governance",
         key=("branch", "commit_id"),
         fields=(
             Field("branch", "text", "The integration branch. With `commit_id`, the key."),
-            Field("commit_id", "text", "The commit's id."),
-            Field("accepted_by", "text", "Who accepted the commit."),
-            Field("reason", "text", "Why it was accepted."),
-            Field("accepted_at", "text", "When the acceptance was recorded."),
+            Field("commit_id", "text", "The commit, as the branch list prints it."),
+            Field("first_flagged_at", "text", "When it was first judged flagged."),
+            Field("first_status", "text", "Its status then."),
+            Field("settled_at", "text", "When it first read as passing after that."),
+            Field("settled_as", "text", "Its status then, such as authorized or accepted."),
+        ),
+    ),
+    RecordType(
+        name="gate_step",
+        description=(
+            "The newest reading of the gate step in the pipeline a repository's Build policy"
+            " names, on its integration branch."
+        ),
+        loader="pipeline",
+        key=("repository",),
+        fields=(
+            Field("repository", "text", "The repository. The key."),
+            Field(
+                "reading",
+                "text",
+                "`present`, `absent`, or `continues on error`, as `cm pipeline policies` read it.",
+            ),
+            Field("detail", "text", "The pipeline and its file, or why the step is absent."),
+            Field("read_at", "text", "When the server was read."),
+        ),
+    ),
+    RecordType(
+        name="acceptance",
+        description=(
+            "A person's acceptance of a departure from the rule on the integration branch: flagged"
+            " commits, or a period in which the gate reports and does not stop."
+        ),
+        loader="governance",
+        key=("branch", "acceptance_id"),
+        fields=(
+            Field("branch", "text", "The integration branch. With `acceptance_id`, the key."),
+            Field("acceptance_id", "text", "`A-` and a number, unique in the workspace."),
+            Field("classification", "text", "`minor` or `major`."),
+            Field("description", "text", "The departure and its effect."),
+            Field("justification", "text", "Why it is accepted, and what happens without it."),
+            Field("effectivity", "text", "`commits` or `period`."),
+            Field("until", "text", "The last day of a period, for a period."),
+            Field("limitations", "text", "What the acceptance limits."),
+            Field("cause", "text", "The condition that led to the departure."),
+            Field("action", "text", "The corrective action that keeps it from recurring."),
+            Field("owner", "text", "Who owns the corrective action."),
+            Field("due", "text", "The day the corrective action is due."),
+            Field("closure", "text", "How and when the acceptance closes."),
+            Field("proposed_by", "text", "Who proposed it."),
+            Field("proposed_at", "text", "When it was proposed."),
+            Field("evidence", "text", "The evidence file of the proposed list."),
+            Field(
+                "disposition",
+                "text",
+                "`proposed`, `approved`, `deferred`, `disapproved`, or `closed`.",
+            ),
+            Field("decided_by", "text", "Who gave the latest disposition."),
+            Field("decided_at", "text", "When."),
+            Field("decision_reason", "text", "The reason given with the disposition."),
+            Field("withdrawn_by", "text", "Who withdrew it."),
+            Field("withdrawn_at", "text", "When it was withdrawn."),
         ),
     ),
     RecordType(

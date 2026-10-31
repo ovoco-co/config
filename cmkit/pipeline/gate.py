@@ -13,7 +13,7 @@ from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing
 from cmkit.errors import Failure
-from cmkit.governance import settle
+from cmkit.governance import acceptance, close, measures, policy, settle
 from cmkit.record import load_code, load_work_items, store
 
 __all__ = ["Client", "NotOnBranch", "Reader", "Result", "command", "run"]
@@ -26,7 +26,11 @@ class NotOnBranch(Exception):
 
 
 class Reader(load_work_items.Reader, load_code.CodeReader, Protocol):
-    """What the gate needs: both loaders' calls, and the commits a commit reaches."""
+    """What the gate needs: both loaders' calls, the commits a commit reaches, and the tags."""
+
+    def tags(self, project: str, repository_id: str) -> list[dict[str, Any]]:
+        """Return each tag ref, with its peeled id where it is annotated."""
+        ...
 
     def commit_reach(self, project: str, repository_id: str, commit: str) -> list[str]:
         """Return the id of every commit the commit reaches, itself included."""
@@ -44,6 +48,9 @@ class Result:
     loads: dict[str, Any] = field(default_factory=dict)
     flagged: list[dict[str, Any]] = field(default_factory=list)
     decisions: str = ""
+    reported: str = ""
+    ended: str = ""
+    closed_fault: str = ""
 
 
 def _now() -> str:
@@ -51,7 +58,13 @@ def _now() -> str:
 
 
 def run(
-    settings: settings_module.Settings, reader: Reader, folder: Path, commit: str, load: bool
+    settings: settings_module.Settings,
+    reader: Reader,
+    folder: Path,
+    commit: str,
+    load: bool,
+    stop: bool = False,
+    today: str = "",
 ) -> Result:
     """Judge the commit, with the loads of the work items and the code section's repository.
 
@@ -59,7 +72,9 @@ def run(
 
     Outcomes: the loads run unless load is False; the evidence is written and the result
     returned, with exit 0 when the commit passes and, with the loads, each commit of the branch
-    it reaches passes too; exit 1 otherwise. Without the loads it judges the one commit.
+    it reaches passes too; exit 1 otherwise. Without the loads it judges the one commit. Through
+    the end day of an approved report period, a gate that would exit 1 exits 0 in the mode
+    report, unless stop is given; after the end day it stops and names the period ended.
     """
     store.create(folder)
     applied = settle.apply(settings, folder)
@@ -78,6 +93,7 @@ def run(
         raise NotOnBranch(problem or f"Commit {commit} is not on {branch} in the store")
     commit = whole[0]
     flagged: list[dict[str, Any]] = []
+    project = repository_id = ""
     if load:
         _, project = settings.require_work_tracking()
         repository_id, _ = reader.repository(project, settings.require_repository())
@@ -87,9 +103,28 @@ def run(
             for short, r in rows.items()
             if short in reach and short != commit[:8] and r["Status"] not in listing.PASSING
         ]
-    code = 0 if row["Status"] in listing.PASSING and not flagged else 1
+    with store.connect(folder) as db:
+        closed_fault = close.fault(
+            db,
+            branch,
+            settings.require_repository(),
+            reader if load else None,
+            project,
+            repository_id,
+        )
+    code = 0 if row["Status"] in listing.PASSING and not flagged and not closed_fault else 1
+    today = today or _now()[:10]
+    period = acceptance.period(folder, branch)
+    reported = ended = ""
+    if code == 1 and period and today <= period[1] and not stop and not closed_fault:
+        code, reported = 0, f"{period[0]} until {period[1]}"
+    elif code == 1 and period and period[1] < today:
+        ended = f"{period[0]} ended {period[1]}"
     recorded = f"{row['Status']}, {len(flagged)} flagged beneath" if flagged else row["Status"]
+    beside = listing.beside(settings, folder, [row, *flagged])
     ran_at = _now()
+    with store.connect(folder) as db:
+        measures.note(db, branch, list(rows.values()), ran_at)
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
@@ -127,8 +162,13 @@ def run(
                         "accepted": applied.accepted,
                     },
                     "ran_at": ran_at,
-                    "row": row,
-                    "flagged": flagged,
+                    "mode": "report" if reported else "stop",
+                    "report_period": dict(zip(("acceptance", "until"), period, strict=True))
+                    if period
+                    else None,
+                    "closed_fault": closed_fault,
+                    "row": beside[0],
+                    "flagged": beside[1:],
                     "loads": loads,
                     "exit": code,
                 },
@@ -140,7 +180,28 @@ def run(
             (output.shown(evidence, folder), run_id),
         )
         db.commit()
-    return Result(commit, row, code, evidence, loads, flagged, applied.text() if applied else "")
+    shown = (
+        "\n".join(
+            [
+                applied.file,
+                *(f"  {part}: {text}" for part, text in policy.lines(folder, branch, today)),
+            ]
+        )
+        if applied
+        else ""
+    )
+    return Result(
+        commit,
+        row,
+        code,
+        evidence,
+        loads,
+        flagged,
+        shown,
+        reported,
+        ended,
+        closed_fault,
+    )
 
 
 def build_variable(evidence: Path, environment: Mapping[str, str]) -> str | None:
@@ -160,6 +221,7 @@ def command(
     load: bool,
     as_json: bool,
     repository: str | None = None,
+    stop: bool = False,
 ) -> tuple[int, str]:
     """Run the gate from the command, on the repository given, else the build's."""
     commit = commit or os.environ.get(VARIABLE)
@@ -181,7 +243,9 @@ def command(
             raise Failure(f"Environment variable {settings.token_variable} is not set")
         reader = Client(collection, token)
     try:
-        result = run(settings, reader if reader else _NoReader(), settings.folder, commit, load)
+        result = run(
+            settings, reader if reader else _NoReader(), settings.folder, commit, load, stop
+        )
     except (
         NotOnBranch,
         listing.NoCommits,
@@ -200,6 +264,12 @@ def command(
         lines.append(table.render(result.flagged, limits={"Title": 32}))
     if result.decisions:
         lines.append(f"Decisions: {result.decisions}")
+    if result.closed_fault:
+        lines.append(result.closed_fault)
+    if result.reported:
+        lines.append(f"Reported, not stopped: {result.reported}")
+    if result.ended:
+        lines.append(f"Report period {result.ended}; the gate stops")
     lines.append(f"Evidence: {result.evidence}")
     variable = build_variable(result.evidence, os.environ)
     if variable:
@@ -209,6 +279,7 @@ def command(
             **result.row,
             "Flagged": result.flagged,
             "Decisions": result.decisions,
+            "Reported": result.reported,
             "Evidence": str(result.evidence),
         }
         return result.exit, json.dumps(body, indent=2)

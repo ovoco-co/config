@@ -154,6 +154,7 @@ class Settings:
     more_repositories: dict[str, str] = field(default_factory=dict)
     team_lead_group: str = "Team Leads"
     project_lead_group: str = "Project Leads"
+    report_period_days: int = 90
     tag_groups: list[str] = field(
         default_factory=lambda: ["Build Engineers", "Configuration Management"]
     )
@@ -348,6 +349,7 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "team_lead_group",
         "project_lead_group",
         "tag_groups",
+        "report_period_days",
         "unit_test_evidence",
         "clone",
     ),
@@ -644,6 +646,11 @@ def parse(body: str, path: Path) -> Settings:
             " http:// or https:// and has no space"
         )
     port = _port("warehouse", warehouse)
+    period_days = code.get("report_period_days", 90)
+    if isinstance(period_days, bool) or not isinstance(period_days, int) or period_days < 1:
+        raise BadSettingsFile(
+            "Settings file code.report_period_days has to be a whole number of days from 1"
+        )
     rebuildable = warehouse.get("rebuildable", False)
     if not isinstance(rebuildable, bool):
         raise BadSettingsFile("Settings file warehouse.rebuildable has to be true or false")
@@ -723,6 +730,7 @@ def parse(body: str, path: Path) -> Settings:
         release_branch=text("code", code, "release_branch"),
         team_lead_group=text("code", code, "team_lead_group") or "Team Leads",
         project_lead_group=text("code", code, "project_lead_group") or "Project Leads",
+        report_period_days=period_days,
         tag_groups=texts("code", code, "tag_groups")
         if "tag_groups" in code
         else ["Build Engineers", "Configuration Management"],

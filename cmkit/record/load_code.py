@@ -175,6 +175,36 @@ def _converted(
     return len(reached)
 
 
+def _closed(
+    db: Any,
+    reader: CodeReader,
+    project: str,
+    repository_id: str,
+    branch: str,
+    listed: set[str],
+) -> None:
+    """Keep the history of the branch's newest closed release's commit as its closed commits.
+
+    Outcomes: none kept with no close not withdrawn, or where its commit is not among the
+    commits the server listed on the branch, which the gate then stops on.
+    """
+    try:
+        held = db.execute(
+            "SELECT commit_id FROM closed_release WHERE branch = ? AND withdrawn_at IS NULL"
+            " ORDER BY recorded_at DESC, tag DESC LIMIT 1",
+            (branch,),
+        ).fetchone()
+    except sqlite3.OperationalError:
+        return
+    db.execute("DELETE FROM closed_commit WHERE branch = ?", (branch,))
+    if held is None or held[0] not in listed:
+        return
+    reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held[0])]
+    db.executemany(
+        "INSERT OR IGNORE INTO closed_commit VALUES (?,?)", [(branch, c) for c in reached]
+    )
+
+
 def load(
     settings: settings_module.Settings, reader: CodeReader, folder: Path, dry_run: bool
 ) -> report.Report:
@@ -413,9 +443,9 @@ def _write(
                 "INSERT OR IGNORE INTO pull_request_commit VALUES (?,?)",
                 [(pr, c) for c in reader.commits_added(project, repository_id, target, merged)],
             )
-    return _converted(
-        db, reader, project, repository_id, branch, {str(c["commitId"]) for c in commits}
-    )
+    listed = {str(c["commitId"]) for c in commits}
+    _closed(db, reader, project, repository_id, branch, listed)
+    return _converted(db, reader, project, repository_id, branch, listed)
 
 
 def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:

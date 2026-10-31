@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import sqlite3
 import subprocess
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -56,10 +57,11 @@ class Report:
     new: dict[str, int] = field(default_factory=dict)
     moved: list[str] = field(default_factory=list)
     absent: list[str] = field(default_factory=list)
+    closed_moved: list[str] = field(default_factory=list)
 
     def flagged(self) -> bool:
-        """Return whether a tag moved or is absent from the server."""
-        return bool(self.moved or self.absent)
+        """Return whether a tag moved, is absent from the server, or a closed release's moved."""
+        return bool(self.moved or self.absent or self.closed_moved)
 
 
 def _now() -> str:
@@ -81,6 +83,8 @@ def text(report: Report) -> str:
         f"Moved tags: {_names(report.moved)}",
         f"Absent from the server: {_names(report.absent)}",
     ]
+    if report.closed_moved:
+        lines.append(f"Closed releases whose tag moved: {_names(report.closed_moved)}")
     return "\n".join(lines)
 
 
@@ -229,6 +233,7 @@ def load(
             tags += added
             commits += reached
         result.new = {"tag": tags, "tag_commit": commits}
+        result.closed_moved = _closed_moved(db, marks)
         _keep_deliveries(db, settings)
         result.finished = _now()
         if dry_run:
@@ -245,6 +250,17 @@ def load(
         )
         db.commit()
     return result
+
+
+def _closed_moved(db: Any, marks: dict[str, str]) -> list[str]:
+    """Return the closed releases, not withdrawn, whose tag marks another commit on the server."""
+    try:
+        found = db.execute(
+            "SELECT tag, commit_id FROM closed_release WHERE withdrawn_at IS NULL ORDER BY tag"
+        ).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    return [str(tag) for tag, commit in found if marks.get(str(tag), commit) != commit]
 
 
 def _write(
