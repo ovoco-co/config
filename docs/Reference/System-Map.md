@@ -1,8 +1,8 @@
 # System Map
 
-This page follows a change through the configuration management system, from the customer's change request to the warehouse. For each stage it gives the folder the files are in, the commands that move them on, and the tables those commands fill. The configuration management lead keeps a copy with the workspace's values in it, `MAP.md` at the top of the workspace folder, and traces a change by it. [Records](Records.md) gives the columns of the store's tables, and [Warehouse Tables](Warehouse-Tables.md) the columns of the warehouse's.
+This page follows a change through the configuration management system, from the customer's change request to the warehouse. For each stage it gives the folder the files are in, the commands that move them on, and the tables those commands fill. The configuration management lead reads it filled with the workspace's values, as Your Values gives, and traces a change by it. [Records](Records.md) gives the columns of the store's tables, and [Warehouse Tables](Warehouse-Tables.md) the columns of the warehouse's.
 
-## Your Copy
+## Your Values
 
 [Fill The Manual With Your Values](../Tasks/Fill-The-Manual-With-Your-Values.md) writes this page with your values under each command. The settings file gives most of them. Give the rest on lines of the `manual` section.
 
@@ -16,23 +16,21 @@ This page follows a change through the configuration management system, from the
 | `<records-folder>` | The folder of the record export, `output\records` in the workspace folder |
 | `<cmdb-workspace-folder>` | CMDB-kit's workspace folder |
 
-Fill the manual, then copy this page to the top of the workspace folder. `<docs-folder>` is the kit's `docs` folder.
+Fill the manual. `<docs-folder>` is the kit's `docs` folder.
 
 PowerShell:
 
 ```powershell
 cm record manual <docs-folder>
-Copy-Item <workspace-folder>\output\manual\Reference\System-Map.md <workspace-folder>\MAP.md
 ```
 
 Bash:
 
 ```bash
 cm record manual <docs-folder>
-cp <workspace-folder>/output/manual/Reference/System-Map.md <workspace-folder>/MAP.md
 ```
 
-The first command prints the count of pages and blocks it filled. The copy prints no line.
+The command prints the count of pages and blocks it filled. Open the filled page, `output\manual\Reference\System-Map.md` in the workspace folder, and trace a change by it. Fill the manual again after a change to the settings file, and the page follows.
 
 ## Change Request
 

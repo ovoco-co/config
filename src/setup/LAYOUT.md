@@ -58,4 +58,4 @@ These are copies of the YAML files in the kits' repositories, at the path each h
 
 ## Trace
 
-`MAP.md` is the System Map page of the kit's manual, filled with this computer's values. It follows a change stage by stage, and names the tables each stage fills. It is `C:\cm\projects\cm-workspace\MAP.md` on the computer.
+The System Map page of the kit's manual, filled with this computer's values, follows a change stage by stage, and names the tables each stage fills. `cm record manual` writes it to `output\manual\Reference\System-Map.md` in the workspace folder.
