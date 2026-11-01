@@ -40,6 +40,8 @@ The build engineers name a tag in a form that says which kind of release it mark
 
 A rebuild of a release gets the next build number and a tag of its own. The first tag stays on its commit.
 
+A partner release keeps the version of the release it is built from, and names the partner after it, in the partner's three-letter country code. Rolling a digit of the version for a partner would leave a version with no change of its own, and a gap in the numbers that makes upgrades hard to follow. A partner release often has the same code as the release it is built from, with other data. Its tag then marks the same commit as that release's tag, and the kit judges both on the same commits, as Earlier Release gives. The media of each is recorded apart, so a copy of one cannot pass the check of the other.
+
 ## Release Type
 
 You state the forms in the `release.types` section of the settings file. A line gives a type's name and a pattern for the tag names of that type. These lines give each form above a type.
@@ -93,9 +95,11 @@ The work for a release runs in this order, from its tag to the sites. The table 
 | Scan the release, load the results, and record an exception where the security manager grants one | Product security engineer for the scan, configuration management lead for the record | [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) |
 | Read the ATC result of the release's commit, where you run ATC | Configuration management lead | [Use ATC With The Kit](../Tasks/Use-ATC-With-The-Kit.md) |
 | Build the media from the tag, in a build that stops while the release may not ship | Build engineers, with the pipeline engineer who sets the build up | [Add The Release Check To A Media Build](../Tasks/Add-The-Release-Check-To-A-Media-Build.md) |
-| Record the media with a hash of each file, and check each copy before it ships. The media is the files the release installs from, which the build engineer puts in one folder and names. The task page says what goes in it | Configuration management lead | [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) |
+| Record the media with a hash of each file, in the release's folder in the definitive media library. The media is the files the release installs from, which the build engineer puts in one folder and names. The task page says what goes in it | Configuration management lead | [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) |
+| Install the recorded media on the test suite and verify it, before any copy is made | System verification test team | [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) |
+| Make the zip of the media, write the hash file, make the copies, and check each copy before it ships | Configuration management lead | [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) |
 | Build the bundle with the source and its history, where the release is delivered with its source. It goes beside the media folder, not in it | Configuration management lead | [Build The Delivery Bundle](../Tasks/Build-The-Delivery-Bundle.md) |
-| Move the recorded media folder, the bundle where there is one, and the release's reports to the network they ship from, with a record on both networks. The release's reports are the reports in `output/reports` with the release's tag in their file names, which are the release contents and the trace reports the configuration management lead produced for that tag | Requester, data transfer agent, and the person who receives the media | [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md) |
+| Move the zip of the media with its hash file, the bundle where there is one, and the release's reports to the network they ship from, with a record on both networks. The release's reports are the reports in `output/reports` with the release's tag in their file names, which are the release contents and the trace reports the configuration management lead produced for that tag | Requester, data transfer agent, and the person who receives the media | [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md) |
 | Record the documents submitted with the release | Data manager | [Record A Deliverable Submission](../Tasks/Record-A-Deliverable-Submission.md) |
 | Record the customer's decision to promote the release. The kit refuses it until the baseline is confirmed | Configuration management lead | [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) |
 | Record which release and updates each site system should run | Configuration management lead | [Record What A Site Should Run](../Tasks/Record-What-A-Site-Should-Run.md) |
@@ -108,8 +112,8 @@ A kind of release takes the steps its purpose needs. The table gives the usual s
 | Kind | Steps it takes |
 | --- | --- |
 | Post, final, maintenance, and partner releases | The whole order above |
-| Engineering release | The tag, the load, and the list of changes, then the audit of the commits. Where a Software Version Description goes with the release, the chief engineer reviews it on the audit's evidence. Then the release is moved to the network it ships from |
-| Patch release | The tag, the load, and the list of changes, which goes to the outside testers |
+| Engineering release | The tag, the load, and the list of changes, then the audit of the commits. Where a Software Version Description goes with the release, the chief engineer reviews it on the audit's evidence. The lead records its media in the baseline library. Then the release is moved to the network it ships from |
+| Patch release | The tag, the load, and the list of changes, which goes to the outside testers. The lead records its media in the baseline library |
 | Update | The build engineer tags it before its build, and the lead records its media. Then it is moved to the sites, and the site steps follow |
 
 ## Work Outside The Kit

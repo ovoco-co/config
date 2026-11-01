@@ -221,6 +221,30 @@ def test_no_page_points_at_a_step_by_its_number() -> None:
     assert numbered == []
 
 
+HEADED_STEPS = (
+    "Tasks/Record-And-Verify-Media.md",
+    "Tasks/Record-A-Library-Receipt.md",
+    "Tasks/Request-And-Record-A-Transfer.md",
+)
+
+
+def numbered_items(page: Path) -> list[str]:
+    """Return each numbered list item of a page outside its fenced blocks."""
+    found: list[str] = []
+    inside = False
+    for line in page.read_text().splitlines():
+        if FENCE.match(line):
+            inside = not inside
+        elif not inside and re.match(r"^\d+\. ", line):
+            found.append(line[:40])
+    return found
+
+
+@pytest.mark.parametrize("name", HEADED_STEPS)
+def test_a_page_with_headed_steps_has_no_numbered_step(name: str) -> None:
+    assert numbered_items(DOCS / name) == []
+
+
 def test_no_page_states_a_count_of_record_types() -> None:
     stale = [
         relative(page) for page in PAGES if re.search(r"with \d+ record types", page.read_text())

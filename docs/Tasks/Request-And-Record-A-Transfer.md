@@ -25,81 +25,115 @@ The steps are in that order. The sending network's folder can check its own tran
 
 ## Steps
 
-1. On the sending network, with the terminal in that network's workspace folder, list the files as a dry run. `<items-folder>` is the folder with the files to move. Put your own words in place of the other values in angle brackets, with quotation marks round a value that has a space in it.
+### List The Files
 
-   PowerShell:
+On the sending network, with the terminal in that network's workspace folder, list the files as a dry run. `<items-folder>` is the folder with the files to move. Put your own words in place of the other values in angle brackets, with quotation marks round a value that has a space in it.
 
-   ```powershell
-   cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
+```
 
-   ```bash
-   cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
-   ```
+Bash:
 
-   The kit prints the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash. Check that the list has the files you mean to move and no others.
+```bash
+cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
+```
 
-   | Placeholder | Value to type |
-   | --- | --- |
-   | `<direction>` | The direction of the move, in your words, such as `"low to high"` |
-   | `<requester>` | Your name |
-   | `<reviewer>` | The name of the person who read the files |
-   | `<media>` | The name or number of the media |
-   | `<classification>` | The classification of the batch |
+The kit prints the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash. Check that the list has the files you mean to move and no others.
 
-2. Make the request, with the same command and no `--dry-run`.
+| Placeholder | Value to type |
+| --- | --- |
+| `<direction>` | The direction of the move, in your words, such as `"low to high"` |
+| `<requester>` | Your name |
+| `<reviewer>` | The name of the person who read the files |
+| `<media>` | The name or number of the media |
+| `<classification>` | The classification of the batch |
 
-   PowerShell:
+### Make The Request
 
-   ```powershell
-   cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
-   ```
+Make the request, with the same command and no `--dry-run`.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
-   ```
+```powershell
+cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
+```
 
-   The first line reads `Transfer`, then the transfer's reference, then `requested`. The rows of the dry run follow, one for a file with its size and its hash. The last line reads `Manifest:`, then the path of the manifest file.
+Bash:
 
-3. The data transfer agent reads the request with `cm transfer show <reference>`, which lists the files with their hashes, and then approves the batch. The agent runs the command in the sending network's workspace folder, which is the folder the request was made in, from the agent's own computer or yours. The kit finds the manifest under that folder, whichever path the agent reaches the folder by. `<reference>` is the reference from the request, and `<agent>` is the agent's name. This record stands beside your site's own authorization for the transfer and does not take its place.
+```bash
+cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
+```
 
-   PowerShell:
+The first line reads `Transfer`, then the transfer's reference, then `requested`. The rows of the dry run follow, one for a file with its size and its hash. The last line reads `Manifest:`, then the path of the manifest file.
 
-   ```powershell
-   cm transfer approve <reference> --agent <agent>
-   ```
+### Approve The Batch
 
-   Bash:
+The data transfer agent reads the request with `cm transfer show <reference>`, which lists the files with their hashes, and then approves the batch. The agent runs the command in the sending network's workspace folder, which is the folder the request was made in, from the agent's own computer or yours. The kit finds the manifest under that folder, whichever path the agent reaches the folder by. `<reference>` is the reference from the request, and `<agent>` is the agent's name. This record stands beside your site's own authorization for the transfer and does not take its place.
 
-   ```bash
-   cm transfer approve <reference> --agent <agent>
-   ```
+PowerShell:
 
-   The kit prints `Transfer <reference> approved by <agent>` and the path of the manifest.
+```powershell
+cm transfer approve <reference> --agent <agent>
+```
 
-4. Copy the files and the manifest file to the media, and move the media to the other network.
+Bash:
 
-5. On the receiving network, copy the files from the media into a folder, and put the manifest file in that folder too, or in another place you can name.
+```bash
+cm transfer approve <reference> --agent <agent>
+```
 
-6. With the terminal in the receiving network's workspace folder, check the files. `<manifest-file>` is the path of the manifest, `<arrival-folder>` is the folder the files are in, and `<name>` is your name, as the person who checks the files.
+The kit prints `Transfer <reference> approved by <agent>` and the path of the manifest.
 
-   PowerShell:
+### Send The Manifest's Hash
 
-   ```powershell
-   cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
-   ```
+Work out the hash of the manifest file once the agent has approved the batch, and send it to the person who receives the media by another channel than the media, such as a message on the receiving network. A person who could alter the files on the media could alter the manifest too, and the hash sent apart shows whether the manifest arrived as it left. `<manifest-file>` is the path of the manifest the approval printed.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
-   ```
+```powershell
+(Get-FileHash -Algorithm SHA256 <manifest-file>).Hash.ToLower()
+```
 
-   The kit prints `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`. The record keeps your name, and `cm transfer show` prints it on the line `Received by`.
+Bash:
+
+```bash
+sha256sum <manifest-file>
+```
+
+The command prints the manifest's hash, and the Bash command prints the file's name after it.
+
+### Copy The Files To The Media
+
+Copy the files and the manifest file to the media, and move the media to the other network.
+
+### Copy The Files On The Receiving Network
+
+On the receiving network, copy the files from the media into a folder, and put the manifest file in that folder too, or in another place you can name.
+
+### Check The Manifest's Hash
+
+Work out the hash of the manifest file that arrived, with the command of Send The Manifest's Hash, and compare it with the hash the requester sent. Stop where the two differ, and report it to the data transfer agent before you check the files.
+
+### Check The Files
+
+With the terminal in the receiving network's workspace folder, check the files. `<manifest-file>` is the path of the manifest, `<arrival-folder>` is the folder the files are in, and `<name>` is your name, as the person who checks the files.
+
+PowerShell:
+
+```powershell
+cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
+```
+
+Bash:
+
+```bash
+cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
+```
+
+The kit prints `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`. The record keeps your name, and `cm transfer show` prints it on the line `Received by`.
 
 ## Check
 

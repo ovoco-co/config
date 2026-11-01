@@ -143,6 +143,14 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<exception>` | An exception to the intake checks, in a few words | You |
 | `<media-folder>` | The folder with the files of a release's media | The build engineer |
 | `<copy-folder>` | The folder or drive a copy of the media is on | You |
+| `<dml-folder>` | The folder of the definitive media library | The configuration management lead |
+| `<product>` | A product's short name, which names its folder in the definitive media library | The configuration management lead |
+| `<release-folder>` | A release's folder in the definitive media library, named for its tag | The configuration management lead |
+| `<zip-file>` | The name of the zip of a release's media, in the form the team's naming standard gives | The configuration management lead |
+| `<extract-folder>` | An empty folder the zip of a copy of the media is extracted into, to check it | You |
+| `<report-file>` | The name of a report's file in `output/reports` | You |
+| `<document-file>` | The path of a registered document revision in the document library | The records owner |
+| `<category>` | A category of the document library, such as specifications or design | The configuration management lead |
 | `<scans-file>` | The path of the scans sheet, or of a scanner's SARIF file, with a release's scan results | The product security engineer |
 | `<sbom-file>` | The path of a release's software bill of materials, the `manifest.spdx.json` file the media build wrote | The build engineer |
 | `<decision>` | A decision, in a few words | You |

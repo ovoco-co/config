@@ -113,7 +113,7 @@ The Feature appears under Work items on the pull request's Overview page, and th
 
 1. Open the pipeline, select Edit, then the three dots at the top right, then Triggers.
 2. Select the YAML tab, then Get sources.
-3. Select the box under Default branch for manual and scheduled builds. It opens on Mine, which lists only the branches you made, so select All branches. Type the integration branch's name in the filter, then select it.
+3. Select the box under Default branch for manual and scheduled builds. It opens on the `Mine` tab, which lists only the branches you made, so select All branches. Type the integration branch's name in the filter, then select it.
 4. Select the arrow beside Save & queue, then Save. In the box that opens, select Save. The comment can stay empty.
 
 Open the pipeline again and select Run pipeline. Branch/tag reads the integration branch. Select Cancel.

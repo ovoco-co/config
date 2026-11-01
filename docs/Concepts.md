@@ -12,6 +12,7 @@ A concept page explains one idea the tasks need. Read [Changes](Concepts/Changes
 | [Build Evidence](Concepts/Build-Evidence.md) | The file a gate run leaves and where it is kept |
 | [Releases](Concepts/Releases.md) | The kinds of release, a tag read as a release, what a release adds, and the order of work for one |
 | [Baselines And Audits](Concepts/Baselines-And-Audits.md) | The release as a baseline, the checks the kit runs, and what happens to a finding. Under Release Readiness, the readings that say whether a release is ready |
+| [Definitive Media Library](Concepts/Definitive-Media-Library.md) | The tiers of the library, the folders a release and a received piece of software go in, and the records that say what each folder has |
 | [Networks](Concepts/Networks.md) | One workspace folder for a network, and how a transfer's record gets across |
 | [Warehouse History](Concepts/Warehouse-History.md) | How a dimension keeps each version of a configuration item, and which version a fact joins |
 | [Limits](Concepts/Limits.md) | The range each check covers, where the kit's claim stops, and what is still to be proved |

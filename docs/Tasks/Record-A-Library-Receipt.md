@@ -14,48 +14,60 @@ Record software that another organization sent, with a hash of each file, before
 
 ## Steps
 
-1. List the files as a dry run. `<items-folder>` is the folder with the received files. Put your own words in place of the other values in angle brackets, with quotation marks round a value that has a space in it. Give `--check` once for each intake check you made.
+### Check The File Names
 
-   PowerShell:
+Read the names of the files in the folder with the received files, and rename a file whose name does not follow the team's naming standard. The receipt keeps the names, so rename before you record. `<items-folder>` is the folder with the received files.
 
-   ```powershell
-   cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --dry-run
-   ```
+### List The Files
 
-   Bash:
+List the files as a dry run. Put your own words in place of the other values in angle brackets, with quotation marks round a value that has a space in it. Give `--check` once for each intake check you made.
 
-   ```bash
-   cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --dry-run
-   ```
+PowerShell:
 
-   The kit prints the reference the receipt would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash.
+```powershell
+cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --dry-run
+```
 
-   | Placeholder | Value to type |
-   | --- | --- |
-   | `<sender>` | The organization or person who sent the software |
-   | `<name>` | Your name |
-   | `<agreement>` | What the software is accepted against, such as an agreement and its clause |
-   | `<check>` | An intake check and its result, such as `"virus scan: pass"` |
+Bash:
 
-2. Where a check was skipped or failed and the software is accepted all the same, add the exception to the command before you record. Add `--exception` with the exception in a few words and `--authorized-by` with the name of the person who authorized it. The kit refuses an exception that names no such person. The exception has to be on the command that records the receipt.
+```bash
+cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --dry-run
+```
 
-3. Record the receipt, with the same command and no `--dry-run`. Run it once. A second run records a second receipt for the same files, and a receipt stays as recorded.
+The kit prints the reference the receipt would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash.
 
-   PowerShell:
+| Placeholder | Value to type |
+| --- | --- |
+| `<sender>` | The organization or person who sent the software |
+| `<name>` | Your name |
+| `<agreement>` | What the software is accepted against, such as an agreement and its clause |
+| `<check>` | An intake check and its result, such as `"virus scan: pass"` |
 
-   ```powershell
-   cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check>
-   ```
+### Add An Exception
 
-   Bash:
+Where a check was skipped or failed and the software is accepted all the same, add the exception to the command before you record. Add `--exception` with the exception in a few words and `--authorized-by` with the name of the person who authorized it. The kit refuses an exception that names no such person. The exception has to be on the command that records the receipt.
 
-   ```bash
-   cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check>
-   ```
+### Record The Receipt
 
-   The first line reads `Receipt`, then the receipt's reference, then `recorded`. The rows of the dry run follow, one for a file with its size and its hash.
+Record the receipt, with the same command and no `--dry-run`. Run it once. A second run records a second receipt for the same files, and a receipt stays as recorded.
 
-4. Move the files into the library, in the folder you were given for it.
+PowerShell:
+
+```powershell
+cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check>
+```
+
+Bash:
+
+```bash
+cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check>
+```
+
+The first line reads `Receipt`, then the receipt's reference, then `recorded`. The rows of the dry run follow, one for a file with its size and its hash.
+
+### Move The Files Into The Library
+
+Move the files into the baseline library, in a folder named for the receipt's reference. [Definitive Media Library](../Concepts/Definitive-Media-Library.md) gives the folder under Folders, which is the `received` folder of the product's `scm-baseline-library`. On a network with no configuration management lead, the folder is the one the person who keeps the controlled files gave you.
 
 ## Check
 

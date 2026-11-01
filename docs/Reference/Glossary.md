@@ -40,6 +40,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Customer's tracker | The system the customer files change requests in. The kit reads its exports and has no connection to it |
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type names no test case |
 | Decisions file | The file `cm governance decisions` writes, with the integration branch's governance decisions. A build reads it as `cm-decisions.json` at the top of the repository |
+| Definitive media library | The DML, the folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. [Definitive Media Library](../Concepts/Definitive-Media-Library.md) lays them out |
 | Deliverable | A document owed by a due day |
 | Derived requirement | ATC's word for a high level or a low level requirement with no requirement above it. Its heading starts with `Derived`, and its `Derived Rationale` line says why it is there. [ATC Artifacts](ATC-Artifacts.md) shows one under Requirements |
 | Design element | A part of the design, written in ATC's files, that a requirement traces to |
@@ -62,7 +63,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Intake check | A check you require of software received from outside, such as a virus scan |
 | Integration branch | The branch pull requests complete into, and the one builds are made from. Each repository has one, and the settings file names it |
 | Interface | A named connection between two components, as the architecture model names it |
-| Library | The folders where you keep your controlled files, such as the approved document revisions. The configuration management lead names them |
+| Library | The folders where you keep your controlled files, such as the approved document revisions. The configuration management lead names them. Its two upper tiers, the SCM Baseline Library and the SCM Master Library, are the definitive media library |
 | Link step | The pipeline step that links a pull request to the change its source branch names |
 | LLR | A low level requirement, in ATC's words. Its parent is a high level requirement |
 | Load | A run that reads the server, or a sheet you give it, and writes what it reads to the store |
