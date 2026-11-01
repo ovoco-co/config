@@ -41,6 +41,7 @@ The manuals take these folders as the default. A folder placeholder that no line
 | `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
 | `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
+| `C:\cm\dml` | The definitive media library, as [Definitive Media Library](../Concepts/Definitive-Media-Library.md) lays it out. CMDB-kit's settings file names it in its `library` section | `<dml-folder>` |
 
 ## Steps
 
@@ -49,16 +50,16 @@ The manuals take these folders as the default. A folder placeholder that no line
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force C:\cm\kits, C:\cm\env, C:\cm\projects, C:\cm\evidence
+New-Item -ItemType Directory -Force C:\cm\kits, C:\cm\env, C:\cm\projects, C:\cm\evidence, C:\cm\dml
 ```
 
 Bash:
 
 ```bash
-mkdir -p /c/cm/kits /c/cm/env /c/cm/projects /c/cm/evidence
+mkdir -p /c/cm/kits /c/cm/env /c/cm/projects /c/cm/evidence /c/cm/dml
 ```
 
-PowerShell lists the four folders. Bash prints no line.
+PowerShell lists the folders. Bash prints no line.
 
 ### Clone The Kits
 

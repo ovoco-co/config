@@ -30,6 +30,7 @@ The test area keeps its folders under `C:\cm-test`, apart from the system's unde
 | `C:\cm-test\cm-workspace` | cm-kit's test workspace | |
 | `C:\cm-test\cmdb-workspace` | CMDB-kit's test workspace | |
 | `C:\cm-test\evidence` | The evidence store the test project's ATC build keeps its runs in | |
+| `C:\cm-test\dml` | The test area's definitive media library | |
 
 ## Steps
 
@@ -38,16 +39,16 @@ The test area keeps its folders under `C:\cm-test`, apart from the system's unde
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force C:\cm-test\kits\cm-wheels, C:\cm-test\kits\atc-wheels, C:\cm-test\clones, C:\cm-test\evidence
+New-Item -ItemType Directory -Force C:\cm-test\kits\cm-wheels, C:\cm-test\kits\atc-wheels, C:\cm-test\clones, C:\cm-test\evidence, C:\cm-test\dml
 ```
 
 Bash:
 
 ```bash
-mkdir -p /c/cm-test/kits/cm-wheels /c/cm-test/kits/atc-wheels /c/cm-test/clones /c/cm-test/evidence
+mkdir -p /c/cm-test/kits/cm-wheels /c/cm-test/kits/atc-wheels /c/cm-test/clones /c/cm-test/evidence /c/cm-test/dml
 ```
 
-PowerShell lists the four folders. Bash prints no line.
+PowerShell lists the folders. Bash prints no line.
 
 ### Copy The Wheels
 
@@ -153,6 +154,7 @@ wheel-folder = "C:\\cm-test\\kits\\cm-wheels"
 atc-wheel-folder = "C:\\cm-test\\kits\\atc-wheels"
 cmdb-workspace-folder = "C:\\cm-test\\cmdb-workspace"
 evidence-store = "C:\\cm-test\\evidence"
+dml-folder = "C:\\cm-test\\dml"
 cm-database = "CM_TEST"
 ```
 

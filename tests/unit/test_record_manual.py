@@ -331,3 +331,9 @@ def test_the_count_line_names_one_page_and_one_block_in_the_singular(tmp_path: P
     assert lines[0] == "Manual filled: 1 page, 1 block with your values"
     lines = manual.text(manual.Report(tmp_path, pages=2, filled=3)).split("\n")
     assert lines[0] == "Manual filled: 2 pages, 3 blocks with your values"
+
+
+def test_the_dml_folder_fills_from_the_default_layout(tmp_path: Path) -> None:
+    common, bash = manual.values(workspace(tmp_path))
+    assert common["dml-folder"] == "C:\\cm\\dml"
+    assert bash["dml-folder"] == "/c/cm/dml"

@@ -144,7 +144,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<exception>` | An exception to the intake checks, in a few words | You |
 | `<media-folder>` | The folder with the files of a release's media | The build engineer |
 | `<copy-folder>` | The folder or drive a copy of the media is on | You |
-| `<dml-folder>` | The folder of the definitive media library | The configuration management lead |
+| `<dml-folder>` | The folder of the definitive media library, `C:\cm\dml` in the default layout | You |
 | `<product>` | A product's short name, which names its folder in the definitive media library | The configuration management lead |
 | `<release-folder>` | A release's folder in the definitive media library, named for its tag | The configuration management lead |
 | `<zip-file>` | The name of the zip of a release's media, in the form the team's naming standard gives | The configuration management lead |
