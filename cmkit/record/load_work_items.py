@@ -194,6 +194,20 @@ def _rows(
     return items, states
 
 
+def _revisions(reader: Reader, project: str, item_id: int) -> list[dict[str, Any]] | None:
+    """Return a work item's revisions, or None where the server answers that it has no such item.
+
+    Outcomes: the revisions; None for a 404, as for an item deleted after the listing; another
+    fault of the server raised.
+    """
+    try:
+        return reader.revisions(project, item_id)
+    except ServerError as error:
+        if " 404 " in str(error):
+            return None
+        raise
+
+
 def load(
     settings: settings_module.Settings,
     reader: Reader,
@@ -248,11 +262,16 @@ def load(
         }
         item_rows: list[tuple[Any, ...]] = []
         state_rows: list[tuple[Any, ...]] = []
+        gone: list[int] = []
         for item in items:
             item_id = int(item["id"])
             if stored.get(item_id, 0) >= int(item["rev"]) and not reload:
                 continue
-            new_items, new_states = _rows(reader.revisions(project, item_id), settings, category)
+            revisions = _revisions(reader, project, item_id)
+            if revisions is None:
+                gone.append(item_id)
+                continue
+            new_items, new_states = _rows(revisions, settings, category)
             item_rows += new_items
             state_rows += new_states
         updates: list[tuple[Any, ...]] = []
@@ -322,7 +341,7 @@ def load(
             if i["fields"].get("System.Parent") is not None
             and int(i["fields"]["System.Parent"]) not in known
         )
-        absent_from_server = sorted(set(stored) - {int(i["id"]) for i in items})
+        absent_from_server = sorted((set(stored) - {int(i["id"]) for i in items}) | set(gone))
         duplicates_absent = sorted(
             {int(row[18]) for row in item_rows if row[18] is not None} - known
         )

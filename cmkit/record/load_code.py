@@ -206,7 +206,11 @@ def _closed(
 
 
 def load(
-    settings: settings_module.Settings, reader: CodeReader, folder: Path, dry_run: bool
+    settings: settings_module.Settings,
+    reader: CodeReader,
+    folder: Path,
+    dry_run: bool,
+    completed_only: bool = False,
 ) -> report.Report:
     """Read each repository's commits and the pull requests into its integration branch.
 
@@ -217,8 +221,9 @@ def load(
     on a branch, stored there under another repository's name, is written under the repository
     the settings file names for that branch; with more than one repository the counts read are
     named for each; each pull request keeps its last push and its definition of done, and each
-    vote its time and the groups it counted for, a group's own reviewer row left out; a fault on
-    a read leaves the store as it was.
+    vote its time and the groups it counted for, a group's own reviewer row left out; with
+    completed_only, an active or abandoned pull request is written from the list with no detail
+    read; a fault on a read leaves the store as it was.
     """
     _, project = settings.require_work_tracking()
     settings.require_repository()
@@ -248,7 +253,14 @@ def load(
             _claim(db, repository, branch, [str(c["commitId"]) for c in commits])
         before = _counts(db)
         reached_each = [
-            _write(db, reader, project, *each, evidence=settings.unit_test_evidence)
+            _write(
+                db,
+                reader,
+                project,
+                *each,
+                evidence=settings.unit_test_evidence,
+                completed_only=completed_only,
+            )
             for each in read
         ]
         if released is not None:
@@ -259,6 +271,7 @@ def load(
                 *released,
                 evidence=settings.unit_test_evidence,
                 keep_known=True,
+                completed_only=completed_only,
             )
         after = _counts(db)
         new = {t: after[t] - before[t] for t in TABLES}
@@ -337,12 +350,14 @@ def _write(
     pulls: list[dict[str, Any]],
     evidence: str = "unit test",
     keep_known: bool = False,
+    completed_only: bool = False,
 ) -> int | None:
     """Write one repository's commits and pull requests, and keep its converted commits.
 
     Outcomes: the count of converted commits kept, or None where the branch has no control
     commit; with keep_known, a commit the store has keeps its branch, as the release branch's
-    commits that the integration branch shares do.
+    commits that the integration branch shares do; with completed_only, a pull request that is
+    not completed is written from the list, with no detail read.
     """
     conflict = "DO NOTHING" if keep_known else "DO UPDATE SET branch = excluded.branch"
     db.executemany(
@@ -363,8 +378,11 @@ def _write(
         ],
     )
     for p in pulls:
+        brief = completed_only and p.get("status") != "completed"
         cut = len(p.get("description") or "") >= LISTED_DESCRIPTION
-        if cut or (p.get("status") != "active" and not p.get("closedBy")):
+        if brief:
+            cut = False
+        elif cut or (p.get("status") != "active" and not p.get("closedBy")):
             single = reader.pull_request(project, repository_id, int(p["pullRequestId"]))
             p = dict(
                 p,
@@ -374,7 +392,7 @@ def _write(
             )
         options = p.get("completionOptions") or {}
         pr = int(p["pullRequestId"])
-        pushes = reader.pull_request_iterations(project, repository_id, pr)
+        pushes = [] if brief else reader.pull_request_iterations(project, repository_id, pr)
         last_push = max(pushes, key=_instant) if pushes else None
         done = definition_of_done(p.get("description"), evidence)
         db.execute(
@@ -408,6 +426,8 @@ def _write(
                 *done,
             ),
         )
+        if brief:
+            continue
         db.execute("DELETE FROM pull_request_work_item WHERE pull_request_id = ?", (pr,))
         db.execute("DELETE FROM pull_request_vote WHERE pull_request_id = ?", (pr,))
         db.executemany(

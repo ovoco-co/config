@@ -230,3 +230,44 @@ def test_a_further_repositorys_gate_reads_its_own_decisions_file_and_refuses_the
     )
     result = gate.run(s.as_code("History"), reader, tmp_path, "2" * 40, load=True)
     assert result.decisions and result.row["Commit"] == "22222222"
+
+
+def test_the_gate_reads_the_details_of_completed_pull_requests_alone(tmp_path: Path) -> None:
+    s = workspace(tmp_path)
+    reader = FakeReader()
+    pr = next(p for p in reader.code_pull_requests if p["pullRequestId"] == 36)
+    pr["status"] = "abandoned"
+    pr.pop("closedBy", None)
+    gate.run(s, reader, tmp_path, full(reader, AUTHORIZED), load=True, in_build=True)
+    assert "pull_request 36" not in reader.calls
+
+
+def test_the_gate_from_a_terminal_reads_every_pull_requests_details(tmp_path: Path) -> None:
+    s = workspace(tmp_path)
+    reader = FakeReader()
+    pr = next(p for p in reader.code_pull_requests if p["pullRequestId"] == 36)
+    pr["status"] = "abandoned"
+    pr.pop("closedBy", None)
+    gate.run(s, reader, tmp_path, full(reader, AUTHORIZED), load=True)
+    assert "pull_request 36" in reader.calls
+
+
+def test_the_gate_command_passes_the_build_to_the_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    s = workspace(tmp_path)
+    seen: list[bool] = []
+    real = gate.run
+
+    def spy(*args: object, **kwargs: object) -> gate.Result:
+        seen.append(bool(kwargs.get("in_build")))
+        return real(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(gate, "run", spy)
+    accept_beneath(tmp_path)
+    gate.run(s, FakeReader(), tmp_path, full(FakeReader(), AUTHORIZED), load=True)
+    monkeypatch.setenv("TF_BUILD", "True")
+    gate.command(s, AUTHORIZED, load=False, as_json=False)
+    monkeypatch.delenv("TF_BUILD")
+    gate.command(s, AUTHORIZED, load=False, as_json=False)
+    assert seen[-2:] == [True, False]

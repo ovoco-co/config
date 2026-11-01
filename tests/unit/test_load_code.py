@@ -664,3 +664,54 @@ def test_the_release_branch_keeps_its_own_commits_and_leaves_the_integration_bra
     with store.connect(tmp_path) as db:
         again = dict(db.execute('SELECT id, branch FROM "commit"').fetchall())
     assert again == branches
+
+
+class CountingReader(FakeReader):
+    """Records the pull requests each detail read was made for."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.details: list[int] = []
+
+    def pull_request_iterations(self, project: str, repository_id: str, pr: int) -> list[str]:
+        self.details.append(pr)
+        return super().pull_request_iterations(project, repository_id, pr)
+
+    def pull_request_threads(
+        self, project: str, repository_id: str, pr: int
+    ) -> list[dict[str, Any]]:
+        self.details.append(pr)
+        return super().pull_request_threads(project, repository_id, pr)
+
+
+def test_completed_only_reads_no_detail_of_an_abandoned_pull_request_and_writes_it_from_the_list(
+    tmp_path: Path,
+) -> None:
+    s = workspace(tmp_path)
+    reader = CountingReader()
+    pr = next(p for p in reader.code_pull_requests if p["pullRequestId"] == 36)
+    pr["status"] = "abandoned"
+    load_code.load(s, reader, tmp_path, dry_run=False, completed_only=True)
+    assert 36 not in reader.details
+    assert "pull_request 36" not in reader.calls
+    assert 38 in reader.details
+    with store.connect(tmp_path) as db:
+        assert db.execute("select status from pull_request where id = 36").fetchone() == (
+            "abandoned",
+        )
+        assert db.execute(
+            "select count(*) from pull_request_work_item where pull_request_id = 36"
+        ).fetchone() == (0,)
+
+
+def test_the_load_without_the_option_reads_every_pull_requests_details(tmp_path: Path) -> None:
+    s = workspace(tmp_path)
+    reader = CountingReader()
+    pr = next(p for p in reader.code_pull_requests if p["pullRequestId"] == 36)
+    pr["status"] = "abandoned"
+    load_code.load(s, reader, tmp_path, dry_run=False)
+    assert 36 in reader.details
+    with store.connect(tmp_path) as db:
+        assert db.execute(
+            "select work_item_id from pull_request_work_item where pull_request_id = 36"
+        ).fetchone() == (221,)

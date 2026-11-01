@@ -22,6 +22,8 @@ A gate run judges the commit it is given and the commits of the branch beneath i
 | `loads` | The reports of the work item load and the code load the gate ran before it judged |
 | `exit` | The exit code the gate returned to the build |
 
+In a build, the gate's code load reads the details of the completed pull requests alone, such as their work items, their votes, and their commits, since the gate judges a commit by the completed pull request that brought it to the branch. It writes an active or abandoned pull request from the server's list of pull requests, with no detail. The gate run from your terminal, and `cm record load code` in your workspace, read the details of every pull request, which the warehouse and the release audit read. The work item load, in a build and in your workspace, leaves out a work item the server lists and no longer has, such as one deleted while the load ran, and its report names it on the `Absent from the server` line.
+
 The gate also writes a gate run record in the store of the workspace folder it ran in. Run from your own terminal, that is your store. In a build it is a store the build makes for itself, as the next section explains.
 
 ## Build Artifact

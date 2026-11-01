@@ -636,3 +636,34 @@ def test_the_load_asks_for_the_fix_and_workaround_only_with_the_svd_section(
     with_svd = FakeReader()
     load_work_items.load(settings_module.load(folder), with_svd, folder, dry_run=False)
     assert FIX in with_svd.fields_asked and WORKAROUND in with_svd.fields_asked
+
+
+def test_a_work_item_the_server_no_longer_has_is_left_out_and_named(tmp_path: Path) -> None:
+    from cmkit.ado import ServerError
+
+    s = workspace(tmp_path)
+
+    class GoneReader(FakeReader):
+        def revisions(self, project: str, work_item_id: int) -> list[dict[str, Any]]:
+            if work_item_id == 217:
+                raise ServerError("http://server answered 404 for http://server/revisions")
+            return super().revisions(project, work_item_id)
+
+    rep = load_work_items.load(s, GoneReader(), tmp_path, dry_run=False)
+    assert rep.absent_from_server == [217]
+    with store.connect(tmp_path) as db:
+        assert db.execute("select count(*) from work_item where id = 217").fetchone() == (0,)
+        assert db.execute("select count(*) from work_item").fetchone()[0] > 0
+
+
+def test_another_server_fault_on_the_revisions_still_stops_the_load(tmp_path: Path) -> None:
+    from cmkit.ado import ServerError
+
+    s = workspace(tmp_path)
+
+    class FaultReader(FakeReader):
+        def revisions(self, project: str, work_item_id: int) -> list[dict[str, Any]]:
+            raise ServerError("http://server answered 500 for http://server/revisions")
+
+    with pytest.raises(ServerError):
+        load_work_items.load(s, FaultReader(), tmp_path, dry_run=False)

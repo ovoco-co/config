@@ -65,6 +65,7 @@ def run(
     load: bool,
     stop: bool = False,
     today: str = "",
+    in_build: bool = False,
 ) -> Result:
     """Judge the commit, with the loads of the work items and the code section's repository.
 
@@ -74,7 +75,8 @@ def run(
     returned, with exit 0 when the commit passes and, with the loads, each commit of the branch
     it reaches passes too; exit 1 otherwise. Without the loads it judges the one commit. Through
     the end day of an approved report period, a gate that would exit 1 exits 0 in the mode
-    report, unless stop is given; after the end day it stops and names the period ended.
+    report, unless stop is given; after the end day it stops and names the period ended. In a
+    build, the code load reads the details of completed pull requests alone.
     """
     store.create(folder)
     applied = settle.apply(settings, folder)
@@ -82,7 +84,9 @@ def run(
     if load:
         loads["work-items"] = asdict(load_work_items.load(settings, reader, folder, dry_run=False))
         alone = replace(settings, more_repositories={})
-        loads["code"] = asdict(load_code.load(alone, reader, folder, dry_run=False))
+        loads["code"] = asdict(
+            load_code.load(alone, reader, folder, dry_run=False, completed_only=in_build)
+        )
     rows = {r["Commit"]: r for r in listing.rows(settings, folder)}
     branch = settings.integration_branch
     with store.connect(folder) as db:
@@ -244,7 +248,13 @@ def command(
         reader = Client(collection, token)
     try:
         result = run(
-            settings, reader if reader else _NoReader(), settings.folder, commit, load, stop
+            settings,
+            reader if reader else _NoReader(),
+            settings.folder,
+            commit,
+            load,
+            stop,
+            in_build=os.environ.get("TF_BUILD", "").lower() == "true",
         )
     except (
         NotOnBranch,
