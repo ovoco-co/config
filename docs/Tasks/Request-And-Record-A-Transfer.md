@@ -5,9 +5,9 @@ Move a set of files from one network to the other with a record on both. The req
 ## Prerequisites
 
 - A workspace folder on each network, each with its settings file and store. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them. These commands need no token.
-- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone, as the first step of that page gives. Where that network has no configuration management lead, the person who receives the media makes the folder.
+- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone, as that page gives under Start The Workspace. Where that network has no configuration management lead, the person who receives the media makes the folder.
 - The kit installed for each person who runs a step, and that person able to open the workspace folder of the network the step runs on. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows the install.
-- The files to move, alone in one folder on the sending network. For a release, the configuration management lead puts the media folder recorded with [Record And Verify Media](Record-And-Verify-Media.md), the bundle of [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) where there is one, and the release's reports in that folder, and tells you where it is. The release's reports are the reports in `output/reports` with the release's tag in their file names, which are the release contents and the trace reports the configuration management lead produced for that tag.
+- The files to move, alone in one folder on the sending network. For a release, the configuration management lead gathers the release's copy in that folder, as [Record And Verify Media](Record-And-Verify-Media.md) gives under Gather The Files For A Transfer, and tells you where it is. The copy is the zip of the media with its hash file `SHA256SUMS.txt`, the bundle where there is one, and the release's `reports` and `docs` folders.
 - A reviewer who has read the files and found them releasable. The reviewer is another person than the requester. The kit compares the two names and checks no identity. A team of one has the data transfer agent read the files.
 - The media the files move on, and its name or number.
 
@@ -181,6 +181,10 @@ Bash:
 ```bash
 cm transfer show <reference>
 ```
+
+## Untested
+
+Send The Manifest's Hash and Check The Manifest's Hash have not been run end to end. The run that proves them requests and approves a transfer, works out the manifest's hash on the sending network, sends it by another channel, and compares it with the hash of the manifest that arrived on the receiving network, in PowerShell and in Bash.
 
 ## Failures
 

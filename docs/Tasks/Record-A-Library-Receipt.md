@@ -16,7 +16,21 @@ Record software that another organization sent, with a hash of each file, before
 
 ### Check The File Names
 
-Read the names of the files in the folder with the received files, and rename a file whose name does not follow the team's naming standard. The receipt keeps the names, so rename before you record. `<items-folder>` is the folder with the received files.
+List the files in the folder with the received files, and rename a file whose name does not follow the team's naming standard, which the configuration management lead keeps in the configuration management plan. The receipt keeps the names, so rename before you record. `<items-folder>` is the folder with the received files.
+
+PowerShell:
+
+```powershell
+Get-ChildItem <items-folder>
+```
+
+Bash:
+
+```bash
+ls -l <items-folder>
+```
+
+The command lists the files with their sizes.
 
 ### List The Files
 
@@ -46,6 +60,20 @@ The kit prints the reference the receipt would get, then the line `Dry run: noth
 ### Add An Exception
 
 Where a check was skipped or failed and the software is accepted all the same, add the exception to the command before you record. Add `--exception` with the exception in a few words and `--authorized-by` with the name of the person who authorized it. The kit refuses an exception that names no such person. The exception has to be on the command that records the receipt.
+
+PowerShell:
+
+```powershell
+cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --exception <exception> --authorized-by <authorizer> --dry-run
+```
+
+Bash:
+
+```bash
+cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --exception <exception> --authorized-by <authorizer> --dry-run
+```
+
+`<exception>` is the exception in a few words, and `<authorizer>` the name of the person who authorized it. Keep both on the command of Record The Receipt.
 
 ### Record The Receipt
 

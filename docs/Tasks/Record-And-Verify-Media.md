@@ -70,6 +70,8 @@ The kit prints `Media of`, the tag, and `to record`, then the line `Dry run: not
 
 ### Record The Media
 
+Record the media, with the same command and no `--dry-run`.
+
 PowerShell:
 
 ```powershell
@@ -86,11 +88,11 @@ The first line reads `Media of`, then the tag, then `recorded`, and one row for 
 
 ### Have The Media Verified
 
-Tell the system verification test team where `build` is. The team installs the media on the test suite and verifies it. Make no copy until the team reports the verification. The configuration management lead keeps the release's Library Item in CMDB-kit at `Held` until then, and writes what the verification found in its known issues.
+Tell the system verification test team where `build` is. The team installs the media on the test suite and verifies it. Make no copy until the team reports the verification. The configuration management lead records the release's Library Items in CMDB-kit, as CMDB-kit's page Record The Library gives under Record A Release. They read `Held` until the verification is reported, and the lead then writes what it found in the media item's known issues and sets the items to `Releasable`.
 
 ### Copy The Release's Reports
 
-Copy the release's reports into the release's `reports` folder. The release's reports are the release contents and the trace reports you produced for the tag, in `output/reports`, with the tag in their file names. List them first, and copy the newest file of each report, since an earlier run of the same report stays in the folder too. The time at the end of a report's name, in UTC, tells the newest. Copy the reports the tag has, where it has no trace report.
+Copy the release's reports into the release's `reports` folder. The release's reports are the release contents and the trace reports you produced for the tag, in `output/reports`, with the tag in their file names. List them first, and copy the newest file of each report, since an earlier run of the same report stays in the folder too. The time in a report's name, in UTC, tells the newest. Copy the reports the tag has, since a tag can have no trace report. A partner release's reports have its own tag, with the country code, in their names, so leave those out of an earlier release's copy.
 
 PowerShell:
 
@@ -108,9 +110,21 @@ mkdir -p <release-folder>/reports
 cp output/reports/<report-file> <release-folder>/reports/
 ```
 
-`<report-file>` is the name of one report's newest file. Run the copy once for each report.
+`<report-file>` is the name of one report's newest file. Run the copy once for each report, and once for each evidence file of the release's audit, in `output\evidence`, with the tag in its name, as `<evidence-file>`.
 
-Where the release is delivered with its source, put its bundle in the release's folder too, beside `build`, as [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) gives.
+PowerShell:
+
+```powershell
+Copy-Item output\evidence\<evidence-file> <release-folder>\reports
+```
+
+Bash:
+
+```bash
+cp output/evidence/<evidence-file> <release-folder>/reports/
+```
+
+Where the release is delivered with its source, put its bundle in the release's folder too, beside `build`, as [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) gives, with the archive of its large files where there is one.
 
 ### Copy The Release's Documents
 
@@ -152,29 +166,29 @@ The command makes the zip and prints no line. The zip has the folder `build` wit
 
 ### Write The Hash File
 
-Write `SHA256SUMS.txt` in the release's folder, with the hash of each file that goes out with the zip. Those are the zip itself, the bundle, and the files in `reports` and `docs`. The commands go to the release's folder and come back to the workspace folder. Leave `*.bundle` out of the Bash command where the release has no bundle.
+Write `SHA256SUMS.txt` in the release's folder, with the hash of each file that goes out with the zip. Those are the zip itself, the bundle and the archive of its large files where there are any, and the files in `reports` and `docs`. The commands go to the release's folder, take the files that are there, and come back to the workspace folder.
 
 PowerShell:
 
 ```powershell
 Push-Location <release-folder>
-Get-ChildItem <zip-file>, *.bundle, reports\*, docs\* -File | Get-FileHash -Algorithm SHA256 | ForEach-Object { $_.Hash.ToLower() + "  " + (Resolve-Path -Relative $_.Path).Substring(2).Replace("\", "/") } | Set-Content SHA256SUMS.txt
+Get-ChildItem <zip-file>, *.bundle, *-lfs.tar, reports\*, docs\* -File -ErrorAction SilentlyContinue | Get-FileHash -Algorithm SHA256 | ForEach-Object { $_.Hash.ToLower() + "  " + (Resolve-Path -Relative $_.Path).Substring(2).Replace("\", "/") } | Set-Content SHA256SUMS.txt
 Pop-Location
 ```
 
 Bash:
 
 ```bash
-(cd <release-folder> && sha256sum <zip-file> *.bundle reports/* docs/* > SHA256SUMS.txt)
+(cd <release-folder> && sha256sum <zip-file> $(ls -d *.bundle *-lfs.tar reports/* docs/* 2>/dev/null) > SHA256SUMS.txt)
 ```
 
 The commands write the file and print no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it, as Check gives.
 
 ### Make The Copies
 
-Make the copies that ship. A copy is the zip, `SHA256SUMS.txt`, the bundle where there is one, the `reports` folder, and the `docs` folder, which go out together on a CD or by an electronic transfer.
+Make the copies that ship. A copy is the zip with `SHA256SUMS.txt`, the bundle and its large files where there are any, and the `reports` and `docs` folders, which go out together on a CD or by an electronic transfer.
 
-Label a CD with the release's tag and its classification marking. `MIL-HDBK-61B` paragraph 5.6.2.1.3 has the software's identifier marked on the media that contains it. Record the CD in CMDB-kit as a Transfer Media record, with the media type `Optical Disc`.
+Label a CD with the release's tag and its classification marking. `MIL-HDBK-61B` paragraph 5.6.2.1.3 has the software's identifier marked on the media that contains it. Record the CD in CMDB-kit as a Transfer Media record, with the media type `Optical Disc`, as CMDB-kit's page Record The Library gives under Record A Copy That Goes Out.
 
 ### Check Each Copy
 
@@ -198,7 +212,7 @@ The extract command prints no line. The kit prints one row for a file, with its 
 
 ### Gather The Files For A Transfer
 
-Where the release moves to the network it ships from, gather its files in one folder the requester can reach, named for the tag. The folder has the zip, `SHA256SUMS.txt`, the bundle where there is one, the `reports` folder, and the `docs` folder. Tell the requester where the folder is. [Request And Record A Transfer](Request-And-Record-A-Transfer.md) moves that folder.
+Where the release moves to the network it ships from, gather its files in one folder the requester can reach, named for the tag. The folder has the copy that Make The Copies gives. Tell the requester where the folder is. [Request And Record A Transfer](Request-And-Record-A-Transfer.md) moves that folder.
 
 ## Check
 
@@ -219,7 +233,7 @@ PowerShell:
 
 ```powershell
 Push-Location <copy-folder>
-Get-Content SHA256SUMS.txt | ForEach-Object { $hash, $name = $_ -split "  "; if ((Get-FileHash -Algorithm SHA256 $name).Hash.ToLower() -eq $hash) { "$name OK" } else { "$name FAILED" } }
+Get-Content SHA256SUMS.txt | ForEach-Object { $hash, $name = $_ -split "  "; if ((Test-Path -LiteralPath $name) -and (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash.ToLower() -eq $hash) { "$name OK" } else { "$name FAILED" } }
 Pop-Location
 ```
 
@@ -236,6 +250,7 @@ Bash:
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Run the tag load |
 | `No folder: <media-folder>`, or `No file in <media-folder>` | The folder path is wrong, or the folder is empty | Correct the path |
 | `No media is recorded for <tag>` | The verify command ran before the media was recorded | Record the media |
-| `No folder: <copy-folder>` | The path of the copy is wrong | Correct the path. The kit checks no file |
+| `No folder:`, then the path of `build` in `<extract-folder>` | The extract went to another folder, or the zip has no `build` folder | Extract the zip into `<extract-folder>`, and make the zip of `build` again where it has none |
+| `FileNotFoundError` from `python -m zipfile -e` | The path of the copy or of the zip is wrong | Correct the path |
 | `No settings file:`, then a path in the release's folder | The terminal is in the release's folder | Go back to the workspace folder |
 | `FAILED` from the hash check, or `computed checksum did NOT match` | A file of the copy differs from the one the hash file names | Make the copy again |

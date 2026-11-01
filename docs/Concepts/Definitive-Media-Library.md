@@ -4,7 +4,7 @@ The definitive media library, the DML, is the set of folders where the team keep
 
 ## Tiers
 
-The library has four tiers, and each one has more control than the one below it. CMDB-kit's Library Tier lookup names them.
+The library has tiers of software configuration management (SCM), and each one has more control than the one below it. CMDB-kit's Library Tier lookup names them.
 
 The Developer Storage Area is a developer's own working area, on the developer's computer and in the feature branches. The developer controls it.
 
@@ -20,7 +20,7 @@ The two lower tiers are in version control. The DML is the two upper tiers, and 
 
 A version that leaves the team goes into the DML, so the team can say which version each receiver has and check a copy against the record. The release's kind decides its tier. [Releases](Releases.md) describes the kinds under Release Kinds.
 
-A post release, a final release, a maintenance release, a partner release, and an update are formal deliveries, and go in the master library. An engineering release and a patch release leave the team without being formal deliveries, and go in the baseline library. Software another organization sent goes in the baseline library too. A build with no tag stays out of the DML.
+The releases the customer receives go in the master library. Those are the formal releases, which are the post, final, and maintenance releases. The partner releases built from them and the updates the sites install go there too. An engineering release and a patch release leave the team without being formal deliveries, and go in the baseline library. Software another organization sent goes in the baseline library too. A build with no tag stays out of the DML.
 
 ## Folders
 
@@ -34,6 +34,7 @@ The DML has one folder for each product. `<dml-folder>` is the folder of the DML
 │       ├── <zip-file>                 the zip of build, as it goes to a receiver
 │       ├── SHA256SUMS.txt             the hashes of the files that go out
 │       ├── <tag>.bundle               the source and its history, where the source is delivered
+│       ├── <tag>-lfs.tar              the large files the bundle leaves out, where there are any
 │       ├── sbom\                      the software bill of materials the media build wrote
 │       ├── docs\                      the documents the release delivers, as they shipped
 │       ├── components\                a folder for each component build, named for its version
@@ -53,7 +54,7 @@ The DML has one folder for each product. `<dml-folder>` is the folder of the DML
 └── intake\                            the files that wait for their checks
 ```
 
-The media is the folder `build`, and the kit records its files. A copy goes to a receiver as one zip of that folder, on a CD or by an electronic transfer, with the bundle and the reports beside it. The record keeps the folder and not the zip, since the bill of materials lists the files inside the media and `cm release sbom <tag> --media` compares them with the record.
+The media is the folder `build`, and the kit records its files. A copy goes to a receiver as one zip of that folder, on a CD or by an electronic transfer, with the hash file, the bundle, and the `reports` and `docs` folders beside it. The record keeps the folder and not the zip, since the bill of materials lists the files inside the media and `cm release sbom <tag> --media` compares them with the record.
 
 The bundle and the zip go beside `build`, not in it. The media record lists the media's files alone, so a file added to `build` after the record reads `not listed` when a copy is checked.
 

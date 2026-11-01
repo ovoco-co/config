@@ -63,7 +63,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Intake check | A check you require of software received from outside, such as a virus scan |
 | Integration branch | The branch pull requests complete into, and the one builds are made from. Each repository has one, and the settings file names it |
 | Interface | A named connection between two components, as the architecture model names it |
-| Library | The folders where you keep your controlled files, such as the approved document revisions. The configuration management lead names them. Its two upper tiers, the SCM Baseline Library and the SCM Master Library, are the definitive media library |
+| Library | The folders where you keep your controlled files, such as the approved document revisions. The configuration management lead names them. Its two upper tiers, the SCM Baseline Library and the SCM Master Library, with a document library beside them, are the definitive media library |
 | Link step | The pipeline step that links a pull request to the change its source branch names |
 | LLR | A low level requirement, in ATC's words. Its parent is a high level requirement |
 | Load | A run that reads the server, or a sheet you give it, and writes what it reads to the store |
@@ -108,6 +108,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Store | `record.db`, the kit's database in the workspace folder |
 | Sub-case | One row of the sub-cases table in a test case's file, with one set of input values. Its identifier is the test case's with an ending of its own, as in `CR1001-TC-1-SC1`. The test trace and the matrix name the sub-case a test result is for |
 | Sub-case label | A word from ATC's own list that says what kind of test a sub-case is, such as `NORMAL_RANGE_BOUNDARY_VALUES`. A label that starts `NORMAL_RANGE` is for normal inputs and conditions, and one that starts `ROBUSTNESS` is for abnormal ones. [ATC Artifacts](ATC-Artifacts.md) lists the labels under Sub-Case Labels |
+| System verification test team | The team that installs a release's recorded media on the test suite and verifies it before any copy is made |
 | Testing Method | A required line of a test case in ATC's files. ATC accepts any text there and gives no value a meaning, so a word such as `SDIT` is the repository's own, and the team lead can say what it stands for. [ATC Artifacts](ATC-Artifacts.md) says more under Testing Method |
 | Tie | The rule ties a commit to the pull request whose completion put it on the integration branch |
 | Trace report | One of the reports that put ATC's traces beside the kit's record of a release. [Reports](Reports.md) lists them |

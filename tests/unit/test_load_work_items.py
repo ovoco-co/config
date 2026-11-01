@@ -667,3 +667,20 @@ def test_another_server_fault_on_the_revisions_still_stops_the_load(tmp_path: Pa
 
     with pytest.raises(ServerError):
         load_work_items.load(s, FaultReader(), tmp_path, dry_run=False)
+
+
+def test_a_work_item_the_server_no_longer_has_is_no_parent_of_the_items_beneath_it(
+    tmp_path: Path,
+) -> None:
+    from cmkit.ado import ServerError
+
+    s = workspace(tmp_path)
+
+    class GoneReader(FakeReader):
+        def revisions(self, project: str, work_item_id: int) -> list[dict[str, Any]]:
+            if work_item_id == 217:
+                raise ServerError("http://server answered 404 for http://server/revisions")
+            return super().revisions(project, work_item_id)
+
+    rep = load_work_items.load(s, GoneReader(), tmp_path, dry_run=False)
+    assert rep.parents_absent == [220, 221]

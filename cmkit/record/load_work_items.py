@@ -274,6 +274,7 @@ def load(
             new_items, new_states = _rows(revisions, settings, category)
             item_rows += new_items
             state_rows += new_states
+        items = [i for i in items if int(i["id"]) not in gone]
         updates: list[tuple[Any, ...]] = []
         if reload:
             stored_values = {

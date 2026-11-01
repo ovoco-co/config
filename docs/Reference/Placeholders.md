@@ -140,6 +140,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<sender>` | The organization or person who sent received software | The software receiver |
 | `<agreement>` | What received software is accepted against | The software receiver |
 | `<check>` | An intake check and its result | You |
+| `<authorizer>` | The name of the person who authorized an exception to the intake checks | The software receiver |
 | `<exception>` | An exception to the intake checks, in a few words | You |
 | `<media-folder>` | The folder with the files of a release's media | The build engineer |
 | `<copy-folder>` | The folder or drive a copy of the media is on | You |
@@ -148,6 +149,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<release-folder>` | A release's folder in the definitive media library, named for its tag | The configuration management lead |
 | `<zip-file>` | The name of the zip of a release's media, in the form the team's naming standard gives | The configuration management lead |
 | `<extract-folder>` | An empty folder the zip of a copy of the media is extracted into, to check it | You |
+| `<evidence-file>` | The name of an evidence file in `output/evidence` | You |
 | `<report-file>` | The name of a report's file in `output/reports` | You |
 | `<document-file>` | The path of a registered document revision in the document library | The records owner |
 | `<category>` | A category of the document library, such as specifications or design | The configuration management lead |

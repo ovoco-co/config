@@ -339,6 +339,45 @@ def _read_counts(
     return counts
 
 
+def _write_listed(
+    db: Any, repository: str, p: dict[str, Any], options: dict[str, Any], done: tuple[Any, ...]
+) -> None:
+    """Write a pull request from the server's list, keeping the details a full load stored.
+
+    Outcomes: a pull request the store lacks is written with what the list gives; one it has
+    takes the list's status, title, and merge values, and keeps its closer, last push,
+    definition of done, links, and votes.
+    """
+    db.execute(
+        "INSERT INTO pull_request (id, repository, status, title, source_branch, target_branch,"
+        " created_by, created_at, closed_by, closed_at, merge_commit, source_commit,"
+        " bypass_policy, merge_strategy, last_push_at, dod_checked, dod_open, dod_unit_test)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        " ON CONFLICT(id) DO UPDATE SET repository=excluded.repository,"
+        " status=excluded.status, title=excluded.title,"
+        " merge_commit=excluded.merge_commit, source_commit=excluded.source_commit,"
+        " bypass_policy=excluded.bypass_policy, merge_strategy=excluded.merge_strategy",
+        (
+            int(p["pullRequestId"]),
+            repository,
+            p.get("status"),
+            p.get("title"),
+            _branch(p.get("sourceRefName")),
+            _branch(p.get("targetRefName")),
+            _name(p.get("createdBy")),
+            p.get("creationDate"),
+            _name(p.get("closedBy")),
+            p.get("closedDate"),
+            (p.get("lastMergeCommit") or {}).get("commitId"),
+            (p.get("lastMergeSourceCommit") or {}).get("commitId"),
+            1 if options.get("bypassPolicy") else 0,
+            options.get("mergeStrategy"),
+            None,
+            *done,
+        ),
+    )
+
+
 def _write(
     db: Any,
     reader: CodeReader,
@@ -395,6 +434,9 @@ def _write(
         pushes = [] if brief else reader.pull_request_iterations(project, repository_id, pr)
         last_push = max(pushes, key=_instant) if pushes else None
         done = definition_of_done(p.get("description"), evidence)
+        if brief:
+            _write_listed(db, repository, p, options, done)
+            continue
         db.execute(
             "INSERT INTO pull_request (id, repository, status, title, source_branch, target_branch,"
             " created_by, created_at, closed_by, closed_at, merge_commit, source_commit,"
@@ -426,8 +468,6 @@ def _write(
                 *done,
             ),
         )
-        if brief:
-            continue
         db.execute("DELETE FROM pull_request_work_item WHERE pull_request_id = ?", (pr,))
         db.execute("DELETE FROM pull_request_vote WHERE pull_request_id = ?", (pr,))
         db.executemany(

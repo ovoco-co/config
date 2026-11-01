@@ -715,3 +715,34 @@ def test_the_load_without_the_option_reads_every_pull_requests_details(tmp_path:
         assert db.execute(
             "select work_item_id from pull_request_work_item where pull_request_id = 36"
         ).fetchone() == (221,)
+
+
+def test_a_completed_only_load_keeps_the_details_a_full_load_stored(tmp_path: Path) -> None:
+    s = workspace(tmp_path)
+    reader = CountingReader()
+    pr = next(p for p in reader.code_pull_requests if p["pullRequestId"] == 36)
+    pr["status"] = "abandoned"
+    load_code.load(s, reader, tmp_path, dry_run=False)
+    with store.connect(tmp_path) as db:
+        before = db.execute(
+            "select closed_by, closed_at, last_push_at, dod_checked from pull_request where id = 36"
+        ).fetchone()
+        links = db.execute(
+            "select count(*) from pull_request_work_item where pull_request_id = 36"
+        ).fetchone()
+    pr.pop("closedBy", None)
+    load_code.load(s, reader, tmp_path, dry_run=False, completed_only=True)
+    with store.connect(tmp_path) as db:
+        assert (
+            db.execute(
+                "select closed_by, closed_at, last_push_at, dod_checked"
+                " from pull_request where id = 36"
+            ).fetchone()
+            == before
+        )
+        assert (
+            db.execute(
+                "select count(*) from pull_request_work_item where pull_request_id = 36"
+            ).fetchone()
+            == links
+        )
