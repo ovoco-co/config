@@ -39,14 +39,24 @@ def run_with(tmp_path: Path, s: settings_module.Settings, records: list[dict[str
     collected(tmp_path, s)
 
 
-def test_each_file_names_its_change_requests_and_a_change_request_its_one_parent(
+REFERENCE = "1000/10-0001 The planner shall zoom to a route."
+
+
+def referenced(tmp_path: Path, number: str, reference: str) -> None:
+    with store.connect(tmp_path) as db:
+        db.execute("UPDATE change_request SET reference = ? WHERE number = ?", (reference, number))
+
+
+def test_a_change_request_shows_its_category_its_reference_as_written_and_its_parent(
     tmp_path: Path,
 ) -> None:
     s = ready(tmp_path)
-    run_with(tmp_path, s, [requirement("CR-7", ["SRS-1"], level="HLR")])
+    referenced(tmp_path, "CR-7", REFERENCE)
+    run_with(tmp_path, s, [requirement("CR-7", ["1000/10-0001"], level="HLR")])
     first = changed(tmp_path, s, {"217": ["requirements/CR-7.req.md", "src/Zoom.cs"]})
     trace = requirement_changes.changes(s, tmp_path, FR)
     assert [t.name for t in trace.tables] == ["files", "requests"]
+    assert [t.title for t in trace.tables][1] == "Change Requests Of The Release"
     assert table(trace, "files") == [
         {
             "File": "requirements/CR-7.req.md",
@@ -57,9 +67,17 @@ def test_each_file_names_its_change_requests_and_a_change_request_its_one_parent
         }
     ]
     assert table(trace, "requests") == [
-        {"Change request": "CR-7", "Change": 217, "Parents": "SRS-1", "Status": "one requirement"}
+        {
+            "Change request": "CR-7",
+            "Change": 217,
+            "Category": "ER",
+            "Requirement reference": REFERENCE,
+            "Parents": "1000/10-0001",
+            "Status": "in the run",
+        }
     ]
     assert not trace.flagged
+    assert "1 change request, 0 not in the run." in trace.statement
 
 
 def test_a_file_changed_under_a_change_with_no_change_request_is_flagged(tmp_path: Path) -> None:
@@ -96,41 +114,41 @@ def test_two_change_requests_changing_one_file_pass(tmp_path: Path) -> None:
     assert not trace.flagged
 
 
-def test_a_change_request_whose_requirement_names_two_parents_changes_several(
+def test_a_change_request_whose_requirement_names_two_parents_is_in_the_run_and_passes(
     tmp_path: Path,
 ) -> None:
     s = ready(tmp_path)
     run_with(tmp_path, s, [requirement("cr-7", ["SRS-1", "SRS-4"], level="HLR")])
     changed(tmp_path, s, {})
     trace = requirement_changes.changes(s, tmp_path, FR)
-    assert table(trace, "requests") == [
-        {
-            "Change request": "CR-7",
-            "Change": 217,
-            "Parents": "SRS-1, SRS-4",
-            "Status": "several requirements",
-        }
-    ]
-    assert trace.flagged
+    (row,) = table(trace, "requests")
+    assert (row["Parents"], row["Status"]) == ("SRS-1, SRS-4", "in the run")
+    assert not trace.flagged
 
 
-def test_a_change_request_with_no_parent_or_no_requirement_in_the_run_is_flagged(
-    tmp_path: Path,
-) -> None:
+def test_a_change_request_that_adds_a_requirement_with_no_parent_passes(tmp_path: Path) -> None:
     s = ready(tmp_path)
+    referenced(tmp_path, "CR-7", "New Requirement")
     run_with(tmp_path, s, [requirement("CR-7", level="HLR")])
     changed(tmp_path, s, {})
-    assert table(requirement_changes.changes(s, tmp_path, FR), "requests")[0]["Status"] == (
-        "no parent"
+    trace = requirement_changes.changes(s, tmp_path, FR)
+    (row,) = table(trace, "requests")
+    assert (row["Requirement reference"], row["Parents"], row["Status"]) == (
+        "New Requirement",
+        "",
+        "in the run",
     )
-    other = tmp_path / "other"
-    other.mkdir()
-    s = ready(other)
-    run_with(other, s, [requirement("CR-9", ["SRS-1"], level="HLR")])
-    changed(other, s, {})
-    trace = requirement_changes.changes(s, other, FR)
+    assert not trace.flagged
+
+
+def test_a_change_request_with_no_requirement_in_the_run_is_flagged(tmp_path: Path) -> None:
+    s = ready(tmp_path)
+    run_with(tmp_path, s, [requirement("CR-9", ["SRS-1"], level="HLR")])
+    changed(tmp_path, s, {})
+    trace = requirement_changes.changes(s, tmp_path, FR)
     assert table(trace, "requests")[0]["Status"] == "not in the run"
     assert trace.flagged
+    assert "1 change request, 1 not in the run." in trace.statement
 
 
 def test_a_commit_not_scanned_is_named_and_flags_the_report(tmp_path: Path) -> None:

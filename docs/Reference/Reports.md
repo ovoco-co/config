@@ -838,7 +838,7 @@ A requirement tested through the requirements beneath it, or verified by hand wi
 
 ## Requirement Changes
 
-`cm status requirement-changes <tag>` checks that each requirement change of a release has a change request of its own, and each change request is one requirement change. The sentence names the tag and the release before it, counts the requirement files changed and those changed under no change request, and counts the change requests and those that change several requirements. It goes on to name the commits of the release the files load has not scanned, and says where no build of the release is loaded.
+`cm status requirement-changes <tag>` checks the release's requirement changes against its change requests. A change request is a requirement of its own in the repository, which its conversion writes and names by the change request's number. The sentence names the tag and the release before it, counts the requirement files changed and those changed under no change request, and counts the change requests the release installs and those not in the run. It goes on to name the commits of the release the files load has not scanned, and says where no build of the release is loaded.
 
 A requirement file is a file whose name ends in `.req.md`. The table `Requirement Files Changed` has a row for each one a commit of the release changed.
 
@@ -850,18 +850,20 @@ A requirement file is a file whose name ends in `.req.md`. The table `Requiremen
 | `Change requests` | The change requests of those changes |
 | `Status` | `under a change request`, or `no change request` where a commit that changed it was made for no change, such as a commit pushed without a pull request, or for a change that has no change request |
 
-Two change requests that change one file both pass, since a file such as the system requirements file has many requirements written in it and each change request is one change to them.
+Two change requests that change one file both pass, since the check counts change requests.
 
-The table `Change Requests And The Requirements They Change` has a row for each change request the release installs. A change request's own requirement is the one its conversion wrote, named by the change request's number, and its `Trace Parent` names the requirement it changes. The parents come from the run of the highest build number among the runs of the release.
+The table `Change Requests Of The Release` has a row for each change request the release installs. The parents come from the run of the highest build number among the runs of the release.
 
 | Column | Contents |
 | --- | --- |
 | `Change request` | The change request's number |
 | `Change` | Its Feature |
-| `Parents` | The parents its requirement names in the run |
-| `Status` | `one requirement`, `several requirements`, `no parent`, or `not in the run` where the run has no requirement of that number |
+| `Category` | Its category, as the matrix gives it |
+| `Requirement reference` | Its `Requirement Reference`, as the customer's export wrote it |
+| `Parents` | The parents its requirement names in the run. The conversion writes a parent where the reference names a requirement identifier, and none for a reference such as `New Requirement` |
+| `Status` | `in the run`, or `not in the run` where the run has no requirement of that number |
 
-The command exits 1 when a row reads `no change request`, `several requirements`, `no parent`, or `not in the run`, when a commit of the release is not scanned, and when no build of the release is loaded. A commit not scanned reads as no file changed, so run `cm record load files` and the report again.
+The parents decide no status. The command exits 1 when a row reads `no change request` or `not in the run`, when a commit of the release is not scanned, and when no build of the release is loaded. A commit not scanned reads as no file changed, so run `cm record load files` and the report again.
 
 ## Requirement Parents
 

@@ -12,14 +12,19 @@ from cmkit.status.traces import Table, Trace
 
 ENDING = ".req.md"
 FILE_COLUMNS = ["File", "Commits", "Changes", "Change requests", "Status"]
-REQUEST_COLUMNS = ["Change request", "Change", "Parents", "Status"]
+REQUEST_COLUMNS = [
+    "Change request",
+    "Change",
+    "Category",
+    "Requirement reference",
+    "Parents",
+    "Status",
+]
 UNDER = "under a change request"
 NONE = "no change request"
-ONE = "one requirement"
-SEVERAL = "several requirements"
-NO_PARENT = "no parent"
+IN_RUN = "in the run"
 NOT_IN_RUN = "not in the run"
-FLAGGED = {NONE, SEVERAL, NO_PARENT, NOT_IN_RUN}
+FLAGGED = {NONE, NOT_IN_RUN}
 
 
 def _many(count: int, one: str, more: str) -> str:
@@ -53,17 +58,17 @@ def _files(db: Any, added: set[str], made: dict[str, matrix.Change]) -> list[dic
 
 
 def _requests(
-    changes: list[matrix.Change], parents: dict[str, list[str]] | None
+    changes: list[matrix.Change],
+    references: dict[str, str],
+    parents: dict[str, list[str]] | None,
 ) -> list[dict[str, Any]]:
     """Return a row for each change request the release installs, with its requirement's parents."""
     rows = []
     for change in (c for c in changes if c.number):
         named = None if parents is None else parents.get(sheet.key(change.number))
-        if named is None:
-            status = NOT_IN_RUN
-        else:
-            status = {0: NO_PARENT, 1: ONE}.get(len(named), SEVERAL)
-        values = (change.number, change.id, _join(named or []), status)
+        status = NOT_IN_RUN if named is None else IN_RUN
+        reference = references.get(change.number, "")
+        values = (change.number, change.id, change.category, reference, _join(named or []), status)
         rows.append(dict(zip(REQUEST_COLUMNS, values, strict=True)))
     return rows
 
@@ -73,11 +78,11 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
 
     Outcomes per requirement file a commit of the release changed: `no change request` where a
     commit ties to no change or to a change with no change request, else `under a change
-    request`, with every change request that changed it. Outcomes per change request: `one
-    requirement`, `several requirements`, or `no parent` by the parents its requirement names in
-    the latest run of the tag's commit, and `not in the run` where the run lacks it or none is
-    loaded. Flagged when a row reads otherwise than `under a change request` or `one
-    requirement`, a commit of the release is not scanned, or no run is loaded; NoLoad; NoTag.
+    request`, with every change request that changed it. Outcomes per change request: `in the
+    run` where the latest run of the tag's commit has its requirement, with the parents it names,
+    and `not in the run` where the run lacks it or none is loaded. Flagged when a file reads `no
+    change request`, a change request reads `not in the run`, a commit of the release is not
+    scanned, or no run is loaded; NoLoad; NoTag.
     """
     with store.connect(folder) as db:
         as_of = history.as_of(db, traces.LOADS)
@@ -85,6 +90,10 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
         _, installed = matrix.changes(db, settings, tag)
         made = {commit: change for change in installed for commit in change.commits}
         scanned = {str(row[0]) for row in db.execute("SELECT commit_id FROM commit_scan")}
+        references = {
+            str(number): str(reference or "")
+            for number, reference in db.execute("SELECT number, reference FROM change_request")
+        }
         files = _files(db, added, made)
         runs = traces.release_runs(db, tag)
         parents: dict[str, list[str]] | None = None
@@ -98,16 +107,16 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
                 listed = parents.setdefault(sheet.key(str(name)), [])
                 if parent and str(parent) not in listed:
                     listed.append(str(parent))
-    requests = _requests(installed, parents)
+    requests = _requests(installed, references, parents)
     unscanned = len(added - scanned)
     none = sum(1 for row in files if row["Status"] == NONE)
-    several = sum(1 for row in requests if row["Status"] == SEVERAL)
+    missing = sum(1 for row in requests if row["Status"] == NOT_IN_RUN)
     since = f" since {earlier}" if earlier else ""
     parts = [
         f"{tag}{since}: {_many(len(files), 'requirement file', 'requirement files')} changed,"
         f" {none} under no change request;"
         f" {_many(len(requests), 'change request', 'change requests')},"
-        f" {several} changing several requirements."
+        f" {missing} not in the run."
     ]
     if unscanned:
         parts.append(
@@ -118,9 +127,7 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
         parts.append(f"No build of {tag} has been loaded, so no change request's parents are read.")
     file_table = Table("files", "Requirement Files Changed", FILE_COLUMNS)
     file_table.rows = files
-    request_table = Table(
-        "requests", "Change Requests And The Requirements They Change", REQUEST_COLUMNS
-    )
+    request_table = Table("requests", "Change Requests Of The Release", REQUEST_COLUMNS)
     request_table.rows = requests
     flagged = (
         bool(unscanned) or not runs or any(row["Status"] in FLAGGED for row in [*files, *requests])

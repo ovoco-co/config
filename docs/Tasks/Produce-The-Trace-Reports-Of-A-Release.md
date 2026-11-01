@@ -351,7 +351,7 @@ The command exits 1 while the table `Requirements Lacking A Parent Paragraph` ha
 
 ### Check The Requirement Changes
 
-Load the files each commit changed, then check that each requirement change of the release has a change request of its own. The customer's requirements process has a change request written for each requirement change, one to one.
+Load the files each commit changed, then check the release's requirement changes against its change requests. The customer's requirements process has a change request written for each requirement change, one to one. A change request is a requirement of its own in the repository, which its conversion writes and names by the change request's number. The check finds a requirement file the release changed with no change request, and a change request the release installs whose requirement is not in the release's run.
 
 PowerShell:
 
@@ -377,9 +377,9 @@ Bash:
 cm status requirement-changes <tag>
 ```
 
-The load prints its report, with `commit_scan` and `commit_file` on its `New` line. The second line of the check starts with the tag and counts the requirement files the release changed, the files changed under no change request, the change requests, and those that change several requirements. The kit prints the table `Requirement Files Changed`, then the table `Change Requests And The Requirements They Change`, each with its file. [Reports](../Reference/Reports.md) explains the columns under Requirement Changes.
+The load prints its report, with `commit_scan` and `commit_file` on its `New` line. The second line of the check starts with the tag and counts the requirement files the release changed, the files changed under no change request, the change requests the release installs, and those not in the run. The kit prints the table `Requirement Files Changed`, then the table `Change Requests Of The Release`, each with its file. [Reports](../Reference/Reports.md) explains the columns under Requirement Changes.
 
-The command exits 1 while a file reads `no change request` or a change request reads otherwise than `one requirement`. Requirement Changes says who gets each row.
+The command exits 1 while a file reads `no change request` or a change request reads `not in the run`. Requirement Changes says who gets each row.
 
 ## Check
 
@@ -392,7 +392,7 @@ The folder `output/reports` in the workspace folder has a CSV file for each tabl
 | `cm status requirements-trace <tag>` | The release installs a change | The release installs none |
 | `cm status matrix <tag>` | Its lists are empty | A list has a row |
 | `cm status parents <tag>` | No requirement is listed as lacking a parent paragraph | A requirement is listed there, no build of the release is loaded, or the run has no requirements |
-| `cm status requirement-changes <tag>` | Each file changed under a change request, and each change request reads `one requirement` | A row reads otherwise, a commit of the release is not scanned, or no build of the release is loaded |
+| `cm status requirement-changes <tag>` | Each file changed under a change request, and each change request reads `in the run` | A file reads `no change request`, a change request reads `not in the run`, a commit of the release is not scanned, or no build of the release is loaded |
 
 To check a report against ATC, open the same run's folder in the evidence store. ATC's own reports are in the `reports` folder under it. The requirements under Unimplemented Requirements in ATC's implementation report are the rows of the unimplemented report. The test cases its verification report gives for a requirement are that requirement's rows in the test trace.
 
@@ -455,16 +455,16 @@ Where each change is listed under `Changes That Name No Requirement`, the settin
 
 ## Requirement Changes
 
-The requirement changes check exits 1 while a row reads otherwise than `under a change request` or `one requirement`. Each row is a question about the release's change control, which you take to the person the table names.
+The requirement changes check exits 1 while a file reads `no change request` or a change request reads `not in the run`. Each such row is a question about the release's change control, which you take to the person the table names.
 
 | Row | Cause | Who acts, and what they do |
 | --- | --- | --- |
 | A file reads `no change request` | A commit that changed the file was pushed without a pull request, or its change is a Bug or a Feature with no change request | You ask the product owner whether the change came under a change request. Where it did, the change request is converted and tied to the Feature, as [Convert A Change Request Export](Convert-A-Change-Request-Export.md) shows. Where it did not, the commit is a finding of the release, which [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) settles |
-| A change request reads `several requirements` | Its requirement names more than one parent, so one change request changes several requirements | The requirements developer asks systems engineering whether to write a change request for each requirement, or confirms the requirement's parents |
-| A change request reads `no parent` | Its requirement names no requirement it changes | The requirements developer adds the parent on the `Trace Parent` line, or confirms the change request adds a requirement and changes none |
 | A change request reads `not in the run` | The release's build has no requirement of the change request's number | The requirements developer brings the change request's requirement file in, as [Write Requirement Files From A Change Request Export](Write-Requirement-Files-From-A-Change-Request-Export.md) shows |
 
-Two change requests that changed one file both pass. The check compares change requests with requirement changes, and a file such as the system requirements file has many requirements written in it.
+Two change requests that changed one file both pass, since the check counts change requests.
+
+The table `Change Requests Of The Release` also gives each change request's `Requirement Reference` as the customer's export wrote it, and the parents its requirement names in the run. The conversion writes a parent on the requirement's `Trace Parent` line where the reference names a requirement identifier. A reference such as `New Requirement` names none, and the requirement has no parent. The parents decide no status.
 
 ## Untested
 
