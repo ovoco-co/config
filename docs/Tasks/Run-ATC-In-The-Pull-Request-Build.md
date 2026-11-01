@@ -212,6 +212,8 @@ The page has two forms of the pipeline. Use the wheel form on a Linux agent that
 
 ## Move The Pipeline To A New Build
 
+Where you keep a test area, follow [Try A Change In The Test Area](Try-A-Change-In-The-Test-Area.md) first. It sends you through this section in the test workspace's filled copy, and then again in the system's.
+
 Do this when the pipeline already runs on pull requests and you have a new build of ATC or a new version of your additions, such as the move from the additions package `atc_program_additions` to `atc_additions`. The pipeline on the server, its variables, and its branch policy stay as they are. You put the new wheels on the agent, and change the repository's copy of the definition by a pull request. In the wheel form and the Windows form, each build installs the newest additions wheel the folder has, so from the moment the new wheel is on the agent, a pull request still on the earlier definition builds with the new additions too.
 
 1. Bring your clone of the additions up to date, and build what changed.

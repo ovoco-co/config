@@ -172,6 +172,8 @@ LAYOUT: Values = {
     "atc-wheel-folder": "C:\\cm\\kits\\atc-wheels",
     "kit-env": "C:\\cm\\env\\kit-env",
     "atc-env": "C:\\cm\\env\\atc-env",
+    "test-wheel-folder": "C:\\cm-test\\kits\\cm-wheels",
+    "test-atc-wheel-folder": "C:\\cm-test\\kits\\atc-wheels",
 }
 
 

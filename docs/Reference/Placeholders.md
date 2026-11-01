@@ -9,6 +9,11 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<kit-repository>` | The folder your copy of the kit's repository is in | You |
 | `<projects-folder>` | The folder your clones and the workspace folder go in, side by side | You |
 | `<wheel-folder>` | The folder the kit's wheel is copied to and installed from | You |
+| `<test-wheel-folder>` | The test area's folder the kit's wheel is copied to, which the test project's builds install from | You |
+| `<test-atc-wheel-folder>` | The test area's folder of ATC's wheels and the additions' wheel, which the test project's builds install from | The pipeline engineer |
+| `<test-project>` | The test area's project on the server | The project administrator |
+| `<test-repository>` | The code repository of the test area's project | The project administrator |
+| `<test-integration-branch>` | The branch the test area's pull requests complete into | The project administrator |
 | `<kit-env>` | The folder of the virtual environment the kit is installed in | You |
 | `<python-version>` | A version of Python, such as `3.14` | You |
 | `<email-address>` | Your email address, which Git writes on your commits | You |

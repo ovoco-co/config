@@ -52,6 +52,8 @@ Where you were handed a wheel and this manual and have no copy of the kit's repo
 | [Set Up The System](Tasks/Set-Up-The-System.md) | Go from a new Windows account to both kits installed, both workspaces started, and both manuals filled, in the default folder layout | Configuration management lead |
 | [Build The Kit Wheel Folder](Tasks/Build-The-Kit-Wheel-Folder.md) | Make the file the kit installs from | Configuration management lead |
 | [Install The Kit From A Folder](Tasks/Install-The-Kit-From-A-Folder.md) | Install the kit from the wheel folder, with no package index | Configuration management lead or pipeline engineer |
+| [Set Up The Test Area](Tasks/Set-Up-The-Test-Area.md) | Set up a test area beside the system, with its own folders, database, and project | Configuration management lead |
+| [Try A Change In The Test Area](Tasks/Try-A-Change-In-The-Test-Area.md) | Give a new kit wheel or a new build of ATC to the test project's builds first, and to the system's after they pass | Configuration management lead or pipeline engineer |
 | [Set Up The Settings File](Tasks/Set-Up-The-Settings-File.md) | Make the workspace folder, write the settings file, and create the store | Configuration management lead, or the person who receives the media on a network that only receives transfers |
 | [Make A Personal Access Token](Tasks/Make-A-Personal-Access-Token.md) | Make a token on the server, give it to the kit, and renew it when it expires | A person who runs a command that reaches the server, pipeline engineer |
 | [Fill The Manual With Your Values](Tasks/Fill-The-Manual-With-Your-Values.md) | Write a copy of the manual with your values beside each command | Configuration management lead |

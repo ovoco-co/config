@@ -208,7 +208,7 @@ Each prints the count of pages and of blocks it filled, then what it left, and t
 
 ### Go On In The Filled Copies
 
-In cm-kit's filled copy, go on with [Make A Personal Access Token](Make-A-Personal-Access-Token.md), then [Find The Next Step](Find-The-Next-Step.md), which names each page after it. In CMDB-kit's filled copy, go on with its page Fit The Schema To One Site, which `cmdb resume` names.
+In cm-kit's filled copy, go on with [Make A Personal Access Token](Make-A-Personal-Access-Token.md), then [Find The Next Step](Find-The-Next-Step.md), which names each page after it. Once the system's builds run, set up the test area beside it, as [Set Up The Test Area](Set-Up-The-Test-Area.md) gives. In CMDB-kit's filled copy, go on with its page Fit The Schema To One Site, which `cmdb resume` names.
 
 ## Check
 
