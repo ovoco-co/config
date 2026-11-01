@@ -2,7 +2,7 @@
 
 Install ATC in your own clone of a repository, and install the check that runs before each commit. A developer does this once for a clone. The setup goes into a clone of the repository you work in, the one with `atc_config.yaml` at its top, and not into the repository of your additions. After it, Git runs ATC on your requirement files, test cases, test procedures, and trace comments each time you commit, and refuses a commit that has a mistake in one of them. The pull request build runs the same checks, so this setup saves you a failed build. [Write The ATC Files For A Change](Write-The-ATC-Files-For-A-Change.md) is the page for the work itself, and [Fix A Refused Commit Or A Failed ATC Run](Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) lists the messages.
 
-The install itself is the one [Install ATC With The Additions](Install-ATC-With-The-Additions.md) gives under Install. This page puts it in your clone and adds what a developer needs beside it.
+The install itself is the one [Install ATC With The Additions](Install-ATC-With-The-Additions.md) gives under Install. The steps below put it in your clone and add what a developer needs beside it.
 
 ## Commit Check Tools
 

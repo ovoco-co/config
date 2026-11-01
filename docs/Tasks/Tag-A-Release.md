@@ -1,6 +1,6 @@
 # Tag A Release
 
-Mark the commit a release is built from with a tag, so the kit can read the release. The build engineer does this before the build of a release, of the kinds [Releases](../Concepts/Releases.md) lists under Release Kinds, and the configuration management team may tag as well. The configuration management lead then loads the tag and audits the release, and Releases explains how the kit reads a tag. The steps tag from a clone. A tag made on the repository's Tags page on the server does the same, and the Check applies to it.
+Mark the commit a release is built from with a tag, so the kit can read the release. The build engineer does this before the build of a release, of the kinds [Release](../Overviews/Release.md) lists under Release Kinds, and the configuration management team may tag as well. The configuration management lead then loads the tag and audits the release, and Releases explains how the kit reads a tag. The steps tag from a clone. A tag made on the repository's Tags page on the server does the same, and the Check applies to it.
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ Mark the commit a release is built from with a tag, so the kit can read the rele
 - Your own name and email address in the clone's Git settings. `git config user.name` and `git config user.email` print them. The tag records them as its tagger, and `cm release list` shows them to the configuration management lead. In a clone another person made, set both before you tag, with the same two commands followed by the value in quotation marks, or tag from a clone of your own.
 - `Create tag` on the repository, which [Server Requirements](../Reference/Server-Requirements.md) lists under Tags, and a credential for the push, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git.
 - The id of the commit the release is built from. It is a commit on the integration branch, or on the release branch for a final or maintenance release where the settings file names one, and the configuration management lead names it when the release is due. Where the lead has not named one, tag the head of the integration branch and tell the lead which commit you tagged.
-- The tag's name, in one of the forms your team uses, such as `Release-1.0.0-FR-B2` for a final release. [Releases](../Concepts/Releases.md) shows a working set under Tag Forms. The configuration management lead writes each form as a pattern on a `release.types` line of the settings file, and `cm release list` then shows each tag's type. Where the lead has not written the forms yet, name the tag as the repository's earlier tags are named, with the next build number in that series, and tell the lead the form you used.
+- The tag's name, in one of the forms your team uses, such as `Release-1.0.0-FR-B2` for a final release. [Release](../Overviews/Release.md) shows a working set under Tag Forms. The configuration management lead writes each form as a pattern on a `release.types` line of the settings file, and `cm release list` then shows each tag's type. Where the lead has not written the forms yet, name the tag as the repository's earlier tags are named, with the next build number in that series, and tell the lead the form you used.
 
 ## Steps
 

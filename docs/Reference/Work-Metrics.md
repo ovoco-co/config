@@ -1,6 +1,6 @@
 # Work Metrics
 
-This page gives the measurement specification of each work metric `cm status metrics` prints. A specification starts with the question the metric answers and the people who ask it. It says what the kit counts and how it works out the figure. It ends with how to read the figure and the role that owns the metric. The configuration management lead produces the metrics, as [Produce The Work Metrics](../Tasks/Produce-The-Work-Metrics.md) gives, and hands them to the readers this page names. [Reports](Reports.md) explains the lines and columns under Work Metrics Report.
+Each work metric `cm status metrics` prints has a measurement specification below. A specification starts with the question the metric answers and the people who ask it. It says what the kit counts and how it works out the figure. It ends with how to read the figure and the role that owns the metric. The configuration management lead produces the metrics, as [Produce The Work Metrics](../Tasks/Produce-The-Work-Metrics.md) gives, and hands them to the readers each specification names. [Reports](Reports.md) explains the lines and columns under Work Metrics Report.
 
 ## Counting Rules
 

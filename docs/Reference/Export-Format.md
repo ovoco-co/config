@@ -1,6 +1,6 @@
 # Export Format
 
-This page shows the layout of a change request document that `cm intake convert` reads. The requirements developer uses it to check an export before converting it. [Convert A Change Request Export](../Tasks/Convert-A-Change-Request-Export.md) gives the steps. ATC's converter reads the same document, and Rows ATC Reads says which rows it takes.
+`cm intake convert` reads a change request document in the layout below. The requirements developer checks an export against it before converting it. [Convert A Change Request Export](../Tasks/Convert-A-Change-Request-Export.md) gives the steps. ATC's converter reads the same document, and Rows ATC Reads says which rows it takes.
 
 ## Folder
 

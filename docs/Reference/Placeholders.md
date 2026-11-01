@@ -1,6 +1,6 @@
 # Placeholders
 
-A value in angle brackets, such as `<project>`, stands for a value of your own. Type your value in its place and leave the brackets out. This page lists the placeholders the manual uses, and says who gives each value. A value the configuration management lead gives from the settings file is one the lead got from the role that chose it, such as the project administrator for a group's name. [Fill The Manual With Your Values](../Tasks/Fill-The-Manual-With-Your-Values.md) writes a copy of the manual with your values in their place. A task page also explains a placeholder where it first uses it.
+A value in angle brackets, such as `<project>`, stands for a value of your own. Type your value in its place and leave the brackets out. The table names the person who gives each value. A value the configuration management lead gives from the settings file is one the lead got from the role that chose it, such as the project administrator for a group's name. [Fill The Manual With Your Values](../Tasks/Fill-The-Manual-With-Your-Values.md) writes a copy of the manual with your values in their place. A task page also explains a placeholder where it first uses it.
 
 ## Values You Supply
 

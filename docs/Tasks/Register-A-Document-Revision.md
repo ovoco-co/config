@@ -5,7 +5,7 @@ Register an approved revision of a controlled document, so the kit keeps a check
 ## Prerequisites
 
 - The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record Store](../Concepts/Record-Store.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
 - These commands need no token.
 - The approved revision's file in the library, in a folder this computer can read.
 - The revisions sheet, `document-revisions.csv`, from the configuration management lead, who writes it with CMDB-kit's `cmdb exchange write` from the configuration items. The sheet has a revision once the CMDB records the revision, its publish date, and where its file is in the library. For a revision the sheet lacks, give the lead those three. Where the team runs no CMDB-kit, you need a spreadsheet program to keep a sheet of your own in.

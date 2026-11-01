@@ -1,6 +1,6 @@
 # Audit The Database Design Of A Release
 
-Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference no script asked for means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Role Guide](../Overviews/Role-Guide.md) says under DBA Group who makes the databases, and a team with none skips this page and the design rows of Release Readiness on [Baselines And Audits](../Concepts/Baselines-And-Audits.md). [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives the readings, and [Release](../Overviews/Release.md) describes the module.
+Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference no script asked for means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Role Guide](../Overviews/Role-Guide.md) says under DBA Group who makes the databases, and a team with none skips this page and the design rows of Release Readiness on [Governance](../Overviews/Governance.md). [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives the readings, and [Release](../Overviews/Release.md) describes the module.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ Compare the delivered database's design at a release with its design at the rele
 
 ## Steps
 
-1. Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds as [Releases](../Concepts/Releases.md) explains under Earlier Release. To compare with another release, add `--since <earlier-tag>`, where `<earlier-tag>` is that release's tag.
+1. Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds as [Release](../Overviews/Release.md) explains under Earlier Release. To compare with another release, add `--since <earlier-tag>`, where `<earlier-tag>` is that release's tag.
 
    PowerShell:
 

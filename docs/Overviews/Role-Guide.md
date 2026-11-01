@@ -1,6 +1,6 @@
 # Role Guide
 
-This page has a section for each role the kit depends on. A section says what reaches the role and what the role does with it. It also says what the role hands on, and what the kit reads from the role's work. [Glossary](../Reference/Glossary.md) lists every role in its Roles table, and [Manual](../Manual.md) names each role's first page under Readers. [Exchanges](../Reference/Exchanges.md) is the one place each handoff between roles is described.
+Each role the kit depends on has a section below. A section says what reaches the role and what the role does with it. It also says what the role hands on, and what the kit reads from the role's work. [Glossary](../Reference/Glossary.md) lists every role in its Roles table, and [Manual](../Manual.md) names each role's first page under Readers. [Exchanges](../Reference/Exchanges.md) is the one place each handoff between roles is described.
 
 ## Project Administrator
 
@@ -39,7 +39,7 @@ Before you approve a change, read whether its requirements bear on safety and on
 
 A Feature for a database change has no requirement file of its own. Read its description, which gives the items [Ask For A Database Change](../Tasks/Ask-For-A-Database-Change.md) lists, and read the safety and security lines of the requirement file of the change the database change serves, which the Feature links under Related.
 
-The pull request that brings the requirement files to the integration branch completes after you approve the Feature it links. The person who completes it keeps that order; the server's branch policies read the pull request's link and its build, not the Feature's state. The configuration management lead can send you the approved changes report, which lists the changes in the approved state. [ATC](../Concepts/ATC.md) says where the file is under Requirement Files, and [Questions](../Reference/Questions.md) lists under Product Owner the questions the lead can answer for you.
+The pull request that brings the requirement files to the integration branch completes after you approve the Feature it links. The person who completes it keeps that order; the server's branch policies read the pull request's link and its build, not the Feature's state. The configuration management lead can send you the approved changes report, which lists the changes in the approved state. [ATC](ATC.md) says where the file is under Requirement Files, and [Questions](../Reference/Questions.md) lists under Product Owner the questions the lead can answer for you.
 
 ## Responsible Engineer
 
@@ -163,7 +163,7 @@ The lead also brings you a commit pushed to the integration branch without a pul
 
 An accepted finding lets the one release ship. It does not change the branch check or the gate, which go on stopping on the commit until the commit itself is accepted.
 
-You review the Software Version Description before it goes. The lead gives you its evidence, which is the list of what the release contains and the audit with its open findings, as [Deliverable Evidence](../Reference/Deliverable-Evidence.md) lists it. [Releases](../Concepts/Releases.md) says under Order Of Work which kinds of release take the review. [Questions](../Reference/Questions.md) lists under Chief Engineer the questions the lead can answer for you.
+You review the Software Version Description before it goes. The lead gives you its evidence, which is the list of what the release contains and the audit with its open findings, as [Deliverable Evidence](../Reference/Deliverable-Evidence.md) lists it. [Release](Release.md) says under Order Of Work which kinds of release take the review. [Questions](../Reference/Questions.md) lists under Chief Engineer the questions the lead can answer for you.
 
 ### Decision Form
 
@@ -213,7 +213,7 @@ A `component` row names a component the change's files belong to, spelled as the
 
 You extract those components and interfaces from the architecture model, in the form your modeling tool writes, and you keep the excerpt with the model. Where the file names a component the model lacks, leave it out of the excerpt, and tell the configuration management lead and the database designer, who keeps the file to component map. The component for files outside the product, such as `Pipeline And Kit Files`, is one of these, as the step of [Fix The File To Component Map](../Tasks/Fix-The-File-To-Component-Map.md) that adds a row explains.
 
-The kit keeps the component list and the names file, and no record of the excerpt. It reads no line of yours. [Baselines And Audits](../Concepts/Baselines-And-Audits.md) lists the component list check among the readings that say a release is ready, and `cm excerpt check` reads whether each change has its list, not whether the excerpt is written.
+The kit keeps the component list and the names file, and no record of the excerpt. It reads no line of yours. [Governance](Governance.md) lists the component list check among the readings that say a release is ready, and `cm excerpt check` reads whether each change has its list, not whether the excerpt is written.
 
 ## Product Security Engineer
 
@@ -223,7 +223,7 @@ You hand the lead the count of findings each scan tool reported, by category, in
 
 Where a scan tool writes a SARIF file, you can hand the lead that file in place of the sheet, and the kit counts the findings at each level. One load reads a sheet or SARIF files, not both. So where one tool writes a SARIF file and another reports counts, put the counts of each tool in the sheet. Where a release's scans block it, the lead takes the findings to the security manager, and you answer the manager's questions about them.
 
-The kit reads the sheet or the file through the lead's load, as [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) gives it, and keeps a release scan record for a tool and a category. It records no scanner's name. `cm release status` reads `clear`, `blocked`, or `exception` from those records, and the lead can tell you which. An update you build is tagged and recorded like a release, as [Releases](../Concepts/Releases.md) gives under Order Of Work.
+The kit reads the sheet or the file through the lead's load, as [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) gives it, and keeps a release scan record for a tool and a category. It records no scanner's name. `cm release status` reads `clear`, `blocked`, or `exception` from those records, and the lead can tell you which. An update you build is tagged and recorded like a release, as [Release](Release.md) gives under Order Of Work.
 
 ## Security Manager
 

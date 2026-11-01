@@ -1,6 +1,6 @@
 # Traceability
 
-Traceability is the path from a customer's request to the commit that answers it. The kit reads that path from records the tools already keep. This page walks the path and names the record at each step. [Exchanges](../Reference/Exchanges.md) describes the handoffs between people along it.
+Traceability is the path from a customer's request to the commit that answers it. The kit reads that path from records the tools already keep. The sections below name the record at each step. [Exchanges](../Reference/Exchanges.md) describes the handoffs between people along it.
 
 ## Path
 

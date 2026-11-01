@@ -1,6 +1,6 @@
 # Warehouse Tables
 
-This page lists the warehouse's tables and their columns. They are in the schema `wh`, or in the schema the settings file's `warehouse` section names. The dashboard authors and the database designer read it. [Warehouse History](../Concepts/Warehouse-History.md) explains how a dimension keeps its rows. Each table and column also has its description in the database, which SQL Server Management Studio shows.
+The warehouse's tables are in the schema `wh`, or in the schema the settings file's `warehouse` section names. The dashboard authors and the database designer read it. [Warehouse](../Overviews/Warehouse.md) explains how a dimension keeps its rows. Each table and column also has its description in the database, which SQL Server Management Studio shows.
 
 ## Dimensions
 

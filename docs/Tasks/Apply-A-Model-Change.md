@@ -1,6 +1,6 @@
 # Apply A Model Change
 
-Bring a store up to a later version of the kit, which can keep record types the store has no table for. The configuration management lead does this after installing a later wheel. A record type is a kind of record the kit keeps, with a table of its own in the store. [Record Store](../Concepts/Record-Store.md) explains the store.
+Bring a store up to a later version of the kit, which can keep record types the store has no table for. The configuration management lead does this after installing a later wheel. A record type is a kind of record the kit keeps, with a table of its own in the store. [Record](../Overviews/Record.md) explains the store.
 
 ## Prerequisites
 

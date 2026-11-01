@@ -1,6 +1,6 @@
 # Glossary
 
-This page defines the words the manual uses in its own sense, and the roles it names. A word that belongs to Azure DevOps Server, such as Feature or pull request, has the meaning the server gives it.
+The manual uses some words in its own sense, and names roles. A word that belongs to Azure DevOps Server, such as Feature or pull request, has the meaning the server gives it.
 
 ## Words
 
@@ -8,11 +8,11 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | --- | --- |
 | Acceptance | A record that a flagged commit or a run of them, or a report period, departs from the rule with the chief engineer's approval. It has an identifier, `A-` and a number, a classification, a cause, and a corrective action. It is the team's own disposition on its development line |
 | Accepted commit | A flagged commit on the integration branch that an approved or closed acceptance covers. It reads `accepted` and passes |
-| Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. [Approvals](../Concepts/Approvals.md) says more |
+| Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. [Change](../Overviews/Change.md) says more |
 | As of | The time of the oldest of the latest runs of the loads a status report reads; the report describes the store as of that time. The kit prints a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the printed day can be the day after the computer's own |
-| ATC | The traceability tool your builds run. [ATC](../Concepts/ATC.md) says more |
+| ATC | The traceability tool your builds run. [ATC](../Overviews/ATC.md) says more |
 | ATC export | A file ATC writes in a run with what it found of one kind, such as the verification of each requirement. The collect reads the exports of a run into the store |
-| Baseline | A set of approved items at a known point. The kit's baseline is a release. [Baselines And Audits](../Concepts/Baselines-And-Audits.md) says more |
+| Baseline | A set of approved items at a known point. The kit's baseline is a release. [Governance](../Overviews/Governance.md) says more |
 | Batch | The files of one transfer, approved together |
 | Blocking category | A category of scan finding that stops a release. The settings file names them |
 | Branch check | The list `cm change list` prints, read before integration testing |
@@ -20,7 +20,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Bundle | One file with a repository's source and history as of a tag, which Git writes and can clone from |
 | Bundle file | The file ATC's store step writes beside a run's exports. It names each export file of the run. Its name ends `warehouse-export-bundle.export.json` |
 | Capability | A thing the kit is able to do, in the kit's model, which a module serves |
-| Change | A Feature, or a Bug with no parent. [Changes](../Concepts/Changes.md) says more |
+| Change | A Feature, or a Bug with no parent. [Change](../Overviews/Change.md) says more |
 | Change request | A customer's request for a change, as the customer's tracker exports it. Intake turns it into a Feature |
 | Checksum | A short value worked out from a file's contents. A changed file gives another value. The kit uses SHA-256 |
 | CM database | The SQL Server database where CMDB-kit keeps the configuration items, in its CM tables. The settings file's `warehouse` section names it |
@@ -40,15 +40,15 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Customer's tracker | The system the customer files change requests in. The kit reads its exports and has no connection to it |
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type names no test case |
 | Decisions file | The file `cm governance decisions` writes, with the integration branch's governance decisions. A build reads it as `cm-decisions.json` at the top of the repository |
-| Definitive media library | The DML, the folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. [Definitive Media Library](../Concepts/Definitive-Media-Library.md) lays them out |
+| Definitive media library | The DML, the folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. [Definitive Media Library](../Overviews/Definitive-Media-Library.md) lays them out |
 | Deliverable | A document owed by a due day |
 | Derived requirement | ATC's word for a high level or a low level requirement with no requirement above it. Its heading starts with `Derived`, and its `Derived Rationale` line says why it is there. [ATC Artifacts](ATC-Artifacts.md) shows one under Requirements |
 | Design element | A part of the design, written in ATC's files, that a requirement traces to |
-| Dimension | A table of the warehouse with the configuration items of one type, keeping each version of an item with the dates it was in effect. [Warehouse History](../Concepts/Warehouse-History.md) says more |
+| Dimension | A table of the warehouse with the configuration items of one type, keeping each version of an item with the dates it was in effect. [Warehouse](../Overviews/Warehouse.md) says more |
 | Disposition | The state of a finding, which is open, overdue, accepted, or resolved. For a review comment, the author's answer that settles it |
 | Dry run | A run with `--dry-run`. It prints what the command would do and changes no file, store, or server |
 | Equivalence class | An entry in the `Equivalence Class` column of a test case's inputs table or expected outputs table. The examples in this manual give one value there, and ATC's own documents also show a condition such as `> 9.9`. A sub-case uses values from those tables |
-| Evidence file | The file a gate run, a release audit, or `cm status evidence` writes under `output/evidence`. [Build Evidence](../Concepts/Build-Evidence.md) says more |
+| Evidence file | The file a gate run, a release audit, or `cm status evidence` writes under `output/evidence`. [Pipeline](../Overviews/Pipeline.md) says more |
 | Evidence store | The folder ATC's store step keeps each run in, with a run record |
 | Excerpt | The part of the architecture model that a change touched. The kit gives its component list, and the systems engineering lead extracts that part of the model as an excerpt |
 | Export | A folder of documents from the customer's tracker, one for a change request. [Export Format](Export-Format.md) shows the layout |
@@ -86,7 +86,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Receipt | The record of software another organization sent, with a hash of each file |
 | Record type | A kind of record in the store, with a table of its own. [Records](Records.md) lists them |
 | Register | To write an approved document revision, or a shared service, into the store from its sheet |
-| Release | A build you ship, marked by a tag in the repository. [Releases](../Concepts/Releases.md) says more |
+| Release | A build you ship, marked by a tag in the repository. [Release](../Overviews/Release.md) says more |
 | Release audit | The check of each commit a release adds against the rule, which `cm release audit` runs |
 | Release type | The kind of a release, read from its tag's name by the forms the settings file states |
 | Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command printed, and a load's report is a JSON file |
@@ -96,7 +96,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Requirements paper, design paper | Columns of the traceability matrix. The requirements paper column has the change's id, and the design paper column has the design elements ATC traced the change's requirements to. The kit keeps no other record of either paper |
 | Rule | The way Change ties a commit to its change through the pull request's links |
 | Run record | The file `run.json` ATC's store step writes beside a run, with the run's identity, whether it passed, and a checksum of each file |
-| Run result | `passed`, `passed with issues`, or `failed`, from the status of the build job that ran ATC. `passed` means the job met the quality gates as they are configured. [ATC](../Concepts/ATC.md) says more under Run Result |
+| Run result | `passed`, `passed with issues`, or `failed`, from the status of the build job that ran ATC. `passed` means the job met the quality gates as they are configured. [ATC](../Overviews/ATC.md) says more under Run Result |
 | Scan exception | A named person's decision that a release goes on despite a scan finding in a blocking category |
 | Settings file | `settings.toml`, the file that gives the kit your own values. [Settings File](Settings-File.md) lists its lines |
 | Shared service | A service the team runs, such as the work tracking server or the build agents |
@@ -122,7 +122,7 @@ This page defines the words the manual uses in its own sense, and the roles it n
 | Wheel | The file the kit is installed from. The wheel folder has it beside the wheels of the packages the kit installs with, which [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md) lists |
 | Work tracking server | Azure DevOps Server, where the team's work items, repositories, and pipelines are |
 | Work under a change | A Story, a Task, or a Bug whose parents lead up to a Feature. The Feature is its change |
-| Workspace folder | The folder with the settings file, the store, and the output folder. [Record Store](../Concepts/Record-Store.md) says more |
+| Workspace folder | The folder with the settings file, the store, and the output folder. [Record](../Overviews/Record.md) says more |
 
 ## Roles
 

@@ -1,6 +1,6 @@
 # Kit Summary
 
-The kit shows, from records the team already keeps on Azure DevOps Server, whether each commit in a build came from a change the product owner approved. It costs each team a small change in how it works, and it gives a branch check, a release audit with evidence, and its status reports from one command each. This page is for a manager who has to decide whether to adopt it.
+The kit shows, from records the team already keeps on Azure DevOps Server, whether each commit in a build came from a change the product owner approved. It costs each team a small change in how it works, and it gives a branch check, a release audit with evidence, and its status reports from one command each. A manager who has to decide whether to adopt it reads the sections below.
 
 ## Results
 
@@ -36,4 +36,4 @@ The kit installs from a folder of wheels, its own and those of the packages it n
 
 ## Limits
 
-[Limits](../Concepts/Limits.md) states where each check stops and what is still to be proved. The main points are these. The gate judges the commit a build is made from and the commits of the branch beneath it, and the release audit is the check that states what one release adds. The kit judges a commit by its links and approvals, and not by what the commit changes. The kit ran with several commands at once in one workspace folder over a share on one computer.
+[Limits](Limits.md) states where each check stops and what is still to be proved. The main points are these. The gate judges the commit a build is made from and the commits of the branch beneath it, and the release audit is the check that states what one release adds. The kit judges a commit by its links and approvals, and not by what the commit changes. The kit ran with several commands at once in one workspace folder over a share on one computer.

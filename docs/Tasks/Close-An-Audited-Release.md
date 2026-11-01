@@ -1,6 +1,6 @@
 # Close An Audited Release
 
-Close a release whose audit is decided, so the gate judges only the commits after it. The configuration management lead does this on the chief engineer's decision, once each finding of the release's audit is accepted or resolved. A closed release is the team's internal baseline of its development line, tied to the commit its tag marks. It neither sets nor changes a customer baseline, which changes only through the customer's change process. [Baselines And Audits](../Concepts/Baselines-And-Audits.md) explains how the two relate.
+Close a release whose audit is decided, so the gate judges only the commits after it. The configuration management lead does this on the chief engineer's decision, once each finding of the release's audit is accepted or resolved. A closed release is the team's internal baseline of its development line, tied to the commit its tag marks. It neither sets nor changes a customer baseline, which changes only through the customer's change process. [Governance](../Overviews/Governance.md) explains how the two relate.
 
 ## Prerequisites
 

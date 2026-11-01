@@ -1,6 +1,6 @@
 # System Map
 
-This page follows a change through the configuration management system, from the customer's change request to the warehouse. For each stage it gives the folder the files are in, the commands that move them on, and the tables those commands fill. The configuration management lead reads it filled with the workspace's values, as Your Values gives, and traces a change by it. [Records](Records.md) gives the columns of the store's tables, and [Warehouse Tables](Warehouse-Tables.md) the columns of the warehouse's.
+A change goes through the configuration management system from the customer's change request to the warehouse. For each stage it gives the folder the files are in, the commands that move them on, and the tables those commands fill. The configuration management lead reads it filled with the workspace's values, as Your Values gives, and traces a change by it. [Records](Records.md) gives the columns of the store's tables, and [Warehouse Tables](Warehouse-Tables.md) the columns of the warehouse's.
 
 ## Your Values
 

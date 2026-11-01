@@ -1,6 +1,6 @@
 # ATC
 
-ATC is the traceability tool your builds run. This page says what ATC does, what the kit does, and where the two meet. The kit does none of ATC's work again. It reads what ATC leaves and puts it beside its own record. [Use ATC With The Kit](../Tasks/Use-ATC-With-The-Kit.md) gives the steps.
+ATC is the traceability tool your builds run. The kit does none of ATC's work again. It reads what ATC leaves and puts it beside its own record. [Use ATC With The Kit](../Tasks/Use-ATC-With-The-Kit.md) gives the steps.
 
 ## Division Of Work
 

@@ -1,6 +1,6 @@
 # ATC Artifacts
 
-This page shows the form of each file a developer writes for ATC, with a whole example of each, and says how to check one type by hand. ATC calls an item it traces an artifact. A requirement, a test case, and a trace comment in the code are artifacts. [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) gives the steps for one change, and [Trace Comments](Trace-Comments.md) covers the comment that ties code to a requirement.
+A developer writes files of several types for ATC, and each has a section below with a whole example and a way to check it by hand. ATC calls an item it traces an artifact. A requirement, a test case, and a trace comment in the code are artifacts. [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) gives the steps for one change, and [Trace Comments](Trace-Comments.md) covers the comment that ties code to a requirement.
 
 ## File Types
 

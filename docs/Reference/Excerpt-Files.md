@@ -1,6 +1,6 @@
 # Excerpt Files
 
-This page shows the layout of the sheets the Excerpt module reads and of the file it writes. A sheet is a CSV file, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. Its first row has the column names.
+The Excerpt module reads the sheets below and writes the file after them. A sheet is a CSV file, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. Its first row has the column names.
 
 ## Map Sheet
 

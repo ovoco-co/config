@@ -4,7 +4,7 @@ Bring a pipeline file into the team's code repository by a pull request, make th
 
 ## Two Tokens
 
-This page uses two personal access tokens. [Make A Personal Access Token](Make-A-Personal-Access-Token.md) says how to make each one.
+You need two personal access tokens. [Make A Personal Access Token](Make-A-Personal-Access-Token.md) says how to make each one.
 
 | Token | Whose | What it is for | Where it goes |
 | --- | --- | --- | --- |

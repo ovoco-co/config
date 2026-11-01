@@ -1,6 +1,6 @@
 # Server Connection Faults
 
-This page lists the messages you meet when the kit, Git, or a pipeline connects to the work tracking server, which is Azure DevOps Server. Find your message in a table, read its cause, and do the fix. A fix that needs commands has a section of its own further down. The person who met the message does the fix, and the tables say where a fix belongs to the pipeline engineer or to the server's administrator. [Commands](Commands.md) lists the kit's other messages.
+The kit, Git, or a pipeline can stop with a message when it connects to the work tracking server, which is Azure DevOps Server. Find your message in a table, read its cause, and do the fix. A fix that needs commands has a section of its own further down. The person who met the message does the fix, and the tables say where a fix belongs to the pipeline engineer or to the server's administrator. [Commands](Commands.md) lists the kit's other messages.
 
 ## Kit
 

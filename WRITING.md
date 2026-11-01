@@ -80,8 +80,7 @@ The manual is the `docs` folder, published as the project's wiki from the reposi
 | Part | Contents |
 | --- | --- |
 | `Manual.md` | The home page. It says what the kit is, links the section pages, and sends each reader to a first page |
-| `Overviews` | One page for the kit and one for a module |
-| `Concepts` | One page for an idea the tasks rest on |
+| `Overviews` | One page for the kit, one for a module with the ideas it rests on, and one for an idea no module has |
 | `Tasks` | One page for a task, step by step |
 | `Reference` | The catalogs |
 
@@ -97,9 +96,9 @@ A page names another page by its title, as a link.
 
 A page covers one task or one subject. It opens with a paragraph that says what it covers and who does the work. Where a reader could expect a neighboring subject on the page, the opening names the page that covers it.
 
-An overview page says what a module does under Behavior, lists its commands under Commands, and names the records it owns under Records. It ends with a link to the Exchanges page, which is the one place a handoff between roles is described.
+An overview page says what a module does under Behavior, lists its commands under Commands, and names the records it owns under Records. It ends with a link to the Exchanges page, which is the one place a handoff between roles is described. Between Behavior and Commands, each idea the module rests on has a heading of its own, and the parts of the idea take headings one level down. A heading names one idea.
 
-A concept page explains one idea, in the order a reader needs it.
+An overview page for an idea that no module has explains the idea in the order a reader needs it.
 
 A task page runs in this order.
 

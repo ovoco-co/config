@@ -1,6 +1,6 @@
 # Run The Baseline Audit
 
-Audit a release from its tag, give each finding an owner, record the chief engineer's decisions, and see whether the release may ship. The configuration management lead does this on each release tag before delivery. To audit a candidate build before it goes to test, have the build engineer tag the candidate first. [Baselines And Audits](../Concepts/Baselines-And-Audits.md) explains the audit, and [Governance](../Overviews/Governance.md) describes the commands for findings.
+Audit a release from its tag, give each finding an owner, record the chief engineer's decisions, and see whether the release may ship. The configuration management lead does this on each release tag before delivery. To audit a candidate build before it goes to test, have the build engineer tag the candidate first. [Governance](../Overviews/Governance.md) explains the audit, and [Governance](../Overviews/Governance.md) describes the commands for findings.
 
 ## Prerequisites
 
@@ -152,9 +152,9 @@ The baseline audit compares the changes authorized for the release with the chan
 
 The first release of a repository reaches the commit that started the repository, which no pull request could bring. In the `code` section's repository that commit reads `before control` once the control day is recorded, as [Record The Control Change](Record-The-Control-Change.md) shows. In a further repository, one the settings file names under `code.repositories`, the chief engineer accepts it with `cm governance accept`, as the step that records an acceptance shows, and accepts the repository's other flagged commits the same way, each as a finding of the release that adds it. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges a further repository's commits.
 
-The findings are about the commits of the release and the approvals behind them, and the kit prints `The release may ship` on those alone. A release is ready when several commands agree, and [Baselines And Audits](../Concepts/Baselines-And-Audits.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
+The findings are about the commits of the release and the approvals behind them, and the kit prints `The release may ship` on those alone. A release is ready when several commands agree, and [Governance](../Overviews/Governance.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
 
-Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them as [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) shows. Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. [Baselines And Audits](../Concepts/Baselines-And-Audits.md) lists each report with the question it answers, under Trace Reports In An Audit.
+Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them as [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) shows. Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. [Governance](../Overviews/Governance.md) lists each report with the question it answers, under Trace Reports In An Audit.
 
 To see who approved and accepted what across the record, list the approvals.
 

@@ -1,13 +1,13 @@
 # Record And Verify Media
 
-Record the files of a release's media with a hash of each, put the release in the definitive media library, and check each copy against the record before it ships. The configuration management lead does this when the build engineer names the media folder. A hash is a SHA-256 checksum, a short value worked out from a file's contents. [Release](../Overviews/Release.md) describes the module, [Definitive Media Library](../Concepts/Definitive-Media-Library.md) lays out the folders, and [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) covers the bundle of the source, which goes beside the media and not in it.
+Record the files of a release's media with a hash of each, put the release in the definitive media library, and check each copy against the record before it ships. The configuration management lead does this when the build engineer names the media folder. A hash is a SHA-256 checksum, a short value worked out from a file's contents. [Release](../Overviews/Release.md) describes the module, [Definitive Media Library](../Overviews/Definitive-Media-Library.md) lays out the folders, and [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) covers the bundle of the source, which goes beside the media and not in it.
 
 ## Prerequisites
 
 - The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. These commands need no token.
 - The release's tag in the store. [Load And Audit A Release](Load-And-Audit-A-Release.md) shows the tag load. That load needs a token.
 - The media's files, alone in one folder. The media is the files the release installs from. Where the pipeline writes the build's output, the media is that output, written from the tag. Where the build writes no media, the media is the repository's files as of the tag, or the installer the build engineer makes from them by hand. The build engineer puts the files in the folder and names the folder to you. `<media-folder>` is that folder.
-- The place of the release's folder in the DML, named for its tag. Put The Media In The DML makes the folder. [Definitive Media Library](../Concepts/Definitive-Media-Library.md) says under Releases In The Tiers which library a release goes in. `<release-folder>` is that folder, such as `<dml-folder>\<product>\scm-master-library\<tag>` for a formal release, where `<dml-folder>` is the folder of the DML and `<product>` the product's short name, which the configuration management lead gives. `<tag>` is the release's tag.
+- The place of the release's folder in the DML, named for its tag. Put The Media In The DML makes the folder. [Definitive Media Library](../Overviews/Definitive-Media-Library.md) says under Releases In The Tiers which library a release goes in. `<release-folder>` is that folder, such as `<dml-folder>\<product>\scm-master-library\<tag>` for a formal release, where `<dml-folder>` is the folder of the DML and `<product>` the product's short name, which the configuration management lead gives. `<tag>` is the release's tag.
 - The release's reports, made for the tag. [Load And Audit A Release](Load-And-Audit-A-Release.md) makes the release contents, and [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) the trace reports.
 
 ## Steps
@@ -128,7 +128,7 @@ Where the release is delivered with its source, put its bundle in the release's 
 
 ### Copy The Release's Documents
 
-Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library, as [Definitive Media Library](../Concepts/Definitive-Media-Library.md) gives under Document Library.
+Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library, as [Definitive Media Library](../Overviews/Definitive-Media-Library.md) gives under Document Library.
 
 PowerShell:
 

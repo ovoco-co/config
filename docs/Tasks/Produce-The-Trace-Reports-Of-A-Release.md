@@ -1,6 +1,6 @@
 # Produce The Trace Reports Of A Release
 
-Produce the trace reports of a release from what ATC found in the release's build. The configuration management lead does this after the release is tagged and its build has stored an ATC run. The integration test leader reads the test trace, and the requirements developer reads the parents report. [ATC](../Concepts/ATC.md) explains where the traces come from, and [Reports](../Reference/Reports.md) explains the columns. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) covers the evidence store, which this page builds on.
+Produce the trace reports of a release from what ATC found in the release's build. The configuration management lead does this after the release is tagged and its build has stored an ATC run. The integration test leader reads the test trace, and the requirements developer reads the parents report. [ATC](../Overviews/ATC.md) explains where the traces come from, and [Reports](../Reference/Reports.md) explains the columns. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) covers the evidence store, which this page builds on.
 
 ## Prerequisites
 
@@ -207,7 +207,7 @@ Bash:
 cm record load tags
 ```
 
-The kit prints a load report after each. The work item load reads the requirement field with the work items. Its `Read` line then ends with `work_item_field` and the count of field values the server returned, and its `New` line ends with the count of those values the store lacked. A `work_item_field` count of 0 on the `Read` line means no work item has the field filled in, or the `requirement_field` line names another field. [Record Store](../Concepts/Record-Store.md) gives these loads and the collect as one sequence under Record Update.
+The kit prints a load report after each. The work item load reads the requirement field with the work items. Its `Read` line then ends with `work_item_field` and the count of field values the server returned, and its `New` line ends with the count of those values the store lacked. A `work_item_field` count of 0 on the `Read` line means no work item has the field filled in, or the `requirement_field` line names another field. [Record](../Overviews/Record.md) gives these loads and the collect as one sequence under Record Update.
 
 ### Collect The ATC Runs
 
@@ -287,7 +287,7 @@ cm status test-trace <tag>
 
 The kit prints its tables, each with its file. The first gives each requirement its state, `verified`, `failing`, or `unverified`, with a row for each of its tests. It lists each requirement the release's build has, whether or not a change of the release names it. [Reports](../Reference/Reports.md) explains the columns under Test Trace, with the values ATC writes in them, such as `HLR` and `RBUT`.
 
-A build whose run reads `passed` in the run list can have requirements that read `failing` or `unverified` here. [ATC](../Concepts/ATC.md) explains why under Run Result.
+A build whose run reads `passed` in the run list can have requirements that read `failing` or `unverified` here. [ATC](../Overviews/ATC.md) explains why under Run Result.
 
 ### Print The Requirements Trace
 
@@ -303,7 +303,7 @@ Bash:
 cm status requirements-trace <tag>
 ```
 
-The second line starts with the tag, then `since` and the release before it. The kit lists the changes the release adds to that earlier release. It reads `since the start` for a release with no earlier tag in its history, which is compared with the start of the repository. [Releases](../Concepts/Releases.md) explains how the kit finds the earlier release.
+The second line starts with the tag, then `since` and the release before it. The kit lists the changes the release adds to that earlier release. It reads `since the start` for a release with no earlier tag in its history, which is compared with the start of the repository. [Release](../Overviews/Release.md) explains how the kit finds the earlier release.
 
 The table has a row for each change the release installs and each requirement the change names. A requirement reads as ATC spells it. One that reads as the work item spells it is a requirement no collected run has. The second line names any part of the trace that has no row for the release.
 
@@ -398,7 +398,7 @@ To check a report against ATC, open the same run's folder in the evidence store.
 
 Each command exits 2, with a message, when it cannot report. The Failures table has the messages.
 
-A test with no result reads `UNSPECIFIED` or blank in the `Result` column, as ATC wrote it, and makes its requirement `failing`. That is a build that ran ATC and gave it no test results. [ATC](../Concepts/ATC.md) says under Run Result who corrects that build and how.
+A test with no result reads `UNSPECIFIED` or blank in the `Result` column, as ATC wrote it, and makes its requirement `failing`. That is a build that ran ATC and gave it no test results. [ATC](../Overviews/ATC.md) says under Run Result who corrects that build and how.
 
 ## Empty Specification Table
 

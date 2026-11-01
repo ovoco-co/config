@@ -1,6 +1,6 @@
 # Transfer Files
 
-This page shows the layout of the manifest, the file a transfer's record travels in from one network to the other. `cm transfer request` writes it, `cm transfer approve` adds the approval to it, and `cm transfer receive` reads it. [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md) gives the steps.
+The manifest is the file that goes with a transfer's files from one network to the other. `cm transfer request` writes it, `cm transfer approve` adds the approval to it, and `cm transfer receive` reads it. [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md) gives the steps.
 
 ## Manifest
 

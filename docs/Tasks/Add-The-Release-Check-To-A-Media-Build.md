@@ -8,7 +8,7 @@ Set up the build that writes a release's media so it stops when the release may 
 - The pull request pipeline set up, with `settings.toml` at the top of the repository, as [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) gives. The media build reads that copy of the settings file at the tag's commit.
 - The decisions file on the integration branch, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives. The media build reads it from the branch's latest commit, not from the tag's commit, since the findings are settled and the baseline confirmed after the tag is made.
 - `Edit build pipeline` on the pipelines, and the Administrator role on the project's agent pool for the step that gives the new pipeline the pool, which [Server Requirements](../Reference/Server-Requirements.md) lists under Permissions. A personal access token with the scopes Work Items (Read) and Code (Read) for the build, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Two Tokens.
-- The steps that build and write the program's media, from the build engineers. This page puts them after the check.
+- The steps that build and write the program's media, from the build engineers. They go after the check.
 
 ## Steps
 

@@ -34,7 +34,7 @@ Find what ATC objected to, correct it, and commit again. A developer does this w
 
    The lines that start with `[WARNING]` and `[INFO]` are from `pre-commit`, and they show only where your folder has changes you did not stage. `pre-commit` sets those changes aside in the file it names while the checks run, and puts them back after. They report no fault. The file is in the folder `.cache/pre-commit` in your home folder, and `pre-commit` prints its whole path.
 
-   ATC prints the date and the time before each of its lines, and the whole path of a file. This page leaves both out. The lines marked `DEBUG` report no fault, and neither do the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
+   ATC prints the date and the time before each of its lines, and the whole path of a file. The example leaves both out. The lines marked `DEBUG` report no fault, and neither do the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
 
    ATC's lines use the word plugin. A plugin is the part of ATC that reads one format of file, such as the requirement files, and `atc_config.yaml` lists the plugins your repository uses. The `CRITICAL` line of the example says that one of them found a fault in a file.
 
@@ -248,11 +248,11 @@ Bash:
 find atc_output -name "*.report.*"
 ```
 
-Each line is one report, such as `atc_output\<atc-project>\local\reports\IMPLEMENTATION_REPORT\Implementation_Report.report.md`. Which reports there are depends on the `reports` section of `atc_config.yaml`. The implementation report lists each requirement with the code that traces to it, and the verification report lists each requirement with the tests that verify it. A report that ends in `.md` is Markdown, a text file with formatting marks. Open it in Visual Studio Code and press Ctrl+Shift+V to see it formatted, with its tables. It starts with a table of the branch, the commit, and the ATC version the run used. A build of the pipeline writes the same reports, and the evidence store keeps them, as [ATC](../Concepts/ATC.md) says under Evidence Store.
+Each line is one report, such as `atc_output\<atc-project>\local\reports\IMPLEMENTATION_REPORT\Implementation_Report.report.md`. Which reports there are depends on the `reports` section of `atc_config.yaml`. The implementation report lists each requirement with the code that traces to it, and the verification report lists each requirement with the tests that verify it. A report that ends in `.md` is Markdown, a text file with formatting marks. Open it in Visual Studio Code and press Ctrl+Shift+V to see it formatted, with its tables. It starts with a table of the branch, the commit, and the ATC version the run used. A build of the pipeline writes the same reports, and the evidence store keeps them, as [ATC](../Overviews/ATC.md) says under Evidence Store.
 
 To tell whether the build takes test results, look in `atc_config.yaml` under `adaption` for an entry named `test_results`. Its `directory_paths` line names the folder the build's test step writes the results to. A run on your computer has results only where you run the tests into that folder, so a gate on test results reads differently here than in the build.
 
-Where the file has no `test_results` entry, the build takes no test results. `post_build` then prints `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings. You then have no tests to run for ATC on your computer. The kit's test trace then shows each test of your requirement with no result, which reads `UNSPECIFIED` or blank, as [ATC](../Concepts/ATC.md) says under Run Result. The pipeline engineer adds the step that runs the tests, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) says.
+Where the file has no `test_results` entry, the build takes no test results. `post_build` then prints `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings. You then have no tests to run for ATC on your computer. The kit's test trace then shows each test of your requirement with no result, which reads `UNSPECIFIED` or blank, as [ATC](../Overviews/ATC.md) says under Run Result. The pipeline engineer adds the step that runs the tests, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) says.
 
 | Line in the log | Cause | Fix |
 | --- | --- | --- |

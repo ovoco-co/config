@@ -41,7 +41,7 @@ The manuals take these folders as the default. A folder placeholder that no line
 | `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
 | `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
-| `C:\cm\dml` | The definitive media library, as [Definitive Media Library](../Concepts/Definitive-Media-Library.md) lays it out. CMDB-kit's settings file names it in its `library` section | `<dml-folder>` |
+| `C:\cm\dml` | The definitive media library, as [Definitive Media Library](../Overviews/Definitive-Media-Library.md) lays it out. CMDB-kit's settings file names it in its `library` section | `<dml-folder>` |
 
 ## Steps
 

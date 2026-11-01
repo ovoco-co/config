@@ -1,6 +1,6 @@
 # Run The Checks On A Schedule
 
-Have the computer load the record and run the branch check at a set time, so a problem is found on the day it appears. The configuration management lead sets this up once. The lead also sets the reporting schedule, which is the set of days on which the status reports of [Produce A Status Report](Produce-A-Status-Report.md) are run, and the script can run those reports too, as Check says. A check reads the store, so the script loads the record first. [Baselines And Audits](../Concepts/Baselines-And-Audits.md) lists the checks.
+Have the computer load the record and run the branch check at a set time, so a problem is found on the day it appears. The configuration management lead sets this up once. The lead also sets the reporting schedule, which is the set of days on which the status reports of [Produce A Status Report](Produce-A-Status-Report.md) are run, and the script can run those reports too, as Check says. A check reads the store, so the script loads the record first. [Governance](../Overviews/Governance.md) lists the checks.
 
 ## Prerequisites
 

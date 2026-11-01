@@ -1,6 +1,6 @@
 # Exit Codes
 
-This page gives the meaning of the code a `cm` command returns when it ends. A script or a pipeline step reads the code to decide whether to go on. [Commands](Commands.md) says which codes each command returns and why.
+A `cm` command returns a code when it ends, and the table gives what each code means. A script or a pipeline step reads the code to decide whether to go on. [Commands](Commands.md) says which codes each command returns and why.
 
 | Code | Meaning |
 | --- | --- |

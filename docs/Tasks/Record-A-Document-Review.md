@@ -5,7 +5,7 @@ Load the reviews of document revisions, and list the revisions with the state of
 ## Prerequisites
 
 - The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record Store](../Concepts/Record-Store.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
 - These commands need no token.
 - The review's figures from the review tool. You need the reviewer and the day, the count of comments the reviewer made, and the count with no disposition yet.
 

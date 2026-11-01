@@ -14,7 +14,7 @@ from tests.unit.warehouse_catalog import cm_listing
 DOCS = Path(__file__).parent.parent.parent / "docs"
 PAGES = sorted(DOCS.rglob("*.md"))
 HOME = DOCS / "Manual.md"
-SECTIONS = [DOCS / f"{name}.md" for name in ("Overviews", "Concepts", "Tasks", "Reference")]
+SECTIONS = [DOCS / f"{name}.md" for name in ("Overviews", "Tasks", "Reference")]
 LINK = re.compile(r"\[[^\]]+\]\(([^)#]+\.md)(?:#[^)]*)?\)")
 FENCE = re.compile(r"^\s*```(\w*)\s*$")
 LABEL = {"powershell": "PowerShell:", "bash": "Bash:"}

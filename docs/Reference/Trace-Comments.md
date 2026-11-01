@@ -1,6 +1,6 @@
 # Trace Comments
 
-A trace comment ties a piece of source code to the requirement it implements. The developer writes a start comment and an end comment, each with the requirement's identifier, round the code a change adds or alters. ATC records the file, the function, and the lines for each pair. This page gives the form of the comment, says how ATC finds the function's name, and lists the mistakes ATC accepts, which a reviewer looks for. [ATC Artifacts](ATC-Artifacts.md) covers the other files a developer writes, and [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) gives the steps for one change.
+A trace comment ties a piece of source code to the requirement it implements. The developer writes a start comment and an end comment, each with the requirement's identifier, round the code a change adds or alters. ATC records the file, the function, and the lines for each pair. A reviewer looks for the mistakes ATC accepts, which the last section lists. [ATC Artifacts](ATC-Artifacts.md) covers the other files a developer writes, and [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) gives the steps for one change.
 
 ## Form
 

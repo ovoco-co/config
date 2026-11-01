@@ -1,6 +1,6 @@
 # Back Up The Store
 
-Copy the kit's record to a safe place, and put a copy back when the record is lost or damaged. The configuration management lead does this on a schedule. A copy goes back over the workspace folder it came from, or into another folder. The loads can be run again and the sheets loaded again, but a decision recorded with a command is in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository. [Record Store](../Concepts/Record-Store.md) explains what the store has.
+Copy the kit's record to a safe place, and put a copy back when the record is lost or damaged. The configuration management lead does this on a schedule. A copy goes back over the workspace folder it came from, or into another folder. The loads can be run again and the sheets loaded again, but a decision recorded with a command is in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository. [Record](../Overviews/Record.md) explains what the store has.
 
 ## Prerequisites
 
@@ -435,7 +435,7 @@ cm --workspace <restore-folder> record load work-items
 
 The kit prints the load report, and its `New` line counts what changed on the server since the copy. A load that runs to its report shows the new folder reads its settings file, reaches the server, and writes its store.
 
-The new folder takes the place of the first. A network has one store, as [Record Store](../Concepts/Record-Store.md) says under One Store, so run no command in the first folder from here on. Point the people who run commands, a scheduled task, and the `CM_WORKSPACE` variable at the new folder.
+The new folder takes the place of the first. A network has one store, as [Record](../Overviews/Record.md) says under One Store, so run no command in the first folder from here on. Point the people who run commands, a scheduled task, and the `CM_WORKSPACE` variable at the new folder.
 
 ## Store After A Restore
 

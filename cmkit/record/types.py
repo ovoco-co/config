@@ -1414,7 +1414,7 @@ def markdown() -> str:
     lines = [
         "# Records",
         "",
-        "This page lists the record types in the store. A record type has a table of its own, and"
+        "A record type has a table of its own, and"
         " one module owns it, which means that module writes it and the others read it. The page"
         " is generated from the kit's definitions by `cm record types --markdown`.",
         "",

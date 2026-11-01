@@ -1,6 +1,6 @@
 # Developer Guide
 
-This page is for a developer. It follows one piece of work from the change that asks for it to the build of the integration branch, and says what you do at each point and who to go to when a build stops. You run no kit command. The kit reads what you leave on the server, and the configuration management lead runs its checks. The steps themselves are on the task pages this page names.
+You are a developer. This guide follows one piece of work from the change that asks for it to the build of the integration branch, and says what you do at each point and who to go to when a build stops. You run no kit command. The kit reads what you leave on the server, and the configuration management lead runs its checks. Each point links the task page that has its steps.
 
 ## Change Arrival
 
@@ -154,7 +154,7 @@ A repository can lack the place or the build step a unit test needs. Write the A
 
 [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) gives the item's form for each case in the step that fills the definition of done.
 
-The configuration management lead sees your finished work through the kit's reports. [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md) shows the list the lead reads, which has each completed pull request with its review and, where the settings file names ATC's evidence store, the result of its latest ATC run. [ATC](../Concepts/ATC.md) lists the kit's other commands that show an ATC run, under ATC Results In The Kit.
+The configuration management lead sees your finished work through the kit's reports. [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md) shows the list the lead reads, which has each completed pull request with its review and, where the settings file names ATC's evidence store, the result of its latest ATC run. [ATC](ATC.md) lists the kit's other commands that show an ATC run, under ATC Results In The Kit.
 
 ## Pull Request Form
 
@@ -319,4 +319,4 @@ The file `cm-decisions.json` at the top of the repository is the one file you le
 | Fix a commit ATC refused, or a failed ATC run | [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) |
 | Ask for a shared service, such as a build agent | [Ask For A Shared Service](../Tasks/Ask-For-A-Shared-Service.md) |
 
-[Changes](../Concepts/Changes.md) explains how the kit gets from a commit to its change, and [ATC](../Concepts/ATC.md) says what ATC does and what the kit does. [Questions](../Reference/Questions.md) lists the questions the configuration management lead can answer for you. [Exchanges](../Reference/Exchanges.md) lists what passes between you and the other roles, and [Role Guide](Role-Guide.md) has a section for each of them.
+[Change](Change.md) explains how the kit gets from a commit to its change, and [ATC](ATC.md) says what ATC does and what the kit does. [Questions](../Reference/Questions.md) lists the questions the configuration management lead can answer for you. [Exchanges](../Reference/Exchanges.md) lists what passes between you and the other roles, and [Role Guide](Role-Guide.md) has a section for each of them.

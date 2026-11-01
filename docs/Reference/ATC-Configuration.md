@@ -1,6 +1,6 @@
 # ATC Configuration
 
-This page describes `atc_config.yaml`, the file that tells ATC where a repository keeps its files, which reports to write, and which quality gates to check. The pipeline engineer writes and keeps the file. It also says who may change the file and what the build needs permission for. [Add ATC To A Repository](../Tasks/Add-ATC-To-A-Repository.md) gives the steps that use this page, and [ATC Artifacts](ATC-Artifacts.md) describes the files the developers write.
+`atc_config.yaml` tells ATC where a repository keeps its files, which reports to write, and which quality gates to check. The pipeline engineer writes and keeps the file. Who may change the file, and what the build needs permission for, are under their own headings. [Add ATC To A Repository](../Tasks/Add-ATC-To-A-Repository.md) gives the steps that write the file, and [ATC Artifacts](ATC-Artifacts.md) describes the files the developers write.
 
 ## File Location
 

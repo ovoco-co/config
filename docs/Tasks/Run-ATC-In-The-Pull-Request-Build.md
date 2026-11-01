@@ -1,6 +1,6 @@
 # Run ATC In The Pull Request Build
 
-Put ATC's commands and the kit's steps in one pipeline, and require it on pull requests into the integration branch. From then on a build links the pull request to its change, runs ATC and its quality gates, stores the run in the evidence store, and, in a build of the integration branch, runs the kit's gate. The pipeline engineer does this once for a repository, after [Add ATC To A Repository](Add-ATC-To-A-Repository.md). [ATC](../Concepts/ATC.md) explains what each tool does and describes the evidence store.
+Put ATC's commands and the kit's steps in one pipeline, and require it on pull requests into the integration branch. From then on a build links the pull request to its change, runs ATC and its quality gates, stores the run in the evidence store, and, in a build of the integration branch, runs the kit's gate. The pipeline engineer does this once for a repository, after [Add ATC To A Repository](Add-ATC-To-A-Repository.md). [ATC](../Overviews/ATC.md) explains what each tool does and describes the evidence store.
 
 The page has two forms of the pipeline. Use the wheel form on a Linux agent that installs ATC from a wheel folder in each build. Use the Windows form on a Windows agent that does the same in Windows PowerShell, from a wheel folder made for Windows.
 
@@ -12,7 +12,7 @@ The page has two forms of the pipeline. Use the wheel form on a Linux agent that
 - The kit's wheel folder, as [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) makes it, with the kit's wheel and the wheel of `python-tds`, in a folder on the agent that the agent's account can read, and the agent's own Python for it. The kit's install step installs from that folder alone, so a folder with the kit's wheel and no other stops it.
 - The settings file your team uses. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers it.
 - A personal access token for the kit's steps, with the scopes Work Items (Read and write) and Code (Read). [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) says which account's token to use.
-- The path of the evidence store, as the agent reaches it. The Evidence Store section of [ATC](../Concepts/ATC.md) says how to choose the folder.
+- The path of the evidence store, as the agent reaches it. The Evidence Store section of [ATC](../Overviews/ATC.md) says how to choose the folder.
 - `Edit build pipeline` and `Queue builds` on the pipelines, and `Edit policies` on the repository, which [Server Requirements](../Reference/Server-Requirements.md) lists under Permissions. [ATC Configuration](../Reference/ATC-Configuration.md) lists what the build itself needs permission for, under Access.
 
 ## Steps
@@ -441,7 +441,7 @@ identity   pipeline_id 1 and build_id hand-1 match the address in 16 of 16 expor
 artifact   not checked, no build artifact supplied
 ```
 
-It exits 1 and prints a line that starts `disagrees:` for an export file whose build differs from the folder's, which is what a stored set of mixed runs gives. The Evidence Store section of [ATC](../Concepts/ATC.md) lists the store script's exit codes and its messages.
+It exits 1 and prints a line that starts `disagrees:` for an export file whose build differs from the folder's, which is what a stored set of mixed runs gives. The Evidence Store section of [ATC](../Overviews/ATC.md) lists the store script's exit codes and its messages.
 
 ## Check
 

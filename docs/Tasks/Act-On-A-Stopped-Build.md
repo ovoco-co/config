@@ -1,6 +1,6 @@
 # Act On A Stopped Build
 
-Find out why the gate stopped a build, send the problem to the person who can fix it, and run the build again. The build engineer does this when a build fails at the step named `Stop the build when the change is not approved`. You run no kit command. [Changes](../Concepts/Changes.md) explains what the gate checks.
+Find out why the gate stopped a build, send the problem to the person who can fix it, and run the build again. The build engineer does this when a build fails at the step named `Stop the build when the change is not approved`. You run no kit command. [Change](../Overviews/Change.md) explains what the gate checks.
 
 ## Prerequisites
 

@@ -1,6 +1,6 @@
 # Use ATC With The Kit
 
-Set the kit up to read what ATC leaves, so the kit's reports show each pull request's and each release's ATC result beside its approval. The configuration management lead does this once, and then collects the runs before each report. [ATC](../Concepts/ATC.md) explains what each tool does. [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) covers the reports of the traces ATC found.
+Set the kit up to read what ATC leaves, so the kit's reports show each pull request's and each release's ATC result beside its approval. The configuration management lead does this once, and then collects the runs before each report. [ATC](../Overviews/ATC.md) explains what each tool does. [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) covers the reports of the traces ATC found.
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ Set the kit up to read what ATC leaves, so the kit's reports show each pull requ
 - The folder ATC's store step writes its runs to, which the pipeline engineer knows, and whether this computer can open it. The first step says what to do in each case.
 - The folder ATC writes its requirement files to, where you have one and want `cm intake list` to say whether each change request has its file. Without such a folder, leave the `requirements` line out, as the step that adds the section says.
 - The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The collect and runs commands need no token.
-- For the audit and the release status in the Check section, the work item, code, and tag loads, which need a token. [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) and [Load And Audit A Release](Load-And-Audit-A-Release.md) show them, and [Record Store](../Concepts/Record-Store.md) gives the loads in one sequence under Record Update.
+- For the audit and the release status in the Check section, the work item, code, and tag loads, which need a token. [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) and [Load And Audit A Release](Load-And-Audit-A-Release.md) show them, and [Record](../Overviews/Record.md) gives the loads in one sequence under Record Update.
 
 ## Steps
 
@@ -100,7 +100,7 @@ Set the kit up to read what ATC leaves, so the kit's reports show each pull requ
 
    A collect reads a run's evidence once. Where you add or change those lines after a collect, run `cm pipeline collect --reload`, which reads the evidence of each stored run again with the lines as they stand. Without the trace reports, the `evidence_store` line is enough for this page. Where the pipeline engineer has not yet told you the agents' checkout folders for the `sources_folders` line, collect anyway, and run the reload once the line is in.
 
-4. Skip this step where your pipeline already runs ATC and the kit, and go on to the next. Otherwise the pipeline engineer puts the kit's steps in ATC's pipeline once, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) shows. [ATC](../Concepts/ATC.md) gives the order of the steps.
+4. Skip this step where your pipeline already runs ATC and the kit, and go on to the next. Otherwise the pipeline engineer puts the kit's steps in ATC's pipeline once, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) shows. [ATC](../Overviews/ATC.md) gives the order of the steps.
 
 5. Collect ATC's run records as a dry run.
 
@@ -209,7 +209,7 @@ The audit has an `ATC` column with `passed`, `passed with issues`, `failed`, or 
 
 The run list's `Result` column and the release status's `ATC` row read the job's status when ATC's store step ran. With the kit's gate before the store step, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) gives it, a build the gate stopped reads `failed`. Where the gate comes after the store step, such a build reads `passed` where ATC's gates passed, and the branch check and the release audit show the stop, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) and [Load And Audit A Release](Load-And-Audit-A-Release.md) give them.
 
-A run that reads `passed` met the quality gates as they are configured. The test trace of the same build can still show a requirement as `failing` or `unverified`. [ATC](../Concepts/ATC.md) explains the two readings under Run Result.
+A run that reads `passed` met the quality gates as they are configured. The test trace of the same build can still show a requirement as `failing` or `unverified`. [ATC](../Overviews/ATC.md) explains the two readings under Run Result.
 
 ## Failures
 

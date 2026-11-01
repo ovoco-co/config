@@ -1,13 +1,13 @@
 # Load And Audit A Release
 
-Load a release's tag, list what the release installs, and audit it before it ships. The configuration management lead does this after the build engineers tag a release, as [Tag A Release](Tag-A-Release.md) shows. Where the audit fails, go on to [Run The Baseline Audit](Run-The-Baseline-Audit.md), which settles the findings. [Releases](../Concepts/Releases.md) explains how the kit reads a tag, and [Reports](../Reference/Reports.md) explains the columns.
+Load a release's tag, list what the release installs, and audit it before it ships. The configuration management lead does this after the build engineers tag a release, as [Tag A Release](Tag-A-Release.md) shows. Where the audit fails, go on to [Run The Baseline Audit](Run-The-Baseline-Audit.md), which settles the findings. [Release](../Overviews/Release.md) explains how the kit reads a tag, and [Reports](../Reference/Reports.md) explains the columns.
 
 ## Prerequisites
 
 - The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them.
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable.
 - The release's tag on the server. The build engineers make it, in Git or on the repository's Tags page.
-- The build engineers' tag forms, to state in the settings file. The forms are their naming convention, and the tags the repository has show them. [Releases](../Concepts/Releases.md) gives a working set under Tag Forms, and under Release Type the patterns for them, in the order the kit needs.
+- The build engineers' tag forms, to state in the settings file. The forms are their naming convention, and the tags the repository has show them. [Release](../Overviews/Release.md) gives a working set under Tag Forms, and under Release Type the patterns for them, in the order the kit needs.
 - The control day recorded, as [Record The Control Change](Record-The-Control-Change.md) shows, before you audit the first release. The first release you audit reaches the commits made before the rule that no earlier tag reaches, and the audit flags each of them until the day is recorded. A later release adds commits made under the rule alone, so its audit needs no day. The branch check and the gate judge the whole branch, so they need the day in any case.
 
 ## Steps
@@ -194,7 +194,7 @@ A release with no finding reads `Result: pass`, and `cm release audit` exits 0. 
 | `not merged back` | A commit a hotfix brought to the release branch whose change no completed pull request into the integration branch links | Merge the release branch back into the integration branch by a pull request that links the change, as [Tag A Release](Tag-A-Release.md) gives under Maintenance Release, then load the code and audit again |
 | `bypassed` | The commit's pull request was completed with the branch policies bypassed, and no approved change is behind it | Where the row names no change, have the developer link the pull request first. Have the product owner approve the change and audit again, or have the chief engineer accept the finding |
 
-[Releases](../Concepts/Releases.md) says under Off Branch Commits which commits the audit judges, and how it counts a commit that reads `off branch`. [Release](../Overviews/Release.md) says under Behavior which records of the tag's branch the audit reads. For a further repository, one the settings file names under `code.repositories`, [Settings File](../Reference/Settings-File.md) says under Code Repositories Section when its branch has these records and how the chief engineer accepts a commit of it that the audit flags.
+[Release](../Overviews/Release.md) says under Off Branch Commits which commits the audit judges, and how it counts a commit that reads `off branch`. [Release](../Overviews/Release.md) says under Behavior which records of the tag's branch the audit reads. For a further repository, one the settings file names under `code.repositories`, [Settings File](../Reference/Settings-File.md) says under Code Repositories Section when its branch has these records and how the chief engineer accepts a commit of it that the audit flags.
 
 The first release of a repository is compared with the start of the repository, so its audit includes the commit that started it. In the `code` section's repository that commit reads `unauthorized` until the control day is recorded, and `before control` after, as the Prerequisites say. In a further repository the chief engineer accepts it, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) shows under Check.
 

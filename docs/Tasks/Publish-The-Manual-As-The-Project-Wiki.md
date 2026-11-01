@@ -28,7 +28,7 @@ Show this manual as a wiki in the Azure DevOps Server project, so the team reads
 
 ## Check
 
-The wiki's page list shows Manual first, then Overviews, Concepts, Tasks, and Reference. A section page opens to show its pages under it. The title of a page in the list is its filename with spaces in place of hyphens.
+The wiki's page list shows Manual first, then Overviews, Tasks, and Reference. A section page opens to show its pages under it. The title of a page in the list is its filename with spaces in place of hyphens.
 
 Open First Run under Tasks and select a link in its text. The server opens the linked page inside the wiki.
 

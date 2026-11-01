@@ -5,7 +5,7 @@ Load the sheet of deliverables due and submitted, with the government's decision
 ## Prerequisites
 
 - The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record Store](../Concepts/Record-Store.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
 - These commands need no token.
 - The submissions sheet, with a row for each deliverable due.
 - The CDRL sheet, `cdrls.csv`, from the configuration management lead, who writes it with CMDB-kit's `cmdb exchange write`. Without it the steps work, and the kit does not check the deliverables against the CDRL list. A deliverable then has the contract its row's `Contract` cell gives, or none. Where the settings file names a contract under `[document]`, a deliverable with none is listed only with `--contract all`.

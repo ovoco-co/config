@@ -28,7 +28,7 @@ The person who makes the change does the steps on the server. The configuration 
 
    The kit prints one row for a service that depends on yours, with its criticality and the path from it to your service. It prints `(no rows)` when no service depends on yours.
 
-2. On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, as [Changes](../Concepts/Changes.md) says, and the change status report would list it.
+2. On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, as [Change](../Overviews/Change.md) says, and the change status report would list it.
 
 3. In the field that names the service, choose or type the service's name. On a service change that field can be another one than on a request. It is the field the `change_field` line of the settings file names, or the `service_field` line where the file has no `change_field`.
 

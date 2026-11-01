@@ -1,6 +1,6 @@
 # Settings File
 
-This page lists the sections and lines of `settings.toml`, the file in the workspace folder that gives the kit your own values. [Set Up The Settings File](../Tasks/Set-Up-The-Settings-File.md) gives the steps for writing it.
+`settings.toml` is the file in the workspace folder that gives the kit your own values. [Set Up The Settings File](../Tasks/Set-Up-The-Settings-File.md) gives the steps for writing it.
 
 The file is in TOML. A section starts with its name in square brackets, and a line under it is a name, an equals sign, and a value. A text value is in quotation marks. A list is in square brackets, with each value in quotation marks and commas between them. A count is a plain number. The kit refuses a value of the wrong kind and names the line.
 
@@ -314,7 +314,7 @@ Where the project has no work item type of its own for a request or a change, ch
 | `change_type` | A type with the approved state, which is `Feature` or `Bug` where no other type has it. A work item of that type is a service change where its service field is filled, and other work of that type is not listed |
 | `service_field` | A field on the form of both types, such as `System.Tags`. A person can fill a field in the browser only where it is on the type's form |
 
-A service change made as a Bug needs a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, as [Changes](../Concepts/Changes.md) says, and the change status report lists it.
+A service change made as a Bug needs a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, as [Change](../Overviews/Change.md) says, and the change status report lists it.
 
 ```toml
 [service]
@@ -354,7 +354,7 @@ Without the section, `cm release list` shows a blank type for the tags.
 
 ## Release Pages Left Out
 
-The section name is `release.leave_out`. A line gives a release type's name, as the `release.types` section names it, and a list of the pages of the walk a release of that type does not take, spelled as `cm record resume` prints them. [Releases](../Concepts/Releases.md) says under Order Of Work which pages each kind of release usually takes, and your plan decides. When the newest tag is of a type that has a line, `cm record resume` shows each page on the line as `not taken by <type> releases` and names the next page after it. A type with no line takes every page.
+The section name is `release.leave_out`. A line gives a release type's name, as the `release.types` section names it, and a list of the pages of the walk a release of that type does not take, spelled as `cm record resume` prints them. [Release](../Overviews/Release.md) says under Order Of Work which pages each kind of release usually takes, and your plan decides. When the newest tag is of a type that has a line, `cm record resume` shows each page on the line as `not taken by <type> releases` and names the next page after it. A type with no line takes every page.
 
 ```toml
 [release.leave_out]

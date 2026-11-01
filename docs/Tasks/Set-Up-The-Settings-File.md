@@ -1,6 +1,6 @@
 # Set Up The Settings File
 
-Make the workspace folder, write the settings file in it, and create the store, with one command. The configuration management lead does this once, and once more for each other network. On a network that only receives transfers and has no configuration management lead, the person who receives the media does it. [Record Store](../Concepts/Record-Store.md) explains the folder and the store. [Settings File](../Reference/Settings-File.md) lists the lines the file can have. On a folder you set up before, the command checks the file against the values you give, keeps it, and makes the store only where it is absent, as [Tasks](../Tasks.md) gives under Run A Step Again.
+Make the workspace folder, write the settings file in it, and create the store, with one command. The configuration management lead does this once, and once more for each other network. On a network that only receives transfers and has no configuration management lead, the person who receives the media does it. [Record](../Overviews/Record.md) explains the folder and the store. [Settings File](../Reference/Settings-File.md) lists the lines the file can have. On a folder you set up before, the command checks the file against the values you give, keeps it, and makes the store only where it is absent, as [Tasks](../Tasks.md) gives under Run A Step Again.
 
 ## Prerequisites
 

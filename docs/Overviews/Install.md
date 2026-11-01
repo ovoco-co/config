@@ -4,13 +4,25 @@ Install records what each site system should run and what the install reports sa
 
 ## Behavior
 
-You keep a sheet with one row for a site system. The row names the site and the system, the release the system should run, and its updates. The expect command loads the sheet and makes the store equal to it. Its report names the site systems that were added, changed, and removed since the last load.
+Install compares what each site system should run with what its latest install report says it runs.
+
+### Expect Command
+
+You keep a sheet with one row for a site system. The row names the site and the system, the release the system should run, and its updates. The expect command loads the sheet and makes the store equal to it. Its report names the site systems that were added, changed, and removed since the last load. To correct what a site system should run, have the sheet corrected at its source, as [Record What A Site Should Run](../Tasks/Record-What-A-Site-Should-Run.md) gives, and load it again.
+
+### Report Command
 
 The field service representatives report an install in a table. A row names the site system and gives the day of the install. It gives the release and the updates installed, with the media used and the person who installed it. The report command loads the table and writes an install once, so you can load a table that repeats earlier rows.
 
-The compare command takes the latest install of a site system and compares its release and updates with what the system should run. It lists the site systems that differ and exits 1 when one does. It also writes the comparison as a CSV file.
+The kit knows an install by its site, system, date, and release. To correct another cell of an install, such as its updates, fix its row in the table and load the table again. The report names the install on its `Corrected` line.
 
-To correct what a site system should run, have the sheet corrected at its source, as [Record What A Site Should Run](../Tasks/Record-What-A-Site-Should-Run.md) gives, and load it again. The kit knows an install by its site, system, date, and release. To correct another cell of an install, such as its updates, fix its row in the table and load the table again. The report names the install on its `Corrected` line.
+### List Command
+
+The list command lists the installs, newest first.
+
+### Compare Command
+
+The compare command takes the latest install of a site system and compares its release and updates with what the system should run. It lists the site systems that differ and exits 1 when one does. It also writes the comparison as a CSV file.
 
 ## Commands
 

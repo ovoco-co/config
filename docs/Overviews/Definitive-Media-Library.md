@@ -1,6 +1,6 @@
 # Definitive Media Library
 
-The definitive media library, the DML, is the set of folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. This page says which tier of the library a release goes in, how the folders are laid out, and which records say what each folder has. The configuration management lead keeps the DML. [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) puts a release in it, and [Record A Library Receipt](../Tasks/Record-A-Library-Receipt.md) puts received software in it.
+The definitive media library, the DML, is the set of folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. The configuration management lead keeps the DML. [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) puts a release in it, and [Record A Library Receipt](../Tasks/Record-A-Library-Receipt.md) puts received software in it.
 
 ## Tiers
 
@@ -18,7 +18,7 @@ The two lower tiers are in version control. The DML is the two upper tiers, and 
 
 ## Releases In The Tiers
 
-A version that leaves the team goes into the DML, so the team can say which version each receiver has and check a copy against the record. The release's kind decides its tier. [Releases](Releases.md) describes the kinds under Release Kinds.
+A version that leaves the team goes into the DML, so the team can say which version each receiver has and check a copy against the record. The release's kind decides its tier. [Release](Release.md) describes the kinds under Release Kinds.
 
 The releases the customer receives go in the master library. Those are the formal releases, which are the post, final, and maintenance releases. The partner releases built from them and the updates the sites install go there too. An engineering release and a patch release leave the team without being formal deliveries, and go in the baseline library. Software another organization sent goes in the baseline library too. A build with no tag stays out of the DML.
 

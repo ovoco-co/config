@@ -1,6 +1,6 @@
 # Status Files
 
-This page shows the layout of the objectives sheet, which `cm record load objectives` reads. [Load The PI Objectives And Read The Predictability](../Tasks/Load-The-PI-Objectives-And-Read-The-Predictability.md) gives the steps.
+`cm record load objectives` reads the objectives sheet, in the layout below. [Load The PI Objectives And Read The Predictability](../Tasks/Load-The-PI-Objectives-And-Read-The-Predictability.md) gives the steps.
 
 ## Objectives Sheet
 

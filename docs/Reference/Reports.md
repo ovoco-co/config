@@ -1,6 +1,6 @@
 # Reports
 
-This page explains what the kit's commands print, line by line and column by column. A command prints lines or a table for a person. Each time the kit prints is in UTC and ends with a `Z`. Where a report counts days, or says a day is past, it uses the day on the computer's own clock.
+A command prints lines or a table for a person. Each time the kit prints is in UTC and ends with a `Z`. Where a report counts days, or says a day is past, it uses the day on the computer's own clock.
 
 With `--json` after `cm`, a command that prints a list, a report, or a load report prints it as JSON for a script. For most tables the names in the JSON are the column names on this page. The table itself is under `rows`, and each line printed round it has a name of its own, such as `as_of` for the `As of` line. Some results use names of their own, among them the record types and the items of a transfer request, so look at one result before you write a script against it. The JSON of the gate has the commit's row, with the flagged rows beneath it and the path of the evidence file.
 
@@ -201,7 +201,7 @@ The command prints no report where a line of the settings file's `intake.fields`
 | `Change` | The id of the change the pull request leads to |
 | `Type` | `Feature` or `Bug` |
 | `Title` | The change's title. The table shortens a long title and ends it with three dots. `--json` prints it whole |
-| `State` | The change's latest state. It can be a later state than the approved one, such as `Active`, on a row that reads `authorized`, since an approval stands from the move into the approved state and through the states that follow. [Approvals](../Concepts/Approvals.md) explains it under Change Approval |
+| `State` | The change's latest state. It can be a later state than the approved one, such as `Active`, on a row that reads `authorized`, since an approval stands from the move into the approved state and through the states that follow. [Change](../Overviews/Change.md) explains it under Change Approval |
 | `Approved by` | The person who approved the change. Blank for an unapproved change |
 | `Approved at` | The time of the approval |
 | `Status` | The kit's verdict on the commit, from the next table |
@@ -219,7 +219,7 @@ The command prints no report where a line of the settings file's `intake.fields`
 
 The command exits 1 when a row has a status that does not pass.
 
-A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Concepts/Limits.md) says under Rule that an approval counts whenever it is given.
+A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Overviews/Limits.md) says under Rule that an approval counts whenever it is given.
 
 ## Change Detail
 
@@ -247,7 +247,7 @@ The server records a vote as a number.
 
 ## Gate Verdict
 
-`cm pipeline gate` prints the commit's row in the layout of the branch list. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it prints the commit's row with two more entries, `Flagged` with the flagged rows and `Evidence` with the path. [Build Evidence](../Concepts/Build-Evidence.md) describes the file.
+`cm pipeline gate` prints the commit's row in the layout of the branch list. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it prints the commit's row with two more entries, `Flagged` with the flagged rows and `Evidence` with the path. [Pipeline](../Overviews/Pipeline.md) describes the file.
 
 ## Release Check
 
@@ -327,7 +327,7 @@ Under the table, `Not completed:` gives the count of pull requests into the inte
 
 The findings from `more than one change` to `unit test evidence missing` come from the pull request's pushes and description, which the code load reads. A row has them once a code load has read the pull request's pushes and description, and lacks them until that load.
 
-The audit reads no test. `passed` means the build job that ran ATC succeeded, and [ATC](../Concepts/ATC.md) says under Run Result what that does and does not show.
+The audit reads no test. `passed` means the build job that ran ATC succeeded, and [ATC](../Overviews/ATC.md) says under Run Result what that does and does not show.
 
 ## ATC Collection Report
 
@@ -750,7 +750,7 @@ With `--json` the result has `as_of`, `load`, `statement`, and `tables`, and eac
 
 The runs of a release are the collected runs of the commit its tag marks, leaving out the build of a pull request. Where a release has more than one, the report names each build it read.
 
-The sentence of the requirements trace and of the matrix starts with the tag, then `since` and the earlier release the kit compares it with. The report lists the changes the release adds to that earlier one. It reads `since the start` for a release with no earlier tag in its history. Such a release is compared with the start of the repository, so the report lists each change up to the tag. Where the release installs no change, the requirements trace's sentence starts `<tag> installs no change, so no change can be traced.`, with no `since` part, while the matrix's keeps its `since` part and gives `0 changes.` The requirements trace's sentence then names each part of the trace with no rows for the release, after `Parts of the trace with no rows for the release:`, and ends `The settings file names no atc.requirement_field.` where the settings file names none. [Releases](../Concepts/Releases.md) explains how the kit finds the earlier release.
+The sentence of the requirements trace and of the matrix starts with the tag, then `since` and the earlier release the kit compares it with. The report lists the changes the release adds to that earlier one. It reads `since the start` for a release with no earlier tag in its history. Such a release is compared with the start of the repository, so the report lists each change up to the tag. Where the release installs no change, the requirements trace's sentence starts `<tag> installs no change, so no change can be traced.`, with no `since` part, while the matrix's keeps its `since` part and gives `0 changes.` The requirements trace's sentence then names each part of the trace with no rows for the release, after `Parts of the trace with no rows for the release:`, and ends `The settings file names no atc.requirement_field.` where the settings file names none. [Release](../Overviews/Release.md) explains how the kit finds the earlier release.
 
 A trace report prints a requirement as ATC spells it. The requirements trace and the matrix read a change's requirements from its work items, and print each as the latest collected run that has the requirement spells it. A requirement that no collected run has is printed as the work item spells it. Such a requirement is one ATC does not know, or one whose build has not been collected.
 
@@ -780,7 +780,7 @@ A release with no collected run prints `No build of <tag> has been loaded, so th
 | `Result` | The test's latest result in ATC's words, such as `PASS` or `FAIL`. A test with no result reads `UNSPECIFIED` or blank. The paragraph under the `Tests` table lists ATC's other words |
 | `Build` | The build the result came from |
 
-The table lists each requirement the release's runs have, whether or not a change of the release names it. [ATC](../Concepts/ATC.md) says under Run Result why a build that reads `passed` in the run list can have a requirement that reads `failing` or `unverified` here.
+The table lists each requirement the release's runs have, whether or not a change of the release names it. [ATC](../Overviews/ATC.md) says under Run Result why a build that reads `passed` in the run list can have a requirement that reads `failing` or `unverified` here.
 
 The table `Tests` has one row for a test, with the requirements it verifies in the `Verifies` column and, after `Result`, the columns `Status`, `Type`, `Environment`, and `Result time` from ATC's test result, then `Build`.
 

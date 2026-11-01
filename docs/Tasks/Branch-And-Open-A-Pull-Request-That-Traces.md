@@ -1,6 +1,6 @@
 # Branch And Open A Pull Request That Traces
 
-Do your work so the kit can tie your commits to the change they were made for. A developer does this for each Story, Task, or Bug they work. You run no kit command. The kit reads one thing you leave on the server, which is the link from your pull request to your work item. Your branch's name, your commit messages, and the pull request's title are yours to word. [Changes](../Concepts/Changes.md) explains what the kit does with the link.
+Do your work so the kit can tie your commits to the change they were made for. A developer does this for each Story, Task, or Bug they work. You run no kit command. The kit reads one thing you leave on the server, which is the link from your pull request to your work item. Your branch's name, your commit messages, and the pull request's title are yours to word. [Change](../Overviews/Change.md) explains what the kit does with the link.
 
 ## Prerequisites
 

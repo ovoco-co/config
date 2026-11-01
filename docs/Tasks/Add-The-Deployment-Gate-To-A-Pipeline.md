@@ -1,6 +1,6 @@
 # Add The Deployment Gate To A Pipeline
 
-Run the kit's gate before a deploy step, so a build stops when its commit, or a commit of the branch beneath it, has no approved change behind it. The pipeline engineer does this once for a pipeline that deploys from the integration branch. Where the repository runs ATC, the pipeline from [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) runs the gate on each merge already, and this page is for the pipeline that deploys. [Build Evidence](../Concepts/Build-Evidence.md) describes the file the gate leaves.
+Run the kit's gate before a deploy step, so a build stops when its commit, or a commit of the branch beneath it, has no approved change behind it. The pipeline engineer does this once for a pipeline that deploys from the integration branch. Where the repository runs ATC, the pipeline from [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) runs the gate on each merge already, and this page is for the pipeline that deploys. [Pipeline](../Overviews/Pipeline.md) describes the file the gate leaves.
 
 ## Prerequisites
 
@@ -81,7 +81,7 @@ Add the `cm-token` secret variable to the deploying pipeline, with the same toke
 
 The pipeline from the pull request build page starts for a pull request and when a person queues it. It does not start for a merge into the integration branch. So until its steps are in the pipeline that builds the product, the gate judges a commit only when a person queues that pipeline. The pipeline from [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) starts for a merge into the integration branch as well, and runs the gate in that build.
 
-The gate judges the commit a build is made from and each commit of the integration branch beneath it. A build has a store of its own, so it reads the governance decisions from `cm-decisions.json` at the top of the repository. [Limits](../Concepts/Limits.md) says which commits each check covers.
+The gate judges the commit a build is made from and each commit of the integration branch beneath it. A build has a store of its own, so it reads the governance decisions from `cm-decisions.json` at the top of the repository. [Limits](../Overviews/Limits.md) says which commits each check covers.
 
 ## Check
 

@@ -1,6 +1,6 @@
 # Document Files
 
-This page shows the layout of the sheets the Document module reads. Each is a CSV file, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names, in any order. A date is written as year, month, and day with hyphens, as in `2026-10-01`.
+The Document module reads the sheets below. Each is a CSV file, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names, in any order. A date is written as year, month, and day with hyphens, as in `2026-10-01`.
 
 ## Revisions Sheet
 

@@ -21,7 +21,7 @@ ATC goes onto a computer or a build agent as three parts, in this order.
 
 The order matters. The release brings the packages ATC needs. Your build then replaces the release's own files and brings no package. The additions go in last, into the same environment, since they run the ATC they find there.
 
-This page writes `atc_additions` for the additions' package, `+local.2` for your build's version, and `additions scripts:` for the last line the install prints. The notes that come with your additions give your own names for these. Write yours in their place.
+The commands below write `atc_additions` for the additions' package, `+local.2` for your build's version, and `additions scripts:` for the last line the install prints. The notes that come with your additions give your own names for these. Write yours in their place.
 
 Install the release from its wheel file by name. A command that asks for `atc==<atc-release>` from a folder with both ATC wheels gets your build alone, and `pip` skips the release.
 

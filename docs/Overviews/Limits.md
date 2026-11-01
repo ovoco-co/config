@@ -1,6 +1,6 @@
 # Limits
 
-The kit's claim is that a build has only approved changes in it. This page says which commits each check covers and where the claim stops, so a person who relies on a result knows which commits it covers. Read [Changes](Changes.md) and [Baselines And Audits](Baselines-And-Audits.md) first.
+The kit's claim is that a build has only approved changes in it. Each check covers some of a build's commits, and a person who relies on a result reads which ones below. Read [Change](Change.md) and [Governance](Governance.md) first.
 
 ## Coverage Of Each Check
 
@@ -50,7 +50,7 @@ The `approvers` line and the `board` line match a person by the name the server 
 | The kit reads a pull request's votes from the server, and the server accepts no vote on a completed pull request | A review made after a pull request is completed is in no record of the kit. The row of the unit test audit stays, and the audit exits 1 on each run. The lead keeps a note of the later review, as [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md) says under Completed Without Review |
 | The kit reads a commit's author and its pull request. The server alone keeps the push that brought a commit to the branch | The kit keeps no record of who pushed a commit, and the branch list shows the author. Read the person who pushed on the server, as [Check A Branch Before Integration Testing](../Tasks/Check-A-Branch-Before-Integration-Testing.md) says under Person Who Pushed |
 
-To read what a check recorded, [Build Evidence](Build-Evidence.md) describes the evidence files, [Reports](../Reference/Reports.md) the lists, and [Records](../Reference/Records.md) the tables of the store.
+To read what a check recorded, [Pipeline](Pipeline.md) describes the evidence files, [Reports](../Reference/Reports.md) the lists, and [Records](../Reference/Records.md) the tables of the store.
 
 ## Settings In The Repository
 

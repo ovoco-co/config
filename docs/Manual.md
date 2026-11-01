@@ -8,8 +8,7 @@ To set up the configuration management system, follow [Set Up The System](Tasks/
 
 | Kind | Purpose |
 | --- | --- |
-| [Overviews](Overviews.md) | What a module does, its commands, and the records it keeps |
-| [Concepts](Concepts.md) | One idea the tasks need |
+| [Overviews](Overviews.md) | Each module with the ideas it rests on |
 | [Tasks](Tasks.md) | One task, step by step |
 | [Reference](Reference.md) | A catalog to look things up in |
 
@@ -44,7 +43,7 @@ Find your role in the table. The second column says what the kit asks of you, an
 | Security manager | Names the categories of finding that stop a release, and grants the exceptions the configuration management lead records. Runs no kit command | [Role Guide](Overviews/Role-Guide.md) |
 | Field service lead | Schedules the installs, and acts on each difference the site comparison lists. Runs no kit command | [Role Guide](Overviews/Role-Guide.md), then [Reports](Reference/Reports.md) under Site Comparison |
 | Field service representative | Installs releases and updates at a site, and reports each install in the install table. Runs no kit command | [Role Guide](Overviews/Role-Guide.md), then [Install Files](Reference/Install-Files.md) |
-| An auditor | Reads how far the kit's claim goes | [Limits](Concepts/Limits.md) |
+| An auditor | Reads how far the kit's claim goes | [Limits](Overviews/Limits.md) |
 | A person asking for a shared service | Makes a work item on the server | [Ask For A Shared Service](Tasks/Ask-For-A-Shared-Service.md) |
 | Service owner | Keeps a shared service, gives the configuration management lead its facts for the register, and takes the requests and changes that name it. Runs no kit command | [Register The Shared Services](Tasks/Register-The-Shared-Services.md), then [Record A Service Change](Tasks/Record-A-Service-Change.md) |
 | Change board | Approves a change to a shared service on the server. Runs no kit command | [Record A Service Change](Tasks/Record-A-Service-Change.md) |

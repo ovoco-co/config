@@ -6,13 +6,25 @@ Excerpt works out which components of the product a change touched. The configur
 
 Record's files load reads the files each commit on the integration branch changed. It reads a commit once.
 
-The database designer keeps the file to component map, a sheet whose rows give a path pattern and a component. A file belongs to the component of the first row whose pattern fits the file's path. The designer also keeps a sheet of interfaces, with the component on each side. The map command and the interfaces command load those sheets and make the store equal to them.
+### Map Command
+
+The database designer keeps the file to component map, a sheet whose rows give a path pattern and a component. A file belongs to the component of the first row whose pattern fits the file's path. The map command loads the sheet and makes the store equal to it.
+
+### Interfaces Command
+
+The designer also keeps a sheet of interfaces, with the component on each side. The interfaces command loads it and makes the store equal to it.
+
+### Components Command
 
 The components command takes a change. It gathers the files changed by the commits of the change's completed pull requests and finds the component of each. It lists the components, then the interfaces that have a listed component on either side. A component marked as not affected brings no interface with it. A file that fits no pattern is named under the list, and the command exits 1, so the map gets fixed. The kit has no value that means no component. So a file outside the product, such as a pipeline definition, gets a row too, with a component name the team chooses.
 
 The command also writes the component and interface names to a CSV file. That file has no filenames in it, so it can go to the other network. The kit records that the list was produced.
 
-The team lead can say that a change did not affect a component, with a reason, and the configuration management lead marks it with the team lead's name. A marked component stays on the screen with its reason and is left out of the written file.
+### Mark Command
+
+The team lead can say that a change did not affect a component, with a reason, and the configuration management lead marks it with the mark command and the team lead's name. A marked component stays on the screen with its reason and is left out of the written file.
+
+### Check Command
 
 The check command takes a release's tag. It lists the changes the release installs and says whether each has its component list.
 

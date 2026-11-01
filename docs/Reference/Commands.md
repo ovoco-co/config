@@ -1,6 +1,6 @@
 # Commands
 
-This page lists the kit's commands by module. Each command has a section of its own, headed by the command as you type it. The section says what the command does and which options it takes, then lists its exit codes. A command is `cm`, then the module, then a verb. [Reports](Reports.md) explains what a command prints, and [Exit Codes](Exit-Codes.md) explains what each code means in general.
+The kit's commands are grouped by module. Each command has a section of its own, headed by the command as you type it. The section says what the command does and which options it takes, then lists its exit codes. A command is `cm`, then the module, then a verb. [Reports](Reports.md) explains what a command prints, and [Exit Codes](Exit-Codes.md) explains what each code means in general.
 
 ## Options For Any Command
 

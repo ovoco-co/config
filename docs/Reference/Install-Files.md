@@ -1,6 +1,6 @@
 # Install Files
 
-This page shows the layout of the expected sheet and the install table, which the Install module reads. Both are CSV files, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names. The columns can be in any order, and a name's capital letters do not matter.
+The Install module reads the expected sheet and the install table. Both are CSV files, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names. The columns can be in any order, and a name's capital letters do not matter.
 
 ## Expected Sheet
 

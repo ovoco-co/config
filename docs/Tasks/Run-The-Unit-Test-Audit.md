@@ -15,7 +15,7 @@ It leaves these questions to other places.
 | Question | Where the answer is |
 | --- | --- |
 | Which tests verify each requirement, and what was each test's latest result? | The test trace, which [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) prints for a release |
-| Does a build that passed ATC have a passing test for each requirement? | [ATC](../Concepts/ATC.md) says under Run Result why `passed` does not mean that |
+| Does a build that passed ATC have a passing test for each requirement? | [ATC](../Overviews/ATC.md) says under Run Result why `passed` does not mean that |
 | Is there a unit test for each changed file? | The kit has no command for it. [Questions](../Reference/Questions.md) lists it under Questions With No Command. The audit reads the unit test evidence the team lead and a project lead approve, in the pull request's definition of done |
 
 ## Prerequisites
@@ -27,7 +27,7 @@ It leaves these questions to other places.
 
 ## Steps
 
-1. Load the work items, then the commits and the pull requests. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second in its step that loads the commits on the integration branch. Where both ran in this session already, the step is done. The `Read` line of the code load reads like `Read: commit 13, pull_request 4`, and the `pull_request` figure counts the pull requests into the integration branch, active, completed, and abandoned together. [Record Store](../Concepts/Record-Store.md) gives the loads in one sequence under Record Update.
+1. Load the work items, then the commits and the pull requests. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second in its step that loads the commits on the integration branch. Where both ran in this session already, the step is done. The `Read` line of the code load reads like `Read: commit 13, pull_request 4`, and the `pull_request` figure counts the pull requests into the integration branch, active, completed, and abandoned together. [Record](../Overviews/Record.md) gives the loads in one sequence under Record Update.
 
 2. Run the audit.
 
@@ -68,7 +68,7 @@ A pull request that was reviewed and linked has an empty `Finding` column. `cm p
 
 The `ATC` column has the result of the pull request's latest ATC run, which reads `passed`, `passed with issues`, or `failed`. It reads `none` where the store has no run of that pull request. The table has the column where the settings file has the `evidence_store` line of the `atc` section.
 
-In that column, `passed` means the build job succeeded and the quality gates in the repository's ATC configuration passed. A build can pass its gates while a requirement has no passing test, as [ATC](../Concepts/ATC.md) explains under Run Result.
+In that column, `passed` means the build job succeeded and the quality gates in the repository's ATC configuration passed. A build can pass its gates while a requirement has no passing test, as [ATC](../Overviews/ATC.md) explains under Run Result.
 
 Under the table the audit prints `Not completed:` with the count of pull requests into the integration branch that are still active and the count that were abandoned, where there is one. Neither is in the table, since neither changed the branch.
 
@@ -86,7 +86,7 @@ A vote counts for a group only where the server recorded the group on the vote, 
 
 A row that reads `self-approved` or `no approval` is a pull request that is completed, and its work can be in a release. The server accepts no vote on a completed pull request. So the row stays in each later audit, and `cm pipeline audit` exits 1 on each run. The row is the record that the pull request was completed that way.
 
-The kit records no review made after a pull request is completed, and it has no command that clears the row. The acceptances the kit records are for the commits the branch check and the release audit flag. [Approvals](../Concepts/Approvals.md) lists them under Recorded Decisions, and [Limits](../Concepts/Limits.md) names this limit under Records.
+The kit records no review made after a pull request is completed, and it has no command that clears the row. The acceptances the kit records are for the commits the branch check and the release audit flag. [Change](../Overviews/Change.md) lists them under Recorded Decisions, and [Limits](../Overviews/Limits.md) names this limit under Records.
 
 Ask the person in the `Completed by` column why the pull request was completed without the review. Have another person read the merged work. Then write a note of the review yourself, since the note is the one record of it. Where one person opens and completes every pull request, every row reads `self-approved` or `no approval`, and the audit exits 1 on each run until another person reviews the pull requests. The notes record the later readings and clear no row.
 

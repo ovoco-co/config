@@ -1,6 +1,6 @@
 # Record The Control Change
 
-Record the point from which the kit's rule governs the integration branch. The configuration management lead does this once for each integration branch, in its workspace folder, when the branch comes under control, on the chief engineer's decision. Where the chief engineer has not decided yet, ask and come back to this page. The loads and the checks run without it, and each commit reads by the rule until the control change is recorded. [Changes](../Concepts/Changes.md) explains the rule.
+Record the point from which the kit's rule governs the integration branch. The configuration management lead does this once for each integration branch, in its workspace folder, when the branch comes under control, on the chief engineer's decision. Where the chief engineer has not decided yet, ask and come back to this page. The loads and the checks run without it, and each commit reads by the rule until the control change is recorded. [Change](../Overviews/Change.md) explains the rule.
 
 The control point takes one of three forms.
 

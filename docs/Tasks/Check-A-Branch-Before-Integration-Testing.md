@@ -1,6 +1,6 @@
 # Check A Branch Before Integration Testing
 
-List the commits on the integration branch with the change behind each one and whether that change is approved. The configuration management lead or an analyst does this before an integration test build. The lead gives the result to the integration test leader, and an analyst who ran it gives the result to the lead, as [Role Guide](../Overviews/Role-Guide.md) says under Analyst. [Changes](../Concepts/Changes.md) explains how a commit is tied to a change.
+List the commits on the integration branch with the change behind each one and whether that change is approved. The configuration management lead or an analyst does this before an integration test build. The lead gives the result to the integration test leader, and an analyst who ran it gives the result to the lead, as [Role Guide](../Overviews/Role-Guide.md) says under Analyst. [Change](../Overviews/Change.md) explains how a commit is tied to a change.
 
 ## Prerequisites
 
@@ -73,9 +73,9 @@ List the commits on the integration branch with the change behind each one and w
 
    The kit prints a table with one row for a commit, newest first. The row gives the pull request that brought the commit, then the change that pull request is tied to. It gives the change's state, the approver, and the time of the approval. The last column is the status.
 
-   A row can read `authorized` while its `State` column reads a later state than the approved one, such as `Active` or `Closed`. An approval stands from the move into the approved state and through the states that follow, as [Approvals](../Concepts/Approvals.md) explains under Change Approval.
+   A row can read `authorized` while its `State` column reads a later state than the approved one, such as `Active` or `Closed`. An approval stands from the move into the approved state and through the states that follow, as [Change](../Overviews/Change.md) explains under Change Approval.
 
-   A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Concepts/Limits.md) says under Rule that an approval counts whenever it is given.
+   A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Overviews/Limits.md) says under Rule that an approval counts whenever it is given.
 
 4. Where the settings file names a further repository under `code.repositories`, list that repository's integration branch. `<further-repository>` is the repository's name, as the settings file spells it or with other capital letters.
 
@@ -126,7 +126,7 @@ A branch that is ready for integration testing has a status that passes in the `
 
 The `Author` column of the branch list has the commit's author, who can be another person than the one who pushed the commit to the branch. The server keeps the pushes. In the project on the server, open Repos, then Pushes, and choose the repository and the integration branch. Each push has the name of the person who pushed, the time, and its commits. Find the push that has the commit's id from the row's `Commit` column.
 
-One push can bring several commits. So where the branch list flags more than one commit, open the pushes of the branch once and read each flagged commit off that list. Commits pushed together have one push and one person. The kit keeps no record of a push, so this lookup is on the server each time. [Limits](../Concepts/Limits.md) says so under Records.
+One push can bring several commits. So where the branch list flags more than one commit, open the pushes of the branch once and read each flagged commit off that list. Commits pushed together have one push and one person. The kit keeps no record of a push, so this lookup is on the server each time. [Limits](../Overviews/Limits.md) says so under Records.
 
 The chief engineer reads the files a pushed commit changed before deciding whether its work is reverted. A pushed commit belongs to no change, so `cm change show` does not list its files, and the server's commit page does. In the project, open Repos, then Commits, choose the integration branch, and open the commit by the id in the row's `Commit` column. The page lists the files with each one's changes. Give the chief engineer that page, the row, and the name of the person the push names. For a commit whose change the product owner will not approve, `cm change show <change-id>` lists the files under `Files:` instead.
 

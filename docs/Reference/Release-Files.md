@@ -1,6 +1,6 @@
 # Release Files
 
-This page shows the layout of the scans sheet, which `cm release scans` reads, and says how the kit reads a scanner's own file and a media folder. It also shows the release values sheet, which `cm release values` reads, and the section files of a Software Version Description. It says which parts of a software bill of materials `cm release sbom <tag> [<sbom-file>]` reads. [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md), [Record And Verify Media](../Tasks/Record-And-Verify-Media.md), [Record The Software Bill Of Materials](../Tasks/Record-The-Software-Bill-Of-Materials.md), and [Write The Software Version Description](../Tasks/Write-The-Software-Version-Description.md) give the steps.
+The scans sheet, which `cm release scans` reads, has the layout below, and the kit also reads a scanner's own file and a media folder. The release values sheet, which `cm release values` reads, and the section files of a Software Version Description follow. The last section says which parts of a software bill of materials `cm release sbom <tag> [<sbom-file>]` reads. [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md), [Record And Verify Media](../Tasks/Record-And-Verify-Media.md), [Record The Software Bill Of Materials](../Tasks/Record-The-Software-Bill-Of-Materials.md), and [Write The Software Version Description](../Tasks/Write-The-Software-Version-Description.md) give the steps.
 
 ## Scans Sheet
 

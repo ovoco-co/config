@@ -63,7 +63,7 @@ Where you were handed a wheel and this manual and have no copy of the kit's repo
 
 The configuration management lead or an analyst does these before an integration test build, and on the reporting schedule, which the lead sets. Record the control change once, after the first loads.
 
-To update the record before a report, run the loads and the collect one after another. [Record Store](Concepts/Record-Store.md) gives the whole sequence under Record Update, with what each command reads. Load The Work Items and Check A Branch Before Integration Testing give the load commands. Run The Unit Test Audit and Produce A Status Report send you to those steps, so one run of the loads serves every page you follow in the same session.
+To update the record before a report, run the loads and the collect one after another. [Record](Overviews/Record.md) gives the whole sequence under Record Update, with what each command reads. Load The Work Items and Check A Branch Before Integration Testing give the load commands. Run The Unit Test Audit and Produce A Status Report send you to those steps, so one run of the loads serves every page you follow in the same session.
 
 | Page | Task | Done by |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ The project administrator sets up the project first, and the pipeline engineer d
 
 The requirements developer does these when an export arrives from the customer's tracker.
 
-The responsible engineers decide whether a requirement bears on safety and on security, and the product owner reads their answer before approving the change. [ATC](Concepts/ATC.md) says under Requirement Files where the answer is recorded, and [Approvals](Concepts/Approvals.md) lists it with the other decisions.
+The responsible engineers decide whether a requirement bears on safety and on security, and the product owner reads their answer before approving the change. [ATC](Overviews/ATC.md) says under Requirement Files where the answer is recorded, and [Change](Overviews/Change.md) lists it with the other decisions.
 
 | Page | Task | Done by |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ The build engineer does these.
 
 Do these for a release, in this order, from its tag to its delivery. The model excerpt is produced for each change as its pull requests complete, and checked here for the release. The database designer loads the file to component map before the first excerpt, as [Fix The File To Component Map](Tasks/Fix-The-File-To-Component-Map.md) gives it, so the first release's check has a map to read. The database pages apply where the team keeps a design database.
 
-Several commands together say whether a release is ready. [Baselines And Audits](Concepts/Baselines-And-Audits.md) lists them under Release Readiness, each with the reading that means ready.
+Several commands together say whether a release is ready. [Governance](Overviews/Governance.md) lists them under Release Readiness, each with the reading that means ready.
 
 | Page | Task | Done by |
 | --- | --- | --- |

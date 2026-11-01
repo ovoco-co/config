@@ -5,7 +5,7 @@ Record software that another organization sent, with a hash of each file, before
 ## Prerequisites
 
 - The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. On a network with no lead, it is the folder the receiver of a transfer made, as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) gives under Prerequisites. Go to it with `cd` and the folder's path before you run a command. [Record Store](../Concepts/Record-Store.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The one workspace folder, which the configuration management lead tells you the place of. On a network with no lead, it is the folder the receiver of a transfer made, as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) gives under Prerequisites. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
 - These commands need no token.
 - The received files, alone in one folder.
 - The intake checks you require, made, and their results.
@@ -95,7 +95,7 @@ The first line reads `Receipt`, then the receipt's reference, then `recorded`. T
 
 ### Move The Files Into The Library
 
-Move the files into the baseline library, in a folder named for the receipt's reference. [Definitive Media Library](../Concepts/Definitive-Media-Library.md) gives the folder under Folders, which is the `received` folder of the product's `scm-baseline-library`. On a network with no configuration management lead, the folder is the one the person who keeps the controlled files gave you.
+Move the files into the baseline library, in a folder named for the receipt's reference. [Definitive Media Library](../Overviews/Definitive-Media-Library.md) gives the folder under Folders, which is the `received` folder of the product's `scm-baseline-library`. On a network with no configuration management lead, the folder is the one the person who keeps the controlled files gave you.
 
 ## Check
 

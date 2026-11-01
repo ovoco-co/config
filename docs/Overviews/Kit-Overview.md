@@ -1,6 +1,6 @@
 # Kit Overview
 
-The kit is a command-line program named `cm`. It reads the work items, pull requests, and commits that Azure DevOps Server records. From them it reports whether a commit on the integration branch came from a change the product owner approved. This page says who uses the kit, what its modules are, and where it writes. To try it, follow [First Run](../Tasks/First-Run.md).
+The kit is a command-line program named `cm`. It reads the work items, pull requests, and commits that Azure DevOps Server records. From them it reports whether a commit on the integration branch came from a change the product owner approved. To try it, follow [First Run](../Tasks/First-Run.md).
 
 ## Users
 
@@ -43,7 +43,7 @@ The kit is built in modules. A module serves one part of the team's work, and it
 | [Service](Service.md) | Keeps the register of shared services and checks the requests and changes made for them |
 | [Governance](Governance.md) | Records the owner and the acceptance of each audit finding, and reports the approvals |
 
-Where you run ATC, the traceability tool, you keep ATC for tracing requirements to code and tests. The kit reads ATC's results into its own record, as [ATC](../Concepts/ATC.md) explains.
+Where you run ATC, the traceability tool, you keep ATC for tracing requirements to code and tests. The kit reads ATC's results into its own record, as [ATC](ATC.md) explains.
 
 A record has one owner, which is the module that writes it. The other modules read it. The one exception is `cm pipeline gate`, which takes Governance's control day and accepted commits from the decisions file into the store. [Exchanges](../Reference/Exchanges.md) lists what passes between the roles and which module records it.
 
@@ -55,9 +55,9 @@ The kit runs from a folder you make, called the workspace folder. You write one 
 | --- | --- |
 | `settings.toml` | The settings file. You write it, and the kit reads it |
 | `record.db` | The store, a SQLite database with what the kit has loaded |
-| `output` | The files the kit writes for you to keep or hand on, such as the reports and the evidence files. [Record Store](../Concepts/Record-Store.md) lists its folders |
+| `output` | The files the kit writes for you to keep or hand on, such as the reports and the evidence files. [Record](Record.md) lists its folders |
 
-[Record Store](../Concepts/Record-Store.md) explains the store, and [Settings File](../Reference/Settings-File.md) lists the lines of `settings.toml`.
+[Record](Record.md) explains the store, and [Settings File](../Reference/Settings-File.md) lists the lines of `settings.toml`.
 
 ## Commands
 
