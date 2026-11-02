@@ -135,6 +135,10 @@ cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
 
 The kit prints `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`. The record keeps your name, and `cm transfer show` prints it on the line `Received by`.
 
+## First Transfer To A Network
+
+The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) gives, and start the network's workspace folder, as [Set Up The Settings File](Set-Up-The-Settings-File.md) gives under Start The Workspace. Then check the files under Check The Files. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
+
 ## Check
 
 List the transfers on each network.

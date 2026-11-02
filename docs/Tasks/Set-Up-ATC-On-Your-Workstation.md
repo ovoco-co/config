@@ -91,7 +91,7 @@ The command prints no line. It leaves the terminal you are in as it was, where t
 
 ### Make The Hook File
 
-Look for the file `.pre-commit-config.yaml` at the top of the clone. Where the repository has it, go on to Install The Commit Check. Where it has none, you are the first developer to set up the check in this repository, and you make the file.
+Look for the file `.pre-commit-config.yaml` at the top of the clone. Where the repository has it, open it and check that each entry under `repos` reads `repo: local`, and each hook under it `language: system`. Such a hook runs `atc-lab` from your environment and downloads no file. A hook from another repository, such as ATC's own hooks, clones that repository at the first commit and needs a network that reaches it, so on a network with no internet, have the file replaced by one written as below, by a pull request. Where each entry is local, go on to Install The Commit Check. Where it has none, you are the first developer to set up the check in this repository, and you make the file.
 
 First see which types of file your repository has. Open `atc_config.yaml` and read the names under `adaption`. The file you make has one entry for each of these names that is there.
 

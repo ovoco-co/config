@@ -10,15 +10,15 @@ Build cm-kit's wheel from its clone. For the commands, see [Build The Kit Wheel 
 
 ### Build CMDB-kit's Wheel (A)
 
-Build CMDB-kit's wheel from its clone. No kit page has these commands. CMDB-kit's page Install The Kit covers an install from its clone only.
+Build CMDB-kit's wheel from its clone, and download the wheel of `python-tds` beside it. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Build The Wheel.
 
 ### Make The Kits' Wheel Folder (A)
 
-Make the folder both kits' wheels go in, apart from ATC's. No kit page has these commands.
+Make the folder of the wheels, `C:\cm\kits`, which has a folder for each kit's wheels apart from ATC's. For the commands, see [Set Up The System](../Tasks/Set-Up-The-System.md), under Make The Folders.
 
 ### Copy The Kits' Wheels To The Wheel Folder (A)
 
-Copy each kit's wheel into the kits' wheel folder. For the commands, see [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md).
+Copy cm-kit's wheel into its wheel folder. CMDB-kit's wheel is built into its own wheel folder. For CMDB-kit, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Build The Wheel. For the commands, see [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md).
 
 ### Download The Python TDS Wheel (A)
 
@@ -58,11 +58,11 @@ Activate the environment in the terminal you work in. For the commands, see [Ins
 
 ### Make CMDB-kit's Environment (A/B)
 
-Make the virtual environment CMDB-kit installs into. For the commands, see CMDB-kit's manual, page Install The Kit, under Environment.
+Make the virtual environment CMDB-kit installs into. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Make The Environment.
 
 ### Install CMDB-kit From The Wheel Folder (A/B)
 
-Install CMDB-kit from the wheel folder. No kit page has these commands. CMDB-kit's page Install The Kit covers an install from its clone only.
+Install CMDB-kit from the wheel folder, with no package index. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Install From The Wheel Folder.
 
 ### Put CMDB-kit's Command On The Path (A/B)
 
@@ -74,7 +74,7 @@ Install ATC's release, your build, and the additions from the wheel folder. For 
 
 ### Install ATC From The Zarf Package (B)
 
-Install ATC from its Zarf package. No kit page has these commands.
+Install ATC from its Zarf package. The configuration management lead names what is in the package and which build of ATC it is, and whether the additions' wheel folder from Closed Network Files has `pre-commit` and the packages ATC needs. No kit page has these commands.
 
 ### Install The Additions From The Wheel Folder (B)
 
@@ -82,4 +82,4 @@ Install the additions over ATC from the wheel folder. For the commands, see [Ins
 
 ### Check Each Install (A/B)
 
-Check that `cm`, `cmdb`, and `atc` each print their version or help. For ATC, see [Install ATC With The Additions](../Tasks/Install-ATC-With-The-Additions.md), under Install. For CMDB-kit, see CMDB-kit's manual, page Install The Kit, under Check. For the commands, see [Install The Kit From A Folder](../Tasks/Install-The-Kit-From-A-Folder.md).
+Check that `cm`, `cmdb`, and `atc` each print their version or help. For ATC, see [Install ATC With The Additions](../Tasks/Install-ATC-With-The-Additions.md), under Install. For CMDB-kit, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Check. For the commands, see [Install The Kit From A Folder](../Tasks/Install-The-Kit-From-A-Folder.md).

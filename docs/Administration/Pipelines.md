@@ -60,6 +60,10 @@ Stop a build of a commit with no approved change behind it. For the commands, se
 
 Stop a media build while the release may not ship. For the commands, see [Add The Release Check To A Media Build](../Tasks/Add-The-Release-Check-To-A-Media-Build.md).
 
+### Add The Bill Of Materials To The Media Build (B)
+
+Install the SBOM Tool extension from the `.vsix` file Closed Network Files brought in, by upload on the server, and add its task to the media build, leaving out the inputs that reach the internet. For the commands, see [Record The Software Bill Of Materials](../Tasks/Record-The-Software-Bill-Of-Materials.md).
+
 ### Bring The Decisions To The Builds (B)
 
 Write the decisions file and bring it to the integration branch. For the commands, see [Bring The Decisions To The Builds](../Tasks/Bring-The-Decisions-To-The-Builds.md).

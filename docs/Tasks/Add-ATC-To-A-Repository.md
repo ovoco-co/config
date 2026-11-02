@@ -77,18 +77,18 @@ The last line starts with `Successfully built atc-additions`.
 
 ### Download The Packages
 
-Download the packages ATC's release needs, and `pre-commit`, which the developers' workstation check uses. Run this pair for a folder that goes to computers with the operating system and the Python version of the building computer.
+Download the packages ATC's release needs, and `pre-commit`, which the developers' workstation check uses. `--only-binary=:all:` takes wheels alone, since a package's source archive needs build tools and a package index to install. Run this pair for a folder that goes to computers with the operating system and the Python version of the building computer.
 
 PowerShell:
 
 ```powershell
-py -m pip download -d <atc-wheel-folder> <atc-wheel-folder>\atc-<atc-release>-py3-none-any.whl pre-commit
+py -m pip download -d <atc-wheel-folder> --only-binary=:all: <atc-wheel-folder>\atc-<atc-release>-py3-none-any.whl pre-commit
 ```
 
 Bash:
 
 ```bash
-python3 -m pip download -d <atc-wheel-folder> <atc-wheel-folder>/atc-<atc-release>-py3-none-any.whl pre-commit
+python3 -m pip download -d <atc-wheel-folder> --only-binary=:all: <atc-wheel-folder>/atc-<atc-release>-py3-none-any.whl pre-commit
 ```
 
 Run this pair in place of it for a folder that goes to Windows computers, from a building computer of any kind. `<python-version>` is the Python version of those computers, such as `3.14`.

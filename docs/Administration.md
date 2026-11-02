@@ -1,12 +1,13 @@
 # Administration
 
-Set up the whole system, the two kits and ATC together, in each domain, and do its upkeep. The configuration management lead does most of the work, and each page names who else takes part. Follow the steps marked for your domain, `(A)` for Alpha, `(B)` for Bravo, and `(A/B)` for both. Alpha builds the wheels, and Bravo installs from a wheel folder. Each step links the kit page that has its commands.
+Set up the whole system, the two kits and ATC together, in each domain, and do its upkeep. The configuration management lead does most of the work, and each page names who else takes part. Follow the steps marked for your domain, `(A)` for Alpha, `(B)` for Bravo, and `(A/B)` for both. Alpha builds the wheels, and Bravo installs from the files Closed Network Files brings in, since no computer in Bravo reaches the internet. Each step links the kit page that has its commands.
 
 ## Setup
 
 | Page | Task |
 | --- | --- |
 | [Computer](Administration/Computer.md) | Get a computer ready for the kits and ATC |
+| [Closed Network Files](Administration/Closed-Network-Files.md) | Gather in Alpha the installers, the wheel folders, and the tools Bravo installs, and bring them into Bravo, where no computer reaches the internet |
 | [Kit Installs](Administration/Kit-Installs.md) | Install cm-kit, CMDB-kit, and ATC with its additions |
 | [Workspace Start](Administration/Workspace-Start.md) | Make each kit's workspace folder and write its settings file |
 | [Filled Manuals](Administration/Filled-Manuals.md) | Write a copy of each kit's manual with your values in place of each placeholder, so every later command is copied and pasted as it stands |
@@ -40,6 +41,5 @@ Set up the whole system, the two kits and ATC together, in each domain, and do i
 | Page | Task |
 | --- | --- |
 | Values | Set the values the first tasks need as shell variables, so their commands are copied and pasted as written. A variable lasts only as long as its terminal, so set the values again in a new terminal. |
-| Package Source | Point pip at the package source in each domain. |
 | Accounts | Request the kits' service account, its database login, and the groups people sign in through. |
 | Monitoring | Watch the loads, the agent, and the evidence store's disk. |

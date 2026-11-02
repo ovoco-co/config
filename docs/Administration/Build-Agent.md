@@ -14,7 +14,7 @@ Make the agent pool on the server. For the commands, see [Set Up A Build Agent](
 
 ### Get The Agent Package (A/B)
 
-Get the agent's package for the computer. For the commands, see [Set Up A Build Agent](../Tasks/Set-Up-A-Build-Agent.md), under Get The Agent Package.
+Get the agent's package for the computer. Bravo takes the package Closed Network Files brought in, since the server's Download button reaches the internet. For the commands, see [Set Up A Build Agent](../Tasks/Set-Up-A-Build-Agent.md), under Get The Agent Package.
 
 ### Extract The Package (A/B)
 
@@ -26,7 +26,7 @@ Register the agent with the pool. For the commands, see [Set Up A Build Agent](.
 
 ### Put The SBOM Tool In The Agent's Tools Folder (B)
 
-Put Microsoft's `sbom-tool` in the agent's tools folder, so the release build writes its bill of materials with no internet connection. No kit page has these commands.
+Put Microsoft's `sbom-tool`, which Closed Network Files brought in, in the agent's tools folder, so the media build writes its bill of materials with no internet connection. For the commands, see [Record The Software Bill Of Materials](../Tasks/Record-The-Software-Bill-Of-Materials.md), under Place The SBOM Tool On The Agent.
 
 ### Run The Agent (A/B)
 

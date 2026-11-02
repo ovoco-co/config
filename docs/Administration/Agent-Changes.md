@@ -18,4 +18,4 @@ Remove the agent from its pool and configure it again. For the commands, see [Se
 
 ### Replace The Kit's Wheel On The Agent (A/B)
 
-Put a later kit wheel in the agent's kit folder. For the commands, see [Set Up A Build Agent](../Tasks/Set-Up-A-Build-Agent.md), under Later Changes.
+Put a later kit wheel in the agent's kit folder. Bravo takes the wheel Kit Upgrades brought in. For the commands, see [Set Up A Build Agent](../Tasks/Set-Up-A-Build-Agent.md), under Later Changes.

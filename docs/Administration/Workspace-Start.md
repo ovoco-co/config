@@ -10,7 +10,7 @@ Make cm-kit's workspace folder, its settings file, and its store with `cm record
 
 ### Start CMDB-kit's Workspace (A/B)
 
-Make CMDB-kit's workspace folder with `cmdb start`. Where CMDB-kit is installed from a wheel, give `--model` with the model folder of the kit's clone. For the commands, see CMDB-kit's manual, page Start The Workspace, under Start The Folder.
+Make CMDB-kit's workspace folder with `cmdb start`. The wheel contains the kit's model, so give no `--model`. For the commands, see CMDB-kit's manual, page Start The Workspace, under Start The Folder.
 
 ### Check CMDB-kit's Settings File (A/B)
 

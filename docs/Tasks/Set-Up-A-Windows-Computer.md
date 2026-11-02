@@ -12,7 +12,7 @@ Get a Windows computer ready for the kit. You install the programs the kit and i
 
 | Program | Used for | Installer |
 | --- | --- | --- |
-| Python 3.12 or later | The kit runs on it | The Windows installer from the Python project, a file with a name like `python-3.12.10-amd64.exe`. Leave the option that installs the `py` launcher selected. The launcher is the `py` command, which starts the Python you installed |
+| Python 3.12 or later | The kit runs on it | The Windows installer from the Python project, a file with a name like `python-3.12.10-amd64.exe`. On a computer that runs ATC, install the Python version ATC's wheel folder was downloaded for, since some of the packages ATC needs are built for one version alone. On a network with no internet, the installer comes in as [Closed Network Files](../Administration/Closed-Network-Files.md) gives. Leave the option that installs the `py` launcher selected. The launcher is the `py` command, which starts the Python you installed |
 | Git | Clones and commits | The Git for Windows installer, a file with a name like `Git-2.53.0-64-bit.exe`. Accept its defaults |
 | Git Bash | The `Bash:` blocks of this manual | It comes with Git for Windows |
 | Git Large File Storage | Repositories that keep large files outside the history | It comes with Git for Windows. Its command is `git lfs` |

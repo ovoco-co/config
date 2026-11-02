@@ -20,6 +20,8 @@ The agent runs a step as the account the agent itself runs as. It finds a progra
 | Git | The checkout step on Linux, and a step that calls `git` on either system. The Windows package has a Git of its own for the checkout step | `git --version` |
 | Git Large File Storage | A checkout of a repository that keeps large files that way | `git lfs version` |
 | The kit's wheel and the wheels of the packages it needs, in `<wheel-folder>` | The install step. The agent's account has to be able to read the folder. Where the agent is on another computer than the one that built the wheel, copy the folder there whole, or share it | The folder has the file `cm_kit-<version>-py3-none-any.whl` and each wheel [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) downloads. A missing wheel fails the install step with `No matching distribution found for` and the package's name |
+| ATC's wheel folder, in `<atc-wheel-folder>` | The pipeline's step that installs ATC and the additions, for a repository that runs ATC | The folder [Install ATC With The Additions](Install-ATC-With-The-Additions.md) makes under Make The Wheel Folder, for the agent's Python version |
+| Microsoft's `sbom-tool`, in the agent's `_work\_tool` folder | The media build's task that writes the bill of materials, on an agent that does not reach GitHub | [Record The Software Bill Of Materials](Record-The-Software-Bill-Of-Materials.md) places it under Place The SBOM Tool On The Agent |
 
 On Linux, install a program for the whole computer, with the system's package manager. An agent can miss a program that is installed under your home folder alone.
 
@@ -33,7 +35,7 @@ Make the pool, where the agent is to join a new one. Open the project, then Proj
 
 ### Get The Agent Package
 
-In a browser, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the tab for the computer's system, which is Windows or Linux, and select Download. The Download button fetches the package from the internet. `<agent-package>` is the path of the downloaded file, which is a `.zip` file for Windows and a `.tar.gz` file for Linux. For an agent in WSL, choose Linux. The browser saves the file in Windows, and WSL reaches it under `/mnt/c`, such as `/mnt/c/Users/<windows-account>/Downloads/vsts-agent-linux-x64-<agent-version>.tar.gz`.
+In a browser, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the tab for the computer's system, which is Windows or Linux, and select Download. The Download button fetches the package from the internet. On a network with no internet, download the package on a computer that reaches it, for the same system and the version the server's page names, and bring it in as [Closed Network Files](../Administration/Closed-Network-Files.md) gives. The task that writes the bill of materials needs version 3.232.1 or later. `<agent-package>` is the path of the downloaded file, which is a `.zip` file for Windows and a `.tar.gz` file for Linux. For an agent in WSL, choose Linux. The browser saves the file in Windows, and WSL reaches it under `/mnt/c`, such as `/mnt/c/Users/<windows-account>/Downloads/vsts-agent-linux-x64-<agent-version>.tar.gz`.
 
 ### Extract The Package
 
