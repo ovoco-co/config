@@ -262,7 +262,10 @@ def test_a_mark_names_a_component_of_the_map(
     code, _, err = run(
         [*base, "excerpt", "mark", "217", "Nonesuch", "--reason", "r", "--by", "b"], capsys
     )
-    assert code == 2 and "Nonesuch is not a component of the map" in err
+    assert (
+        code == 2
+        and "Nonesuch is not a component of the map or an interface of the interfaces sheet" in err
+    )
     code, _, _ = run(
         [*base, "excerpt", "mark", "217", "planner", "--reason", "r", "--by", "b"], capsys
     )

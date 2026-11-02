@@ -130,6 +130,24 @@ def test_a_marked_component_is_shown_with_its_reason_and_left_out_of_the_names(
     assert len(components.rows(ready, tmp_path, 217).names()) == 4
 
 
+def test_a_marked_interface_is_shown_with_its_reason_and_left_out_of_the_names(
+    ready: settings_module.Settings, tmp_path: Path
+) -> None:
+    assert components.spelled(tmp_path, "board FEED") == "Board feed"
+    components.mark(tmp_path, 217, "Board feed", "Reads no board", "Fen", "2026-10-11T10:00:00Z")
+    found = components.rows(ready, tmp_path, 217)
+    row = next(r for r in found.rows if r["Name"] == "Board feed")
+    assert row["Note"] == "not affected: Reads no board (Fen)"
+    assert ("interface", "Board feed") not in found.names()
+    assert ("interface", "Route data") in found.names()
+
+
+def test_a_name_that_is_neither_a_component_nor_an_interface_is_not_spelled(
+    ready: settings_module.Settings, tmp_path: Path
+) -> None:
+    assert components.spelled(tmp_path, "No such thing") is None
+
+
 def test_work_under_a_change_an_unknown_id_and_a_missing_load_raise(
     ready: settings_module.Settings, tmp_path: Path
 ) -> None:

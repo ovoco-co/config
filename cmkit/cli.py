@@ -157,7 +157,7 @@ COMMANDS = [
     ("excerpt map <sheet>", "load the file to component map"),
     ("excerpt interfaces <sheet>", "load the interfaces with the component on each side"),
     ("excerpt components <id>", "list the components and interfaces a change touched"),
-    ("excerpt mark <id> <component>", "mark a component as not affected by a change"),
+    ("excerpt mark <id> <component>", "mark a component or an interface as not affected"),
     ("excerpt check <tag>", "check each change of a release for its component list"),
     ("service register <sheet>", "load the register of shared services"),
     ("service list", "list the shared services"),
@@ -556,9 +556,11 @@ def _parser() -> argparse.ArgumentParser:
         )
     listed_parts = excerpt_verbs.add_parser("components", help="list a change's components")
     listed_parts.add_argument("id", type=int, help="the change's work item id")
-    marked = excerpt_verbs.add_parser("mark", help="mark a component as not affected")
+    marked = excerpt_verbs.add_parser(
+        "mark", help="mark a component or an interface as not affected"
+    )
     marked.add_argument("id", type=int, help="the change's work item id")
-    marked.add_argument("component", help="the component's name")
+    marked.add_argument("component", help="the component's or the interface's name")
     marked.add_argument("--reason", help="why the change does not affect it")
     marked.add_argument("--by", help="who marks it")
     marked.add_argument("--clear", action="store_true", help="remove the mark")

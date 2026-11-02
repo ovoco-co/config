@@ -991,12 +991,12 @@ It returns these exit codes.
 
 ### `cm excerpt mark <change-id> <component>`
 
-It marks a component as not affected by a change. `--reason <reason>` and `--by <name>` are required. With `--clear` it removes the mark.
+It marks a component of the map, or an interface of the interfaces sheet, as not affected by a change. `--reason <reason>` and `--by <name>` are required. With `--clear` it removes the mark.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 2 without a reason and a name, for a component the map lacks, and for `--clear` where the component has no mark.
+- Exit 2 without a reason and a name, for a name that is no component of the map and no interface of the interfaces sheet, and for `--clear` where the component has no mark.
 
 ### `cm excerpt check <tag>`
 

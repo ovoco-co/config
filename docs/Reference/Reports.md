@@ -1454,7 +1454,7 @@ A command that records one decision prints one line to confirm it. The table sho
 
 | Command | Line |
 | --- | --- |
-| `cm excerpt mark` | The component's name, then `marked as not affected by change` and the change's id. Where it replaced a mark, `, in place of the mark by`, the earlier mark's name, and its reason. With `--clear`, `Mark cleared for`, then the component and the change |
+| `cm excerpt mark` | The component's or the interface's name, then `marked as not affected by change` and the change's id. Where it replaced a mark, `, in place of the mark by`, the earlier mark's name, and its reason. With `--clear`, `Mark cleared for`, then the component and the change |
 | `cm transfer approve` | `Transfer <reference> approved by <agent>`, then the path of the manifest |
 | `cm transfer receipt` | `Receipt <reference> recorded`, then one row for a file with `Item`, `Size`, and `Hash` |
 | `cm release exception` | `Scan exception for <tag> recorded, by <name>` |

@@ -82,7 +82,7 @@ def marks(
     by: str | None,
     clear: bool,
 ) -> tuple[int, str]:
-    """Mark a component as not affected by a change, or clear its mark."""
+    """Mark a component or an interface as not affected by a change, or clear its mark."""
     if clear:
         if not _guard(settings, lambda: components.clear(settings.folder, change_id, component)):
             raise Failure(f"{component} has no mark on change {change_id}")
@@ -95,7 +95,9 @@ def marks(
         raise Failure(str(error)) from error
     named = _guard(settings, lambda: components.spelled(settings.folder, component))
     if named is None:
-        raise Failure(f"{component} is not a component of the map")
+        raise Failure(
+            f"{component} is not a component of the map or an interface of the interfaces sheet"
+        )
     component = named
     replaced = _guard(
         settings,

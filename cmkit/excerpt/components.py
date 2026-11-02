@@ -48,7 +48,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
     """Return the components and interfaces of a change, with the files that fit no pattern.
 
     Outcomes per file: counted for its component, or named as unmapped. A marked component is
-    shown with its reason and brings in no interface.
+    shown with its reason and brings in no interface. A marked interface is shown with its reason.
     """
     with store.connect(folder) as db:
         moment.of(db, "files")
@@ -97,7 +97,8 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
         )
     affected = {c for c in counts if c not in marks}
     for name in interfaces_of(affected, known):
-        listed.rows.append(dict(zip(COLUMNS, ("interface", name, "", ""), strict=True)))
+        note = marks.get(name, "")
+        listed.rows.append(dict(zip(COLUMNS, ("interface", name, "", note), strict=True)))
     return listed
 
 
@@ -132,18 +133,22 @@ def produce(settings: settings_module.Settings, folder: Path, listed: Listed, at
 
 
 def spelled(folder: Path, component: str) -> str | None:
-    """Return the component as the map spells it, or None when the map has no such component."""
+    """Return a component of the map or an interface of the sheet as spelled there, or None."""
     with store.connect(folder) as db:
-        for (name,) in db.execute("SELECT DISTINCT component FROM component_map"):
-            if sheet.key(str(name)) == sheet.key(component):
-                return str(name)
+        names = [
+            *db.execute("SELECT DISTINCT component FROM component_map"),
+            *db.execute("SELECT name FROM interface"),
+        ]
+    for (name,) in names:
+        if sheet.key(str(name)) == sheet.key(component):
+            return str(name)
     return None
 
 
 def mark(
     folder: Path, change_id: int, component: str, reason: str, by: str, at: str
 ) -> tuple[str, str] | None:
-    """Record, or replace, a component's mark as not affected by a change.
+    """Record, or replace, a component's or an interface's mark as not affected by a change.
 
     Returns who made the mark it replaced and its reason, or None where there was none.
     """
