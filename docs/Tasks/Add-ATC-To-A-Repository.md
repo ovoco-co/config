@@ -33,7 +33,7 @@ The wheel folder has the two ATC wheels, the wheel of your additions, and a whee
 
 The build needs Bash, Git, and Python on the building computer. It also needs a clone of the repository of your additions, set up as that repository's own notes say, and your copy of ATC's source code with the tags of the release and of your build. `<additions-clone>` is the top of that clone, `<atc-source>` is the copy of the source code, and `<atc-wheel-folder>` is the folder to fill.
 
-1. In `<additions-clone>`, build the two ATC wheels, each into a folder of its own, and copy both into the wheel folder. The build script names the wheel it built by looking in its output folder, so give it an empty one each time. On Windows, run the build script in the Bash that Git for Windows installs. The build writes ATC's schema files with the Python of the environment `.venv` in `<additions-clone>`, which [Install ATC With The Additions](Install-ATC-With-The-Additions.md) makes in its first step, with the setting that lets Git on Windows write long file names. In PowerShell, the first line names that Python for the build, and the second turns the backslashes of `<atc-source>` into forward slashes, since the Bash the command starts reads a backslash as an escape and drops it.
+1. In `<additions-clone>`, build the two ATC wheels, each into a folder of its own, and copy both into the wheel folder. The build script names the wheel it built by looking in its output folder, so give it an empty one each time. On Windows, run the build script in the Bash that Git for Windows installs. The build writes ATC's schema files with the Python of the environment `.venv` in `<additions-clone>`, which [Install ATC With The Additions](Install-ATC-With-The-Additions.md) makes under Make The Build Environment, with the setting that lets Git on Windows write long file names. In PowerShell, the first line names that Python for the build, and the second turns the backslashes of `<atc-source>` into forward slashes, since the Bash the command starts reads a backslash as an escape and drops it.
 
    PowerShell:
 
@@ -137,7 +137,7 @@ The build needs Bash, Git, and Python on the building computer. It also needs a 
 
 ## Steps
 
-1. Install ATC into an environment on this computer, as the Install part of [Install ATC With The Additions](Install-ATC-With-The-Additions.md) gives, from the step that lists the folder's wheels to the step that installs ATC. `<atc-env>` is the environment's folder, such as `atc-env` in your home folder. Where [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) is done on this computer, ATC is installed already, in `.atc` in your clone, so use that folder as `<atc-env>`.
+1. Install ATC into an environment on this computer, as the Install part of [Install ATC With The Additions](Install-ATC-With-The-Additions.md) gives, from List The Wheel Folder to Install The Wheels. `<atc-env>` is the environment's folder, such as `atc-env` in your home folder. Where [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) is done on this computer, ATC is installed already, in `.atc` in your clone, so use that folder as `<atc-env>`.
 
 2. Activate the environment in the terminal you work in, which puts its `Scripts` or `bin` folder on the path. In PowerShell, also set `PYTHONUTF8`. ATC prints a check mark in the summary of `validate`. Without the variable, Windows PowerShell cannot write the mark to a pipe or a file, and `validate` then ends with `UnicodeEncodeError` and exit code 1.
 

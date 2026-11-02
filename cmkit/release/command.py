@@ -216,10 +216,12 @@ def _ready(settings: settings_module.Settings) -> None:
 def medias(
     settings: settings_module.Settings, tag: str, folder: str, dry_run: bool, as_json: bool
 ) -> tuple[int, str]:
-    """Record the files of a release's media with their hashes."""
+    """Record the files of a release's media with their hashes, naming a record it replaces."""
+    earlier: list[str | None] = []
 
     def build() -> list[dict[str, Any]]:
         _ready(settings)
+        earlier.append(shipping.recorded_at(settings.folder, tag))
         return shipping.record_media(settings, settings.folder, tag, Path(folder), _now(), dry_run)
 
     found = _build(build)
@@ -227,6 +229,8 @@ def medias(
     if as_json:
         return 0, json.dumps(rows, indent=2)
     first = f"Media of {tag} {'to record' if dry_run else 'recorded'}"
+    if earlier and earlier[0]:
+        first += f", in place of the record of {earlier[0]}"
     return 0, "\n".join([first, *([DRY] if dry_run else []), table.render(rows)])
 
 

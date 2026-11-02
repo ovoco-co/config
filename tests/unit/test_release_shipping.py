@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.release import history, shipping
+from cmkit.release import command, history, shipping
 from cmkit.transfer import manifest
 from tests.unit.status_store import FR, WORKSPACE, loaded
 
@@ -50,6 +50,19 @@ def test_media_records_each_file_with_its_hash_and_a_second_record_replaces_the_
     (tmp_path / "m" / "readme.txt").unlink()
     shipping.record_media(ready, tmp_path, FR, tmp_path / "m", "T2", dry_run=False)
     assert [r["Item"] for r in shipping.media(tmp_path, FR)] == ["disc1.iso"]
+
+
+def test_a_second_media_record_names_the_record_it_replaces(
+    ready: settings_module.Settings, tmp_path: Path
+) -> None:
+    folder = str(media(tmp_path / "m"))
+    code, first = command.medias(ready, FR, folder, dry_run=False, as_json=False)
+    assert code == 0 and first.splitlines()[0] == f"Media of {FR} recorded"
+    code, dry = command.medias(ready, FR, folder, dry_run=True, as_json=False)
+    assert dry.splitlines()[0].startswith(f"Media of {FR} to record, in place of the record of ")
+    code, second = command.medias(ready, FR, folder, dry_run=False, as_json=False)
+    assert second.splitlines()[0].startswith(f"Media of {FR} recorded, in place of the record of ")
+    assert shipping.recorded_at(tmp_path, FR)
 
 
 def test_media_for_an_unknown_tag_or_an_empty_folder_raises(

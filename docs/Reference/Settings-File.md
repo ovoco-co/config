@@ -256,7 +256,7 @@ The section name is `intake.fields`. A line maps one export field to one field o
 
 `cm intake convert` keeps, with each change request, the value of each export field the section names. `cm intake create` then writes each kept value to the server field on the line, when it makes the Feature. So write the section before you convert, and convert again after a change to it.
 
-The person who set up the Feature's fields on the server decides which server field receives an export field. `cm record fields Feature` lists the Feature's fields, each with the name the form shows and its reference name, and the reference name is the value for the line. [Convert A Change Request Export](../Tasks/Convert-A-Change-Request-Export.md) shows the lookup in the step that adds the `intake` sections.
+The person who set up the Feature's fields on the server decides which server field receives an export field. `cm record fields Feature` lists the Feature's fields, each with the name the form shows and its reference name, and the reference name is the value for the line. [Convert A Change Request Export](../Tasks/Convert-A-Change-Request-Export.md) shows the lookup under Find The Field Reference Names.
 
 `cm intake create` reads the Feature type's fields from the server before it makes a Feature, on a dry run and on a real run. It stops, with exit code 2, where the value on a line is not the reference name of a field on that type. It has then made no Feature, and the store is as it was before the command. Its message starts `Settings file intake.fields` and names the line and the value.
 
@@ -279,7 +279,7 @@ The section name is `intake.categories`. It maps each CR Type to the change requ
 "DR Preventative" = "DR"
 ```
 
-A line has a CR Type in quotation marks on the left, and `"ER"` or `"DR"` on the right. The kit matches a CR Type ignoring capitals, and takes `er` or `dr` on the right as `ER` or `DR`. A section with no line counts as no section. With the section, the conversion skips a change request whose CR Type no line names, and names it, and `cm intake create` makes no Feature for a change request with no category. A change request an earlier conversion recorded stays in the store with no category until its line is added and the export is converted again. After you add the section, convert the export again before the create step.
+A line has a CR Type in quotation marks on the left, and `"ER"` or `"DR"` on the right. The kit matches a CR Type ignoring capitals, and takes `er` or `dr` on the right as `ER` or `DR`. A section with no line counts as no section. With the section, the conversion skips a change request whose CR Type no line names, and names it, and `cm intake create` makes no Feature for a change request with no category. A change request an earlier conversion recorded stays in the store with no category until its line is added and the export is converted again. After you add the section, convert the export again before `cm intake create`.
 
 ## Document Section
 

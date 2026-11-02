@@ -32,7 +32,7 @@ The mission list shall show the planning window of each mission in a column.
 | Number row | The row the `number_field` line names. Its value is the change request's number, which is the key of its record in the store |
 | Reference row | The row the `reference_field` line names. Its value is the requirement the change request is filed against. An empty value puts the change request on the report's `Unresolved references` line |
 | Mapped rows | A row that the `intake.fields` section maps is written to the Feature |
-| `Formal Number` row | The id of the change request's requirement, as ATC's converter names its file. Without the row, the key in the title line is that id. The create step writes it to the field the `atc.requirement_field` line names, and the intake list finds ATC's file by it |
+| `Formal Number` row | The id of the change request's requirement, as ATC's converter names its file. Without the row, the key in the title line is that id. `cm intake create` writes it to the field the `atc.requirement_field` line names, and the intake list finds ATC's file by it |
 | `## Description` section | The text under the heading, up to the next heading, is the Feature's description |
 | Other rows | The kit reads no other row and no other section. The rows stay in the export, and ATC's converter reads the ones the next table names |
 

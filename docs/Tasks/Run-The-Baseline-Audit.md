@@ -10,125 +10,139 @@ Audit a release from its tag, give each finding an owner, record the chief engin
 
 ## Steps
 
-1. Audit the release. `<tag>` is the release's tag. Each audit writes another audit record and evidence file. Where you have audited this tag on [Load And Audit A Release](Load-And-Audit-A-Release.md) and it failed, start at the step that lists the findings.
+### Audit The Release
 
-   PowerShell:
+Audit the release. `<tag>` is the release's tag. Each audit writes another audit record and evidence file. Where you have audited this tag on [Load And Audit A Release](Load-And-Audit-A-Release.md) and it failed, start at List The Findings.
 
-   ```powershell
-   cm release audit <tag>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm release audit <tag>
+```
 
-   ```bash
-   cm release audit <tag>
-   ```
+Bash:
 
-   The kit prints one row for a commit the release adds, then a `Result` line. A result of `pass` means no commit is a finding. Where you have audited or checked the release's database design, list the findings anyway, since a design finding is not in this result.
+```bash
+cm release audit <tag>
+```
 
-   Where the release delivers an increment, also compare it with the increment's plan and list its files, with `cm release audit <tag> --iteration '<iteration-path>'` and `cm release contents <tag> --files`, as [Load And Audit A Release](Load-And-Audit-A-Release.md) shows. The requirements developer gives you the iteration path. Give the `Plan:` lines and the files list to the chief engineer, since the findings of the next steps do not include them. Where the team plans no increment by iteration, leave the comparison out and tell the chief engineer so.
+The kit prints one row for a commit the release adds, then a `Result` line. A result of `pass` means no commit is a finding. Where you have audited or checked the release's database design, list the findings anyway, since a design finding is not in this result.
 
-2. List the findings.
+Where the release delivers an increment, also compare it with the increment's plan and list its files, with `cm release audit <tag> --iteration '<iteration-path>'` and `cm release contents <tag> --files`, as [Load And Audit A Release](Load-And-Audit-A-Release.md) shows. The requirements developer gives you the iteration path. Give the `Plan:` lines and the files list to the chief engineer, since the list of findings does not include them. Where the team plans no increment by iteration, leave the comparison out and tell the chief engineer so.
 
-   PowerShell:
+### List The Findings
 
-   ```powershell
-   cm governance findings <tag>
-   ```
+List the findings.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm governance findings <tag>
-   ```
+```powershell
+cm governance findings <tag>
+```
 
-   The kit prints one row for a commit the audit flags, with `open` in the `Disposition` column. Where you have audited or checked the release's database design, it prints a row for each difference found too, with the difference's id in the `Commit` column. The last line reads `The release may not ship`, with the count of findings that are open or overdue.
+Bash:
 
-3. Give each finding an owner and a due date. The chief engineer names both, in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form, and the table gives the usual owner for each kind of finding. The due date is the day by which the owner has the cause fixed or has brought the finding to the chief engineer for acceptance. The chief engineer sets it by the size of the fix, before the day the release is to ship. `<commit>` is the value in the row's `Commit` column, which is a commit or a design finding's id. `<owner>` is the owner's name, and `<day>` is the due date, written as year, month, and day with hyphens.
+```bash
+cm governance findings <tag>
+```
 
-   Record the owner before the cause is fixed and before the commit is accepted on the branch. A finding with an owner on record stays on the list as `resolved` once its cause is fixed. One with neither an owner nor an acceptance leaves the list, and the record then does not show it was a finding. A finding the chief engineer accepts as it is, in the step that records an acceptance, needs no owner.
+The kit prints one row for a commit the audit flags, with `open` in the `Disposition` column. Where you have audited or checked the release's database design, it prints a row for each difference found too, with the difference's id in the `Commit` column. The last line reads `The release may not ship`, with the count of findings that are open or overdue.
 
-   | Finding | Owner |
-   | --- | --- |
-   | A commit that a pull request brought | The developer who opened the pull request |
-   | A commit pushed without a pull request | The person who pushed it, whom the server's Pushes page names, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows under Person Who Pushed. Where the Pushes page is not open to you, the commit's author, from the `Author` column of the branch list |
-   | A design finding | The member of the DBA group who applies the release's scripts, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) gives it |
+### Assign The Findings
 
-   PowerShell:
+Give each finding an owner and a due date. The chief engineer names both, in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form, and the table gives the usual owner for each kind of finding. The due date is the day by which the owner has the cause fixed or has brought the finding to the chief engineer for acceptance. The chief engineer sets it by the size of the fix, before the day the release is to ship. `<commit>` is the value in the row's `Commit` column, which is a commit or a design finding's id. `<owner>` is the owner's name, and `<day>` is the due date, written as year, month, and day with hyphens.
 
-   ```powershell
-   cm governance assign <tag> <commit> --owner <owner> --due <day>
-   ```
+Record the owner before the cause is fixed and before the commit is accepted on the branch. A finding with an owner on record stays on the list as `resolved` once its cause is fixed. One with neither an owner nor an acceptance leaves the list, and the record then does not show it was a finding. A finding the chief engineer accepts as it is, under Record An Acceptance, needs no owner.
 
-   Bash:
+| Finding | Owner |
+| --- | --- |
+| A commit that a pull request brought | The developer who opened the pull request |
+| A commit pushed without a pull request | The person who pushed it, whom the server's Pushes page names, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows under Person Who Pushed. Where the Pushes page is not open to you, the commit's author, from the `Author` column of the branch list |
+| A design finding | The member of the DBA group who applies the release's scripts, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) gives it |
 
-   ```bash
-   cm governance assign <tag> <commit> --owner <owner> --due <day>
-   ```
+PowerShell:
 
-   The kit prints `Finding`, the commit, the tag, the owner, and the due date.
+```powershell
+cm governance assign <tag> <commit> --owner <owner> --due <day>
+```
 
-4. The owner settles the finding. The table gives what the owner does for each kind of finding and what you run afterwards. The next list then reads the finding `resolved`.
+Bash:
 
-   | Finding | What the owner does | What you run |
-   | --- | --- | --- |
-   | A commit with a status the table under Check on [Load And Audit A Release](Load-And-Audit-A-Release.md) gives a fix for | Fixes the cause on the server, as that table says | The loads |
-   | An `unauthorized` commit the chief engineer accepts on the branch | Brings you the decision | `cm governance settle`, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows, after the owner is recorded |
-   | An `unauthorized` commit made before the rule | No fix. The commit is older than the rule | `cm governance control`, as [Record The Control Change](Record-The-Control-Change.md) shows, then the loads. The next list leaves the commit off |
-   | A design finding whose id has `/audit/` | The fix [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md) gives under Check | The reading of the delivered database, then the audit |
-   | A design finding whose id has `/check/` | The fix [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives under Check | The reading of the side that changed, then the comparison |
+```bash
+cm governance assign <tag> <commit> --owner <owner> --due <day>
+```
 
-   A commit made before the rule is a finding only of the release that adds it, which is the first release you audit. For a later release the control day changes the branch check and the gate, and not this list.
+The kit prints `Finding`, the commit, the tag, the owner, and the due date.
 
-5. Where the chief engineer decides a finding is acceptable as it is, record the acceptance. `<name>` is the chief engineer's name, and `<reason>` is the reason in a few words, in quotation marks. Put quotation marks round a name that has a space in it. The chief engineer gives both in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form.
+### Settle The Findings
 
-   PowerShell:
+The owner settles the finding. The table gives what the owner does for each kind of finding and what you run afterwards. The next list then reads the finding `resolved`.
 
-   ```powershell
-   cm governance accept <tag> <commit> --by <name> --reason <reason>
-   ```
+| Finding | What the owner does | What you run |
+| --- | --- | --- |
+| A commit with a status the table under Check on [Load And Audit A Release](Load-And-Audit-A-Release.md) gives a fix for | Fixes the cause on the server, as that table says | The loads |
+| An `unauthorized` commit the chief engineer accepts on the branch | Brings you the decision | `cm governance settle`, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows, after the owner is recorded |
+| An `unauthorized` commit made before the rule | No fix. The commit is older than the rule | `cm governance control`, as [Record The Control Change](Record-The-Control-Change.md) shows, then the loads. The next list leaves the commit off |
+| A design finding whose id has `/audit/` | The fix [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md) gives under Check | The reading of the delivered database, then the audit |
+| A design finding whose id has `/check/` | The fix [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives under Check | The reading of the side that changed, then the comparison |
 
-   Bash:
+A commit made before the rule is a finding only of the release that adds it, which is the first release you audit. For a later release the control day changes the branch check and the gate, and not this list.
 
-   ```bash
-   cm governance accept <tag> <commit> --by <name> --reason <reason>
-   ```
+### Record An Acceptance
 
-   The kit prints `Finding`, the commit, the tag, and `accepted by` with the name.
+Where the chief engineer decides a finding is acceptable as it is, record the acceptance. `<name>` is the chief engineer's name, and `<reason>` is the reason in a few words, in quotation marks. Put quotation marks round a name that has a space in it. The chief engineer gives both in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form.
 
-6. List the findings again.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm governance accept <tag> <commit> --by <name> --reason <reason>
+```
 
-   ```powershell
-   cm governance findings <tag>
-   ```
+Bash:
 
-   Bash:
+```bash
+cm governance accept <tag> <commit> --by <name> --reason <reason>
+```
 
-   ```bash
-   cm governance findings <tag>
-   ```
+The kit prints `Finding`, the commit, the tag, and `accepted by` with the name.
 
-   A fixed finding reads `resolved`, and an accepted one reads `accepted` with the name and the reason. The last line reads `The release may ship` once no finding is open.
+### List The Findings Again
 
-   Where you audited the release with `--since`, add the same `--since` to the findings, assign, and accept commands. Each of them works the audit out again, and without the option it compares with the release the kit chooses.
+List the findings again.
 
-7. Confirm the baseline, once the last line reads `The release may ship`. The configuration management lead confirms it. The confirmation keeps your name and your reason with the time. It also keeps the commit the tag names, so a tag moved later withdraws it. `<name>` is your name, and `<reason>` is the reason in a few words, in quotation marks, such as `"Findings settled for delivery"`. Put quotation marks round a name that has a space in it.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm governance findings <tag>
+```
 
-   ```powershell
-   cm release confirm <tag> --by <name> --reason <reason>
-   ```
+Bash:
 
-   Bash:
+```bash
+cm governance findings <tag>
+```
 
-   ```bash
-   cm release confirm <tag> --by <name> --reason <reason>
-   ```
+A fixed finding reads `resolved`, and an accepted one reads `accepted` with the name and the reason. The last line reads `The release may ship` once no finding is open.
 
-   The kit prints `Baseline of`, the tag, `confirmed, by`, the name, and the commit. While a finding is open or overdue, it prints that the release may not ship with the count and the findings, leaves the store as it was, and exits 1. Where the tag is moved later, the confirmation reads withdrawn, and you confirm the release again. A release with no finding reads `The release may ship` at once, and still needs the confirmation, since the media build's release check and the promotion stop without it. Then declare the problems the release ships with, as [Declare The Problems A Release Ships With](Declare-The-Problems-A-Release-Ships-With.md) gives.
+Where you audited the release with `--since`, add the same `--since` to the findings, assign, and accept commands. Each of them works the audit out again, and without the option it compares with the release the kit chooses.
+
+### Confirm The Baseline
+
+Confirm the baseline, once the last line reads `The release may ship`. The configuration management lead confirms it. The confirmation keeps your name and your reason with the time. It also keeps the commit the tag names, so a tag moved later withdraws it. `<name>` is your name, and `<reason>` is the reason in a few words, in quotation marks, such as `"Findings settled for delivery"`. Put quotation marks round a name that has a space in it.
+
+PowerShell:
+
+```powershell
+cm release confirm <tag> --by <name> --reason <reason>
+```
+
+Bash:
+
+```bash
+cm release confirm <tag> --by <name> --reason <reason>
+```
+
+The kit prints `Baseline of`, the tag, `confirmed, by`, the name, and the commit. While a finding is open or overdue, it prints that the release may not ship with the count and the findings, leaves the store as it was, and exits 1. Where the tag is moved later, the confirmation reads withdrawn, and you confirm the release again. A release with no finding reads `The release may ship` at once, and still needs the confirmation, since the media build's release check and the promotion stop without it. Then declare the problems the release ships with, as [Declare The Problems A Release Ships With](Declare-The-Problems-A-Release-Ships-With.md) gives.
 
 ## Check
 
@@ -150,7 +164,7 @@ The baseline audit compares the changes authorized for the release with the chan
 | `accepted` | A named person accepted the finding, with a reason |
 | `resolved` | The audit does not flag the commit, or the last design audit or comparison does not find the difference, and the finding has an owner or an acceptance on record |
 
-The first release of a repository reaches the commit that started the repository, which no pull request could bring. In the `code` section's repository that commit reads `before control` once the control day is recorded, as [Record The Control Change](Record-The-Control-Change.md) shows. In a further repository, one the settings file names under `code.repositories`, the chief engineer accepts it with `cm governance accept`, as the step that records an acceptance shows, and accepts the repository's other flagged commits the same way, each as a finding of the release that adds it. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges a further repository's commits.
+The first release of a repository reaches the commit that started the repository, which no pull request could bring. In the `code` section's repository that commit reads `before control` once the control day is recorded, as [Record The Control Change](Record-The-Control-Change.md) shows. In a further repository, one the settings file names under `code.repositories`, the chief engineer accepts it with `cm governance accept`, as Record An Acceptance shows, and accepts the repository's other flagged commits the same way, each as a finding of the release that adds it. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges a further repository's commits.
 
 The findings are about the commits of the release and the approvals behind them, and the kit prints `The release may ship` on those alone. A release is ready when several commands agree, and [Governance](../Overviews/Governance.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
 

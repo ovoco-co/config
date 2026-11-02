@@ -12,33 +12,45 @@ A Feature is a work item, which is a record on the server's Boards page that des
 
 ## Steps
 
-1. In a browser, open the project on the server, select Boards, then Work items. Select New Work Item, then Feature. A blank Feature opens.
+### Open A Blank Feature
 
-2. In the Title box, type what the change is, such as `Run the kit in the pull request build`.
+In a browser, open the project on the server, select Boards, then Work items. Select New Work Item, then Feature. A blank Feature opens.
 
-3. In the Description box, type what the change adds, such as `Adds cm-pipeline.yml and settings.toml at the top of <repository>, so the kit checks each pull request.`, with your repository's name. The product owner reads this description to decide whether to approve the change.
+### Type The Title
 
-4. Select Save. The server gives the Feature a number, shown beside its title. That number is the Feature's id, written `<id>` on this page and on the page that sent you here.
+In the Title box, type what the change is, such as `Run the kit in the pull request build`.
 
-5. Send the product owner the Feature's id and ask them to approve it. To approve, the product owner opens the Feature and changes its State box to `Approved`, or to the state your team uses for an approval, then selects Save. You can go on before then. Until the approval, the kit reads the change as `unapproved`. The product owner's account needs to be in the project's Contributors group to open the Feature.
+### Type The Description
 
-6. Open a terminal in the clone's folder, fetch the server's branches, and make a branch named by the Feature's id from the integration branch. Where Git cannot sign in with your Windows account, first make `$pair` as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git, then write `git -c http.extraHeader="Authorization: Basic $pair" fetch origin` in place of `git fetch origin`.
+In the Description box, type what the change adds, such as `Adds cm-pipeline.yml and settings.toml at the top of <repository>, so the kit checks each pull request.`, with your repository's name. The product owner reads this description to decide whether to approve the change.
 
-   PowerShell:
+### Save The Feature
 
-   ```powershell
-   cd <clone-folder>
-   git fetch origin
-   git checkout -b <id> origin/<integration-branch>
-   ```
+Select Save. The server gives the Feature a number, shown beside its title. That number is the Feature's id, written `<id>` on this page and on the page that sent you here.
 
-   Bash:
+### Ask For Approval
 
-   ```bash
-   cd <clone-folder>
-   git fetch origin
-   git checkout -b <id> origin/<integration-branch>
-   ```
+Send the product owner the Feature's id and ask them to approve it. To approve, the product owner opens the Feature and changes its State box to `Approved`, or to the state your team uses for an approval, then selects Save. You can go on before then. Until the approval, the kit reads the change as `unapproved`. The product owner's account needs to be in the project's Contributors group to open the Feature.
+
+### Make The Branch
+
+Open a terminal in the clone's folder, fetch the server's branches, and make a branch named by the Feature's id from the integration branch. Where Git cannot sign in with your Windows account, first make `$pair` as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git, then write `git -c http.extraHeader="Authorization: Basic $pair" fetch origin` in place of `git fetch origin`.
+
+PowerShell:
+
+```powershell
+cd <clone-folder>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+```
+
+Bash:
+
+```bash
+cd <clone-folder>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+```
 
 ## Check
 

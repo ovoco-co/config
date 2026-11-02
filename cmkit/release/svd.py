@@ -241,7 +241,7 @@ def markdown(made: Inputs) -> str:
 def text(value: str) -> str:
     """Return a field's value as plain words, where the form's editor stored it as markup."""
     words = html.unescape(re.sub(r"<[^>]+>", " ", value)).replace("\xa0", " ")
-    return re.sub(r"\s+([.,;:])", r"\1", " ".join(words.split()))
+    return re.sub(r"\s+([.,;:])(?=\s|$)", r"\1", " ".join(words.split()))
 
 
 def _latest_fields(db: Any, field_name: str) -> dict[int, str]:

@@ -12,7 +12,7 @@ The product owner approves a change by moving it into the approved state on the 
 
 The server tells you of no change. The requirements developer gives you the Feature's id, which is also its branch's name, and the path and the branch of the requirement file, as [Exchanges](../Reference/Exchanges.md) lists under Feature and feature branch and under Requirement files. Your team lead gives you the Story, Task, or Bug under the Feature that you work. A Feature made from a change request has no description, so read the request's text in the requirement file or in the export document.
 
-Before you start, check that the Feature above your work item is approved. [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) shows in the step that opens your work item how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can answer the same question for you with `cm change show <work-item>`, which names the change above a work item, as [Questions](../Reference/Questions.md) lists.
+Before you start, check that the Feature above your work item is approved. [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) shows under Check The Change Above Your Work Item how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can answer the same question for you with `cm change show <work-item>`, which names the change above a work item, as [Questions](../Reference/Questions.md) lists.
 
 Work on a change that is still to be approved can be reviewed and merged. Its commits then read `unapproved` in the branch check, and a build of the integration branch stops on them until the product owner approves the change.
 
@@ -137,7 +137,7 @@ A piece of work is done when the rows of this table are true.
 | The change above your work item is approved | The gate, in a build of the integration branch, and the branch check |
 | The code has its trace comments, and the change has its ATC files | ATC, on your workstation and in the pull request's build. [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) says which files a change needs |
 | The change's requirement field names the change's requirement and your low level requirements, as ATC spells them | The trace reports of a release, which the configuration management lead produces. [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) says under Prerequisites how you fill the field |
-| The definition of done in the pull request's description is filled, with its unit test evidence item | The unit test audit, which the configuration management lead runs. [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) gives the item's form in the step that fills the definition of done |
+| The definition of done in the pull request's description is filled, with its unit test evidence item | The unit test audit, which the configuration management lead runs. [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) gives the item's form under Fill The Definition Of Done |
 | The unit tests are in the same pull request as the code they test | The reviewers, on the Files page of the pull request. ATC's quality gates check that the tests pass, and, where the settings file names ATC's evidence store, the unit test audit shows the configuration management lead each pull request's ATC result |
 | The pull request into the integration branch is linked to your work item | The link step in the pull request's build, and the server's policy on linked work items |
 | A person other than you approved the pull request | The server's reviewer policy, and the peer review report |
@@ -152,7 +152,7 @@ A repository can lack the place or the build step a unit test needs. Write the A
 | A test project, and your computer has no compiler | Write the test procedure alone | Leave it unchecked, with the reason in it |
 | A build step that runs the tests | Write the test | Leave it unchecked, with the reason in it |
 
-[Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) gives the item's form for each case in the step that fills the definition of done.
+[Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) gives the item's form for each case under Fill The Definition Of Done.
 
 The configuration management lead sees your finished work through the kit's reports. [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md) shows the list the lead reads, which has each completed pull request with its review and, where the settings file names ATC's evidence store, the result of its latest ATC run. [ATC](ATC.md) lists the kit's other commands that show an ATC run, under ATC Results In The Kit.
 

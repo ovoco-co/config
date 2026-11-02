@@ -65,6 +65,15 @@ def record_media(
     return found
 
 
+def recorded_at(folder: Path, tag: str) -> str | None:
+    """Return when a release's media was recorded, or None where it has no record."""
+    with store.connect(folder) as db:
+        row = db.execute(
+            "SELECT MAX(recorded_at) FROM release_media WHERE tag = ?", (tag,)
+        ).fetchone()
+    return str(row[0]) if row and row[0] else None
+
+
 def media(folder: Path, tag: str) -> list[dict[str, Any]]:
     """Return the recorded media files of a release."""
     with store.connect(folder) as db:

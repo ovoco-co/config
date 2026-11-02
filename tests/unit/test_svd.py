@@ -230,3 +230,8 @@ def test_the_fix_and_workaround_read_as_text_where_the_form_stored_markup() -> N
         "<div>Correct the <b>sort</b> in 2.1.</div><div>Then&nbsp;retest &amp; ship.</div>"
     ) == ("Correct the sort in 2.1. Then retest & ship.")
     assert svd.text("Plain words stay.") == "Plain words stay."
+
+
+def test_a_word_that_starts_with_a_full_stop_keeps_the_space_in_front_of_it() -> None:
+    assert svd.text("Install the .NET SDK, then build.") == "Install the .NET SDK, then build."
+    assert svd.text("<div>Fix it <b>now</b> .</div>") == "Fix it now."

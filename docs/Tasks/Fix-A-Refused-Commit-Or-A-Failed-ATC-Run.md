@@ -4,7 +4,7 @@ Find what ATC objected to, correct it, and commit again. A developer does this w
 
 ## Prerequisites
 
-- ATC and the commit check on your computer, and a terminal at the top of your clone. [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) gets you there. In a terminal you opened after the setup, set the path again with the first command of that page's step that sets the path, unless you ran its second command, which keeps the path for your account.
+- ATC and the commit check on your computer, and a terminal at the top of your clone. [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) gets you there. In a terminal you opened after the setup, set the path again as that page gives under After A Restart, unless you ran the command under Keep The Path In Later Terminals, which keeps the path for your account.
 - The output of the refused commit, or the log of the build's ATC step.
 
 ## Steps
@@ -232,6 +232,13 @@ WARNING: No plugin instances are configured.
 WARNING: There appear to be no plugins configured for TRACEABILITY_REPORT reports.
 ```
 
+`post_build` can also print lines marked `ERROR` that name Loki, a server that collects logs. They ask for no action. `atc_config.yaml` names no Loki server, so ATC keeps the run's records in the clone and goes on. The command still exits 0.
+
+```text
+ERROR: The Grafana Loki endpoint was not configured in the configuration file. Export data will not be uploaded.
+ERROR: An error occurred when sending content to Grafana Loki.
+```
+
 A run that exits 0 ends with a line from `atc-lab`, such as `Added the commit to 0 CSV reports.` It is normal. `atc-lab` writes the commit's id into each report the run wrote in the CSV format, and the line gives the count of those reports. The count is 0 where `atc_config.yaml` asks for no report with `output_format: CSV`.
 
 `post_build` writes the reports as files in the `atc_output` folder of the clone. Each report has a folder of its own under `atc_output\<atc-project>\local\reports`, where `<atc-project>` is the `project` line of `atc_config.yaml` and `local` is the name you gave after `-i`. List them with these commands.
@@ -319,7 +326,7 @@ The build's own log has not been read on a build server. The `pre_build` and `po
 | A file and a line number, then `the procedure CR1001-TP-1 annotates the test method FiltersAtTheBoundary; name the procedure FiltersAtTheBoundary`, then `1 procedures differ from their test methods. Name each procedure for its test method, renaming the two together, and run again.` | A procedure's `@procedureId` differs from the name of the test method under it, most often after a test was renamed. ATC would tie no result to it and pass the build | Give the procedure the method's name, and rename the two together |
 | A file and a line number, then `the procedure EachLevel annotates a parameterized test; ATC's JUnit plugin names each case's result apart, such as EachLevel/0, so the procedure links no result`, then `1 procedures annotate parameterized tests, which ATC links no result to. Annotate a test that is not parameterized, or mark the procedure @automated false, and run again.` | The procedure is above a Google Test `TEST_P` or a pytest test under `parametrize`, whose cases each have a result of their own name | Annotate a test that is not parameterized, or mark the procedure `@automated false` |
 | `Error: Invalid value for '--artifact_type' / '-t'` | The type's name after `-t` is mistyped | Use a name from the list in the message |
-| ``Executable `atc-lab` not found`` | The path of the terminal or of Visual Studio lacks the environment's folder | Set the path, as the step for the path on [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) shows |
+| ``Executable `atc-lab` not found`` | The path of the terminal or of Visual Studio lacks the environment's folder | Set the path, as [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) shows under After A Restart |
 | `Failed to read configuration file`, then a path, then `does not exist` | The terminal is not at the top of the clone. This one exits 1 | Go to the folder with `atc_config.yaml` |
 | `unrecognized plugin_id`, then an id that starts with `plugins.`, from `validate`, which ends with `Issues to address:` and a count. This one exits 1 | `atc_config.yaml` names a plugin of the repository's own, and `PYTHONPATH` is not the top of the clone | Set `PYTHONPATH`, as Build Checks shows, and run the command again |
 | `Couldn't create a class object from plugins.`, then the plugin's name, then `No module named 'plugins'`, from `post_build`. This one exits 1 | `atc_config.yaml` names a plugin of the repository's own, and `PYTHONPATH` is not the top of the clone | Set `PYTHONPATH`, as Build Checks shows, and run the command again |

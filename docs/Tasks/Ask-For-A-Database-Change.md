@@ -7,7 +7,7 @@ Ask for a change to a database's tables or its data with a Feature on the server
 - `Edit work items in this node` on the project's area, which lets you create a Feature. [Server Requirements](../Reference/Server-Requirements.md) lists it under Permissions.
 - The change you need, worked out with the DBA group where you are not sure. The description step lists what the DBA group needs.
 - The database's name, and the table's name for a change to a table, from the DBA group. The configuration management lead writes the same name after `designs.` in the settings file, and that section's `designed` and `delivered` lines name the two databases made from it. A table's name is in the group's definition scripts under the database's folder in the repository.
-- The id of the change your work is under, which is the Feature or the parentless Bug the code that reads the database change is made for. [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) says in the step that opens your work item how you find it.
+- The id of the change your work is under, which is the Feature or the parentless Bug the code that reads the database change is made for. [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) says under Check The Change Above Your Work Item how you find it.
 
 ## Steps
 

@@ -43,7 +43,7 @@ The further repository has its own pipeline file, its own pipeline on the server
 
 3. Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. On that page, use the further repository's clone, `<further-clone-folder>`, and its integration branch, `<further-branch>`, in place of the code repository's. Come back here with the terminal in the further repository's clone, on the branch `<id>`.
 
-4. Put the pipeline file at the top of the clone. For the kit's pipeline alone, follow the steps of [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) that write `cm-pipeline.yml` and replace its placeholders. For a repository that runs ATC, follow the steps of [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) from the one that prints your additions' folder to the one that adds your own test step, in this clone. In its step that makes the Feature, skip the Feature and the branch, which you made here, and copy the definition alone. Where it changes the definition's lines, give the `atcVenv` variable a folder named by the further repository, so its ATC environment is apart from the code repository's on the agent. Its first step's evidence store serves this repository too. Then come back here.
+4. Put the pipeline file at the top of the clone. For the kit's pipeline alone, follow the steps of [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) that write `cm-pipeline.yml` and replace its placeholders. For a repository that runs ATC, follow [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) from Find The Additions Folder to Add A Test Step, in this clone. Under Copy The Definition, skip the Feature and the branch, which you made here, and copy the definition alone. Under Edit The Definition, give the `atcVenv` variable a folder named by the further repository, so its ATC environment is apart from the code repository's on the agent. The evidence store of Make The Evidence Store Folder serves this repository too. Then come back here.
 
 5. Copy your settings file into the top of the clone, beside the pipeline file, and delete the lines that are paths on your own computer, as the step of [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) that copies the settings file gives. The copy is the same as the code repository's copy, once that one has this page's lines too.
 
@@ -59,7 +59,7 @@ The further repository has its own pipeline file, its own pipeline on the server
    cp <workspace-folder>/settings.toml .
    ```
 
-6. Bring the pipeline file and `settings.toml` in by a pull request and make the pipeline, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives. In that page's two steps that run `cm pipeline create`, add `--repository <further-repository>` to the command, so the kit reads the file on your branch of the further repository and makes the pipeline under `<further-pipeline>`.
+6. Bring the pipeline file and `settings.toml` in by a pull request and make the pipeline, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives. Under that page's Read The Planned Pipeline and Make The Pipeline, add `--repository <further-repository>` to the command, so the kit reads the file on your branch of the further repository and makes the pipeline under `<further-pipeline>`.
 
    PowerShell:
 
@@ -73,9 +73,9 @@ The further repository has its own pipeline file, its own pipeline on the server
    cm pipeline create --repository <further-repository> --branch <id> --file <pipeline-file> --write
    ```
 
-   In that page's step that runs `cm pipeline policies --write`, the kit adds the Build policy on the further repository's integration branch with `<further-pipeline>`. In its step that opens the pull request, open it into `<further-branch>`.
+   Under that page's Require The Pipeline On The Branch, the kit adds the Build policy on the further repository's integration branch with `<further-pipeline>`. Under its Open The Pull Request, open it into `<further-branch>`.
 
-7. Bring the settings file's new lines into the code repository's copy, so the two copies stay the same. Make a Feature and a branch named by its id in the code repository's clone, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Copy your settings file into the top of that clone, as the step above that copies it gives. Then save the file on the branch, send the branch, and open the pull request into the integration branch, as the first and last steps of [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) give, with `settings.toml` alone in place of the pipeline file.
+7. Bring the settings file's new lines into the code repository's copy, so the two copies stay the same. Make a Feature and a branch named by its id in the code repository's clone, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Copy your settings file into the top of that clone, as the step above that copies it gives. Then save the file on the branch, send the branch, and open the pull request into the integration branch, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Send The Branch To The Server and Open The Pull Request, with `settings.toml` alone in place of the pipeline file.
 
 8. Read whether the further repository's integration branch has a control day, a control commit, or accepted commits.
 
@@ -124,4 +124,4 @@ Each command that takes `--repository` reads the further repository with it, and
 | `Repository <further-repository> has no branch <further-branch>` | The branch's name differs from the server's | Copy the name from the branch list under Repos, then Branches |
 | The further repository's row `Build <pipeline>` reads `not stated`, naming the code repository's pipeline | The code repository's Build policy covers this branch too, such as one set on every repository of the project | Have the project administrator limit that policy to the code repository's branch, on the Policies page of the further repository's branch |
 | The further repository's build stops at the gate with `is not on <further-branch> in the store` | The build's commit is not on the further repository's integration branch, such as a build started by hand from another branch | Start the build from the pull request's page, or from `<further-branch>` |
-| `refused the credential (401)` in the further repository's build | Its pipeline has no `cm-token` variable | Add the variable, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives in its step that gives the pipeline the build's token |
+| `refused the credential (401)` in the further repository's build | Its pipeline has no `cm-token` variable | Add the variable, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Give The Pipeline The Build Token |

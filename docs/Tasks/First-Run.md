@@ -168,27 +168,27 @@ export <token-variable>=<token>
 
 Load the project's work items.
 
- PowerShell:
+PowerShell:
 
- ```powershell
- cm record load work-items
- ```
+```powershell
+cm record load work-items
+```
 
- Bash:
+Bash:
 
- ```bash
- cm record load work-items
- ```
+```bash
+cm record load work-items
+```
 
- The kit prints a report like this one. The `Read` line counts the work items by type. The `New` line counts rows, and a work item has one row for each of its revisions, so that count is the larger.
+The kit prints a report like this one. The `Read` line counts the work items by type. The `New` line counts rows, and a work item has one row for each of its revisions, so that count is the larger.
 
- ```text
- Load work-items, 2026-10-11T17:07:10Z to 2026-10-11T17:07:10Z
- Read: Feature 6, User Story 1, Bug 2
- New: work_item 38, work_item_state 13
- Parents absent from the store: none
- Absent from the server: none
- ```
+```text
+Load work-items, 2026-10-11T17:07:10Z to 2026-10-11T17:07:10Z
+Read: Feature 6, User Story 1, Bug 2
+New: work_item 38, work_item_state 13
+Parents absent from the store: none
+Absent from the server: none
+```
 
 ### Load The Code
 

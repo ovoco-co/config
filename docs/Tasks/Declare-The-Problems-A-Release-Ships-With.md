@@ -5,7 +5,7 @@ Record, once, the problems open on the release's day, which the release's Softwa
 ## Prerequisites
 
 - The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The command needs no token.
-- The release's baseline confirmed, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives in its step that confirms it. Without a confirmation, the declaration is on the day the release was tagged.
+- The release's baseline confirmed, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives under Confirm The Baseline. Without a confirmation, the declaration is on the day the release was tagged.
 - The `intake.categories` section of the settings file, where the program's discrepancy reports are Features, as [Settings File](../Reference/Settings-File.md) gives under Intake Categories Section.
 
 ## Steps

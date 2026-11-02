@@ -106,7 +106,7 @@ Where the server refuses the push with `TF402455`, a blocking policy covers ever
 
 ### Open The Pull Request
 
-Open the pull request from the branch into the integration branch, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) shows in its step that opens the pull request. The server adds the reviewers its policies require. The team lead and a project lead vote on it from accounts other than yours, like any other. Where the branch has the required reviewer for the decisions file, the server lists `<decision-group>` as a required reviewer too, and a member of that group votes. That vote is the server's record of the decision.
+Open the pull request from the branch into the integration branch, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) shows under Start The Pull Request. The server adds the reviewers its policies require. The team lead and a project lead vote on it from accounts other than yours, like any other. Where the branch has the required reviewer for the decisions file, the server lists `<decision-group>` as a required reviewer too, and a member of that group votes. That vote is the server's record of the decision.
 
 ### Complete The Pull Request
 

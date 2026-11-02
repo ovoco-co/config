@@ -17,7 +17,7 @@ An acceptance is the team's own disposition on its development line. It stands i
 - The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The settings file has the `code` section.
 - The work items and the code loaded, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows. Proposing a run reads the server's history, so it needs a token with the scope Code (Read), as [Make A Personal Access Token](Make-A-Personal-Access-Token.md) gives.
 - For an acceptance, the fields the chief engineer and you agree, in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form: the classification, `minor` or `major`, by the criteria of the program's CM plan; the justification; the cause; the corrective action, with its owner and due day. The chief engineer reads each commit's files on the server's commit page first, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows under Person Who Pushed.
-- The finding's owner recorded, where the commit is a finding of a release, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) shows in the step that assigns an owner. The finding then reads `resolved` once the commit is accepted.
+- The finding's owner recorded, where the commit is a finding of a release, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) shows under Assign The Findings. The finding then reads `resolved` once the commit is accepted.
 
 ## Steps
 

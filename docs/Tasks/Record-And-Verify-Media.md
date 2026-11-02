@@ -84,7 +84,7 @@ Bash:
 cm release media <tag> <release-folder>/build
 ```
 
-The first line reads `Media of`, then the tag, then `recorded`, and one row for a file follows, with its size and its hash. The kit records the folder's files and not a zip of them, since the bill of materials lists the files inside the media and `cm release sbom <tag> --media` compares them with this record.
+The first line reads `Media of`, then the tag, then `recorded`, and one row for a file follows, with its size and its hash. Where the tag has a record already, as after a build folder that changed, the first line ends with `in place of the record of` and that record's time, and the new record takes the place of the earlier one. The dry run's first line says the same. The kit records the folder's files and not a zip of them, since the bill of materials lists the files inside the media and `cm release sbom <tag> --media` compares them with this record.
 
 ### Have The Media Verified
 

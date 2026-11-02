@@ -95,13 +95,13 @@ Save the file.
 
 ### Bring The File In By A Pull Request
 
-Bring `cm-media.yml` in by a pull request, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives in its step that saves the file and sends the branch to the server, and its step that opens the pull request, with `cm-media.yml` as `<pipeline-file>`. Write the commit message as `Write the software bill of materials in the media build (<id>)`, with the Feature's id.
+Bring `cm-media.yml` in by a pull request, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Send The Branch To The Server and Open The Pull Request, with `cm-media.yml` as `<pipeline-file>`. Write the commit message as `Write the software bill of materials in the media build (<id>)`, with the Feature's id.
 
 ### Let The Media Build Pass
 
 Tag the release on a commit that has the task, as [Tag A Release](Tag-A-Release.md) gives. The tag starts the media build. A build of a tag runs `cm-media.yml` as the tagged commit has it, so a change to the file after the tag reaches only a later tag.
 
-The build writes the bill of materials only when its release check passes. The first build of a release stops at the check while the release's baseline is not confirmed. Settle the release and confirm its baseline, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives, and bring the decisions to the builds, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives. Then queue the media build again on the tag, as [Add The Release Check To A Media Build](Add-The-Release-Check-To-A-Media-Build.md) gives in its Check.
+The build writes the bill of materials only when its release check passes. The first build of a release stops at the check while the release's baseline is not confirmed. Settle the release and confirm its baseline, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives, and bring the decisions to the builds, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives. Then queue the media build again on the tag, as [Add The Release Check To A Media Build](Add-The-Release-Check-To-A-Media-Build.md) gives under Let The Media Build Pass.
 
 The run that passes has the artifacts `media`, `sbom`, and `cm-evidence`. The step `Write the software bill of materials` ends with no warning. A warning on it means the task wrote no file, and its log gives the reason.
 

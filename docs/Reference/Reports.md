@@ -1060,7 +1060,7 @@ With `--json` the record prints the tag, the source, and what the file states, a
 
 ## Media Lists
 
-`cm release media` prints `Media of`, the tag, and `recorded`, then one row for a file, with `Item`, `Size`, and `Hash`. `cm release verify` prints the columns of the transfer items, then a `Result` line that reads `intact` or `differs`.
+`cm release media` prints `Media of`, the tag, and `recorded`, then one row for a file, with `Item`, `Size`, and `Hash`. Where it takes the place of an earlier record of the tag, the first line ends with `in place of the record of` and the earlier record's time. `cm release verify` prints the columns of the transfer items, then a `Result` line that reads `intact` or `differs`.
 
 ## Expected Load Report
 

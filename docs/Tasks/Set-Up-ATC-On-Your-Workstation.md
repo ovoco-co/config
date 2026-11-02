@@ -21,187 +21,199 @@ A plugin is ATC's word for a part of ATC that reads one format of file or writes
 
 ## Steps
 
-1. Install ATC into a folder named `.atc` at the top of the clone. Go to the clone, then follow the Install part of [Install ATC With The Additions](Install-ATC-With-The-Additions.md), from the step that lists the folder's wheels to the step that puts the environment at the front of the path. Where that page writes `<atc-env>`, use `.atc`, and run its commands from the top of the clone.
+### Install ATC In The Clone
 
-   PowerShell:
+Install ATC into a folder named `.atc` at the top of the clone. Go to the clone, then follow the whole Install part of [Install ATC With The Additions](Install-ATC-With-The-Additions.md). Where that page writes `<atc-env>`, use `.atc`, and run its commands from the top of the clone.
 
-   ```powershell
-   cd <clone-folder>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cd <clone-folder>
+```
 
-   ```bash
-   cd <clone-folder>
-   ```
+Bash:
 
-   Then check the install in the same terminal.
+```bash
+cd <clone-folder>
+```
 
-   PowerShell:
+Then check the install in the same terminal.
 
-   ```powershell
-   atc-lab version
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+atc-lab version
+```
 
-   ```bash
-   atc-lab version
-   ```
+Bash:
 
-   It prints the letters ATC and the version drawn large, then a line that ends with `ATC Version: <atc-build>`, the version of your build.
+```bash
+atc-lab version
+```
 
-2. Keep the environment out of Git. Open `.gitignore` at the top of the clone. Where it has the line `.atc/`, go on to the next step. Where it lacks the line, add it with this command. Where it also lacks the line `atc_output/`, add that line the same way, since ATC writes its output to that folder.
+It prints the letters ATC and the version drawn large, then a line that ends with `ATC Version: <atc-build>`, the version of your build.
 
-   PowerShell:
+### Keep The Environment Out Of Git
 
-   ```powershell
-   Add-Content .gitignore ".atc/"
-   ```
+Keep the environment out of Git. Open `.gitignore` at the top of the clone. Where it has the line `.atc/`, go on to Keep The Path In Later Terminals. Where it lacks the line, add it with this command. Where it also lacks the line `atc_output/`, add that line the same way, since ATC writes its output to that folder.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   echo ".atc/" >> .gitignore
-   ```
+```powershell
+Add-Content .gitignore ".atc/"
+```
 
-   The command prints no line. `git status --short` then lists `.gitignore` as changed. Commit the file with your next change, so the other clones get the line.
+Bash:
 
-3. Keep the environment at the front of the path in each terminal you open later. This command writes `.atc\Scripts` on Windows, or `.atc/bin` on Linux, to the front of your account's path, so each terminal you open after it has the folder, and so does a program you start outside the terminal, such as Visual Studio. Run it from the top of the clone, since it reads the folder you are in.
+```bash
+echo ".atc/" >> .gitignore
+```
 
-   PowerShell:
+The command prints no line. `git status --short` then lists `.gitignore` as changed. Commit the file with your next change, so the other clones get the line.
 
-   ```powershell
-   [Environment]::SetEnvironmentVariable('Path', "$PWD\.atc\Scripts;" + [Environment]::GetEnvironmentVariable('Path', 'User'), 'User')
-   ```
+### Keep The Path In Later Terminals
 
-   Bash:
+Keep the environment at the front of the path in each terminal you open later. This command writes `.atc\Scripts` on Windows, or `.atc/bin` on Linux, to the front of your account's path, so each terminal you open after it has the folder, and so does a program you start outside the terminal, such as Visual Studio. Run it from the top of the clone, since it reads the folder you are in.
 
-   ```bash
-   echo "export PATH=\"$PWD/.atc/bin:\$PATH\"" >> ~/.bashrc
-   ```
+PowerShell:
 
-   The command prints no line. It leaves the terminal you are in as it was, where the Install part already put the folder at the front. Restart Visual Studio where you commit from it.
+```powershell
+[Environment]::SetEnvironmentVariable('Path', "$PWD\.atc\Scripts;" + [Environment]::GetEnvironmentVariable('Path', 'User'), 'User')
+```
 
-4. Look for the file `.pre-commit-config.yaml` at the top of the clone. Where the repository has it, go on to the next step. Where it has none, you are the first developer to set up the check in this repository, and you make the file.
+Bash:
 
-   First see which types of file your repository has. Open `atc_config.yaml` and read the names under `adaption`. The file you make has one entry for each of these names that is there.
+```bash
+echo "export PATH=\"$PWD/.atc/bin:\$PATH\"" >> ~/.bashrc
+```
 
-   | Name under `adaption` | Entry |
-   | --- | --- |
-   | `requirements` | `validate requirements` |
-   | `test_cases` | `validate test cases` |
-   | `test_procedures` | `validate test procedures` |
-   | `source_code` | `validate source code traces` |
-   | `design_elements` | `validate design elements` |
-   | `manual_verifications` | `validate manual verifications` |
-   | `code_coverage_by_analysis` | `validate code coverage by analysis` |
-   | `interface_control_documents` | `validate interface control documents` |
+The command prints no line. It leaves the terminal you are in as it was, where the Install part already put the folder at the front. Restart Visual Studio where you commit from it.
 
-   Then make the file with these lines, and leave out the entry of each name that `atc_config.yaml` lacks. An entry is the lines from `- id` down to `always_run`. Its `entry` line ends with the name from the table. Commit the file with your next change, so each later clone has it.
+### Make The Hook File
 
-   ```yaml
-   repos:
-     - repo: local
-       hooks:
-         - id: atc-validate-requirements
-           name: validate requirements
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type requirements
-           language: system
-           pass_filenames: false
-           always_run: true
-         - id: atc-validate-test-cases
-           name: validate test cases
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type test_cases
-           language: system
-           pass_filenames: false
-           always_run: true
-         - id: atc-validate-test-procedures
-           name: validate test procedures
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type test_procedures
-           language: system
-           pass_filenames: false
-           always_run: true
-         - id: atc-validate-source-code
-           name: validate source code traces
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type source_code
-           language: system
-           pass_filenames: false
-           always_run: true
-         - id: atc-validate-design-elements
-           name: validate design elements
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type design_elements
-           language: system
-           pass_filenames: false
-           always_run: true
-         - id: atc-validate-manual-verifications
-           name: validate manual verifications
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type manual_verifications
-           language: system
-           pass_filenames: false
-           always_run: true
-         - id: atc-validate-coverage-by-analysis
-           name: validate code coverage by analysis
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type code_coverage_by_analysis
-           language: system
-           pass_filenames: false
-           always_run: true
-         - id: atc-validate-interface-control-documents
-           name: validate interface control documents
-           entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type interface_control_documents
-           language: system
-           pass_filenames: false
-           always_run: true
-   ```
+Look for the file `.pre-commit-config.yaml` at the top of the clone. Where the repository has it, go on to Install The Commit Check. Where it has none, you are the first developer to set up the check in this repository, and you make the file.
 
-   An entry for a name that `atc_config.yaml` lacks checks no file. ATC reads no file for that type and exits 0, so the check prints `Passed` all the same. `test_results` and `code_coverage` under `adaption` get no entry, since a build writes those files.
+First see which types of file your repository has. Open `atc_config.yaml` and read the names under `adaption`. The file you make has one entry for each of these names that is there.
 
-5. Install the check in the clone. Git calls a program it runs before a commit a hook, and this command writes that hook.
+| Name under `adaption` | Entry |
+| --- | --- |
+| `requirements` | `validate requirements` |
+| `test_cases` | `validate test cases` |
+| `test_procedures` | `validate test procedures` |
+| `source_code` | `validate source code traces` |
+| `design_elements` | `validate design elements` |
+| `manual_verifications` | `validate manual verifications` |
+| `code_coverage_by_analysis` | `validate code coverage by analysis` |
+| `interface_control_documents` | `validate interface control documents` |
 
-    PowerShell:
+Then make the file with these lines, and leave out the entry of each name that `atc_config.yaml` lacks. An entry is the lines from `- id` down to `always_run`. Its `entry` line ends with the name from the table. Commit the file with your next change, so each later clone has it.
 
-    ```powershell
-    pre-commit install
-    ```
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: atc-validate-requirements
+        name: validate requirements
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type requirements
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-test-cases
+        name: validate test cases
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type test_cases
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-test-procedures
+        name: validate test procedures
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type test_procedures
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-source-code
+        name: validate source code traces
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type source_code
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-design-elements
+        name: validate design elements
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type design_elements
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-manual-verifications
+        name: validate manual verifications
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type manual_verifications
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-coverage-by-analysis
+        name: validate code coverage by analysis
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type code_coverage_by_analysis
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-interface-control-documents
+        name: validate interface control documents
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type interface_control_documents
+        language: system
+        pass_filenames: false
+        always_run: true
+```
 
-    Bash:
+An entry for a name that `atc_config.yaml` lacks checks no file. ATC reads no file for that type and exits 0, so the check prints `Passed` all the same. `test_results` and `code_coverage` under `adaption` get no entry, since a build writes those files.
 
-    ```bash
-    pre-commit install
-    ```
+### Install The Commit Check
 
-    It prints `pre-commit installed at .git\hooks\pre-commit` on Windows and `pre-commit installed at .git/hooks/pre-commit` on Linux.
+Install the check in the clone. Git calls a program it runs before a commit a hook, and this command writes that hook.
 
-6. Run the checks once without a commit.
+PowerShell:
 
-    PowerShell:
+```powershell
+pre-commit install
+```
 
-    ```powershell
-    pre-commit run --all-files
-    ```
+Bash:
 
-    Bash:
+```bash
+pre-commit install
+```
 
-    ```bash
-    pre-commit run --all-files
-    ```
+It prints `pre-commit installed at .git\hooks\pre-commit` on Windows and `pre-commit installed at .git/hooks/pre-commit` on Linux.
 
-    It prints one line for each entry of the file, in the file's order, so count the lines against the entries. In a repository whose files are right, each line ends in `Passed`, and the command exits 0. A file with each entry the step above shows gives these lines, and a file with fewer entries gives fewer.
+### Run The Checks Once
 
-    ```text
-    validate requirements....................................................Passed
-    validate test cases......................................................Passed
-    validate test procedures.................................................Passed
-    validate source code traces..............................................Passed
-    validate design elements.................................................Passed
-    validate manual verifications............................................Passed
-    validate code coverage by analysis.......................................Passed
-    validate interface control documents.....................................Passed
-    ```
+Run the checks once without a commit.
+
+PowerShell:
+
+```powershell
+pre-commit run --all-files
+```
+
+Bash:
+
+```bash
+pre-commit run --all-files
+```
+
+It prints one line for each entry of the file, in the file's order, so count the lines against the entries. In a repository whose files are right, each line ends in `Passed`, and the command exits 0. A file with each entry that Make The Hook File shows gives these lines, and a file with fewer entries gives fewer.
+
+```text
+validate requirements....................................................Passed
+validate test cases......................................................Passed
+validate test procedures.................................................Passed
+validate source code traces..............................................Passed
+validate design elements.................................................Passed
+validate manual verifications............................................Passed
+validate code coverage by analysis.......................................Passed
+validate interface control documents.....................................Passed
+```
 
 ## Hook Configuration
 
-The file `.pre-commit-config.yaml` is a file of the repository. Once a developer has committed it, each clone has the same checks. A repository that ATC was added to can still lack the file, and the first developer to set up the check makes it, as the steps show.
+The file `.pre-commit-config.yaml` is a file of the repository. Once a developer has committed it, each clone has the same checks. A repository that ATC was added to can still lack the file, and the first developer to set up the check makes it, as Make The Hook File shows.
 
 Each entry is one check. Its `entry` line is the command the check runs, which is `atc-lab adapt` for one type of file. ATC's word for reading one type of file and checking it is adapt. `language: system` makes `pre-commit` run the `atc-lab` on your computer, so it downloads no package. `always_run: true` and `pass_filenames: false` make each check read the whole repository on each commit, because ATC checks a file against the others. `pre-commit run --all-files` reads the files as they are in your folder.
 
@@ -276,7 +288,7 @@ git restore --staged --worktree <requirement-file>
 
 ## After A Restart
 
-The first command of the step that puts the environment on the path lasts for its own terminal alone. After a restart, or in a terminal you open later, go to the clone and run it again, unless you also ran the second command there. In PowerShell, also set `PYTHONUTF8`, so that `validate` can print the check mark in its summary.
+The Install part of [Install ATC With The Additions](Install-ATC-With-The-Additions.md) puts the environment at the front of the path for its own terminal alone. After a restart, or in a terminal you open later, go to the clone and run these commands, unless you ran the command under Keep The Path In Later Terminals on that computer. In PowerShell, also set `PYTHONUTF8`, so that `validate` can print the check mark in its summary.
 
 PowerShell:
 
@@ -295,7 +307,7 @@ export PATH="$PWD/.atc/bin:$PATH"
 atc-lab version
 ```
 
-The last line ends with `ATC Version:` and your `<atc-build>`. Where `atc-lab` is not found, or the version is the release's, install the environment again from the step that makes it.
+The last line ends with `ATC Version:` and your `<atc-build>`. Where `atc-lab` is not found, or the version is the release's, install the environment again as Install ATC In The Clone gives.
 
 ## Untested
 
@@ -306,11 +318,11 @@ A commit from Visual Studio has not been run. To prove it, commit the same bad r
 | Message | Cause | Fix |
 | --- | --- | --- |
 | A message of the install, from `pip` or `py` | The install did not finish | [Install ATC With The Additions](Install-ATC-With-The-Additions.md) lists its messages under Failures |
-| `ModuleNotFoundError: No module named 'atc'`, under the `atc` program of another folder | Another environment's `atc` is ahead on the path | Put the environment's folder at the front of the path, as the step that puts it on the path gives |
-| `atc-lab: command not found`, or `The term 'atc-lab' is not recognized` | The environment's folder is not on the path of this terminal | Go to the top of the clone and run the first command of the step that sets the path |
-| ``Executable `atc-lab` not found``, under each check of a commit | Git ran the hook in a terminal or a program whose path lacks the environment's folder | In a terminal, run the first command of the step that sets the path. For Visual Studio, run the second command and restart Visual Studio |
+| `ModuleNotFoundError: No module named 'atc'`, under the `atc` program of another folder | Another environment's `atc` is ahead on the path | Put the environment's folder at the front of the path, as After A Restart gives |
+| `atc-lab: command not found`, or `The term 'atc-lab' is not recognized` | The environment's folder is not on the path of this terminal | Run the commands under After A Restart |
+| ``Executable `atc-lab` not found``, under each check of a commit | Git ran the hook in a terminal or a program whose path lacks the environment's folder | In a terminal, run the commands under After A Restart. For Visual Studio, run the command under Keep The Path In Later Terminals and restart Visual Studio |
 | `git is not installed or not on the path` | `atc-lab` found no Git | Install Git, or open a terminal that has it |
-| `.pre-commit-config.yaml is not a file` | You ran `pre-commit` outside the top of the clone, or the repository has no hook configuration | Go to the top of the clone, or make the file as the steps show |
-| `No .pre-commit-config.yaml file was found`, at a commit | The hook is installed and the branch you are on has no hook configuration | Make the file as the steps show, or bring it from the integration branch |
+| `.pre-commit-config.yaml is not a file` | You ran `pre-commit` outside the top of the clone, or the repository has no hook configuration | Go to the top of the clone, or make the file as Make The Hook File shows |
+| `No .pre-commit-config.yaml file was found`, at a commit | The hook is installed and the branch you are on has no hook configuration | Make the file as Make The Hook File shows, or bring it from the integration branch |
 | The commit in the Check section is recorded | The hook is not installed in this clone | Take the commit back with `git reset --soft HEAD~1`, put the file back as the Check section shows, and run `pre-commit install` |
 | `[WARNING] Stashed changes conflicted with hook auto-fixes... Rolling back fixes...`, after a refused commit, and a change you did not stage is gone from your folder | `pre-commit` set the changes you did not stage aside in a patch file and could not read the file back when the checks ended | Make the changes again. Before the next commit, stage every changed file, so `pre-commit` sets none aside |

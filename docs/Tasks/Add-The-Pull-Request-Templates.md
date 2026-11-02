@@ -62,7 +62,7 @@ The server fills a new pull request's description from a template file in the re
    - [ ] <integration-branch> merged into this branch just before the pull request completes
    ```
 
-   Before you save the file, write the integration branch's name in place of `<integration-branch>` in the last item. The other values in angle brackets stay in the template as they are. The developer fills them in each pull request, and checks the last item after merging the integration branch into the branch and pushing, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives in the steps that fill the definition of done and ask for the review. The audit reads a checked evidence item that still has text in angle brackets with no space in it, such as `<person>`, as `unit test evidence missing`.
+   Before you save the file, write the integration branch's name in place of `<integration-branch>` in the last item. The other values in angle brackets stay in the template as they are. The developer fills them in each pull request, and checks the last item after merging the integration branch into the branch and pushing, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives under Fill The Definition Of Done and Ask For The Review. The audit reads a checked evidence item that still has text in angle brackets with no space in it, such as `<person>`, as `unit test evidence missing`.
 
 4. Commit the templates and push the branch.
 
