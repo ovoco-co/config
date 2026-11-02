@@ -14,7 +14,7 @@ from tests.unit.warehouse_catalog import cm_listing
 DOCS = Path(__file__).parent.parent.parent / "docs"
 PAGES = sorted(DOCS.rglob("*.md"))
 HOME = DOCS / "Manual.md"
-SECTIONS = [DOCS / f"{name}.md" for name in ("Overviews", "Tasks", "Reference")]
+SECTIONS = [DOCS / f"{name}.md" for name in ("Overviews", "Tasks", "Administration", "Reference")]
 LINK = re.compile(r"\[[^\]]+\]\(([^)#]+\.md)(?:#[^)]*)?\)")
 FENCE = re.compile(r"^\s*```(\w*)\s*$")
 LABEL = {"powershell": "PowerShell:", "bash": "Bash:"}
@@ -499,3 +499,25 @@ def test_no_command_block_has_a_literal_where_a_settings_backed_placeholder_belo
         and f"<{name}>" not in line
     )
     assert found == []
+
+
+ADMINISTRATION = sorted((DOCS / "Administration").glob("*.md"))
+DOMAIN_MARK = re.compile(r"^### .+ \((A|B|A/B)\)$")
+
+
+def test_each_administration_page_has_steps() -> None:
+    assert (
+        ADMINISTRATION
+        and [relative(page) for page in ADMINISTRATION if "\n## Steps\n" not in page.read_text()]
+        == []
+    )
+
+
+def test_each_administration_step_names_the_domains_it_applies_to() -> None:
+    unmarked = [
+        f"{relative(page)}: {line}"
+        for page in ADMINISTRATION
+        for line in page.read_text().split("\n## Steps\n")[-1].split("\n## ")[0].splitlines()
+        if line.startswith("### ") and not DOMAIN_MARK.match(line)
+    ]
+    assert unmarked == []

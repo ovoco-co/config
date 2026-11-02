@@ -10,6 +10,7 @@ To set up the configuration management system, follow [Set Up The System](Tasks/
 | --- | --- |
 | [Overviews](Overviews.md) | Each module with the ideas it rests on |
 | [Tasks](Tasks.md) | One task, step by step |
+| [Administration](Administration.md) | Setup and upkeep of the whole system, in each domain |
 | [Reference](Reference.md) | A catalog to look things up in |
 
 ## Readers

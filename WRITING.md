@@ -82,6 +82,7 @@ The manual is the `docs` folder, published as the project's wiki from the reposi
 | `Manual.md` | The home page. It says what the kit is, links the section pages, and sends each reader to a first page |
 | `Overviews` | One page for the kit, one for a module with the ideas it rests on, and one for an idea no module has |
 | `Tasks` | One page for a task, step by step |
+| `Administration` | One page for a task of the whole system, the kits and ATC together, under Setup or Upkeep |
 | `Reference` | The catalogs |
 
 A section has a page of its own beside its folder, such as `Tasks.md` beside `Tasks`, which lists the section's pages with a line on each.
@@ -100,6 +101,8 @@ An overview page says what a module does under Behavior, lists its commands unde
 
 An overview page for an idea that no module has explains the idea in the order a reader needs it.
 
+An administration page covers one task of the whole system, such as installing the kits or backing them up. It opens with what the task sets up or keeps and who does it, and an upkeep page says when the task is done. Its steps are under Steps, in order, each under a heading that ends with the domains it applies to: `(A)` for Alpha, `(B)` for Bravo, or `(A/B)` for both. A step says what it does and links the kit page that has its commands, and names a page of CMDB-kit's manual in text. It shows a domain's own commands only where they differ from that page.
+
 A task page runs in this order.
 
 - The opening, which says what the task is, who does it, and when.
@@ -115,7 +118,7 @@ A reference page is a catalog that changes in the same commit as the code it des
 
 ## Commands And Code
 
-A command block shows the command as the reader types it. A command appears in PowerShell and then in Bash, each in a block of its own, also where the two are the same. The line above a block names its shell, `PowerShell:` or `Bash:`. A statement for a SQL tool is in a `sql` block of its own, and the step names the tool.
+A command block shows the command as the reader types it. A command appears in PowerShell and then in Bash, each in a block of its own, also where the two are the same. On an administration page, a step shows the commands of the domains its heading names, each in PowerShell and then in Bash. The line above a block names its shell, `PowerShell:` or `Bash:`. A statement for a SQL tool is in a `sql` block of its own, and the step names the tool.
 
 A placeholder takes the form `<release>`. The page says what to type in its place where the placeholder first appears, and the Placeholders page lists it.
 
