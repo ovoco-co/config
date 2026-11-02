@@ -152,10 +152,6 @@ Tell the configuration management lead that the delivered database is at the tag
 
 Apply the release's scripts again, from Fetch The Tag to Tell The Lead, and write the comment on each script's Feature for this application as well. The lead reads the database at the tag and audits the release, and the audit credits each change to its Feature.
 
-## Untested
-
-The pipe from `git show` into `sqlcmd` is untested. To prove it, apply one release's script that way to the delivered database on your server, and read the object it makes. The return to an earlier release is untested too. To prove it, drop one release's objects from the delivered database on your server, have the lead read it at the release before, apply the scripts again, and have the lead read and audit.
-
 ## Failures
 
 | Message | Cause | Fix |

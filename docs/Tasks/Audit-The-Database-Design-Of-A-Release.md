@@ -60,10 +60,6 @@ The readings begin at the first release the DBA group applies scripts for under 
 
 To audit the first release as well, have the group take the delivered database back to the release before, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) gives under Return To An Earlier Release, and read it there. The group then applies the scripts again at the tag, and you read again and audit. Where the release before leaves no table in the delivered database, the kit refuses the reading, as [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) lists under Failures, and the audit begins at the second release.
 
-## Untested
-
-Your delivered database has not been audited. To prove the step, read it at two releases on your server, audit the later release, and check one credited change against its pull request by hand. The audit of the first release the group applies scripts for is untested too. To prove it, have the DBA group take the delivered database back to the release before, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) gives under Return To An Earlier Release, read it there, have the group apply the scripts again, read again, and audit.
-
 ## Failures
 
 | Message | Cause | Fix |

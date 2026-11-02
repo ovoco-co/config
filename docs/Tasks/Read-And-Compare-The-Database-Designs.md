@@ -118,10 +118,6 @@ A column whose type differs between the databases fills both columns. A differen
 
 The comparison reads each object's kind, table, and name, and a column's type with its length, precision, and scale. A column whose collation changed and whose type did not reads the same. A stored procedure or function reads the same where only its body changed.
 
-## Untested
-
-Your design and delivered databases have not been read. To prove the steps, read both at a release on your server, compare them, and check one difference against the databases by hand.
-
 ## Failures
 
 | Message | Cause | Fix |
