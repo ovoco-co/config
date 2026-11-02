@@ -9,17 +9,23 @@ Find out why the gate stopped a build, send the problem to the person who can fi
 
 ## Steps
 
-1. Open the failed build on the server and select the step named `Stop the build when the change is not approved`.
+### Open The Gate Step
 
-   The log ends with a table of one row, which is the commit the build was made from, and a line that starts with `Evidence:`. The row names the pull request that brought the commit, the change behind it, and the change's state. Its last column is the status. Where the log has the line `Flagged commits beneath it:`, the rows under it are earlier commits of the branch that stop the build.
+Open the failed build on the server and select the step named `Stop the build when the change is not approved`.
 
-2. Read the status of each row that does not read `authorized`, `before control`, `accepted`, or `converted`, and send the row to the person the table in the Check section names for it.
+The log ends with a table of one row, which is the commit the build was made from, and a line that starts with `Evidence:`. The row names the pull request that brought the commit, the change behind it, and the change's state. Its last column is the status. Where the log has the line `Flagged commits beneath it:`, the rows under it are earlier commits of the branch that stop the build.
 
-   The first build after the kit comes to a branch flags each commit made before the kit's rule applied to the branch, and most of those rows read `unauthorized`. The configuration management lead clears them together by recording the control day, which is the day from which the rule governs the branch. Send the `unauthorized` rows of such a build to the lead together, as one request for the control day, and the `unlinked` and `bypassed` rows one by one.
+### Send Each Row
 
-3. When that person has acted, queue the pipeline again on the integration branch, as Queue A Build Of A Commit says. A commit stays on the branch whatever is done later, so the builds of the branch stay stopped until its cause is fixed or the commit is accepted. For `unauthorized`, and for a commit whose change is not going to be approved, that means the chief engineer accepts the commit and the configuration management lead brings the decisions file to the branch.
+Read the status of each row that does not read `authorized`, `before control`, `accepted`, or `converted`, and send the row to the person the table in the Check section names for it.
 
-   The gate reads the server afresh in each build, so it sees the fix with no other action from you.
+The first build after the kit comes to a branch flags each commit made before the kit's rule applied to the branch, and most of those rows read `unauthorized`. The configuration management lead clears them together by recording the control day, which is the day from which the rule governs the branch. Send the `unauthorized` rows of such a build to the lead together, as one request for the control day, and the `unlinked` and `bypassed` rows one by one.
+
+### Queue The Pipeline Again
+
+When that person has acted, queue the pipeline again on the integration branch, as Queue A Build Of A Commit says. A commit stays on the branch whatever is done later, so the builds of the branch stay stopped until its cause is fixed or the commit is accepted. For `unauthorized`, and for a commit whose change is not going to be approved, that means the chief engineer accepts the commit and the configuration management lead brings the decisions file to the branch.
+
+The gate reads the server afresh in each build, so it sees the fix with no other action from you.
 
 ## Check
 

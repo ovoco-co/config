@@ -4,77 +4,87 @@ Load the dimensions from the CM tables, then load the facts from the record expo
 
 ## Prerequisites
 
-- The warehouse's tables built, and the terminal set up as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives, including the password, where the settings file's `authentication` is `sql`. The loads need the rights to read the CM tables, and to read, add, and change the rows of the warehouse's tables. Adding the unknown row also needs the right to alter the warehouse's tables. A warehouse built by an earlier kit can lack tables or columns that [Warehouse Tables](../Reference/Warehouse-Tables.md) lists, such as `fact_atc_measure`. Build The Warehouse Tables' create step adds them, with no change to the rows the warehouse has.
+- The warehouse's tables built, and the terminal set up as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives, including the password, where the settings file's `authentication` is `sql`. The loads need the rights to read the CM tables, and to read, add, and change the rows of the warehouse's tables. Adding the unknown row also needs the right to alter the warehouse's tables. A warehouse built by an earlier kit can lack tables or columns that [Warehouse Tables](../Reference/Warehouse-Tables.md) lists, such as `fact_atc_measure`. [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) adds them under Create The Tables, with no change to the rows the warehouse has.
 - CMDB-kit's `cmdb records load` run since the configuration items last changed, so the CM tables have them. Once CMDB-kit's cutover is recorded, which makes the CM database the master record, its `cmdb sets amend` writes the CM tables in place of the load. CMDB-kit's manual covers both.
 - The record export, in `<records-folder>`. `<records-folder>` is the folder the export is in. Where you exported, it is `output/records` under the workspace folder. Where the export came from the other network, it is the folder `cm transfer receive` checked. [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) writes it, and [Record Export Files](../Reference/Record-Export-Files.md) shows its files.
 
 ## Steps
 
-1. See what the dimension load would change. The dry run reads the CM tables and the dimensions, and leaves both as they were.
+### Try The Dimension Load
 
-   PowerShell:
+See what the dimension load would change. The dry run reads the CM tables and the dimensions, and leaves both as they were.
 
-   ```powershell
-   cm warehouse dimensions --dry-run
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm warehouse dimensions --dry-run
+```
 
-   ```bash
-   cm warehouse dimensions --dry-run
-   ```
+Bash:
 
-   The kit prints a line for each dimension, such as `dim_site: 2 opened, 1 closed, 0 retired, 40 unchanged`. Then it prints a line for each row it would change, such as `dim_site: open North Field`, `close`, or `retire` with the Name. Its last line is `Dry run: nothing written`.
+```bash
+cm warehouse dimensions --dry-run
+```
 
-2. Load the dimensions. The whole load is one transaction, with one time from SQL Server for each row it changes.
+The kit prints a line for each dimension, such as `dim_site: 2 opened, 1 closed, 0 retired, 40 unchanged`. Then it prints a line for each row it would change, such as `dim_site: open North Field`, `close`, or `retire` with the Name. Its last line is `Dry run: nothing written`.
 
-   PowerShell:
+### Load The Dimensions
 
-   ```powershell
-   cm warehouse dimensions
-   ```
+Load the dimensions. The whole load is one transaction, with one time from SQL Server for each row it changes.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm warehouse dimensions
-   ```
+```powershell
+cm warehouse dimensions
+```
 
-   The kit prints the line for each dimension, with the counts of the rows it opened, closed, retired, and left unchanged.
+Bash:
 
-3. See what the fact load would change. The kit first compares each file it loads with the export's manifest, and refuses the whole export when one differs.
+```bash
+cm warehouse dimensions
+```
 
-   PowerShell:
+The kit prints the line for each dimension, with the counts of the rows it opened, closed, retired, and left unchanged.
 
-   ```powershell
-   cm warehouse facts --from <records-folder> --dry-run
-   ```
+### Try The Fact Load
 
-   Bash:
+See what the fact load would change. The kit first compares each file it loads with the export's manifest, and refuses the whole export when one differs.
 
-   ```bash
-   cm warehouse facts --from <records-folder> --dry-run
-   ```
+PowerShell:
 
-   The kit prints a line for each fact, such as `fact_install: 120 read, 3 added, 0 changed, 117 unchanged`. Then it prints the `has no`, `names no`, and `Not loaded:` lines that the next step describes, where there are any, and a `has no` or `names no` line makes the kit exit 1. It prints a line for each of the two dimensions it reads from the export, `dim_iteration` and `dim_area_path`, such as `dim_iteration: 2 opened, 0 closed, 0 retired, 6 unchanged`, with no line for each of their rows. Then it prints a line for each fact row it would add or change, such as `fact_install: add 121`, with the row's identity. Its last line is `Dry run: nothing written`.
+```powershell
+cm warehouse facts --from <records-folder> --dry-run
+```
 
-4. Load the facts. The whole load is one transaction.
+Bash:
 
-   PowerShell:
+```bash
+cm warehouse facts --from <records-folder> --dry-run
+```
 
-   ```powershell
-   cm warehouse facts --from <records-folder>
-   ```
+The kit prints a line for each fact, such as `fact_install: 120 read, 3 added, 0 changed, 117 unchanged`. Then it prints the `has no`, `names no`, and `Not loaded:` lines that Load The Facts describes, where there are any, and a `has no` or `names no` line makes the kit exit 1. It prints a line for each of the two dimensions it reads from the export, `dim_iteration` and `dim_area_path`, such as `dim_iteration: 2 opened, 0 closed, 0 retired, 6 unchanged`, with no line for each of their rows. Then it prints a line for each fact row it would add or change, such as `fact_install: add 121`, with the row's identity. Its last line is `Dry run: nothing written`.
 
-   Bash:
+### Load The Facts
 
-   ```bash
-   cm warehouse facts --from <records-folder>
-   ```
+Load the facts. The whole load is one transaction.
 
-   The kit prints the line for each fact and for each of the two dimensions it reads from the export. A line such as `dim_iteration: left as it was, since the export has no iteration records` means the export has no `iteration` file, and the warehouse keeps the iterations it had; export again with the types Export The Records For The Warehouse names. A line such as `fact_install: dim_site_system has no North Planner` names a Name no dimension row has. A line such as `fact_install: install 3 names no system` names an install whose site, system, or release is empty. Either makes the kit exit 1, and the fact is kept with the unknown key. A line `Not loaded:` names the record types in the export that the load does not read.
+PowerShell:
 
-5. Have an item added for each Name the load printed. The person who keeps the CMDB adds the item in CMDB-kit and writes the CM tables again, with `cmdb records load`, or with `cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install that names no site, system, or release, correct the install report and load it again with [Load Install Reports And Run The Site Comparison](Load-Install-Reports-And-Run-The-Site-Comparison.md). Then export, and load the facts again.
+```powershell
+cm warehouse facts --from <records-folder>
+```
+
+Bash:
+
+```bash
+cm warehouse facts --from <records-folder>
+```
+
+The kit prints the line for each fact and for each of the two dimensions it reads from the export. A line such as `dim_iteration: left as it was, since the export has no iteration records` means the export has no `iteration` file, and the warehouse keeps the iterations it had; export again with the types Export The Records For The Warehouse names. A line such as `fact_install: dim_site_system has no North Planner` names a Name no dimension row has. A line such as `fact_install: install 3 names no system` names an install whose site, system, or release is empty. Either makes the kit exit 1, and the fact is kept with the unknown key. A line `Not loaded:` names the record types in the export that the load does not read.
+
+### Add The Missing Items
+
+Have an item added for each Name the load printed. The person who keeps the CMDB adds the item in CMDB-kit and writes the CM tables again, with `cmdb records load`, or with `cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install that names no site, system, or release, correct the install report and load it again with [Load Install Reports And Run The Site Comparison](Load-Install-Reports-And-Run-The-Site-Comparison.md). Then export, and load the facts again.
 
 ## Check
 
@@ -107,5 +117,5 @@ The kit knows a fact by its network, its workspace, and its number, so the facts
 | `<file>: lacks the field <field>` | The export came from a kit that writes other fields | Install the same version of the kit on both networks |
 | `<file>: <field> <value> is not a whole number`, `is not a time`, or `is not a day` | A value in the export is not of its field's kind | Correct the record, export again, and load again |
 | The first line of a statement, then the server's reason | The server refused a statement, and the load changed no row | Read the reason. For a missing right, grant it to the sign-in on the server |
-| `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set`, or the same with `<warehouse-database>` | The terminal has no password for a SQL login | Set the password, as the step that sets it on [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) shows |
+| `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set`, or the same with `<warehouse-database>` | The terminal has no password for a SQL login | Set the password, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) shows under Set The Password |
 | `Cannot reach <cm-database> on <sql-server>:<sql-port>:`, or the same with `<warehouse-database>`, then the server's reason, other than the line above | The server is down or blocked, the database is absent, or the server refused the sign-in | Check the server's name and port in the settings file, and the password variable |

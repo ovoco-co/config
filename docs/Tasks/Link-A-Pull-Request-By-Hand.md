@@ -9,17 +9,25 @@ Link a pull request to the work item it was done under, where the pull request b
 
 ## Steps
 
-1. Open the pull request on the server and stay on its Overview page.
+### Open The Pull Request
 
-2. In the Work items section at the side of the page, select the plus sign.
+Open the pull request on the server and stay on its Overview page.
 
-3. Type the work item's id, and select the work item when the server lists it.
+### Start A Link
 
-   The work item appears under Work items.
+In the Work items section at the side of the page, select the plus sign.
 
-4. Queue the pull request's build again. In the list of checks at the top of the Overview page, select Re-queue beside the build.
+### Link The Work Item
 
-   The build's link step prints `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`, and the step passes. In that line `<id>` is the pull request's id, `<work-item>` is the work item you linked, and `<change-id>` is the Feature or Bug above it.
+Type the work item's id, and select the work item when the server lists it.
+
+The work item appears under Work items.
+
+### Queue The Build Again
+
+Queue the pull request's build again. In the list of checks at the top of the Overview page, select Re-queue beside the build.
+
+The build's link step prints `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`, and the step passes. In that line `<id>` is the pull request's id, `<work-item>` is the work item you linked, and `<change-id>` is the Feature or Bug above it.
 
 ## Check
 

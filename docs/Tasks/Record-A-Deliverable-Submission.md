@@ -12,78 +12,86 @@ Load the sheet of deliverables due and submitted, with the government's decision
 
 ## Steps
 
-1. Load the CDRL list, the first time and each time the configuration management lead gives you a new `cdrls.csv`. `<cdrls-file>` is its path.
+### Load The CDRL List
 
-   PowerShell:
+Load the CDRL list, the first time and each time the configuration management lead gives you a new `cdrls.csv`. `<cdrls-file>` is its path.
 
-   ```powershell
-   cm document cdrls <cdrls-file>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm document cdrls <cdrls-file>
+```
 
-   ```bash
-   cm document cdrls <cdrls-file>
-   ```
+Bash:
 
-   The `Kept` line counts the CDRLs of every contract, and the `Skipped` line reads `none`.
+```bash
+cm document cdrls <cdrls-file>
+```
 
-2. In the submissions sheet, fill in the `Submitted`, `Letter`, and `Tracking` cells of the deliverable you submitted. `Letter` is your letter that sent the deliverable. When the government's letter on it arrives, fill in `Decision` with `approved`, `approved with comments`, or `disapproved`, `Decided` with the day of that letter, and `Decision Letter` with the number of the government's letter. Save the sheet as a CSV file. The first row of the sheet has these column names.
+The `Kept` line counts the CDRLs of every contract, and the `Skipped` line reads `none`.
 
-   ```text
-   Deliverable,Document,Revision,Due,Submitted,Letter,Tracking,Decision,Decided,Decision Letter,Contract,Delivery Order
-   A001,SRS-1,B,2026-10-05,2026-10-04,L-10,T-4471,approved with comments,2026-10-12,<contract>,
-   ```
+### Fill In The Submissions Sheet
 
-   `<contract>` is the contract number the CDRL sheet's `Contract` column gives. You can fill `Contract` and `Delivery Order` on every row, and the kit checks each against the CDRL list. The kit needs `Contract` where the deliverable's number is on more than one contract in the list, and `Delivery Order` where it is on more than one order of that contract. Where the number is on one CDRL, you can leave both empty, and the kit takes the contract and order from the list.
+In the submissions sheet, fill in the `Submitted`, `Letter`, and `Tracking` cells of the deliverable you submitted. `Letter` is your letter that sent the deliverable. When the government's letter on it arrives, fill in `Decision` with `approved`, `approved with comments`, or `disapproved`, `Decided` with the day of that letter, and `Decision Letter` with the number of the government's letter. Save the sheet as a CSV file. The first row of the sheet has these column names.
 
-   For a disapproved deliverable, keep its row, and add a row for the same deliverable with the new due day. The new row is the one the reports read.
+```text
+Deliverable,Document,Revision,Due,Submitted,Letter,Tracking,Decision,Decided,Decision Letter,Contract,Delivery Order
+A001,SRS-1,B,2026-10-05,2026-10-04,L-10,T-4471,approved with comments,2026-10-12,<contract>,
+```
 
-3. Load the sheet. `<submissions-file>` is the path of the CSV file.
+`<contract>` is the contract number the CDRL sheet's `Contract` column gives. You can fill `Contract` and `Delivery Order` on every row, and the kit checks each against the CDRL list. The kit needs `Contract` where the deliverable's number is on more than one contract in the list, and `Delivery Order` where it is on more than one order of that contract. Where the number is on one CDRL, you can leave both empty, and the kit takes the contract and order from the list.
 
-   PowerShell:
+For a disapproved deliverable, keep its row, and add a row for the same deliverable with the new due day. The new row is the one the reports read.
 
-   ```powershell
-   cm document submissions <submissions-file>
-   ```
+### Load The Sheet
 
-   Bash:
+Load the sheet. `<submissions-file>` is the path of the CSV file.
 
-   ```bash
-   cm document submissions <submissions-file>
-   ```
+PowerShell:
 
-   The kit prints a report. The `CDRL list` line gives the count of CDRLs each deliverable was checked against. The `Kept` line counts the rows now in the store, and the `Skipped` line reads `none`.
+```powershell
+cm document submissions <submissions-file>
+```
 
-4. Print the delivery status of the contract the settings file names under `[document]`, or of every contract where it names none.
+Bash:
 
-   PowerShell:
+```bash
+cm document submissions <submissions-file>
+```
 
-   ```powershell
-   cm document deliveries
-   ```
+The kit prints a report. The `CDRL list` line gives the count of CDRLs each deliverable was checked against. The `Kept` line counts the rows now in the store, and the `Skipped` line reads `none`.
 
-   Bash:
+### Print The Delivery Status
 
-   ```bash
-   cm document deliveries
-   ```
+Print the delivery status of the contract the settings file names under `[document]`, or of every contract where it names none.
 
-   The first line gives the time of the load, and the second line, `Contract:`, the contract the report lists or `all`. The table has one row for a deliverable, in order of due day, with its contract and delivery order beside it, and with the government's decision and its status in the last columns. The last line gives the path of the CSV file the kit wrote.
+PowerShell:
 
-   To list one contract's deliverables, add `--contract <contract>`, and to list every contract's, add `--contract all`.
+```powershell
+cm document deliveries
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm document deliveries --contract all
-   ```
+```bash
+cm document deliveries
+```
 
-   Bash:
+The first line gives the time of the load, and the second line, `Contract:`, the contract the report lists or `all`. The table has one row for a deliverable, in order of due day, with its contract and delivery order beside it, and with the government's decision and its status in the last columns. The last line gives the path of the CSV file the kit wrote.
 
-   ```bash
-   cm document deliveries --contract all
-   ```
+To list one contract's deliverables, add `--contract <contract>`, and to list every contract's, add `--contract all`.
+
+PowerShell:
+
+```powershell
+cm document deliveries --contract all
+```
+
+Bash:
+
+```bash
+cm document deliveries --contract all
+```
 
 ## Check
 

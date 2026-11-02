@@ -144,7 +144,7 @@ A piece of work is done when the rows of this table are true.
 | The pull request's build passed | The server's build policy |
 | The pull request is completed | The branch check, which then lists your commits with the change's id and the status `authorized` |
 
-A repository can lack the place or the build step a unit test needs. Write the ATC files of the change all the same, the test procedure among them, and say in the pull request's description what is missing and why. [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) says in the step that writes the test what the reviewer and the reports then show.
+A repository can lack the place or the build step a unit test needs. Write the ATC files of the change all the same, the test procedure among them, and say in the pull request's description what is missing and why. [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) says under Write The Test what the reviewer and the reports then show.
 
 | What the repository lacks | What you do with the test | Unit test evidence item |
 | --- | --- | --- |

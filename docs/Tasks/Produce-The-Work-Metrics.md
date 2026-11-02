@@ -10,57 +10,67 @@ Print an iteration's work metrics from the warehouse and get them as files. The 
 
 ## Steps
 
-1. Load the work items, export the records, and load the facts into the warehouse, so the metrics read the work items as they stand. [Load The Work Items](Load-The-Work-Items.md) gives the first. [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) gives the second, with the `iteration` type it names, since the metrics read the iterations' days from it. [Load The Warehouse](Load-The-Warehouse.md) gives the third in its steps that see what the facts load would change and then load the facts. The metrics read only the facts, so the dimension load is not needed for them. Run the three each time, since a work item can change on the server at any time.
+### Update The Warehouse
 
-2. Print the metrics of the iteration. In place of `<iteration-path>`, type the iteration's path as the server shows it, the project's name then each level after a backslash, in single quotes.
+Load the work items, export the records, and load the facts into the warehouse, so the metrics read the work items as they stand. [Load The Work Items](Load-The-Work-Items.md) gives the first. [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) gives the second, with the `iteration` type it names, since the metrics read the iterations' days from it. [Load The Warehouse](Load-The-Warehouse.md) gives the third under Try The Fact Load and Load The Facts. The metrics read only the facts, so the dimension load is not needed for them. Run the three each time, since a work item can change on the server at any time.
 
-   PowerShell:
+### Print The Iteration Metrics
 
-   ```powershell
-   cm status metrics --iteration '<iteration-path>'
-   ```
+Print the metrics of the iteration. In place of `<iteration-path>`, type the iteration's path as the server shows it, the project's name then each level after a backslash, in single quotes.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm status metrics --iteration '<iteration-path>'
-   ```
+```powershell
+cm status metrics --iteration '<iteration-path>'
+```
 
-   The first line reads `Work metrics for`, then the iteration and its days. It ends with the area and the time of the warehouse's last facts load. Where the iteration runs past the day of that load, the days end on that day, and the server's last day is later. The second line gives the count of members, which are the work items the metrics count. A table follows with one row for a figure, its value, and the rule it was counted by. A line then says how the days table is counted, and the days table has one row for each day of the iteration up to the day of the last facts load. Lines after it name the work items a data check found. The last lines read `File:`, then the path of each CSV file the kit wrote.
+Bash:
 
-3. Print the metrics of one team. A team is an area path, which the server shows in a work item's Area field. In place of `<area-path>`, type the team's area path in single quotes. The metrics then count the work items whose area path is that path or one under it.
+```bash
+cm status metrics --iteration '<iteration-path>'
+```
 
-   PowerShell:
+The first line reads `Work metrics for`, then the iteration and its days. It ends with the area and the time of the warehouse's last facts load. Where the iteration runs past the day of that load, the days end on that day, and the server's last day is later. The second line gives the count of members, which are the work items the metrics count. A table follows with one row for a figure, its value, and the rule it was counted by. A line then says how the days table is counted, and the days table has one row for each day of the iteration up to the day of the last facts load. Lines after it name the work items a data check found. The last lines read `File:`, then the path of each CSV file the kit wrote.
 
-   ```powershell
-   cm status metrics --iteration '<iteration-path>' --area '<area-path>'
-   ```
+### Print The Team Metrics
 
-   Bash:
+Print the metrics of one team. A team is an area path, which the server shows in a work item's Area field. In place of `<area-path>`, type the team's area path in single quotes. The metrics then count the work items whose area path is that path or one under it.
 
-   ```bash
-   cm status metrics --iteration '<iteration-path>' --area '<area-path>'
-   ```
+PowerShell:
 
-   The first line names the area. Without `--area`, the first line reads `all areas`, and the figures are the whole program's.
+```powershell
+cm status metrics --iteration '<iteration-path>' --area '<area-path>'
+```
 
-4. Print the metrics of a period, where the figures span iterations, such as a program increment. In place of `<from>` and `<to>`, type the first and last day of the period.
+Bash:
 
-   PowerShell:
+```bash
+cm status metrics --iteration '<iteration-path>' --area '<area-path>'
+```
 
-   ```powershell
-   cm status metrics --period <from>:<to>
-   ```
+The first line names the area. Without `--area`, the first line reads `all areas`, and the figures are the whole program's.
 
-   Bash:
+### Print The Period Metrics
 
-   ```bash
-   cm status metrics --period <from>:<to>
-   ```
+Print the metrics of a period, where the figures span iterations, such as a program increment. In place of `<from>` and `<to>`, type the first and last day of the period.
 
-   The first line names the period and the iterations whose days overlap it. The members are the work items in those iterations at the end of the period's last day, and the days table runs over the period's days.
+PowerShell:
 
-5. Read the work items the data checks name, and correct them on the server where the team agrees. A line `Finished with no points, counted as 0` names a finished work item with no story points. A line `Finished defects with no severity, counted apart` names a finished Bug with no severity. A line `Finished with no move into a started state, timed from the first revision` names a work item that went to a finished state with no step through a started one. After a correction, run the loads again, as in the first step, then the metrics. A line `Added to the scope after the first day` names the work items that joined the iteration on a later day, which is what the team reads in the burndown, and needs no correction. A line `Past the 85th percentile of cycle time` names the work items that took longest, which the team lead reads for waits, and needs no correction either.
+```powershell
+cm status metrics --period <from>:<to>
+```
+
+Bash:
+
+```bash
+cm status metrics --period <from>:<to>
+```
+
+The first line names the period and the iterations whose days overlap it. The members are the work items in those iterations at the end of the period's last day, and the days table runs over the period's days.
+
+### Correct The Work Items
+
+Read the work items the data checks name, and correct them on the server where the team agrees. A line `Finished with no points, counted as 0` names a finished work item with no story points. A line `Finished defects with no severity, counted apart` names a finished Bug with no severity. A line `Finished with no move into a started state, timed from the first revision` names a work item that went to a finished state with no step through a started one. After a correction, run the loads again, as Update The Warehouse gives, then the metrics. A line `Added to the scope after the first day` names the work items that joined the iteration on a later day, which is what the team reads in the burndown, and needs no correction. A line `Past the 85th percentile of cycle time` names the work items that took longest, which the team lead reads for waits, and needs no correction either.
 
 ## Check
 
@@ -75,11 +85,11 @@ Run the command again on the same warehouse and the figures are the same. The wa
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as in the first step |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as Update The Warehouse gives |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `Iteration <iteration-path> is not in the warehouse's dim_iteration` | The path is misspelled, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |
-| `Iteration <iteration-path> has no start or finish day; set its days on the server, then load the work items, export them, and load the warehouse again` | The iteration has no days on the server | Have a project administrator set its days, then run the first step again |
+| `Iteration <iteration-path> has no start or finish day; set its days on the server, then load the work items, export them, and load the warehouse again` | The iteration has no days on the server | Have a project administrator set its days, then run Update The Warehouse again |
 | `--period has to be two days, YYYY-MM-DD:YYYY-MM-DD`, or `--period has to start on or before the day it ends` | The period is written another way, or its days are the wrong way round | Write the first day, a colon, and the last day |
-| `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Check the days, or set the iterations' days on the server and run the first step again |
+| `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Check the days, or set the iterations' days on the server and run Update The Warehouse again |
 | `The warehouse's last facts load, <time>, is before <from>`, where `<from>` is the first day of the iteration or the period | The iteration, or a period that overlaps an iteration with days, starts after the last facts load | Load the facts again on or after the first day |
 | `Members: 0` on the second line | No work item is in the iteration and the area at the end of its last day | Check the area path's spelling against a work item's Area field |

@@ -6,69 +6,77 @@ Make the wheel folder, which is the folder the kit installs from. It has the kit
 
 - A copy of the kit's repository on the computer.
 - Python 3.12 or later on the computer.
-- An internet connection, or a package index the computer can reach. The build downloads `setuptools`, the tool that makes the wheel, and the download step fetches the wheel the kit installs with.
+- An internet connection, or a package index the computer can reach. The build downloads `setuptools`, the tool that makes the wheel, and Download The TDS Client Wheel fetches the wheel the kit installs with.
 
 ## Steps
 
-1. Go to the repository. `<kit-repository>` is the folder your copy of the repository is in.
+### Go To The Repository
 
-   PowerShell:
+Go to the repository. `<kit-repository>` is the folder your copy of the repository is in.
 
-   ```powershell
-   cd <kit-repository>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cd <kit-repository>
+```
 
-   ```bash
-   cd <kit-repository>
-   ```
+Bash:
 
-2. Build the wheel. Where the computer reaches a package index of your organization and not the internet, add `--index-url <index-address>` to this command and to the download commands, where `<index-address>` is the address of that index.
+```bash
+cd <kit-repository>
+```
 
-   PowerShell:
+### Build The Wheel
 
-   ```powershell
-   py -m pip wheel . --no-deps --wheel-dir dist
-   ```
+Build the wheel. Where the computer reaches a package index of your organization and not the internet, add `--index-url <index-address>` to this command and to the command under Download The TDS Client Wheel, where `<index-address>` is the address of that index.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   python3 -m pip wheel . --no-deps --wheel-dir dist
-   ```
+```powershell
+py -m pip wheel . --no-deps --wheel-dir dist
+```
 
-   The output has the line `Successfully built cm-kit` at or near its end. The wheel is in the `dist` folder, named `cm_kit-<version>-py3-none-any.whl`, where `<version>` is the kit's version. The build leaves `build` and `cm_kit.egg-info` beside it in the repository's folder, which you can delete, or build from a copy of the repository.
+Bash:
 
-3. Copy the wheel to the wheel folder. `<wheel-folder>` is that folder, on this computer or on a drive you take to the other one.
+```bash
+python3 -m pip wheel . --no-deps --wheel-dir dist
+```
 
-   PowerShell:
+The output has the line `Successfully built cm-kit` at or near its end. The wheel is in the `dist` folder, named `cm_kit-<version>-py3-none-any.whl`, where `<version>` is the kit's version. The build leaves `build` and `cm_kit.egg-info` beside it in the repository's folder, which you can delete, or build from a copy of the repository.
 
-   ```powershell
-   Copy-Item dist\cm_kit-*.whl <wheel-folder>
-   ```
+### Copy The Wheel
 
-   Bash:
+Copy the wheel to the wheel folder. `<wheel-folder>` is that folder, on this computer or on a drive you take to the other one.
 
-   ```bash
-   cp dist/cm_kit-*.whl <wheel-folder>
-   ```
+PowerShell:
 
-4. Download the wheel of `python-tds`, the client the warehouse commands reach SQL Server with. It is the one package the kit installs with, and its one wheel installs on Windows and on Linux. `--only-binary=:all:` asks for a wheel that is already built.
+```powershell
+Copy-Item dist\cm_kit-*.whl <wheel-folder>
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   py -m pip download python-tds --only-binary=:all: --dest <wheel-folder>
-   ```
+```bash
+cp dist/cm_kit-*.whl <wheel-folder>
+```
 
-   Bash:
+### Download The TDS Client Wheel
 
-   ```bash
-   python3 -m pip download python-tds --only-binary=:all: --dest <wheel-folder>
-   ```
+Download the wheel of `python-tds`, the client the warehouse commands reach SQL Server with. It is the one package the kit installs with, and its one wheel installs on Windows and on Linux. `--only-binary=:all:` asks for a wheel that is already built.
 
-   The output ends with the line `Successfully downloaded python-tds`.
+PowerShell:
+
+```powershell
+py -m pip download python-tds --only-binary=:all: --dest <wheel-folder>
+```
+
+Bash:
+
+```bash
+python3 -m pip download python-tds --only-binary=:all: --dest <wheel-folder>
+```
+
+The output ends with the line `Successfully downloaded python-tds`.
 
 ## Check
 
@@ -96,4 +104,4 @@ Build the folder again when the repository changes. A wheel built before a modul
 | --- | --- | --- |
 | `No matching distribution found for setuptools` | The computer cannot reach a package index | Build on a computer with an internet connection. Where you have a package index of your own, add `--index-url` and its address to the build command |
 | `Directory '.' is not installable` | The terminal is in another folder than the repository | Go to `<kit-repository>` and run the build again |
-| `either --no-deps must be set, or --only-binary=:all: must be set` | A download command lacks `--only-binary=:all:` | Run the download again as the step gives it |
+| `either --no-deps must be set, or --only-binary=:all: must be set` | A download command lacks `--only-binary=:all:` | Run the download again as Download The TDS Client Wheel gives it |

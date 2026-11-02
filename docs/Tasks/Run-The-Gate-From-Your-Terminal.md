@@ -10,35 +10,39 @@ Judge one commit of the integration branch, and the commits beneath it, the way 
 
 ## Steps
 
-1. List the branch, and take the id of the commit from the `Commit` column. The newest commit is the first row. The eight characters the list prints are enough for the next step.
+### List The Branch
 
-   PowerShell:
+List the branch, and take the id of the commit from the `Commit` column. The newest commit is the first row. The eight characters the list prints are enough for Run The Gate.
 
-   ```powershell
-   cm change list
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm change list
+```
 
-   ```bash
-   cm change list
-   ```
+Bash:
 
-2. Run the gate on that commit. `<sha>` is the commit's id from the list.
+```bash
+cm change list
+```
 
-   PowerShell:
+### Run The Gate
 
-   ```powershell
-   cm pipeline gate --commit <sha>
-   ```
+Run the gate on that commit. `<sha>` is the commit's id from the list.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm pipeline gate --commit <sha>
-   ```
+```powershell
+cm pipeline gate --commit <sha>
+```
 
-   The gate loads the work items and the branch, then prints the commit's row. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and those rows. Where the folder has a `cm-decisions.json`, it prints `Decisions:` with what it read from the file. The last line starts with `Evidence:` and gives the path of the file the gate wrote.
+Bash:
+
+```bash
+cm pipeline gate --commit <sha>
+```
+
+The gate loads the work items and the branch, then prints the commit's row. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and those rows. Where the folder has a `cm-decisions.json`, it prints `Decisions:` with what it read from the file. The last line starts with `Evidence:` and gives the path of the file the gate wrote.
 
 ## Check
 

@@ -11,46 +11,52 @@ Load the reviews of document revisions, and list the revisions with the state of
 
 ## Steps
 
-1. Add a row for the review to the reviews sheet, and save the sheet as a CSV file. The first row of the sheet has these column names.
+### Add The Review To The Sheet
 
-   ```text
-   Document,Revision,Reviewer,Reviewed On,Comments,Open
-   SRS-1,B,R. Diaz,2026-09-25,3,0
-   ```
+Add a row for the review to the reviews sheet, and save the sheet as a CSV file. The first row of the sheet has these column names.
 
-   When a reviewer's open comments are closed later, add a row for that later day with the count then open. Leave the earlier row as it is. To correct a count that was typed wrong, change it in the row and load the sheet again. The report names the review on its `Corrected` line.
+```text
+Document,Revision,Reviewer,Reviewed On,Comments,Open
+SRS-1,B,R. Diaz,2026-09-25,3,0
+```
 
-2. Load the sheet. `<reviews-file>` is the path of the CSV file. A review of a revision that is not registered yet is kept, and shows in the list once the revision is registered.
+When a reviewer's open comments are closed later, add a row for that later day with the count then open. Leave the earlier row as it is. To correct a count that was typed wrong, change it in the row and load the sheet again. The report names the review on its `Corrected` line.
 
-   PowerShell:
+### Load The Sheet
 
-   ```powershell
-   cm document reviews <reviews-file>
-   ```
+Load the sheet. `<reviews-file>` is the path of the CSV file. A review of a revision that is not registered yet is kept, and shows in the list once the revision is registered.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm document reviews <reviews-file>
-   ```
+```powershell
+cm document reviews <reviews-file>
+```
 
-   The kit prints a report. The `New` line counts the reviews it wrote, and the `Already loaded` line counts the ones it had.
+Bash:
 
-3. List the revisions.
+```bash
+cm document reviews <reviews-file>
+```
 
-   PowerShell:
+The kit prints a report. The `New` line counts the reviews it wrote, and the `Already loaded` line counts the ones it had.
 
-   ```powershell
-   cm document list
-   ```
+### List The Revisions
 
-   Bash:
+List the revisions.
 
-   ```bash
-   cm document list
-   ```
+PowerShell:
 
-   The kit prints one row for a registered revision, with the count of its reviews, the comments still open, and the review state. The `Reviews` column counts each row loaded for the revision, a reviewer's later row included. So a revision with two reviewers reads `3` once one of them has a later row. The `Open comments` and `Review state` columns give the state of the review.
+```powershell
+cm document list
+```
+
+Bash:
+
+```bash
+cm document list
+```
+
+The kit prints one row for a registered revision, with the count of its reviews, the comments still open, and the review state. The `Reviews` column counts each row loaded for the revision, a reviewer's later row included. So a revision with two reviewers reads `3` once one of them has a later row. The `Open comments` and `Review state` columns give the state of the review.
 
 ## Check
 

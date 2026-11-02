@@ -8,61 +8,73 @@ Make a change record for a shared service, see what the change reaches, and conf
 - The workspace folder, with the register loaded and the `service` section in the settings file. [Register The Shared Services](Register-The-Shared-Services.md) and [Settings File](../Reference/Settings-File.md) cover them.
 - A personal access token with the scope Work Items (Read) in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the work item load.
 
-The person who makes the change does the steps on the server. The configuration management lead runs the kit commands, the impact list in the first step among them, and gives the person the result.
+The person who makes the change does the steps on the server. The configuration management lead runs the kit commands, the impact list under List The Affected Services among them, and gives the person the result.
 
 ## Steps
 
-1. Before making the change record, list the services it reaches. `<service>` is the name of the service you mean to change. Put quotation marks round a name with a space in it.
+### List The Affected Services
 
-   PowerShell:
+Before making the change record, list the services it reaches. `<service>` is the name of the service you mean to change. Put quotation marks round a name with a space in it.
 
-   ```powershell
-   cm service impact <service>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm service impact <service>
+```
 
-   ```bash
-   cm service impact <service>
-   ```
+Bash:
 
-   The kit prints one row for a service that depends on yours, with its criticality and the path from it to your service. It prints `(no rows)` when no service depends on yours.
+```bash
+cm service impact <service>
+```
 
-2. On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, as [Change](../Overviews/Change.md) says, and the change status report would list it.
+The kit prints one row for a service that depends on yours, with its criticality and the path from it to your service. It prints `(no rows)` when no service depends on yours.
 
-3. In the field that names the service, choose or type the service's name. On a service change that field can be another one than on a request. It is the field the `change_field` line of the settings file names, or the `service_field` line where the file has no `change_field`.
+### Create The Change Record
 
-4. In the type's long text field, which the form calls `Description` on most types and `Repro Steps` on a Bug, say what changes and when. Say how long the service is down, how the change is backed out, and the risk. Name the services from the first step that the change reaches. Save the work item.
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, as [Change](../Overviews/Change.md) says, and the change status report would list it.
 
-5. The change board decides. A member of the board moves the work item to the approved state on the server, which records the member and the time. The server can refuse the move until the fields required for approval are filled in, and its message names the field. Where the server refuses the move with `The field 'State' contains the value 'Approved' that is not in the list of supported values`, a process rule limits the move to a group the member is outside, and the Failures table gives what to do.
+### Name The Service
 
-6. The configuration management lead loads the work items and lists the requests and changes.
+In the field that names the service, choose or type the service's name. On a service change that field can be another one than on a request. It is the field the `change_field` line of the settings file names, or the `service_field` line where the file has no `change_field`.
 
-   PowerShell:
+### Describe The Change
 
-   ```powershell
-   cm record load work-items
-   ```
+In the type's long text field, which the form calls `Description` on most types and `Repro Steps` on a Bug, say what changes and when. Say how long the service is down, how the change is backed out, and the risk. Name the services the change reaches, from List The Affected Services. Save the work item.
 
-   Bash:
+### Approve The Change
 
-   ```bash
-   cm record load work-items
-   ```
+The change board decides. A member of the board moves the work item to the approved state on the server, which records the member and the time. The server can refuse the move until the fields required for approval are filled in, and its message names the field. Where the server refuses the move with `The field 'State' contains the value 'Approved' that is not in the list of supported values`, a process rule limits the move to a group the member is outside, and the Failures table gives what to do.
 
-   PowerShell:
+### List The Changes
 
-   ```powershell
-   cm service requests
-   ```
+The configuration management lead loads the work items and lists the requests and changes.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm service requests
-   ```
+```powershell
+cm record load work-items
+```
 
-   The row of the change has `change` in the `Kind` column. Once it is approved, the `Decided by` and `Decided at` columns give the board member and the time. The kit prints the table in the terminal alone, so copy it where you keep the day's reports.
+Bash:
+
+```bash
+cm record load work-items
+```
+
+PowerShell:
+
+```powershell
+cm service requests
+```
+
+Bash:
+
+```bash
+cm service requests
+```
+
+The row of the change has `change` in the `Kind` column. Once it is approved, the `Decided by` and `Decided at` columns give the board member and the time. The kit prints the table in the terminal alone, so copy it where you keep the day's reports.
 
 ## Check
 

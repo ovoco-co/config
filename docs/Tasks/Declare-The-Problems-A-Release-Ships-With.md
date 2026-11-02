@@ -10,55 +10,63 @@ Record, once, the problems open on the release's day, which the release's Softwa
 
 ## Steps
 
-1. Load the work items, as [Load The Work Items](Load-The-Work-Items.md) gives, so the store has each problem's state on the release's day and now.
+### Load The Work Items
 
-2. Check the declaration as a dry run. `<tag>` is the release's tag. The kit reads the problems, and the store is left as it was.
+Load the work items, as [Load The Work Items](Load-The-Work-Items.md) gives, so the store has each problem's state on the release's day and now.
 
-   PowerShell:
+### Try The Declaration
 
-   ```powershell
-   cm release problems <tag> --dry-run
-   ```
+Check the declaration as a dry run. `<tag>` is the release's tag. The kit reads the problems, and the store is left as it was.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm release problems <tag> --dry-run
-   ```
+```powershell
+cm release problems <tag> --dry-run
+```
 
-   The first line reads `Problems of`, the tag, `to declare, as open on`, then the release's day and whether it is the day of the baseline's confirmation or of its tag. The second line gives the count. A table follows with one row for each problem. [Reports](../Reference/Reports.md) gives its columns under Problem Declaration. A line `Duplicates left out:` names each work item marked a Duplicate of another, which the declaration leaves out. Where a problem is missing, or one is listed that the team closed, correct it on the server, load the work items again, and run the dry run again.
+Bash:
 
-3. Declare the problems.
+```bash
+cm release problems <tag> --dry-run
+```
 
-   PowerShell:
+The first line reads `Problems of`, the tag, `to declare, as open on`, then the release's day and whether it is the day of the baseline's confirmation or of its tag. The second line gives the count. A table follows with one row for each problem. [Reports](../Reference/Reports.md) gives its columns under Problem Declaration. A line `Duplicates left out:` names each work item marked a Duplicate of another, which the declaration leaves out. Where a problem is missing, or one is listed that the team closed, correct it on the server, load the work items again, and run the dry run again.
 
-   ```powershell
-   cm release problems <tag>
-   ```
+### Declare The Problems
 
-   Bash:
+Declare the problems.
 
-   ```bash
-   cm release problems <tag>
-   ```
+PowerShell:
 
-   The report is the dry run's, with `declared` in place of `to declare`. A release with no open problem on its day reads `Problems: none open on`, then the day. The declaration is recorded once and kept as it was, since it is what the customer was told.
+```powershell
+cm release problems <tag>
+```
 
-4. Read the declaration later, beside each problem's state now. Load the work items first, as in the first step, so the states now are current.
+Bash:
 
-   PowerShell:
+```bash
+cm release problems <tag>
+```
 
-   ```powershell
-   cm release problems <tag>
-   ```
+The report is the dry run's, with `declared` in place of `to declare`. A release with no open problem on its day reads `Problems: none open on`, then the day. The declaration is recorded once and kept as it was, since it is what the customer was told.
 
-   Bash:
+### Read The Declaration
 
-   ```bash
-   cm release problems <tag>
-   ```
+Read the declaration later, beside each problem's state now. Load the work items first, as under Load The Work Items, so the states now are current.
 
-   The first line reads the tag, `declared its problems on`, the day, and that the store is left as it was. The table gains a `State now` column.
+PowerShell:
+
+```powershell
+cm release problems <tag>
+```
+
+Bash:
+
+```bash
+cm release problems <tag>
+```
+
+The first line reads the tag, `declared its problems on`, the day, and that the store is left as it was. The table gains a `State now` column.
 
 ## Check
 

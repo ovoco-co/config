@@ -10,70 +10,80 @@ Have the computer load the record and run the branch check at a set time, so a p
 
 ## Steps
 
-1. Make a script file with these lines. `<kit-env>` is the folder of the kit's virtual environment, and `<workspace-folder>` is the workspace folder. The script names the kit by its full path, since a scheduled job has no activated environment. Save it in the workspace folder, as `cm-checks.ps1` for PowerShell or `cm-checks.sh` for Bash.
+### Write The Script
 
-   PowerShell:
+Make a script file with these lines. `<kit-env>` is the folder of the kit's virtual environment, and `<workspace-folder>` is the workspace folder. The script names the kit by its full path, since a scheduled job has no activated environment. Save it in the workspace folder, as `cm-checks.ps1` for PowerShell or `cm-checks.sh` for Bash.
 
-   ```powershell
-   $cm = "<kit-env>\Scripts\cm"
-   & $cm --workspace "<workspace-folder>" record load work-items
-   if ($LASTEXITCODE -ge 2) { exit 2 }
-   & $cm --workspace "<workspace-folder>" record load code
-   if ($LASTEXITCODE -ge 2) { exit 2 }
-   & $cm --workspace "<workspace-folder>" change list
-   exit $LASTEXITCODE
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+$cm = "<kit-env>\Scripts\cm"
+& $cm --workspace "<workspace-folder>" record load work-items
+if ($LASTEXITCODE -ge 2) { exit 2 }
+& $cm --workspace "<workspace-folder>" record load code
+if ($LASTEXITCODE -ge 2) { exit 2 }
+& $cm --workspace "<workspace-folder>" change list
+exit $LASTEXITCODE
+```
 
-   ```bash
-   cm="<kit-env>/bin/cm"
-   "$cm" --workspace "<workspace-folder>" record load work-items
-   [ $? -ge 2 ] && exit 2
-   "$cm" --workspace "<workspace-folder>" record load code
-   [ $? -ge 2 ] && exit 2
-   "$cm" --workspace "<workspace-folder>" change list
-   ```
+Bash:
 
-   The script stops with exit code 2 when a load could not run, such as when the token has expired. That way it does not go on to check a store that is out of date. Otherwise it ends with the exit code of the branch check, which is 1 when a commit needs a person. A load that ran and ends with code 1 has loaded the record and named an item in its report, such as a work item deleted on the server. The script goes on from it, so read the load reports under `output/reports` now and then.
+```bash
+cm="<kit-env>/bin/cm"
+"$cm" --workspace "<workspace-folder>" record load work-items
+[ $? -ge 2 ] && exit 2
+"$cm" --workspace "<workspace-folder>" record load code
+[ $? -ge 2 ] && exit 2
+"$cm" --workspace "<workspace-folder>" change list
+```
 
-2. Run the script once by hand, with the terminal in the workspace folder and the token in the `CM_TOKEN` environment variable. `<token>` is the token's text.
+The script stops with exit code 2 when a load could not run, such as when the token has expired. That way it does not go on to check a store that is out of date. Otherwise it ends with the exit code of the branch check, which is 1 when a commit needs a person. A load that ran and ends with code 1 has loaded the record and named an item in its report, such as a work item deleted on the server. The script goes on from it, so read the load reports under `output/reports` now and then.
 
-   PowerShell:
+### Run The Script By Hand
 
-   ```powershell
-   $env:<token-variable> = "<token>"
-   .\cm-checks.ps1
-   ```
+Run the script once by hand, with the terminal in the workspace folder and the token in the `CM_TOKEN` environment variable. `<token>` is the token's text.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   export <token-variable>=<token>
-   sh cm-checks.sh
-   ```
+```powershell
+$env:<token-variable> = "<token>"
+.\cm-checks.ps1
+```
 
-   The kit prints both load reports, then the branch list.
+Bash:
 
-3. Give the account the schedule runs as the `CM_TOKEN` variable. Keep the token out of the script file. On Windows, set the variable for your account in the System Properties, under Environment Variables, where it lasts across sessions. On Linux, cron reads no profile, so put a line that reads `export CM_TOKEN=`, then the token, in a file that only your account can read. `<token-file>` is that file's path.
+```bash
+export <token-variable>=<token>
+sh cm-checks.sh
+```
 
-4. Add the script to the scheduler. These lines run it each day at 6:00 AM. On Windows the task runs while you are signed in. On Linux, add the line with `crontab -e`.
+The kit prints both load reports, then the branch list.
 
-   PowerShell:
+### Give The Account The Token
 
-   ```powershell
-   schtasks /Create /TN "cm checks" /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File <workspace-folder>\cm-checks.ps1" /SC DAILY /ST 06:00
-   ```
+Give the account the schedule runs as the `CM_TOKEN` variable. Keep the token out of the script file. On Windows, set the variable for your account in the System Properties, under Environment Variables, where it lasts across sessions. On Linux, cron reads no profile, so put a line that reads `export CM_TOKEN=`, then the token, in a file that only your account can read. `<token-file>` is that file's path.
 
-   Bash:
+### Schedule The Script
 
-   ```bash
-   0 6 * * * . <token-file>; sh <workspace-folder>/cm-checks.sh
-   ```
+Add the script to the scheduler. These lines run it each day at 6:00 AM. On Windows the task runs while you are signed in. On Linux, add the line with `crontab -e`.
 
-   On Windows, `schtasks /Query /TN "cm checks" /V /FO LIST` shows the time of the last run and its result, which is the script's exit code.
+PowerShell:
 
-5. Have the scheduler tell you when the script ends with a code other than 0, by the means your scheduler has. Record the control day first, as [Record The Control Change](Record-The-Control-Change.md) shows. Without it the commit that started the repository reads `unauthorized`, and the script ends with 1 on each run. A commit pushed without a pull request has the same effect until it is accepted, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows.
+```powershell
+schtasks /Create /TN "cm checks" /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File <workspace-folder>\cm-checks.ps1" /SC DAILY /ST 06:00
+```
+
+Bash:
+
+```bash
+0 6 * * * . <token-file>; sh <workspace-folder>/cm-checks.sh
+```
+
+On Windows, `schtasks /Query /TN "cm checks" /V /FO LIST` shows the time of the last run and its result, which is the script's exit code.
+
+### Report A Failed Run
+
+Have the scheduler tell you when the script ends with a code other than 0, by the means your scheduler has. Record the control day first, as [Record The Control Change](Record-The-Control-Change.md) shows. Without it the commit that started the repository reads `unauthorized`, and the script ends with 1 on each run. A commit pushed without a pull request has the same effect until it is accepted, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows.
 
 ## Check
 

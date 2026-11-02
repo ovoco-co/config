@@ -133,6 +133,6 @@ The check exits 0 when the release may ship, 1 when it may not, and 2 when it ca
 | --- | --- | --- |
 | `The build has no tag: pass --tag, or run the check in a build that a tag starts` | The build was started from a branch, or the check ran outside a build with no `--tag` | Queue the build on the tag, or give `--tag <tag>` |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load did not return the tag | Check the tag on the server, under Repos, then Tags |
-| `fatal: path 'cm-decisions.json' does not exist`, in the step that takes the decisions file | The integration branch has no decisions file | Bring the decisions to the builds, as the prerequisites give |
+| `fatal: path 'cm-decisions.json' does not exist`, in the build step `Take the decisions file from the integration branch` | The integration branch has no decisions file | Bring the decisions to the builds, as the prerequisites give |
 | `The baseline is not confirmed; the release may not ship`, or `is withdrawn` | The baseline was not confirmed, or the decisions file was written before the confirmation | Confirm the baseline and bring the decisions to the builds again |
 | `cm-decisions.json is not a decisions file for <integration-branch>` | The file is not one the kit wrote | Write it again with `cm governance decisions` |

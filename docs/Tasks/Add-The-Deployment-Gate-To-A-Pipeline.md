@@ -8,7 +8,7 @@ Run the kit's gate before a deploy step, so a build stops when its commit, or a 
 - The pipeline from [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md), or from [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) where the repository runs ATC, with its `cm-token` variable, and `settings.toml` at the top of the repository.
 - `Edit build pipeline` on the pipeline, which [Server Requirements](../Reference/Server-Requirements.md) lists under Permissions.
 - A personal access token in that variable with the scopes Work Items (Read and write) and Code (Read). The gate itself only reads, and Work Items (Read) and Code (Read) are enough for a pipeline that runs the gate and no link step.
-- The id of a commit on the integration branch that a completed pull request brought, for the trial in the first step.
+- The id of a commit on the integration branch that a completed pull request brought, for the trial under Try The Gate From Your Terminal.
 - A branch list in which each row passes, so the gate stops only on new work. [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows the list. Where the control day or an accepted commit makes a row pass, the file `cm-decisions.json` is at the top of the repository, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows.
 
 ## Steps

@@ -13,47 +13,59 @@ The person who asks does the steps on the server. The configuration management l
 
 ## Steps
 
-1. On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project with no work item type of its own for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`, as [Settings File](../Reference/Settings-File.md) gives under Service Section.
+### Create The Request
 
-2. Give the request a title that says what you need.
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project with no work item type of its own for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`, as [Settings File](../Reference/Settings-File.md) gives under Service Section.
 
-3. In the field that names the service, choose or type the service's name.
+### Title The Request
 
-4. In the type's long text field, say what you need and why. The form calls that field `Description` on most types and `Repro Steps` on a Bug. Fill in each other field the form marks as required, then save the work item.
+Give the request a title that says what you need.
 
-   The service's owner picks the request up from there.
+### Name The Service
 
-5. The configuration management lead loads the work items. The load needs the token.
+In the field that names the service, choose or type the service's name.
 
-   PowerShell:
+### Describe The Need
 
-   ```powershell
-   cm record load work-items
-   ```
+In the type's long text field, say what you need and why. The form calls that field `Description` on most types and `Repro Steps` on a Bug. Fill in each other field the form marks as required, then save the work item.
 
-   Bash:
+The service's owner picks the request up from there.
 
-   ```bash
-   cm record load work-items
-   ```
+### Load The Work Items
 
-   The kit prints the load report.
+The configuration management lead loads the work items. The load needs the token.
 
-6. The lead lists the requests and changes.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm record load work-items
+```
 
-   ```powershell
-   cm service requests
-   ```
+Bash:
 
-   Bash:
+```bash
+cm record load work-items
+```
 
-   ```bash
-   cm service requests
-   ```
+The kit prints the load report.
 
-   The kit prints one row for a service request or a service change, with the service it names, its state, and a finding. The last line, `File:`, gives the CSV file the kit wrote under `output/reports`, which you keep with the day's reports.
+### List The Requests
+
+The lead lists the requests and changes.
+
+PowerShell:
+
+```powershell
+cm service requests
+```
+
+Bash:
+
+```bash
+cm service requests
+```
+
+The kit prints one row for a service request or a service change, with the service it names, its state, and a finding. The last line, `File:`, gives the CSV file the kit wrote under `output/reports`, which you keep with the day's reports.
 
 ## Check
 

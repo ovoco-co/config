@@ -9,53 +9,59 @@ Bring a store up to a later version of the kit, which can keep record types the 
 
 ## Steps
 
-1. Install the later wheel over the one you have. The `--force-reinstall` option replaces the installed kit even where the wheel has the same version number. `<kit-env>` is the folder of the kit's virtual environment, and `<wheel-folder>` is the folder the later wheel is in.
+### Install The Later Wheel
 
-   PowerShell:
+Install the later wheel over the one you have. The `--force-reinstall` option replaces the installed kit even where the wheel has the same version number. `<kit-env>` is the folder of the kit's virtual environment, and `<wheel-folder>` is the folder the later wheel is in.
 
-   ```powershell
-   <kit-env>\Scripts\pip install --force-reinstall --no-index --find-links <wheel-folder> cm-kit
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+<kit-env>\Scripts\pip install --force-reinstall --no-index --find-links <wheel-folder> cm-kit
+```
 
-   ```bash
-   <kit-env>/bin/pip install --force-reinstall --no-index --find-links <wheel-folder> cm-kit
-   ```
+Bash:
 
-   The output has the line `Successfully installed cm-kit-<version>` at or near its end.
+```bash
+<kit-env>/bin/pip install --force-reinstall --no-index --find-links <wheel-folder> cm-kit
+```
 
-2. Add the tables the store lacks.
+The output has the line `Successfully installed cm-kit-<version>` at or near its end.
 
-   PowerShell:
+### Add The Missing Tables
 
-   ```powershell
-   cm record create
-   ```
+Add the tables the store lacks.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record create
-   ```
+```powershell
+cm record create
+```
 
-   The kit prints `record.db exists; added`, then the count of record types it added, and of columns where it added any. It prints `record.db exists; nothing changed` when the store already has each table and column. Most commands add a missing table as they start, so the store may have the tables already when you reach this step.
+Bash:
 
-3. Read the status.
+```bash
+cm record create
+```
 
-   PowerShell:
+The kit prints `record.db exists; added`, then the count of record types it added, and of columns where it added any. It prints `record.db exists; nothing changed` when the store already has each table and column. Most commands add a missing table as they start, so the store may have the tables already when you reach this step.
 
-   ```powershell
-   cm record status
-   ```
+### Read The Status
 
-   Bash:
+Read the status.
 
-   ```bash
-   cm record status
-   ```
+PowerShell:
 
-   The kit prints one row for a record type. A record type that was added has `0` in its `Rows` column.
+```powershell
+cm record status
+```
+
+Bash:
+
+```bash
+cm record status
+```
+
+The kit prints one row for a record type. A record type that was added has `0` in its `Rows` column.
 
 ## Check
 

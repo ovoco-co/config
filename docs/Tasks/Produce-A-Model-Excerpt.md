@@ -11,99 +11,111 @@ List the components and interfaces a change touched, and write their names to a 
 
 ## Steps
 
-1. Load the work items, then the commits and pull requests.
+### Load The Changes
 
-   PowerShell:
+Load the work items, then the commits and pull requests.
 
-   ```powershell
-   cm record load work-items
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm record load work-items
+```
 
-   ```bash
-   cm record load work-items
-   ```
+Bash:
 
-   PowerShell:
+```bash
+cm record load work-items
+```
 
-   ```powershell
-   cm record load code
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm record load code
+```
 
-   ```bash
-   cm record load code
-   ```
+Bash:
 
-   The kit prints a load report after each.
+```bash
+cm record load code
+```
 
-2. Load the files the commits changed.
+The kit prints a load report after each.
 
-   PowerShell:
+### Load The Files
 
-   ```powershell
-   cm record load files
-   ```
+Load the files the commits changed.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load files
-   ```
+```powershell
+cm record load files
+```
 
-   The kit prints a report. Its `New` line counts the commits it read and the files it wrote. A commit read by an earlier load is left alone.
+Bash:
 
-3. List the change's components. `<change-id>` is the change's id.
+```bash
+cm record load files
+```
 
-   PowerShell:
+The kit prints a report. Its `New` line counts the commits it read and the files it wrote. A commit read by an earlier load is left alone.
 
-   ```powershell
-   cm excerpt components <change-id>
-   ```
+### List The Components
 
-   Bash:
+List the change's components. `<change-id>` is the change's id.
 
-   ```bash
-   cm excerpt components <change-id>
-   ```
+PowerShell:
 
-   The kit prints a table with a row for a component, with the count of files the change touched in it, then a row for an interface that has one of those components on either side. The table's `Note` column is empty until a component is marked, and then reads `not affected:`, the team lead's reason, and the team lead's name in brackets. Under the table, the `Unmapped files` line reads `none`, and the `File` line gives the path of the names file.
+```powershell
+cm excerpt components <change-id>
+```
 
-4. Have the team lead read the list. Where the team lead is not at your screen, save the printed table from the terminal and send it. Where the team lead finds a component the change does not affect, mark it. `<component>` is the component's name, `<reason>` is the team lead's reason, and `<name>` is the team lead's name. Put quotation marks round a value with a space in it.
+Bash:
 
-   PowerShell:
+```bash
+cm excerpt components <change-id>
+```
 
-   ```powershell
-   cm excerpt mark <change-id> <component> --reason <reason> --by <name>
-   ```
+The kit prints a table with a row for a component, with the count of files the change touched in it, then a row for an interface that has one of those components on either side. The table's `Note` column is empty until a component is marked, and then reads `not affected:`, the team lead's reason, and the team lead's name in brackets. Under the table, the `Unmapped files` line reads `none`, and the `File` line gives the path of the names file.
 
-   Bash:
+### Review The Components
 
-   ```bash
-   cm excerpt mark <change-id> <component> --reason <reason> --by <name>
-   ```
+Have the team lead read the list. Where the team lead is not at your screen, save the printed table from the terminal and send it. Where the team lead finds a component the change does not affect, mark it. `<component>` is the component's name, `<reason>` is the team lead's reason, and `<name>` is the team lead's name. Put quotation marks round a value with a space in it.
 
-   The kit prints the component's name as the map spells it, then `marked as not affected by change`, then the id. Capital letters in the name you type do not matter. A second mark of the same component on the same change takes the place of the first, with its reason and name, and the line ends with `in place of the mark by`, the first mark's name, and its reason.
+PowerShell:
 
-5. After a mark, list the components again, so the names file leaves the marked component out.
+```powershell
+cm excerpt mark <change-id> <component> --reason <reason> --by <name>
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm excerpt components <change-id>
-   ```
+```bash
+cm excerpt mark <change-id> <component> --reason <reason> --by <name>
+```
 
-   Bash:
+The kit prints the component's name as the map spells it, then `marked as not affected by change`, then the id. Capital letters in the name you type do not matter. A second mark of the same component on the same change takes the place of the first, with its reason and name, and the line ends with `in place of the mark by`, the first mark's name, and its reason.
 
-   ```bash
-   cm excerpt components <change-id>
-   ```
+### List The Components Again
 
-   The kit prints the table again, with the marked component's `Note` filled in, and the `File` line gives the path of a names file that leaves that component out.
+After a mark, list the components again, so the names file leaves the marked component out.
 
-6. Send the newest names file to the systems engineering lead, who extracts those components and interfaces from the architecture model as an excerpt. The file names an interface and not the component on each side, so send the interfaces sheet with it where the systems engineering lead needs the sides. Where the file has to cross to another network, move it as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) shows.
+PowerShell:
+
+```powershell
+cm excerpt components <change-id>
+```
+
+Bash:
+
+```bash
+cm excerpt components <change-id>
+```
+
+The kit prints the table again, with the marked component's `Note` filled in, and the `File` line gives the path of a names file that leaves that component out.
+
+### Send The Names File
+
+Send the newest names file to the systems engineering lead, who extracts those components and interfaces from the architecture model as an excerpt. The file names an interface and not the component on each side, so send the interfaces sheet with it where the systems engineering lead needs the sides. Where the file has to cross to another network, move it as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) shows.
 
 ## Check
 

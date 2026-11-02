@@ -10,105 +10,117 @@ Copy the kit's record to a safe place, and put a copy back when the record is lo
 
 ## Steps
 
-1. Make the folder for this copy, with a folder named `output` in it. `<backup-folder>` is the folder for this copy, such as a folder named for the day on the backup drive. The command makes both folders, and leaves them as they are where they exist. Without this step, PowerShell copies the store to a file with the folder's name.
+### Make The Backup Folder
 
-   PowerShell:
+Make the folder for this copy, with a folder named `output` in it. `<backup-folder>` is the folder for this copy, such as a folder named for the day on the backup drive. The command makes both folders, and leaves them as they are where they exist. Without this folder, PowerShell copies the store to a file with the folder's name.
 
-   ```powershell
-   New-Item -ItemType Directory -Force <backup-folder>\output
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+New-Item -ItemType Directory -Force <backup-folder>\output
+```
 
-   ```bash
-   mkdir -p <backup-folder>/output
-   ```
+Bash:
 
-   PowerShell prints the folder it made, and Bash prints no line.
+```bash
+mkdir -p <backup-folder>/output
+```
 
-2. Copy the store. `<workspace-folder>` is the workspace folder.
+PowerShell prints the folder it made, and Bash prints no line.
 
-   PowerShell:
+### Copy The Store
 
-   ```powershell
-   Copy-Item <workspace-folder>\record.db <backup-folder>
-   ```
+Copy the store. `<workspace-folder>` is the workspace folder.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cp <workspace-folder>/record.db <backup-folder>
-   ```
+```powershell
+Copy-Item <workspace-folder>\record.db <backup-folder>
+```
 
-   The command prints no line, and the backup folder has `record.db` in it.
+Bash:
 
-3. Copy the evidence files and the transfer manifests into the backup's `output` folder. These are written once and cannot be made again. A workspace folder that has run no gate and no audit has no `evidence` folder, and one that has made no transfer has no `transfers` folder. The command copies each of the two folders that is there.
+```bash
+cp <workspace-folder>/record.db <backup-folder>
+```
 
-   PowerShell:
+The command prints no line, and the backup folder has `record.db` in it.
 
-   ```powershell
-   "evidence", "transfers" | Where-Object { Test-Path <workspace-folder>\output\$_ } | ForEach-Object { Copy-Item -Recurse -Force <workspace-folder>\output\$_ <backup-folder>\output }
-   ```
+### Copy The Output Folders
 
-   Bash:
+Copy the evidence files and the transfer manifests into the backup's `output` folder. These are written once and cannot be made again. A workspace folder that has run no gate and no audit has no `evidence` folder, and one that has made no transfer has no `transfers` folder. The command copies each of the two folders that is there.
 
-   ```bash
-   for f in evidence transfers; do if [ -d <workspace-folder>/output/$f ]; then cp -r <workspace-folder>/output/$f <backup-folder>/output; fi; done
-   ```
+PowerShell:
 
-   The command prints no line. The backup has the kit's evidence files in `output\evidence` and the manifests in `output\transfers`, the same two names they have in the workspace folder. A copy made to the same backup folder a second time takes the place of the first, so use a folder for each day you want to keep.
+```powershell
+"evidence", "transfers" | Where-Object { Test-Path <workspace-folder>\output\$_ } | ForEach-Object { Copy-Item -Recurse -Force <workspace-folder>\output\$_ <backup-folder>\output }
+```
 
-4. Decide whether to copy the report files in `output\reports` too. A load's report file describes one load and is written once. A CSV report can be made again by its command, but the file made again has the time of that run in its name, and its `As of` column gives the time of the loads that ran before it. So keep a report that was filed with an audit or a release with that audit's records. To keep the others as they were printed, copy the folder.
+Bash:
 
-   PowerShell:
+```bash
+for f in evidence transfers; do if [ -d <workspace-folder>/output/$f ]; then cp -r <workspace-folder>/output/$f <backup-folder>/output; fi; done
+```
 
-   ```powershell
-   if (Test-Path <workspace-folder>\output\reports) { Copy-Item -Recurse -Force <workspace-folder>\output\reports <backup-folder>\output }
-   ```
+The command prints no line. The backup has the kit's evidence files in `output\evidence` and the manifests in `output\transfers`, the same two names they have in the workspace folder. A copy made to the same backup folder a second time takes the place of the first, so use a folder for each day you want to keep.
 
-   Bash:
+### Copy The Report Files
 
-   ```bash
-   if [ -d <workspace-folder>/output/reports ]; then cp -r <workspace-folder>/output/reports <backup-folder>/output; fi
-   ```
+Decide whether to copy the report files in `output\reports` too. A load's report file describes one load and is written once. A CSV report can be made again by its command, but the file made again has the time of that run in its name, and its `As of` column gives the time of the loads that ran before it. So keep a report that was filed with an audit or a release with that audit's records. To keep the others as they were printed, copy the folder.
 
-   The command prints no line, and the backup has the report files in `output\reports`.
+PowerShell:
 
-5. Where you run ATC, copy ATC's evidence store, which is written once too. `<evidence-store>` is the folder the `evidence_store` line of the settings file names. A path with no drive on that line is a folder in the workspace folder, so a line that reads `atc-evidence` means `<workspace-folder>\atc-evidence`. Copy the store this way wherever it is, in the workspace folder, on another disk, or on a shared drive.
+```powershell
+if (Test-Path <workspace-folder>\output\reports) { Copy-Item -Recurse -Force <workspace-folder>\output\reports <backup-folder>\output }
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   if (Test-Path <evidence-store>) { New-Item -ItemType Directory -Force <backup-folder>\atc-evidence-store | Out-Null; Copy-Item -Recurse -Force <evidence-store>\* <backup-folder>\atc-evidence-store }
-   ```
+```bash
+if [ -d <workspace-folder>/output/reports ]; then cp -r <workspace-folder>/output/reports <backup-folder>/output; fi
+```
 
-   Bash:
+The command prints no line, and the backup has the report files in `output\reports`.
 
-   ```bash
-   if [ -d <evidence-store> ]; then mkdir -p <backup-folder>/atc-evidence-store && cp -r <evidence-store>/. <backup-folder>/atc-evidence-store; fi
-   ```
+### Copy The ATC Evidence Store
 
-   The command prints no line. The backup has the store's contents in a folder named `atc-evidence-store`, whatever the store's own folder is named. So a store whose folder is named `evidence` stays apart from the kit's evidence files, which are in the backup's `output\evidence`.
+Where you run ATC, copy ATC's evidence store, which is written once too. `<evidence-store>` is the folder the `evidence_store` line of the settings file names. A path with no drive on that line is a folder in the workspace folder, so a line that reads `atc-evidence` means `<workspace-folder>\atc-evidence`. Copy the store this way wherever it is, in the workspace folder, on another disk, or on a shared drive.
 
-   Where the store is on a drive the pipeline engineer backs up, ask the pipeline engineer whether that backup keeps each run. If it does, you can leave this step to that backup.
+PowerShell:
 
-6. Copy `settings.toml` into the backup. With it, the backup can be put back in another folder with no other file at hand.
+```powershell
+if (Test-Path <evidence-store>) { New-Item -ItemType Directory -Force <backup-folder>\atc-evidence-store | Out-Null; Copy-Item -Recurse -Force <evidence-store>\* <backup-folder>\atc-evidence-store }
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   Copy-Item <workspace-folder>\settings.toml <backup-folder>
-   ```
+```bash
+if [ -d <evidence-store> ]; then mkdir -p <backup-folder>/atc-evidence-store && cp -r <evidence-store>/. <backup-folder>/atc-evidence-store; fi
+```
 
-   Bash:
+The command prints no line. The backup has the store's contents in a folder named `atc-evidence-store`, whatever the store's own folder is named. So a store whose folder is named `evidence` stays apart from the kit's evidence files, which are in the backup's `output\evidence`.
 
-   ```bash
-   cp <workspace-folder>/settings.toml <backup-folder>
-   ```
+Where the store is on a drive the pipeline engineer backs up, ask the pipeline engineer whether that backup keeps each run. If it does, you can leave this step to that backup.
 
-   The command prints no line, and the backup folder has `settings.toml` beside `record.db`.
+### Copy The Settings File
 
-   Keep your sheets where you keep your controlled files. They are yours, and the kit does not write them. Copy a delivery bundle that has been given to a receiver, since a bundle built again takes the place of the first on record.
+Copy `settings.toml` into the backup. With it, the backup can be put back in another folder with no other file at hand.
+
+PowerShell:
+
+```powershell
+Copy-Item <workspace-folder>\settings.toml <backup-folder>
+```
+
+Bash:
+
+```bash
+cp <workspace-folder>/settings.toml <backup-folder>
+```
+
+The command prints no line, and the backup folder has `settings.toml` beside `record.db`.
+
+Keep your sheets where you keep your controlled files. They are yours, and the kit does not write them. Copy a delivery bundle that has been given to a receiver, since a bundle built again takes the place of the first on record.
 
 ## Check
 
@@ -307,7 +319,7 @@ Each command prints no line. Run `cm record status` in the workspace folder, whi
 
 Put the copy in a new folder when the first workspace folder is gone, or when its disk is not to be written over. `<restore-folder>` is the new folder.
 
-The backup has `settings.toml` in it from the step that copies it. A backup made without that step lacks the file. Take the file from where you keep your controlled files, and put it in the new folder beside `record.db`.
+The backup has `settings.toml` in it from Copy The Settings File. A backup made without Copy The Settings File lacks the file. Take the file from where you keep your controlled files, and put it in the new folder beside `record.db`.
 
 Make the new folder with its `output` folder, then copy the store and the settings file into it.
 
@@ -389,7 +401,7 @@ sed -i 's|^evidence_store = .*$|evidence_store = "atc-evidence"|' <restore-folde
 
 Each command prints no line. You can change the line in a text editor in place of the last command, as ATC Store Copy shows for the check folder.
 
-ATC's store step goes on writing each build's run to the folder the pipeline names. Tell the pipeline engineer where the store is, so the builds after the restore reach it. The first step of [Use ATC With The Kit](Use-ATC-With-The-Kit.md) says how the pipeline's folder and this line go together.
+ATC's store step goes on writing each build's run to the folder the pipeline names. Tell the pipeline engineer where the store is, so the builds after the restore reach it. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) says under Choose The Evidence Store how the pipeline's folder and this line go together.
 
 Check that the new folder works. The `--workspace` option names the folder, and it comes before the `CM_WORKSPACE` variable where your terminal still has that set to the first folder.
 

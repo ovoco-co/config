@@ -10,71 +10,81 @@ Load the installs the field service representatives reported, then list the site
 
 ## Steps
 
-1. Load the table as a dry run. `<table-file>` is the path of the CSV file.
+### Try The Load
 
-   PowerShell:
+Load the table as a dry run. `<table-file>` is the path of the CSV file.
 
-   ```powershell
-   cm install report <table-file> --dry-run
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm install report <table-file> --dry-run
+```
 
-   ```bash
-   cm install report <table-file> --dry-run
-   ```
+Bash:
 
-   The kit prints a report with the line `Dry run: nothing written`. The `Read` line counts the rows of the table. The `New` line counts the installs the store lacks, and the `Already loaded` line counts the ones it has. The `Corrected` line names an install the store has whose other cells differ in this table, and the load replaces those cells. The `Skipped` line reads `none`, or names a row by its line number with the reason.
+```bash
+cm install report <table-file> --dry-run
+```
 
-2. Correct a skipped row in the table, or ask the person who reported it, and run the dry run again. A real load of a table with a skipped row writes the other rows and exits 1.
+The kit prints a report with the line `Dry run: nothing written`. The `Read` line counts the rows of the table. The `New` line counts the installs the store lacks, and the `Already loaded` line counts the ones it has. The `Corrected` line names an install the store has whose other cells differ in this table, and the load replaces those cells. The `Skipped` line reads `none`, or names a row by its line number with the reason.
 
-3. Load the table.
+### Correct The Skipped Rows
 
-   PowerShell:
+Correct a skipped row in the table, or ask the person who reported it, and run the dry run again. A real load of a table with a skipped row writes the other rows and exits 1.
 
-   ```powershell
-   cm install report <table-file>
-   ```
+### Load The Table
 
-   Bash:
+Load the table.
 
-   ```bash
-   cm install report <table-file>
-   ```
+PowerShell:
 
-   The kit prints the report again, without the dry run line.
+```powershell
+cm install report <table-file>
+```
 
-4. Run the comparison.
+Bash:
 
-   PowerShell:
+```bash
+cm install report <table-file>
+```
 
-   ```powershell
-   cm install compare
-   ```
+The kit prints the report again, without the dry run line.
 
-   Bash:
+### Run The Comparison
 
-   ```bash
-   cm install compare
-   ```
+Run the comparison.
 
-   The first line reads `As of`, then the earlier of the times the sheet and the table were last loaded. The table under it has one row for a site system that differs, with the reason in the `Difference` column. The last line gives the path of the CSV file the kit wrote.
+PowerShell:
 
-5. To see the installs behind a row, list the installs at its site. `<site>` is the site's name.
+```powershell
+cm install compare
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm install list --site <site>
-   ```
+```bash
+cm install compare
+```
 
-   Bash:
+The first line reads `As of`, then the earlier of the times the sheet and the table were last loaded. The table under it has one row for a site system that differs, with the reason in the `Difference` column. The last line gives the path of the CSV file the kit wrote.
 
-   ```bash
-   cm install list --site <site>
-   ```
+### List The Installs At A Site
 
-   The kit prints that site's installs, newest first.
+To see the installs behind a row, list the installs at its site. `<site>` is the site's name.
+
+PowerShell:
+
+```powershell
+cm install list --site <site>
+```
+
+Bash:
+
+```bash
+cm install list --site <site>
+```
+
+The kit prints that site's installs, newest first.
 
 ## Check
 

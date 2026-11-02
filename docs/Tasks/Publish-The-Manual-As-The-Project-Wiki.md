@@ -9,22 +9,30 @@ Show this manual as a wiki in the Azure DevOps Server project, so the team reads
 
 ## Steps
 
-1. On the server, open the project, then Overview, then Wiki.
+### Open The Wiki
 
-2. Select Publish code as wiki. In a project that has a wiki already, the choice is in the menu that opens from the wiki's name at the top of the page list.
+On the server, open the project, then Overview, then Wiki.
 
-3. Fill in the form.
+### Start The Publication
 
-   | Field | Value to choose |
-   | --- | --- |
-   | Repository | The kit's repository |
-   | Branch | The branch the team reads the manual from |
-   | Folder | `/docs` |
-   | Wiki name | A name for the wiki, such as `Kit Manual` |
+Select Publish code as wiki. In a project that has a wiki already, the choice is in the menu that opens from the wiki's name at the top of the page list.
 
-4. Select Publish.
+### Fill In The Form
 
-   The server opens the wiki on the page named Manual.
+Fill in the form.
+
+| Field | Value to choose |
+| --- | --- |
+| Repository | The kit's repository |
+| Branch | The branch the team reads the manual from |
+| Folder | `/docs` |
+| Wiki name | A name for the wiki, such as `Kit Manual` |
+
+### Publish The Wiki
+
+Select Publish.
+
+The server opens the wiki on the page named Manual.
 
 ## Check
 

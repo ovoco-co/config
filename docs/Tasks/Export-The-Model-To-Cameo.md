@@ -8,23 +8,27 @@ Write the kit's own model as files a modeling tool such as Cameo imports. The co
 
 ## Steps
 
-1. Write the files.
+### Write The Files
 
-   PowerShell:
+Write the files.
 
-   ```powershell
-   cm record model
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm record model
+```
 
-   ```bash
-   cm record model
-   ```
+Bash:
 
-   The kit prints the paths of the files it wrote under `output/cameo` in the workspace folder. They are `elements.csv`, `relations.csv`, and `model.xmi`.
+```bash
+cm record model
+```
 
-2. Give the files to the modeler. `model.xmi` is the whole model as one UML file in the XMI format, which the modeler opens with the modeling tool's UML XMI import. The CSV files have the same elements and relations as tables, for a tool's CSV import, where the modeler maps the columns in the tool.
+The kit prints the paths of the files it wrote under `output/cameo` in the workspace folder. They are `elements.csv`, `relations.csv`, and `model.xmi`.
+
+### Give The Files To The Modeler
+
+Give the files to the modeler. `model.xmi` is the whole model as one UML file in the XMI format, which the modeler opens with the modeling tool's UML XMI import. The CSV files have the same elements and relations as tables, for a tool's CSV import, where the modeler maps the columns in the tool.
 
 ## Check
 

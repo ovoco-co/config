@@ -11,109 +11,123 @@ Load the results of a release's security scans, record an exception where one is
 
 ## Steps
 
-1. Make a sheet of the scan results, with these column names in its first row and one row for a tool and a category. Save it as a CSV file. Where each scan tool wrote a SARIF file, skip the sheet and go to the step that loads a SARIF file. Where some tools wrote SARIF files and others gave you counts, put the counts in the sheet, and load the sheet with the SARIF files in the step that loads a SARIF file.
+### Make The Sheet
 
-   ```text
-   Tool,Category,Findings,Scanned On
-   Static scan,I,0,2026-10-10
-   Static scan,II,2,2026-10-10
-   ```
+Make a sheet of the scan results, with these column names in its first row and one row for a tool and a category. Save it as a CSV file. Where each scan tool wrote a SARIF file, skip the sheet and go to Load The SARIF Files. Where some tools wrote SARIF files and others gave you counts, put the counts in the sheet, and load the sheet with the SARIF files under Load The SARIF Files.
 
-2. Load the sheet. `<tag>` is the release's tag, and `<scans-file>` is the path of the CSV file. To try the sheet first, add `--dry-run`.
+```text
+Tool,Category,Findings,Scanned On
+Static scan,I,0,2026-10-10
+Static scan,II,2,2026-10-10
+```
 
-   PowerShell:
+### Load The Sheet
 
-   ```powershell
-   cm release scans <tag> <scans-file>
-   ```
+Load the sheet. `<tag>` is the release's tag, and `<scans-file>` is the path of the CSV file. To try the sheet first, add `--dry-run`.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm release scans <tag> <scans-file>
-   ```
+```powershell
+cm release scans <tag> <scans-file>
+```
 
-   The first line reads `Scans of`, then the tag, then `loaded`. The `Kept` line counts the rows in the store for this release after the load, and the `Skipped` line reads `none`. On a dry run the `Kept` line counts the rows a real run would keep. For a sheet with a skipped row, the first line ends `to load` in place of `loaded`, the report has no `Kept` line, and it has the line `Nothing written: correct the skipped rows and load the sheet again`. On a dry run that line reads `A real run would write nothing: correct the skipped rows first`.
+Bash:
 
-3. Where a scan tool wrote its results as a SARIF file, load that file in place of the sheet. `<scans-file>` is the path of the SARIF file. The kit counts the findings at each level. Where more than one tool wrote a SARIF file, give each file's path after the tag in the one command, since one load replaces the release's scan results. Where you also have a sheet of other tools' counts, give its path in the same command. One load takes one sheet at most, with any number of SARIF files.
+```bash
+cm release scans <tag> <scans-file>
+```
 
-   PowerShell:
+The first line reads `Scans of`, then the tag, then `loaded`. The `Kept` line counts the rows in the store for this release after the load, and the `Skipped` line reads `none`. On a dry run the `Kept` line counts the rows a real run would keep. For a sheet with a skipped row, the first line ends `to load` in place of `loaded`, the report has no `Kept` line, and it has the line `Nothing written: correct the skipped rows and load the sheet again`. On a dry run that line reads `A real run would write nothing: correct the skipped rows first`.
 
-   ```powershell
-   cm release scans <tag> <scans-file> --scanned-on <day>
-   ```
+### Load The SARIF Files
 
-   Bash:
+Where a scan tool wrote its results as a SARIF file, load that file in place of the sheet. `<scans-file>` is the path of the SARIF file. The kit counts the findings at each level. Where more than one tool wrote a SARIF file, give each file's path after the tag in the one command, since one load replaces the release's scan results. Where you also have a sheet of other tools' counts, give its path in the same command. One load takes one sheet at most, with any number of SARIF files.
 
-   ```bash
-   cm release scans <tag> <scans-file> --scanned-on <day>
-   ```
+PowerShell:
 
-   `<day>` is the day of the scan, written as year, month, and day with hyphens. Leave `--scanned-on` out where each run in the file has an end time, since such a run keeps its own day. The report has the same lines as for a sheet.
+```powershell
+cm release scans <tag> <scans-file> --scanned-on <day>
+```
 
-4. Print the state of the release.
+Bash:
 
-   PowerShell:
+```bash
+cm release scans <tag> <scans-file> --scanned-on <day>
+```
 
-   ```powershell
-   cm release status <tag>
-   ```
+`<day>` is the day of the scan, written as year, month, and day with hyphens. Leave `--scanned-on` out where each run in the file has an end time, since such a run keeps its own day. The report has the same lines as for a sheet.
 
-   Bash:
+### Print The Status
 
-   ```bash
-   cm release status <tag>
-   ```
+Print the state of the release.
 
-   The kit prints one row each for the scans, the media, and the promotion. The `Scans` row reads `clear` when no finding is in a blocking category of the sheet or at a blocking level of a SARIF file, and `blocked` when one is.
+PowerShell:
 
-5. Where the scans block the release and the security manager grants an exception, record it. `<name>` is the manager's name, and `<reference>` says where the exception is written down, in quotation marks. Put quotation marks round a name that has a space in it.
+```powershell
+cm release status <tag>
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm release exception <tag> --by <name> --reference <reference>
-   ```
+```bash
+cm release status <tag>
+```
 
-   Bash:
+The kit prints one row each for the scans, the media, and the promotion. The `Scans` row reads `clear` when no finding is in a blocking category of the sheet or at a blocking level of a SARIF file, and `blocked` when one is.
 
-   ```bash
-   cm release exception <tag> --by <name> --reference <reference>
-   ```
+### Record The Exception
 
-   The kit prints `Scan exception for`, the tag, `recorded, by`, and the name.
+Where the scans block the release and the security manager grants an exception, record it. `<name>` is the manager's name, and `<reference>` says where the exception is written down, in quotation marks. Put quotation marks round a name that has a space in it.
 
-6. When the customer decides to promote the release, read the findings first. The kit records a promotion decision only for a release whose baseline is confirmed, which needs findings that let it ship.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm release exception <tag> --by <name> --reference <reference>
+```
 
-   ```powershell
-   cm governance findings <tag>
-   ```
+Bash:
 
-   Bash:
+```bash
+cm release exception <tag> --by <name> --reference <reference>
+```
 
-   ```bash
-   cm governance findings <tag>
-   ```
+The kit prints `Scan exception for`, the tag, `recorded, by`, and the name.
 
-   The last line reads `The release may ship` or `The release may not ship`. [Run The Baseline Audit](Run-The-Baseline-Audit.md) explains the findings.
+### Read The Findings
 
-7. Record the decision as the customer gave it. `<name>` is the name of the person who decided, and `<decision>` is the decision in a few words, in quotation marks. Put quotation marks round a name that has a space in it.
+When the customer decides to promote the release, read the findings first. The kit records a promotion decision only for a release whose baseline is confirmed, which needs findings that let it ship.
 
-   PowerShell:
+PowerShell:
 
-   ```powershell
-   cm release promote <tag> --by <name> --decision <decision>
-   ```
+```powershell
+cm governance findings <tag>
+```
 
-   Bash:
+Bash:
 
-   ```bash
-   cm release promote <tag> --by <name> --decision <decision>
-   ```
+```bash
+cm governance findings <tag>
+```
 
-   The kit prints `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it prints `The baseline of`, the tag, `is not confirmed`, leaves the store as it was, and exits 1. Confirm it as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives, then record the decision. [Governance](../Overviews/Governance.md) lists under Release Readiness the readings a release needs together.
+The last line reads `The release may ship` or `The release may not ship`. [Run The Baseline Audit](Run-The-Baseline-Audit.md) explains the findings.
+
+### Record The Decision
+
+Record the decision as the customer gave it. `<name>` is the name of the person who decided, and `<decision>` is the decision in a few words, in quotation marks. Put quotation marks round a name that has a space in it.
+
+PowerShell:
+
+```powershell
+cm release promote <tag> --by <name> --decision <decision>
+```
+
+Bash:
+
+```bash
+cm release promote <tag> --by <name> --decision <decision>
+```
+
+The kit prints `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it prints `The baseline of`, the tag, `is not confirmed`, leaves the store as it was, and exits 1. Confirm it as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives, then record the decision. [Governance](../Overviews/Governance.md) lists under Release Readiness the readings a release needs together.
 
 ## Check
 
@@ -145,7 +159,7 @@ cm release status <tag>
 
 `cm release status` exits 1 while the `Scans` row reads `blocked`, the `ATC` row reads `failed`, or the `Baseline` row reads other than `confirmed`, and 0 otherwise. The kit records a promotion with the scans `not loaded`; [Governance](../Overviews/Governance.md) lists under Release Readiness what each row reads before a release ships.
 
-Loading a later sheet for the same release replaces its scan results. A later exception or promotion decision replaces the earlier one. A sheet with a skipped row is not loaded at all, as the step that loads the sheet says. The kit names the row, exits 1, and leaves the release's earlier scan results as they were. So a finding with a typing fault in its row cannot drop out and let the release read `clear`. A recorded exception stays with the release when a later sheet is loaded, so a later sheet with a new blocking finding reads `exception` at once. Have the security manager look at the new finding, and record the exception again with a new reference where it still stands.
+Loading a later sheet for the same release replaces its scan results. A later exception or promotion decision replaces the earlier one. A sheet with a skipped row is not loaded at all, as Load The Sheet says. The kit names the row, exits 1, and leaves the release's earlier scan results as they were. So a finding with a typing fault in its row cannot drop out and let the release read `clear`. A recorded exception stays with the release when a later sheet is loaded, so a later sheet with a new blocking finding reads `exception` at once. Have the security manager look at the new finding, and record the exception again with a new reference where it still stands.
 
 ## Failures
 

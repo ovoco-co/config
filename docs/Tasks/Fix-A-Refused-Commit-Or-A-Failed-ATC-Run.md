@@ -9,117 +9,127 @@ Find what ATC objected to, correct it, and commit again. A developer does this w
 
 ## Steps
 
-1. Find the check that failed. Git prints one line for each check, and `Failed` on the one that stopped the commit. The lines under it are that check's output.
+### Find The Failed Check
 
-   ```text
-   [WARNING] Unstaged files detected.
-   [INFO] Stashing unstaged files to .cache/pre-commit/patch1791884751-26755.
-   validate requirements....................................................Failed
-   - hook id: atc-validate-requirements
-   - exit code: 1
+Find the check that failed. Git prints one line for each check, and `Failed` on the one that stopped the commit. The lines under it are that check's output.
 
-   DEBUG: Configuration loaded successfully from atc_config.yaml
-   DEBUG: Resolved log_level=INFO (source=5)
+```text
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to .cache/pre-commit/patch1791884751-26755.
+validate requirements....................................................Failed
+- hook id: atc-validate-requirements
+- exit code: 1
 
-   ERROR: Validation Error(s) in Requirements File at low_level_requirements/CR1001.req.md:
-   ERROR:   - Requirement CR1001-LLR-1 => ATCVR-REQ-0011: Missing or Invalid Verification Method.
-   ERROR:   - Requirement CR1001-LLR-1 => ATCVR-REQ-0012: Missing Verification Method Rationale.
-   CRITICAL: One or more plugins had validation failures that were not skipped. Exiting.
+DEBUG: Configuration loaded successfully from atc_config.yaml
+DEBUG: Resolved log_level=INFO (source=5)
 
-   validate test cases......................................................Passed
-   validate test procedures.................................................Passed
-   validate source code traces..............................................Passed
-   [INFO] Restored changes from .cache/pre-commit/patch1791884751-26755.
-   ```
+ERROR: Validation Error(s) in Requirements File at low_level_requirements/CR1001.req.md:
+ERROR:   - Requirement CR1001-LLR-1 => ATCVR-REQ-0011: Missing or Invalid Verification Method.
+ERROR:   - Requirement CR1001-LLR-1 => ATCVR-REQ-0012: Missing Verification Method Rationale.
+CRITICAL: One or more plugins had validation failures that were not skipped. Exiting.
 
-   The lines that start with `[WARNING]` and `[INFO]` are from `pre-commit`, and they show only where your folder has changes you did not stage. `pre-commit` sets those changes aside in the file it names while the checks run, and puts them back after. They report no fault. The file is in the folder `.cache/pre-commit` in your home folder, and `pre-commit` prints its whole path.
+validate test cases......................................................Passed
+validate test procedures.................................................Passed
+validate source code traces..............................................Passed
+[INFO] Restored changes from .cache/pre-commit/patch1791884751-26755.
+```
 
-   ATC prints the date and the time before each of its lines, and the whole path of a file. The example leaves both out. The lines marked `DEBUG` report no fault, and neither do the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
+The lines that start with `[WARNING]` and `[INFO]` are from `pre-commit`, and they show only where your folder has changes you did not stage. `pre-commit` sets those changes aside in the file it names while the checks run, and puts them back after. They report no fault. The file is in the folder `.cache/pre-commit` in your home folder, and `pre-commit` prints its whole path.
 
-   ATC's lines use the word plugin. A plugin is the part of ATC that reads one format of file, such as the requirement files, and `atc_config.yaml` lists the plugins your repository uses. The `CRITICAL` line of the example says that one of them found a fault in a file.
+ATC prints the date and the time before each of its lines, and the whole path of a file. The example leaves both out. The lines marked `DEBUG` report no fault, and neither do the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
 
-   | First `ERROR` line | Where the file is named | Lines under it |
-   | --- | --- | --- |
-   | `Validation Error(s) in Requirements File at`, then a path | In that line | One line for each fault, with the requirement, the rule's number, and the fault |
-   | `Validation Error(s) in Test Case File at`, then a path | In that line | One line for each fault, with the test case, the rule's number, and the fault |
-   | `Validation Error(s) in Test Procedure File at`, then a path | In that line | One line for each fault, with the procedure, the rule's number, and the fault |
-   | `Validation Error(s) in Source code traces at`, then a path | In that line | One line for each fault, with the trace, the rule's number, and the fault. ATC writes the trace as its file, its function, and its lines |
-   | `Validation failed due to plugin-specific or format-specific errors:` | In the line under it for a requirement or a test procedure file. For a trace comment with no partner, no line names the file | The fault in words, with no rule number. For a trace comment it reads `Requirement CR1001-LLR-1 from line 7 not closed.`, which gives the requirement and the line of the start comment |
+ATC's lines use the word plugin. A plugin is the part of ATC that reads one format of file, such as the requirement files, and `atc_config.yaml` lists the plugins your repository uses. The `CRITICAL` line of the example says that one of them found a fault in a file.
 
-   The line after `exit code` tells you what stopped the check.
+| First `ERROR` line | Where the file is named | Lines under it |
+| --- | --- | --- |
+| `Validation Error(s) in Requirements File at`, then a path | In that line | One line for each fault, with the requirement, the rule's number, and the fault |
+| `Validation Error(s) in Test Case File at`, then a path | In that line | One line for each fault, with the test case, the rule's number, and the fault |
+| `Validation Error(s) in Test Procedure File at`, then a path | In that line | One line for each fault, with the procedure, the rule's number, and the fault |
+| `Validation Error(s) in Source code traces at`, then a path | In that line | One line for each fault, with the trace, the rule's number, and the fault. ATC writes the trace as its file, its function, and its lines |
+| `Validation failed due to plugin-specific or format-specific errors:` | In the line under it for a requirement or a test procedure file. For a trace comment with no partner, no line names the file | The fault in words, with no rule number. For a trace comment it reads `Requirement CR1001-LLR-1 from line 7 not closed.`, which gives the requirement and the line of the start comment |
 
-   | Exit code | Meaning |
-   | --- | --- |
-   | 1 | ATC read the files and found a fault in one. The `ERROR` lines name it |
-   | 2 | `atc-lab` stopped before ATC started, or the command itself is mistyped. The check's output is one or a few plain lines with no `ERROR` mark |
+The line after `exit code` tells you what stopped the check.
 
-2. Find the message in the tables under [Failures](#failures), and correct the file it names. Where the message names a requirement and a line and no file, search the repository for the trace comment. Type the identifier from your message in place of `CR1001-LLR-1`.
+| Exit code | Meaning |
+| --- | --- |
+| 1 | ATC read the files and found a fault in one. The `ERROR` lines name it |
+| 2 | `atc-lab` stopped before ATC started, or the command itself is mistyped. The check's output is one or a few plain lines with no `ERROR` mark |
 
-   PowerShell:
+### Correct The File
 
-   ```powershell
-   git grep -n "RequirementSourceStart CR1001-LLR-1"
-   ```
+Find the message in the tables under [Failures](#failures), and correct the file it names. Where the message names a requirement and a line and no file, search the repository for the trace comment. Type the identifier from your message in place of `CR1001-LLR-1`.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   git grep -n "RequirementSourceStart CR1001-LLR-1"
-   ```
+```powershell
+git grep -n "RequirementSourceStart CR1001-LLR-1"
+```
 
-   Git prints the file, the line's number, and the line, as in `source_code/RouteFilter.cs:7:`, then the comment. Search for `RequirementSourceEnd` the same way for a message that reads `not found for closing statement`.
+Bash:
 
-3. Run the checks without a commit.
+```bash
+git grep -n "RequirementSourceStart CR1001-LLR-1"
+```
 
-   PowerShell:
+Git prints the file, the line's number, and the line, as in `source_code/RouteFilter.cs:7:`, then the comment. Search for `RequirementSourceEnd` the same way for a message that reads `not found for closing statement`.
 
-   ```powershell
-   pre-commit run --all-files
-   ```
+### Run The Checks
 
-   Bash:
+Run the checks without a commit.
 
-   ```bash
-   pre-commit run --all-files
-   ```
+PowerShell:
 
-   It prints the same lines a commit prints, and exits 1 while a check fails. When each line ends in `Passed`, it exits 0.
+```powershell
+pre-commit run --all-files
+```
 
-4. To run one check alone, name it. The name is the text after `hook id` in the output.
+Bash:
 
-   PowerShell:
+```bash
+pre-commit run --all-files
+```
 
-   ```powershell
-   pre-commit run atc-validate-requirements --all-files
-   ```
+It prints the same lines a commit prints, and exits 1 while a check fails. When each line ends in `Passed`, it exits 0.
 
-   Bash:
+### Run One Check
 
-   ```bash
-   pre-commit run atc-validate-requirements --all-files
-   ```
+To run one check alone, name it. The name is the text after `hook id` in the output.
 
-   It prints the line of that check alone, with its output where it fails.
+PowerShell:
 
-5. Stage the corrected file and commit again. Your earlier changes are still staged from the refused commit. This example stages the folder of low level requirements.
+```powershell
+pre-commit run atc-validate-requirements --all-files
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   git add low_level_requirements
-   git commit -m "CR1001: drop a route above the selected threat level"
-   ```
+```bash
+pre-commit run atc-validate-requirements --all-files
+```
 
-   Bash:
+It prints the line of that check alone, with its output where it fails.
 
-   ```bash
-   git add low_level_requirements
-   git commit -m "CR1001: drop a route above the selected threat level"
-   ```
+### Commit Again
 
-   Each check prints `Passed`, and Git records the commit.
+Stage the corrected file and commit again. Your earlier changes are still staged from the refused commit. This example stages the folder of low level requirements.
 
-   Where your correction returns the file to what the last commit has, Git has no change left to record. The checks print `Passed`, then Git prints `nothing to commit, working tree clean` and exits 1. Your branch is as it was before the refused commit, and no step is left to do.
+PowerShell:
+
+```powershell
+git add low_level_requirements
+git commit -m "CR1001: drop a route above the selected threat level"
+```
+
+Bash:
+
+```bash
+git add low_level_requirements
+git commit -m "CR1001: drop a route above the selected threat level"
+```
+
+Each check prints `Passed`, and Git records the commit.
+
+Where your correction returns the file to what the last commit has, Git has no change left to record. The checks print `Passed`, then Git prints `nothing to commit, working tree clean` and exits 1. Your branch is as it was before the refused commit, and the task is done.
 
 ## Build Checks
 
@@ -259,7 +269,7 @@ Each line is one report, such as `atc_output\<atc-project>\local\reports\IMPLEME
 
 To tell whether the build takes test results, look in `atc_config.yaml` under `adaption` for an entry named `test_results`. Its `directory_paths` line names the folder the build's test step writes the results to. A run on your computer has results only where you run the tests into that folder, so a gate on test results reads differently here than in the build.
 
-Where the file has no `test_results` entry, the build takes no test results. `post_build` then prints `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings. You then have no tests to run for ATC on your computer. The kit's test trace then shows each test of your requirement with no result, which reads `UNSPECIFIED` or blank, as [ATC](../Overviews/ATC.md) says under Run Result. The pipeline engineer adds the step that runs the tests, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) says.
+Where the file has no `test_results` entry, the build takes no test results. `post_build` then prints `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings. You then have no tests to run for ATC on your computer. The kit's test trace then shows each test of your requirement with no result, which reads `UNSPECIFIED` or blank, as [ATC](../Overviews/ATC.md) says under Run Result. The pipeline engineer adds a test step to the build, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) gives under Add A Test Step.
 
 | Line in the log | Cause | Fix |
 | --- | --- | --- |
@@ -400,7 +410,7 @@ The rows name the lines of a test source file. A test procedure file has the sam
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Requirement`, an identifier, then `from line`, a number, and `not closed` | A start comment has no end comment with the same identifier. The message names no file | Find the file with the search in the steps. Add the end comment, or correct its identifier |
+| `Requirement`, an identifier, then `from line`, a number, and `not closed` | A start comment has no end comment with the same identifier. The message names no file | Find the file with the search under Correct The File. Add the end comment, or correct its identifier |
 | `Requirement`, an identifier, then `not found for closing statement on line`, and a number | An end comment has no start comment with the same identifier above it | Add the start comment, or correct the identifier |
 | `ATCVR-SRT-0003: Missing Function or Missing Function Justification` | The comments are above the first function of the file, so ATC has no function to record | Put the comments inside the function |
 | `ATCVR-TAG-VAL: Has invalid tags`, then `Valid tags are` and a list | The `@Tag` line has a tag outside the repository's list | Use a tag from the list |

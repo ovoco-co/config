@@ -12,21 +12,23 @@ Compare the delivered database's design at a release with its design at the rele
 
 ## Steps
 
-1. Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds as [Release](../Overviews/Release.md) explains under Earlier Release. To compare with another release, add `--since <earlier-tag>`, where `<earlier-tag>` is that release's tag.
+### Run The Audit
 
-   PowerShell:
+Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds as [Release](../Overviews/Release.md) explains under Earlier Release. To compare with another release, add `--since <earlier-tag>`, where `<earlier-tag>` is that release's tag.
 
-   ```powershell
-   cm release design-audit <tag> --database <database>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm release design-audit <tag> --database <database>
+```
 
-   ```bash
-   cm release design-audit <tag> --database <database>
-   ```
+Bash:
 
-   The first line reads `<database> from <earlier-tag> to <tag>:`, then the counts, as in `2 changes, 0 not requested, 0 not shown`. Where the release changed the design, a table of the changes follows, then the lists Check describes, where they have rows. A release that did not change the design prints `0 changes, 0 not requested, 0 not shown` and no table. The last line reads `Evidence:` and the path of the evidence file, `output/evidence/design-audit-<database>-<tag>-` and the time, ending `.json`.
+```bash
+cm release design-audit <tag> --database <database>
+```
+
+The first line reads `<database> from <earlier-tag> to <tag>:`, then the counts, as in `2 changes, 0 not requested, 0 not shown`. Where the release changed the design, a table of the changes follows, then the lists Check describes, where they have rows. A release that did not change the design prints `0 changes, 0 not requested, 0 not shown` and no table. The last line reads `Evidence:` and the path of the evidence file, `output/evidence/design-audit-<database>-<tag>-` and the time, ending `.json`.
 
 ## Check
 

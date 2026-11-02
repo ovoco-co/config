@@ -9,71 +9,79 @@ See which pages of this manual the workspace folder shows done, and which page t
 
 ## Steps
 
-1. Go to the workspace folder. `<workspace-folder>` is the folder Set Up The Settings File made.
+### Go To The Workspace Folder
 
-   PowerShell:
+Go to the workspace folder. `<workspace-folder>` is the folder Set Up The Settings File made.
 
-   ```powershell
-   cd <workspace-folder>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cd <workspace-folder>
+```
 
-   ```bash
-   cd <workspace-folder>
-   ```
+Bash:
 
-2. List the pages done and the next page.
+```bash
+cd <workspace-folder>
+```
 
-   PowerShell:
+### List The Pages Done
 
-   ```powershell
-   cm record resume
-   ```
+List the pages done and the next page.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record resume
-   ```
+```powershell
+cm record resume
+```
 
-   The kit prints a table with a row for each page the folder shows done, in the order of [Tasks](../Tasks.md). The `Shown by` column says what in the folder shows it, such as the time of the latest load. A row whose `State` is `findings` is a page whose check found rows for you to act on, such as a commit with no approved change. The walk goes on past it, and the row names the page to read. Under the table the kit prints `Next:` with the title of the first page not done, `Page:` with the title again and, where you have made the filled copy of the manual as [Fill The Manual With Your Values](Fill-The-Manual-With-Your-Values.md) gives, the page's path in that copy, and `Run:` with its command where the kit has one. A release page's command has the newest tag in place of `<tag>`.
+Bash:
 
-   The walk has the release pages of every kind of release. Where the settings file's `release.leave_out` section names pages for the newest tag's type, the walk shows each of them with the state `left out` and `not taken by <type> releases`, and `Next:` names the page after it. [Release](../Overviews/Release.md) says under Order Of Work which pages each kind usually takes, and [Settings File](../Reference/Settings-File.md) gives the section under Release Pages Left Out. Without the section, `Next:` can name a page the release in hand does not take, such as Record Scan Results And The Promotion Decision for an engineering release.
+```bash
+cm record resume
+```
 
-   A row for one of the pipeline engineer's pages reads `build <number>, read from the evidence store`. The build is the newest pull request build whose ATC run the folder collected, which can be a build from work done before you set up the folder.
+The kit prints a table with a row for each page the folder shows done, in the order of [Tasks](../Tasks.md). The `Shown by` column says what in the folder shows it, such as the time of the latest load. A row whose `State` is `findings` is a page whose check found rows for you to act on, such as a commit with no approved change. The walk goes on past it, and the row names the page to read. Under the table the kit prints `Next:` with the title of the first page not done, `Page:` with the title again and, where you have made the filled copy of the manual as [Fill The Manual With Your Values](Fill-The-Manual-With-Your-Values.md) gives, the page's path in that copy, and `Run:` with its command where the kit has one. A release page's command has the newest tag in place of `<tag>`.
 
-3. Open the page the `Next:` line names and do it. Where the `Run:` line has a command that needs no value of yours, you can have the kit run it.
+The walk has the release pages of every kind of release. Where the settings file's `release.leave_out` section names pages for the newest tag's type, the walk shows each of them with the state `left out` and `not taken by <type> releases`, and `Next:` names the page after it. [Release](../Overviews/Release.md) says under Order Of Work which pages each kind usually takes, and [Settings File](../Reference/Settings-File.md) gives the section under Release Pages Left Out. Without the section, `Next:` can name a page the release in hand does not take, such as Record Scan Results And The Promotion Decision for an engineering release.
 
-   PowerShell:
+A row for one of the pipeline engineer's pages reads `build <number>, read from the evidence store`. The build is the newest pull request build whose ATC run the folder collected, which can be a build from work done before you set up the folder.
 
-   ```powershell
-   cm record resume --run
-   ```
+### Do The Next Page
 
-   Bash:
+Open the page the `Next:` line names and do it. Where the `Run:` line has a command that needs no value of yours, you can have the kit run it.
 
-   ```bash
-   cm record resume --run
-   ```
+PowerShell:
 
-   The kit prints `Running:` and the command, then what that command prints. Where the next page needs a value from you, or is done on the server's web pages or in a repository, the kit prints the page and runs no command.
+```powershell
+cm record resume --run
+```
 
-4. Run the listing again after each page, until the next page is one you are not ready for.
+Bash:
 
-   PowerShell:
+```bash
+cm record resume --run
+```
 
-   ```powershell
-   cm record resume
-   ```
+The kit prints `Running:` and the command, then what that command prints. Where the next page needs a value from you, or is done on the server's web pages or in a repository, the kit prints the page and runs no command.
 
-   Bash:
+### List The Pages Again
 
-   ```bash
-   cm record resume
-   ```
+Run the listing again after each page, until the next page is one you are not ready for.
 
-   The table gains a row for the page you did, and `Next:` names the page after it.
+PowerShell:
+
+```powershell
+cm record resume
+```
+
+Bash:
+
+```bash
+cm record resume
+```
+
+The table gains a row for the page you did, and `Next:` names the page after it.
 
 ## Check
 

@@ -12,85 +12,95 @@ Read the design of a database at a release, from SQL Server's own list of the da
 
 ## Steps
 
-1. Set the password, where the section's `authentication` is `sql`. Skip this step for `windows`. The kit reads the password from the variable `CM_DESIGN_PASSWORD`. Where the section has a `password_variable` line, the kit reads the variable that line names instead, so put that name in place of `CM_DESIGN_PASSWORD` in the command. `<sql-password>` is the password of the login the section's `user` names.
+### Set The Password
 
-   PowerShell:
+Set the password, where the section's `authentication` is `sql`. Skip this step for `windows`. The kit reads the password from the variable `CM_DESIGN_PASSWORD`. Where the section has a `password_variable` line, the kit reads the variable that line names instead, so put that name in place of `CM_DESIGN_PASSWORD` in the command. `<sql-password>` is the password of the login the section's `user` names.
 
-   ```powershell
-   $env:CM_DESIGN_PASSWORD = "<sql-password>"
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+$env:CM_DESIGN_PASSWORD = "<sql-password>"
+```
 
-   ```bash
-   export CM_DESIGN_PASSWORD='<sql-password>'
-   ```
+Bash:
 
-   The command prints no line. The variable lasts as long as the terminal window.
+```bash
+export CM_DESIGN_PASSWORD='<sql-password>'
+```
 
-2. Read the design database as a dry run. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section.
+The command prints no line. The variable lasts as long as the terminal window.
 
-   PowerShell:
+### Try The Design Reading
 
-   ```powershell
-   cm release design <tag> --database <database> --side designed --dry-run
-   ```
+Read the design database as a dry run. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm release design <tag> --database <database> --side designed --dry-run
-   ```
+```powershell
+cm release design <tag> --database <database> --side designed --dry-run
+```
 
-   The first line reads `Read <database> designed at <tag>:`, then the count of each kind of object, as in `12 table, 140 column, 30 key, 4 function, 25 stored procedure`. The last line reads `Dry run: nothing written`.
+Bash:
 
-3. Read the design database and keep the reading.
+```bash
+cm release design <tag> --database <database> --side designed --dry-run
+```
 
-   PowerShell:
+The first line reads `Read <database> designed at <tag>:`, then the count of each kind of object, as in `12 table, 140 column, 30 key, 4 function, 25 stored procedure`. The last line reads `Dry run: nothing written`.
 
-   ```powershell
-   cm release design <tag> --database <database> --side designed
-   ```
+### Read The Design Database
 
-   Bash:
+Read the design database and keep the reading.
 
-   ```bash
-   cm release design <tag> --database <database> --side designed
-   ```
+PowerShell:
 
-   The kit prints the counts, then `Kept`. Where the store has a reading of that database, side, and tag, the last line reads `Replaced the earlier reading` in place of `Kept`.
+```powershell
+cm release design <tag> --database <database> --side designed
+```
 
-4. Read the delivered database.
+Bash:
 
-   PowerShell:
+```bash
+cm release design <tag> --database <database> --side designed
+```
 
-   ```powershell
-   cm release design <tag> --database <database> --side delivered
-   ```
+The kit prints the counts, then `Kept`. Where the store has a reading of that database, side, and tag, the last line reads `Replaced the earlier reading` in place of `Kept`.
 
-   Bash:
+### Read The Delivered Database
 
-   ```bash
-   cm release design <tag> --database <database> --side delivered
-   ```
+Read the delivered database.
 
-   The kit prints the counts, then `Kept`.
+PowerShell:
 
-5. Compare the two readings.
+```powershell
+cm release design <tag> --database <database> --side delivered
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm release design-check <tag> --database <database>
-   ```
+```bash
+cm release design <tag> --database <database> --side delivered
+```
 
-   Bash:
+The kit prints the counts, then `Kept`.
 
-   ```bash
-   cm release design-check <tag> --database <database>
-   ```
+### Compare The Readings
 
-   Where the two databases have the same design, the kit prints `<database> at <tag>: the design and delivered databases are the same`. Otherwise it prints the count of differences, then one row for each difference. The last line reads `Evidence:` and the path of the evidence file under `output/evidence`.
+Compare the two readings.
+
+PowerShell:
+
+```powershell
+cm release design-check <tag> --database <database>
+```
+
+Bash:
+
+```bash
+cm release design-check <tag> --database <database>
+```
+
+Where the two databases have the same design, the kit prints `<database> at <tag>: the design and delivered databases are the same`. Otherwise it prints the count of differences, then one row for each difference. The last line reads `Evidence:` and the path of the evidence file under `output/evidence`.
 
 ## Check
 
@@ -119,7 +129,7 @@ Your design and delivered databases have not been read. To prove the steps, read
 | `Settings file names no designs.<database>` | The settings file has no section for that name | Add the section, or give the name the section has |
 | `Settings file names no designs.<database>.server`, or `designed`, `delivered`, or `user` | The section lacks a line it needs | Add the line |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Run the tag load |
-| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password, as the first step shows |
+| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password, as Set The Password shows |
 | `Cannot reach <design-database> on <design-server>:<sql-port>: no answer within 15 seconds` | The server is down or blocked, or listens on another port | Check the server's name and its port in the section |
 | `Cannot reach <design-database> on <design-server>:<sql-port>:`, then the server's reason, such as `Login failed` | The database is absent, or the login cannot open it | Check the database's name in the section, and have the DBA group give the login access |
 | `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, as [Give The Lead Access To The Database Designs](Give-The-Lead-Access-To-The-Database-Designs.md) gives it, then read it again |

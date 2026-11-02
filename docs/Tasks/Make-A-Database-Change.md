@@ -12,60 +12,76 @@ Script an approved database change in the repository and bring it to the integra
 
 ## Steps
 
-1. Make your branch from the integration branch, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) shows.
+### Make The Branch
 
-2. Write the change as a script under `<scripts-folder>`, in a file whose name ends `.sql`. For a structure change, write the `CREATE TABLE`, `ALTER TABLE`, or `DROP TABLE` statement, or change the table's definition script where the folder keeps one script for each table. For default data, change the data script. Build the change from the Feature's description. Start the file's name with the next number in the folder, so that name order is the order the folder's scripts run in; the group applies a release's scripts in that order, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) gives it. A script that adds a column is a file such as `<scripts-folder>/042-add-region.sql`, with the line `ALTER TABLE dbo.Orders ADD Region varchar(8) NULL;`. The audit ties the script to the Feature by the pull request's link, so the file's name needs no Feature id.
+Make your branch from the integration branch, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) shows.
 
-   Where the folder has no definition script for the table the Feature changes, write that table's definition script in the same pull request and say so in the description. The audit then credits the table and its key to the Feature, along with the change it asked for. The folder's first definition scripts come in through a pull request too, since the branch's Work item linking policy requires a linked work item of each pull request. They come under the first change's Feature, or under a Feature of their own that a developer makes for them, as [Ask For A Database Change](Ask-For-A-Database-Change.md) shows.
+### Write The Script
 
-3. Where the folder keeps a script that builds the whole database, or a stored procedure or function the change touches, change those files too, with the tools you build them with. Keep them in the database's folder.
+Write the change as a script under `<scripts-folder>`, in a file whose name ends `.sql`. For a structure change, write the `CREATE TABLE`, `ALTER TABLE`, or `DROP TABLE` statement, or change the table's definition script where the folder keeps one script for each table. For default data, change the data script. Build the change from the Feature's description. Start the file's name with the next number in the folder, so that name order is the order the folder's scripts run in; the group applies a release's scripts in that order, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) gives it. A script that adds a column is a file such as `<scripts-folder>/042-add-region.sql`, with the line `ALTER TABLE dbo.Orders ADD Region varchar(8) NULL;`. The audit ties the script to the Feature by the pull request's link, so the file's name needs no Feature id.
 
-4. Prove the script on the design database before you commit it. Run it in a transaction you roll back, with the tool you run SQL in, such as SQL Server Management Studio or `sqlcmd`, and read the object it makes before the rollback. For the script that adds `Region`, the batch is this one.
+Where the folder has no definition script for the table the Feature changes, write that table's definition script in the same pull request and say so in the description. The audit then credits the table and its key to the Feature, along with the change it asked for. The folder's first definition scripts come in through a pull request too, since the branch's Work item linking policy requires a linked work item of each pull request. They come under the first change's Feature, or under a Feature of their own that a developer makes for them, as [Ask For A Database Change](Ask-For-A-Database-Change.md) shows.
 
-   ```sql
-   BEGIN TRANSACTION;
-   ALTER TABLE dbo.Orders ADD Region varchar(8) NULL;
-   SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Orders') AND name = 'Region';
-   ROLLBACK TRANSACTION;
-   ```
+### Change The Related Files
 
-   The query prints `Region`, and the rollback leaves the database as it was. Apply the script to neither database yet. A script applied before the merge puts a change into the design database that the integration branch does not have.
+Where the folder keeps a script that builds the whole database, or a stored procedure or function the change touches, change those files too, with the tools you build them with. Keep them in the database's folder.
 
-5. Commit the files. `<message>` is a line that says what the change does.
+### Prove The Script
 
-   PowerShell:
+Prove the script on the design database before you commit it. Run it in a transaction you roll back, with the tool you run SQL in, such as SQL Server Management Studio or `sqlcmd`, and read the object it makes before the rollback. For the script that adds `Region`, the batch is this one.
 
-   ```powershell
-   git add <scripts-folder>
-   git commit -m "<message>"
-   ```
+```sql
+BEGIN TRANSACTION;
+ALTER TABLE dbo.Orders ADD Region varchar(8) NULL;
+SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Orders') AND name = 'Region';
+ROLLBACK TRANSACTION;
+```
 
-   Bash:
+The query prints `Region`, and the rollback leaves the database as it was. Apply the script to neither database yet. A script applied before the merge puts a change into the design database that the integration branch does not have.
 
-   ```bash
-   git add <scripts-folder>
-   git commit -m "<message>"
-   ```
+### Commit The Files
 
-   Git prints a line with your branch's name and the start of the commit's id, then the count of files changed.
+Commit the files. `<message>` is a line that says what the change does.
 
-6. Push the branch, open the pull request into the integration branch, and link the Feature in the form's `Work items to link` box, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives it. A branch named by the Feature's id is linked by the build's link step without the box.
+PowerShell:
 
-   Fill in the definition of done in the pull request's description. An item left open reads `definition of done items open` in the unit test audit.
+```powershell
+git add <scripts-folder>
+git commit -m "<message>"
+```
 
-   | Item | What you write |
-   | --- | --- |
-   | Unit test evidence | The script's file as the plan, yourself as the person who ran it, the day of the proving run, and `pass`. The unit test audit reads the item as evidence |
-   | Feature, Story, or Bug linked under Work items | Checked, once the Feature is linked |
-   | Trace comments and artifacts in place | Checked. A database script has none |
-   | Every pull request into the feature branch completed | Checked. A database script has none |
-   | The integration branch merged into this branch | Checked, once you have merged the integration branch into your branch before completion |
+Bash:
 
-   Under the change, name the Feature's items the script answers, such as its `Columns` and `Existing rows` items, so the reviewing member checks the script against them.
+```bash
+git add <scripts-folder>
+git commit -m "<message>"
+```
 
-7. Have another member of the DBA group review and approve the pull request, as [Review And Approve A Pull Request](Review-And-Approve-A-Pull-Request.md) gives it. The pull request's Reviewers list names the DBA group as required, since the pull request changes a file under the database's folder. The approving member votes from an account other than yours, since the server does not count the author's vote. The pull request completes once that member, the team lead, and a project lead approve it, as for every pull request into the integration branch, and the branch's other policies pass, such as its build and the linked Feature.
+Git prints a line with your branch's name and the start of the commit's id, then the count of files changed.
 
-8. Apply the script to the design database once the pull request completes, with the tool you run SQL in. Where the configuration management lead is reading the databases at a tag, wait for the lead's word that the readings are kept, as [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) shows under Check. Then write a comment on the Feature that names the database and the script, and says at which commit you applied it and when. The delivered database takes the script with the release's others at the tag, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) shows.
+### Open The Pull Request
+
+Push the branch, open the pull request into the integration branch, and link the Feature in the form's `Work items to link` box, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives it. A branch named by the Feature's id is linked by the build's link step without the box.
+
+Fill in the definition of done in the pull request's description. An item left open reads `definition of done items open` in the unit test audit.
+
+| Item | What you write |
+| --- | --- |
+| Unit test evidence | The script's file as the plan, yourself as the person who ran it, the day of the proving run, and `pass`. The unit test audit reads the item as evidence |
+| Feature, Story, or Bug linked under Work items | Checked, once the Feature is linked |
+| Trace comments and artifacts in place | Checked. A database script has none |
+| Every pull request into the feature branch completed | Checked. A database script has none |
+| The integration branch merged into this branch | Checked, once you have merged the integration branch into your branch before completion |
+
+Under the change, name the Feature's items the script answers, such as its `Columns` and `Existing rows` items, so the reviewing member checks the script against them.
+
+### Get The Approval
+
+Have another member of the DBA group review and approve the pull request, as [Review And Approve A Pull Request](Review-And-Approve-A-Pull-Request.md) gives it. The pull request's Reviewers list names the DBA group as required, since the pull request changes a file under the database's folder. The approving member votes from an account other than yours, since the server does not count the author's vote. The pull request completes once that member, the team lead, and a project lead approve it, as for every pull request into the integration branch, and the branch's other policies pass, such as its build and the linked Feature.
+
+### Apply The Script
+
+Apply the script to the design database once the pull request completes, with the tool you run SQL in. Where the configuration management lead is reading the databases at a tag, wait for the lead's word that the readings are kept, as [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) shows under Check. Then write a comment on the Feature that names the database and the script, and says at which commit you applied it and when. The delivered database takes the script with the release's others at the tag, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) shows.
 
 ## Check
 

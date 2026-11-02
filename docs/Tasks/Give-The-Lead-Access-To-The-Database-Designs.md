@@ -5,28 +5,34 @@ Give the configuration management lead's SQL login the right to read the objects
 ## Prerequisites
 
 - The two databases on the server, `<design-database>` and `<delivered-database>`. Where the team has neither yet, the DBA group makes both first, with names agreed with the lead, and gives the lead the names, the server, and its port for the `designs` section of the settings file, as [Role Guide](../Overviews/Role-Guide.md) gives under DBA Group.
-- The name of the lead's SQL login, `<sql-user>`, which the lead's settings file then names on the `user` line of that section. Where the lead signs in with a Windows account, the account's name in place of the login's. A login in `sysadmin`, or one that owns the database, reads every object already; for such a login, skip to the last step.
+- The name of the lead's SQL login, `<sql-user>`, which the lead's settings file then names on the `user` line of that section. Where the lead signs in with a Windows account, the account's name in place of the login's. A login in `sysadmin`, or one that owns the database, reads every object already; for such a login, skip to Tell The Lead.
 - A sign-in to the SQL Server that can create a user in each of the two databases and grant a permission in it, such as the database's owner, and a tool that runs SQL against the server, such as SQL Server Management Studio or `sqlcmd`.
 
 ## Steps
 
-1. In each of the two databases, make a user for the login, where the database has none. Run this in the database, with the tool you run SQL in.
+### Make The User
 
-   ```sql
-   CREATE USER [<sql-user>] FOR LOGIN [<sql-user>];
-   ```
+In each of the two databases, make a user for the login, where the database has none. Run this in the database, with the tool you run SQL in.
 
-   The tool reports no error.
+```sql
+CREATE USER [<sql-user>] FOR LOGIN [<sql-user>];
+```
 
-2. In each of the two databases, give the user the right to see the database's objects.
+The tool reports no error.
 
-   ```sql
-   GRANT VIEW DEFINITION TO [<sql-user>];
-   ```
+### Grant The Permission
 
-   The tool reports no error.
+In each of the two databases, give the user the right to see the database's objects.
 
-3. Tell the lead the access is in place, and give the lead the login's password by the way your team passes a secret, where the lead does not have it.
+```sql
+GRANT VIEW DEFINITION TO [<sql-user>];
+```
+
+The tool reports no error.
+
+### Tell The Lead
+
+Tell the lead the access is in place, and give the lead the login's password by the way your team passes a secret, where the lead does not have it.
 
 ## Check
 

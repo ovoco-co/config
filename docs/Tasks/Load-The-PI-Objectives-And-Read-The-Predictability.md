@@ -10,73 +10,85 @@ Load the release train's PI objectives into the store, and read each team's pred
 
 ## Steps
 
-1. Check the sheet as a dry run. The kit reads each row, and the store is left as it was.
+### Try The Load
 
-   PowerShell:
+Check the sheet as a dry run. The kit reads each row, and the store is left as it was.
 
-   ```powershell
-   cm record load objectives <sheet> --dry-run
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm record load objectives <sheet> --dry-run
+```
 
-   ```bash
-   cm record load objectives <sheet> --dry-run
-   ```
+Bash:
 
-   The report reads `Load objectives from`, then the sheet and the time, then `Dry run: nothing written`, and a line `Read:` with each increment and its count of objectives. A line `Skipped line`, then a line number and a fault, names a row the load would not keep. Correct each such row in the sheet, save it as CSV again, and run the dry run again until it names none.
+```bash
+cm record load objectives <sheet> --dry-run
+```
 
-2. Load the sheet.
+The report reads `Load objectives from`, then the sheet and the time, then `Dry run: nothing written`, and a line `Read:` with each increment and its count of objectives. A line `Skipped line`, then a line number and a fault, names a row the load would not keep. Correct each such row in the sheet, save it as CSV again, and run the dry run again until it names none.
 
-   PowerShell:
+### Load The Sheet
 
-   ```powershell
-   cm record load objectives <sheet>
-   ```
+Load the sheet.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load objectives <sheet>
-   ```
+```powershell
+cm record load objectives <sheet>
+```
 
-   The report is the dry run's, without its `Dry run` line. The store keeps this load beside the earlier ones, so the load at planning stays when the load at the end is added.
+Bash:
 
-3. Check the warehouse's tables, as the step of [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) that checks them gives. A warehouse built before the kit kept the objectives lacks their table.
+```bash
+cm record load objectives <sheet>
+```
 
-4. Export the records with the `pi_objective` type among the types [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names, and load the facts, as [Load The Warehouse](Load-The-Warehouse.md) gives in its steps that see what the facts load would change and then load the facts.
+The report is the dry run's, without its `Dry run` line. The store keeps this load beside the earlier ones, so the load at planning stays when the load at the end is added.
 
-5. Read the predictability. In place of `<increment>`, type the increment's name as the sheet gives it.
+### Check The Warehouse Tables
 
-   PowerShell:
+Check the warehouse's tables, as [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) gives under Check The Warehouse Tables. A warehouse built before the kit kept the objectives lacks their table.
 
-   ```powershell
-   cm status predictability --pi <increment>
-   ```
+### Update The Warehouse
 
-   Bash:
+Export the records with the `pi_objective` type among the types [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names, and load the facts, as [Load The Warehouse](Load-The-Warehouse.md) gives under Try The Fact Load and Load The Facts.
 
-   ```bash
-   cm status predictability --pi <increment>
-   ```
+### Read The Predictability
 
-   The first line reads `PI predictability for`, then the increment and the area, with the time of the objectives load it read and the time of the warehouse's facts load. The second line gives the rule. A table follows with one row for each team and a last row for the program. After the increment's last day, a line `Not assessed:` names each objective with no achieved value. The last line reads `File:`, then the path of the CSV file the kit wrote.
+Read the predictability. In place of `<increment>`, type the increment's name as the sheet gives it.
 
-6. Read one team's predictability. In place of `<area-path>`, type the team's area path in single quotes.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm status predictability --pi <increment>
+```
 
-   ```powershell
-   cm status predictability --pi <increment> --area '<area-path>'
-   ```
+Bash:
 
-   Bash:
+```bash
+cm status predictability --pi <increment>
+```
 
-   ```bash
-   cm status predictability --pi <increment> --area '<area-path>'
-   ```
+The first line reads `PI predictability for`, then the increment and the area, with the time of the objectives load it read and the time of the warehouse's facts load. The second line gives the rule. A table follows with one row for each team and a last row for the program. After the increment's last day, a line `Not assessed:` names each objective with no achieved value. The last line reads `File:`, then the path of the CSV file the kit wrote.
 
-   The table has the team's row, the rows of the teams under it, and the program's row for those teams together.
+### Read The Team Predictability
+
+Read one team's predictability. In place of `<area-path>`, type the team's area path in single quotes.
+
+PowerShell:
+
+```powershell
+cm status predictability --pi <increment> --area '<area-path>'
+```
+
+Bash:
+
+```bash
+cm status predictability --pi <increment> --area '<area-path>'
+```
+
+The table has the team's row, the rows of the teams under it, and the program's row for those teams together.
 
 ## Check
 

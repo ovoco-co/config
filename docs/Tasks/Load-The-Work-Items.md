@@ -9,69 +9,77 @@ Load the project's work items into the store, with the history of their states. 
 
 ## Steps
 
-1. Put the token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. `<token>` is the token's text, which the server shows once when you make the token. The kit reads the token from the variable and writes it to no file.
+### Set The Token
 
-   PowerShell:
+Put the token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. `<token>` is the token's text, which the server shows once when you make the token. The kit reads the token from the variable and writes it to no file.
 
-   ```powershell
-   $env:<token-variable> = "<token>"
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+$env:<token-variable> = "<token>"
+```
 
-   ```bash
-   export <token-variable>=<token>
-   ```
+Bash:
 
-   The command prints no line. The variable lasts until you close the terminal, so set it again in each terminal you open.
+```bash
+export <token-variable>=<token>
+```
 
-2. Run the load as a dry run, which reads the server and leaves the store unchanged.
+The command prints no line. The variable lasts until you close the terminal, so set it again in each terminal you open.
 
-   PowerShell:
+### Try The Load
 
-   ```powershell
-   cm record load work-items --dry-run
-   ```
+Run the load as a dry run, which reads the server and leaves the store unchanged.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load work-items --dry-run
-   ```
+```powershell
+cm record load work-items --dry-run
+```
 
-   The kit prints the load report. Its second line reads `Dry run: nothing written`. The `Read` line counts the work items the server returned, by type, and the project's iterations as `iteration`.
+Bash:
 
-3. Run the load.
+```bash
+cm record load work-items --dry-run
+```
 
-   PowerShell:
+The kit prints the load report. Its second line reads `Dry run: nothing written`. The `Read` line counts the work items the server returned, by type, and the project's iterations as `iteration`.
 
-   ```powershell
-   cm record load work-items
-   ```
+### Run The Load
 
-   Bash:
+Run the load.
 
-   ```bash
-   cm record load work-items
-   ```
+PowerShell:
 
-   The kit prints the load report again, without the dry run line, and writes a copy under `output/reports`. [Reports](../Reference/Reports.md) explains the report's lines. One load serves the branch check, the unit test audit, and the status reports you run in the same session.
+```powershell
+cm record load work-items
+```
 
-4. Read the status.
+Bash:
 
-   PowerShell:
+```bash
+cm record load work-items
+```
 
-   ```powershell
-   cm record status
-   ```
+The kit prints the load report again, without the dry run line, and writes a copy under `output/reports`. [Reports](../Reference/Reports.md) explains the report's lines. One load serves the branch check, the unit test audit, and the status reports you run in the same session.
 
-   Bash:
+### Read The Status
 
-   ```bash
-   cm record status
-   ```
+Read the status.
 
-   After a later load, each count has grown by the count the report's `New` line gave it. After a first load, the `work_item` and `work_item_state` rows show the counts on the report's `New` line. Those counts are larger than the count of work items on the `Read` line, and that is right. The kit keeps a `work_item` row for each revision of a work item, and a `work_item_state` row for each change of its state, so a work item that was edited often has a row for each edit.
+PowerShell:
+
+```powershell
+cm record status
+```
+
+Bash:
+
+```bash
+cm record status
+```
+
+After a later load, each count has grown by the count the report's `New` line gave it. After a first load, the `work_item` and `work_item_state` rows show the counts on the report's `New` line. Those counts are larger than the count of work items on the `Read` line, and that is right. The kit keeps a `work_item` row for each revision of a work item, and a `work_item_state` row for each change of its state, so a work item that was edited often has a row for each edit.
 
 ## Check
 
@@ -101,7 +109,7 @@ The report's `New` line has `filled` with the count of revisions it filled. Run 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | This terminal has no token in that variable | Set the variable, as in the steps |
+| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | This terminal has no token in that variable | Set the variable, as Set The Token gives |
 | `<collection> refused the credential (401)` | The token is wrong, has expired, or lacks the scope | Make a token with Work Items (Read) and set the variable again |
 | `Could not reach <collection>` | The server is down, or the address in the settings file is wrong | Open the address in a browser, and correct the `collection` line |
 | `Settings file names no work_tracking.collection` | The settings file lacks the `work_tracking` section | Add the section |

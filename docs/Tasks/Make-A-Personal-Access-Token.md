@@ -29,51 +29,69 @@ A dry run of one of these commands reads the server, so it needs the token too. 
 
 ## Steps
 
-1. In a browser, open `<collection>/_usersSettings/tokens`, where `<collection>` is the address of the collection on the server. You reach the same page from a page of the project. Select the User settings icon at the top right, then Personal access tokens.
+### Open The Tokens Page
 
-2. Select New Token.
+In a browser, open `<collection>/_usersSettings/tokens`, where `<collection>` is the address of the collection on the server. You reach the same page from a page of the project. Select the User settings icon at the top right, then Personal access tokens.
 
-3. Under Name, type what the token is for, such as `kit loads`. A name that says the use tells you later which token to renew.
+### Start A Token
 
-4. Under Expiration, choose the day the token ends. Note that day where you will see it, since the server sends no warning to the kit.
+Select New Token.
 
-5. Under Scopes, select Custom defined. Select Show all scopes where the scope you need is not listed.
+### Name The Token
 
-6. Select the level of each scope the table above gives for your work, and leave the other scopes clear.
+Under Name, type what the token is for, such as `kit loads`. A name that says the use tells you later which token to renew.
 
-7. Select Create. The server shows the token's text once. Copy it, and keep it where only you can read it. Close the dialog after you have set the variable in the next step.
+### Choose The Expiration
 
-8. Put the token in the `CM_TOKEN` environment variable of the terminal you work in. `<token>` is the token's text. The kit reads the token from the variable and writes it to no file.
+Under Expiration, choose the day the token ends. Note that day where you will see it, since the server sends no warning to the kit.
 
-   PowerShell:
+### Show The Scopes
 
-   ```powershell
-   $env:<token-variable> = "<token>"
-   ```
+Under Scopes, select Custom defined. Select Show all scopes where the scope you need is not listed.
 
-   Bash:
+### Select The Scope Levels
 
-   ```bash
-   export <token-variable>=<token>
-   ```
+Select the level of each scope the table above gives for your work, and leave the other scopes clear.
 
-   The command prints no line. The variable lasts until you close the terminal.
+### Create The Token
 
-9. Check that the terminal has the variable, without showing the token.
+Select Create. The server shows the token's text once. Copy it, and keep it where only you can read it. Close the dialog after you have set the variable under Set The Token Variable.
 
-   PowerShell:
+### Set The Token Variable
 
-   ```powershell
-   Test-Path Env:<token-variable>
-   ```
+Put the token in the `CM_TOKEN` environment variable of the terminal you work in. `<token>` is the token's text. The kit reads the token from the variable and writes it to no file.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   [ -n "$<token-variable>" ] && echo set
-   ```
+```powershell
+$env:<token-variable> = "<token>"
+```
 
-   PowerShell prints `True`, and Bash prints `set`.
+Bash:
+
+```bash
+export <token-variable>=<token>
+```
+
+The command prints no line. The variable lasts until you close the terminal.
+
+### Check The Variable
+
+Check that the terminal has the variable, without showing the token.
+
+PowerShell:
+
+```powershell
+Test-Path Env:<token-variable>
+```
+
+Bash:
+
+```bash
+[ -n "$<token-variable>" ] && echo set
+```
+
+PowerShell prints `True`, and Bash prints `set`.
 
 ## Token For Your Account
 
@@ -96,7 +114,7 @@ chmod 600 <token-file>
 . <token-file>
 ```
 
-On Windows the PowerShell command prints `True` in a window opened after you set the variable. On Linux the two commands print no line, and the check from the steps then prints `set`.
+On Windows the PowerShell command prints `True` in a window opened after you set the variable. On Linux the two commands print no line, and the check under Check The Variable then prints `set`.
 
 Where the settings file has a `token_variable` line, the kit reads the variable that line names in place of `CM_TOKEN`. Set that variable.
 
@@ -140,7 +158,7 @@ The kit prints the load report. Its second line reads `Dry run: nothing written`
 
 A token stops on the day you chose under Expiration. From then on a kit command prints `refused the credential (401)`, which is the same message a wrong token gets. The kit cannot tell you the cause, so look at the token's row on the Personal access tokens page, which shows the day it expires.
 
-To renew, make a token with the same scopes, as in the steps, and set the variable again in each place the old one was set.
+To renew, make a token with the same scopes, as under Steps, and set the variable again in each place the old one was set.
 
 | Place | Action |
 | --- | --- |
@@ -153,7 +171,7 @@ Then select the old token on the Personal access tokens page and select Revoke, 
 
 ## Untested
 
-The steps in the server's web pages and in the Windows dialog have not been walked from this page. No command has run with a token of one scope alone, and none with an expired token. Making a token for each row of the scopes table, and running that row's commands with it, proves the scopes. Running a command with a token past its day proves the message under Renewal.
+The steps from Open The Tokens Page to Create The Token, and the Windows dialog under Token For Your Account, have not been walked from this page. No command has run with a token of one scope alone, and none with an expired token. Making a token for each row of the scopes table, and running that row's commands with it, proves the scopes. Running a command with a token past its day proves the message under Renewal.
 
 ## Failures
 

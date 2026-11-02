@@ -11,57 +11,65 @@ Build one file with the source and its history as of a release tag, to deliver w
 
 ## Steps
 
-1. Fetch the tags into the clone, so it has the release's tag. `<clone-folder>` is the folder of the clone, and `<token-variable>` is the variable your token is in. The first line turns the token into the header Git sends. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
+### Fetch The Tags
 
-   PowerShell:
+Fetch the tags into the clone, so it has the release's tag. `<clone-folder>` is the folder of the clone, and `<token-variable>` is the variable your token is in. The first line turns the token into the header Git sends. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
 
-   ```powershell
-   $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-variable>"))
-   git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+$pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-variable>"))
+git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
+```
 
-   ```bash
-   pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
-   git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
-   ```
+Bash:
 
-   Git prints the tags it brought, or no line where the clone had them, and asks for no password.
+```bash
+pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
+git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
+```
 
-2. See where the bundle would go. `<tag>` is the release's tag.
+Git prints the tags it brought, or no line where the clone had them, and asks for no password.
 
-   PowerShell:
+### Preview The Bundle
 
-   ```powershell
-   cm document bundle <tag> --repository <clone-folder> --dry-run
-   ```
+See where the bundle would go. `<tag>` is the release's tag.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm document bundle <tag> --repository <clone-folder> --dry-run
-   ```
+```powershell
+cm document bundle <tag> --repository <clone-folder> --dry-run
+```
 
-   The kit prints `Bundle of`, the tag, and `to build`, then `Dry run: nothing written`, then the path of the file under `output/bundles` in the workspace folder. Where the tag has files kept with Git Large File Storage, it prints the `Outside the bundle:` lines as well.
+Bash:
 
-3. Build the bundle.
+```bash
+cm document bundle <tag> --repository <clone-folder> --dry-run
+```
 
-   PowerShell:
+The kit prints `Bundle of`, the tag, and `to build`, then `Dry run: nothing written`, then the path of the file under `output/bundles` in the workspace folder. Where the tag has files kept with Git Large File Storage, it prints the `Outside the bundle:` lines as well.
 
-   ```powershell
-   cm document bundle <tag> --repository <clone-folder>
-   ```
+### Build The Bundle
 
-   Bash:
+Build the bundle.
 
-   ```bash
-   cm document bundle <tag> --repository <clone-folder>
-   ```
+PowerShell:
 
-   The kit has Git write the bundle and verify it. It prints `Bundle of`, the tag, and `built`, then the file's path and its SHA-256 checksum. Where the tag has files kept with Git Large File Storage, the kit prints `Outside the bundle:` and their paths. The Large Files section gives the steps for them.
+```powershell
+cm document bundle <tag> --repository <clone-folder>
+```
 
-4. Copy the bundle file to the folder or the disc you hand over. Put it beside the media folder, not inside it. The media record lists the media's files alone, so a copy of the media with the bundle in it reads `not listed` in the check of [Record And Verify Media](Record-And-Verify-Media.md). Give the bundle's checksum, which the build printed, to the person who receives it. That person works out the checksum of the file they received and compares the two. In PowerShell `Get-FileHash <bundle-file>` prints it, and in Bash `sha256sum <bundle-file>` does. Capital and small letters do not matter in the comparison.
+Bash:
+
+```bash
+cm document bundle <tag> --repository <clone-folder>
+```
+
+The kit has Git write the bundle and verify it. It prints `Bundle of`, the tag, and `built`, then the file's path and its SHA-256 checksum. Where the tag has files kept with Git Large File Storage, the kit prints `Outside the bundle:` and their paths. The Large Files section gives the steps for them.
+
+### Hand Over The Bundle
+
+Copy the bundle file to the folder or the disc you hand over. Put it beside the media folder, not inside it. The media record lists the media's files alone, so a copy of the media with the bundle in it reads `not listed` in the check of [Record And Verify Media](Record-And-Verify-Media.md). Give the bundle's checksum, which the build printed, to the person who receives it. That person works out the checksum of the file they received and compares the two. In PowerShell `Get-FileHash <bundle-file>` prints it, and in Bash `sha256sum <bundle-file>` does. Capital and small letters do not matter in the comparison.
 
 ## Check
 
@@ -103,65 +111,71 @@ Building the bundle of a tag again replaces the file and the record. The kit nam
 
 A repository can keep some files, such as images, with Git Large File Storage. A bundle has a short pointer for such a file and leaves the file itself out. The bundle command names those files under the line `Outside the bundle:`. Deliver them beside the bundle with these steps. Both computers need Git Large File Storage installed.
 
-1. On your computer, fetch the tag's large files into the clone and pack them into one archive. `<tag>` is the release's tag. `<objects-file>` is the path of the archive, which ends in `.tar`. Put it beside the bundle in the folder you hand over, under a name such as the tag followed by `-lfs.tar`.
+### Pack The Large Files
 
-   PowerShell:
+On your computer, fetch the tag's large files into the clone and pack them into one archive. `<tag>` is the release's tag. `<objects-file>` is the path of the archive, which ends in `.tar`. Put it beside the bundle in the folder you hand over, under a name such as the tag followed by `-lfs.tar`.
 
-   ```powershell
-   git -C <clone-folder> lfs fetch origin <tag>
-   tar -cf <objects-file> -C <clone-folder>\.git\lfs objects
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+git -C <clone-folder> lfs fetch origin <tag>
+tar -cf <objects-file> -C <clone-folder>\.git\lfs objects
+```
 
-   ```bash
-   git -C <clone-folder> lfs fetch origin <tag>
-   tar -cf <objects-file> -C <clone-folder>/.git/lfs objects
-   ```
+Bash:
 
-   The fetch prints `Fetching reference`, then the tag, and ends. The `tar` command prints no line.
+```bash
+git -C <clone-folder> lfs fetch origin <tag>
+tar -cf <objects-file> -C <clone-folder>/.git/lfs objects
+```
 
-   Where the fetch repeats a warning about sign-in and does not end, stop it with Ctrl+C. Git Large File Storage has found no sign-in for the server, as happens with a server reached over `http`. Run the fetch again with your token in a header, as the step that fetches the tags does. `<token-variable>` is the variable your token is in.
+The fetch prints `Fetching reference`, then the tag, and ends. The `tar` command prints no line.
 
-   PowerShell:
+Where the fetch repeats a warning about sign-in and does not end, stop it with Ctrl+C. Git Large File Storage has found no sign-in for the server, as happens with a server reached over `http`. Run the fetch again with your token in a header, as Fetch The Tags does. `<token-variable>` is the variable your token is in.
 
-   ```powershell
-   $basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":" + $env:<token-variable>))
-   git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetch origin <tag>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+$basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":" + $env:<token-variable>))
+git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetch origin <tag>
+```
 
-   ```bash
-   basic=$(printf ':%s' "$<token-variable>" | base64 -w0)
-   git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetch origin <tag>
-   ```
+Bash:
 
-2. Copy the archive to the folder or the disc you hand over, beside the bundle and outside the media folder. The kit keeps no record of the archive, so work out its checksum as the step above does for the bundle, and give both checksums to the person who receives them. Where the files cross between networks, the transfer's manifest lists the archive with its hash, as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) gives.
+```bash
+basic=$(printf ':%s' "$<token-variable>" | base64 -w0)
+git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetch origin <tag>
+```
 
-3. On the receiving computer, clone from the bundle with the large files left as pointers, unpack the archive into the new clone, and have Git put the files in place.
+### Hand Over The Archive
 
-   PowerShell:
+Copy the archive to the folder or the disc you hand over, beside the bundle and outside the media folder. The kit keeps no record of the archive, so work out its checksum as Hand Over The Bundle does for the bundle, and give both checksums to the person who receives them. Where the files cross between networks, the transfer's manifest lists the archive with its hash, as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) gives.
 
-   ```powershell
-   $env:GIT_LFS_SKIP_SMUDGE = "1"
-   git clone --branch <tag> <bundle-file> <new-folder>
-   New-Item -ItemType Directory -Force <new-folder>\.git\lfs
-   tar -xf <objects-file> -C <new-folder>\.git\lfs
-   git -C <new-folder> lfs checkout
-   ```
+### Clone With The Large Files
 
-   Bash:
+On the receiving computer, clone from the bundle with the large files left as pointers, unpack the archive into the new clone, and have Git put the files in place.
 
-   ```bash
-   export GIT_LFS_SKIP_SMUDGE=1
-   git clone --branch <tag> <bundle-file> <new-folder>
-   mkdir -p <new-folder>/.git/lfs
-   tar -xf <objects-file> -C <new-folder>/.git/lfs
-   git -C <new-folder> lfs checkout
-   ```
+PowerShell:
 
-   Git prints `Checking out LFS objects`, and each large file in the new folder has its full contents. `git -C <new-folder> status` then reports no change.
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
+git clone --branch <tag> <bundle-file> <new-folder>
+New-Item -ItemType Directory -Force <new-folder>\.git\lfs
+tar -xf <objects-file> -C <new-folder>\.git\lfs
+git -C <new-folder> lfs checkout
+```
+
+Bash:
+
+```bash
+export GIT_LFS_SKIP_SMUDGE=1
+git clone --branch <tag> <bundle-file> <new-folder>
+mkdir -p <new-folder>/.git/lfs
+tar -xf <objects-file> -C <new-folder>/.git/lfs
+git -C <new-folder> lfs checkout
+```
+
+Git prints `Checking out LFS objects`, and each large file in the new folder has its full contents. `git -C <new-folder> status` then reports no change.
 
 Without these steps, the clone in the Check section stops with `smudge filter lfs failed` on a computer that has Git Large File Storage, and leaves pointer files on one that lacks it.
 
@@ -174,7 +188,7 @@ These steps ran with a repository on a server, and the bundle and the archive co
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `<clone-folder> is not a Git repository` | The path is wrong, or the folder is no clone | Give the folder of a clone |
-| `Tag <tag> is not in the repository at <clone-folder>` | The clone has not fetched the tag, or the tag is misspelled | Fetch the tags into the clone, as the step that fetches them shows |
+| `Tag <tag> is not in the repository at <clone-folder>` | The clone has not fetched the tag, or the tag is misspelled | Fetch the tags into the clone, as Fetch The Tags shows |
 | `git is not on the path` | Git is missing from the computer, or from this terminal's path | Install Git, or open a terminal that finds it |
 | `smudge filter lfs failed`, from the clone | The repository keeps files with Git Large File Storage, and the bundle has only their pointers | Follow the Large Files section |
-| `Tag <tag> marks`, then two commits, one `in the record` and one `in the clone` | The tag was moved on the server after the clone fetched it or after the tag load read it | Run the fetch in the first step again, then the tag load, and build again |
+| `Tag <tag> marks`, then two commits, one `in the record` and one `in the clone` | The tag was moved on the server after the clone fetched it or after the tag load read it | Run the fetch under Fetch The Tags again, then the tag load, and build again |

@@ -12,57 +12,65 @@ Mark the commit a release is built from with a tag, so the kit can read the rele
 
 ## Steps
 
-1. Fetch from the server, so your clone has the commit. The first line turns the token in `CM_TOKEN` into the header Git sends, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) shows under Token For Git. Where your token is in a variable of another name, write that name in place of `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
+### Fetch The Commit
 
-   PowerShell:
+Fetch from the server, so your clone has the commit. The first line turns the token in `CM_TOKEN` into the header Git sends, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) shows under Token For Git. Where your token is in a variable of another name, write that name in place of `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
 
-   ```powershell
-   $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-variable>"))
-   git -c http.extraHeader="Authorization: Basic $pair" fetch origin
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+$pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-variable>"))
+git -c http.extraHeader="Authorization: Basic $pair" fetch origin
+```
 
-   ```bash
-   pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
-   git -c http.extraHeader="Authorization: Basic $pair" fetch origin
-   ```
+Bash:
 
-   Git prints the branches it brought up to date, or no line where the clone had them.
+```bash
+pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
+git -c http.extraHeader="Authorization: Basic $pair" fetch origin
+```
 
-2. Make the tag on the commit. `<tag>` is the tag's name, and `<sha>` is the commit's id. The `-a` option makes an annotated tag, which records who made it and when. The `-m` option gives the tag a message, and this command uses the tag's name as the message.
+Git prints the branches it brought up to date, or no line where the clone had them.
 
-   PowerShell:
+### Make The Tag
 
-   ```powershell
-   git tag -a <tag> <sha> -m <tag>
-   ```
+Make the tag on the commit. `<tag>` is the tag's name, and `<sha>` is the commit's id. The `-a` option makes an annotated tag, which records who made it and when. The `-m` option gives the tag a message, and this command uses the tag's name as the message.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   git tag -a <tag> <sha> -m <tag>
-   ```
+```powershell
+git tag -a <tag> <sha> -m <tag>
+```
 
-   The command prints no line.
+Bash:
 
-3. Push the tag, with the same header as the fetch.
+```bash
+git tag -a <tag> <sha> -m <tag>
+```
 
-   PowerShell:
+The command prints no line.
 
-   ```powershell
-   git -c http.extraHeader="Authorization: Basic $pair" push origin <tag>
-   ```
+### Push The Tag
 
-   Bash:
+Push the tag, with the same header as the fetch.
 
-   ```bash
-   git -c http.extraHeader="Authorization: Basic $pair" push origin <tag>
-   ```
+PowerShell:
 
-   Git prints `* [new tag]` with the tag's name. In a repository that keeps large files with Git Large File Storage, Git first prints `Locking support detected on remote "origin"` and a `git config` line that offers to turn the locking on. Those lines ask for no action.
+```powershell
+git -c http.extraHeader="Authorization: Basic $pair" push origin <tag>
+```
 
-4. Tell the configuration management lead the tag is on the server.
+Bash:
+
+```bash
+git -c http.extraHeader="Authorization: Basic $pair" push origin <tag>
+```
+
+Git prints `* [new tag]` with the tag's name. In a repository that keeps large files with Git Large File Storage, Git first prints `Locking support detected on remote "origin"` and a `git config` line that offers to turn the locking on. Those lines ask for no action.
+
+### Tell The Lead
+
+Tell the configuration management lead the tag is on the server.
 
 ## Check
 
@@ -78,11 +86,11 @@ A tag made without `-a` has no time of its own, so `Tagged at` shows its commit'
 
 ## Final Release On The Release Branch
 
-Where the settings file's `code` section has a `release_branch` line, the final release is tagged on that branch. The configuration management lead promotes the integration branch into it first: a pull request from the integration branch into the release branch, completed with Merge (no fast forward), so the integration branch's commits reach the release branch as themselves. The promotion's links name no change of the release, since each change came by its own pull request into the integration branch. Tag the promotion's merge commit, as the steps above give.
+Where the settings file's `code` section has a `release_branch` line, the final release is tagged on that branch. The configuration management lead promotes the integration branch into it first: a pull request from the integration branch into the release branch, completed with Merge (no fast forward), so the integration branch's commits reach the release branch as themselves. The promotion's links name no change of the release, since each change came by its own pull request into the integration branch. Tag the promotion's merge commit, from Fetch The Commit to Push The Tag.
 
 ## Maintenance Release
 
-A maintenance release fixes a problem found after a final release, and is tagged on the release branch the settings file's `code` section names on its `release_branch` line, such as `main`. Its tag has the final form with one added to the third part of the version, such as `Release-1.0.1-FR-B1` after `Release-1.0.0-FR-B2`. The fix comes to the release branch as a hotfix: a branch made from the release branch, and a pull request into it that links the fix's approved change. Make the Feature and the branch as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives, with the release branch in place of the integration branch where it makes the branch. Complete the hotfix with a squash merge. Tag the release branch's head after the hotfix pull request is completed, as the steps above give, with that branch's commit.
+A maintenance release fixes a problem found after a final release, and is tagged on the release branch the settings file's `code` section names on its `release_branch` line, such as `main`. Its tag has the final form with one added to the third part of the version, such as `Release-1.0.1-FR-B1` after `Release-1.0.0-FR-B2`. The fix comes to the release branch as a hotfix: a branch made from the release branch, and a pull request into it that links the fix's approved change. Make the Feature and the branch as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives, with the release branch in place of the integration branch where it makes the branch. Complete the hotfix with a squash merge. Tag the release branch's head after the hotfix pull request is completed, from Fetch The Commit to Push The Tag, with that branch's commit.
 
 Merge the release branch back into the integration branch by a pull request that links the same change, completed with Merge (no fast forward), so the integration branch has the fix too. The merge back's review is the hotfix's review, since the hotfix's own pull request into the release branch is under no branch policy. Until that pull request is completed, the release audit reads the hotfix's commit `not merged back`, a finding. The unit test audit lists the merge back with its review, as it lists any pull request into the integration branch.
 

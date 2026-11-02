@@ -9,50 +9,60 @@ Load the sheet that says which release and updates each site system should run. 
 
 ## Steps
 
-1. Take the sheet from the folder the exchange wrote it in. Where the team runs no CMDB-kit, make the sheet in a spreadsheet, with these column names in its first row and one row for a site system. Put a semicolon between the updates of a system.
+### Take The Sheet
 
-   ```text
-   Site,System,Release,Updates
-   North,Planner 1,Release-1.0.0-FR-B2,Update-A;Update-B
-   ```
+Take the sheet from the folder the exchange wrote it in. Where the team runs no CMDB-kit, make the sheet in a spreadsheet, with these column names in its first row and one row for a site system. Put a semicolon between the updates of a system.
 
-   The exchange writes the site systems of every product into one sheet. Where the team keeps a workspace folder for each project, delete the other projects' rows from this folder's copy, since a load removes from the store each site system its sheet lacks. Add no row by hand. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Have the site system's configuration recorded in the CMDB instead, and write the exchange again.
+```text
+Site,System,Release,Updates
+North,Planner 1,Release-1.0.0-FR-B2,Update-A;Update-B
+```
 
-2. `<sheet-file>` in the next steps is the path of the sheet. For a sheet made in a spreadsheet, save it as a CSV file first.
+The exchange writes the site systems of every product into one sheet. Where the team keeps a workspace folder for each project, delete the other projects' rows from this folder's copy, since a load removes from the store each site system its sheet lacks. Add no row by hand. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Have the site system's configuration recorded in the CMDB instead, and write the exchange again.
 
-3. Load the sheet as a dry run, which reads the file and leaves the store unchanged.
+### Save The Sheet As CSV
 
-   PowerShell:
+`<sheet-file>` in the commands below is the path of the sheet. For a sheet made in a spreadsheet, save it as a CSV file first.
 
-   ```powershell
-   cm install expect <sheet-file> --dry-run
-   ```
+### Try The Load
 
-   Bash:
+Load the sheet as a dry run, which reads the file and leaves the store unchanged.
 
-   ```bash
-   cm install expect <sheet-file> --dry-run
-   ```
+PowerShell:
 
-   The kit prints a report with the line `Dry run: nothing written`. The `Read` line counts the rows. The `Added`, `Changed`, and `Removed` lines name the site systems that differ from the last sheet you loaded. The `Skipped` line reads `none`, or names a row by its line number with the reason. For a sheet with a skipped row, the dry run prints `A real run would write nothing: correct the skipped rows first` and leaves out the `Added`, `Changed`, `Removed`, and `Unchanged` lines.
+```powershell
+cm install expect <sheet-file> --dry-run
+```
 
-4. Where the `Skipped` line names a row, correct the row in the sheet, save it, and run the dry run again until the line reads `none`. A real load of a sheet with a skipped row leaves the store as it was. It prints `Nothing written: correct the skipped rows and load the sheet again` and names the row.
+Bash:
 
-5. Load the sheet.
+```bash
+cm install expect <sheet-file> --dry-run
+```
 
-   PowerShell:
+The kit prints a report with the line `Dry run: nothing written`. The `Read` line counts the rows. The `Added`, `Changed`, and `Removed` lines name the site systems that differ from the last sheet you loaded. The `Skipped` line reads `none`, or names a row by its line number with the reason. For a sheet with a skipped row, the dry run prints `A real run would write nothing: correct the skipped rows first` and leaves out the `Added`, `Changed`, `Removed`, and `Unchanged` lines.
 
-   ```powershell
-   cm install expect <sheet-file>
-   ```
+### Correct The Skipped Rows
 
-   Bash:
+Where the `Skipped` line names a row, correct the row in the sheet, save it, and run the dry run again until the line reads `none`. A real load of a sheet with a skipped row leaves the store as it was. It prints `Nothing written: correct the skipped rows and load the sheet again` and names the row.
 
-   ```bash
-   cm install expect <sheet-file>
-   ```
+### Load The Sheet
 
-   The kit prints the report again, without the dry run line.
+Load the sheet.
+
+PowerShell:
+
+```powershell
+cm install expect <sheet-file>
+```
+
+Bash:
+
+```bash
+cm install expect <sheet-file>
+```
+
+The kit prints the report again, without the dry run line.
 
 ## Check
 
@@ -65,7 +75,7 @@ The sheet is the whole record of what the sites should run. A site system you le
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `No file: <sheet-file>` | The path is wrong | Correct the path in the command |
-| `<sheet-file> has no Release column`, or another column | The first row of the sheet lacks that column name | Add the column name, as in the first step |
+| `<sheet-file> has no Release column`, or another column | The first row of the sheet lacks that column name | Add the column name, as Take The Sheet shows |
 | `Skipped: line 4 (no Release)`, or another line and column | That row has an empty cell in that column | Fill in the cell |
 | `Skipped: line 5 (North / Planner 1 is on line 2 already)` | A second row names the same site system | Delete one of the rows |
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |

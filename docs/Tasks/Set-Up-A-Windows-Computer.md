@@ -6,7 +6,7 @@ Get a Windows computer ready for the kit. You install the programs the kit and i
 
 - A Windows account on the computer. Installing a program for the whole computer needs an administrator, and the installers below also offer an install for your account alone.
 - The installers under Programs, in a folder on the computer.
-- An account on the work tracking server, which is Azure DevOps Server, with permission to read the repository. This is for the clone in the last step, which a person who only runs loads and reports can skip.
+- An account on the work tracking server, which is Azure DevOps Server, with permission to read the repository. This is for the clone under Clone The Repository, which a person who only runs loads and reports can skip.
 
 ## Programs
 
@@ -128,7 +128,7 @@ Bash:
 powershell.exe -NoProfile -Command "Get-ExecutionPolicy"
 ```
 
-The command prints the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to the folder. With `Restricted` or `AllSigned` it refuses the script, and you do the next step.
+The command prints the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to the folder. With `Restricted` or `AllSigned` it refuses the script, and you go on to Allow Your Own Scripts.
 
 ### Allow Your Own Scripts
 
@@ -234,7 +234,7 @@ Git prints `On branch`, then the branch's name, then whether the clone is up to 
 
 ## Untested
 
-The installs of Python and Git have not been run from this page, and the command that sets the policy for an account has not run. An install of both programs, followed by this page from its first step on an account whose policy is `Restricted`, proves them.
+The installs of Python and Git have not been run from this page, and the command that sets the policy for an account has not run. An install of both programs, followed by this page from Install The Programs on an account whose policy is `Restricted`, proves them.
 
 ## Failures
 

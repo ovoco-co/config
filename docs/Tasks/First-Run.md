@@ -228,7 +228,7 @@ The kit prints a table with one row for a commit, newest first.
 
 ## Check
 
-The table from the last step has these columns. A wide table wraps in a narrow terminal, so widen the terminal or add `--json` after `cm`.
+The table from List The Branch has these columns. A wide table wraps in a narrow terminal, so widen the terminal or add `--json` after `cm`.
 
 | Column | Contents |
 | --- | --- |

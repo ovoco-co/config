@@ -9,105 +9,115 @@ List the commits on the integration branch with the change behind each one and w
 
 ## Steps
 
-1. Load the work items, so the store has the changes and their approvals as they stand. [Load The Work Items](Load-The-Work-Items.md) gives this same load, and where it ran before this check in the same session, the step is done.
+### Load The Work Items
 
-   PowerShell:
+Load the work items, so the store has the changes and their approvals as they stand. [Load The Work Items](Load-The-Work-Items.md) gives this same load, and where it ran before this check in the same session, this step is done.
 
-   ```powershell
-   cm record load work-items
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm record load work-items
+```
 
-   ```bash
-   cm record load work-items
-   ```
+Bash:
 
-   The kit prints the load report. A second run on an unchanged server prints `New: work_item 0, work_item_state 0`.
+```bash
+cm record load work-items
+```
 
-2. Load the commits on the integration branch and the pull requests into it. One run serves the audit and the status reports you run in the same session as well.
+The kit prints the load report. A second run on an unchanged server prints `New: work_item 0, work_item_state 0`.
 
-   PowerShell:
+### Load The Code
 
-   ```powershell
-   cm record load code
-   ```
+Load the commits on the integration branch and the pull requests into it. One run serves the audit and the status reports you run in the same session as well.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load code
-   ```
+```powershell
+cm record load code
+```
 
-   The kit prints the load report. Its `Read` line counts the commits and the pull requests the server returned, and its `New` line counts the rows written. Where the settings file names a further repository under `code.repositories`, the `Read` line counts each repository apart. [Reports](../Reference/Reports.md) explains each figure of the line under Load Report, among them the `converted_commit` figure of a branch with a recorded control commit.
+Bash:
 
-   Then load the files each commit altered, which `cm change show` lists under `Files:`.
+```bash
+cm record load code
+```
 
-   PowerShell:
+The kit prints the load report. Its `Read` line counts the commits and the pull requests the server returned, and its `New` line counts the rows written. Where the settings file names a further repository under `code.repositories`, the `Read` line counts each repository apart. [Reports](../Reference/Reports.md) explains each figure of the line under Load Report, among them the `converted_commit` figure of a branch with a recorded control commit.
 
-   ```powershell
-   cm record load files
-   ```
+Then load the files each commit altered, which `cm change show` lists under `Files:`.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load files
-   ```
+```powershell
+cm record load files
+```
 
-   The kit prints the load report. Where the `code` section has a `clone` line, the report has a `Counted` line too, which [Produce A Status Report](Produce-A-Status-Report.md) uses to count lines of code.
+Bash:
 
-3. List the branch.
+```bash
+cm record load files
+```
 
-   PowerShell:
+The kit prints the load report. Where the `code` section has a `clone` line, the report has a `Counted` line too, which [Produce A Status Report](Produce-A-Status-Report.md) uses to count lines of code.
 
-   ```powershell
-   cm change list
-   ```
+### List The Branch
 
-   Bash:
+List the branch.
 
-   ```bash
-   cm change list
-   ```
+PowerShell:
 
-   The kit prints a table with one row for a commit, newest first. The row gives the pull request that brought the commit, then the change that pull request is tied to. It gives the change's state, the approver, and the time of the approval. The last column is the status.
+```powershell
+cm change list
+```
 
-   A row can read `authorized` while its `State` column reads a later state than the approved one, such as `Active` or `Closed`. An approval stands from the move into the approved state and through the states that follow, as [Change](../Overviews/Change.md) explains under Change Approval.
+Bash:
 
-   A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Overviews/Limits.md) says under Rule that an approval counts whenever it is given.
+```bash
+cm change list
+```
 
-4. Where the settings file names a further repository under `code.repositories`, list that repository's integration branch. `<further-repository>` is the repository's name, as the settings file spells it or with other capital letters.
+The kit prints a table with one row for a commit, newest first. The row gives the pull request that brought the commit, then the change that pull request is tied to. It gives the change's state, the approver, and the time of the approval. The last column is the status.
 
-   PowerShell:
+A row can read `authorized` while its `State` column reads a later state than the approved one, such as `Active` or `Closed`. An approval stands from the move into the approved state and through the states that follow, as [Change](../Overviews/Change.md) explains under Change Approval.
 
-   ```powershell
-   cm change list --repository <further-repository>
-   ```
+A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Overviews/Limits.md) says under Rule that an approval counts whenever it is given.
 
-   Bash:
+### List The Further Branch
 
-   ```bash
-   cm change list --repository <further-repository>
-   ```
+Where the settings file names a further repository under `code.repositories`, list that repository's integration branch. `<further-repository>` is the repository's name, as the settings file spells it or with other capital letters.
 
-   The kit prints the same table for that repository's integration branch, `<further-branch>`, and exits 1 where a row is flagged. Fix a flagged row as the table in the Check section says. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section which statuses a further repository's rows read, and how the chief engineer accepts a flagged commit of it.
+PowerShell:
 
-5. For a row whose status the table in the Check section lists, read its change. `<change-id>` is the number in the row's `Change` column. The column is empty on a row that reads `unlinked` or `unauthorized`, since no change is behind it, and on a `bypassed` row whose pull request links no work item. For those rows, go to the table in the Check section.
+```powershell
+cm change list --repository <further-repository>
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm change show <change-id>
-   ```
+```bash
+cm change list --repository <further-repository>
+```
 
-   Bash:
+The kit prints the same table for that repository's integration branch, `<further-branch>`, and exits 1 where a row is flagged. Fix a flagged row as the table in the Check section says. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section which statuses a further repository's rows read, and how the chief engineer accepts a flagged commit of it.
 
-   ```bash
-   cm change show <change-id>
-   ```
+### Read The Change
 
-   The kit prints the change's id, type, state, and title. Under that it prints the pull requests tied to the change, and under a pull request its votes and its commits. The lines under `Files:` give each file the change's commits on the integration branch altered, with the kind of change, the path, and the commit. A line `Files not read for commit` names a commit the files load has not read. Run the files load, then show the change again.
+For a row whose status the table in the Check section lists, read its change. `<change-id>` is the number in the row's `Change` column. The column is empty on a row that reads `unlinked` or `unauthorized`, since no change is behind it, and on a `bypassed` row whose pull request links no work item. For those rows, go to the table in the Check section.
+
+PowerShell:
+
+```powershell
+cm change show <change-id>
+```
+
+Bash:
+
+```bash
+cm change show <change-id>
+```
+
+The kit prints the change's id, type, state, and title. Under that it prints the pull requests tied to the change, and under a pull request its votes and its commits. The lines under `Files:` give each file the change's commits on the integration branch altered, with the kind of change, the path, and the commit. A line `Files not read for commit` names a commit the files load has not read. Run the files load, then show the change again.
 
 ## Check
 

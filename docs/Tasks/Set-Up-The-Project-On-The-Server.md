@@ -37,10 +37,10 @@ The kit makes each group the settings file names that the project lacks. The tab
 | Team lead group | `team_lead_group` in the `code` section | `Team Leads` | The team leads. The kit reads their approval of each pull request |
 | Project lead group | `project_lead_group` in the `code` section | `Project Leads` | The project leads |
 | Tag groups | `tag_groups` in the `code` section, a list | `["Build Engineers", "Configuration Management"]` | The build engineers, the lead, and the analysts, who tag releases. The kit gives each group `Read` and `Create tag` on each repository |
-| DBA group | The `group` line of a `policies.required_reviewers` section, which the next step adds | None | The database administrators, two at least, so one can approve the other's script |
+| DBA group | The `group` line of a `policies.required_reviewers` section, which Add The Policies Section adds | None | The database administrators, two at least, so one can approve the other's script |
 | Decision group | The same, as `<decision-group>` | None | The chief engineer, and anyone the team names to decide with the chief engineer. Its vote approves each pull request that changes the decisions file, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives |
 
-The server shows a group's name two ways, `Team Leads` on the group's page and `[<project>]\Team Leads` in a policy and a vote. The settings file takes either. Where the lead keeps the names in the third column, leave the lines out and go on to the next step.
+The server shows a group's name two ways, `Team Leads` on the group's page and `[<project>]\Team Leads` in a policy and a vote. The settings file takes either. Where the lead keeps the names in the third column, leave the lines out and go on to Add The Policies Section.
 
 ### Add The Policies Section
 

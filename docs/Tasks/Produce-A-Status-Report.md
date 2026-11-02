@@ -7,13 +7,13 @@ For the monthly status report, which the project manager reads, take the change 
 ## Prerequisites
 
 - The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them. The settings file has the `code` section.
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads in the first step and in the step that counts lines of code. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable. The report commands themselves read the store and need no token.
+- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads under Load The Records and under Count The Lines Of Code. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable. The report commands themselves read the store and need no token.
 
 ## Steps
 
 ### Load The Records
 
-Load the work items, then the commits and the pull requests, so the reports describe the server as it stands. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second in its step that loads the commits on the integration branch. Where both ran in this session already, the step is done.
+Load the work items, then the commits and the pull requests, so the reports describe the server as it stands. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second under Load The Code. Where both ran in this session already, the step is done.
 
 ### Print The Change Status Report
 

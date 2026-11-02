@@ -65,272 +65,294 @@ The requirements developer writes the requirement file on a branch of their own,
 - The change request's number, such as `CR1001`. It is the customer's number for the request, and the product owner or the requirements developer can give it to you. Where ATC's conversion wrote the change's requirement file, the file is named by the number, so the number finds you that file. The kit ties your files to the change by the pull request's link to your work item, so the number needs to be in no file. Write it at the start of your commit message, for a reader, as the commit step does. Write it in a file's name or in an identifier where your repository's names have it there, and in a folder with no ATC files yet, as Repository Conventions says.
 - The identifier of the requirement your work comes under. That requirement is in a file whose name ends in `.req.md`, in a folder `atc_config.yaml` names for requirements. ATC writes the file from the change request's export, and the requirements developer runs that conversion. The examples use the high level requirement `CR1001-HLR-1`. Where no file in those folders has a requirement for your change, the file is still on the requirements developer's branch, and Requirement File On Another Branch says what to do. ATC refuses a low level requirement whose parent no file has.
 - The folder for each type of file. Open `atc_config.yaml` and look under `adaption`, then under `requirements`, `source_code`, `test_cases`, and `test_procedures`, for the lines named `directory_paths`. The examples use the folders `atc_config.yaml` names in the sample repository. ATC reads the folders those lines name, with the folders inside them, and no other folder. Code in another folder is not traced, also where a file of the same name is in a folder ATC reads. Work in the copy that is in the folder `directory_paths` names. A repository can have a second copy of a source file outside those folders, such as one at the top of the repository. ATC does not read that copy. Whether the two copies are kept the same is your team's rule, so ask your team lead. Where you changed one copy and left the other as it was, say so in the pull request's description, so the reviewer knows.
-- The form your repository's test procedures have. Under `adaption`, `test_procedures` in `atc_config.yaml`, look at the `plugin_id` of each entry. A plugin is ATC's word for the part of ATC that reads one format of file, and the `plugin_id` line names it. With `test_procedures_source_comments`, the procedures are comments in the test source, and the entry's `directory_paths` line is the folder of the test source. The steps on this page show that form. With `test_procedures_json`, a procedure is a file of its own whose name ends in `.tpw.json`, and the step that writes the test says what differs.
+- The form your repository's test procedures have. Under `adaption`, `test_procedures` in `atc_config.yaml`, look at the `plugin_id` of each entry. A plugin is ATC's word for the part of ATC that reads one format of file, and the `plugin_id` line names it. With `test_procedures_source_comments`, the procedures are comments in the test source, and the entry's `directory_paths` line is the folder of the test source. The steps on this page show that form. With `test_procedures_json`, a procedure is a file of its own whose name ends in `.tpw.json`, and Write The Test says what differs.
 
 Your work item can have a field that names the requirements the work is done against. The kit's trace reports read a change's requirements from that field, with each identifier written as ATC has it. [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) says how the configuration management lead finds the field. You fill it, once you have written the low level requirement. Open the change on the server, write the change's requirement and each low level requirement you wrote in the field, as ATC spells them, with a comma or a semicolon between two, such as `CR1001-HLR-1; CR1001-LLR-1`, and save. The matrix lists a change whose field is empty under `Changes That Name No Requirement`.
 
 ## Steps
 
-1. Write the low level requirement, in the folder for low level requirements. First choose its file. Look in that folder for a file whose requirements name the same requirement after `Trace Parent` as yours does. Where the team keeps such a file for the component you are changing, add your requirement at its end. Where the folder has no such file, make a file of your own beside the others, named as they are named, such as for the component and the feature your change adds. A file for the same component whose requirements name another parent is not the file to add to. ATC reads the requirement the same way from both and ties it to the rest by its identifier, so the choice changes one thing, which is where a reviewer finds the requirement.
+### Write The Low Level Requirement
 
-   This page makes a file and names it for the change request, as in `low_level_requirements/CR1001.req.md`. It starts the identifier with the change request's number. Name the requirement above yours after `Trace Parent`.
+Write the low level requirement, in the folder for low level requirements. First choose its file. Look in that folder for a file whose requirements name the same requirement after `Trace Parent` as yours does. Where the team keeps such a file for the component you are changing, add your requirement at its end. Where the folder has no such file, make a file of your own beside the others, named as they are named, such as for the component and the feature your change adds. A file for the same component whose requirements name another parent is not the file to add to. ATC reads the requirement the same way from both and ties it to the rest by its identifier, so the choice changes one thing, which is where a reviewer finds the requirement.
 
-   ```markdown
-   # CR1001 Low Level Requirements
+This page makes a file and names it for the change request, as in `low_level_requirements/CR1001.req.md`. It starts the identifier with the change request's number. Name the requirement above yours after `Trace Parent`.
 
-   ## Low Level Requirements
+```markdown
+# CR1001 Low Level Requirements
 
-   ### Low Level Requirement (CR1001-LLR-1)
+## Low Level Requirements
 
-   - `Name` Threat level comparison
-   - `Software Level` D
-   - `Safety Relevant` No
-   - `Security Relevant` No
-   - `Verification Method` Test
-   - `Relations`
-     - `Trace Parent` CR1001-HLR-1
-   - `Body` The route filter shall drop a route whose threat level exceeds the selected level.
-   ```
+### Low Level Requirement (CR1001-LLR-1)
 
-   To add the requirement to a file that is there, leave out the first two headings. Write the lines from `### Low Level Requirement` down under the file's last requirement, with an empty line above them.
+- `Name` Threat level comparison
+- `Software Level` D
+- `Safety Relevant` No
+- `Security Relevant` No
+- `Verification Method` Test
+- `Relations`
+  - `Trace Parent` CR1001-HLR-1
+- `Body` The route filter shall drop a route whose threat level exceeds the selected level.
+```
 
-   Give `Software Level` the letter the requirement above has, or a letter nearer A. ATC refuses a level lower than the parent's.
+To add the requirement to a file that is there, leave out the first two headings. Write the lines from `### Low Level Requirement` down under the file's last requirement, with an empty line above them.
 
-   Where the neighboring requirements write the parent as a link, write yours the same way. ATC reads the parent's identifier from the end of the link's target, as [ATC Artifacts](../Reference/ATC-Artifacts.md) says under Parent Links.
+Give `Software Level` the letter the requirement above has, or a letter nearer A. ATC refuses a level lower than the parent's.
 
-2. Check the requirements.
+Where the neighboring requirements write the parent as a link, write yours the same way. ATC reads the parent's identifier from the end of the link's target, as [ATC Artifacts](../Reference/ATC-Artifacts.md) says under Parent Links.
 
-   PowerShell:
+### Check The Requirements
 
-   ```powershell
-   atc-lab -c atc_config.yaml -p 1 adapt -t requirements
-   ```
+Check the requirements.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   atc-lab -c atc_config.yaml -p 1 adapt -t requirements
-   ```
+```powershell
+atc-lab -c atc_config.yaml -p 1 adapt -t requirements
+```
 
-   ATC prints a line for each folder and file it reads. The command exits 0, and near the end of its output is the line `All requirements were validated successfully!`. ATC prints that line once for each entry under `adaption`, `requirements` in `atc_config.yaml`. A repository with an entry for its high level requirements and an entry for its low level requirements prints it twice. Where the command prints a line with `ERROR`, it exits 1. Correct what the line names and run the command again.
+Bash:
 
-   Near the top of its output, ATC prints a line with `Branch:` and a name, as in `Branch: main`. ATC does not read that name from Git. It prints the `branch` line under `command_data` in `atc_config.yaml`, and `main` where the file has no such line. So this check and the later checks on this page can print `Branch: main` while you are on another branch. Each check reads the files in your folder whichever name it prints. [Fix A Refused Commit Or A Failed ATC Run](Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) says more under Build Checks.
+```bash
+atc-lab -c atc_config.yaml -p 1 adapt -t requirements
+```
 
-   Once the check passes, write the identifier in the change's requirement field, with the change's requirement before it, as the paragraph before Steps says.
+ATC prints a line for each folder and file it reads. The command exits 0, and near the end of its output is the line `All requirements were validated successfully!`. ATC prints that line once for each entry under `adaption`, `requirements` in `atc_config.yaml`. A repository with an entry for its high level requirements and an entry for its low level requirements prints it twice. Where the command prints a line with `ERROR`, it exits 1. Correct what the line names and run the command again.
 
-3. Write the code, and put a trace comment round it. The start comment and the end comment name the low level requirement. Put them inside the function, under its first line, or round the whole function where your repository's other trace comments are there.
+Near the top of its output, ATC prints a line with `Branch:` and a name, as in `Branch: main`. ATC does not read that name from Git. It prints the `branch` line under `command_data` in `atc_config.yaml`, and `main` where the file has no such line. So this check and the later checks on this page can print `Branch: main` while you are on another branch. Each check reads the files in your folder whichever name it prints. [Fix A Refused Commit Or A Failed ATC Run](Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) says more under Build Checks.
 
-   ```csharp
-   namespace Planner
-   {
-       public class RouteFilter
-       {
-           public bool Keep(int routeLevel, int selectedLevel)
-           {
-               /// @RequirementSourceStart CR1001-LLR-1
-               return routeLevel <= selectedLevel;
-               /// @RequirementSourceEnd CR1001-LLR-1
-           }
-       }
-   }
-   ```
+Once the check passes, write the identifier in the change's requirement field, with the change's requirement before it, as the paragraph before Steps says.
 
-4. Check the trace comments.
+### Write The Code
 
-   PowerShell:
+Write the code, and put a trace comment round it. The start comment and the end comment name the low level requirement. Put them inside the function, under its first line, or round the whole function where your repository's other trace comments are there.
 
-   ```powershell
-   atc-lab -c atc_config.yaml -p 1 adapt -t source_code
-   ```
+```csharp
+namespace Planner
+{
+    public class RouteFilter
+    {
+        public bool Keep(int routeLevel, int selectedLevel)
+        {
+            /// @RequirementSourceStart CR1001-LLR-1
+            return routeLevel <= selectedLevel;
+            /// @RequirementSourceEnd CR1001-LLR-1
+        }
+    }
+}
+```
 
-   Bash:
+### Check The Trace Comments
 
-   ```bash
-   atc-lab -c atc_config.yaml -p 1 adapt -t source_code
-   ```
+Check the trace comments.
 
-   The command exits 0, and its output has the line `All source code traces were validated successfully!!`.
+PowerShell:
 
-5. Write the test case, in a file in the folder for test cases, such as `test_cases/CR1001.tc.md`. Name the low level requirement after `Requirement`. Where your repository lists tags for test cases, add a line such as `` - `Tags` planning `` under `Name`, with a tag from the list. The paragraphs under the example say how to choose what goes in its tables.
+```powershell
+atc-lab -c atc_config.yaml -p 1 adapt -t source_code
+```
 
-   ```markdown
-   # CR1001 Test Cases
+Bash:
 
-   ## Test Case (CR1001-TC-1)
+```bash
+atc-lab -c atc_config.yaml -p 1 adapt -t source_code
+```
 
-   ### Summary
+The command exits 0, and its output has the line `All source code traces were validated successfully!!`.
 
-   - `Relations`
-     - `Requirement` CR1001-LLR-1
-   - `Name` Route filter threshold
-   - `Purpose` Verify the filter drops a route above the selected threat level.
-   - `Assumptions` The planner is loaded with one route.
-   - `Constraints` None
-   - `Testing Method` Requirements based unit test
-   - `Pass/Fail Criteria` Expected outputs match.
+### Write The Test Case
 
-   ### Equivalence Class Partitions
+Write the test case, in a file in the folder for test cases, such as `test_cases/CR1001.tc.md`. Name the low level requirement after `Requirement`. Where your repository lists tags for test cases, add a line such as `` - `Tags` planning `` under `Name`, with a tag from the list. The paragraphs under the example say how to choose what goes in its tables.
 
-   #### Inputs
+```markdown
+# CR1001 Test Cases
 
-   | Name          | Equivalence Class | Description        |
-   | ------------- | ----------------- | ------------------ |
-   | routeLevel    | 3                 | Route threat level |
-   |               | 2                 |                    |
-   | selectedLevel | 2                 | Selected level     |
+## Test Case (CR1001-TC-1)
 
-   #### Expected Outputs
+### Summary
 
-   | Name | Equivalence Class | Description |
-   | ---- | ----------------- | ----------- |
-   | keep | F                 |             |
-   |      | T                 |             |
+- `Relations`
+  - `Requirement` CR1001-LLR-1
+- `Name` Route filter threshold
+- `Purpose` Verify the filter drops a route above the selected threat level.
+- `Assumptions` The planner is loaded with one route.
+- `Constraints` None
+- `Testing Method` Requirements based unit test
+- `Pass/Fail Criteria` Expected outputs match.
 
-   ### Sub-Cases Table
+### Equivalence Class Partitions
 
-   - `Condition` keep = routeLevel <= selectedLevel
-   - `Inputs`
-     - routeLevel
-     - selectedLevel
-   - `Expected Outputs`
-     - keep
-   - `Preconditions` One route loaded.
-   - `Objectives` Verify the comparison at and above the boundary.
-   - `Pass/Fail Criteria` The table's expected output matches.
+#### Inputs
 
-   | routeLevel | selectedLevel | keep | Sub Case Labels              | Notes           | Sub-Case ID     |
-   | ---------- | ------------- | ---- | ---------------------------- | --------------- | --------------- |
-   | 3 (T)      | 2 (T)         | F    | NORMAL_RANGE_BOUNDARY_VALUES | Above the level | CR1001-TC-1-SC1 |
-   | 2 (T)      | 2 (T)         | T    | NORMAL_RANGE_BOUNDARY_VALUES | At the level    | CR1001-TC-1-SC2 |
-   ```
+| Name          | Equivalence Class | Description        |
+| ------------- | ----------------- | ------------------ |
+| routeLevel    | 3                 | Route threat level |
+|               | 2                 |                    |
+| selectedLevel | 2                 | Selected level     |
 
-   The inputs table lists the values your sub-cases use for each input, under `Equivalence Class`. ATC's documents use that term for a part of an input's possible values that the code handles one way. One value from such a part stands for the rest of it, so a test case needs one sub-case for each part and not one for each value. The example's requirement drops a route above the selected level. So the example has one route level above the selected level and one at it, which is the boundary between the two parts. The expected outputs table lists the values of each output the same way.
+#### Expected Outputs
 
-   An input that is no number, such as a key or a status, is written the same way. Write one line in the table for each value a sub-case uses. [ATC Artifacts](../Reference/ATC-Artifacts.md) has a whole test case for such an input, under Equivalence Classes.
+| Name | Equivalence Class | Description |
+| ---- | ----------------- | ----------- |
+| keep | F                 |             |
+|      | T                 |             |
 
-   Give each sub-case a row, with a value for each input and each expected output, a label, and an identifier of its own. Write a value as the inputs table or the expected outputs table has it, since ATC compares the two as text. The label under `Sub Case Labels` says what kind of test the sub-case is, in ATC's own words. A label that starts `NORMAL_RANGE` is for a sub-case that tests normal inputs and conditions, and one that starts `ROBUSTNESS` is for one that tests abnormal inputs and conditions. ATC Artifacts lists the labels with ATC's meaning for each, under Sub-Case Labels.
+### Sub-Cases Table
 
-   The `Condition` line above the rows is required. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC refuses a table with no `Condition` line and accepts any words after it, so write the rule your sub-cases test.
+- `Condition` keep = routeLevel <= selectedLevel
+- `Inputs`
+  - routeLevel
+  - selectedLevel
+- `Expected Outputs`
+  - keep
+- `Preconditions` One route loaded.
+- `Objectives` Verify the comparison at and above the boundary.
+- `Pass/Fail Criteria` The table's expected output matches.
 
-   In a sub-case's row, a value has a letter in parentheses after it, as in `3 (T)`. ATC calls the letter a truth value, and this manual calls the letter with its parentheses a truth marker. `(T)` stands for true and `(F)` for false. ATC's own documents give `10.0 (T)` as a value that makes its equivalence class `> 9.9` true. `(X)` is a third marker ATC accepts, which its source calls an indeterminate state. ATC checks that a marker is there and does not check which one you wrote. A value that is itself `T` or `F` needs no marker. A number or other text needs one, in an input column and in an expected output column, so an expected output of 2 is written `2 (T)`.
+| routeLevel | selectedLevel | keep | Sub Case Labels              | Notes           | Sub-Case ID     |
+| ---------- | ------------- | ---- | ---------------------------- | --------------- | --------------- |
+| 3 (T)      | 2 (T)         | F    | NORMAL_RANGE_BOUNDARY_VALUES | Above the level | CR1001-TC-1-SC1 |
+| 2 (T)      | 2 (T)         | T    | NORMAL_RANGE_BOUNDARY_VALUES | At the level    | CR1001-TC-1-SC2 |
+```
 
-6. Check the test cases.
+The inputs table lists the values your sub-cases use for each input, under `Equivalence Class`. ATC's documents use that term for a part of an input's possible values that the code handles one way. One value from such a part stands for the rest of it, so a test case needs one sub-case for each part and not one for each value. The example's requirement drops a route above the selected level. So the example has one route level above the selected level and one at it, which is the boundary between the two parts. The expected outputs table lists the values of each output the same way.
 
-   PowerShell:
+An input that is no number, such as a key or a status, is written the same way. Write one line in the table for each value a sub-case uses. [ATC Artifacts](../Reference/ATC-Artifacts.md) has a whole test case for such an input, under Equivalence Classes.
 
-   ```powershell
-   atc-lab -c atc_config.yaml -p 1 adapt -t test_cases
-   ```
+Give each sub-case a row, with a value for each input and each expected output, a label, and an identifier of its own. Write a value as the inputs table or the expected outputs table has it, since ATC compares the two as text. The label under `Sub Case Labels` says what kind of test the sub-case is, in ATC's own words. A label that starts `NORMAL_RANGE` is for a sub-case that tests normal inputs and conditions, and one that starts `ROBUSTNESS` is for one that tests abnormal inputs and conditions. ATC Artifacts lists the labels with ATC's meaning for each, under Sub-Case Labels.
 
-   Bash:
+The `Condition` line above the rows is required. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC refuses a table with no `Condition` line and accepts any words after it, so write the rule your sub-cases test.
 
-   ```bash
-   atc-lab -c atc_config.yaml -p 1 adapt -t test_cases
-   ```
+In a sub-case's row, a value has a letter in parentheses after it, as in `3 (T)`. ATC calls the letter a truth value, and this manual calls the letter with its parentheses a truth marker. `(T)` stands for true and `(F)` for false. ATC's own documents give `10.0 (T)` as a value that makes its equivalence class `> 9.9` true. `(X)` is a third marker ATC accepts, which its source calls an indeterminate state. ATC checks that a marker is there and does not check which one you wrote. A value that is itself `T` or `F` needs no marker. A number or other text needs one, in an input column and in an expected output column, so an expected output of 2 is written `2 (T)`.
 
-   The command exits 0, and its output has the line `All Test Cases were validated successfully!`.
+### Check The Test Cases
 
-7. Write the test, and put the test procedure above the test method as comments. Give `@procedureId` the test method's own name. ATC ties the test's result to the procedure by that name, and `atc-lab` stops the commit check and the build on a procedure named otherwise, as Repository Conventions says. Name the test case after `@testCaseId` and each sub-case the test covers after `@subCase`. The lines at the top of the file that start with `@global` give the values each procedure in the file has, so a test file that has them already needs the lines above the method only.
+Check the test cases.
 
-   ```csharp
-   /// @globalTestType RBUT
-   /// @globalFormalTestEnvRationale Unit tests run on the build agent only.
-   /// @globalFormalTestEnvs DTE
-   /// @globalSupportedTestEnvs DTE
-   /// @globalAssumptions The route list is loaded from a fixture.
-   /// @globalConstraints None
-   /// @globalIsAutomated True
-   /// @globalSupportedSoftwareConfigs DTE
-   /// @globalSupportedAssets LINUX
-   namespace Planner.Tests
-   {
-       public class RouteFilterTests
-       {
-           /// @procedureId FiltersAtTheBoundary
-           /// @testCaseId CR1001-TC-1
-           /// @subCase CR1001-TC-1-SC1
-           /// @subCase CR1001-TC-1-SC2
-           /// @testStep Keep a route at the selected level and drop one above it.
-           public void FiltersAtTheBoundary() { }
-       }
-   }
-   ```
+PowerShell:
 
-   The example has an empty test method, to show the comments. Yours has the test in it.
+```powershell
+atc-lab -c atc_config.yaml -p 1 adapt -t test_cases
+```
 
-   Where your repository has its procedures in `.tpw.json` files, write the test in the test source without these comments, and write the procedure as a file in the folder `atc_config.yaml` names for test procedures. [ATC Artifacts](../Reference/ATC-Artifacts.md) has an example of the file and its rules under Test Procedure Files. Give `procedureId` the test method's name there too, also where the folder's other procedure files have identifiers of another form, since ATC ties a result to a procedure by that name alone.
+Bash:
 
-   Your own build runs the tests, in a step the pipeline engineer adds to the pull request build, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) says. This manual has no command that runs them. Ask your team lead how the team runs its tests on a workstation.
+```bash
+atc-lab -c atc_config.yaml -p 1 adapt -t test_cases
+```
 
-   A repository can have procedure files and no test project, so that you have no place to write the test. Write the procedure all the same, with the steps the test is to do. ATC writes the path after `globalScriptFileSourcePath` into its record of the procedure and opens no file, so the check passes on a path to a file that is still to be written. Ask your team lead where the team's unit tests are to be kept.
+The command exits 0, and its output has the line `All Test Cases were validated successfully!`.
 
-   Then write the test as far as your computer lets you, and say in the pull request's description what you did and why, so the reviewer knows what to look for on the Files page.
+### Write The Test
 
-   | Your computer has | What you do | Unit test evidence item |
-   | --- | --- | --- |
-   | The language's compiler | Write the test as a program of its own at the path the procedure's `globalScriptFileSourcePath` line names. Build it against the code it tests and run it. Commit the test's source and not the program you built, and say in the description how you built and ran it | Write the run, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives under Fill The Definition Of Done |
-   | No compiler, or no tool that runs the tests | Write the test where you can, or the procedure alone | Leave it unchecked, with the reason in it, as that page gives in the same step |
+Write the test, and put the test procedure above the test method as comments. Give `@procedureId` the test method's own name. ATC ties the test's result to the procedure by that name, and `atc-lab` stops the commit check and the build on a procedure named otherwise, as Repository Conventions says. Name the test case after `@testCaseId` and each sub-case the test covers after `@subCase`. The lines at the top of the file that start with `@global` give the values each procedure in the file has, so a test file that has them already needs the lines above the method only.
 
-   Until a build runs the test, the configuration management lead's test trace shows the procedure with no result, which reads `UNSPECIFIED` or blank, and shows the requirement as `failing`. [ATC](../Overviews/ATC.md) says why under Run Result. The build runs the test once the pipeline engineer adds the step that builds and runs the tests.
+```csharp
+/// @globalTestType RBUT
+/// @globalFormalTestEnvRationale Unit tests run on the build agent only.
+/// @globalFormalTestEnvs DTE
+/// @globalSupportedTestEnvs DTE
+/// @globalAssumptions The route list is loaded from a fixture.
+/// @globalConstraints None
+/// @globalIsAutomated True
+/// @globalSupportedSoftwareConfigs DTE
+/// @globalSupportedAssets LINUX
+namespace Planner.Tests
+{
+    public class RouteFilterTests
+    {
+        /// @procedureId FiltersAtTheBoundary
+        /// @testCaseId CR1001-TC-1
+        /// @subCase CR1001-TC-1-SC1
+        /// @subCase CR1001-TC-1-SC2
+        /// @testStep Keep a route at the selected level and drop one above it.
+        public void FiltersAtTheBoundary() { }
+    }
+}
+```
 
-8. Check the test procedures.
+The example has an empty test method, to show the comments. Yours has the test in it.
 
-   PowerShell:
+Where your repository has its procedures in `.tpw.json` files, write the test in the test source without these comments, and write the procedure as a file in the folder `atc_config.yaml` names for test procedures. [ATC Artifacts](../Reference/ATC-Artifacts.md) has an example of the file and its rules under Test Procedure Files. Give `procedureId` the test method's name there too, also where the folder's other procedure files have identifiers of another form, since ATC ties a result to a procedure by that name alone.
 
-   ```powershell
-   atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
-   ```
+Your own build runs the tests, in a step the pipeline engineer adds to the pull request build, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) says. This manual has no command that runs them. Ask your team lead how the team runs its tests on a workstation.
 
-   Bash:
+A repository can have procedure files and no test project, so that you have no place to write the test. Write the procedure all the same, with the steps the test is to do. ATC writes the path after `globalScriptFileSourcePath` into its record of the procedure and opens no file, so the check passes on a path to a file that is still to be written. Ask your team lead where the team's unit tests are to be kept.
 
-   ```bash
-   atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
-   ```
+Then write the test as far as your computer lets you, and say in the pull request's description what you did and why, so the reviewer knows what to look for on the Files page.
 
-   The command exits 0, and its output has the line `All Test Procedures were validated successfully!!`. Above it is a line such as `Extracted 1 test procedures from 1 source files`, which counts the test files with a procedure in them. For procedures in files of their own the line reads `Extracted 1 test procedures from 1 .tpw.json files`. A count that leaves your file out means ATC does not read the folder the file is in.
+| Your computer has | What you do | Unit test evidence item |
+| --- | --- | --- |
+| The language's compiler | Write the test as a program of its own at the path the procedure's `globalScriptFileSourcePath` line names. Build it against the code it tests and run it. Commit the test's source and not the program you built, and say in the description how you built and ran it | Write the run, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives under Fill The Definition Of Done |
+| No compiler, or no tool that runs the tests | Write the test where you can, or the procedure alone | Leave it unchecked, with the reason in it, as that page gives under Fill The Definition Of Done |
 
-9. Stage the files and commit. The folder names here are the ones this page uses, so type your repository's own folders in their place. Where you made `.pre-commit-config.yaml` or changed `.gitignore` during the setup, name those files in the first command too, as in `git add .gitignore .pre-commit-config.yaml low_level_requirements source_code test_cases tests`.
+Until a build runs the test, the configuration management lead's test trace shows the procedure with no result, which reads `UNSPECIFIED` or blank, and shows the requirement as `failing`. [ATC](../Overviews/ATC.md) says why under Run Result. The build runs the test once the pipeline engineer adds a test step to the build, as [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) gives under Add A Test Step.
 
-   PowerShell:
+### Check The Test Procedures
 
-   ```powershell
-   git add low_level_requirements source_code test_cases tests
-   git commit -m "CR1001: drop a route above the selected threat level"
-   ```
+Check the test procedures.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   git add low_level_requirements source_code test_cases tests
-   git commit -m "CR1001: drop a route above the selected threat level"
-   ```
+```powershell
+atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
+```
 
-   Git runs the checks, then records the commit.
+Bash:
 
-   ```text
-   validate requirements....................................................Passed
-   validate test cases......................................................Passed
-   validate test procedures.................................................Passed
-   validate source code traces..............................................Passed
-   [<branch> 7a43e11] CR1001: drop a route above the selected threat level
-    4 files changed, 95 insertions(+)
-    create mode 100644 low_level_requirements/CR1001.req.md
-    create mode 100644 source_code/RouteFilter.cs
-    create mode 100644 test_cases/CR1001.tc.md
-    create mode 100644 tests/RouteFilterTests.cs
-   ```
+```bash
+atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
+```
 
-   The brackets have your branch's name and the first characters of the commit's id. Git prints a `create mode` line for each file the commit adds, so a commit with `.pre-commit-config.yaml` in it has a line for that file too, and a higher count of files.
+The command exits 0, and its output has the line `All Test Procedures were validated successfully!!`. Above it is a line such as `Extracted 1 test procedures from 1 source files`, which counts the test files with a procedure in them. For procedures in files of their own the line reads `Extracted 1 test procedures from 1 .tpw.json files`. A count that leaves your file out means ATC does not read the folder the file is in.
 
-   Where a check prints `Failed`, Git makes no commit. [Fix A Refused Commit Or A Failed ATC Run](Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) lists each message with its fix.
+### Commit The Files
 
-10. Before you push, run on your computer the checks the pull request build runs. First read the two lists under [Check](#check) on this page, which show whether your files are tied to each other. Then run `pre_build` and `post_build`, with the commands under Build Checks on [Fix A Refused Commit Or A Failed ATC Run](Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md), which also says when to set `PYTHONPATH` first. `pre_build` reads each type of file in the repository in one run and checks it, as the checks of the steps above do for one type. `post_build` works out the trace measures from those files and checks the quality gates, which are the thresholds in `atc_config.yaml` that fail a build. A fault then shows on your computer, before the push, and not in a build after it.
+Stage the files and commit. The folder names here are the ones this page uses, so type your repository's own folders in their place. Where you made `.pre-commit-config.yaml` or changed `.gitignore` during the setup, name those files in the first command too, as in `git add .gitignore .pre-commit-config.yaml low_level_requirements source_code test_cases tests`.
 
-11. Push the branch and open the pull request, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) shows. The pull request build reads the same files. Where the build has a step that runs the tests, ATC ties each test's result to its procedure.
+PowerShell:
+
+```powershell
+git add low_level_requirements source_code test_cases tests
+git commit -m "CR1001: drop a route above the selected threat level"
+```
+
+Bash:
+
+```bash
+git add low_level_requirements source_code test_cases tests
+git commit -m "CR1001: drop a route above the selected threat level"
+```
+
+Git runs the checks, then records the commit.
+
+```text
+validate requirements....................................................Passed
+validate test cases......................................................Passed
+validate test procedures.................................................Passed
+validate source code traces..............................................Passed
+[<branch> 7a43e11] CR1001: drop a route above the selected threat level
+ 4 files changed, 95 insertions(+)
+ create mode 100644 low_level_requirements/CR1001.req.md
+ create mode 100644 source_code/RouteFilter.cs
+ create mode 100644 test_cases/CR1001.tc.md
+ create mode 100644 tests/RouteFilterTests.cs
+```
+
+The brackets have your branch's name and the first characters of the commit's id. Git prints a `create mode` line for each file the commit adds, so a commit with `.pre-commit-config.yaml` in it has a line for that file too, and a higher count of files.
+
+Where a check prints `Failed`, Git makes no commit. [Fix A Refused Commit Or A Failed ATC Run](Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) lists each message with its fix.
+
+### Run The Build Checks
+
+Before you push, run on your computer the checks the pull request build runs. First read the two lists under [Check](#check) on this page, which show whether your files are tied to each other. Then run `pre_build` and `post_build`, with the commands under Build Checks on [Fix A Refused Commit Or A Failed ATC Run](Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md), which also says when to set `PYTHONPATH` first. `pre_build` reads each type of file in the repository in one run and checks it, as the checks from Check The Requirements to Check The Test Procedures do for one type. `post_build` works out the trace measures from those files and checks the quality gates, which are the thresholds in `atc_config.yaml` that fail a build. A fault then shows on your computer, before the push, and not in a build after it.
+
+### Push The Branch
+
+Push the branch and open the pull request, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) shows. The pull request build reads the same files. Where the build has a step that runs the tests, ATC ties each test's result to its procedure.
 
 ## Check
 
-The checks in the steps read one type of file at a time. They accept a name that no other file has, such as a trace comment with a mistyped requirement. To see that your files are tied to each other, build the trace on your computer and read ATC's lists. The first command reads each type of file and writes the trace under the build name `local`.
+The checks from Check The Requirements to Check The Test Procedures read one type of file at a time. They accept a name that no other file has, such as a trace comment with a mistyped requirement. To see that your files are tied to each other, build the trace on your computer and read ATC's lists. The first command reads each type of file and writes the trace under the build name `local`.
 
 PowerShell:
 
@@ -416,7 +438,7 @@ CR1001-LLR-1   CR1001-TC-1  CR1001-TC-1-SC2 FiltersAtTheBoundary POPULATED
 | The requirement reads `UNVERIFIED`, with no test case, and other rows read `ORPHAN` with your test case | The test case names an identifier no requirement file has. Correct the line after `Requirement` |
 | The requirement has its test case and sub-case, an empty `test_procedure_id`, and reads `UNVERIFIED` | The procedure names another test case or another sub-case. Correct the lines after `@testCaseId` and `@subCase` |
 | A row with no requirement, a procedure's name, and `ORPHAN` | That procedure is tied to no test case |
-| A row with no requirement, no test case, and no procedure reads `ORPHAN` | A results file in the folder `atc_config.yaml` names for test results names a test that no procedure has. Where the test is yours, give its procedure the test method's name, as the step that writes the test says. Where the test is another person's, leave the row |
+| A row with no requirement, no test case, and no procedure reads `ORPHAN` | A results file in the folder `atc_config.yaml` names for test results names a test that no procedure has. Where the test is yours, give its procedure the test method's name, as Write The Test says. Where the test is another person's, leave the row |
 
 A procedure whose identifier differs from its test method stops `atc-lab` before ATC writes this list. For a procedure in a `.tpw.json` file, which `atc-lab` leaves to you, the row reads `POPULATED` with the identifier you wrote, and in the build the test's result reaches the procedure only where the results file names the test by that identifier. [ATC Artifacts](../Reference/ATC-Artifacts.md) says under Result Tie how you tell.
 

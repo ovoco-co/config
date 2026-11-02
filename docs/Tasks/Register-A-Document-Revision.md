@@ -12,62 +12,70 @@ Register an approved revision of a controlled document, so the kit keeps a check
 
 ## Steps
 
-1. Take the sheet from the folder the exchange wrote it in. Where the team runs no CMDB-kit, add a row for the revision to a sheet of your own, and save the sheet as a CSV file. The first row of the sheet has the column names below. To start the sheet, make a spreadsheet with that first row.
+### Prepare The Revisions Sheet
 
-   ```text
-   Document,Title,Revision,Approved On,Approved By,File
-   SRS-1,Software Requirements Specification,B,2026-10-01,L. Corvin,library/SRS-1-B.pdf
-   ```
+Take the sheet from the folder the exchange wrote it in. Where the team runs no CMDB-kit, add a row for the revision to a sheet of your own, and save the sheet as a CSV file. The first row of the sheet has the column names below. To start the sheet, make a spreadsheet with that first row.
 
-   Write the date as year, month, and day with hyphens. Format the date column as text in the spreadsheet, since a spreadsheet program rewrites a date in its own way when it saves. In the `File` column, give the path of the revision's file. A path that starts at no drive or root is read from the folder the CSV file is in.
+```text
+Document,Title,Revision,Approved On,Approved By,File
+SRS-1,Software Requirements Specification,B,2026-10-01,L. Corvin,library/SRS-1-B.pdf
+```
 
-2. Load the sheet as a dry run. `<revisions-file>` is the path of the CSV file.
+Write the date as year, month, and day with hyphens. Format the date column as text in the spreadsheet, since a spreadsheet program rewrites a date in its own way when it saves. In the `File` column, give the path of the revision's file. A path that starts at no drive or root is read from the folder the CSV file is in.
 
-   PowerShell:
+### Try The Load
 
-   ```powershell
-   cm document register <revisions-file> --dry-run
-   ```
+Load the sheet as a dry run. `<revisions-file>` is the path of the CSV file.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm document register <revisions-file> --dry-run
-   ```
+```powershell
+cm document register <revisions-file> --dry-run
+```
 
-   The kit prints a report with the line `Dry run: nothing written`. The `New` line counts the revisions the store lacks. The `Skipped` line reads `none`, or names a row by its line number with the reason.
+Bash:
 
-3. Load the sheet.
+```bash
+cm document register <revisions-file> --dry-run
+```
 
-   PowerShell:
+The kit prints a report with the line `Dry run: nothing written`. The `New` line counts the revisions the store lacks. The `Skipped` line reads `none`, or names a row by its line number with the reason.
 
-   ```powershell
-   cm document register <revisions-file>
-   ```
+### Load The Sheet
 
-   Bash:
+Load the sheet.
 
-   ```bash
-   cm document register <revisions-file>
-   ```
+PowerShell:
 
-   The kit prints the report again, without the dry run line. It has read each new revision's file and kept its checksum.
+```powershell
+cm document register <revisions-file>
+```
 
-4. Check the library copies.
+Bash:
 
-   PowerShell:
+```bash
+cm document register <revisions-file>
+```
 
-   ```powershell
-   cm document verify
-   ```
+The kit prints the report again, without the dry run line. It has read each new revision's file and kept its checksum.
 
-   Bash:
+### Check The Library Copies
 
-   ```bash
-   cm document verify
-   ```
+Check the library copies.
 
-   The kit prints one row for a registered revision, with `intact` in the `Result` column.
+PowerShell:
+
+```powershell
+cm document verify
+```
+
+Bash:
+
+```bash
+cm document verify
+```
+
+The kit prints one row for a registered revision, with `intact` in the `Result` column.
 
 ## Check
 

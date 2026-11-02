@@ -12,35 +12,47 @@ Review a pull request into the integration branch and give a vote the kit counts
 
 ## Steps
 
-1. Open the pull request on the server, on its Overview page. Under Work items, check that the linked work item is the one the work was done under. The kit follows that link to the change, so a link to work under another Feature ties the commits to the wrong approval.
+### Check The Linked Work Item
 
-2. Read the definition of done in the description. Each item is checked, and the unit test evidence item is filled with no angle brackets left, in this form.
+Open the pull request on the server, on its Overview page. Under Work items, check that the linked work item is the one the work was done under. The kit follows that link to the change, so a link to work under another Feature ties the commits to the wrong approval.
 
-   ```text
-   - [x] Unit test evidence: plan tests/RouteFilterTests.cs, run by Pat Lee on 2026-10-24, pass
-   ```
+### Read The Definition Of Done
 
-   Where an item is open, or the evidence item still has a value in angle brackets, ask the developer to fill it before you vote. The unit test audit reads each open item as `definition of done items open`, and an evidence item left unfilled as `unit test evidence missing`.
+Read the definition of done in the description. Each item is checked, and the unit test evidence item is filled with no angle brackets left, in this form.
 
-   An evidence item left unchecked, with the plan's file, then `not run` and the reason, is the developer's answer where no run of the test exists yet. The same item with `not applicable` and the reason answers for a change with no code to test, such as a pipeline file. [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives both forms under Fill The Definition Of Done. Read the reason. Where it stands, say so in a comment, with what you read in place of the run, and vote. The audit reads the item as `definition of done items open`, and the developer gives the configuration management lead the same reason.
+```text
+- [x] Unit test evidence: plan tests/RouteFilterTests.cs, run by Pat Lee on 2026-10-24, pass
+```
 
-   The item on the integration branch merge is true once the developer has merged the integration branch into the branch and pushed the merge, and that push comes before your vote, as [Developer Guide](../Overviews/Developer-Guide.md) gives under Integration Branch Changes.
+Where an item is open, or the evidence item still has a value in angle brackets, ask the developer to fill it before you vote. The unit test audit reads each open item as `definition of done items open`, and an evidence item left unfilled as `unit test evidence missing`.
 
-3. On the Files page, check the work. The change does what the work item asks. The unit tests are in the pull request and cover the change. The trace comments name the right requirement, and the ATC files are there, where you run ATC. [Trace Comments](../Reference/Trace-Comments.md) lists under Reviewer Checks the mistakes ATC accepts and a reviewer looks for. Where the evidence item says the test is written and not run, read the test as the plan, and check that its cases are the ones the requirement names.
+An evidence item left unchecked, with the plan's file, then `not run` and the reason, is the developer's answer where no run of the test exists yet. The same item with `not applicable` and the reason answers for a change with no code to test, such as a pipeline file. [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives both forms under Fill The Definition Of Done. Read the reason. Where it stands, say so in a comment, with what you read in place of the run, and vote. The audit reads the item as `definition of done items open`, and the developer gives the configuration management lead the same reason.
 
-   A pull request with no code is read against its own page.
+The item on the integration branch merge is true once the developer has merged the integration branch into the branch and pushed the merge, and that push comes before your vote, as [Developer Guide](../Overviews/Developer-Guide.md) gives under Integration Branch Changes.
 
-   | The pull request changes | What you read it against |
-   | --- | --- |
-   | A database script | The items of the Feature's description, as [Make A Database Change](Make-A-Database-Change.md) gives in its pull request step. Its evidence item is the script's proving run |
-   | A requirement file | Its lines, as [ATC Artifacts](../Reference/ATC-Artifacts.md) shows them under Requirements, and its safety and security lines against the description's account of who answered them |
-   | A pipeline file | The steps [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) gives |
+### Check The Work
 
-4. On the Overview page, check that the pull request's build passed. Where it failed, do not vote. The developer follows the Failures of [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) and queues the build again. The build you read can be older than the last push and still count. A push that leaves the merge result as it was, which a merge of the integration branch into the branch often does, starts no build, and the server keeps the last build as current.
+On the Files page, check the work. The change does what the work item asks. The unit tests are in the pull request and cover the change. The trace comments name the right requirement, and the ATC files are there, where you run ATC. [Trace Comments](../Reference/Trace-Comments.md) lists under Reviewer Checks the mistakes ATC accepts and a reviewer looks for. Where the evidence item says the test is written and not run, read the test as the plan, and check that its cases are the ones the requirement names.
 
-5. Write each finding as a comment on the pull request. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions in the next step. A push after your vote means a new review, as the last step says.
+A pull request with no code is read against its own page.
 
-6. Vote. Select Approve, or Approve with suggestions where you have comments the developer can act on after the merge. The kit counts those two votes as approvals and no other. Wait for author and Reject are not approvals. Give your vote after the developer's last push, which is the merge of the integration branch into the branch. A vote given before a later push does not cover that push's changes, and the unit test audit reads it as `approval before the last push`.
+| The pull request changes | What you read it against |
+| --- | --- |
+| A database script | The items of the Feature's description, as [Make A Database Change](Make-A-Database-Change.md) gives where you open the pull request. Its evidence item is the script's proving run |
+| A requirement file | Its lines, as [ATC Artifacts](../Reference/ATC-Artifacts.md) shows them under Requirements, and its safety and security lines against the description's account of who answered them |
+| A pipeline file | The steps [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) gives |
+
+### Check The Build
+
+On the Overview page, check that the pull request's build passed. Where it failed, do not vote. The developer follows the Failures of [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) and queues the build again. The build you read can be older than the last push and still count. A push that leaves the merge result as it was, which a merge of the integration branch into the branch often does, starts no build, and the server keeps the last build as current.
+
+### Write The Findings
+
+Write each finding as a comment on the pull request. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions, under Vote. A push after your vote means a new review, as Vote says.
+
+### Vote
+
+Vote. Select Approve, or Approve with suggestions where you have comments the developer can act on after the merge. The kit counts those two votes as approvals and no other. Wait for author and Reject are not approvals. Give your vote after the developer's last push, which is the merge of the integration branch into the branch. A vote given before a later push does not cover that push's changes, and the unit test audit reads it as `approval before the last push`.
 
 ## Check
 

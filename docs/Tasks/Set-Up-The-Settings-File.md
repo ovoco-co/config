@@ -50,7 +50,7 @@ Some folders leave the server's values out.
 | A folder on a network that only receives transfers and receipts, where your team has no server | No server value. Where that network has no configuration management lead, the person who receives the media makes it |
 | A folder for a trial | The server's values where the trial reads the server |
 
-These lines are enough to load the work items and the code, and to check a branch. Converting an export needs an `intake` section as well, which [Convert A Change Request Export](Convert-A-Change-Request-Export.md) adds. A workspace that runs ATC, the traceability tool, needs an `atc` section, which [Use ATC With The Kit](Use-ATC-With-The-Kit.md) adds. Counting lines of code needs the `clone` line of the `code` section, which [Produce A Status Report](Produce-A-Status-Report.md) adds. A task that needs another section says so under its prerequisites or in its first step. [Settings File](../Reference/Settings-File.md) lists the sections with their lines.
+These lines are enough to load the work items and the code, and to check a branch. Converting an export needs an `intake` section as well, which [Convert A Change Request Export](Convert-A-Change-Request-Export.md) adds. A workspace that runs ATC, the traceability tool, needs an `atc` section, which [Use ATC With The Kit](Use-ATC-With-The-Kit.md) adds. Counting lines of code needs the `clone` line of the `code` section, which [Produce A Status Report](Produce-A-Status-Report.md) adds. A task that needs another section says so under its prerequisites, or where it first uses the section. [Settings File](../Reference/Settings-File.md) lists the sections with their lines.
 
 ### Fill The Manual
 

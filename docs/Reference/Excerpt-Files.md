@@ -16,7 +16,7 @@ docs/*,Documentation
 | Column | Contents |
 | --- | --- |
 | `Pattern` | The path of a file in the repository, with forward slashes and without a leading slash. A `*` stands for any run of characters, slashes among them |
-| `Component` | The component's name, as the architecture model spells it. Files outside the product, such as the pipeline definitions, take a name the team chooses, such as `Pipeline And Kit Files`. [Fix The File To Component Map](../Tasks/Fix-The-File-To-Component-Map.md) explains it in the step that adds a row |
+| `Component` | The component's name, as the architecture model spells it. Files outside the product, such as the pipeline definitions, take a name the team chooses, such as `Pipeline And Kit Files`. [Fix The File To Component Map](../Tasks/Fix-The-File-To-Component-Map.md) explains it under Add The Map Rows |
 
 The kit reads the rows from the top and takes the first whose pattern fits a file. Put a narrow pattern above a wide one, as the example does for `src/planner/route/*` and `src/planner/*`. Capital letters matter in a pattern. A `?` stands for one character, and square brackets round characters stand for one of them.
 

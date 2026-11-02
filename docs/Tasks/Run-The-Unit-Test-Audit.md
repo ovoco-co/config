@@ -21,31 +21,35 @@ It leaves these questions to other places.
 ## Prerequisites
 
 - The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The settings file has the `code` section.
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads in the first step. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable.
+- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads under Run The Loads. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable.
 - For the `ATC` column, the `atc` section in the settings file and ATC's runs collected into the store. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) gives the steps.
 - The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done, as [Add The Pull Request Templates](Add-The-Pull-Request-Templates.md) shows. Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them, as [Settings File](../Reference/Settings-File.md) gives.
 
 ## Steps
 
-1. Load the work items, then the commits and the pull requests. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second in its step that loads the commits on the integration branch. Where both ran in this session already, the step is done. The `Read` line of the code load reads like `Read: commit 13, pull_request 4`, and the `pull_request` figure counts the pull requests into the integration branch, active, completed, and abandoned together. [Record](../Overviews/Record.md) gives the loads in one sequence under Record Update.
+### Run The Loads
 
-2. Run the audit.
+Load the work items, then the commits and the pull requests. [Load The Work Items](Load-The-Work-Items.md) gives the first load, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives the second, where it loads the commits on the integration branch. Where both ran in this session already, go on to Run The Audit. The `Read` line of the code load reads like `Read: commit 13, pull_request 4`, and the `pull_request` figure counts the pull requests into the integration branch, active, completed, and abandoned together. [Record](../Overviews/Record.md) gives the loads in one sequence under Record Update.
 
-   PowerShell:
+### Run The Audit
 
-   ```powershell
-   cm pipeline audit
-   ```
+Run the audit.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm pipeline audit
-   ```
+```powershell
+cm pipeline audit
+```
 
-   The first line reads `As of`, then the time of the code load. The table has one row for a completed pull request into the integration branch, newest first. The last line gives the path of the CSV file the kit wrote.
+Bash:
 
-   The table can have fewer rows than the `pull_request` figure of the code load, since an active or an abandoned pull request has no row. The difference is the count of those pull requests. To see them, open the repository's Pull requests page on the server and choose `Active`, then `Abandoned`. Where such a pull request links work under a change, `cm change show <change-id>` lists it under that change with its status. `<change-id>` is the change's work item id.
+```bash
+cm pipeline audit
+```
+
+The first line reads `As of`, then the time of the code load. The table has one row for a completed pull request into the integration branch, newest first. The last line gives the path of the CSV file the kit wrote.
+
+The table can have fewer rows than the `pull_request` figure of the code load, since an active or an abandoned pull request has no row. The difference is the count of those pull requests. To see them, open the repository's Pull requests page on the server and choose `Active`, then `Abandoned`. Where such a pull request links work under a change, `cm change show <change-id>` lists it under that change with its status. `<change-id>` is the change's work item id.
 
 ## Check
 
@@ -72,7 +76,7 @@ In that column, `passed` means the build job succeeded and the quality gates in 
 
 Under the table the audit prints `Not completed:` with the count of pull requests into the integration branch that are still active and the count that were abandoned, where there is one. Neither is in the table, since neither changed the branch.
 
-A row lists every finding it has, in the order of the table above, joined by `; `. A pull request that links no change and also has no approval reads `no change linked; no approval`. Run the code load before the audit, as the first step says, so each row has the findings from `more than one change` to `unit test evidence missing`. [Reports](../Reference/Reports.md) says under Unit Test Audit where the load reads them from.
+A row lists every finding it has, in the order of the table above, joined by `; `. A pull request that links no change and also has no approval reads `no change linked; no approval`. Run the code load before the audit, as Run The Loads says, so each row has the findings from `more than one change` to `unit test evidence missing`. [Reports](../Reference/Reports.md) says under Unit Test Audit where the load reads them from.
 
 The audit reads each checked and each open item in the description, under the `Definition of Done` heading or elsewhere in it.
 
@@ -111,6 +115,6 @@ When a later audit exits 1, compare its rows that read `self-approved` or `no ap
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `No code load has run; run cm record load code` | The code load has not run | Run the code load, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows in its step that loads the commits |
+| `No code load has run; run cm record load code` | The code load has not run | Run the code load, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows where it loads the commits |
 | `Settings file has no section pipeline` | The settings file has a `pipeline` section, and the kit knows no section of that name | Take the section out of `settings.toml`, as [Set Up The Settings File](Set-Up-The-Settings-File.md) gives under Failures |
 | The table has no `ATC` column | The settings file lacks the `evidence_store` line of the `atc` section | Add the section, as [Use ATC With The Kit](Use-ATC-With-The-Kit.md) shows |

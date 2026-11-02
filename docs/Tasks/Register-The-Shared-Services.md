@@ -10,78 +10,86 @@ Load the sheet of the shared services the team runs, and see which are near the 
 
 ## Steps
 
-1. Take the sheet from the folder the exchange wrote it in. Add no row to it by hand. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Record a missing service in the CMDB instead, with its owner, and write the exchange again.
+### Take The Sheet
 
-   Where the team runs no CMDB-kit, or the exchange wrote no sheet because no service in the CMDB has an owner, make the sheet in a spreadsheet, with these column names in its first row and one row for a service. In the second case, also give the rows to the person who keeps the CMDB, so the exchange writes the sheet at its next write.
+Take the sheet from the folder the exchange wrote it in. Add no row to it by hand. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Record a missing service in the CMDB instead, with its owner, and write the exchange again.
 
-   ```text
-   Service,Owner,Host,Version,Support End,Depends On,Criticality
-   Work Tracking,K. Osei,server-1,2022.1,2027-01-10,Database,High
-   Database,K. Osei,server-4,2019,2026-12-01,,High
-   Build Agents,L. Park,server-2,4.2,,Work Tracking,High
-   ```
+Where the team runs no CMDB-kit, or the exchange wrote no sheet because no service in the CMDB has an owner, make the sheet in a spreadsheet, with these column names in its first row and one row for a service. In the second case, also give the rows to the person who keeps the CMDB, so the exchange writes the sheet at its next write.
 
-   Write a date as year, month, and day with hyphens, and leave `Support End` empty for a service with no end of support. In `Depends On`, name the services this one needs, with a semicolon between them, spelled as their own rows spell them.
+```text
+Service,Owner,Host,Version,Support End,Depends On,Criticality
+Work Tracking,K. Osei,server-1,2022.1,2027-01-10,Database,High
+Database,K. Osei,server-4,2019,2026-12-01,,High
+Build Agents,L. Park,server-2,4.2,,Work Tracking,High
+```
 
-2. Load the sheet as a dry run. `<services-file>` is the path of the sheet. For a sheet made in a spreadsheet, save it as a CSV file first.
+Write a date as year, month, and day with hyphens, and leave `Support End` empty for a service with no end of support. In `Depends On`, name the services this one needs, with a semicolon between them, spelled as their own rows spell them.
 
-   PowerShell:
+### Try The Load
 
-   ```powershell
-   cm service register <services-file> --dry-run
-   ```
+Load the sheet as a dry run. `<services-file>` is the path of the sheet. For a sheet made in a spreadsheet, save it as a CSV file first.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm service register <services-file> --dry-run
-   ```
+```powershell
+cm service register <services-file> --dry-run
+```
 
-   The kit prints a report with the line `Dry run: nothing written`. The `Added`, `Changed`, and `Removed` lines name the services that differ from the last sheet you loaded. The `Skipped` line and the `Unknown dependencies` line read `none`.
+Bash:
 
-3. Load the sheet.
+```bash
+cm service register <services-file> --dry-run
+```
 
-   PowerShell:
+The kit prints a report with the line `Dry run: nothing written`. The `Added`, `Changed`, and `Removed` lines name the services that differ from the last sheet you loaded. The `Skipped` line and the `Unknown dependencies` line read `none`.
 
-   ```powershell
-   cm service register <services-file>
-   ```
+### Load The Sheet
 
-   Bash:
+Load the sheet.
 
-   ```bash
-   cm service register <services-file>
-   ```
+PowerShell:
 
-   The kit prints the report again, without the dry run line.
+```powershell
+cm service register <services-file>
+```
 
-4. List the services whose support has ended or ends soon.
+Bash:
 
-   PowerShell:
+```bash
+cm service register <services-file>
+```
 
-   ```powershell
-   cm service support
-   ```
+The kit prints the report again, without the dry run line.
 
-   Bash:
+### List The Expiring Services
 
-   ```bash
-   cm service support
-   ```
+List the services whose support has ended or ends soon.
 
-   The first line gives the time of the load. The table has one row for a service whose support has ended, or ends within 90 days of that load, with the days left. To look further ahead, add `--days` with a number. Use the number of days the team needs to plan and finish an upgrade, counted from the notice that a service's support ends, so the report names a service while there is still time to upgrade it.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm service support
+```
 
-   ```powershell
-   cm service support --days 365
-   ```
+Bash:
 
-   Bash:
+```bash
+cm service support
+```
 
-   ```bash
-   cm service support --days 365
-   ```
+The first line gives the time of the load. The table has one row for a service whose support has ended, or ends within 90 days of that load, with the days left. To look further ahead, add `--days` with a number. Use the number of days the team needs to plan and finish an upgrade, counted from the notice that a service's support ends, so the report names a service while there is still time to upgrade it.
+
+PowerShell:
+
+```powershell
+cm service support --days 365
+```
+
+Bash:
+
+```bash
+cm service support --days 365
+```
 
 ## Check
 

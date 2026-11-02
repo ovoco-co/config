@@ -13,95 +13,109 @@ A rebuild loses two things for good. One is each dimension's rows of earlier sta
 
 ## Steps
 
-Run no warehouse load, and let no other session run one, until the last step. A load into a warehouse half built writes rows the next steps then build over.
+Run no warehouse load, and let no other session run one, until Load The Facts. A load into a warehouse half built writes rows that the rebuild then builds over.
 
-1. Back up the warehouse. The backup is the one copy of what the rebuild loses.
+### Back Up The Warehouse
 
-   Where the warehouse is in the CM database, back up the whole CM database with CMDB-kit's `cmdb backup`, as CMDB-kit's Back Up The Database page gives. The warehouse is in the CM database where the settings file has no `database` line, or where that line names the CM database. The command reads the backup back to verify it, and prints the path of the backup file. The file is on the SQL Server computer, in the folder the `backup_folder` line of CMDB-kit's settings file names, or in SQL Server's default backup folder. Your computer may have no right to read that folder, so keep the printed path and the time of the backup with your records.
+Back up the warehouse. The backup is the one copy of what the rebuild loses.
 
-   Where the warehouse has a database of its own, back it up in SQL Server Management Studio and verify the backup.
+Where the warehouse is in the CM database, back up the whole CM database with CMDB-kit's `cmdb backup`, as CMDB-kit's Back Up The Database page gives. The warehouse is in the CM database where the settings file has no `database` line, or where that line names the CM database. The command reads the backup back to verify it, and prints the path of the backup file. The file is on the SQL Server computer, in the folder the `backup_folder` line of CMDB-kit's settings file names, or in SQL Server's default backup folder. Your computer may have no right to read that folder, so keep the printed path and the time of the backup with your records.
 
-2. See what the drop would do. `<warehouse-database>` is the warehouse's database, the settings file's `database` line, or its `cm_database` line where it has no `database` line.
+Where the warehouse has a database of its own, back it up in SQL Server Management Studio and verify the backup.
 
-   PowerShell:
+### Try The Drop
 
-   ```powershell
-   cm warehouse tables drop --confirm <warehouse-database> --dry-run
-   ```
+See what the drop would do. `<warehouse-database>` is the warehouse's database, the settings file's `database` line, or its `cm_database` line where it has no `database` line.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm warehouse tables drop --confirm <warehouse-database> --dry-run
-   ```
+```powershell
+cm warehouse tables drop --confirm <warehouse-database> --dry-run
+```
 
-   The kit prints a `DROP TABLE` for each of its tables the database has, the facts first, then the dimensions, then the load control table, each ended with `GO`. It drops a table only where the kit writes it, so a table the team added to the warehouse's schema stays.
+Bash:
 
-3. Drop the tables. The kit drops them in one transaction.
+```bash
+cm warehouse tables drop --confirm <warehouse-database> --dry-run
+```
 
-   PowerShell:
+The kit prints a `DROP TABLE` for each of its tables the database has, the facts first, then the dimensions, then the load control table, each ended with `GO`. It drops a table only where the kit writes it, so a table the team added to the warehouse's schema stays.
 
-   ```powershell
-   cm warehouse tables drop --confirm <warehouse-database>
-   ```
+### Drop The Tables
 
-   Bash:
+Drop the tables. The kit drops them in one transaction.
 
-   ```bash
-   cm warehouse tables drop --confirm <warehouse-database>
-   ```
+PowerShell:
 
-   The kit prints `<warehouse-database>: dropped` and the count of tables.
+```powershell
+cm warehouse tables drop --confirm <warehouse-database>
+```
 
-4. Build the tables.
+Bash:
 
-   PowerShell:
+```bash
+cm warehouse tables drop --confirm <warehouse-database>
+```
 
-   ```powershell
-   cm warehouse tables apply
-   ```
+The kit prints `<warehouse-database>: dropped` and the count of tables.
 
-   Bash:
+### Build The Tables
 
-   ```bash
-   cm warehouse tables apply
-   ```
+Build the tables.
 
-   The kit prints `<warehouse-database>: ran` and the count of statements.
+PowerShell:
 
-5. Load the dimensions.
+```powershell
+cm warehouse tables apply
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm warehouse dimensions
-   ```
+```bash
+cm warehouse tables apply
+```
 
-   Bash:
+The kit prints `<warehouse-database>: ran` and the count of statements.
 
-   ```bash
-   cm warehouse dimensions
-   ```
+### Load The Dimensions
 
-   The kit prints a line for each dimension, each row opened.
+Load the dimensions.
 
-6. Write the record export, where the warehouse is on this network, as [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) gives in its step that writes the records. The kit prints a table of the files it wrote and their rows, then `Wrote` and the path of `manifest.json`.
+PowerShell:
 
-7. Load the facts from each export. `<records-folder>` is `output/records`, or the folder `cm transfer receive` checked for the other network's export.
+```powershell
+cm warehouse dimensions
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm warehouse facts --from <records-folder>
-   ```
+```bash
+cm warehouse dimensions
+```
 
-   Bash:
+The kit prints a line for each dimension, each row opened.
 
-   ```bash
-   cm warehouse facts --from <records-folder>
-   ```
+### Write The Record Export
 
-   The kit prints a line for each fact, each row added.
+Write the record export, where the warehouse is on this network, as [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) gives under Write The Records. The kit prints a table of the files it wrote and their rows, then `Wrote` and the path of `manifest.json`.
+
+### Load The Facts
+
+Load the facts from each export. `<records-folder>` is `output/records`, or the folder `cm transfer receive` checked for the other network's export.
+
+PowerShell:
+
+```powershell
+cm warehouse facts --from <records-folder>
+```
+
+Bash:
+
+```bash
+cm warehouse facts --from <records-folder>
+```
+
+The kit prints a line for each fact, each row added.
 
 ## Check
 
@@ -132,4 +146,4 @@ The check prints `<warehouse-database>: ready`. Each dimension's line shows `0 o
 | `The settings file does not mark <warehouse-database> rebuildable; the drop needs warehouse.rebuildable = true` | The settings file's `warehouse` section has no `rebuildable = true` | Add the line, where every row of the warehouse comes from the loads |
 | `Cannot reach <warehouse-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_REBUILD_PASSWORD is not set` | The settings file names a `rebuild_user`, and its password is not set in this terminal | Set the variable to the rebuild login's password, or the variable the `rebuild_password_variable` line names, and run the drop again |
 | `--confirm names <name>, and the settings file names <warehouse-database>` | The name typed back differs from the warehouse's database | Type the database's name exactly |
-| `Cannot reach <warehouse-database> on <sql-server>:<sql-port>` | The server or the database is absent, or the sign-in is refused | Set the password again, as the step that sets it on [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) shows, or check the sign-in's login on the server |
+| `Cannot reach <warehouse-database> on <sql-server>:<sql-port>` | The server or the database is absent, or the sign-in is refused | Set the password again, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) shows under Set The Password, or check the sign-in's login on the server |

@@ -11,39 +11,45 @@ Gather the facts that show one deliverable is ready. The kit checks whether it w
 
 ## Steps
 
-1. Assemble the evidence. `<deliverable>` is the deliverable's identifier.
+### Assemble The Evidence
 
-   PowerShell:
+Assemble the evidence. `<deliverable>` is the deliverable's identifier.
 
-   ```powershell
-   cm status evidence <deliverable>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm status evidence <deliverable>
+```
 
-   ```bash
-   cm status evidence <deliverable>
-   ```
+Bash:
 
-   The kit reads the deliverable on the contract the settings file names under `[document]`, or on any contract where it names none. The first line reads `Deliverable`, the identifier, its contract and delivery order where the submission has them, and the time of the submissions load, in UTC. The `Submission` row judges a due day against the day of that load on this computer's clock. Where the computer is not on UTC, the date in the first line can be a day off from that day. The table has one row for each piece of the evidence, with its state and a detail. The Check section lists the rows. The last line reads `Evidence:`, then the path of the file the kit wrote.
+```bash
+cm status evidence <deliverable>
+```
 
-   For a deliverable on another contract, add `--contract <contract>`, where `<contract>` is that contract's number.
+The kit reads the deliverable on the contract the settings file names under `[document]`, or on any contract where it names none. The first line reads `Deliverable`, the identifier, its contract and delivery order where the submission has them, and the time of the submissions load, in UTC. The `Submission` row judges a due day against the day of that load on this computer's clock. Where the computer is not on UTC, the date in the first line can be a day off from that day. The table has one row for each piece of the evidence, with its state and a detail. The Check section lists the rows. The last line reads `Evidence:`, then the path of the file the kit wrote.
 
-   PowerShell:
+For a deliverable on another contract, add `--contract <contract>`, where `<contract>` is that contract's number.
 
-   ```powershell
-   cm status evidence <deliverable> --contract <contract>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm status evidence <deliverable> --contract <contract>
+```
 
-   ```bash
-   cm status evidence <deliverable> --contract <contract>
-   ```
+Bash:
 
-2. Where a row shows a gap, close it with the task the table in the Check section names, and assemble the evidence again.
+```bash
+cm status evidence <deliverable> --contract <contract>
+```
 
-3. Keep the evidence file with the deliverable's records. It has the same rows, the checksum of the revision's file, and the time it was assembled.
+### Close The Gaps
+
+Where a row shows a gap, close it with the task the table in the Check section names, and assemble the evidence again.
+
+### Keep The Evidence File
+
+Keep the evidence file with the deliverable's records. It has the same rows, the checksum of the revision's file, and the time it was assembled.
 
 ## Check
 

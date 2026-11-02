@@ -147,7 +147,7 @@ Bash:
 cm governance settle <acceptance-id> --close --by <name> --reason <reason>
 ```
 
-Bring each of these to the builds as the step before gives.
+Bring each of these to the builds as Bring The Decision To The Builds gives.
 
 ## Further Repositories
 

@@ -10,59 +10,73 @@ Print the problem status and the Pareto of causes from the warehouse, and get th
 
 ## Steps
 
-1. Check that the warehouse has the columns and the table the problem reports read, as the step of [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) that checks the warehouse's tables gives. A warehouse built before the kit kept a problem's values lacks them.
+### Check The Warehouse Tables
 
-2. Load the work items, the code, and the tags, in that order, as [Load The Work Items](Load-The-Work-Items.md) and [Load And Audit A Release](Load-And-Audit-A-Release.md) give. The problem reports need no files load, which that page runs between the code and the tags. The tag load works out each problem's fixed in release from the tags and the pull requests the code load read, so it comes last. Its report gives no count of those releases. `cm record status` gives it, on its `work_item_release` row. The first time you produce the problem reports, give `--reload` to `cm record load work-items`, in its dry run and in its load, as [Load The Work Items](Load-The-Work-Items.md) gives under Fill The Values Of An Earlier Store, so the load reads the problem fields of each work item. Later loads need no `--reload`. Where you cannot tell whether the folder's load has read them, give `--reload`: it reads each work item's revisions, so it takes longer, and fills only the values that differ.
+Check that the warehouse has the columns and the table the problem reports read, as the commands that check the warehouse's columns on [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) give. A warehouse built before the kit kept a problem's values lacks them.
 
-3. Export the records with the types [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names, and load the facts, as [Load The Warehouse](Load-The-Warehouse.md) gives in its steps that see what the facts load would change and then load the facts.
+### Load The Records
 
-4. Print the problem status.
+Load the work items, the code, and the tags, in that order, as [Load The Work Items](Load-The-Work-Items.md) and [Load And Audit A Release](Load-And-Audit-A-Release.md) give. The problem reports need no files load, which that page runs between the code and the tags. The tag load works out each problem's fixed in release from the tags and the pull requests the code load read, so it comes last. Its report gives no count of those releases. `cm record status` gives it, on its `work_item_release` row. The first time you produce the problem reports, give `--reload` to `cm record load work-items`, in its dry run and in its load, as [Load The Work Items](Load-The-Work-Items.md) gives under Fill The Values Of An Earlier Store, so the load reads the problem fields of each work item. Later loads need no `--reload`. Where you cannot tell whether the folder's load has read them, give `--reload`: it reads each work item's revisions, so it takes longer, and fills only the values that differ.
 
-   PowerShell:
+### Load The Facts
 
-   ```powershell
-   cm status problems
-   ```
+Export the records with the types [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names, and load the facts, first as a dry run and then for real, as [Load The Warehouse](Load-The-Warehouse.md) gives.
 
-   Bash:
+### Print The Problem Status
 
-   ```bash
-   cm status problems
-   ```
+Print the problem status.
 
-   The first line reads `Problem status`, then the area, and it ends with the time of the warehouse's last facts load. The second line gives the count of problems. A table of figures follows, each with the rule it was counted by, then a table with one row for each problem, open ones first. Lines after it name the Duplicates the report leaves out and the problems a data check found. The last lines read `File:`, then the path of each CSV file the kit wrote.
+PowerShell:
 
-5. Print the Pareto of causes. Without `--release`, it counts every problem. With it, in place of `<release>`, type the release as a problem's Found In Release field names it, and it counts the problems found in that release.
+```powershell
+cm status problems
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm status pareto --release <release>
-   ```
+```bash
+cm status problems
+```
 
-   Bash:
+The first line reads `Problem status`, then the area, and it ends with the time of the warehouse's last facts load. The second line gives the count of problems. A table of figures follows, each with the rule it was counted by, then a table with one row for each problem, open ones first. Lines after it name the Duplicates the report leaves out and the problems a data check found. The last lines read `File:`, then the path of each CSV file the kit wrote.
 
-   ```bash
-   cm status pareto --release <release>
-   ```
+### Print The Pareto Of Causes
 
-   The first line reads `Pareto of causes`, then the release, the area, and the time of the facts load. The second line reads `Problems with a Cause:`, then the count of problems counted with a Cause and the count with none. A table follows with one row for each Cause, largest first. A line names the problems with no Cause, and the last line gives the path of the CSV file.
+Print the Pareto of causes. Without `--release`, it counts every problem. With it, in place of `<release>`, type the release as a problem's Found In Release field names it, and it counts the problems found in that release.
 
-6. Print either report for one team. In place of `<area-path>`, type the team's area path in single quotes, after `cm status problems` or after the Pareto's command.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm status pareto --release <release>
+```
 
-   ```powershell
-   cm status problems --area '<area-path>'
-   ```
+Bash:
 
-   Bash:
+```bash
+cm status pareto --release <release>
+```
 
-   ```bash
-   cm status problems --area '<area-path>'
-   ```
+The first line reads `Pareto of causes`, then the release, the area, and the time of the facts load. The second line reads `Problems with a Cause:`, then the count of problems counted with a Cause and the count with none. A table follows with one row for each Cause, largest first. A line names the problems with no Cause, and the last line gives the path of the CSV file.
 
-7. Read the problems the data checks name, and correct them on the server where the team agrees. A line `No Board Priority` or `No found in release` names a problem whose field is empty, and a line `No Cause, counted apart` names one with no Cause. Open the problem on the server, set its Board Priority, Found In Release, or Cause field, as the form names them, and select Save. The board sets the priority, and the Cause comes from the team's analysis of the problem's root cause, so set each where the board or the analysis has decided it. After a correction, run the loads again, as the step that loads them gives, with no `--reload`, then the reports. A line `Duplicates, left out` names each problem marked a Duplicate of another work item, with that work item's id, and needs no correction where the mark is right.
+### Print A Team Report
+
+Print either report for one team. In place of `<area-path>`, type the team's area path in single quotes, after `cm status problems` or after the Pareto's command.
+
+PowerShell:
+
+```powershell
+cm status problems --area '<area-path>'
+```
+
+Bash:
+
+```bash
+cm status problems --area '<area-path>'
+```
+
+### Correct The Flagged Problems
+
+Read the problems the data checks name, and correct them on the server where the team agrees. A line `No Board Priority` or `No found in release` names a problem whose field is empty, and a line `No Cause, counted apart` names one with no Cause. Open the problem on the server, set its Board Priority, Found In Release, or Cause field, as the form names them, and select Save. The board sets the priority, and the Cause comes from the team's analysis of the problem's root cause, so set each where the board or the analysis has decided it. After a correction, run the loads again, as Load The Records gives, with no `--reload`, then the reports. A line `Duplicates, left out` names each problem marked a Duplicate of another work item, with that work item's id, and needs no correction where the mark is right.
 
 ## Check
 
@@ -77,9 +91,9 @@ A problem's `Fixed in` column names the earliest release whose tag reaches a com
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as the step that exports and loads them gives |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the columns or the table the problem reports read | Check and build the tables, as the first step gives |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as Load The Facts gives |
+| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the columns or the table the problem reports read | Check and build the tables, as Check The Warehouse Tables gives |
 | `fact_work_item_release: left as it was, since the export has no work_item_release records`, from the facts load | The export left out the `work_item_release` type | Export again with the types [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names, then load the facts |
 | Every problem has an empty `Fixed in` column | The tag load has not run since the code load, or the export left out `work_item_release` | Run the tag load after the code load, then export and load the facts again |
-| Every problem reads `No Board Priority` | The load has not read the field, or the field's reference name differs | Check the name with `cm record fields Bug`, then load with `--reload`, as the step that loads them gives |
+| Every problem reads `No Board Priority` | The load has not read the field, or the field's reference name differs | Check the name with `cm record fields Bug`, then load with `--reload`, as Load The Records gives |
 | `Duplicates of work items absent from the store`, from the work item load | A problem is marked a Duplicate of a work item outside the project, or one the load did not read | Check the link on the server. The problem is still left out of the reports |

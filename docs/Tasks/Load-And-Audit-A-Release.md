@@ -12,175 +12,187 @@ Load a release's tag, list what the release installs, and audit it before it shi
 
 ## Steps
 
-1. Add the `release.types` section to `settings.toml`, where you name releases by a form. The section is optional, and without it the `Type` column is blank. A line names a release type and gives a pattern for the tag names of that type. Replace the example lines with your own. The kit takes the first line a tag fits, so put the maintenance form before the formal one.
+### Name The Release Types
 
-   ```toml
-   [release.types]
-   "Engineering" = "Release-.*-ER-B[0-9]+"
-   "Maintenance" = "Release-[0-9]+[.][0-9]+[.][1-9][0-9]*-FR-B[0-9]+"
-   "Formal" = "Release-.*-FR-B[0-9]+"
-   ```
+Add the `release.types` section to `settings.toml`, where you name releases by a form. The section is optional, and without it the `Type` column is blank. A line names a release type and gives a pattern for the tag names of that type. Replace the example lines with your own. The kit takes the first line a tag fits, so put the maintenance form before the formal one.
 
-   In a pattern, `.*` stands for any text, `[0-9]+` stands for a number, and `[.]` stands for a full stop. Where the repository has tags made before the team chose its forms, add a line that fits them, such as `"Earlier" = "Release-1[.].*"`, so `cm release list` reads them as releases of that type and exits 0.
+```toml
+[release.types]
+"Engineering" = "Release-.*-ER-B[0-9]+"
+"Maintenance" = "Release-[0-9]+[.][0-9]+[.][1-9][0-9]*-FR-B[0-9]+"
+"Formal" = "Release-.*-FR-B[0-9]+"
+```
 
-2. Load the work items, then the commits and pull requests, then the files each commit altered, so the audit judges the server as it stands.
+In a pattern, `.*` stands for any text, `[0-9]+` stands for a number, and `[.]` stands for a full stop. Where the repository has tags made before the team chose its forms, add a line that fits them, such as `"Earlier" = "Release-1[.].*"`, so `cm release list` reads them as releases of that type and exits 0.
 
-   PowerShell:
+### Run The Loads
 
-   ```powershell
-   cm record load work-items
-   ```
+Load the work items, then the commits and pull requests, then the files each commit altered, so the audit judges the server as it stands.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load work-items
-   ```
+```powershell
+cm record load work-items
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm record load code
-   ```
+```bash
+cm record load work-items
+```
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load code
-   ```
+```powershell
+cm record load code
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm record load files
-   ```
+```bash
+cm record load code
+```
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm record load files
-   ```
+```powershell
+cm record load files
+```
 
-   The kit prints a load report after each.
+Bash:
 
-3. Load the tags.
+```bash
+cm record load files
+```
 
-   PowerShell:
+The kit prints a load report after each.
 
-   ```powershell
-   cm record load tags
-   ```
+### Load The Tags
 
-   Bash:
+Load the tags.
 
-   ```bash
-   cm record load tags
-   ```
+PowerShell:
 
-   The kit prints the load report. Its `Read` line counts the tags on the server, and its `New` line counts the tags and the commits it wrote. Where the settings file has a `code.repositories` section, the load reads each repository's tags, and the `Read` line counts each repository's apart, as [Reports](../Reference/Reports.md) shows under Tag Load Report. The `Moved tags` and `Absent from the server` lines read `none`. The load also keeps, for each work item a completed pull request links, the earliest release whose tag reaches a commit those pull requests brought, which the problem reports read as its fixed in release.
+```powershell
+cm record load tags
+```
 
-4. List the releases.
+Bash:
 
-   PowerShell:
+```bash
+cm record load tags
+```
 
-   ```powershell
-   cm release list
-   ```
+The kit prints the load report. Its `Read` line counts the tags on the server, and its `New` line counts the tags and the commits it wrote. Where the settings file has a `code.repositories` section, the load reads each repository's tags, and the `Read` line counts each repository's apart, as [Reports](../Reference/Reports.md) shows under Tag Load Report. The `Moved tags` and `Absent from the server` lines read `none`. The load also keeps, for each work item a completed pull request links, the earliest release whose tag reaches a commit those pull requests brought, which the problem reports read as its fixed in release.
 
-   Bash:
+### List The Releases
 
-   ```bash
-   cm release list
-   ```
+List the releases.
 
-   The kit prints one row for a tag, with its type in the `Type` column and the release before it in the `Previous` column. A tag with a blank type fits none of your forms. Where your settings file states forms and a tag fits none, the command exits 1.
+PowerShell:
 
-   The list has the tags made before the kit too. Begin the audits with the first release due after the kit. An earlier tag needs no audit. Its commits were made before the rule, and read `before control` once the control day is recorded. For a tag on another branch, the audit reads the commits of that branch `off branch`.
+```powershell
+cm release list
+```
 
-5. List what the release installs. `<tag>` is the release's tag, as the `Tag` column shows it.
+Bash:
 
-   PowerShell:
+```bash
+cm release list
+```
 
-   ```powershell
-   cm release contents <tag>
-   ```
+The kit prints one row for a tag, with its type in the `Type` column and the release before it in the `Previous` column. A tag with a blank type fits none of your forms. Where your settings file states forms and a tag fits none, the command exits 1.
 
-   Bash:
+The list has the tags made before the kit too. Begin the audits with the first release due after the kit. An earlier tag needs no audit. Its commits were made before the rule, and read `before control` once the control day is recorded. For a tag on another branch, the audit reads the commits of that branch `off branch`.
 
-   ```bash
-   cm release contents <tag>
-   ```
+### List The Release Contents
 
-   The first line names the release and the earlier release it is compared with. The table has one row for a change the release installs. The last line gives the path of the CSV file the kit wrote. A table that reads `(no rows)` means no commit of the release came through a pull request linked to a change, and the audit in the next step says which status each commit has.
+List what the release installs. `<tag>` is the release's tag, as the `Tag` column shows it.
 
-   To list the files each change altered in the release, add `--files`. The baseline audit reads this list too, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) says under Check.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm release contents <tag>
+```
 
-   ```powershell
-   cm release contents <tag> --files
-   ```
+Bash:
 
-   Bash:
+```bash
+cm release contents <tag>
+```
 
-   ```bash
-   cm release contents <tag> --files
-   ```
+The first line names the release and the earlier release it is compared with. The table has one row for a change the release installs. The last line gives the path of the CSV file the kit wrote. A table that reads `(no rows)` means no commit of the release came through a pull request linked to a change, and the audit under Audit The Release says which status each commit has.
 
-   The table has one row for a change and a file, with the kind of the file's latest change and the commit that made it. A line `Files not read for commit` names a commit the files load has not read. Run the files load, then this command again.
+To list the files each change altered in the release, add `--files`. The baseline audit reads this list too, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) says under Check.
 
-6. Audit the release.
+PowerShell:
 
-   PowerShell:
+```powershell
+cm release contents <tag> --files
+```
 
-   ```powershell
-   cm release audit <tag>
-   ```
+Bash:
 
-   Bash:
+```bash
+cm release contents <tag> --files
+```
 
-   ```bash
-   cm release audit <tag>
-   ```
+The table has one row for a change and a file, with the kind of the file's latest change and the commit that made it. A line `Files not read for commit` names a commit the files load has not read. Run the files load, then this command again.
 
-   The table has one row for a commit the release adds, with its status in the last column. Under it, the `Result` line reads `pass` or `fail` with the counts, and the `Evidence` line gives the path of the evidence file. Where the settings file names more than one repository, the first line names the repository the tag is in, as [Reports](../Reference/Reports.md) shows under Release Audit.
+### Audit The Release
 
-   To compare with a release other than the one the kit chose, add `--since` with that release's tag to `cm release contents` or `cm release audit`.
+Audit the release.
 
-   PowerShell:
+PowerShell:
 
-   ```powershell
-   cm release audit <tag> --since <earlier-tag>
-   ```
+```powershell
+cm release audit <tag>
+```
 
-   Bash:
+Bash:
 
-   ```bash
-   cm release audit <tag> --since <earlier-tag>
-   ```
+```bash
+cm release audit <tag>
+```
 
-   To compare the release with the changes planned for its increment, add `--iteration` with the increment's iteration path, as [Placeholders](../Reference/Placeholders.md) gives `<iteration-path>`. The requirements developer gives you the path, which is the iteration the increment's Features are planned in on the server. Where the team plans no increment by iteration, leave `--iteration` out, and the audit prints no `Plan:` line. Keep the quotes, since a path has a backslash and often a space.
+The table has one row for a commit the release adds, with its status in the last column. Under it, the `Result` line reads `pass` or `fail` with the counts, and the `Evidence` line gives the path of the evidence file. Where the settings file names more than one repository, the first line names the repository the tag is in, as [Reports](../Reference/Reports.md) shows under Release Audit.
 
-   PowerShell:
+To compare with a release other than the one the kit chose, add `--since` with that release's tag to `cm release contents` or `cm release audit`.
 
-   ```powershell
-   cm release audit <tag> --iteration '<iteration-path>'
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cm release audit <tag> --since <earlier-tag>
+```
 
-   ```bash
-   cm release audit <tag> --iteration '<iteration-path>'
-   ```
+Bash:
 
-   The increment's planned changes are the changes whose iteration path is the one given, or one below it. A Bug with no parent counts by its path alone. A Feature counts where `cm intake create` made it for a change request, as [Convert A Change Request Export](Convert-A-Change-Request-Export.md) shows. The audit names a delivered change `delivered, not planned` in two cases.
+```bash
+cm release audit <tag> --since <earlier-tag>
+```
 
-   | Case | Cause |
-   | --- | --- |
-   | A Feature `cm intake create` made, still in the project's own iteration | The command gives the Feature the project's iteration. The person who plans the increment moves it into the increment's iteration on the server |
-   | A Feature made by hand on the server, in any iteration | It has no change request, so the audit does not count it as planned |
+To compare the release with the changes planned for its increment, add `--iteration` with the increment's iteration path, as [Placeholders](../Reference/Placeholders.md) gives `<iteration-path>`. The requirements developer gives you the path, which is the iteration the increment's Features are planned in on the server. Where the team plans no increment by iteration, leave `--iteration` out, and the audit prints no `Plan:` line. Keep the quotes, since a path has a backslash and often a space.
 
-   A `Plan:` line names a planned change that no release up to this one delivers, or a change this release delivers for the first time that the increment did not plan. A `Plan:` line leaves the result as the commits make it, and makes the command exit 1. `cm governance findings` does not list the `Plan:` lines, so give them to the chief engineer with the findings, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) shows. `cm status planned --iteration '<iteration-path>'` lists the planned changes themselves.
+PowerShell:
+
+```powershell
+cm release audit <tag> --iteration '<iteration-path>'
+```
+
+Bash:
+
+```bash
+cm release audit <tag> --iteration '<iteration-path>'
+```
+
+The increment's planned changes are the changes whose iteration path is the one given, or one below it. A Bug with no parent counts by its path alone. A Feature counts where `cm intake create` made it for a change request, as [Convert A Change Request Export](Convert-A-Change-Request-Export.md) shows. The audit names a delivered change `delivered, not planned` in two cases.
+
+| Case | Cause |
+| --- | --- |
+| A Feature `cm intake create` made, still in the project's own iteration | The command gives the Feature the project's iteration. The person who plans the increment moves it into the increment's iteration on the server |
+| A Feature made by hand on the server, in any iteration | It has no change request, so the audit does not count it as planned |
+
+A `Plan:` line names a planned change that no release up to this one delivers, or a change this release delivers for the first time that the increment did not plan. A `Plan:` line leaves the result as the commits make it, and makes the command exit 1. `cm governance findings` does not list the `Plan:` lines, so give them to the chief engineer with the findings, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) shows. `cm status planned --iteration '<iteration-path>'` lists the planned changes themselves.
 
 ## Check
 

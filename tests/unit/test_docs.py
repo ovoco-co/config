@@ -221,28 +221,36 @@ def test_no_page_points_at_a_step_by_its_number() -> None:
     assert numbered == []
 
 
-HEADED_STEPS = (
-    "Tasks/Record-And-Verify-Media.md",
-    "Tasks/Record-A-Library-Receipt.md",
-    "Tasks/Request-And-Record-A-Transfer.md",
-)
-
-
 def numbered_items(page: Path) -> list[str]:
     """Return each numbered list item of a page outside its fenced blocks."""
     found: list[str] = []
     inside = False
     for line in page.read_text().splitlines():
-        if FENCE.match(line):
+        if FENCE.match(line.strip()):
             inside = not inside
-        elif not inside and re.match(r"^\d+\. ", line):
-            found.append(line[:40])
+        elif not inside and re.match(r"^\s*\d+\. ", line):
+            found.append(line.strip()[:40])
     return found
 
 
-@pytest.mark.parametrize("name", HEADED_STEPS)
-def test_a_page_with_headed_steps_has_no_numbered_step(name: str) -> None:
-    assert numbered_items(DOCS / name) == []
+def test_no_page_has_a_numbered_item() -> None:
+    numbered = [f"{relative(page)}: {item}" for page in PAGES for item in numbered_items(page)]
+    assert numbered == []
+
+
+def test_no_page_points_at_a_step_as_the_step_that() -> None:
+    pattern = re.compile(
+        r"\bin (the|its) steps? that\b|\bits steps? that\b|\b[Tt]he (first |last )?step of \["
+        r"|\b(in|from|by) (the|its) (first|last) step\b"
+        r"|\bas the steps? (above|before|that \w+) gives?\b"
+        r"|\bgives the step that\b|\bthe step that writes the test\b"
+    )
+    pointing = [
+        f"{relative(page)}: {found.group(0)}"
+        for page in PAGES
+        for found in pattern.finditer(page.read_text())
+    ]
+    assert pointing == []
 
 
 def test_no_page_states_a_count_of_record_types() -> None:

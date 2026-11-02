@@ -11,74 +11,86 @@ Print an iteration's engineering metrics from the warehouse and get them as a fi
 
 ## Steps
 
-1. Check the warehouse's tables, as the step of [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) that checks them gives. A warehouse built by an earlier kit lacks `fact_pull_request` and `fact_atc_run`, and the check lists them on lines that start `lacks:`.
+### Check The Warehouse Tables
 
-2. Load the code, collect the ATC runs, load the work items, export the records, and load the facts into the warehouse, so the metrics read the pull requests and the runs as they stand.
+Check the warehouse's tables, as [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) gives under Check The Warehouse Tables. A warehouse built by an earlier kit lacks `fact_pull_request` and `fact_atc_run`, and the check lists them on lines that start `lacks:`.
 
-   - The code load reads the pull requests and their votes. [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives it in its step that loads the commits. The files load that step also runs is not needed for these metrics.
-   - The collect reads the ATC runs and their measures. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) gives it in its step that collects the runs.
-   - The work items load reads the iterations' days. [Load The Work Items](Load-The-Work-Items.md) gives it.
-   - The export writes the records, with the `iteration`, `pull_request`, `pull_request_vote`, `atc_run`, and `atc_measure` types that [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names.
-   - The facts load reads the export. [Load The Warehouse](Load-The-Warehouse.md) gives it in its steps that see what the facts load would change and then load the facts.
+### Update The Warehouse
 
-   Run them each time, since a pull request or a build can change at any time.
+Load the code, collect the ATC runs, load the work items, export the records, and load the facts into the warehouse, so the metrics read the pull requests and the runs as they stand.
 
-3. Print the metrics of the iteration. In place of `<iteration-path>`, type the iteration's path as the server shows it, the project's name then each level after a backslash, in single quotes.
+- The code load reads the pull requests and their votes. [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) gives it under Load The Code. The files load that Load The Code also runs is not needed for these metrics.
+- The collect reads the ATC runs and their measures. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) gives it under Collect The Runs.
+- The work items load reads the iterations' days. [Load The Work Items](Load-The-Work-Items.md) gives it.
+- The export writes the records, with the `iteration`, `pull_request`, `pull_request_vote`, `atc_run`, and `atc_measure` types that [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names.
+- The facts load reads the export. [Load The Warehouse](Load-The-Warehouse.md) gives it under Try The Fact Load and Load The Facts.
 
-   PowerShell:
+Run them each time, since a pull request or a build can change at any time.
 
-   ```powershell
-   cm status engineering --iteration '<iteration-path>'
-   ```
+### Print The Iteration Metrics
 
-   Bash:
+Print the metrics of the iteration. In place of `<iteration-path>`, type the iteration's path as the server shows it, the project's name then each level after a backslash, in single quotes.
 
-   ```bash
-   cm status engineering --iteration '<iteration-path>'
-   ```
+PowerShell:
 
-   The first line reads `Engineering metrics for`, then the iteration and its days. It ends with `all repositories` and the time of the warehouse's last facts load. Where the iteration runs past the day of that load, the days end on that day, and the server's last day is later. A table follows with one row for each metric and repository, and one for each metric and the program, with the figure and the rule it was counted by. Lines after it name the pull requests and the runs a data check found. The last line reads `File:`, then the path of the CSV file the kit wrote.
+```powershell
+cm status engineering --iteration '<iteration-path>'
+```
 
-4. Print the metrics of one repository. In place of `<repository>`, type a repository the settings file's `code` section names.
+Bash:
 
-   PowerShell:
+```bash
+cm status engineering --iteration '<iteration-path>'
+```
 
-   ```powershell
-   cm status engineering --iteration '<iteration-path>' --repository <repository>
-   ```
+The first line reads `Engineering metrics for`, then the iteration and its days. It ends with `all repositories` and the time of the warehouse's last facts load. Where the iteration runs past the day of that load, the days end on that day, and the server's last day is later. A table follows with one row for each metric and repository, and one for each metric and the program, with the figure and the rule it was counted by. Lines after it name the pull requests and the runs a data check found. The last line reads `File:`, then the path of the CSV file the kit wrote.
 
-   Bash:
+### Print The Repository Metrics
 
-   ```bash
-   cm status engineering --iteration '<iteration-path>' --repository <repository>
-   ```
+Print the metrics of one repository. In place of `<repository>`, type a repository the settings file's `code` section names.
 
-   The first line names the repository, and the program's rows count that repository alone.
+PowerShell:
 
-5. Print the metrics of a period, where the figures span iterations, such as a program increment. In place of `<from>` and `<to>`, type the first and last day of the period, each as `YYYY-MM-DD`.
+```powershell
+cm status engineering --iteration '<iteration-path>' --repository <repository>
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   cm status engineering --period <from>:<to>
-   ```
+```bash
+cm status engineering --iteration '<iteration-path>' --repository <repository>
+```
 
-   Bash:
+The first line names the repository, and the program's rows count that repository alone.
 
-   ```bash
-   cm status engineering --period <from>:<to>
-   ```
+### Print The Period Metrics
 
-   The first line names the period and the iterations whose days overlap it. The days counted end on the day of the last facts load, as in the iteration's step.
+Print the metrics of a period, where the figures span iterations, such as a program increment. In place of `<from>` and `<to>`, type the first and last day of the period, each as `YYYY-MM-DD`.
 
-6. Take the lines the data checks print to their owners.
+PowerShell:
 
-   - A line `Completed without another person's review` names each pull request completed with no approval from anyone but its author. Give it to the chief engineer, who has it reviewed. Run `cm pipeline audit`, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives. Its row of the pull request names who completed it, and the page says under Completed Without Review what to do next.
-   - A line `Completed with its policy bypassed` names each pull request whose completion overrode the branch's policies. Give it to the chief engineer.
-   - A line `Failed and not restored` names each failed build of an integration branch with no later passed build. Give it to the build engineer, as [Act On A Stopped Build](Act-On-A-Stopped-Build.md) gives.
-   - A line `The latest run has no traceability summary` names a repository whose latest build stored no trace. Give it to the pipeline engineer. The coverage reads an earlier build until a later one has a trace.
+```powershell
+cm status engineering --period <from>:<to>
+```
 
-   A line `Failed:` gives a failed build and the hours until the branch passed again, and a line `Past the 85th percentile of review time` names the pull requests that took longest. They are for the owners to read, and call for no correction.
+Bash:
+
+```bash
+cm status engineering --period <from>:<to>
+```
+
+The first line names the period and the iterations whose days overlap it. The days counted end on the day of the last facts load, as under Print The Iteration Metrics.
+
+### Take The Data Checks To Their Owners
+
+Take the lines the data checks print to their owners.
+
+- A line `Completed without another person's review` names each pull request completed with no approval from anyone but its author. Give it to the chief engineer, who has it reviewed. Run `cm pipeline audit`, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives. Its row of the pull request names who completed it, and the page says under Completed Without Review what to do next.
+- A line `Completed with its policy bypassed` names each pull request whose completion overrode the branch's policies. Give it to the chief engineer.
+- A line `Failed and not restored` names each failed build of an integration branch with no later passed build. Give it to the build engineer, as [Act On A Stopped Build](Act-On-A-Stopped-Build.md) gives.
+- A line `The latest run has no traceability summary` names a repository whose latest build stored no trace. Give it to the pipeline engineer. The coverage reads an earlier build until a later one has a trace.
+
+A line `Failed:` gives a failed build and the hours until the branch passed again, and a line `Past the 85th percentile of review time` names the pull requests that took longest. They are for the owners to read, and call for no correction.
 
 ## Check
 
@@ -93,14 +105,14 @@ A figure that reads `none` had no pull request or build to count within the days
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as the step that loads them gives |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as Update The Warehouse gives |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `Iteration <iteration-path> is not in the warehouse's dim_iteration` | The path is misspelled, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |
 | `--period has to be two days, YYYY-MM-DD:YYYY-MM-DD`, or `--period has to start on or before the day it ends` | The period is written another way, or its days are the wrong way round | Write the first day, a colon, and the last day |
 | `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Check the days, or set the iterations' days on the server and run the loads again |
 | `The warehouse's last facts load, <time>, is before <from>`, where `<from>` is the first day of the iteration or the period | The iteration or the period starts after the last facts load | Load the facts again on or after the first day |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables, as the step that checks them gives |
+| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables, as Check The Warehouse Tables gives |
 | `Iteration <iteration-path> has no start or finish day; set its days on the server, then load the work items, export them, and load the warehouse again` | The iteration has no days on the server | Have a project administrator set them, then run the loads again |
 | `Repository <repository> is not in the settings file's code section` | The name is misspelled, or the repository is not one the settings file names | Type a repository the `code` section names |
-| Every peer review row reads `none` though pull requests were completed | The export had no `pull_request` file, so the warehouse's table was left as it was | Export with the types the step that loads the facts names, and load the facts again |
-| Every build health row reads `none` though ATC ran | The runs were not collected, or the export had no `atc_run` file | Collect, export with the types the step that loads the facts names, and load the facts again |
+| Every peer review row reads `none` though pull requests were completed | The export had no `pull_request` file, so the warehouse's table was left as it was | Export with the types Update The Warehouse names, and load the facts again |
+| Every build health row reads `none` though ATC ran | The runs were not collected, or the export had no `atc_run` file | Collect, export with the types Update The Warehouse names, and load the facts again |

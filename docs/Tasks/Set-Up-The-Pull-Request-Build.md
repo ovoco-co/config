@@ -14,77 +14,87 @@ Where the repository runs ATC in its pull request builds, use [Run ATC In The Pu
 
 ## Steps
 
-1. Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Come back here with the terminal in the clone's folder, on the branch `<id>`.
+### Start The Setup Change
 
-2. Write the pipeline file, `cm-pipeline.yml`, at the top of the clone. The kit prints it. Use the form for the operating system of the build agent, not of your own computer.
+Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Come back here with the terminal in the clone's folder, on the branch `<id>`.
 
-   Where the build agent runs Linux, use these.
+### Write The Pipeline File
 
-   PowerShell:
+Write the pipeline file, `cm-pipeline.yml`, at the top of the clone. The kit prints it. Use the form for the operating system of the build agent, not of your own computer.
 
-   ```powershell
-   cm pipeline template | Set-Content -Encoding Ascii cm-pipeline.yml
-   ```
+Where the build agent runs Linux, use these.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm pipeline template > cm-pipeline.yml
-   ```
+```powershell
+cm pipeline template | Set-Content -Encoding Ascii cm-pipeline.yml
+```
 
-   Where the build agent runs Windows, use these.
+Bash:
 
-   PowerShell:
+```bash
+cm pipeline template > cm-pipeline.yml
+```
 
-   ```powershell
-   cm pipeline template --agent windows | Set-Content -Encoding Ascii cm-pipeline.yml
-   ```
+Where the build agent runs Windows, use these.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   cm pipeline template --agent windows > cm-pipeline.yml
-   ```
+```powershell
+cm pipeline template --agent windows | Set-Content -Encoding Ascii cm-pipeline.yml
+```
 
-   The command prints no line. The file's steps install the kit on the agent, link a pull request to its Feature, and, in a build of the integration branch, run the gate and keep its evidence.
+Bash:
 
-3. Open `cm-pipeline.yml` in a text editor and replace its placeholders.
+```bash
+cm pipeline template --agent windows > cm-pipeline.yml
+```
 
-   | Text in the file | Replace it with |
-   | --- | --- |
-   | `<agent-pool>` | The name of the agent pool, as Agent pools under Project settings shows it |
-   | `<wheel-folder>` | The path of the wheel folder on the agent, such as `/opt/cm-wheels` on a Linux agent or `C:\cm-wheels` on a Windows agent |
-   | `CM_TOKEN`, in each `env` block | Leave it, unless your settings file has a `token_variable` line. Then type that line's name in its place |
+The command prints no line. The file's steps install the kit on the agent, link a pull request to its Feature, and, in a build of the integration branch, run the gate and keep its evidence.
 
-   Save the file.
+### Replace The Placeholders
 
-4. Copy your settings file into the top of the clone, beside `cm-pipeline.yml`. In a build, the kit reads this copy.
+Open `cm-pipeline.yml` in a text editor and replace its placeholders.
 
-   PowerShell:
+| Text in the file | Replace it with |
+| --- | --- |
+| `<agent-pool>` | The name of the agent pool, as Agent pools under Project settings shows it |
+| `<wheel-folder>` | The path of the wheel folder on the agent, such as `/opt/cm-wheels` on a Linux agent or `C:\cm-wheels` on a Windows agent |
+| `CM_TOKEN`, in each `env` block | Leave it, unless your settings file has a `token_variable` line. Then type that line's name in its place |
 
-   ```powershell
-   Copy-Item <workspace-folder>\settings.toml .
-   ```
+Save the file.
 
-   Bash:
+### Copy The Settings File
 
-   ```bash
-   cp <workspace-folder>/settings.toml .
-   ```
+Copy your settings file into the top of the clone, beside `cm-pipeline.yml`. In a build, the kit reads this copy.
 
-   Open the copy in a text editor and delete the lines in this table where it has them, since each is a path on your own computer that the agent cannot reach. Delete a section's heading too, such as `[atc]`, where no line is left under it. Keep the rest of the two copies the same from now on, since a line that differs gives the build and you different results for one commit.
+PowerShell:
 
-   | Line | Section |
-   | --- | --- |
-   | `evidence_store` | `atc` |
-   | `clone` | `code` |
-   | Every line | `manual` |
+```powershell
+Copy-Item <workspace-folder>\settings.toml .
+```
 
-   Where the clone has a `cm-decisions.json` file, leave it. The gate reads it, and [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) says what it is.
+Bash:
 
-5. Bring `cm-pipeline.yml` and `settings.toml` in by a pull request and make the pipeline, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives, with `cm-pipeline.yml` as `<pipeline-file>`. That page ends with the Check of this page too.
+```bash
+cp <workspace-folder>/settings.toml .
+```
 
-   The file's first line is `trigger: none`, so the pipeline runs for a pull request and when a person starts it. A merge into the integration branch does not start it, so the gate does not run then. [Add The Deployment Gate To A Pipeline](Add-The-Deployment-Gate-To-A-Pipeline.md) says how the gate gets to run.
+Open the copy in a text editor and delete the lines in this table where it has them, since each is a path on your own computer that the agent cannot reach. Delete a section's heading too, such as `[atc]`, where no line is left under it. Keep the rest of the two copies the same from now on, since a line that differs gives the build and you different results for one commit.
+
+| Line | Section |
+| --- | --- |
+| `evidence_store` | `atc` |
+| `clone` | `code` |
+| Every line | `manual` |
+
+Where the clone has a `cm-decisions.json` file, leave it. The gate reads it, and [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) says what it is.
+
+### Bring The Pipeline To The Server
+
+Bring `cm-pipeline.yml` and `settings.toml` in by a pull request and make the pipeline, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives, with `cm-pipeline.yml` as `<pipeline-file>`. That page ends with the Check of this page too.
+
+The file's first line is `trigger: none`, so the pipeline runs for a pull request and when a person starts it. A merge into the integration branch does not start it, so the gate does not run then. [Add The Deployment Gate To A Pipeline](Add-The-Deployment-Gate-To-A-Pipeline.md) says how the gate gets to run.
 
 ## Check
 
@@ -120,7 +130,7 @@ The kit prints `Would link pull request <id> to <work-item>` for a pull request 
 | --- | --- | --- |
 | `python3: command not found`, or `'py' is not recognized` on a Windows agent | The agent has no Python on its path, or the definition is the form for the other operating system | Install Python 3.12 or later for the account the agent runs as, or print the definition again with the right `--agent` |
 | `Could not find a version that satisfies the requirement cm-kit` | The wheel is missing from `<wheel-folder>`, or the agent's account cannot read the folder | Copy the wheel there and check the folder's permissions |
-| `No settings file` | `settings.toml` is missing from the top of the repository | Add it, as in the steps |
+| `No settings file` | `settings.toml` is missing from the top of the repository | Add it, as Copy The Settings File gives |
 | `Environment variable CM_TOKEN is not set` | The step has no `env` lines that set `CM_TOKEN` | Print the definition again, which has them |
 | `refused the credential (401)` straight after setup | The pipeline has no `cm-token` variable, so the step sent the variable's name in place of a token | Add the variable, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives |
 | `refused the credential (401)` | The build's token has expired or lacks a scope | Make a token with the scopes [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Two Tokens, and update the variable |

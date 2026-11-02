@@ -394,7 +394,7 @@ The section name is `atc`. A workspace that runs ATC needs it, and [Use ATC With
 
 | Line | Value |
 | --- | --- |
-| `evidence_store` | The folder ATC's store step keeps each run in. `cm pipeline collect` and `cm pipeline runs --verify` read it. With the line, the unit test audit and the release status show ATC's results. A path that starts at no drive or root is read from the workspace folder. The collect reads the runs of the `project` line's project under it. The first step of [Use ATC With The Kit](../Tasks/Use-ATC-With-The-Kit.md) says how to choose the folder |
+| `evidence_store` | The folder ATC's store step keeps each run in. `cm pipeline collect` and `cm pipeline runs --verify` read it. With the line, the unit test audit and the release status show ATC's results. A path that starts at no drive or root is read from the workspace folder. The collect reads the runs of the `project` line's project under it. [Use ATC With The Kit](../Tasks/Use-ATC-With-The-Kit.md) says how to choose the folder, under Choose The Evidence Store |
 | `requirements` | The folder ATC writes its requirement files to. With the line, `cm intake list` has the `Requirement file` column and looks for the files in this folder |
 | `requirement_field` | The reference name of the work item field that names a work item's requirements, as ATC spells them, divided by commas or semicolons. The work item load reads the field, and the requirements trace and the matrix read a change's requirements from it. `cm record fields` lists a work item type's fields |
 | `sources_folders` | The folders the build agents check the repository out to, as a list. ATC writes a source file's path as it was on the build agent. The collect keeps the part below the first of these folders the path starts with, so the same file reads the same from one build to the next. Windows Agent Folders below says how to write a Windows folder |
@@ -436,7 +436,7 @@ A path that starts at no drive and no root is relative, and the kit keeps it as 
 
 ## Warehouse Section
 
-The section name is `warehouse`. The `cm warehouse` commands need it, and no other command reads it. It names the SQL Server, the CM database whose CM tables the dimensions read, and how the kit signs in. [Build The Warehouse Tables](../Tasks/Build-The-Warehouse-Tables.md) gives the step that adds it and the steps that use it.
+The section name is `warehouse`. The `cm warehouse` commands need it, and no other command reads it. It names the SQL Server, the CM database whose CM tables the dimensions read, and how the kit signs in. [Build The Warehouse Tables](../Tasks/Build-The-Warehouse-Tables.md) adds it under Add The Warehouse Section, and its later steps use it.
 
 | Line | Value | Default |
 | --- | --- | --- |

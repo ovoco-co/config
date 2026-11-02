@@ -9,69 +9,77 @@ Install the kit from the wheel folder, with no package index, so that a terminal
 
 ## Steps
 
-1. Make a virtual environment for the kit. A virtual environment is a folder with its own copy of Python, so the kit's install stays apart from other Python programs. `<kit-env>` is the folder to create, such as `kit-env` in your home folder.
+### Make The Virtual Environment
 
-   PowerShell:
+Make a virtual environment for the kit. A virtual environment is a folder with its own copy of Python, so the kit's install stays apart from other Python programs. `<kit-env>` is the folder to create, such as `kit-env` in your home folder.
 
-   ```powershell
-   py -m venv <kit-env>
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+py -m venv <kit-env>
+```
 
-   ```bash
-   python3 -m venv <kit-env>
-   ```
+Bash:
 
-   The command prints no line, and the folder `<kit-env>` exists afterward.
+```bash
+python3 -m venv <kit-env>
+```
 
-2. Install the kit from the wheel folder. `<wheel-folder>` is that folder. The `--no-index` option tells `pip` to look in that folder and to leave the network alone. `pip` installs the kit and, from the same folder, `python-tds`.
+The command prints no line, and the folder `<kit-env>` exists afterward.
 
-   PowerShell:
+### Install The Wheels
 
-   ```powershell
-   <kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> cm-kit
-   ```
+Install the kit from the wheel folder. `<wheel-folder>` is that folder. The `--no-index` option tells `pip` to look in that folder and to leave the network alone. `pip` installs the kit and, from the same folder, `python-tds`.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   <kit-env>/bin/pip install --no-index --find-links <wheel-folder> cm-kit
-   ```
+```powershell
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> cm-kit
+```
 
-   The output ends with a line that starts with `Successfully installed` and names `cm-kit-<version>` and `python-tds`, each with its version.
+Bash:
 
-3. Activate the environment in the terminal you work in.
+```bash
+<kit-env>/bin/pip install --no-index --find-links <wheel-folder> cm-kit
+```
 
-   PowerShell:
+The output ends with a line that starts with `Successfully installed` and names `cm-kit-<version>` and `python-tds`, each with its version.
 
-   ```powershell
-   <kit-env>\Scripts\Activate.ps1
-   ```
+### Activate The Environment
 
-   Bash:
+Activate the environment in the terminal you work in.
 
-   ```bash
-   source <kit-env>/bin/activate
-   ```
+PowerShell:
 
-   The prompt gains the environment's name in brackets. From here on, this terminal finds `cm`. A terminal you open later needs the same command again, as Later Terminals says.
+```powershell
+<kit-env>\Scripts\Activate.ps1
+```
 
-4. Check the install.
+Bash:
 
-   PowerShell:
+```bash
+source <kit-env>/bin/activate
+```
 
-   ```powershell
-   cm --version
-   ```
+The prompt gains the environment's name in brackets. From here on, this terminal finds `cm`. A terminal you open later needs the same command again, as Later Terminals says.
 
-   Bash:
+### Check The Install
 
-   ```bash
-   cm --version
-   ```
+Check the install.
 
-   The kit prints `cm <version>`.
+PowerShell:
+
+```powershell
+cm --version
+```
+
+Bash:
+
+```bash
+cm --version
+```
+
+The kit prints `cm <version>`.
 
 ## Check
 
@@ -149,103 +157,113 @@ Install a later version of the kit over the one you have, such as one with a com
 
 Where you keep a test area, follow [Try A Change In The Test Area](Try-A-Change-In-The-Test-Area.md) in place of this section. It builds the wheel, tries it in the test project's builds, and then gives it to the system's wheel folder and to your environment.
 
-1. Bring your copy of the repository up to date.
+### Update The Repository Copy
 
-   PowerShell:
+Bring your copy of the repository up to date.
 
-   ```powershell
-   cd <kit-repository>
-   git pull --ff-only
-   ```
+PowerShell:
 
-   Bash:
+```powershell
+cd <kit-repository>
+git pull --ff-only
+```
 
-   ```bash
-   cd <kit-repository>
-   git pull --ff-only
-   ```
+Bash:
 
-   Git prints the files the pull changed, or `Already up to date.` Where your copy names its remote another way, such as `github-source`, name it and its branch after `git pull`, as `git pull --ff-only github-source main`.
+```bash
+cd <kit-repository>
+git pull --ff-only
+```
 
-2. Build the new wheel and put it in the wheel folder in place of the earlier one. The first command deletes the folders an earlier build left in the repository, which Windows refuses to let a new build write over.
+Git prints the files the pull changed, or `Already up to date.` Where your copy names its remote another way, such as `github-source`, name it and its branch after `git pull`, as `git pull --ff-only github-source main`.
 
-   PowerShell:
+### Build The Wheel
 
-   ```powershell
-   Remove-Item -Recurse -Force build, cm_kit.egg-info -ErrorAction SilentlyContinue
-   Remove-Item dist\cm_kit-*.whl -ErrorAction SilentlyContinue
-   py -m pip wheel . --no-deps --wheel-dir dist
-   Copy-Item dist\cm_kit-*.whl <wheel-folder> -Force
-   ```
+Build the new wheel and put it in the wheel folder in place of the earlier one. The first command deletes the folders an earlier build left in the repository, which Windows refuses to let a new build write over.
 
-   Bash:
+PowerShell:
 
-   ```bash
-   rm -rf build cm_kit.egg-info
-   rm -f dist/cm_kit-*.whl
-   python3 -m pip wheel . --no-deps --wheel-dir dist
-   cp -f dist/cm_kit-*.whl <wheel-folder>/
-   ```
+```powershell
+Remove-Item -Recurse -Force build, cm_kit.egg-info -ErrorAction SilentlyContinue
+Remove-Item dist\cm_kit-*.whl -ErrorAction SilentlyContinue
+py -m pip wheel . --no-deps --wheel-dir dist
+Copy-Item dist\cm_kit-*.whl <wheel-folder> -Force
+```
 
-   The third command, which builds the wheel, ends with `Successfully built cm-kit`.
+Bash:
 
-3. Install it over the earlier one.
+```bash
+rm -rf build cm_kit.egg-info
+rm -f dist/cm_kit-*.whl
+python3 -m pip wheel . --no-deps --wheel-dir dist
+cp -f dist/cm_kit-*.whl <wheel-folder>/
+```
 
-   PowerShell:
+The third command, which builds the wheel, ends with `Successfully built cm-kit`.
 
-   ```powershell
-   <kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
-   ```
+### Reinstall The Kit
 
-   Bash:
+Install it over the earlier one.
 
-   ```bash
-   <kit-env>/bin/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
-   ```
+PowerShell:
 
-   It ends with `Successfully installed cm-kit-<version>`.
+```powershell
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
+```
 
-4. Check that the kit has the command you were after, such as `cm project setup`.
+Bash:
 
-   PowerShell:
+```bash
+<kit-env>/bin/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
+```
 
-   ```powershell
-   <kit-env>\Scripts\cm project setup --help
-   ```
+It ends with `Successfully installed cm-kit-<version>`.
 
-   Bash:
+### Check The Command
 
-   ```bash
-   <kit-env>/bin/cm project setup --help
-   ```
+Check that the kit has the command you were after, such as `cm project setup`.
 
-   It prints `usage: cm project setup` and the command's options. A kit that lacks the command prints `invalid choice` and the commands it has.
+PowerShell:
 
-5. Give the new kit to the builds, where a pipeline runs the kit. A build installs the kit from a folder on the build agent, and it runs the wheel in that folder whatever your own environment has, so the builds keep the earlier kit until you copy the new wheel there. `<agent-kit-folder>` is that folder as you reach it: the folder after `--find-links` in the pipeline file's step `Install the kit from the wheel folder`, or for an agent on another computer its share, such as `\\<agent-computer>\<folder>`. Where the agent reads the same folder as `<wheel-folder>`, the step that builds the wheel has done this, and you skip it.
+```powershell
+<kit-env>\Scripts\cm project setup --help
+```
 
-   PowerShell:
+Bash:
 
-   ```powershell
-   Copy-Item dist\cm_kit-*.whl <agent-kit-folder> -Force
-   ```
+```bash
+<kit-env>/bin/cm project setup --help
+```
 
-   Bash:
+It prints `usage: cm project setup` and the command's options. A kit that lacks the command prints `invalid choice` and the commands it has.
 
-   ```bash
-   cp -f dist/cm_kit-*.whl <agent-kit-folder>/
-   ```
+### Copy The Wheel To The Build Agent
 
-   The next build installs the new kit. Its log of the step `Install the kit from the wheel folder` names the wheel it installed. In the Windows form of the pull request build, that step installs the wheel again only when its file changed, and prints `installed already` otherwise.
+Give the new kit to the builds, where a pipeline runs the kit. A build installs the kit from a folder on the build agent, and it runs the wheel in that folder whatever your own environment has, so the builds keep the earlier kit until you copy the new wheel there. `<agent-kit-folder>` is that folder as you reach it: the folder after `--find-links` in the pipeline file's step `Install the kit from the wheel folder`, or for an agent on another computer its share, such as `\\<agent-computer>\<folder>`. Where the agent reads the same folder as `<wheel-folder>`, Build The Wheel has done this, and you skip this step.
+
+PowerShell:
+
+```powershell
+Copy-Item dist\cm_kit-*.whl <agent-kit-folder> -Force
+```
+
+Bash:
+
+```bash
+cp -f dist/cm_kit-*.whl <agent-kit-folder>/
+```
+
+The next build installs the new kit. Its log of the step `Install the kit from the wheel folder` names the wheel it installed. In the Windows form of the pull request build, that step installs the wheel again only when its file changed, and prints `installed already` otherwise.
 
 ## Untested
 
-- The install with the internet connection turned off. On Windows the kit installed from a folder the steps of Build The Kit Wheel Folder made, with `pip` told to read that folder alone, and `cm --version` printed the kit's version. The computer could reach the internet. To prove it, turn the connection off, install from the same folder, and run `cm --version`.
+- The install with the internet connection turned off. On Windows the kit installed from a folder made as Build The Kit Wheel Folder gives, with `pip` told to read that folder alone, and `cm --version` printed the kit's version. The computer could reach the internet. To prove it, turn the connection off, install from the same folder, and run `cm --version`.
 
 ## Failures
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `[WinError 5] Access is denied`, naming `cm_kit.egg-info`, when you build the wheel | An earlier build left the folder in the repository, and Windows refuses to let the new build write over a file in it | Delete the `build` and `cm_kit.egg-info` folders, as the first command of the build in Update The Kit gives, and build again. Where the delete says a file is in use, close the terminal or editor that has the repository open, and delete again |
+| `[WinError 5] Access is denied`, naming `cm_kit.egg-info`, when you build the wheel | An earlier build left the folder in the repository, and Windows refuses to let the new build write over a file in it | Delete the `build` and `cm_kit.egg-info` folders, as the first command under Build The Wheel gives, and build again. Where the delete says a file is in use, close the terminal or editor that has the repository open, and delete again |
 | `cm: command not found`, or `cm is not recognized` in PowerShell | The environment is inactive in this terminal, as in a terminal opened after the install | Activate the environment, as Later Terminals says |
 | `Could not find a version that satisfies the requirement cm-kit` | The kit's wheel is missing from `<wheel-folder>` | Copy the wheel there, or correct the folder in the command |
 | `No matching distribution found for python-tds` | The wheel folder lacks the wheel of `python-tds` | Download the wheel again, as [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) says, and copy it to the folder |

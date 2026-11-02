@@ -58,7 +58,7 @@ Bash:
 cm governance decisions
 ```
 
-The kit writes `output/decisions/decisions.json` and prints its path, then a line that says a build reads the file as `cm-decisions.json` in its workspace folder. For a build, that folder is the top of the repository, which is where the next step puts the file. The file has the branch's decisions, whose entries [Reports](../Reference/Reports.md) gives under Decisions File.
+The kit writes `output/decisions/decisions.json` and prints its path, then a line that says a build reads the file as `cm-decisions.json` in its workspace folder. For a build, that folder is the top of the repository, which is where Copy The File To The Clone puts the file. The file has the branch's decisions, whose entries [Reports](../Reference/Reports.md) gives under Decisions File.
 
 ### Copy The File To The Clone
 
