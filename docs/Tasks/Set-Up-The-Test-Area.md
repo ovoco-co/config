@@ -146,7 +146,7 @@ The first command prints each value it wrote with where it came from. The second
 
 ### Name The Test Area In The Settings File
 
-Open `C:\cm-test\cm-workspace\settings.toml` in a text editor, and add these lines at its end. They make the test workspace's filled manual name the test area's folders and database in place of the system's.
+Open `C:\cm-test\cm-workspace\settings.toml` in a text editor, and find the `[manual]` section that `cm record start` wrote. Add these lines in that section, and where the section has a line of the same name, replace it. They make the test workspace's filled manual name the test area's folders and database in place of the system's.
 
 ```toml
 [manual]

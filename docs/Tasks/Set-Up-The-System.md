@@ -50,16 +50,16 @@ The manuals take these folders as the default. A folder placeholder that no line
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force C:\cm\kits, C:\cm\env, C:\cm\projects, C:\cm\evidence, C:\cm\dml
+New-Item -ItemType Directory -Force C:\cm\kits, C:\cm\env, C:\cm\projects, C:\cm\evidence, <dml-folder>
 ```
 
 Bash:
 
 ```bash
-mkdir -p /c/cm/kits /c/cm/env /c/cm/projects /c/cm/evidence /c/cm/dml
+mkdir -p /c/cm/kits /c/cm/env /c/cm/projects /c/cm/evidence <dml-folder>
 ```
 
-PowerShell lists the folders. Bash prints no line.
+`<dml-folder>` is the folder of the definitive media library, `C:\cm\dml` in the default layout. PowerShell lists the folders. Bash prints no line.
 
 ### Clone The Kits
 

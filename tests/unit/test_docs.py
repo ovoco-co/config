@@ -521,3 +521,26 @@ def test_each_administration_step_names_the_domains_it_applies_to() -> None:
         if line.startswith("### ") and not DOMAIN_MARK.match(line)
     ]
     assert unmarked == []
+
+
+PLACEHOLDER = re.compile(r"<([a-z][a-z0-9-]*)>")
+
+
+def test_each_manual_line_a_page_gives_fills_a_placeholder_a_command_names() -> None:
+    named = {
+        name
+        for page in PAGES
+        for language, _, lines in blocks(page)
+        if language in LABEL
+        for line in lines
+        for name in PLACEHOLDER.findall(line)
+    }
+    given = {
+        f"{relative(page)}: {line.split('=')[0].strip()}"
+        for page in PAGES
+        for language, _, lines in blocks(page)
+        if language == "toml" and lines and lines[0] == "[manual]"
+        for line in lines[1:]
+        if "=" in line and line.split("=")[0].strip() not in named
+    }
+    assert given == set()
