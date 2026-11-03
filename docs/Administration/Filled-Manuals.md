@@ -29,6 +29,15 @@ atc-source = "<atc-source>"
 docs-folder = "<kit-repository>\\docs"
 ```
 
+Give a line too to each value Kit Installs and Kit Upgrades take that is the same on each install, so their filled commands need no typing: the Python version ATC runs on, ATC's release and your build, and the additions' package name, as ATC's wheel folder names them.
+
+```toml
+python-version = "<python-version>"
+atc-release = "<atc-release>"
+atc-build = "<atc-build>"
+additions-package = "<additions-package>"
+```
+
 Where the file has no `[manual]` line, add the section as the block shows, since a file that declares a section twice is refused. A token has no line in the settings file, and `<token>` stays a placeholder.
 
 ### Fill cm-kit's Manual (A/B)
