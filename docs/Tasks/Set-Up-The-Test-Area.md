@@ -129,17 +129,17 @@ Start CMDB-kit's test workspace on `CM_TEST`, then build its tables and load its
 PowerShell:
 
 ```powershell
-C:\cm\kits\cmdb-kit\.venv\Scripts\cmdb start C:\cm-test\cmdb-workspace --database CM_TEST --user <sql-user>
-C:\cm\kits\cmdb-kit\.venv\Scripts\cmdb --workspace C:\cm-test\cmdb-workspace tables apply
-C:\cm\kits\cmdb-kit\.venv\Scripts\cmdb --workspace C:\cm-test\cmdb-workspace records load
+C:\cm\env\cmdb-env\Scripts\cmdb start C:\cm-test\cmdb-workspace --database CM_TEST --user <sql-user>
+C:\cm\env\cmdb-env\Scripts\cmdb --workspace C:\cm-test\cmdb-workspace tables apply
+C:\cm\env\cmdb-env\Scripts\cmdb --workspace C:\cm-test\cmdb-workspace records load
 ```
 
 Bash:
 
 ```bash
-/c/cm/kits/cmdb-kit/.venv/Scripts/cmdb start /c/cm-test/cmdb-workspace --database CM_TEST --user <sql-user>
-/c/cm/kits/cmdb-kit/.venv/Scripts/cmdb --workspace /c/cm-test/cmdb-workspace tables apply
-/c/cm/kits/cmdb-kit/.venv/Scripts/cmdb --workspace /c/cm-test/cmdb-workspace records load
+/c/cm/env/cmdb-env/Scripts/cmdb start /c/cm-test/cmdb-workspace --database CM_TEST --user <sql-user>
+/c/cm/env/cmdb-env/Scripts/cmdb --workspace /c/cm-test/cmdb-workspace tables apply
+/c/cm/env/cmdb-env/Scripts/cmdb --workspace /c/cm-test/cmdb-workspace records load
 ```
 
 The first command prints each value it wrote with where it came from. The second prints `CM_TEST: ran`, then the count of statements. The third prints a line for each record type it added, and last `CM_TEST: added`, then its counts. Where the test workspace was started before, the first prints `already started`, the second `CM_TEST: ran 0 statements`, and the third `CM_TEST: no change`.
@@ -182,7 +182,7 @@ Set up the test project as you set up the system's, with the pages in the test w
 
 ## Check
 
-`C:\cm-test` has the folders `kits`, `clones`, `cm-workspace`, `cmdb-workspace`, and `evidence`. `C:\cm\kits\cmdb-kit\.venv\Scripts\cmdb --workspace C:\cm-test\cmdb-workspace tables check` prints `CM_TEST: ready`. The test project's pipeline files install the kit from `C:\cm-test\kits\cm-wheels`, and its ATC pipeline's `atcWheels` variable names `C:\cm-test\kits\atc-wheels`. In a build of the test project run after its pipeline files changed, the log of the step `Install the kit from the wheel folder` starts `Looking in links:` with the test area's folder, which pip prints in small letters, `c:\cm-test\kits\cm-wheels`.
+`C:\cm-test` has the folders `kits`, `clones`, `cm-workspace`, `cmdb-workspace`, and `evidence`. `C:\cm\env\cmdb-env\Scripts\cmdb --workspace C:\cm-test\cmdb-workspace tables check` prints `CM_TEST: ready`. The test project's pipeline files install the kit from `C:\cm-test\kits\cm-wheels`, and its ATC pipeline's `atcWheels` variable names `C:\cm-test\kits\atc-wheels`. In a build of the test project run after its pipeline files changed, the log of the step `Install the kit from the wheel folder` starts `Looking in links:` with the test area's folder, which pip prints in small letters, `c:\cm-test\kits\cm-wheels`.
 
 ## Untested
 

@@ -30,13 +30,15 @@ The manuals take these folders as the default. A folder placeholder that no line
 | Folder | Contents | Placeholder |
 | --- | --- | --- |
 | `C:\cm\kits\cm-kit` | cm-kit's clone, with its manual in `docs` | `<kit-repository>` |
-| `C:\cm\kits\cmdb-kit` | CMDB-kit's clone, with its environment in `.venv` | The kit's folder of CMDB-kit's manual |
+| `C:\cm\kits\cmdb-kit` | CMDB-kit's clone, where you build its wheel | The kit's folder of CMDB-kit's manual |
 | `C:\cm\kits\atcv1` | The clone of the additions to ATC | `<additions-clone>` |
 | `C:\cm\kits\atc` | ATC's source, where you build ATC | `<atc-source>` |
 | `C:\cm\kits\cm-wheels` | cm-kit's wheel and the wheels it needs | `<wheel-folder>` |
 | `C:\cm\kits\atc-wheels` | ATC's wheels and the additions' wheel | `<atc-wheel-folder>` |
+| `C:\cm\kits\cmdb-wheels` | CMDB-kit's wheel and the wheel of `python-tds` | `<cmdb-wheel-folder>` |
 | `C:\cm\env\kit-env` | The Python environment cm-kit runs in | `<kit-env>` |
 | `C:\cm\env\atc-env` | The Python environment ATC runs in | `<atc-env>` |
+| `C:\cm\env\cmdb-env` | The Python environment CMDB-kit runs in | `<cmdb-env>` |
 | `C:\cm\projects` | The code repository's clone and the two workspaces | `<projects-folder>` |
 | `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
@@ -151,25 +153,29 @@ The kit prints each value it wrote with where it came from, the lines it wrote f
 
 ### Install CMDB-kit
 
-Install CMDB-kit into an environment of its own, in its clone, as CMDB-kit's manual gives on its page Install The Kit.
+Build CMDB-kit's wheel folder and install the kit from it into an environment of its own, apart from cm-kit's, as CMDB-kit's manual gives on its page Install The Kit From A Wheel Folder. Its environment is `C:\cm\env\cmdb-env`, and its wheel folder is `C:\cm\kits\cmdb-wheels`. Each command takes a full path, so run it from any folder after the first.
 
 PowerShell:
 
 ```powershell
 cd C:\cm\kits\cmdb-kit
-py -m venv .venv
-.\.venv\Scripts\python -m pip install .
+py -m pip wheel . --no-deps --wheel-dir C:\cm\kits\cmdb-wheels
+py -m pip download python-tds --only-binary=:all: --dest C:\cm\kits\cmdb-wheels
+py -m venv C:\cm\env\cmdb-env
+C:\cm\env\cmdb-env\Scripts\python -m pip install --no-index --find-links C:\cm\kits\cmdb-wheels cmdb-kit
 ```
 
 Bash:
 
 ```bash
 cd /c/cm/kits/cmdb-kit
-py -m venv .venv
-./.venv/Scripts/python -m pip install .
+py -m pip wheel . --no-deps --wheel-dir /c/cm/kits/cmdb-wheels
+py -m pip download python-tds --only-binary=:all: --dest /c/cm/kits/cmdb-wheels
+py -m venv /c/cm/env/cmdb-env
+/c/cm/env/cmdb-env/Scripts/python -m pip install --no-index --find-links /c/cm/kits/cmdb-wheels cmdb-kit
 ```
 
-The install ends with `Successfully installed`, naming `cmdb-kit`.
+The install ends with `Successfully installed`, naming `cmdb-kit` and `python-tds`.
 
 ### Start CMDB-kit's Workspace
 
@@ -178,13 +184,13 @@ Start CMDB-kit's workspace beside cm-kit's. It takes the kit's own model, the SQ
 PowerShell:
 
 ```powershell
-C:\cm\kits\cmdb-kit\.venv\Scripts\cmdb start C:\cm\projects\cmdb-workspace --user <sql-user>
+C:\cm\env\cmdb-env\Scripts\cmdb start C:\cm\projects\cmdb-workspace --user <sql-user>
 ```
 
 Bash:
 
 ```bash
-/c/cm/kits/cmdb-kit/.venv/Scripts/cmdb start /c/cm/projects/cmdb-workspace --user <sql-user>
+/c/cm/env/cmdb-env/Scripts/cmdb start /c/cm/projects/cmdb-workspace --user <sql-user>
 ```
 
 The kit prints each value it wrote with where it came from, the lists it kept, and last the command that fills its manual.
@@ -195,14 +201,14 @@ PowerShell:
 
 ```powershell
 cm --workspace C:\cm\projects\cm-workspace record manual C:\cm\kits\cm-kit\docs
-C:\cm\kits\cmdb-kit\.venv\Scripts\cmdb --workspace C:\cm\projects\cmdb-workspace manual C:\cm\kits\cmdb-kit\docs
+C:\cm\env\cmdb-env\Scripts\cmdb --workspace C:\cm\projects\cmdb-workspace manual C:\cm\kits\cmdb-kit\docs
 ```
 
 Bash:
 
 ```bash
 cm --workspace /c/cm/projects/cm-workspace record manual /c/cm/kits/cm-kit/docs
-/c/cm/kits/cmdb-kit/.venv/Scripts/cmdb --workspace /c/cm/projects/cmdb-workspace manual /c/cm/kits/cmdb-kit/docs
+/c/cm/env/cmdb-env/Scripts/cmdb --workspace /c/cm/projects/cmdb-workspace manual /c/cm/kits/cmdb-kit/docs
 ```
 
 Each prints the count of pages and of blocks it filled, then what it left, and the folder it wrote. Open `C:\cm\projects\cm-workspace\output\manual\Manual.md` and `C:\cm\projects\cmdb-workspace\output\manual\Manual.md`, and read the pages from there on.

@@ -10,7 +10,7 @@ Upgrade after a new kit version. Upgrade the agent's kit before a decisions file
 
 ### Bring The Repositories Up To Date (A)
 
-Pull each kit's clone and the additions' clone, and build CMDB-kit's new wheel into its wheel folder. For CMDB-kit, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Check, where it gives the update. For the commands, see [Install The Kit From A Folder](../Tasks/Install-The-Kit-From-A-Folder.md), under Update The Kit.
+Pull each kit's clone and the additions' clone, and build CMDB-kit's new wheel into `<cmdb-wheel-folder>`. For CMDB-kit, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Check, where it gives the update. For the commands, see [Install The Kit From A Folder](../Tasks/Install-The-Kit-From-A-Folder.md), under Update The Kit.
 
 ### Rebuild ATC And The Additions (A)
 
@@ -34,7 +34,7 @@ Bring the wheels the test builds passed into Bravo, each kit's and ATC's, as Clo
 
 ### Install The Later Wheels (A/B)
 
-Install each later wheel over the one you have, cm-kit's as the page below gives, and CMDB-kit's with `--force-reinstall --no-deps`, as CMDB-kit's manual, page Install The Kit From A Wheel Folder, gives under Check. For the commands, see [Apply A Model Change](../Tasks/Apply-A-Model-Change.md).
+Install each later wheel over the one you have, cm-kit's as the page below gives, and CMDB-kit's into `<cmdb-env>` with `--force-reinstall --no-deps`, as CMDB-kit's manual, page Install The Kit From A Wheel Folder, gives under Check. For the commands, see [Apply A Model Change](../Tasks/Apply-A-Model-Change.md).
 
 ### Add The Tables cm-kit's Store Lacks (A/B)
 

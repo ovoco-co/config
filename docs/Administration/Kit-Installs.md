@@ -10,7 +10,7 @@ Build cm-kit's wheel from its clone. For the commands, see [Build The Kit Wheel 
 
 ### Build CMDB-kit's Wheel (A)
 
-Build CMDB-kit's wheel from its clone, and download the wheel of `python-tds` beside it. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Build The Wheel.
+Build CMDB-kit's wheel from its clone into `<cmdb-wheel-folder>`, and download the wheel of `python-tds` beside it. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Build The Wheel.
 
 ### Make The Kits' Wheel Folder (A)
 
@@ -18,7 +18,7 @@ Make the folder of the wheels, `C:\cm\kits`, which has a folder for each kit's w
 
 ### Copy The Kits' Wheels To The Wheel Folder (A)
 
-Copy cm-kit's wheel into its wheel folder. CMDB-kit's wheel is built into its own wheel folder. For CMDB-kit, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Build The Wheel. For the commands, see [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md).
+Copy cm-kit's wheel into its wheel folder. CMDB-kit's wheel is built into its own wheel folder, `<cmdb-wheel-folder>`. For CMDB-kit, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Build The Wheel. For the commands, see [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md).
 
 ### Download The Python TDS Wheel (A)
 
@@ -58,15 +58,15 @@ Activate the environment in the terminal you work in. For the commands, see [Ins
 
 ### Make CMDB-kit's Environment (A/B)
 
-Make the virtual environment CMDB-kit installs into. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Make The Environment.
+Make CMDB-kit's virtual environment in `<cmdb-env>`, a folder of its own beside cm-kit's `<kit-env>`, as Set Up The System lists under Folder Layout. The command takes the full path, so run it from any folder. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Make The Environment.
 
 ### Install CMDB-kit From The Wheel Folder (A/B)
 
-Install CMDB-kit from the wheel folder, with no package index. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Install From The Wheel Folder.
+Install CMDB-kit from `<cmdb-wheel-folder>` into `<cmdb-env>`, with no package index. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Install From The Wheel Folder.
 
 ### Put CMDB-kit's Command On The Path (A/B)
 
-Put the `cmdb` command on the terminal's path. For the commands, see CMDB-kit's manual, page Open A Terminal For The Kit, under Make The Command Available.
+Put the `cmdb` command on the terminal's path by activating `<cmdb-env>`, then move to CMDB-kit's workspace folder, `<cmdb-workspace-folder>`, before you run `cmdb`. For the commands, see CMDB-kit's manual, page Open A Terminal For The Kit, under Make The Command Available.
 
 ### Install ATC And The Additions (A)
 

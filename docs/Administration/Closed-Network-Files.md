@@ -14,7 +14,7 @@ Build cm-kit's wheel folder, with its wheel and the wheel of `python-tds`. For t
 
 ### Build CMDB-kit's Wheel Folder (A)
 
-Build CMDB-kit's wheel folder, with its wheel and the wheel of `python-tds`. The wheel contains the kit's model. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, from Build The Wheel to Download The Dependency. For the commands, see [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md).
+Build CMDB-kit's wheel folder, `<cmdb-wheel-folder>`, with its wheel and the wheel of `python-tds`. The wheel contains the kit's model. For the commands, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, from Build The Wheel to Download The Dependency. For the commands, see [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md).
 
 ### Build ATC's Wheel Folder (A)
 

@@ -180,6 +180,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` | The pipeline engineer |
 | `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
+| `<cmdb-env>` | The folder of the virtual environment CMDB-kit is installed in, apart from cm-kit's `<kit-env>` | You |
+| `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheel of `python-tds` | You |
 | `<atc-source>` | The folder of your copy of ATC's source code | The pipeline engineer |
 | `<atc-mirror>` | The address of the repository your build of ATC was made in, which has your build's tag | The pipeline engineer, from the notes of your additions |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
