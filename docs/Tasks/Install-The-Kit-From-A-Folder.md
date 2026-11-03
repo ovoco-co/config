@@ -155,7 +155,7 @@ The prompt shows the folder. `cm record status` then prints the store's row coun
 
 Install a later version of the kit over the one you have, such as one with a command your copy lacks. The version number can stay the same between two builds, so the install forces the new wheel in place of the earlier one. `<kit-repository>` is the folder of your copy of the kit's repository.
 
-Where you keep a test area, follow [Try A Change In The Test Area](Try-A-Change-In-The-Test-Area.md) in place of this section. It builds the wheel, tries it in the test project's builds, and then gives it to the system's wheel folder and to your environment.
+Where you keep a test area, follow [Kit Upgrades](../Administration/Kit-Upgrades.md) in place of this section. It builds the wheel, tries it in the test project's builds, and then gives it to the system's wheel folder and to your environment.
 
 ### Update The Repository Copy
 

@@ -1,16 +1,18 @@
 # Administration
 
-Set up the whole system, the two kits and ATC together, in each domain, and do its upkeep. The configuration management lead does most of the work, and each page names who else takes part. Follow the steps marked for your domain, `(A)` for Alpha, `(B)` for Bravo, and `(A/B)` for both. Alpha builds the wheels, and Bravo installs from the files Closed Network Files brings in, since no computer in Bravo reaches the internet. Each step links the kit page that has its commands.
+Set up the whole system, the two kits and ATC together, in each domain, and do its upkeep. The configuration management lead does most of the work, and each page names who else takes part. Follow the steps marked for your domain, `(A)` for Alpha, `(B)` for Bravo, and `(A/B)` for both. Each page has the commands of its steps, cm-kit's, CMDB-kit's, and ATC's, so a page is followed from its top with no other page open.
+
+Alpha does Setup in the order of the list. Bravo has no internet, so it starts once Alpha has done its part of Closed Network Files. On Bravo, start at that page's Copy The Files On Bravo, which sends you to Computer, Kit Installs, and Workspace Start with the files the transfer brought, and back to record the transfer. Then do Filled Manuals, and go on from Tokens.
 
 ## Setup
 
 | Page | Task |
 | --- | --- |
 | [Computer](Administration/Computer.md) | Get a computer ready for the kits and ATC |
-| [Closed Network Files](Administration/Closed-Network-Files.md) | Gather in Alpha the installers, the wheel folders, and the tools Bravo installs, and bring them into Bravo, where no computer reaches the internet |
 | [Kit Installs](Administration/Kit-Installs.md) | Install cm-kit, CMDB-kit, and ATC with its additions |
 | [Workspace Start](Administration/Workspace-Start.md) | Make each kit's workspace folder and write its settings file |
 | [Filled Manuals](Administration/Filled-Manuals.md) | Write a copy of each kit's manual with your values in place of each placeholder, so every later command is copied and pasted as it stands |
+| [Closed Network Files](Administration/Closed-Network-Files.md) | Gather in Alpha the installers, the wheel folders, and the tools Bravo installs, and bring them into Bravo, where no computer reaches the internet |
 | [Tokens](Administration/Tokens.md) | Give the kits the credentials they sign in with |
 | [Workspaces](Administration/Workspaces.md) | Go into cm-kit's workspace and read its state |
 | [Server Project](Administration/Server-Project.md) | Set up the project on Azure DevOps Server for the kits, its groups and permissions first and its branch policies after |

@@ -1,6 +1,6 @@
 # First Run
 
-Take the kit from its repository to a checked branch on this one page. A person trying the kit for the first time does this on one computer, against an Azure DevOps Server project they can read. To set the system up for real, follow [Set Up The System](Set-Up-The-System.md) in its place. The run reads the server and changes no work item, branch, or pull request on it. The pages for the single tasks, listed on [Tasks](../Tasks.md), explain the same steps in more depth.
+Take the kit from its repository to a checked branch on this one page. A person trying the kit for the first time does this on one computer, against an Azure DevOps Server project they can read. To set the system up for real, follow the Setup pages of [Administration](../Administration.md) in its place. The run reads the server and changes no work item, branch, or pull request on it. The pages for the single tasks, listed on [Tasks](../Tasks.md), explain the same steps in more depth.
 
 ## Prerequisites
 

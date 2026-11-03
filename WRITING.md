@@ -101,7 +101,7 @@ An overview page says what a module does under Behavior, lists its commands unde
 
 An overview page for an idea that no module has explains the idea in the order a reader needs it.
 
-An administration page covers one task of the whole system, such as installing the kits or backing them up. It opens with what the task sets up or keeps and who does it, and an upkeep page says when the task is done. Its steps are under Steps, in order, each under a heading that ends with the domains it applies to: `(A)` for Alpha, `(B)` for Bravo, or `(A/B)` for both. A step says what it does and links the kit page that has its commands, and names a page of CMDB-kit's manual in text. It shows a domain's own commands only where they differ from that page.
+An administration page covers one task of the whole system, such as installing the kits or backing them up. It opens with what the task sets up or keeps and who does it, and an upkeep page says when the task is done. Its steps are under Steps, in order, each under a heading that ends with the domains it applies to: `(A)` for Alpha, `(B)` for Bravo, or `(A/B)` for both. A step has its own content, as a task page's step does: the action, the commands, and what they print. The page draws on cm-kit's, CMDB-kit's, and ATC's instructions, and the reader does the task from the page alone, with no other page open. A command from CMDB-kit or ATC uses this manual's placeholders. After Steps come Check and Failures, as on a task page.
 
 A task page runs in this order.
 

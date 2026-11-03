@@ -1,53 +1,219 @@
 # Kit Upgrades
 
-Bring the kits and ATC up to a later version. Alpha builds the new wheels and tries them in the test area. Bravo installs them from its wheel folder. The configuration management lead or the pipeline engineer does this.
+Bring the kits and ATC up to a later version. On Alpha you build the new wheels from the clones, try them in the test project's builds, and then give them to the system's wheel folders, which the agent installs from, and to your own environments. Bravo takes the wheels once Alpha's test builds pass with them, in a transfer. The configuration management lead does this when a kit or the additions have a later version, such as one with a command your copy lacks, with the pipeline engineer for ATC.
 
-## Schedule
+The version number can stay the same between two builds of a kit, so each install forces the new wheel in place of the earlier one.
 
-Upgrade after a new kit version. Upgrade the agent's kit before a decisions file that closes a release reaches the integration branch, since an earlier kit cannot read the file's newer entries.
+## Prerequisites
+
+- The clones from [Computer](Computer.md), the test area from [Test Area](Test-Area.md), and a terminal opened as [Workspaces](Workspaces.md) gives.
+- `<test-wheel-folder>` and `<test-atc-wheel-folder>` are the test area's wheel folders, and `<wheel-folder>`, `<cmdb-wheel-folder>`, and `<atc-wheel-folder>` the system's. Read this page in the system's filled copy, since the test area's copy names the test folders under the system's names.
 
 ## Steps
 
-### Bring The Repositories Up To Date (A)
+### Bring The Clones Up To Date (A)
 
-Pull each kit's clone and the additions' clone, and build CMDB-kit's new wheel into `<cmdb-wheel-folder>`. For CMDB-kit, see CMDB-kit's manual, page Install The Kit From A Wheel Folder, under Check, where it gives the update. For the commands, see [Install The Kit From A Folder](../Tasks/Install-The-Kit-From-A-Folder.md), under Update The Kit.
+PowerShell:
 
-### Rebuild ATC And The Additions (A)
+```powershell
+git -C <kit-repository> pull --ff-only
+git -C <cmdb-kit-folder> pull --ff-only
+git -C <additions-clone> pull --ff-only
+```
 
-Build what changed in ATC and the additions. For the commands, see [Try A Change In The Test Area](../Tasks/Try-A-Change-In-The-Test-Area.md), under Build ATC In The Test Area.
+Bash:
+
+```bash
+git -C <kit-repository> pull --ff-only
+git -C <cmdb-kit-folder> pull --ff-only
+git -C <additions-clone> pull --ff-only
+```
+
+Git prints the files each pull changed, or `Already up to date.` Where a clone names its remote another way than `origin`, name the remote and its branch after `pull`.
 
 ### Build The New Kit Wheels (A)
 
-Build each kit's new wheel. For the commands, see [Try A Change In The Test Area](../Tasks/Try-A-Change-In-The-Test-Area.md), under Build The Kit Wheel.
+Build cm-kit's wheel into its `dist` folder and CMDB-kit's into a folder of its own, deleting what an earlier build left, which Windows refuses to let a new build write over.
+
+PowerShell:
+
+```powershell
+cd <kit-repository>
+Remove-Item -Recurse -Force build, cm_kit.egg-info -ErrorAction SilentlyContinue
+Remove-Item dist\cm_kit-*.whl -ErrorAction SilentlyContinue
+py -m pip wheel . --no-deps --wheel-dir dist
+cd <cmdb-kit-folder>
+Remove-Item -Recurse -Force build, dist, cmdb_kit.egg-info -ErrorAction SilentlyContinue
+py -m pip wheel . --no-deps --wheel-dir dist
+```
+
+Bash:
+
+```bash
+cd <kit-repository>
+rm -rf build cm_kit.egg-info
+rm -f dist/cm_kit-*.whl
+py -m pip wheel . --no-deps --wheel-dir dist
+cd <cmdb-kit-folder>
+rm -rf build dist cmdb_kit.egg-info
+py -m pip wheel . --no-deps --wheel-dir dist
+```
+
+Each build ends with `Successfully built`, and the kit's name.
+
+### Rebuild ATC And The Additions (A)
+
+Where ATC's build changed, make ATC's wheel folder again, into `<test-atc-wheel-folder>`, as [Kit Installs](Kit-Installs.md) gives from Make ATC's Build Environment to Try ATC's Folder Without An Index. Where only the additions changed, build the new additions wheel into the test folder, in place of the earlier one, since a build installs the newest additions wheel its folder has.
+
+PowerShell:
+
+```powershell
+cd <additions-clone>
+Remove-Item <test-atc-wheel-folder>\atc_additions-*.whl
+py -m pip wheel --no-deps -w <test-atc-wheel-folder> ./lab
+```
+
+Bash:
+
+```bash
+cd <additions-clone>
+rm <test-atc-wheel-folder>/atc_additions-*.whl
+py -m pip wheel --no-deps -w <test-atc-wheel-folder> ./lab
+```
+
+The last line starts with `Successfully built`.
 
 ### Try The New Wheels In The Test Area (A)
 
-Put the new wheels in the test area, and run the test builds. For the commands, see [Try A Change In The Test Area](../Tasks/Try-A-Change-In-The-Test-Area.md), under Run The Test Builds.
+Put the new kit wheel in the test area's folder, then run each of the test project's pipelines on its integration branch: open the test project, then Pipelines, a pipeline, Run pipeline, and Run.
+
+PowerShell:
+
+```powershell
+Copy-Item <kit-repository>\dist\cm_kit-*.whl <test-wheel-folder> -Force
+```
+
+Bash:
+
+```bash
+cp -f <kit-repository>/dist/cm_kit-*.whl <test-wheel-folder>/
+```
+
+Open each run's step `Install the kit from the wheel folder`, or for ATC `Install ATC and the additions package`. Its log starts `Looking in links:` with the test area's folder, and names the new wheel. Each run passes. A run stopped at `Stop the build when the change is not approved` is the gate's verdict on a commit, after the new wheel installed. A run that fails at the install step, or at a step of ATC, is a fault of the new wheels: keep them out of the system's folders, and take the log to the pipeline engineer.
+
+### Move The Test Project's ATC Pipeline (A)
+
+Where the additions changed, the definition's steps can change too, so move the test project's ATC pipeline to the new definition, as Move The ATC Pipeline gives below, in the test project's clone. The system's ATC pipeline is on Bravo, which moves after its wheels arrive.
 
 ### Give The Wheels To The System (A)
 
-Copy the wheels to the system's wheel folders and the agent, once the test builds pass. For the commands, see [Try A Change In The Test Area](../Tasks/Try-A-Change-In-The-Test-Area.md), under Give The Wheels To The System.
+After the test builds pass, copy the tried wheels to the system's wheel folders, which the agent installs from, and install the kits over the earlier ones in your environments.
+
+PowerShell:
+
+```powershell
+Copy-Item <test-wheel-folder>\cm_kit-*.whl <wheel-folder> -Force
+Copy-Item <cmdb-kit-folder>\dist\cmdb_kit-*.whl <cmdb-wheel-folder> -Force
+Copy-Item <test-atc-wheel-folder>\*.whl <atc-wheel-folder> -Force
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
+<cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
+```
+
+Bash:
+
+```bash
+cp -f <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/
+cp -f <cmdb-kit-folder>/dist/cmdb_kit-*.whl <cmdb-wheel-folder>/
+cp -f <test-atc-wheel-folder>/*.whl <atc-wheel-folder>/
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
+<cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
+```
+
+Each install ends with `Successfully installed` and the kit's name with its version. Where ATC changed, install it again in `<atc-env>`, as [Kit Installs](Kit-Installs.md) gives under Install ATC And The Additions. The system's next build installs the new kit from `<wheel-folder>`.
 
 ### Bring The New Wheels To Bravo (B)
 
-Bring the wheels the test builds passed into Bravo, each kit's and ATC's, as Closed Network Files gives under Move The Files To Bravo. For the commands, see [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md).
+Move the tried wheels and each kit's manual to Bravo as a transfer, as [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md) gives, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`, laid out as [Closed Network Files](Closed-Network-Files.md) gives under Copy The Kits' Wheel Folders And Manuals. On Bravo, after `cm transfer receive` reads `Result: intact`, copy the folders into place, as [Kit Installs](Kit-Installs.md) gives under Put The Files In Place, then fill the manuals again, as [Filled Manuals](Filled-Manuals.md) gives.
 
-### Install The Later Wheels (A/B)
+### Install The Later Wheels (B)
 
-Install each later wheel over the one you have, cm-kit's as the page below gives, and CMDB-kit's into `<cmdb-env>` with `--force-reinstall --no-deps`, as CMDB-kit's manual, page Install The Kit From A Wheel Folder, gives under Check. For the commands, see [Apply A Model Change](../Tasks/Apply-A-Model-Change.md).
+Install the kits over the earlier ones, from the wheel folders that arrived.
+
+PowerShell:
+
+```powershell
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
+<cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
+```
+
+Bash:
+
+```bash
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
+<cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
+```
+
+Each ends with `Successfully installed` and the kit's name with its version.
 
 ### Add The Tables cm-kit's Store Lacks (A/B)
 
-Add the tables of the record types the store lacks. For the commands, see [Apply A Model Change](../Tasks/Apply-A-Model-Change.md).
+A later kit can have record types the store lacks. Add them, and read the status.
 
-### Read cm-kit's Status (A/B)
+PowerShell:
 
-Read the store's status. For the commands, see [Apply A Model Change](../Tasks/Apply-A-Model-Change.md).
+```powershell
+cm record create
+cm record status
+```
+
+Bash:
+
+```bash
+cm record create
+cm record status
+```
+
+The first prints `record.db exists; added`, then the count of record types it added, or `record.db exists; nothing changed`. The status prints a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables and changes no row.
 
 ### Build The CM Tables The Model Adds (A/B)
 
-Create the CM tables a later model adds. For the commands, see CMDB-kit's manual, page Build The CM Tables, under Apply.
+A later CMDB-kit can have a model that adds CM tables. Plan them, and build what the database lacks, as [CM Database](CM-Database.md) gives from Plan The CM Tables to Check The CM Tables. Leave `--empty` off the script, so it creates only what the database lacks. Then check the warehouse's tables against the plan, as CM Database gives under Check The Warehouse Tables, and create what they lack.
 
-### Move The Pipeline To The New ATC Build (B)
+### Move The ATC Pipeline (B)
 
-Move the pull request build to the new build of ATC. Bravo has no clone of the additions, so start at Put The New Build On The Agent, with the wheels Bravo received. For the commands, see [Run ATC In The Pull Request Build](../Tasks/Run-ATC-In-The-Pull-Request-Build.md), under Move The Pipeline To A New Build.
+Where the additions changed, put the new definition in the repository by a pull request. The pipeline on the server, its variables, and its branch policy stay as they are. Each build installs the newest additions wheel its folder has, so from the moment the new wheel is in the agent's folder, a pull request on the earlier definition builds with the new additions too.
+
+Make a Feature and a branch named by its id, as [Pipelines](Pipelines.md) gives under Make A Feature And A Branch. Install the new additions in your ATC environment, so the definition you copy is the new one, then copy it over the pipeline's file, keeping the file's name.
+
+PowerShell:
+
+```powershell
+<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <atc-wheel-folder>\atc_additions-*.whl).FullName
+$lab = python -c "import lab, os; print(os.path.dirname(lab.__file__))"
+Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" <pipeline-file> -Force
+```
+
+Bash:
+
+```bash
+<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <atc-wheel-folder>/atc_additions-*.whl
+lab=$(python -c "import lab, os; print(os.path.dirname(lab.__file__))")
+cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
+```
+
+The install ends with `Successfully installed` and the additions' name. Then make your changes to the copy again, as [ATC](ATC.md) gives under Edit The ATC Pipeline: the `trigger` branch, `agentPool`, `evidenceRoot`, `atcVenv`, `clean: true`, and the kit's steps. Commit it with a message that says what moved, such as `Move the pipeline to additions 0.2.1 (<id>)`, push, and bring it in by a pull request. The pull request's build log of `Install ATC and the additions package` names the new additions wheel and ends a line with `ATC Version:` and your build's version.
+
+## Check
+
+The newest run of each test pipeline passed with the new wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints the same hash twice. `cm --version` prints the new version, and the system's next build installs the new wheel and passes. On Bravo, the transfer reads `intact`, and its next build passes.
+
+## Failures
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `[WinError 5] Access is denied`, naming `cm_kit.egg-info` | An earlier build left the folder | Run the build step from its first line, which deletes it |
+| `Looking in links:` names `C:\cm\kits` in a test build | The test project's pipeline file installs from the system's folder | Change the file by a pull request to name `<test-wheel-folder>` |
+| `invalid choice` and a command the manual names | The installed kit is older than the manual | Install the later wheel again with `--force-reinstall` |
+| `ERROR: You must give at least one requirement to install`, from the additions install | The folder has no additions wheel, such as after the earlier one was deleted and before the new one was built | Build the new wheel, then run the install again |
+| `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | Follow [CM Database](CM-Database.md) under Failures |
+| `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |

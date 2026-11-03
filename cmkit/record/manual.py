@@ -173,6 +173,7 @@ LAYOUT: Values = {
     "kit-env": "C:\\cm\\env\\kit-env",
     "atc-env": "C:\\cm\\env\\atc-env",
     "cmdb-env": "C:\\cm\\env\\cmdb-env",
+    "cmdb-kit-folder": "C:\\cm\\kits\\cmdb-kit",
     "cmdb-wheel-folder": "C:\\cm\\kits\\cmdb-wheels",
     "dml-folder": "C:\\cm\\dml",
     "test-wheel-folder": "C:\\cm-test\\kits\\cm-wheels",

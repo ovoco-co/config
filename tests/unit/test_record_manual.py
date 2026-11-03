@@ -340,13 +340,20 @@ def test_the_dml_folder_fills_from_the_default_layout(tmp_path: Path) -> None:
 
 
 def test_each_default_folder_matches_the_folder_layout_table() -> None:
-    page = Path(__file__).parents[2] / "docs" / "Tasks" / "Set-Up-The-System.md"
+    page = Path(__file__).parents[2] / "docs" / "Administration" / "Computer.md"
     rows = {}
     for line in page.read_text().splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
         if len(cells) == 3 and cells[2].startswith("`<"):
             rows[cells[2].split("`")[1].strip("<>")] = cells[0].strip("`")
-    for name in ("cmdb-env", "cmdb-wheel-folder", "kit-env", "atc-env", "wheel-folder"):
+    for name in (
+        "cmdb-env",
+        "cmdb-wheel-folder",
+        "cmdb-kit-folder",
+        "kit-env",
+        "atc-env",
+        "wheel-folder",
+    ):
         assert rows[name] == manual.LAYOUT[name]
     for name, folder in rows.items():
         if name in manual.LAYOUT:

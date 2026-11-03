@@ -190,7 +190,7 @@ Git prints `Cloning into '<repository>'...`, then its progress. It asks for no p
 
 ## Folder Layout
 
-The manuals take a default folder layout, with the kits under `C:\cm\kits`, the environments under `C:\cm\env`, and the clones and the workspaces under `C:\cm\projects`. [Set Up The System](Set-Up-The-System.md) gives the layout under Folder Layout, and makes the folders. Keep the workspace folder outside the clones, so that Git does not offer the store for a commit.
+The manuals take a default folder layout, with the kits under `C:\cm\kits`, the environments under `C:\cm\env`, and the clones and the workspaces under `C:\cm\projects`. [Computer](../Administration/Computer.md) gives the layout under Folder Layout, and makes the folders. Keep the workspace folder outside the clones, so that Git does not offer the store for a commit.
 
 ## Execution Policy By Window
 

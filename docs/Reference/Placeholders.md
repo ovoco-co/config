@@ -181,6 +181,15 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
 | `<cmdb-env>` | The folder of the virtual environment CMDB-kit is installed in, apart from cm-kit's `<kit-env>` | You |
+| `<cmdb-kit-folder>` | CMDB-kit's folder, with its manual in `docs`: its clone on Alpha, and the folder its manual is put in on Bravo | The configuration management lead |
+| `<model-folder>` | CMDB-kit's earlier model folder, which the `folder` line of the `model` section named before a model move | The configuration management lead |
+| `<moved-folder>` | A folder for CMDB-kit's moved model that does not exist yet, such as `model-uaf` in CMDB-kit's workspace | The configuration management lead |
+| `<rehearsal-folder>` | cm-kit's rehearsal workspace, apart from the system's | The configuration management lead |
+| `<rehearsal-cmdb-folder>` | CMDB-kit's rehearsal workspace, apart from the system's | The configuration management lead |
+| `<rehearsal-database>` | The CM database a rehearsal rebuilds, such as Alpha's Dev database | The database designer |
+| `<test-cm-database>` | The test area's CM database | The DBA group |
+| `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
+| `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
 | `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheel of `python-tds` | You |
 | `<atc-source>` | The folder of your copy of ATC's source code | The pipeline engineer |
 | `<atc-mirror>` | The address of the repository your build of ATC was made in, which has your build's tag | The pipeline engineer, from the notes of your additions |

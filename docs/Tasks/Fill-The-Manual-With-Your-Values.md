@@ -11,7 +11,7 @@ Write a copy of this manual in which each command is shown twice, once with its 
 
 ### Add The Values The Settings File Lacks
 
-`cm record start` writes a `manual` section into a new settings file, with the kit's environment, the kit's folder where the kit runs from a clone of its repository, and your clone. The manual's default folder layout fills each folder placeholder no line gives, such as `<wheel-folder>` with `C:\cm\kits\cm-wheels`; [Set Up The System](Set-Up-The-System.md) gives the layout. For another placeholder you want filled, add a line under the `manual` section, one for each. Where the file has no `[manual]` line, add the section as the block below shows, since a file that declares a section twice is refused. The name on the left is the placeholder without its angle brackets. Write a backslash twice inside the quotation marks, as TOML requires.
+`cm record start` writes a `manual` section into a new settings file, with the kit's environment, the kit's folder where the kit runs from a clone of its repository, and your clone. The manual's default folder layout fills each folder placeholder no line gives, such as `<wheel-folder>` with `C:\cm\kits\cm-wheels`; [Computer](../Administration/Computer.md) gives the layout under Folder Layout. For another placeholder you want filled, add a line under the `manual` section, one for each. Where the file has no `[manual]` line, add the section as the block below shows, since a file that declares a section twice is refused. The name on the left is the placeholder without its angle brackets. Write a backslash twice inside the quotation marks, as TOML requires.
 
 ```toml
 [manual]
