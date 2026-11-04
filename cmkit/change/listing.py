@@ -1,0 +1,388 @@
+"""The branch list: one row per commit with its status."""
+
+import sqlite3
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from cmkit import settings as settings_module
+from cmkit.change import approval, rule
+from cmkit.record import store
+
+
+class NoWorkItems(Exception):
+    """The store has no work items."""
+
+
+class NoCommits(Exception):
+    """The store has no commit of the repository on its integration branch."""
+
+
+class UnknownRepository(Exception):
+    """The settings file names no such repository."""
+
+
+COLUMNS = [
+    "Commit",
+    "Author",
+    "Date",
+    "Pull request",
+    "Change",
+    "Type",
+    "Title",
+    "State",
+    "Approved by",
+    "Approved at",
+    "Status",
+]
+
+
+def facts(db: Any) -> tuple[rule.Items, dict[int, str], rule.Approvals]:
+    """Read the latest revision of each work item and its latest state row."""
+    items: rule.Items = {}
+    titles: dict[int, str] = {}
+    for item_id, kind, title, state, parent in db.execute(
+        "SELECT w.id, w.type, w.title, w.state, w.parent_id FROM work_item w"
+        " WHERE w.rev = (SELECT MAX(rev) FROM work_item WHERE id = w.id)"
+    ):
+        items[int(item_id)] = (kind, int(parent) if parent is not None else None, state)
+        titles[int(item_id)] = title
+    approvals: rule.Approvals = {}
+    for item_id, changed_by, changed_at in db.execute(
+        "SELECT s.work_item_id, s.changed_by, s.changed_at FROM work_item_state s"
+        " WHERE s.rev = (SELECT MAX(rev) FROM work_item_state WHERE work_item_id = s.work_item_id)"
+    ):
+        approvals[int(item_id)] = (changed_by, changed_at)
+    return items, titles, approvals
+
+
+def approved(db: Any, settings: settings_module.Settings) -> rule.Approvals:
+    """Return each work item with a standing approval by a person who may approve."""
+    standing = approval.standing(db, settings.approved_state, settings.withdrawn_states)
+    return {
+        item: (by, at)
+        for item, (by, at) in standing.items()
+        if approval.allowed(by, settings.approvers)
+    }
+
+
+def pull_requests(
+    db: Any, repository: str | None = None, settings: settings_module.Settings | None = None
+) -> tuple[dict[int, rule.PullRequest], dict[int, list[str]]]:
+    """Read the pull requests with their links and the commits they brought.
+
+    Outcomes: with a repository given, that repository's pull requests and those kept with no
+    repository; with none, every pull request. With settings that name a release branch, a
+    promotion from the integration branch into it is left out, since it is no change, and a
+    merge back from it ties its own merge commit alone, since each commit it carried came by a
+    pull request of its own.
+    """
+    prs: dict[int, rule.PullRequest] = {}
+    where = " WHERE repository IS NULL OR repository = ? COLLATE NOCASE" if repository else ""
+    for pr_id, status, merge_commit, bypass in db.execute(
+        "SELECT id, status, merge_commit, bypass_policy FROM pull_request" + where,
+        (repository,) if repository else (),
+    ):
+        prs[int(pr_id)] = rule.PullRequest(int(pr_id), status, merge_commit, bool(bypass))
+    for pr_id, work_item_id in db.execute(
+        "SELECT pull_request_id, work_item_id FROM pull_request_work_item"
+    ):
+        if int(pr_id) in prs:
+            prs[int(pr_id)].links.append(int(work_item_id))
+    brought: dict[int, list[str]] = {}
+    for pr_id, commit_id in db.execute(
+        "SELECT pull_request_id, commit_id FROM pull_request_commit"
+    ):
+        brought.setdefault(int(pr_id), []).append(commit_id)
+    if settings is not None and settings.release_branch:
+        promotions, merge_backs = _crossings(db, settings)
+        for promotion in promotions:
+            prs.pop(promotion, None)
+            brought.pop(promotion, None)
+        for merge_back in merge_backs:
+            brought.pop(merge_back, None)
+    return prs, brought
+
+
+def _crossings(db: Any, settings: settings_module.Settings) -> tuple[set[int], set[int]]:
+    """Return the promotions into the release branch and the merge backs from it."""
+    released, integration = settings.release_branch, settings.integration_branch
+
+    def between(target: str, source: str) -> set[int]:
+        return {
+            int(pr)
+            for (pr,) in db.execute(
+                "SELECT id FROM pull_request WHERE target_branch = ? AND source_branch = ?",
+                (target, source),
+            )
+        }
+
+    return between(released, integration), between(integration, released)
+
+
+def promotion_merges(db: Any, settings: settings_module.Settings) -> set[str]:
+    """Return the merge commits of the completed promotions into the release branch."""
+    if not settings.release_branch:
+        return set()
+    promotions, _ = _crossings(db, settings)
+    return {
+        str(commit)
+        for pr, commit in db.execute(
+            "SELECT id, merge_commit FROM pull_request WHERE status = 'completed'"
+        )
+        if int(pr) in promotions and commit
+    }
+
+
+PROMOTION = "promotion"
+BEFORE_CONTROL = "before control"
+CONVERTED = "converted"
+ACCEPTED = "accepted"
+CLOSED = "closed"
+PASSING = ("authorized", BEFORE_CONTROL, ACCEPTED, CONVERTED, PROMOTION, CLOSED)
+
+
+def controlled_from(db: Any, branch: str) -> str | None:
+    """Return the day from which the rule governs the branch, or None when none is recorded."""
+    try:
+        row = db.execute(
+            "SELECT controlled_from FROM control_change WHERE branch = ?", (branch,)
+        ).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    return str(row[0]) if row else None
+
+
+def judge(
+    commits: list[tuple[str, str | None, str | None]],
+    items: rule.Items,
+    titles: dict[int, str],
+    approvals: rule.Approvals,
+    prs: dict[int, rule.PullRequest],
+    brought: dict[int, list[str]],
+    control: str | None = None,
+    accepted: set[str] | None = None,
+    converted: set[str] | None = None,
+    *,
+    kinds: Sequence[str],
+    promoted: set[str] | None = None,
+    closed: set[str] | None = None,
+    converted_reads: str = CONVERTED,
+) -> list[dict[str, Any]]:
+    """Return one row per commit given, in the order given, each with its status.
+
+    Outcomes per commit: before control, when a control day is given and the commit was
+    authored before it; accepted, for a flagged commit a person accepted; converted, or before
+    control where the control commit is an audited release's, for a commit the branch's control
+    commit reaches, where the control day does not apply; the
+    rule's status otherwise; promotion, for the merge commit of a promotion into the release
+    branch; closed, for a commit the newest closed release reaches whose status does not pass.
+    """
+    ties = rule.tie(prs, brought)
+    result = []
+    for commit_id, author, date in commits:
+        before = not converted and bool(control and date and str(date)[:10] < control)
+        verdict = rule.status([prs[i] for i in ties.get(commit_id, [])], items, approvals, kinds)
+        change = verdict.change
+        kind, _, state = items.get(change, ("", None, "")) if change else ("", None, "")
+        by, at = approvals.get(change, ("", "")) if change else ("", "")
+        result.append(
+            {
+                "Commit": commit_id[:8],
+                "Author": author or "",
+                "Date": date or "",
+                "Pull request": verdict.pull_request if verdict.pull_request else "",
+                "Change": change if change else "",
+                "Type": kind,
+                "Title": titles.get(change, "") if change else "",
+                "State": state,
+                "Approved by": by or "",
+                "Approved at": at or "",
+                "Status": PROMOTION
+                if commit_id in (promoted or set())
+                else converted_reads
+                if commit_id in (converted or set())
+                else _reads(
+                    before,
+                    verdict.status,
+                    commit_id in (accepted or set()),
+                    commit_id in (closed or set()),
+                ),
+            }
+        )
+    return result
+
+
+def _reads(before: bool, status: str, accepted: bool, closed: bool = False) -> str:
+    if before:
+        return BEFORE_CONTROL
+    if status == "authorized":
+        return status
+    if accepted:
+        return ACCEPTED
+    return CLOSED if closed else status
+
+
+def converted_reads(db: Any, branch: str) -> str:
+    """Return what a commit the control commit reaches reads: before control for an audit."""
+    try:
+        found = db.execute("SELECT kind FROM control_commit WHERE branch = ?", (branch,)).fetchone()
+    except sqlite3.OperationalError:
+        return CONVERTED
+    return BEFORE_CONTROL if found and found[0] == "audited release" else CONVERTED
+
+
+def converted_commits(db: Any, branch: str) -> set[str]:
+    """Return the ids of the commits the branch's control commit reaches, which the load kept."""
+    try:
+        found = db.execute("SELECT commit_id FROM converted_commit WHERE branch = ?", (branch,))
+        return {str(row[0]) for row in found}
+    except sqlite3.OperationalError:
+        return set()
+
+
+def closed_commits(db: Any, branch: str) -> set[str]:
+    """Return the ids of the commits the branch's newest closed release reaches, as kept."""
+    try:
+        found = db.execute("SELECT commit_id FROM closed_commit WHERE branch = ?", (branch,))
+        return {str(row[0]) for row in found}
+    except sqlite3.OperationalError:
+        return set()
+
+
+def accepted_commits(db: Any, branch: str) -> set[str]:
+    """Return the ids of the commits on the branch under an acceptance in effect.
+
+    Outcomes: a commit an approved or closed acceptance covers, unless it is withdrawn, and a
+    commit an earlier kit accepted on its own, unless that is withdrawn.
+    """
+    try:
+        found = db.execute(
+            "SELECT c.commit_id FROM commit_acceptance c LEFT JOIN acceptance a"
+            " ON a.branch = c.branch AND a.acceptance_id = c.acceptance_id"
+            " WHERE c.branch = ? AND ((COALESCE(c.acceptance_id, '') = ''"
+            " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
+            " AND a.withdrawn_at IS NULL))",
+            (branch,),
+        )
+        return {str(row[0]) for row in found}
+    except sqlite3.OperationalError:
+        return set()
+
+
+def rows(
+    settings: settings_module.Settings, folder: Path, repository: str | None = None
+) -> list[dict[str, Any]]:
+    """Return one row per commit on a repository's integration branch, newest first."""
+    return rows_of(settings, folder, repository)
+
+
+def rows_of(
+    settings: settings_module.Settings,
+    folder: Path,
+    repository: str | None = None,
+    own: bool = False,
+) -> list[dict[str, Any]]:
+    """Return one row per commit on a repository's integration branch, newest first.
+
+    Outcomes: with no repository given, the code section's branch; with one, that repository's
+    branch; either branch judged with its own control day, accepted commits, converted commits,
+    and closed commits, or with own, with no acceptance and no close; a repository the settings
+    file lacks raises UnknownRepository; no commits raises NoCommits; no work items raises
+    NoWorkItems.
+    """
+    settings.require_repository()
+    branch = settings.integration_branch
+    named_repository = repository or settings.repository
+    if repository is not None:
+        named = settings.branch_of(repository)
+        if named is None:
+            raise UnknownRepository(
+                f"Settings file names no repository {repository}; give code.repository or a name"
+                " under code.repositories"
+            )
+        branch = named
+    with store.connect(folder) as db:
+        commits = db.execute(
+            'SELECT id, author, author_date FROM "commit"'
+            " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC",
+            (branch, named_repository),
+        ).fetchall()
+        if not commits:
+            raise NoCommits(
+                f"No commits of {named_repository} on {branch} in the store;"
+                " run cm record load code"
+            )
+        items, titles, _ = facts(db)
+        approvals = approved(db, settings)
+        if not items:
+            raise NoWorkItems("No work items in the store; run cm record load work-items")
+        prs, brought = pull_requests(db, named_repository, settings)
+        promoted = promotion_merges(db, settings)
+        control = controlled_from(db, branch)
+        accepted = accepted_commits(db, branch)
+        converted = converted_commits(db, branch)
+        closed = set() if own else closed_commits(db, branch)
+        reached_reads = converted_reads(db, branch)
+        if own:
+            accepted = set()
+    return judge(
+        commits,
+        items,
+        titles,
+        approvals,
+        prs,
+        brought,
+        control,
+        accepted,
+        converted,
+        kinds=settings.change_types,
+        promoted=promoted,
+        closed=closed,
+        converted_reads=reached_reads,
+    )
+
+
+def covering(db: Any, branch: str) -> dict[str, str]:
+    """Return the acceptance in effect for each commit it covers, `earlier` for an earlier kit's."""
+    try:
+        found = db.execute(
+            "SELECT c.commit_id, COALESCE(c.acceptance_id, '') FROM commit_acceptance c"
+            " LEFT JOIN acceptance a ON a.branch = c.branch AND a.acceptance_id = c.acceptance_id"
+            " WHERE c.branch = ? AND ((COALESCE(c.acceptance_id, '') = ''"
+            " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
+            " AND a.withdrawn_at IS NULL))",
+            (branch,),
+        )
+        return {str(c)[:8]: str(a) or "earlier" for c, a in found}
+    except sqlite3.OperationalError:
+        return {}
+
+
+def beside(
+    settings: settings_module.Settings,
+    folder: Path,
+    rows: list[dict[str, Any]],
+    repository: str | None = None,
+) -> list[dict[str, Any]]:
+    """Return the rows, each with its own status, judged with no acceptance or close.
+
+    Outcomes: each row gains Own status and Acceptance, the acceptance in effect covering it.
+    """
+    own = {r["Commit"]: r["Status"] for r in rows_of(settings, folder, repository, own=True)}
+    branch = settings.branch_of(repository) if repository else settings.integration_branch
+    with store.connect(folder) as db:
+        held = covering(db, branch or settings.integration_branch)
+    return [
+        {
+            **r,
+            "Own status": own.get(r["Commit"], r["Status"]),
+            "Acceptance": held.get(r["Commit"], ""),
+        }
+        for r in rows
+    ]
+
+
+def flagged(rows: list[dict[str, Any]]) -> bool:
+    """Return whether any row is other than authorized, before control, accepted, or converted."""
+    return any(r["Status"] not in PASSING for r in rows)

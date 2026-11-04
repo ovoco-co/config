@@ -1,0 +1,45 @@
+{
+  "record_version": 2,
+  "stored_at": "2026-10-11T12:00:02Z",
+  "run": {
+    "team_project": "Example-Project",
+    "definition_id": 22,
+    "definition_name": "atc",
+    "build_id": "502",
+    "build_number": "20261011.502",
+    "job_attempt": 1,
+    "source_repository": "Example-Project",
+    "branch": "refs/pull/44/merge",
+    "commit_hash": "aaaa000000000000000000000000000000000044",
+    "revision": null,
+    "source_version": null,
+    "is_protected_branch": true,
+    "branch_policy_read": true,
+    "branch_protection": "measured",
+    "job_status": "Failed",
+    "atc_version": "6.13.0",
+    "identity_provenance": {
+      "branch": "supplied",
+      "build_id": "supplied",
+      "pipeline_id": "supplied",
+      "commit_hash": "supplied",
+      "is_protected_branch": "measured"
+    }
+  },
+  "evidence": {
+    "file_count": 2,
+    "byte_count": 30,
+    "files": [
+      {
+        "path": "exports/trace_metrics.json",
+        "bytes": 17,
+        "sha256": "e511e56e75e37f7d2bf4232a99de0fc5ace40705007deec352a48259fdd50463"
+      },
+      {
+        "path": "reports/summary.md",
+        "bytes": 13,
+        "sha256": "6c9e96d76f6ad4a6cf132c1967e5207fe132f6584c41b46fc7edc21e19243993"
+      }
+    ]
+  }
+}

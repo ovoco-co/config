@@ -1,0 +1,22 @@
+{
+  "workspace": "CM System",
+  "network": "north",
+  "branch": "DevMaster",
+  "written_at": "2026-10-29T21:49:18Z",
+  "controlled_from": {
+    "day": "2026-10-29",
+    "by": "ProjectLead",
+    "reason": "Pull request 696, the first, reached DevMaster on this day",
+    "at": "2026-10-29T21:48:58Z"
+  },
+  "controlled_from_commit": null,
+  "accepted": [
+    {
+      "commit": "e0e0038c9fa1711ee90ab6749372e7e44d5cf338",
+      "by": "ProjectLead",
+      "reason": "The route planner's seed commit, pushed before the project had its process",
+      "at": "2026-10-29T21:48:59Z"
+    }
+  ],
+  "releases": []
+}

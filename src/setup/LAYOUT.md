@@ -1,0 +1,61 @@
+# System Area Layout
+
+This folder is the pattern of a configuration management system set up from the kits' manuals: where
+each part lives, the settings files that drive it, and the variables the tests read. It is copied from
+a development computer where the system was built from cm-kit, CMDB-kit, and atcv1 alone. Copy the
+layout and the files, and put your own values in place of this computer's.
+
+Each part below says whether it is built and proven on that computer, or still to come.
+
+## Folders
+
+| Folder | Contents | What reads or writes it | State |
+| --- | --- | --- | --- |
+| `C:\cm\kits\cm-wheels` | cm-kit's wheel and the wheels it needs | The kit's install, the pipelines' install step | Built |
+| `C:\cm\kits\atc-wheels` | ATC's release wheel, the local build's wheel, the additions' wheel, and their dependencies | ATC's install, the ATC pipeline | Built |
+| `C:\cm\kits\test-wheels` | pytest and the wheels it needs, for the system project's tests | The test step of the pull request build | Built |
+| `C:\cm\env\kit-env` | The Python environment cm-kit runs in | Every `cm` command | Built |
+| `C:\cm\env\atc-env` | The Python environment ATC and the additions run in | `atc-lab` on the workstation | Built |
+| `C:\cm\projects\CM-System` | The clone of the system project's repository: the source, the requirement files ATC converts and keeps, `atc_config.yaml`, the pipeline definitions | Developers, ATC, the pull request build | Built |
+| `C:\cm\projects\cm-workspace` | cm-kit's workspace, with `settings.toml`, the store `record.db`, and the `output` folder the commands write to | Every `cm` command | Built |
+| `C:\cm\projects\cm-workspace\inputs` | What other roles hand the lead: the change request export, the sheets, the media folder | `cm intake convert`, the sheet loads, `cm release media` | Built for the change request export and the media. The sheets are to come |
+| `C:\cm\projects\cm-workspace\svd` | The section files of the SVD that the records do not hold | `cm release svd` | Built |
+| `C:\cm\projects\cm-workspace\inputs\exchange` | The sheets CMDB-kit's exchange writes for cm-kit | `cm release values` and the other loads of CMDB-kit's sheets | Built |
+| `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace: `settings.toml` and the model and records it keeps in the CM database | Every `cmdb` command | Built. CMDB-kit's environment is `.venv` in its clone, as its manual gives |
+| `C:\cm\evidence` | ATC's evidence store: one folder for each stored run | ATC's store step writes it, `cm pipeline collect` reads it | Built |
+| `C:\cm-test` | The test area: the test workspace `cm-workspace`, the test evidence store `evidence`, the test project's clone under `clones`, and `test.env` | cm-kit's and CMDB-kit's `check.sh`, which run the integration tests only with `test.env` | Built |
+
+## Database
+
+`CM` on SQL Server Express: CMDB-kit's records in the `cm` schema, cm-kit's warehouse in the `wh`
+schema. The `cm` tables hold the system's records, and the `wh` tables are loaded from them and from the record export.
+
+## Settings Files
+
+| File | Kit | State |
+| --- | --- | --- |
+| `settings/cm-kit-settings.toml` | cm-kit, `C:\cm\projects\cm-workspace\settings.toml` | Built. The repository's copy has no `atc` section |
+| `settings/cmdb-kit-settings.toml` | CMDB-kit, `C:\cm\projects\cmdb-workspace\settings.toml` | Built |
+| `settings/atc_config.yaml` | ATC, at the top of the system project's repository, `C:\cm\projects\CM-System\atc_config.yaml` | Built: `validate`, `pre_build`, and `post_build` pass on the repository |
+| `settings/azure-pipelines-atc-windows.yml` | The system project's pull request build, at the top of its repository | Built: pull requests and builds of `DevMaster` pass |
+| `settings/cm-decisions.json` | The chief engineer's decisions, at the top of the system project's repository | Built: the gate reads it |
+| `settings/.pre-commit-config.yaml` | The commit check, at the top of the system project's repository | Built: each commit runs the five checks |
+| `settings/.azuredevops/` | The two pull request templates, at the top of the system project's repository | Built |
+| `inputs/cr-exports/TST-0001.md` | The change request export, in the workspace's `inputs\cr-exports` folder, and in the repository's `requirements\cr-exports` folder | Built: converted into Feature 1460 and the requirement `TST-0001` |
+| `svd/` | The section files of the SVD, `C:\cm\projects\cm-workspace\svd` | Built: `cm release svd` wrote the SVD of `Release-6.0.0-FR-B1` |
+| `settings/test.env` | The variable names the tests read, with no values. `TEST_SECRETS` names the secrets, which the shell sets and no file has | Built: cm-kit's and CMDB-kit's integration tests pass from it |
+
+## Kit Files
+
+These are copies of the YAML files in the kits' repositories, at the path each has in its repository. The system's own pipeline definition is made from the Windows one, and is in `settings`.
+
+| File | What it is |
+| --- | --- |
+| `kits/atcv1/lab/config/atc_config.lab.yaml` | The ATC configuration of atcv1's own sample repository |
+| `kits/atcv1/lab/pipeline/azure-pipelines-atc-windows.yml` | The pull request build with ATC and the kit, for a Windows build agent |
+| `kits/atcv1/lab/pipeline/azure-pipelines-atc.yml` | The same build, for a Linux build agent |
+| `kits/atcv1/lab/pipeline/azure-pipelines-publish-bundle.yml` | The pipeline that builds and publishes the delivery bundle |
+
+## Trace
+
+The System Map page of the kit's manual, filled with this computer's values, follows a change stage by stage, and names the tables each stage fills. `cm record manual` writes it to `output\manual\Reference\System-Map.md` in the workspace folder.

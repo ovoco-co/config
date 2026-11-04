@@ -1,0 +1,71 @@
+{
+ "refs": [
+  {
+   "name": "refs/tags/Release-1.0.0-FR-B2",
+   "objectId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "peeledObjectId": "6bc31dc50936ecd629d93dbb7c12f95e36e46f80",
+   "creator": {
+    "displayName": "Artist"
+   }
+  },
+  {
+   "name": "refs/tags/Release-1.0.0-ER-B1",
+   "objectId": "3d27766f8846120a03a9ce46436221b5a494bec5",
+   "creator": {
+    "displayName": "Artist"
+   }
+  },
+  {
+   "name": "refs/tags/scratch",
+   "objectId": "0ad769a79eb5c9c96491807973b19d8e28e11e86",
+   "creator": {
+    "displayName": "Riley"
+   }
+  }
+ ],
+ "annotated": {
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+   "name": "Release-1.0.0-FR-B2",
+   "objectId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "taggedObject": {
+    "objectId": "6bc31dc50936ecd629d93dbb7c12f95e36e46f80",
+    "objectType": "commit"
+   },
+   "taggedBy": {
+    "name": "Fen",
+    "email": "",
+    "date": "2026-10-11T09:00:00"
+   },
+   "message": "Post release"
+  }
+ },
+ "commits": {
+  "Release-1.0.0-FR-B2": [
+   "6bc31dc50936ecd629d93dbb7c12f95e36e46f80",
+   "abfdd37c7a5ab3276a0719185e342b722ae66161",
+   "168611010fd8bbf7508a91262fd95435147b9f1e",
+   "5efa8722a49bc938c60c3c2d0974e93e3c1e05da",
+   "8657b71bd4747f127929f86cdd925f535eb53031",
+   "d4208c471c65e9f9650dfc8754956c3e2f71a606",
+   "3d27766f8846120a03a9ce46436221b5a494bec5",
+   "252eb124c80033034370f48b47823c50f485d03c",
+   "a7f3467fb5293d85f718a3c0e8855df7eea75c85",
+   "7bf1a441445209052b99380e2dc2cb9a7f3a11e0",
+   "1e86c05141d505e20c0ae3325286324665a322fc",
+   "7bca0ac0340e629bb93a16dc7c627b4cd398b4e2",
+   "2e3a528bf086fc6dda29ad19506a776e67b4f66d",
+   "0ad769a79eb5c9c96491807973b19d8e28e11e86",
+   "f00df00df00df00df00df00df00df00df00df00d"
+  ],
+  "Release-1.0.0-ER-B1": [
+   "3d27766f8846120a03a9ce46436221b5a494bec5",
+   "7bca0ac0340e629bb93a16dc7c627b4cd398b4e2",
+   "a7f3467fb5293d85f718a3c0e8855df7eea75c85",
+   "7bf1a441445209052b99380e2dc2cb9a7f3a11e0",
+   "0ad769a79eb5c9c96491807973b19d8e28e11e86"
+  ],
+  "scratch": [
+   "0ad769a79eb5c9c96491807973b19d8e28e11e86"
+  ]
+ }
+}

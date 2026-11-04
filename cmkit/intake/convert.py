@@ -1,0 +1,182 @@
+"""The conversion: export documents to change request rows."""
+
+import json
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+
+from cmkit import settings as settings_module
+from cmkit import sheet
+from cmkit.intake import export
+from cmkit.record import store
+
+LOADER = "intake"
+
+# ATC's converter names a change request's requirement by this field, or by the tracker's key
+# where the document has none.
+FORMAL_NUMBER = "Formal Number"
+
+
+@dataclass
+class Report:
+    """What one conversion recorded and found."""
+
+    dry_run: bool
+    converted: list[str] = field(default_factory=list)
+    unchanged: list[str] = field(default_factory=list)
+    skipped: list[tuple[str, str]] = field(default_factory=list)
+    other: list[tuple[str, str]] = field(default_factory=list)
+    unresolved: list[str] = field(default_factory=list)
+
+    def flagged(self) -> bool:
+        """Return whether the report lists a skip or an unresolved reference."""
+        return bool(self.skipped or self.unresolved)
+
+
+def _ids(items: list[str]) -> str:
+    return ", ".join(items) or "none"
+
+
+def text(report: Report) -> str:
+    """Render the report for a person."""
+    lines = ["Convert change requests"]
+    if report.dry_run:
+        lines.append("Dry run: nothing written")
+    lines += [
+        f"Converted: {_ids(report.converted)}",
+        f"Unchanged: {_ids(report.unchanged)}",
+        "Skipped: " + (", ".join(f"{f} ({r})" for f, r in report.skipped) or "none"),
+        "Other types: " + (", ".join(f"{f} ({r})" for f, r in report.other) or "none"),
+        f"Unresolved references: {_ids(report.unresolved)}",
+    ]
+    return "\n".join(lines)
+
+
+def as_json(report: Report) -> str:
+    """Render the report as JSON."""
+    return json.dumps(asdict(report), indent=2)
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def run(
+    settings: settings_module.Settings, export_folder: Path, folder: Path, dry_run: bool
+) -> Report:
+    """Record the export's change requests as rows."""
+    settings.require_intake()
+    if settings.categories and not settings.category_field:
+        raise settings_module.SettingMissing(
+            "Settings file names no intake.category_field; the intake.categories section maps"
+            " its values"
+        )
+    keyed = {sheet.key(kind): category for kind, category in settings.categories.items()}
+    documents = export.read(export_folder)
+    report = Report(dry_run=dry_run)
+    seen: set[str] = set()
+    with store.connect(folder) as db:
+        existing = {
+            row[0]: row[1:]
+            for row in db.execute(
+                "SELECT number, title, type, reference, source_key, fields, COALESCE(category, ''),"
+                " COALESCE(description, ''), COALESCE(requirement_id, '') FROM change_request"
+            )
+        }
+        rows: list[tuple[object, ...]] = []
+        for doc in documents:
+            if doc.unreadable:
+                report.skipped.append((doc.file, "not UTF-8 text"))
+                continue
+            if not doc.fields:
+                report.skipped.append((doc.file, "no field table"))
+                continue
+            kind = doc.fields.get("Type", "")
+            if kind and kind != settings.export_type:
+                report.other.append((doc.file, kind))
+                continue
+            if not kind:
+                report.skipped.append((doc.file, "type absent"))
+                continue
+            number = doc.fields.get(settings.number_field, "").strip()
+            if not number:
+                report.skipped.append((doc.file, f"no {settings.number_field}"))
+                continue
+            if number in (".", "..") or len(number) > 100 or any(c in number for c in '/\\:*?"<>|'):
+                report.skipped.append(
+                    (doc.file, f"{settings.number_field} {number} cannot name a file")
+                )
+                continue
+            if number in seen:
+                report.skipped.append((doc.file, f"duplicate of {number}"))
+                continue
+            seen.add(number)
+            category = ""
+            if keyed:
+                cr_type = doc.fields.get(settings.category_field, "").strip()
+                category = keyed.get(sheet.key(cr_type), "")
+                if not category:
+                    report.skipped.append(
+                        (
+                            doc.file,
+                            f'{settings.category_field} "{cr_type}" is in no line'
+                            " of intake.categories",
+                        )
+                    )
+                    continue
+            reference = doc.fields.get(settings.reference_field, "").strip()
+            mapped = {
+                name: doc.fields[name]
+                for name in settings.field_map
+                if name in doc.fields and name != settings.number_field
+            }
+            if not reference:
+                report.unresolved.append(number)
+            current = (
+                doc.title,
+                kind,
+                reference,
+                doc.key,
+                json.dumps(mapped, sort_keys=True),
+                category,
+                doc.description,
+                doc.fields.get(FORMAL_NUMBER, "").strip() or doc.key,
+            )
+            if existing.get(number) == current:
+                report.unchanged.append(number)
+                continue
+            report.converted.append(number)
+            if not dry_run:
+                rows.append(
+                    (
+                        number,
+                        doc.title,
+                        kind,
+                        reference,
+                        doc.key,
+                        _now(),
+                        current[4],
+                        category,
+                        current[6],
+                        current[7],
+                    )
+                )
+        if not dry_run:
+            db.executemany(
+                "INSERT INTO change_request"
+                " (number, title, type, reference, source_key, converted, fields, category,"
+                " description, requirement_id) VALUES (?,?,?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(number) DO UPDATE SET title=excluded.title, type=excluded.type,"
+                " reference=excluded.reference, source_key=excluded.source_key,"
+                " converted=excluded.converted, fields=excluded.fields,"
+                " category=excluded.category, description=excluded.description,"
+                " requirement_id=excluded.requirement_id",
+                rows,
+            )
+            db.execute(
+                "INSERT INTO load_run (loader, started, finished, counts, dry_run)"
+                " VALUES (?,?,?,?,0)",
+                (LOADER, _now(), _now(), json.dumps({"converted": len(report.converted)})),
+            )
+            db.commit()
+    return report

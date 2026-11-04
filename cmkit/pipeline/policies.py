@@ -1,0 +1,490 @@
+"""Compare the branch policies the server applies with those the settings file states."""
+
+import json
+import os
+import re
+import sqlite3
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, Protocol
+
+from cmkit import output, table
+from cmkit import settings as settings_module
+from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.errors import Failure
+from cmkit.pipeline.audit import group_named
+from cmkit.record import store
+from cmkit.settings import Policies
+
+__all__ = ["Client", "command"]
+
+REVIEWERS = "Minimum number of reviewers"
+LINKING = "Work item linking"
+BUILD = "Build"
+MERGE = "Require a merge strategy"
+REQUIRED = "Required reviewers"
+PRESENT, ABSENT, DIFFERENT, NOT_STATED = "present", "absent", "different", "not stated"
+ADDED = "added"
+GATE_STEP, CONTINUES = "Gate step", "continues on error"
+RUNS_GATE = re.compile(r"\bcm(?:\.exe)?[\"']?\s+pipeline\s+gate\b")
+ITEM = re.compile(r"^(\s*)- ")
+CONTINUE = re.compile(r"^\s*continueOnError:\s*(?:true|True|yes)\s*$")
+
+
+@dataclass(frozen=True)
+class Stated:
+    """A policy the settings file states: its type's name, its pipeline or group, its settings."""
+
+    kind: str
+    name: str
+    settings: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Branch:
+    """A policy on the server that covers a branch, with its pipeline's or groups' names."""
+
+    id: int
+    kind: str
+    enabled: bool
+    blocking: bool
+    settings: dict[str, Any]
+    names: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Result:
+    """One row of the check: a repository, a policy, its result, and what differs."""
+
+    repository: str
+    policy: str
+    result: str
+    detail: str
+
+
+def covers(entry: dict[str, Any], repository_id: str, branch: str) -> bool:
+    """Say whether a policy's scope entry covers the repository's branch, as the server applies it.
+
+    Outcomes: covered where the entry names the repository or none, and names the branch exactly,
+    a prefix of its ref, or no branch; not covered where it names another repository or branch.
+    """
+    if entry.get("repositoryId") not in (None, repository_id):
+        return False
+    ref = entry.get("refName")
+    if ref is None:
+        return True
+    wanted = f"refs/heads/{branch}"
+    if entry.get("matchKind") == "Prefix":
+        return wanted.startswith(str(ref))
+    return bool(ref == wanted)
+
+
+def stated(policies: Policies, repository: str = "") -> list[Stated]:
+    """Return the policies to check: the kit's four always, the team's where a line states them.
+
+    Outcomes: the Build policy names the repository's own pipeline, from builds, else build.
+    """
+    found = [
+        Stated(
+            REVIEWERS,
+            "",
+            {
+                "minimumApproverCount": policies.minimum_approver_count,
+                "creatorVoteCounts": policies.creator_vote_counts,
+                "resetOnSourcePush": policies.reset_on_source_push,
+                "blockLastPusherVote": policies.block_last_pusher_vote,
+            },
+        ),
+        Stated(LINKING, "", {}),
+        Stated(BUILD, policies.build_of(repository), {}),
+    ]
+    if policies.merge_strategy:
+        found.append(Stated(MERGE, "", dict(policies.merge_strategy)))
+    found.extend(
+        Stated(REQUIRED, r.group, {"filenamePatterns": list(r.filename_patterns)})
+        for r in policies.required_reviewers
+    )
+    return found
+
+
+def _candidate(want: Stated, policy: Branch) -> bool:
+    if policy.kind != want.kind:
+        return False
+    if want.kind == BUILD:
+        return any(n.casefold() == want.name.casefold() for n in policy.names)
+    if want.kind == REQUIRED:
+        return any(group_named(n, want.name) for n in policy.names)
+    return True
+
+
+def _server_value(policy: Branch, key: str, wanted: Any) -> Any:
+    value = policy.settings.get(key)
+    if isinstance(wanted, bool):
+        return bool(value)
+    if isinstance(wanted, list):
+        return sorted(value or [])
+    return value
+
+
+def _shown(value: Any) -> str:
+    return "none" if value is None else json.dumps(value)
+
+
+def _differences(want: Stated, policy: Branch) -> list[str]:
+    found = [
+        f"{flag} false"
+        for flag, on in (("isEnabled", policy.enabled), ("isBlocking", policy.blocking))
+        if not on
+    ]
+    for key, wanted in want.settings.items():
+        expected = sorted(wanted) if isinstance(wanted, list) else wanted
+        server = _server_value(policy, key, wanted)
+        if server != expected:
+            found.append(
+                f"{key} {_shown(server)} on the server, {_shown(expected)} in the settings file"
+            )
+    return found
+
+
+def _label(want: Stated) -> str:
+    return f"{want.kind} {want.name}" if want.name else want.kind
+
+
+def compare(repository: str, wanted: list[Stated], branch: list[Branch]) -> list[Result]:
+    """Compare the stated policies with the policies on one repository's branch.
+
+    Outcomes: a stated policy with no candidate is absent; one whose candidate is on, blocking,
+    and equal in each stated setting is present; otherwise different, naming the first
+    candidate's differences; each policy that is no stated policy's candidate is not stated.
+    """
+    rows: list[Result] = []
+    used: set[int] = set()
+    for want in wanted:
+        policy = _label(want)
+        candidates = [p for p in branch if _candidate(want, p)]
+        used.update(p.id for p in candidates)
+        if not candidates:
+            rows.append(Result(repository, policy, ABSENT, ""))
+        elif any(not _differences(want, p) for p in candidates):
+            rows.append(Result(repository, policy, PRESENT, ""))
+        else:
+            detail = "; ".join(_differences(want, candidates[0]))
+            rows.append(Result(repository, policy, DIFFERENT, detail))
+    rows.extend(
+        Result(
+            repository, " ".join([p.kind, ", ".join(p.names)]).strip(), NOT_STATED, f"policy {p.id}"
+        )
+        for p in branch
+        if p.id not in used
+    )
+    return rows
+
+
+def _step(lines: list[str], at: int) -> list[str]:
+    """Return the lines of the step a line is in: from its list item to the next at its depth."""
+    start = next((i for i in range(at, -1, -1) if ITEM.match(lines[i])), 0)
+    found = ITEM.match(lines[start])
+    depth = len(found.group(1)) if found else 0
+    end = next(
+        (
+            i
+            for i in range(start + 1, len(lines))
+            if lines[i].strip() and len(lines[i]) - len(lines[i].lstrip()) <= depth
+        ),
+        len(lines),
+    )
+    return lines[start:end]
+
+
+def gate_step(text: str) -> tuple[str, str]:
+    """Read a pipeline file for the step that runs the gate.
+
+    Outcomes: present, where a step runs cm pipeline gate; continues on error, where that step
+    has continueOnError: true; absent, where no step runs it, a comment aside.
+    """
+    lines = text.splitlines()
+    found = [i for i, line in enumerate(lines) if RUNS_GATE.search(line.split("#", 1)[0])]
+    if not found:
+        return ABSENT, "no step runs cm pipeline gate"
+    if any(CONTINUE.match(line) for i in found for line in _step(lines, i)):
+        return CONTINUES, "the step that runs cm pipeline gate has continueOnError: true"
+    return PRESENT, ""
+
+
+def exit_code(rows: list[Result]) -> int:
+    """Return 1 where a stated policy is absent or different, and 0 otherwise."""
+    return 1 if any(r.result in (ABSENT, DIFFERENT, CONTINUES) for r in rows) else 0
+
+
+def body(
+    want: Stated, type_id: str, repository_id: str, branch: str, reference: str | int | None
+) -> dict[str, Any]:
+    """Return the policy configuration to add: on, blocking, scoped to the branch exactly."""
+    scope = [
+        {"repositoryId": repository_id, "refName": f"refs/heads/{branch}", "matchKind": "Exact"}
+    ]
+    settings: dict[str, Any] = dict(want.settings)
+    if want.kind == BUILD:
+        settings = {
+            "buildDefinitionId": reference,
+            "queueOnSourceUpdateOnly": True,
+            "manualQueueOnly": False,
+            "displayName": None,
+            "validDuration": 0,
+        }
+    elif want.kind == REQUIRED:
+        settings = {"requiredReviewerIds": [reference], **settings}
+    return {
+        "isEnabled": True,
+        "isBlocking": True,
+        "type": {"id": type_id},
+        "settings": {**settings, "scope": scope},
+    }
+
+
+class Writer(Protocol):
+    """The server calls the write step makes."""
+
+    def policy_types(self, project: str) -> list[dict[str, Any]]: ...
+
+    def build_definition_id(self, project: str, name: str) -> int | None: ...
+
+    def group_id(self, project: str, group: str) -> str | None: ...
+
+    def create_policy(self, project: str, body: dict[str, Any]) -> None: ...
+
+
+def _reference(project: str, want: Stated, writer: Writer) -> tuple[str | int | None, str]:
+    if want.kind == BUILD:
+        found = writer.build_definition_id(project, want.name)
+        return found, "" if found is not None else f"make the pipeline {want.name} first"
+    if want.kind == REQUIRED:
+        group = writer.group_id(project, want.name)
+        return group, "" if group else f"make the group [{project}]\\{want.name} first"
+    return None, ""
+
+
+def add(
+    project: str,
+    wanted: list[Stated],
+    rows: list[Result],
+    repository_id: str,
+    branch: str,
+    writer: Writer,
+) -> list[Result]:
+    """Add each stated policy that reads absent, and return the rows with what was done.
+
+    Outcomes: an absent policy is added and reads added; one whose pipeline or group the server
+    lacks stays absent, naming what to make first; a present, different, or not stated policy is
+    left as it is.
+    """
+    by_label = {_label(w): w for w in wanted}
+    types: dict[str, str] | None = None
+    done: list[Result] = []
+    for row in rows:
+        want = by_label.get(row.policy)
+        if row.result != ABSENT or want is None:
+            done.append(row)
+            continue
+        reference, missing = _reference(project, want, writer)
+        if missing:
+            done.append(Result(row.repository, row.policy, ABSENT, missing))
+            continue
+        if types is None:
+            types = {str(t["displayName"]): str(t["id"]) for t in writer.policy_types(project)}
+        writer.create_policy(
+            project, body(want, types[want.kind], repository_id, branch, reference)
+        )
+        done.append(Result(row.repository, row.policy, ADDED, ""))
+    return done
+
+
+class Reader(Protocol):
+    """The server reads the check makes."""
+
+    def repository(self, project: str, name: str) -> tuple[str, str]: ...
+
+    def ref(self, project: str, repository_id: str, branch: str) -> str | None: ...
+
+    def policy_configurations(self, project: str) -> list[dict[str, Any]]: ...
+
+    def identity_names(self, ids: list[str]) -> dict[str, str]: ...
+
+    def build_definition_name(self, project: str, definition_id: int) -> str: ...
+
+    def build_definition(self, project: str, name: str) -> dict[str, Any] | None: ...
+
+    def file_text(self, project: str, repository_id: str, path: str, branch: str) -> str | None: ...
+
+
+class NoBranch(Exception):
+    """The repository has no branch of the integration branch's name."""
+
+
+@dataclass(frozen=True)
+class Report:
+    """The rows of one check, with the time the server was read."""
+
+    as_of: str
+    rows: list[Result]
+
+    def exit(self) -> int:
+        """Return the check's exit code."""
+        return exit_code(self.rows)
+
+
+def _branch(policy: dict[str, Any], names: tuple[str, ...]) -> Branch:
+    settings = {k: v for k, v in policy.get("settings", {}).items() if k != "scope"}
+    kind = str(policy.get("type", {}).get("displayName", ""))
+    enabled, blocking = bool(policy.get("isEnabled")), bool(policy.get("isBlocking"))
+    return Branch(int(policy["id"]), kind, enabled, blocking, settings, names)
+
+
+def check(
+    settings: settings_module.Settings, reader: Reader, now: str, writer: Writer | None = None
+) -> Report:
+    """Read the project's policies once and compare each repository's branch with the statement.
+
+    Outcomes: the rows of each repository in the settings file's order, with each absent policy
+    added where a writer is given; NoBranch where a repository has no branch of its integration
+    branch's name.
+    """
+    stated_policies = settings.require_policies()
+    _, project = settings.require_work_tracking()
+    settings.require_repository()
+    configurations = reader.policy_configurations(project)
+    reviewers = sorted(
+        {
+            str(i)
+            for c in configurations
+            for i in c.get("settings", {}).get("requiredReviewerIds", [])
+        }
+    )
+    groups = reader.identity_names(reviewers)
+    builds: dict[int, str] = {}
+    rows: list[Result] = []
+    for repository, branch in settings.repositories():
+        repository_id, _ = reader.repository(project, repository)
+        if reader.ref(project, repository_id, branch) is None:
+            raise NoBranch(
+                f"Repository {repository} has no branch {branch}; check code.integration_branch"
+            )
+        found = []
+        for policy in configurations:
+            scope = policy.get("settings", {}).get("scope", [])
+            if not any(covers(entry, repository_id, branch) for entry in scope):
+                continue
+            definition = policy.get("settings", {}).get("buildDefinitionId")
+            if definition is not None and int(definition) not in builds:
+                builds[int(definition)] = reader.build_definition_name(project, int(definition))
+            names = (
+                (builds[int(definition)],)
+                if definition is not None
+                else tuple(
+                    groups[str(i)]
+                    for i in policy.get("settings", {}).get("requiredReviewerIds", [])
+                    if str(i) in groups
+                )
+            )
+            found.append(_branch(policy, names))
+        wanted = stated(stated_policies, repository)
+        compared = compare(repository, wanted, found)
+        if writer is not None:
+            compared = add(project, wanted, compared, repository_id, branch, writer)
+        rows.extend(compared)
+        pipeline = next(w.name for w in wanted if w.kind == BUILD)
+        rows.append(_gate_row(reader, project, repository, repository_id, branch, pipeline))
+    return Report(now, rows)
+
+
+def _gate_row(
+    reader: Reader, project: str, repository: str, repository_id: str, branch: str, name: str
+) -> Result:
+    """Read the gate step of the pipeline the repository's Build policy names, on its branch."""
+    definition = reader.build_definition(project, name)
+    path = str((definition or {}).get("process", {}).get("yamlFilename", ""))
+    text = reader.file_text(project, repository_id, path, branch) if path else None
+    if text is None:
+        missing = f"no pipeline {name}" if definition is None else f"no {path} on {branch}"
+        return Result(repository, GATE_STEP, ABSENT, missing)
+    reading, detail = gate_step(text)
+    return Result(repository, GATE_STEP, reading, detail or f"{name}, {path}")
+
+
+def gate_reading(db: Any, repository: str) -> tuple[str, str, str] | None:
+    """Return the repository's newest gate step reading, its detail, and when, or None."""
+    try:
+        found = db.execute(
+            "SELECT reading, detail, read_at FROM gate_step WHERE repository = ? COLLATE NOCASE",
+            (repository,),
+        ).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    return (str(found[0]), str(found[1] or ""), str(found[2])) if found else None
+
+
+def keep_readings(folder: Path, report: Report) -> None:
+    """Keep each repository's gate step reading in the store, in place of the one before."""
+    store.create(folder)
+    with store.connect(folder) as db:
+        db.executemany(
+            "INSERT OR REPLACE INTO gate_step (repository, reading, detail, read_at)"
+            " VALUES (?,?,?,?)",
+            [
+                (r.repository, r.result, r.detail, report.as_of)
+                for r in report.rows
+                if r.policy == GATE_STEP
+            ],
+        )
+
+
+COLUMNS = {"repository": "Repository", "policy": "Policy", "result": "Result", "detail": "Detail"}
+
+
+def _rows(report: Report) -> list[dict[str, str]]:
+    return [{COLUMNS[k]: v for k, v in asdict(r).items()} for r in report.rows]
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def command(
+    settings: settings_module.Settings, as_json: bool, write: bool = False
+) -> tuple[int, str]:
+    """Run the check from the command, adding the absent policies with write; exit 0, 1, or 2."""
+    try:
+        settings.require_policies()
+        collection, _ = settings.require_work_tracking()
+        settings.require_repository()
+    except settings_module.SettingMissing as error:
+        raise Failure(str(error)) from error
+    token = os.environ.get(settings.token_variable)
+    if not token:
+        raise Failure(f"Environment variable {settings.token_variable} is not set")
+    try:
+        client = Client(collection, token)
+        report = check(settings, client, _now(), client if write else None)
+    except (CredentialRefused, Unreachable, ServerError, NoBranch) as error:
+        raise Failure(str(error)) from error
+    rows = _rows(report)
+    keep_readings(settings.folder, report)
+    evidence = output.evidence_path(settings.output_folder, "policies", report.as_of)
+    kept = {
+        "workspace": settings.name,
+        "network": settings.network,
+        "project": settings.project,
+        "as_of": report.as_of,
+    }
+    evidence.write_text(json.dumps({**kept, "rows": rows, "exit": report.exit()}, indent=2))
+    if as_json:
+        body = {
+            "as_of": report.as_of,
+            "rows": rows,
+            "evidence": str(evidence),
+            "exit": report.exit(),
+        }
+        return report.exit(), json.dumps(body, indent=2)
+    lines = [f"As of {report.as_of} (server read)", table.render(rows), f"Evidence: {evidence}"]
+    return report.exit(), "\n".join(lines)

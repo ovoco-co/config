@@ -1,0 +1,63 @@
+"""List the registered revisions with the state of their reviews."""
+
+from pathlib import Path
+from typing import Any
+
+from cmkit.record import store
+
+COLUMNS = [
+    "Document",
+    "Title",
+    "Revision",
+    "Approved on",
+    "Approved by",
+    "Reviewers",
+    "Open comments",
+    "Review state",
+]
+REVIEWED = "reviewed"
+
+
+def state(reviews: list[tuple[str, str, int]]) -> tuple[int, int, str]:
+    """Return the count of reviewers, the comments still open, and the review state.
+
+    Outcomes: no review; open comments, when a reviewer's latest review has one open;
+    reviewed otherwise. Each review is its reviewer, its day, and its open count.
+    """
+    latest: dict[str, tuple[str, int]] = {}
+    for reviewer, day, still in reviews:
+        if reviewer not in latest or day >= latest[reviewer][0]:
+            latest[reviewer] = (day, still)
+    still_open = sum(count for _, count in latest.values())
+    if not reviews:
+        return 0, 0, "no review"
+    return len(latest), still_open, "open comments" if still_open else REVIEWED
+
+
+def rows(folder: Path, latest: bool) -> list[dict[str, Any]]:
+    """Return one row per registered revision, or per document's latest when latest is set."""
+    with store.connect(folder) as db:
+        revisions = db.execute(
+            "SELECT document_key, document, title, revision, approved_on, approved_by"
+            " FROM document_revision ORDER BY document_key, approved_on, revision"
+        ).fetchall()
+        reviews: dict[tuple[str, str], list[tuple[str, str, int]]] = {}
+        for key, revision, reviewer, day, still in db.execute(
+            "SELECT document_key, revision, reviewer, reviewed_on, open FROM document_review"
+            " ORDER BY reviewed_on, id"
+        ):
+            reviews.setdefault((key, revision), []).append((reviewer, day, int(still)))
+    if latest:
+        last = {row[0]: row for row in revisions}
+        revisions = list(last.values())
+    result = []
+    for key, document, title, revision, approved_on, approved_by in revisions:
+        count, still_open, found = state(reviews.get((key, revision), []))
+        values = (document, title, revision, approved_on, approved_by, count, still_open, found)
+        result.append(dict(zip(COLUMNS, values, strict=True)))
+    return result
+
+
+def flagged(rows: list[dict[str, Any]]) -> bool:
+    """Return whether a revision has no review or a comment still open."""
+    return any(r["Review state"] != REVIEWED for r in rows)

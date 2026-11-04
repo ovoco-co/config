@@ -1,0 +1,90 @@
+# Assemble the delivery bundle and publish it as a build artifact.
+#
+# This definition runs once per ATC version, on the assembly side where a
+# package index is reachable. Everything downstream installs from what it
+# publishes, offline.
+#
+# It is a separate definition from the one that runs ATC, since the bundle is
+# published once and installed many times.
+#
+# This definition needs network access to reach the package index.
+
+trigger: none
+
+# The pool is the agentPool variable below. To run on an instance whose pools
+# are named differently, edit agentPool in the repository's copy of this file.
+pool:
+  name: $(agentPool)
+
+variables:
+  # The pool name. Edit it in the repository's copy of this file, since a
+  # variable declared in this file overrides one set on the definition.
+  agentPool: Linux
+
+  # Whether the checkout fetches Git LFS objects. A repository whose LFS
+  # objects are unreachable fails the checkout with exit code 128, so the
+  # default is off. Turn it on where the server holds the objects.
+  fetchLfs: false
+
+  atcVersion: 6.11.0
+  buildVenv: $(Agent.HomeDirectory)/atcv1-build-venv
+
+steps:
+  # Full history because the wheel build reads the repository. LFS is off by
+  # default, per the variable above.
+  - checkout: self
+    fetchDepth: 0
+    lfs: $(fetchLfs)
+    displayName: Check out with full history and LFS objects
+
+  - script: |
+      echo "collection $(System.CollectionUri)"
+      echo "agent      $(Agent.Name)  $(Agent.OS) $(Agent.OSArchitecture)"
+      python3 --version
+      uname -a
+    displayName: Identify the instance and agent
+
+  # The wheel build generates the JSON schemas before packaging, and the
+  # generator imports ATC's own enums, so it needs an interpreter with ATC's
+  # dependencies. Without it the wheel builds with no schema files and no
+  # warning.
+  - script: |
+      set -euo pipefail
+      python3 -m venv "$(buildVenv)"
+      "$(buildVenv)/bin/python" -m pip install --quiet --upgrade pip
+      "$(buildVenv)/bin/python" -m pip install --quiet -e .
+      "$(buildVenv)/bin/python" -c "import atc; print('atc importable')"
+    displayName: Build environment for schema generation
+    workingDirectory: $(Build.SourcesDirectory)
+
+  # ASSEMBLED_AT is the current UTC time, which the manifest records.
+  - script: |
+      set -euo pipefail
+      export SCHEMA_PYTHON="$(buildVenv)/bin/python"
+      ATC_VERSION="$(atcVersion)" \
+      ASSEMBLED_AT="$(date -u -d @$(date +%s) +%Y-%m-%dT%H:%M:%SZ)" \
+        lab/assemble/assemble.sh "$(Build.ArtifactStagingDirectory)/atc-bundle"
+    displayName: Assemble the bundle
+    workingDirectory: $(Build.SourcesDirectory)
+
+  # Verified before publishing, so only a complete bundle becomes an artifact
+  # other definitions install from.
+  - script: |
+      set -euo pipefail
+      python3 lab/verify/verify_manifest.py "$(Build.ArtifactStagingDirectory)/atc-bundle"
+    displayName: Verify the manifest before publishing
+    workingDirectory: $(Build.SourcesDirectory)
+
+  # Major version 1. DownloadBuildArtifacts on the same server is major 0.
+  - task: PublishBuildArtifacts@1
+    displayName: Publish the bundle
+    inputs:
+      pathToPublish: $(Build.ArtifactStagingDirectory)/atc-bundle
+      artifactName: atc-bundle
+
+  # Prints the build id the evidence definition needs as bundleBuildId, so an
+  # operator installs from this exact build.
+  - script: |
+      echo "bundle published by build $(Build.BuildId) in project $(System.TeamProject)"
+      echo "set bundleBuildId to $(Build.BuildId) on the evidence definition"
+    displayName: Report what to install from

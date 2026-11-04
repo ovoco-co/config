@@ -1,0 +1,14 @@
+[workspace]
+name = "CM System"
+network = "north"
+
+[database]
+server = "localhost"
+name = "CM"
+port = 1433
+user = "cmdbkit"
+rebuild_user = "rebuilder"
+rebuildable = true
+
+[model]
+folder = "model"

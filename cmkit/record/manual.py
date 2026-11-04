@@ -1,0 +1,399 @@
+"""Write the manual with a workspace's values beside each command."""
+
+import re
+import shutil
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from cmkit import settings as settings_module
+
+HOME = "Manual.md"
+FOLDER = "manual"
+FENCE = re.compile(r"^(\s*)```(\w*)\s*$")
+PLACEHOLDER = re.compile(r"<([a-z][a-z0-9-]*)>")
+LABELS = {"powershell": "PowerShell, with your values:", "bash": "Bash, with your values:"}
+OTHER = "With your values:"
+FILLED = ("powershell", "bash", "toml", "yaml")
+Values = dict[str, str]
+
+
+class Refused(Exception):
+    """The values or the folder cannot be used; the message says why."""
+
+
+@dataclass
+class Report:
+    """What one build of the filled manual did."""
+
+    folder: Path
+    pages: int = 0
+    filled: int = 0
+    unused: list[str] = field(default_factory=list)
+    fillable: dict[str, str] = field(default_factory=dict)
+    several: dict[str, str] = field(default_factory=dict)
+    powershell_left: dict[str, str] = field(default_factory=dict)
+    left: list[str] = field(default_factory=list)
+
+    def flagged(self) -> bool:
+        """Return whether a manual line, or a Bash or PowerShell value, fits no placeholder."""
+        return bool(self.unused)
+
+
+def _posix(value: str) -> str:
+    """Return a Windows path as Git Bash writes it: the drive as a folder, forward slashes."""
+    drive = re.match(r"^([A-Za-z]):\\", value)
+    rest = value[3:] if drive else value
+    return (f"/{drive.group(1).lower()}/" if drive else "") + rest.replace("\\", "/")
+
+
+Reader = Callable[[settings_module.Settings], str | list[str]]
+
+
+def _places(s: settings_module.Settings) -> list[settings_module.SqlServer]:
+    """Return the warehouse's SQL Server where the file has one, else each design database's."""
+    if s.warehouse_server:
+        return [s.warehouse_place]
+    return [d.place for d in s.designs.values()]
+
+
+def _distinct(values: list[str]) -> list[str]:
+    return [v for i, v in enumerate(values) if v and v not in values[:i]]
+
+
+FILLABLE: dict[str, tuple[str, Reader]] = {
+    "collection": ("work_tracking.collection", lambda s: s.collection or ""),
+    "server": ("work_tracking.collection", lambda s: urlsplit(s.collection or "").hostname or ""),
+    "project": ("work_tracking.project", lambda s: s.project or ""),
+    "approved-state": ("work_tracking.approved_state", lambda s: s.approved_state),
+    "token-variable": ("work_tracking.token_variable", lambda s: s.token_variable),
+    "repository": ("code.repository", lambda s: s.repository or ""),
+    "integration-branch": ("code.integration_branch", lambda s: s.integration_branch),
+    "clone-folder": ("code.clone", lambda s: s.code_clone),
+    "further-repository": ("code.repositories", lambda s: list(s.more_repositories)),
+    "further-branch": ("code.repositories", lambda s: list(s.more_repositories.values())),
+    "increment": ("work_tracking.increments", lambda s: list(s.increments)),
+    "increment-iteration-path": (
+        "work_tracking.increments",
+        lambda s: list(s.increments.values()),
+    ),
+    "further-pipeline": (
+        "policies.builds",
+        lambda s: list(s.policies.builds.values()) if s.policies else [],
+    ),
+    "workspace-name": ("workspace.name", lambda s: s.name),
+    "network": ("workspace.network", lambda s: s.network),
+    "workspace-folder": ("the workspace folder", lambda s: str(s.folder)),
+    "export-type": ("intake.export_type", lambda s: s.export_type),
+    "category-field": ("intake.category_field", lambda s: s.category_field),
+    "server-number-field": ("intake.fields", lambda s: s.field_map.get(s.number_field, "")),
+    "pipeline": ("policies.build", lambda s: s.policies.build if s.policies else ""),
+    "group": (
+        "policies.required_reviewers.group",
+        lambda s: [r.group for r in s.policies.required_reviewers] if s.policies else [],
+    ),
+    "decision-group": (
+        "policies.required_reviewers.group",
+        lambda s: [
+            r.group
+            for r in (s.policies.required_reviewers if s.policies else ())
+            if "/cm-decisions.json" in r.filename_patterns
+        ],
+    ),
+    "evidence-store": ("atc.evidence_store", lambda s: s.atc_evidence_store),
+    "requirements-folder": ("atc.requirements", lambda s: s.atc_requirements),
+    "requirement-field": ("atc.requirement_field", lambda s: s.atc_requirement_field),
+    "sources-folder": ("atc.sources_folders", lambda s: list(s.atc_sources_folders)),
+    "source-folder": (
+        "tracked_files.folders",
+        lambda s: list(s.tracked_files.folders) if s.tracked_files else [],
+    ),
+    "generated-pattern": (
+        "tracked_files.generated",
+        lambda s: list(s.tracked_files.generated) if s.tracked_files else [],
+    ),
+    "extension": (
+        "tracked_files.languages",
+        lambda s: (
+            [e for exts in s.tracked_files.languages.values() for e in exts]
+            if s.tracked_files
+            else []
+        ),
+    ),
+    "sql-server": (
+        "warehouse.server or designs.<database>.server",
+        lambda s: _distinct([p.server for p in _places(s)]),
+    ),
+    "sql-port": (
+        "warehouse.port or designs.<database>.port",
+        lambda s: _distinct([str(p.port) for p in _places(s)]),
+    ),
+    "sql-user": (
+        "warehouse.user or designs.<database>.user",
+        lambda s: _distinct([p.user for p in _places(s)]),
+    ),
+    "password-variable": (
+        "warehouse.password_variable or designs.<database>.password_variable",
+        lambda s: _distinct([p.password_variable for p in _places(s)]),
+    ),
+    "cm-database": ("warehouse.cm_database", lambda s: s.warehouse_cm_database),
+    "warehouse-database": ("warehouse.database", lambda s: s.warehouse_database),
+    "database": ("designs.<database>", lambda s: list(s.designs)),
+    "design-server": (
+        "designs.<database>.server",
+        lambda s: _distinct([d.place.server for d in s.designs.values()]),
+    ),
+    "design-database": (
+        "designs.<database>.designed",
+        lambda s: _distinct([d.designed for d in s.designs.values()]),
+    ),
+    "delivered-database": (
+        "designs.<database>.delivered",
+        lambda s: _distinct([d.delivered for d in s.designs.values()]),
+    ),
+    "scripts-folder": (
+        "designs.<database>.folders",
+        lambda s: [f for d in s.designs.values() for f in d.folders],
+    ),
+}
+
+
+# The manual's default folder layout, which fills a folder placeholder no settings line gives and
+# no manual line names.
+LAYOUT: Values = {
+    "projects-folder": "C:\\cm\\projects",
+    "cmdb-workspace-folder": "C:\\cm\\projects\\cmdb-workspace",
+    "kit-repository": "C:\\cm\\kits\\cm-kit",
+    "docs-folder": "C:\\cm\\kits\\cm-kit\\docs",
+    "atc-source": "C:\\cm\\kits\\atc",
+    "additions-clone": "C:\\cm\\kits\\atcv1",
+    "wheel-folder": "C:\\cm\\kits\\cm-wheels",
+    "atc-wheel-folder": "C:\\cm\\kits\\atc-wheels",
+    "kit-env": "C:\\cm\\env\\kit-env",
+    "atc-env": "C:\\cm\\env\\atc-env",
+    "cmdb-env": "C:\\cm\\env\\cmdb-env",
+    "cmdb-kit-folder": "C:\\cm\\kits\\cmdb-kit",
+    "cmdb-wheel-folder": "C:\\cm\\kits\\cmdb-wheels",
+    "dml-folder": "C:\\cm\\dml",
+    "test-wheel-folder": "C:\\cm-test\\kits\\cm-wheels",
+    "test-atc-wheel-folder": "C:\\cm-test\\kits\\atc-wheels",
+}
+
+
+def stated(settings: settings_module.Settings) -> tuple[Values, dict[str, str]]:
+    """Return each settings-backed placeholder's value, and the lines that give several values."""
+    common: Values = {}
+    several: dict[str, str] = {}
+    for name, (line, read) in FILLABLE.items():
+        found = read(settings)
+        entries = found if isinstance(found, list) else [found]
+        entries = [e for e in entries if e]
+        if len(entries) == 1:
+            common[name] = entries[0]
+        elif entries:
+            several[name] = f"{line}, which has {' and '.join(entries)}"
+    return common, several
+
+
+def values(settings: settings_module.Settings) -> tuple[Values, Values]:
+    """Return the value of each placeholder the settings file gives, and those for bash blocks."""
+    sections = (settings.manual, settings.manual_bash, settings.manual_powershell)
+    if any("token" in section for section in sections):
+        raise Refused("Settings file manual.token: a token does not go in the settings file")
+    for section in sections:
+        for name, value in section.items():
+            if '"' in value:
+                raise Refused(
+                    f"Settings file manual.{name}: leave the quotation marks out of the value"
+                )
+    common = dict(LAYOUT)
+    common.update(stated(settings)[0])
+    common.update(settings.manual)
+    bash = {name: _posix(value) for name, value in common.items() if "\\" in value}
+    bash.update(settings.manual_bash)
+    return common, bash
+
+
+def powershell_values(settings: settings_module.Settings, common: Values) -> Values:
+    """Return the values for PowerShell blocks: no Linux path, and the manual.powershell lines."""
+    found = {name: value for name, value in common.items() if not value.startswith("/")}
+    found.update(settings.manual_powershell)
+    return found
+
+
+def _fill(
+    lines: list[str], known: Values, shell: str | None
+) -> tuple[list[str], set[str], set[str]]:
+    """Fill each line; in a shell block a filled word with a space becomes one quoted word."""
+    used: set[str] = set()
+    left: set[str] = set()
+
+    def swap(match: re.Match[str]) -> str:
+        name = match.group(1)
+        if name in known:
+            used.add(name)
+            return known[name]
+        left.add(name)
+        return match.group(0)
+
+    def word(text: str, first: bool) -> str:
+        end = text[-1] if text[-1:] in (";", ",") else ""
+        body = text[: len(text) - len(end)]
+        filled = PLACEHOLDER.sub(swap, body)
+        acted_on = any(c in filled for c in " &;`")
+        if shell is None or filled == body or not acted_on or '"' in body or "'" in body:
+            return filled + end
+        quoted = f'"{filled}"{end}'
+        return f"& {quoted}" if shell == "powershell" and first else quoted
+
+    out = []
+    for line in lines:
+        indent = line[: len(line) - len(line.lstrip())]
+        words = line.strip().split(" ")
+        out.append(indent + " ".join(word(w, i == 0) for i, w in enumerate(words)))
+    return out, used, left
+
+
+def _generic(lines: list[str]) -> list[str]:
+    """Return the page without the filled blocks an earlier fill added, so a copy refills."""
+    labels = {*LABELS.values(), OTHER}
+    out: list[str] = []
+    at = 0
+    while at < len(lines):
+        if lines[at].strip() in labels and out and not out[-1].strip():
+            at += 2
+            if at < len(lines) and FENCE.match(lines[at]):
+                at += 1
+                while at < len(lines) and not FENCE.match(lines[at]):
+                    at += 1
+                at += 1
+                out.pop()
+                continue
+        out.append(lines[at])
+        at += 1
+    return out
+
+
+def page(
+    markdown: str, common: Values, bash: Values, powershell: Values | None = None
+) -> tuple[str, set[str], set[str]]:
+    """Return the page with a filled block after each block that has a known placeholder.
+
+    Also returns the placeholders filled and those left. A text block is left alone.
+    """
+    lines = _generic(markdown.split("\n"))
+    out: list[str] = []
+    used: set[str] = set()
+    left: set[str] = set()
+    at = 0
+    while at < len(lines):
+        opened = FENCE.match(lines[at])
+        if not opened or opened.group(2) not in FILLED:
+            out.append(lines[at])
+            if opened:
+                at += 1
+                while at < len(lines) and not FENCE.match(lines[at]):
+                    out.append(lines[at])
+                    at += 1
+                if at < len(lines):
+                    out.append(lines[at])
+            at += 1
+            continue
+        indent, language = opened.group(1), opened.group(2)
+        end = next(
+            i for i in range(at + 1, len(lines) + 1) if i == len(lines) or FENCE.match(lines[i])
+        )
+        body = lines[at + 1 : end]
+        if language == "bash":
+            known = {**common, **bash}
+        elif language == "powershell":
+            known = common if powershell is None else powershell
+        elif language == "toml":
+            known = {name: value.replace("\\", "/") for name, value in common.items()}
+        else:
+            known = {name: value for name, value in common.items() if "\\" not in value}
+        filled, block_used, block_left = _fill(
+            body, known, language if language in LABELS else None
+        )
+        out.extend(lines[at : end + 1])
+        used |= block_used
+        left |= block_left
+        if block_used:
+            label = LABELS.get(language, OTHER)
+            out.extend(["", indent + label, "", lines[at], *filled, indent + "```"])
+        at = end + 1
+    return "\n".join(out), used, left
+
+
+def build(settings: settings_module.Settings, docs: Path) -> Report:
+    """Write the filled copy of the manual under the output folder and report what it did."""
+    if not (docs / HOME).is_file():
+        raise Refused(f"{docs} has no {HOME}; give the kit's docs folder")
+    common, bash = values(settings)
+    _, several = stated(settings)
+    powershell = powershell_values(settings, common)
+    out = settings.output_folder / FOLDER
+    if docs.resolve() == out.resolve() or out.resolve() in docs.resolve().parents:
+        raise Refused(f"{docs} is the filled copy; give the kit's docs folder")
+    report = Report(out)
+    used: set[str] = set()
+    left: set[str] = set()
+    labels = {*LABELS.values(), OTHER}
+    made: list[tuple[Path, Path | str]] = []
+    for source in sorted(p for p in docs.rglob("*") if p.is_file()):
+        target = out / source.relative_to(docs)
+        if source.suffix != ".md":
+            made.append((target, source))
+            continue
+        try:
+            text = source.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            raise Refused(f"{source} is not UTF-8 text") from error
+        filled, page_used, page_left = page(text, common, bash, powershell)
+        made.append((target, filled))
+        report.pages += 1
+        report.filled += sum(1 for line in filled.split("\n") if line.strip() in labels) - sum(
+            1 for line in text.split("\n") if line.strip() in labels
+        )
+        used |= page_used
+        left |= page_left
+    if out.exists():
+        shutil.rmtree(out)
+    for target, content in made:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, Path):
+            shutil.copyfile(content, target)
+        else:
+            target.write_text(content, encoding="utf-8")
+    given = set(settings.manual) | set(settings.manual_bash) | set(settings.manual_powershell)
+    report.unused = sorted(given - used)
+    report.powershell_left = {
+        name: f"manual.powershell.{name}"
+        for name in sorted(left & used)
+        if common.get(name, "").startswith("/") and name not in settings.manual_powershell
+    }
+    unfilled = sorted(name for name in left - used if name in FILLABLE and name not in common)
+    report.several = {name: several[name] for name in unfilled if name in several}
+    report.fillable = {name: FILLABLE[name][0] for name in unfilled if name not in several}
+    report.left = sorted(name for name in left - used if name not in unfilled)
+    return report
+
+
+def text(report: Report) -> str:
+    """Render the report for a person."""
+    pages = f"{report.pages} page{'' if report.pages == 1 else 's'}"
+    blocks = f"{report.filled} block{'' if report.filled == 1 else 's'}"
+    return "\n".join(
+        [
+            f"Manual filled: {pages}, {blocks} with your values",
+            f"Values unused: {', '.join(report.unused) or 'none'}",
+            "A settings line would fill: "
+            + (", ".join(f"{n} ({line})" for n, line in report.fillable.items()) or "none"),
+            "Lines with several entries: " + (", ".join(report.several.values()) or "none"),
+            "For the PowerShell blocks: "
+            + (", ".join(f"{n} ({line})" for n, line in report.powershell_left.items()) or "none"),
+            f"The reader's: {', '.join(report.left) or 'none'}",
+            f"Folder: {report.folder}",
+        ]
+    )

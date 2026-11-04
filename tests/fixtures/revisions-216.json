@@ -1,0 +1,33 @@
+{
+ "count": 2,
+ "value": [
+  {
+   "id": 216,
+   "rev": 1,
+   "fields": {
+    "System.State": "New",
+    "System.ChangedDate": "2026-10-06T22:56:42.117Z",
+    "System.ChangedBy": {
+     "displayName": "Artist"
+    },
+    "System.Title": "Approval rule check",
+    "System.WorkItemType": "Feature",
+    "System.CreatedDate": "2026-10-06T22:56:42.117Z"
+   }
+  },
+  {
+   "id": 216,
+   "rev": 2,
+   "fields": {
+    "System.State": "Approved",
+    "System.ChangedDate": "2026-10-06T22:56:56.937Z",
+    "System.ChangedBy": {
+     "displayName": "Artist"
+    },
+    "System.Title": "Approval rule check",
+    "System.WorkItemType": "Feature",
+    "System.CreatedDate": "2026-10-06T22:56:42.117Z"
+   }
+  }
+ ]
+}

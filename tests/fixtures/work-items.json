@@ -1,0 +1,111 @@
+{
+ "count": 8,
+ "value": [
+  {
+   "id": 216,
+   "rev": 2,
+   "fields": {
+    "System.Id": 216,
+    "System.Rev": 2,
+    "System.WorkItemType": "Feature",
+    "System.State": "Approved",
+    "System.CreatedDate": "2026-10-06T22:56:42.117Z",
+    "System.ChangedDate": "2026-10-06T22:56:56.937Z",
+    "System.Title": "Approval rule check"
+   }
+  },
+  {
+   "id": 217,
+   "rev": 5,
+   "fields": {
+    "System.Id": 217,
+    "System.Rev": 5,
+    "System.WorkItemType": "Feature",
+    "System.State": "Approved",
+    "System.CreatedDate": "2026-10-06T22:57:03.263Z",
+    "System.ChangedDate": "2026-10-06T22:58:44.857Z",
+    "System.Title": "Show the route summary on the planning screen"
+   }
+  },
+  {
+   "id": 218,
+   "rev": 2,
+   "fields": {
+    "System.Id": 218,
+    "System.Rev": 2,
+    "System.WorkItemType": "Feature",
+    "System.State": "New",
+    "System.CreatedDate": "2026-10-06T22:57:03.613Z",
+    "System.ChangedDate": "2026-10-06T22:57:03.763Z",
+    "System.Title": "Keep the task list sorted after a refresh"
+   }
+  },
+  {
+   "id": 219,
+   "rev": 2,
+   "fields": {
+    "System.Id": 219,
+    "System.Rev": 2,
+    "System.WorkItemType": "Feature",
+    "System.State": "New",
+    "System.CreatedDate": "2026-10-06T22:57:03.817Z",
+    "System.ChangedDate": "2026-10-06T22:57:03.96Z",
+    "System.Title": "Add a column for the planning window"
+   }
+  },
+  {
+   "id": 220,
+   "rev": 2,
+   "fields": {
+    "System.Id": 220,
+    "System.Rev": 2,
+    "System.WorkItemType": "User Story",
+    "System.State": "New",
+    "System.CreatedDate": "2026-10-06T22:58:26.92Z",
+    "System.ChangedDate": "2026-10-06T22:58:36.883Z",
+    "System.Parent": 217,
+    "System.Title": "Show the route summary"
+   }
+  },
+  {
+   "id": 221,
+   "rev": 2,
+   "fields": {
+    "System.Id": 221,
+    "System.Rev": 2,
+    "System.WorkItemType": "Bug",
+    "System.State": "New",
+    "System.CreatedDate": "2026-10-06T22:58:27.823Z",
+    "System.ChangedDate": "2026-10-06T22:58:37.113Z",
+    "System.Parent": 217,
+    "System.Title": "Summary misses the last leg"
+   }
+  },
+  {
+   "id": 222,
+   "rev": 3,
+   "fields": {
+    "System.Id": 222,
+    "System.Rev": 3,
+    "System.WorkItemType": "Bug",
+    "System.State": "Approved",
+    "System.CreatedDate": "2026-10-06T22:58:27.957Z",
+    "System.ChangedDate": "2026-10-06T23:00:24.287Z",
+    "System.Title": "Planning screen flickers on refresh"
+   }
+  },
+  {
+   "id": 223,
+   "rev": 3,
+   "fields": {
+    "System.Id": 223,
+    "System.Rev": 3,
+    "System.WorkItemType": "Feature",
+    "System.State": "Approved",
+    "System.CreatedDate": "2026-10-06T23:00:34.44Z",
+    "System.ChangedDate": "2026-10-06T23:00:41.357Z",
+    "System.Title": "Wrong board check"
+   }
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+repos:
+  - repo: local
+    hooks:
+      - id: atc-validate-requirements
+        name: validate requirements
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type requirements
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-test-cases
+        name: validate test cases
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type test_cases
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-test-procedures
+        name: validate test procedures
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type test_procedures
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-source-code
+        name: validate source code traces
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type source_code
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: atc-validate-design-elements
+        name: validate design elements
+        entry: atc-lab -c atc_config.yaml -p 1 adapt --artifact_type design_elements
+        language: system
+        pass_filenames: false
+        always_run: true

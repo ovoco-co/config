@@ -1,0 +1,943 @@
+"""Settings reads the settings file and gives every module what it names."""
+
+import json
+import os
+import re
+import string
+import tomllib
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+SETTINGS_FILE = "settings.toml"
+
+
+class NoSettingsFile(Exception):
+    """The workspace folder has no settings file."""
+
+
+class BadSettingsFile(Exception):
+    """The settings file is not valid TOML; the message names the file and the fault."""
+
+
+class SettingMissing(Exception):
+    """The settings file names no value for a setting a command needs."""
+
+
+class SettingsFileExists(Exception):
+    """The workspace folder has a settings file, which start never writes over."""
+
+
+ASCII_SMALL = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
+
+
+@dataclass(frozen=True)
+class RequiredReviewer:
+    """A reviewer group the branch requires, on the paths it covers or on every path."""
+
+    group: str
+    filename_patterns: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Policies:
+    """The branch policies the settings file states, with the values the kit relies on."""
+
+    build: str = ""
+    minimum_approver_count: int = 1
+    creator_vote_counts: bool = False
+    reset_on_source_push: bool = True
+    block_last_pusher_vote: bool = True
+    merge_strategy: dict[str, bool] = field(default_factory=dict)
+    required_reviewers: list[RequiredReviewer] = field(default_factory=list)
+    builds: dict[str, str] = field(default_factory=dict)
+
+    def build_of(self, repository: str) -> str:
+        """Return the pipeline a repository's pull requests run: its builds line, else build."""
+        wanted = folded(repository)
+        return next((p for r, p in self.builds.items() if folded(r) == wanted), self.build)
+
+
+@dataclass(frozen=True)
+class TrackedFiles:
+    """The source folders, the generated file patterns, and each language's extensions."""
+
+    folders: tuple[str, ...] = ()
+    generated: tuple[str, ...] = ()
+    languages: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+
+POLICY_FLAGS = ("creator_vote_counts", "reset_on_source_push", "block_last_pusher_vote")
+MERGE_LINES = {
+    "allow_squash": "allowSquash",
+    "allow_no_fast_forward": "allowNoFastForward",
+    "allow_rebase": "allowRebase",
+    "allow_rebase_merge": "allowRebaseMerge",
+}
+
+
+@dataclass(frozen=True)
+class SqlServer:
+    """A SQL Server and the way the kit signs in to it."""
+
+    server: str
+    port: int
+    authentication: str
+    user: str
+    password_variable: str
+
+
+@dataclass(frozen=True)
+class DesignDatabase:
+    """One database's design database and delivered database, on one SQL Server."""
+
+    place: SqlServer
+    designed: str
+    delivered: str
+    folders: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Settings:
+    """The values the settings file states, with their defaults."""
+
+    folder: Path
+    name: str
+    network: str
+    collection: str | None
+    project: str | None
+    token_variable: str
+    approved_state: str
+    output_folder: Path
+    export_type: str = ""
+    number_field: str = ""
+    reference_field: str = ""
+    category_field: str = ""
+    feature_type: str = "Feature"
+    design_document_field: str = ""
+    story_points_field: str = "Microsoft.VSTS.Scheduling.StoryPoints"
+    severity_field: str = "Microsoft.VSTS.Common.Severity"
+    defect_types: list[str] = field(default_factory=lambda: ["Bug"])
+    planned_increment_field: str = "Custom.PlannedProgramIncrement"
+    cause_field: str = "Custom.Cause"
+    board_priority_field: str = "Custom.BoardPriority"
+    found_in_release_field: str = "Custom.FoundInRelease"
+    proposed_fix_field: str = "Microsoft.VSTS.CMMI.ProposedFix"
+    workaround_field: str = "Custom.Workaround"
+    increments: dict[str, str] = field(default_factory=dict)
+    field_map: dict[str, str] = field(default_factory=dict)
+    categories: dict[str, str] = field(default_factory=dict)
+    repository: str | None = None
+    release_types: dict[str, str] = field(default_factory=dict)
+    release_leave_out: dict[str, list[str]] = field(default_factory=dict)
+    change_types: tuple[str, ...] = ("Feature",)
+    release_blocking: list[str] = field(default_factory=list)
+    release_blocking_levels: list[str] = field(default_factory=list)
+    service_request_type: str = ""
+    service_change_type: str = ""
+    service_field: str = ""
+    service_change_field: str = ""
+    service_board: list[str] = field(default_factory=list)
+    svd_sections_folder: str = ""
+    svd_title: str = "Software Version Description"
+    svd_system: str = ""
+    svd_markings: str = ""
+    svd_prepared_for: str = ""
+    svd_prepared_by: str = ""
+    svd_distribution: str = ""
+    svd_fields: list[str] = field(default_factory=list)
+    svd_tailored_out: list[str] = field(default_factory=list)
+    integration_branch: str = ""
+    release_branch: str = ""
+    more_repositories: dict[str, str] = field(default_factory=dict)
+    team_lead_group: str = "Team Leads"
+    project_lead_group: str = "Project Leads"
+    report_period_days: int = 90
+    tag_groups: list[str] = field(
+        default_factory=lambda: ["Build Engineers", "Configuration Management"]
+    )
+    unit_test_evidence: str = "unit test"
+    withdrawn_states: list[str] = field(default_factory=lambda: ["Removed"])
+    approvers: list[str] = field(default_factory=list)
+    approver_group: str = "Product Owners"
+    atc_evidence_store: str = ""
+    atc_requirements: str = ""
+    atc_requirement_field: str = ""
+    atc_sources_folders: list[str] = field(default_factory=list)
+    atc_specifications: dict[str, list[str]] = field(default_factory=dict)
+    manual: dict[str, str] = field(default_factory=dict)
+    manual_bash: dict[str, str] = field(default_factory=dict)
+    manual_powershell: dict[str, str] = field(default_factory=dict)
+    warehouse_server: str = ""
+    warehouse_port: int = 1433
+    warehouse_authentication: str = "sql"
+    warehouse_user: str = ""
+    warehouse_password_variable: str = "CM_WAREHOUSE_PASSWORD"
+    warehouse_cm_database: str = ""
+    warehouse_database: str = ""
+    warehouse_schema: str = "wh"
+    warehouse_rebuildable: bool = False
+    warehouse_rebuild_user: str = ""
+    warehouse_rebuild_password_variable: str = "CM_WAREHOUSE_REBUILD_PASSWORD"
+    document_contract: str = ""
+    policies: Policies | None = None
+    code_clone: str = ""
+    tracked_files: TrackedFiles | None = None
+    designs: dict[str, DesignDatabase] = field(default_factory=dict)
+
+    @property
+    def change_type_field(self) -> str:
+        """Return the Feature field with the change request's type, as intake.fields maps it."""
+        return self.field_map.get(self.category_field, "") if self.category_field else ""
+
+    def require_work_tracking(self) -> tuple[str, str]:
+        """Return the collection and project, or raise SettingMissing naming the first absent."""
+        if not self.collection:
+            raise SettingMissing("Settings file names no work_tracking.collection")
+        if not self.project:
+            raise SettingMissing("Settings file names no work_tracking.project")
+        return self.collection, self.project
+
+    def repositories(self) -> list[tuple[str, str]]:
+        """Return each repository with its integration branch, the code section's first."""
+        main = [(self.repository, self.integration_branch)] if self.repository else []
+        return [*main, *self.more_repositories.items()]
+
+    def branch_of(self, repository: str) -> str | None:
+        """Return a repository's integration branch, its name matched as the store matches it.
+
+        Outcomes: the branch of the repository whose name differs from the one given only in the
+        capitals of its letters A to Z, or not at all; None where the settings file names none.
+        """
+        wanted = folded(repository)
+        return next((b for r, b in self.repositories() if folded(r) == wanted), None)
+
+    def as_code(self, repository: str | None) -> "Settings":
+        """Return the settings with the repository named in the code section's place.
+
+        Outcomes: the settings as they are for no name or the code section's; for a further
+        repository, its name as the settings file spells it, its branch, the code section's
+        repository first among the further ones, and no release branch, which is the code
+        section's repository's; SettingMissing for a name the file lacks.
+        """
+        if repository is None or (
+            self.repository and folded(repository) == folded(self.repository)
+        ):
+            return self
+        found = next((r for r, _ in self.repositories() if folded(r) == folded(repository)), None)
+        if found is None:
+            raise SettingMissing(
+                f"Settings file names no repository {repository}; give code.repository or a name"
+                " under code.repositories"
+            )
+        rest = {r: b for r, b in self.repositories() if r != found}
+        return replace(
+            self,
+            repository=found,
+            integration_branch=self.more_repositories[found],
+            release_branch="",
+            more_repositories=rest,
+        )
+
+    def require_repository(self) -> str:
+        """Return the repository, or raise SettingMissing naming the absent code line."""
+        if not self.repository:
+            raise SettingMissing("Settings file names no code.repository")
+        if not self.integration_branch:
+            raise SettingMissing("Settings file names no code.integration_branch")
+        return self.repository
+
+    def require_service(self) -> None:
+        """Raise SettingMissing naming the first absent line that describes service work items."""
+        for line in ("request_type", "change_type", "service_field"):
+            if not getattr(self, "service_" + line.removeprefix("service_")):
+                raise SettingMissing(f"Settings file names no service.{line}")
+
+    @property
+    def warehouse_place(self) -> SqlServer:
+        """Return the warehouse's SQL Server and sign-in."""
+        return SqlServer(
+            self.warehouse_server,
+            self.warehouse_port,
+            self.warehouse_authentication,
+            self.warehouse_user,
+            self.warehouse_password_variable,
+        )
+
+    def require_design(self, name: str) -> DesignDatabase:
+        """Return the named database's designs section, or raise SettingMissing naming a gap."""
+        found = self.designs.get(name)
+        if found is None:
+            raise SettingMissing(f"Settings file names no designs.{name}")
+        for line, value in (
+            ("server", found.place.server),
+            ("designed", found.designed),
+            ("delivered", found.delivered),
+        ):
+            if not value:
+                raise SettingMissing(f"Settings file names no designs.{name}.{line}")
+        if found.place.authentication == "sql" and not found.place.user:
+            raise SettingMissing(f"Settings file names no designs.{name}.user")
+        return found
+
+    def require_folders(self, name: str) -> tuple[str, ...]:
+        """Return the named database's script folders, or raise SettingMissing naming a gap."""
+        found = self.require_design(name)
+        if not found.folders:
+            raise SettingMissing(f"Settings file names no designs.{name}.folders")
+        return found.folders
+
+    def require_warehouse(self) -> None:
+        """Raise SettingMissing naming the first absent line the warehouse commands need."""
+        for line in ("server", "cm_database"):
+            if not getattr(self, f"warehouse_{line}"):
+                raise SettingMissing(f"Settings file names no warehouse.{line}")
+        if self.warehouse_authentication == "sql" and not self.warehouse_user:
+            raise SettingMissing("Settings file names no warehouse.user")
+
+    def require_policies(self) -> Policies:
+        """Return the stated policies, or raise SettingMissing naming the section or its build."""
+        if self.policies is None:
+            raise SettingMissing(
+                "Settings file names no policies section; state the policies the branch has to"
+                " have, as the Settings File page gives them"
+            )
+        if not self.policies.build:
+            raise SettingMissing(
+                "Settings file names no policies.build; name the pipeline that validates pull"
+                " requests"
+            )
+        return self.policies
+
+    def require_intake(self) -> None:
+        """Raise SettingMissing naming the first absent line that describes the export."""
+        for line in ("export_type", "number_field", "reference_field"):
+            if not getattr(self, line):
+                raise SettingMissing(f"Settings file names no intake.{line}")
+
+
+KNOWN: dict[str, tuple[str, ...] | None] = {
+    "workspace": ("name", "network"),
+    "work_tracking": (
+        "collection",
+        "project",
+        "token_variable",
+        "approved_state",
+        "withdrawn_states",
+        "approvers",
+        "approver_group",
+        "design_document_field",
+        "story_points_field",
+        "severity_field",
+        "defect_types",
+        "change_types",
+        "planned_increment_field",
+        "increments",
+        "cause_field",
+        "board_priority_field",
+        "found_in_release_field",
+        "proposed_fix_field",
+        "workaround_field",
+    ),
+    "code": (
+        "repository",
+        "integration_branch",
+        "release_branch",
+        "repositories",
+        "team_lead_group",
+        "project_lead_group",
+        "tag_groups",
+        "report_period_days",
+        "unit_test_evidence",
+        "clone",
+    ),
+    "intake": (
+        "export_type",
+        "number_field",
+        "reference_field",
+        "category_field",
+        "feature_type",
+        "fields",
+        "categories",
+    ),
+    "release": ("blocking_categories", "blocking_levels", "types", "leave_out"),
+    "service": ("request_type", "change_type", "service_field", "change_field", "board"),
+    "svd": (
+        "sections_folder",
+        "title",
+        "system",
+        "markings",
+        "prepared_for",
+        "prepared_by",
+        "distribution",
+        "fields",
+        "tailored_out",
+    ),
+    "output": ("folder",),
+    "atc": (
+        "evidence_store",
+        "requirements",
+        "requirement_field",
+        "sources_folders",
+        "specifications",
+    ),
+    "warehouse": (
+        "server",
+        "port",
+        "authentication",
+        "user",
+        "password_variable",
+        "cm_database",
+        "database",
+        "schema",
+        "rebuildable",
+        "rebuild_user",
+        "rebuild_password_variable",
+    ),
+    "document": ("contract",),
+    "tracked_files": ("folders", "generated", "languages"),
+    "policies": (
+        "build",
+        "minimum_approver_count",
+        *POLICY_FLAGS,
+        *MERGE_LINES,
+        "required_reviewers",
+        "builds",
+    ),
+    "manual": None,
+    "designs": None,
+}
+DESIGN_LINES = (
+    "server",
+    "port",
+    "authentication",
+    "user",
+    "password_variable",
+    "designed",
+    "delivered",
+    "folders",
+)
+PLACEHOLDER = re.compile(r"(?<!\?P)<[a-z][a-z0-9-]*>")
+UNSAFE = '/\\:*?"<>|'
+
+
+def workspace_folder(option: str | None) -> Path:
+    """Return the workspace folder from the option, else CM_WORKSPACE, else the current folder."""
+    return Path(option or os.environ.get("CM_WORKSPACE") or Path.cwd()).absolute()
+
+
+def _required(table: dict[str, Any], section: str, key: str) -> str:
+    value = table.get(key)
+    if value is not None and not isinstance(value, str):
+        raise BadSettingsFile(f"Settings file {section}.{key} has to be text in quotation marks")
+    if not value or not value.strip():
+        raise SettingMissing(f"Settings file names no {section}.{key}")
+    return value.strip()
+
+
+def _web(address: str) -> bool:
+    """Return whether the text is an http or https address with a host and a usable port."""
+    if any(c.isspace() for c in address):
+        return False
+    try:
+        parts = urlsplit(address)
+        _ = parts.port
+    except ValueError:
+        return False
+    return parts.scheme in ("http", "https") and bool(parts.hostname)
+
+
+def chosen(given: str | None, environment: Mapping[str, str]) -> str | None:
+    """Return the repository a command reads: the one given, else the build's, else None.
+
+    Outcomes: Azure Pipelines sets TF_BUILD to True in a build and BUILD_REPOSITORY_NAME to the
+    repository it checked out, so a build's step reads its own repository with no option.
+    """
+    if given:
+        return given
+    if environment.get("TF_BUILD", "").lower() != "true":
+        return None
+    return environment.get("BUILD_REPOSITORY_NAME") or None
+
+
+def folded(name: str) -> str:
+    """Return a repository's name with A to Z in small letters, as the store folds a name."""
+    return name.translate(ASCII_SMALL)
+
+
+def unique(repository: str, branch: str, more: dict[str, str]) -> dict[str, str]:
+    """Return the further repositories, refusing a repository or a branch named twice."""
+    names = [repository, *more]
+    for index, named in enumerate(names):
+        if folded(named) in {folded(n) for n in names[:index]}:
+            raise BadSettingsFile(f"Settings file names the repository {named} twice")
+    branches = [branch, *more.values()]
+    for index, named in enumerate(branches):
+        if named in branches[:index]:
+            raise BadSettingsFile(
+                f"Settings file names the integration branch {named} twice;"
+                " give each repository a branch of its own"
+            )
+    return more
+
+
+def load(folder: Path) -> Settings:
+    """Read settings.toml into Settings; raises NoSettingsFile, BadSettingsFile, SettingMissing."""
+    path = folder / SETTINGS_FILE
+    if not path.is_file():
+        raise NoSettingsFile(f"No settings file: {path}")
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise BadSettingsFile(
+            f"Settings file {path} is not UTF-8 text; save it as UTF-8"
+        ) from error
+    return parse(text, path)
+
+
+START_LINES = (
+    ("workspace", "name"),
+    ("workspace", "network"),
+    ("work_tracking", "collection"),
+    ("work_tracking", "project"),
+    ("work_tracking", "token_variable"),
+    ("code", "repository"),
+    ("code", "integration_branch"),
+)
+
+
+def start_text(values: dict[str, str], manual: dict[str, str] | None = None) -> str:
+    """Return the settings file's text for the start lines and manual lines, one section each."""
+    sections: list[str] = []
+    for section in dict.fromkeys(name for name, _ in START_LINES):
+        lines = [
+            f"{line} = {json.dumps(values[line], ensure_ascii=False)}\n"
+            for name, line in START_LINES
+            if name == section and values.get(line)
+        ]
+        if lines:
+            sections.append(f"[{section}]\n" + "".join(lines))
+    if manual:
+        lines = [
+            f"{name} = {json.dumps(value, ensure_ascii=False)}\n" for name, value in manual.items()
+        ]
+        sections.append("[manual]\n" + "".join(lines))
+    return "\n".join(sections)
+
+
+def write_start(folder: Path, text: str) -> Path:
+    """Write the settings file as UTF-8 with newline ends; raises SettingsFileExists."""
+    path = folder / SETTINGS_FILE
+    try:
+        with path.open("x", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+    except FileExistsError as error:
+        raise SettingsFileExists(f"{path} exists; start never writes over it") from error
+    return path
+
+
+def parse(body: str, path: Path) -> Settings:
+    """Read a settings file's text into Settings for the folder the path is in."""
+    folder = path.parent
+    try:
+        data = tomllib.loads(body)
+    except tomllib.TOMLDecodeError as error:
+        advice = (
+            "; write a Windows path with forward slashes, or in single quotation marks"
+            if "\\" in str(error)
+            else ""
+        )
+        raise BadSettingsFile(f"Settings file {path} is not valid TOML: {error}{advice}") from error
+
+    def table(name: str, inside: dict[str, Any] | None = None, within: str = "") -> dict[str, Any]:
+        found = (data if inside is None else inside).get(name, {})
+        if not isinstance(found, dict):
+            raise BadSettingsFile(f"Settings file {within}{name} has to be a section of lines")
+        return found
+
+    def text(section: str, lines: dict[str, Any], key: str) -> str:
+        found = lines.get(key)
+        if found is None:
+            return ""
+        if not isinstance(found, str):
+            raise BadSettingsFile(
+                f"Settings file {section}.{key} has to be text in quotation marks"
+            )
+        if (section != "output" and "<" in found and ">" in found) or PLACEHOLDER.search(found):
+            raise BadSettingsFile(
+                f"Settings file {section}.{key} still has its angle brackets; type your own value"
+            )
+        if any(ord(c) < 32 for c in found):
+            raise BadSettingsFile(
+                f"Settings file {section}.{key} has a tab or a line end in it, which a backslash"
+                " in double quotation marks can make; write a Windows path with forward slashes,"
+                " or in single quotation marks"
+            )
+        return found.strip()
+
+    def filled(section: str, key: str, values: list[str]) -> None:
+        if any(PLACEHOLDER.search(value) for value in values):
+            raise BadSettingsFile(
+                f"Settings file {section}.{key} still has its angle brackets; type your own value"
+            )
+
+    def texts(section: str, lines: dict[str, Any], key: str) -> list[str]:
+        found = lines.get(key)
+        if found is None:
+            return []
+        if not isinstance(found, list) or not all(isinstance(one, str) for one in found):
+            raise BadSettingsFile(
+                f"Settings file {section}.{key} has to be a list in square brackets,"
+                " each value in quotation marks"
+            )
+        filled(section, key, found)
+        return list(found)
+
+    def pairs(section: str, lines: dict[str, Any]) -> dict[str, str]:
+        for key, found in lines.items():
+            if not isinstance(found, str):
+                raise BadSettingsFile(
+                    f"Settings file {section}.{key} has to be text in quotation marks"
+                )
+        for key, found in lines.items():
+            filled(section, str(key), [str(key), str(found)])
+        return {str(key): str(found) for key, found in lines.items()}
+
+    for section, lines in data.items():
+        if section not in KNOWN:
+            raise BadSettingsFile(f"Settings file has no section {section}")
+        allowed = KNOWN[section]
+        if isinstance(lines, dict) and allowed is not None:
+            for key in lines:
+                if key not in allowed:
+                    raise BadSettingsFile(f"Settings file has no line {section}.{key}")
+    workspace = table("workspace")
+    tracking = table("work_tracking")
+    output = table("output")
+    intake = table("intake")
+    code = table("code")
+    release = table("release")
+    service = table("service")
+    svd = table("svd")
+    manual = table("manual")
+    atc = table("atc")
+    warehouse = table("warehouse")
+    document = table("document")
+    bash = table("bash", manual, "manual.")
+    powershell = table("powershell", manual, "manual.")
+    named = table("specifications", atc, "atc.")
+    specifications = {str(name): texts("atc.specifications", named, name) for name in named}
+    withdrawn = texts("work_tracking", tracking, "withdrawn_states")
+    change_types = tuple(texts("work_tracking", tracking, "change_types")) or ("Feature",)
+    leaving = table("leave_out", release, "release.")
+    leave_out = {str(kind): texts("release.leave_out", leaving, kind) for kind in leaving}
+    for key in ("name", "network"):
+        filled("workspace", key, [str(workspace.get(key, ""))])
+        if any(c in UNSAFE or ord(c) < 32 for c in str(workspace.get(key, ""))):
+            raise BadSettingsFile(
+                f"Settings file workspace.{key} has a character a filename cannot have"
+            )
+    address = text("work_tracking", tracking, "collection")
+    if address and not _web(address):
+        raise BadSettingsFile(
+            "Settings file work_tracking.collection has to be a web address that starts with"
+            " http:// or https:// and has no space"
+        )
+    port = _port("warehouse", warehouse)
+    period_days = code.get("report_period_days", 90)
+    if isinstance(period_days, bool) or not isinstance(period_days, int) or period_days < 1:
+        raise BadSettingsFile(
+            "Settings file code.report_period_days has to be a whole number of days from 1"
+        )
+    rebuildable = warehouse.get("rebuildable", False)
+    if not isinstance(rebuildable, bool):
+        raise BadSettingsFile("Settings file warehouse.rebuildable has to be true or false")
+    sign_in = _sign_in("warehouse", text("warehouse", warehouse, "authentication"))
+    designs = {}
+    for name in table("designs"):
+        section = f"designs.{name}"
+        lines = table(str(name), table("designs"), "designs.")
+        for key in lines:
+            if key not in DESIGN_LINES:
+                raise BadSettingsFile(f"Settings file has no line {section}.{key}")
+        place = SqlServer(
+            text(section, lines, "server"),
+            _port(section, lines),
+            _sign_in(section, text(section, lines, "authentication")),
+            text(section, lines, "user"),
+            text(section, lines, "password_variable") or "CM_DESIGN_PASSWORD",
+        )
+        folders = tuple(
+            f.replace("\\", "/").removeprefix("./").strip("/")
+            for f in texts(section, lines, "folders")
+        )
+        if any(not folder for folder in folders):
+            raise BadSettingsFile(
+                f"Settings file {section}.folders has an empty folder; name each folder"
+                " from the top of the repository"
+            )
+        designs[str(name)] = DesignDatabase(
+            place,
+            text(section, lines, "designed"),
+            text(section, lines, "delivered"),
+            folders,
+        )
+    cm_database = text("warehouse", warehouse, "cm_database")
+    out = text("output", output, "folder") or "output"
+    if Path(out).is_absolute() or ".." in Path(out).parts:
+        raise BadSettingsFile(
+            "Settings file output.folder has to be a folder under the workspace folder"
+        )
+    made = Settings(
+        folder=folder,
+        name=_required(workspace, "workspace", "name"),
+        network=_required(workspace, "workspace", "network"),
+        collection=text("work_tracking", tracking, "collection") or None,
+        project=text("work_tracking", tracking, "project") or None,
+        token_variable=text("work_tracking", tracking, "token_variable") or "CM_TOKEN",
+        approved_state=text("work_tracking", tracking, "approved_state") or "Approved",
+        output_folder=folder / (text("output", output, "folder") or "output"),
+        export_type=text("intake", intake, "export_type"),
+        number_field=text("intake", intake, "number_field"),
+        reference_field=text("intake", intake, "reference_field"),
+        category_field=text("intake", intake, "category_field"),
+        feature_type=text("intake", intake, "feature_type") or "Feature",
+        field_map=pairs("intake.fields", table("fields", intake, "intake.")),
+        categories=_categories(pairs("intake.categories", table("categories", intake, "intake."))),
+        repository=text("code", code, "repository") or None,
+        release_types=pairs("release.types", table("types", release, "release.")),
+        release_blocking=texts("release", release, "blocking_categories"),
+        release_blocking_levels=texts("release", release, "blocking_levels"),
+        release_leave_out=leave_out,
+        change_types=change_types,
+        service_request_type=text("service", service, "request_type"),
+        service_change_type=text("service", service, "change_type"),
+        service_field=text("service", service, "service_field"),
+        service_change_field=text("service", service, "change_field"),
+        service_board=texts("service", service, "board"),
+        svd_sections_folder=text("svd", svd, "sections_folder"),
+        svd_title=text("svd", svd, "title") or "Software Version Description",
+        svd_system=text("svd", svd, "system"),
+        svd_markings=text("svd", svd, "markings"),
+        svd_prepared_for=text("svd", svd, "prepared_for"),
+        svd_prepared_by=text("svd", svd, "prepared_by"),
+        svd_distribution=text("svd", svd, "distribution"),
+        svd_fields=texts("svd", svd, "fields"),
+        svd_tailored_out=texts("svd", svd, "tailored_out"),
+        integration_branch=text("code", code, "integration_branch"),
+        release_branch=text("code", code, "release_branch"),
+        team_lead_group=text("code", code, "team_lead_group") or "Team Leads",
+        project_lead_group=text("code", code, "project_lead_group") or "Project Leads",
+        report_period_days=period_days,
+        tag_groups=texts("code", code, "tag_groups")
+        if "tag_groups" in code
+        else ["Build Engineers", "Configuration Management"],
+        unit_test_evidence=text("code", code, "unit_test_evidence") or "unit test",
+        more_repositories=unique(
+            text("code", code, "repository"),
+            text("code", code, "integration_branch"),
+            pairs("code.repositories", table("repositories", code, "code.")),
+        ),
+        withdrawn_states=withdrawn if "withdrawn_states" in tracking else ["Removed"],
+        approvers=texts("work_tracking", tracking, "approvers"),
+        approver_group=text("work_tracking", tracking, "approver_group") or "Product Owners",
+        design_document_field=text("work_tracking", tracking, "design_document_field"),
+        story_points_field=text("work_tracking", tracking, "story_points_field")
+        or "Microsoft.VSTS.Scheduling.StoryPoints",
+        severity_field=text("work_tracking", tracking, "severity_field")
+        or "Microsoft.VSTS.Common.Severity",
+        defect_types=texts("work_tracking", tracking, "defect_types") or ["Bug"],
+        planned_increment_field=text("work_tracking", tracking, "planned_increment_field")
+        or "Custom.PlannedProgramIncrement",
+        cause_field=text("work_tracking", tracking, "cause_field") or "Custom.Cause",
+        board_priority_field=text("work_tracking", tracking, "board_priority_field")
+        or "Custom.BoardPriority",
+        found_in_release_field=text("work_tracking", tracking, "found_in_release_field")
+        or "Custom.FoundInRelease",
+        proposed_fix_field=text("work_tracking", tracking, "proposed_fix_field")
+        or "Microsoft.VSTS.CMMI.ProposedFix",
+        workaround_field=text("work_tracking", tracking, "workaround_field") or "Custom.Workaround",
+        increments=pairs(
+            "work_tracking.increments", table("increments", tracking, "work_tracking.")
+        ),
+        atc_evidence_store=text("atc", atc, "evidence_store"),
+        atc_requirements=text("atc", atc, "requirements"),
+        atc_requirement_field=text("atc", atc, "requirement_field"),
+        atc_sources_folders=texts("atc", atc, "sources_folders"),
+        atc_specifications=specifications,
+        manual=pairs(
+            "manual", {k: v for k, v in manual.items() if k not in ("bash", "powershell")}
+        ),
+        manual_bash=pairs("manual.bash", bash),
+        manual_powershell=pairs("manual.powershell", powershell),
+        warehouse_server=text("warehouse", warehouse, "server"),
+        warehouse_port=port,
+        warehouse_authentication=sign_in,
+        warehouse_user=text("warehouse", warehouse, "user"),
+        warehouse_password_variable=text("warehouse", warehouse, "password_variable")
+        or "CM_WAREHOUSE_PASSWORD",
+        warehouse_cm_database=cm_database,
+        warehouse_database=text("warehouse", warehouse, "database") or cm_database,
+        warehouse_schema=text("warehouse", warehouse, "schema") or "wh",
+        warehouse_rebuildable=rebuildable,
+        warehouse_rebuild_user=text("warehouse", warehouse, "rebuild_user"),
+        warehouse_rebuild_password_variable=text(
+            "warehouse", warehouse, "rebuild_password_variable"
+        )
+        or "CM_WAREHOUSE_REBUILD_PASSWORD",
+        document_contract=text("document", document, "contract"),
+        policies=_policies(data["policies"]) if "policies" in data else None,
+        code_clone=text("code", code, "clone"),
+        tracked_files=_tracked(data["tracked_files"]) if "tracked_files" in data else None,
+        designs=designs,
+    )
+    if made.policies is None or not made.policies.builds:
+        return made
+    return replace(made, policies=replace(made.policies, builds=_named(made, made.policies.builds)))
+
+
+def _named(made: Settings, builds: dict[str, str]) -> dict[str, str]:
+    """Return the builds lines with each repository spelled as the code sections spell it.
+
+    Outcomes: BadSettingsFile naming a repository neither code section names.
+    """
+    found: dict[str, str] = {}
+    for repository, pipeline in builds.items():
+        spelled = next((r for r, _ in made.repositories() if folded(r) == folded(repository)), None)
+        if spelled is None:
+            raise BadSettingsFile(
+                f"Settings file policies.builds names the repository {repository},"
+                " which neither code section names"
+            )
+        found[spelled] = pipeline
+    return found
+
+
+def _port(section: str, lines: dict[str, Any]) -> int:
+    port = lines.get("port", 1433)
+    if not isinstance(port, int) or isinstance(port, bool) or not 0 < port < 65536:
+        raise BadSettingsFile(f"Settings file {section}.port has to be a whole number, 1 to 65535")
+    return port
+
+
+def _sign_in(section: str, given: str) -> str:
+    sign_in = given or "sql"
+    if sign_in not in ("sql", "windows"):
+        raise BadSettingsFile(
+            f"Settings file {section}.authentication has to be sql or windows, not {sign_in}"
+        )
+    return sign_in
+
+
+def _categories(lines: dict[str, str]) -> dict[str, str]:
+    """Return each CR Type's category in capitals; raise BadSettingsFile for one not ER or DR."""
+    for kind, category in lines.items():
+        if category.upper() not in ("ER", "DR"):
+            raise BadSettingsFile(f'Settings file intake.categories."{kind}" has to be ER or DR')
+    return {kind: category.upper() for kind, category in lines.items()}
+
+
+def _tracked(lines: Any) -> TrackedFiles:
+    """Read the tracked files section; raise BadSettingsFile naming a value of the wrong kind."""
+    if not isinstance(lines, dict):
+        raise BadSettingsFile("Settings file tracked_files has to be a section of lines")
+
+    def listed(name: str, found: Any) -> tuple[str, ...]:
+        if not isinstance(found, list) or not all(isinstance(one, str) for one in found):
+            raise BadSettingsFile(
+                f"Settings file {name} has to be a list in square brackets,"
+                " each value in quotation marks"
+            )
+        return tuple(found)
+
+    languages = lines.get("languages", {})
+    if not isinstance(languages, dict):
+        raise BadSettingsFile("Settings file tracked_files.languages has to be a section of lines")
+    folders = tuple(
+        f.replace("\\", "/").removeprefix("./").strip("/")
+        for f in listed("tracked_files.folders", lines.get("folders", []))
+    )
+    if any(not folder for folder in folders):
+        raise BadSettingsFile(
+            "Settings file tracked_files.folders has an empty folder; name each folder"
+            " from the top of the repository"
+        )
+    named = {
+        str(name): listed(f"tracked_files.languages.{name}", extensions)
+        for name, extensions in languages.items()
+    }
+    for name, extensions in named.items():
+        for extension in extensions:
+            if not extension.startswith("."):
+                raise BadSettingsFile(
+                    f'Settings file tracked_files.languages.{name} extension "{extension}"'
+                    f' has no dot; write ".{extension}"'
+                )
+    return TrackedFiles(
+        folders=folders,
+        generated=listed("tracked_files.generated", lines.get("generated", [])),
+        languages=named,
+    )
+
+
+def _policies(lines: Any) -> Policies:
+    """Read the policies section; raise BadSettingsFile naming a line of the wrong kind."""
+    if not isinstance(lines, dict):
+        raise BadSettingsFile("Settings file policies has to be a section of lines")
+    build = lines.get("build", "")
+    if not isinstance(build, str):
+        raise BadSettingsFile("Settings file policies.build has to be text in quotation marks")
+    if PLACEHOLDER.search(build):
+        raise BadSettingsFile(
+            "Settings file policies.build still has its angle brackets; type your own value"
+        )
+    count = lines.get("minimum_approver_count", 1)
+    if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        raise BadSettingsFile(
+            "Settings file policies.minimum_approver_count has to be a whole number, 1 or more"
+        )
+    for line in (*POLICY_FLAGS, *MERGE_LINES):
+        if line in lines and not isinstance(lines[line], bool):
+            raise BadSettingsFile(f"Settings file policies.{line} has to be true or false")
+    builds = lines.get("builds", {})
+    if not isinstance(builds, dict) or not all(isinstance(p, str) for p in builds.values()):
+        raise BadSettingsFile(
+            "Settings file policies.builds has to be lines of a repository's name and its"
+            " pipeline's name, each in quotation marks"
+        )
+    if any(PLACEHOLDER.search(p) for p in builds.values()):
+        raise BadSettingsFile(
+            "Settings file policies.builds still has its angle brackets; type your own value"
+        )
+    return Policies(
+        builds={r: p.strip() for r, p in builds.items()},
+        build=build.strip(),
+        minimum_approver_count=count,
+        **{line: lines[line] for line in POLICY_FLAGS if line in lines},
+        merge_strategy={name: lines[line] for line, name in MERGE_LINES.items() if line in lines},
+        required_reviewers=[_reviewer(one) for one in lines.get("required_reviewers", [])],
+    )
+
+
+def _reviewer(lines: Any) -> RequiredReviewer:
+    """Read one required reviewer; raise BadSettingsFile naming what is wrong with it."""
+    within = "Settings file policies.required_reviewers"
+    if not isinstance(lines, dict):
+        raise BadSettingsFile(f"{within} has to be written as [[policies.required_reviewers]]")
+    for key in lines:
+        if key not in ("group", "filename_patterns"):
+            raise BadSettingsFile(f"{within} has no line {key}")
+    group = lines.get("group")
+    if not isinstance(group, str) or not group.strip():
+        raise BadSettingsFile(f"{within} names no group; give the group's name in quotation marks")
+    if PLACEHOLDER.search(group):
+        raise BadSettingsFile(f"{within} still has its angle brackets; type your own value")
+    patterns = lines.get("filename_patterns", [])
+    if not isinstance(patterns, list) or not all(isinstance(p, str) for p in patterns):
+        raise BadSettingsFile(
+            f"{within}.filename_patterns has to be a list in square brackets,"
+            " each path in quotation marks"
+        )
+    return RequiredReviewer(group.strip(), tuple(patterns))
