@@ -72,37 +72,37 @@ PowerShell prints no line. Bash prints no line.
 
 ### Copy ATC's Wheel Folder For Bravo (A)
 
-Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. Where Bravo's version is Alpha's, the copy has them already, and the download prints that each is saved already. Then try the copy with no package index, at Bravo's version.
+Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The folder contains the ATC build wheel, whose version has a `+`, rather than the separate release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download prints that each is saved already. Then try the copy with no package index, at Bravo's version.
 
 PowerShell:
 
 ```powershell
 Copy-Item -Recurse <atc-wheel-folder> <items-folder>\atc-wheels
-py -m pip download -d <items-folder>\atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>\atc-wheels\atc-<atc-release>-py3-none-any.whl pre-commit
-py -m pip install --dry-run --ignore-installed --no-index --find-links <items-folder>\atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>\atc-wheels\atc-<atc-release>-py3-none-any.whl <additions-package> pre-commit
+py -m pip download -d <items-folder>\atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>\atc-wheels\atc-<atc-build>-py3-none-any.whl pre-commit
+py -m pip install --dry-run --ignore-installed --no-index --find-links <items-folder>\atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>\atc-wheels\atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
 ```
 
 Bash:
 
 ```bash
 cp -r <atc-wheel-folder> <items-folder>/atc-wheels
-py -m pip download -d <items-folder>/atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>/atc-wheels/atc-<atc-release>-py3-none-any.whl pre-commit
-py -m pip install --dry-run --ignore-installed --no-index --find-links <items-folder>/atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>/atc-wheels/atc-<atc-release>-py3-none-any.whl <additions-package> pre-commit
+py -m pip download -d <items-folder>/atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>/atc-wheels/atc-<atc-build>-py3-none-any.whl pre-commit
+py -m pip install --dry-run --ignore-installed --no-index --find-links <items-folder>/atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>/atc-wheels/atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
 ```
 
-The download's last line starts with `Successfully downloaded`. The try's last line starts with `Would install`, and names ATC, your additions, and `pre-commit`. A copy that lacks a wheel ends with `No matching distribution found for` and the package's name. Run the download again with that package's name added.
+The download's last line starts with `Successfully downloaded`. The try's last line starts with `Would install`, and names your ATC build, your additions, and `pre-commit`. A copy that lacks a wheel ends with `No matching distribution found for` and the package's name. Run the download again with that package's name added.
 
 ### Download The Agent Package (A)
 
 Download the build agent's package for Windows, at the version Bravo's server names. Read the version on Bravo's server first: in a browser on Bravo, open the collection, select Collection settings, then Agent pools, then a pool, then New agent, and read the version on the Windows tab. The task that writes the bill of materials needs version 3.232.1 or later. On Alpha, open the same page of Alpha's server, select the Windows tab, then Download, and save the file, `vsts-agent-win-x64-<agent-version>.zip`, in `<items-folder>\agent`. Where Alpha's server names another version, download that version from the releases of the azure-pipelines-agent project on GitHub.
 
-### Download The SBOM Tool (A)
+### Confirm The SBOM Tool On Bravo (A/B)
 
-Download Microsoft's `sbom-tool` program, which the media build runs to write the bill of materials, from the releases of the sbom-tool project on GitHub. Take `sbom-tool-win-x64.exe` for a Windows agent, and save it in `<items-folder>\sbom`. On Bravo the agent cannot download it, so [Build Agent](Build-Agent.md) places it in the agent's tools folder.
+The SBOM executable is already installed on Bravo's build agent. The transfer does not need another copy. The expected path is `<agent-folder>\_work\_tool\sbom-tool.exe`. [Build Agent](Build-Agent.md) gives the path and the check.
 
-### Download The SBOM Extension (A)
+### Confirm The SBOM Extension In The Collection (A/B)
 
-Download the `.vsix` file of the SBOM Tool extension, whose publisher is `rhyskoedijk`, from its page on the Visual Studio Marketplace, and save it in `<items-folder>\sbom`. Bravo's server cannot reach the Marketplace, so a collection administrator uploads the file there, as [Pipelines](Pipelines.md) gives under Add The Bill Of Materials To The Media Build.
+The SBOM Tool extension, published by `rhyskoedijk`, is already installed in the Azure DevOps Server collection. The transfer does not need another `.vsix` file. Confirm it under Collection settings, then Extensions, before the media build uses `sbom-tool@1`, as [Pipelines](Pipelines.md) gives under Add The Bill Of Materials To The Media Build.
 
 ### List The Files (A)
 
@@ -227,10 +227,6 @@ cm transfer receive <arrival-folder>/<manifest-file-name> <arrival-folder> --rec
 ```
 
 The kit prints `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`.
-
-### Put The Zarf Package On The Machine (B)
-
-Put the Zarf package, from which Bravo installs ATC, on the computer. The configuration management lead names what is in the package and where it comes from. No kit has these commands yet.
 
 ## Check
 

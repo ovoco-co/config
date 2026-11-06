@@ -28,20 +28,20 @@ The diff shows the lines that changed. Once the path lines are out of it, commit
 
 ### Give A Pipeline Another Pool (A/B)
 
-Where the agent moved to another pool, change the pool's name on the pipeline file's `pool` line, or the `agentPool` variable of the ATC pipeline, by a pull request as above. Once it completes, give the pipeline its right to use the new pool. `<pipeline-file>` is the pipeline's file, such as `cm-pipeline.yml`.
+Where the agent moved to another pool, change the pool's name on the pipeline file's `pool` line, or the `agentPool` variable of the ATC pipeline, by a pull request as above. Once it completes, give the pipeline its right to use the new pool. `<pull-requests-pipeline-file>` is the pipeline's file, such as `cm-pipeline.yml`.
 
 PowerShell:
 
 ```powershell
 cd <workspace-folder>
-cm pipeline create --branch <integration-branch> --file <pipeline-file> --write
+cm pipeline create --branch <integration-branch> --file <pull-requests-pipeline-file> --write
 ```
 
 Bash:
 
 ```bash
 cd <workspace-folder>
-cm pipeline create --branch <integration-branch> --file <pipeline-file> --write
+cm pipeline create --branch <integration-branch> --file <pull-requests-pipeline-file> --write
 ```
 
 The pipeline and its trigger read `present`, and the new pool reads `added`. A further repository's pipeline takes `--repository <further-repository>` after `create`, and the media build `--name <pipeline-name>`.

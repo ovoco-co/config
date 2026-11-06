@@ -15,9 +15,7 @@ The `Bash:` blocks are for Git Bash on Windows, where an environment's programs 
 | `<additions-package>` | The name of the package of your additions, as the name of its wheel in ATC's wheel folder gives it, up to its first `-` |
 | `<arrival-folder>` | On Bravo, the folder the receiver copied the first transfer's files into |
 
-## Steps
-
-### Build cm-kit's Wheel Folder (A)
+## Build cm-kit's Wheel Folder (A)
 
 Build cm-kit's wheel from its clone, and put it in cm-kit's wheel folder with the wheel of `python-tds`. `python-tds` is the client the kits reach SQL Server with, and the one package cm-kit installs with. The build fetches `setuptools`, the tool that makes the wheel, from a package index. Where Alpha reaches its own index and not the internet, add `--index-url <index-address>` to the build command and to the download command. The `Remove-Item` and `rm` lines delete what an earlier build left in the clone, which Windows refuses to let a new build write over.
 
@@ -47,7 +45,7 @@ py -m pip download python-tds --only-binary=:all: --dest <wheel-folder>
 
 The build ends with `Successfully built cm-kit`, and the download with `Successfully downloaded python-tds`. The folder then has `cm_kit-<version>-py3-none-any.whl` and a wheel whose name starts with `python_tds`. A name that ends in `none-any.whl` installs on Windows and on Linux.
 
-### Build CMDB-kit's Wheel Folder (A)
+## Build CMDB-kit's Wheel Folder (A)
 
 Build CMDB-kit's wheel into its own wheel folder, with the wheel of `python-tds` beside it. The wheel contains CMDB-kit's model, so its workspace needs no model folder. Add `--index-url <index-address>` as for cm-kit.
 
@@ -69,7 +67,7 @@ py -m pip download python-tds --only-binary=:all: --dest <cmdb-wheel-folder>
 
 The folder then has `cmdb_kit-<version>-py3-none-any.whl` and the wheel of `python-tds`.
 
-### Make ATC's Build Environment (A)
+## Make ATC's Build Environment (A)
 
 Make the Python environment ATC's build uses, in the additions' clone. The build writes ATC's schema files with a Python that has the packages ATC needs. These commands read the names of those packages from ATC's `pyproject.toml` and install them in `.venv`. ATC itself stays out of `.venv`, since the build reads ATC from `<atc-source>`, and an install of ATC from that folder leaves files in it that stop the build. The last line lets Git write the long file names in ATC's test data. Do this once for the clone, and again where `.venv` was deleted or ATC's release changed.
 
@@ -95,7 +93,31 @@ git -C <atc-source> config core.longpaths true
 
 The install ends with `Successfully installed`, naming `pydantic` and `lxml` among the packages.
 
-### Build The ATC Wheels (A)
+## Reset A Stopped ATC Build
+
+Do this before you build the ATC wheels a second time, after a build stopped. A stopped build can leave files that stop the next one: the two output folders with an earlier wheel in them, a working copy Git began to make and did not finish, and `atc.egg-info` in `<atc-source>`, which an install of ATC from that folder leaves.
+
+PowerShell:
+
+```powershell
+cd <additions-clone>
+if (Test-Path <atc-source>\atc.egg-info) { Remove-Item -Recurse -Force <atc-source>\atc.egg-info }
+if (Test-Path release-wheel) { Remove-Item -Recurse -Force release-wheel }
+if (Test-Path build-wheel) { Remove-Item -Recurse -Force build-wheel }
+git -C <atc-source> worktree prune
+```
+
+Bash:
+
+```bash
+cd <additions-clone>
+rm -rf <atc-source>/atc.egg-info release-wheel build-wheel
+git -C <atc-source> worktree prune
+```
+
+The commands print no line. Where ATC is installed in `.venv`, delete `.venv` too, and make it again under Make ATC's Build Environment. Then build under Build The ATC Wheels.
+
+## Build The ATC Wheels (A)
 
 Build ATC's release wheel and your build's wheel, each into a folder of its own, and copy both into ATC's wheel folder. ATC's wheel folder is apart from the kits' wheel folders. The build script names the wheel it built by looking in its output folder, so it needs an empty one each time, and Start The Build Again, under Failures, clears them after a build that stopped. Run the whole block each time, from its first line. `SCHEMA_PYTHON` names the build environment's Python, and `$source` turns the backslashes of `<atc-source>` into forward slashes, since the Bash the script runs in drops a backslash. Both last only for the window they are set in. The build works from a folder named `atc-` and the version beside `<atc-source>`, and makes it where it is missing.
 
@@ -124,7 +146,7 @@ cp release-wheel/atc-*.whl build-wheel/atc-*.whl <atc-wheel-folder>
 
 Each build ends with a line that starts `OK: atc-`, names the wheel, and says it has the schema files and the package data files.
 
-### Build The Additions Wheel (A)
+## Build The Additions Wheel (A)
 
 Build the wheel of your additions into ATC's wheel folder.
 
@@ -142,7 +164,7 @@ py -m pip wheel --no-deps -w <atc-wheel-folder> ./lab
 
 The last line starts with `Successfully built`.
 
-### Download ATC's Packages (A)
+## Download ATC's Packages (A)
 
 Download the packages ATC needs, with `pre-commit`, into ATC's wheel folder. Some are compiled, so each comes in a version for each operating system and Python version. Download the ones for the computers that install from this folder: here, Alpha's Windows computers at Alpha's Python version. Bravo's are downloaded for Bravo's version, under [Closed Network Files](Closed-Network-Files.md). Run the command once for each Python version those computers have.
 
@@ -160,7 +182,7 @@ py -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <
 
 The last line starts with `Successfully downloaded`. A package with compiled parts has a name that ends in `win_amd64` and has `cp314` in it for Python 3.14, or `cp312` for 3.12. For Linux computers, give `--platform manylinux_2_17_x86_64` in place of `win_amd64`.
 
-### Try ATC's Folder Without An Index (A)
+## Try ATC's Folder Without An Index (A)
 
 Check that ATC's wheel folder installs with no package index. With `--dry-run` the command leaves the computer as it was, and prints what it would install. Give the `--platform` and `--python-version` of the download.
 
@@ -178,7 +200,7 @@ py -m pip install --dry-run --ignore-installed --no-index --find-links <atc-whee
 
 The last line starts with `Would install`, and names ATC, your additions, and `pre-commit` among the packages. A folder that lacks a wheel ends with `No matching distribution found for` and the package's name. Download that package under Download ATC's Packages, and try again.
 
-### Put The Files In Place (B)
+## Put The Files In Place (B)
 
 Copy the wheel folders and the two manuals from the arrival folder of the first transfer to the folders of the layout. The receiver has checked the manifest's hash already, as [Closed Network Files](Closed-Network-Files.md) gives under Check The Manifest's Hash. Each manual goes where its clone would be on Alpha, so the folder placeholders fill the same on both domains.
 
@@ -202,7 +224,7 @@ cp -r <arrival-folder>/cmdb-kit-docs <cmdb-kit-folder>/docs
 
 `C:\cm\kits` then has the three wheel folders, and `<kit-repository>\docs` and `<cmdb-kit-folder>\docs` each have `Manual.md` at their top.
 
-### Install cm-kit (A/B)
+## Install cm-kit (A/B)
 
 Make cm-kit's environment and install cm-kit from its wheel folder. An environment is a folder with its own copy of Python, so each kit's install stays apart. `--no-index` tells `pip` to read the wheel folder and leave the network alone. `pip` installs cm-kit and, from the same folder, `python-tds`.
 
@@ -224,7 +246,7 @@ py -m venv <kit-env>
 
 The install ends with a line that starts `Successfully installed` and names `cm-kit` and `python-tds`, each with its version. The last command prints `cm` and the kit's version.
 
-### Install CMDB-kit (A/B)
+## Install CMDB-kit (A/B)
 
 Make CMDB-kit's environment, apart from cm-kit's, and install CMDB-kit from its wheel folder. Each command takes full paths, so run them from any folder.
 
@@ -246,7 +268,7 @@ py -m venv <cmdb-env>
 
 The install ends with `Successfully installed cmdb-kit-` and the version, then `python-tds-` and its version. The help lists CMDB-kit's modules, `start` and `tables` among them.
 
-### Install ATC And The Additions (A)
+## Install ATC And The Additions (A)
 
 Install your ATC build with the packages it needs, then your additions with `pre-commit`, into ATC's environment. The ATC build wheel includes the same dependency metadata as the release wheel, so the release wheel is not required in the wheel folder. ATC's environment is apart from `.venv` in the additions' clone, which has only what the build needs. First list the folder's ATC wheels, and read your values from their names: `<atc-build>` is the highest version with a `+`, and `<additions-package>` is the other file that starts with `atc`, up to its first `-`. Where an environment is at `<atc-env>` from an earlier install, delete it before installing, since an earlier additions package under another name puts its files in the same place.
 
@@ -274,15 +296,7 @@ py -<python-version> -m venv <atc-env>
 
 The first install ends with `Successfully installed` and names ATC's release. The second prints `Successfully uninstalled atc-<atc-release>`, then `Successfully installed atc-<atc-build>`. The third ends with `Successfully installed` and names your additions and `pre-commit`.
 
-### Install ATC From The Zarf Package (B)
-
-Install ATC from its Zarf package. The configuration management lead names what is in the package, which build of ATC it is, and how it runs. No kit has these commands yet.
-
-### Install The Additions On Bravo (B)
-
-Install the additions where ATC from the Zarf package runs. Where that ATC is a Python environment on the computer, install into it as under Install ATC And The Additions, from the third install command, with `<atc-env>` as that environment. Where it runs in a container, the additions go into the container, and the configuration management lead names how. No kit has the container's commands yet.
-
-### Put The Commands On The Path (A/B)
+## Put The Commands On The Path (A/B)
 
 Put the three environments' `Scripts` folders at the front of the terminal's path, so that `cm`, `cmdb`, `atc`, and `atc-lab` each come from their own environment. Activating one environment's script switches off the one active before it, so one path line serves the three kits. The line lasts for the window. Put it in your PowerShell profile, the file `$PROFILE` names, or in `~/.bashrc` for Git Bash, to have it in each window you open.
 
@@ -319,32 +333,45 @@ cm --version
 cmdb --help
 atc-lab version
 ```
+## Start The Installed Environments And Agent (A)
 
-`cm --version` prints `cm` and the kit's version. `cmdb --help` lists CMDB-kit's modules. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes, as [Kit Upgrades](Kit-Upgrades.md) gives. A wheel built before a module was added installs a kit without that module's commands.
+Only after the environments have been installed, open separate PowerShell windows for them and for the agent. Do not activate the environments one after another in the same window, because activating one replaces the active environment's commands.
 
-## Start The Build Again
-
-Do this before you build the ATC wheels a second time, after a build stopped. A stopped build can leave files that stop the next one: the two output folders with an earlier wheel in them, a working copy Git began to make and did not finish, and `atc.egg-info` in `<atc-source>`, which an install of ATC from that folder leaves.
-
-PowerShell:
+In the first PowerShell window, start cm-kit:
 
 ```powershell
-cd <additions-clone>
-if (Test-Path <atc-source>\atc.egg-info) { Remove-Item -Recurse -Force <atc-source>\atc.egg-info }
-if (Test-Path release-wheel) { Remove-Item -Recurse -Force release-wheel }
-if (Test-Path build-wheel) { Remove-Item -Recurse -Force build-wheel }
-git -C <atc-source> worktree prune
+<kit-env>\Scripts\Activate.ps1
+Set-Location <kit-repository>
 ```
 
-Bash:
+In the second PowerShell window, start CMDB-kit:
 
-```bash
-cd <additions-clone>
-rm -rf <atc-source>/atc.egg-info release-wheel build-wheel
-git -C <atc-source> worktree prune
+```powershell
+<cmdb-env>\Scripts\Activate.ps1
+Set-Location <cmdb-kit-folder>
 ```
 
-The commands print no line. Where ATC is installed in `.venv`, delete `.venv` too, and make it again under Make ATC's Build Environment. Then build under Build The ATC Wheels.
+In the third PowerShell window, start ATC and the additions:
+
+```powershell
+<atc-env>\Scripts\Activate.ps1
+$env:PYTHONUTF8 = '1'
+Set-Location <additions-clone>
+atc-lab version
+```
+
+In another PowerShell window, start the Azure DevOps agent listener:
+
+```powershell
+Set-Location <agent-folder>
+.\run.cmd
+```
+
+Keep the agent listener window open while the pipeline or agent-side checks run. It is not needed when you are only working locally.
+
+
+
+`cm --version` prints `cm` and the kit's version. `cmdb --help` lists CMDB-kit's modules. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes, as [Kit Upgrades](Kit-Upgrades.md) gives. A wheel built before a module was added installs a kit without that module's commands.
 
 ## Failures
 

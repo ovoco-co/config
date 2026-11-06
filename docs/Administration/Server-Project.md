@@ -63,12 +63,12 @@ Where the team requires a merge type, add its lines, such as `allow_squash = tru
 
 ### Require A CM Reviewer On The Pipeline Files (B)
 
-The gate runs from the pull request pipeline's file, so a change to that file can take the gate out of the build. Require the configuration management group's review of the pipeline files, so a change to them is seen before it completes. `<pipeline-file>` is the name of a pipeline file at the top of the repository. Add a section for each.
+The gate runs from the pull request pipeline's file, so a change to that file can take the gate out of the build. Require the configuration management group's review of the pipeline files, so a change to them is seen before it completes. `<pull-requests-pipeline-file>` is the name of a pipeline file at the top of the repository. Add a section for each.
 
 ```toml
 [[policies.required_reviewers]]
 group = "Configuration Management"
-filename_patterns = ["/<pipeline-file>"]
+filename_patterns = ["/<pull-requests-pipeline-file>"]
 ```
 
 `cm pipeline policies` also reads the gate step in the pipeline file the Build policy names, and its `Gate step` row reads `absent` or `continues on error` where a change took the gate out.
