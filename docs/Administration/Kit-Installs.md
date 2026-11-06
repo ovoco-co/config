@@ -248,7 +248,7 @@ The install ends with `Successfully installed cmdb-kit-` and the version, then `
 
 ### Install ATC And The Additions (A)
 
-Install ATC's release with the packages it needs, then your build over it, then your additions with `pre-commit`, into ATC's environment. ATC's environment is apart from `.venv` in the additions' clone, which has only what the build needs. First list the folder's ATC wheels, and read your values from their names: `<atc-release>` is the version in the `atc-` file whose version has no `+`, `<atc-build>` the highest version with a `+`, and `<additions-package>` the name of the other file that starts with `atc`, up to its first `-`. Where an environment is at `<atc-env>` from an earlier install, the second command deletes it, since an earlier additions package under another name puts its files in the same place.
+Install your ATC build with the packages it needs, then your additions with `pre-commit`, into ATC's environment. The ATC build wheel includes the same dependency metadata as the release wheel, so the release wheel is not required in the wheel folder. ATC's environment is apart from `.venv` in the additions' clone, which has only what the build needs. First list the folder's ATC wheels, and read your values from their names: `<atc-build>` is the highest version with a `+`, and `<additions-package>` is the other file that starts with `atc`, up to its first `-`. Where an environment is at `<atc-env>` from an earlier install, delete it before installing, since an earlier additions package under another name puts its files in the same place.
 
 PowerShell:
 

@@ -236,16 +236,14 @@ Install the release with the packages it needs, then your build over it, then yo
 PowerShell:
 
 ```powershell
-<atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> <atc-wheel-folder>\atc-<atc-release>-py3-none-any.whl
-<atc-env>\Scripts\python -m pip install --no-deps --no-index --force-reinstall "<atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl"
+<atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> "<atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl"
 <atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
 ```
 
 Bash:
 
 ```bash
-<atc-env>/bin/python -m pip install --no-index --find-links <atc-wheel-folder> <atc-wheel-folder>/atc-<atc-release>-py3-none-any.whl
-<atc-env>/bin/python -m pip install --no-deps --no-index --force-reinstall "<atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl"
+<atc-env>/bin/python -m pip install --no-index --find-links <atc-wheel-folder> "<atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl"
 <atc-env>/bin/python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
 ```
 
