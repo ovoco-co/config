@@ -95,7 +95,7 @@ Save the file.
 
 ### Bring The File In By A Pull Request
 
-Bring `sbom.yml` in by a pull request, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Send The Branch To The Server and Open The Pull Request, with `sbom.yml` as `<sbom-pipeline-file>`. Write the commit message as `Write the software bill of materials in the media build (<id>)`, with the Feature's id.
+Bring `cm-media.yml` in by a pull request, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Send The Branch To The Server and Open The Pull Request, with `cm-media.yml` as `<pipeline-file>`. Write the commit message as `Write the software bill of materials in the media build (<id>)`, with the Feature's id.
 
 ### Let The Media Build Pass
 

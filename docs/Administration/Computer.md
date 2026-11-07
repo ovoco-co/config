@@ -224,7 +224,7 @@ Git prints `Cloning into` and the folder for each.
 
 ### Clone ATC's Source (A)
 
-Clone ATC's source code, which Kit Installs builds ATC's wheels from. The clone needs the tags of ATC's release and of your build, which the repository your build was made in has. Bravo has no clone of ATC, since it installs ATC from its Zarf package.
+Clone ATC's source code, which Kit Installs builds ATC's wheels from. The clone needs the tags of ATC's release and of your build, which the repository your build was made in has. Bravo has no clone of ATC, since it installs ATC from the wheel folder the transfer brings.
 
 PowerShell:
 

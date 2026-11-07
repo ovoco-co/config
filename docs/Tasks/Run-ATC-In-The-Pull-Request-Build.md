@@ -55,7 +55,7 @@ The command prints one path, which ends in `site-packages/lab`. It is `<atc-pack
 
 ### Copy The Definition
 
-Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Make the branch once the pull request of [Add ATC To A Repository](Add-ATC-To-A-Repository.md) has completed, so the branch starts with `atc_config.yaml` from the integration branch, and the pull request build has a configuration to validate. Then, in the clone's folder on that branch, copy one definition to the top of the clone. The first pair of commands copies the wheel form, and the second pair the Windows form. The file you copy is `<pull-requests-pipeline-file>` in Make The Pipeline.
+Make a Feature for this work and a branch named by its id, as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives. Make the branch once the pull request of [Add ATC To A Repository](Add-ATC-To-A-Repository.md) has completed, so the branch starts with `atc_config.yaml` from the integration branch, and the pull request build has a configuration to validate. Then, in the clone's folder on that branch, copy one definition to the top of the clone. The first pair of commands copies the wheel form, and the second pair the Windows form. The file you copy is `<pipeline-file>` in Make The Pipeline.
 
 PowerShell:
 
@@ -223,7 +223,7 @@ Where the repository has the pull request build of [Set Up The Pull Request Buil
 
 ### Make The Pipeline
 
-Bring the definition and `settings.toml` in by a pull request and make the pipeline, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives, with the definition's name as `<pull-requests-pipeline-file>`. Where that page adds the pipeline's variables, add these.
+Bring the definition and `settings.toml` in by a pull request and make the pipeline, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives, with the definition's name as `<pipeline-file>`. Where that page adds the pipeline's variables, add these.
 
 | Variable | Form | Value | Secret |
 | --- | --- | --- | --- |
@@ -388,7 +388,7 @@ The `uninstall` line takes out the earlier package, which installs the same fold
 
 ### Send The Definition By Pull Request
 
-Bring the definition in by a pull request. Save it on your branch, send the branch to the server, and open the pull request, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Send The Branch To The Server and Open The Pull Request, with the definition's name as `<pull-requests-pipeline-file>` and a commit message that says what moved, such as `Move the pipeline to additions 0.2.1`. The pipeline exists already, so skip that page's steps between those two.
+Bring the definition in by a pull request. Save it on your branch, send the branch to the server, and open the pull request, as [Require The Pipeline On Pull Requests](Require-The-Pipeline-On-Pull-Requests.md) gives under Send The Branch To The Server and Open The Pull Request, with the definition's name as `<pipeline-file>` and a commit message that says what moved, such as `Move the pipeline to additions 0.2.1`. The pipeline exists already, so skip that page's steps between those two.
 
 ### Read The Pull Request Build
 

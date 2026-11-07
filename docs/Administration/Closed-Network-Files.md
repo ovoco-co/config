@@ -72,7 +72,7 @@ PowerShell prints no line. Bash prints no line.
 
 ### Copy ATC's Wheel Folder For Bravo (A)
 
-Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The folder contains the ATC build wheel, whose version has a `+`, rather than the separate release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download prints that each is saved already. Then try the copy with no package index, at Bravo's version.
+Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The download and the try name your ATC build's wheel, whose version has a `+`, which lists the same packages as ATC's release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download prints that each is saved already. Then try the copy with no package index, at Bravo's version.
 
 PowerShell:
 
@@ -96,13 +96,13 @@ The download's last line starts with `Successfully downloaded`. The try's last l
 
 Download the build agent's package for Windows, at the version Bravo's server names. Read the version on Bravo's server first: in a browser on Bravo, open the collection, select Collection settings, then Agent pools, then a pool, then New agent, and read the version on the Windows tab. The task that writes the bill of materials needs version 3.232.1 or later. On Alpha, open the same page of Alpha's server, select the Windows tab, then Download, and save the file, `vsts-agent-win-x64-<agent-version>.zip`, in `<items-folder>\agent`. Where Alpha's server names another version, download that version from the releases of the azure-pipelines-agent project on GitHub.
 
-### Confirm The SBOM Tool On Bravo (A/B)
+### Download The SBOM Tool (A)
 
-The SBOM executable is already installed on Bravo's build agent. The transfer does not need another copy. The expected path is `<agent-folder>\_work\_tool\sbom-tool.exe`. [Build Agent](Build-Agent.md) gives the path and the check.
+The media build runs Microsoft's `sbom-tool` program to write the bill of materials. On Bravo the agent cannot download it, so it has to be in the agent's tools folder, `<agent-folder>\_work\_tool\sbom-tool.exe`, as [Build Agent](Build-Agent.md) gives. Where Bravo's agent has the file there already, skip this step. Otherwise download `sbom-tool-win-x64.exe` for a Windows agent from the releases of the sbom-tool project on GitHub, and save it in `<items-folder>\sbom`.
 
-### Confirm The SBOM Extension In The Collection (A/B)
+### Download The SBOM Extension (A)
 
-The SBOM Tool extension, published by `rhyskoedijk`, is already installed in the Azure DevOps Server collection. The transfer does not need another `.vsix` file. Confirm it under Collection settings, then Extensions, before the media build uses `sbom-tool@1`, as [Pipelines](Pipelines.md) gives under Add The Bill Of Materials To The Media Build.
+The media build's `sbom-tool@1` step comes from the SBOM Tool extension, published by `rhyskoedijk`. Bravo's server cannot reach the Marketplace. On Bravo, open Collection settings, then Extensions. Where the SBOM Tool is listed there, skip this step. Otherwise download the extension's `.vsix` file from its page on the Visual Studio Marketplace, and save it in `<items-folder>\sbom`. A collection administrator uploads it on Bravo, as [Pipelines](Pipelines.md) gives under Add The Bill Of Materials To The Media Build.
 
 ### List The Files (A)
 

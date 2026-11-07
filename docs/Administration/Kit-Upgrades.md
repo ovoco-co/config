@@ -190,7 +190,7 @@ PowerShell:
 ```powershell
 <atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <atc-wheel-folder>\atc_additions-*.whl).FullName
 $lab = python -c "import lab, os; print(os.path.dirname(lab.__file__))"
-Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" <pull-requests-pipeline-file> -Force
+Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" <pipeline-file> -Force
 ```
 
 Bash:
@@ -198,7 +198,7 @@ Bash:
 ```bash
 <atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <atc-wheel-folder>/atc_additions-*.whl
 lab=$(python -c "import lab, os; print(os.path.dirname(lab.__file__))")
-cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pull-requests-pipeline-file>
+cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
 ```
 
 The install ends with `Successfully installed` and the additions' name. Then make your changes to the copy again, as [ATC](ATC.md) gives under Edit The ATC Pipeline: the `trigger` branch, `agentPool`, `evidenceRoot`, `atcVenv`, `clean: true`, and the kit's steps. Commit it with a message that says what moved, such as `Move the pipeline to additions 0.2.1 (<id>)`, push, and bring it in by a pull request. The pull request's build log of `Install ATC and the additions package` names the new additions wheel and ends a line with `ATC Version:` and your build's version.

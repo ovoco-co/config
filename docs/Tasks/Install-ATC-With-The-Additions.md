@@ -140,13 +140,13 @@ For Windows computers:
 PowerShell:
 
 ```powershell
-py -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-release>-py3-none-any.whl pre-commit
+py -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl pre-commit
 ```
 
 Bash:
 
 ```bash
-python3 -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-release>-py3-none-any.whl pre-commit
+python3 -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl pre-commit
 ```
 
 For Linux computers, in WSL among them:
@@ -154,13 +154,13 @@ For Linux computers, in WSL among them:
 PowerShell:
 
 ```powershell
-py -m pip download -d <atc-wheel-folder> --platform manylinux_2_17_x86_64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-release>-py3-none-any.whl pre-commit
+py -m pip download -d <atc-wheel-folder> --platform manylinux_2_17_x86_64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl pre-commit
 ```
 
 Bash:
 
 ```bash
-python3 -m pip download -d <atc-wheel-folder> --platform manylinux_2_17_x86_64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-release>-py3-none-any.whl pre-commit
+python3 -m pip download -d <atc-wheel-folder> --platform manylinux_2_17_x86_64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl pre-commit
 ```
 
 The last line starts with `Successfully downloaded`. A package with compiled parts has a name that ends in `win_amd64` for Windows or has `manylinux` in it for Linux, and has `cp314` in it for Python 3.14 or `cp312` for 3.12.
@@ -172,13 +172,13 @@ Check that the folder installs with no package index. With `--dry-run` the comma
 PowerShell:
 
 ```powershell
-py -m pip install --dry-run --ignore-installed --no-index --find-links <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-release>-py3-none-any.whl <additions-package> pre-commit
+py -m pip install --dry-run --ignore-installed --no-index --find-links <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
 ```
 
 Bash:
 
 ```bash
-python3 -m pip install --dry-run --ignore-installed --no-index --find-links <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-release>-py3-none-any.whl <additions-package> pre-commit
+python3 -m pip install --dry-run --ignore-installed --no-index --find-links <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
 ```
 
 The last line starts with `Would install`, and names ATC, your additions, and `pre-commit` among the packages. A folder that lacks a wheel ends with `No matching distribution found for` and the package's name. Download that package as Download The Packages ATC Needs gives, and check again.
@@ -231,7 +231,7 @@ The commands print no line. In PowerShell, `py --list` shows the Python versions
 
 #### Install The Wheels
 
-Install the release with the packages it needs, then your build over it, then your additions with `pre-commit`.
+Install your build with the packages it needs, then your additions with `pre-commit`. Your build's wheel lists the same packages as ATC's release wheel, so the install takes your build's wheel alone.
 
 PowerShell:
 
@@ -247,7 +247,7 @@ Bash:
 <atc-env>/bin/python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
 ```
 
-The first ends with `Successfully installed` and names ATC's release. The second prints `Successfully uninstalled atc-<atc-release>`, then `Successfully installed atc-<atc-build>`. The third ends with `Successfully installed` and names your additions and `pre-commit`.
+The first ends with `Successfully installed` and names `atc-<atc-build>` among the packages ATC needs. The second ends with `Successfully installed` and names your additions and `pre-commit`.
 
 #### Put The Environment On The Path
 

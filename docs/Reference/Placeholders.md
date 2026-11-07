@@ -232,11 +232,8 @@ The kit prints these in its output. Where the table says so, you type the value 
 | `<id>` | A pull request's id, or a work item's id where the text says so. You also type it after `--pull-request` |
 | `<work-item>` | A work item's id |
 | `<process>` | The name of the process a project is on, such as Agile |
-| `<pull-requests-pipeline-file>` | The pull-request ATC pipeline file at the top of the repository, such as `pull-request-atc.yml` | The pipeline engineer |
-| `<media-pipeline-file>` | The media/release pipeline file at the top of the repository, such as `cm-media.yml` | The pipeline engineer |
-| `<sbom-pipeline-file>` | The separate SBOM pipeline file at the top of the repository, such as `sbom.yml` | The pipeline engineer |
-| `<pipeline-file>` | A pipeline file at the top of the repository where a task has not named a specific pipeline | The pipeline engineer |
-| `<agent-wheel-folder>` | The folder the pipeline's `atcWheels` variable names, as the agent reaches it | The pipeline engineer |
+| `<pipeline-file>` | The name of a pipeline file at the top of the repository, such as `cm-pipeline.yml` for the pull request build or `cm-media.yml` for the media build. The step says which pipeline |
+| `<agent-wheel-folder>` | The folder the pipeline's `atcWheels` variable names, as the agent reaches it |
 | `<agent-kit-folder>` | The folder on the build agent the pipeline installs the kit from, the folder after `--find-links` in the pipeline file's step `Install the kit from the wheel folder`, as you reach it from your computer | The pipeline engineer |
 | `<agent-computer>` | The name of the computer a build agent runs on |
 | `<windows-account>` | Your account's folder name under `C:\Users` on Windows |
