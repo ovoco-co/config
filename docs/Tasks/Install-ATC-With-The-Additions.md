@@ -22,7 +22,7 @@ On the computer that makes the folder:
 
 - Bash, Git, and Python. On Windows, the Bash that Git for Windows installs.
 - A clone of the repository of your additions, set up as that repository's notes say. `<additions-clone>` is the top of that clone.
-- Your copy of ATC's source code, a Git clone, with the tags of the release and of your build. `<atc-source>` is that copy. The release's tag, such as `v6.13.0`, comes from ATC's maker. Your build's tag, such as `v6.13.0+local.2`, is in the repository your build was made in, which the notes of your additions name. `<atc-mirror>` is that repository's address. List the tags the copy has:
+- Your copy of ATC's source code, a Git clone, with the tags of the release and of your build. `<atc-source>` is that copy. The release's tag is `v` and the release, such as `v6.13.0`. Your build's tag is `v` and the build, such as `v6.13.0+local.2`. Both are in the repository the README of your additions names under ATC. `<atc-mirror>` is that repository's address. List the tags the copy has:
 
   PowerShell:
 

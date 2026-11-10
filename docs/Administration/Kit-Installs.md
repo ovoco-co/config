@@ -270,7 +270,7 @@ py -m venv <cmdb-env>
 
 The install ends with `Successfully installed cmdb-kit-` and the version, then `python-tds-` and its version. The help lists CMDB-kit's modules, `start` and `tables` among them.
 
-### Install ATC And The Additions (A)
+### Install ATC And The Additions (A/B)
 
 Install your ATC build with the packages it needs, then your additions with `pre-commit`, into ATC's environment. Your build's wheel lists the same packages as ATC's release wheel, so the install takes your build's wheel alone. ATC's environment is apart from `.venv` in the additions' clone, which has only what the build needs. First list the folder's ATC wheels, and read your values from their names: `<atc-build>` is the highest version with a `+`, and `<additions-package>` is the other file that starts with `atc`, up to its first `-`. Where an environment is at `<atc-env>` from an earlier install, delete it before installing, since an earlier additions package under another name puts its files in the same place.
 
@@ -405,6 +405,6 @@ atc-lab version
 | `Could not find a version that satisfies the requirement cm-kit` | cm-kit's wheel is missing from `<wheel-folder>` | Copy the wheel there, or correct the folder in the command |
 | `No matching distribution found for cmdb-kit` | CMDB-kit's wheel is missing from `<cmdb-wheel-folder>` | Build the wheel into the folder under Build CMDB-kit's Wheel Folder |
 | `No matching distribution found for python-tds` | A kit's wheel folder lacks the wheel of `python-tds` | Download it into that folder, as its build step gives |
-| `atc-lab version` prints `ATC Version:` and `<atc-release>`, with no `+` part | ATC as released is installed, and your build did not go on over it | Run the second install command under Install ATC And The Additions |
+| `atc-lab version` prints `ATC Version:` and `<atc-release>`, with no `+` part | ATC's release wheel went into the environment in place of your build's | Do Install ATC And The Additions again from its first line, with your build's wheel in the first install command |
 | `ModuleNotFoundError: No module named 'atc'`, or `cmdb` or `cm` not found | The environments are not at the front of the path in this window | Run the line under Put The Commands On The Path |
 | `No suitable Python runtime found`, after `py` | The computer has no Python of the version asked for | Install the Python version ATC's wheel folder was made for |

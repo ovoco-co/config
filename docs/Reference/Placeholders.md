@@ -192,7 +192,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
 | `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheel of `python-tds` | You |
 | `<atc-source>` | The folder of your copy of ATC's source code | The pipeline engineer |
-| `<atc-mirror>` | The address of the repository your build of ATC was made in, which has your build's tag | The pipeline engineer, from the notes of your additions |
+| `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
 | `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page prints | The command's output, or a message of the kit |
 | `<atc-project>` | The `project` line of `atc_config.yaml`, the ATC configuration file | The pipeline engineer |

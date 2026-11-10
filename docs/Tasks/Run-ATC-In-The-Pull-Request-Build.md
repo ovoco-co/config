@@ -2,7 +2,7 @@
 
 Put ATC's commands and the kit's steps in one pipeline, and require it on pull requests into the integration branch. From then on a build links the pull request to its change, runs ATC and its quality gates, stores the run in the evidence store, and, in a build of the integration branch, runs the kit's gate. The pipeline engineer does this once for a repository, after [Add ATC To A Repository](Add-ATC-To-A-Repository.md). [ATC](../Overviews/ATC.md) explains what each tool does and describes the evidence store.
 
-The page has two forms of the pipeline. Use the wheel form on a Linux agent that installs ATC from a wheel folder in each build. Use the Windows form on a Windows agent that does the same in Windows PowerShell, from a wheel folder made for Windows.
+The page has two forms of the pipeline. Use the wheel form on a Linux agent, and the Windows form on a Windows agent, which runs its steps in Windows PowerShell. Each form installs ATC from a wheel folder made for its agent, and installs again only when the folder's wheels change.
 
 ## Prerequisites
 
@@ -162,17 +162,6 @@ In the Windows form, the agent keeps the ATC environment between builds, and the
 
 Leave the definition's own steps named `Link the pull request to its Feature` and `Convert the change request export` where they are. The kit's step links the pull request first, and the additions' link step then prints that the link is there. The convert step reads `skipped` while the `changeRequestExport` variable is empty.
 
-### Change The ATC Install Step
-
-In the wheel form, change the step named `Install ATC and the additions package` so that it installs ATC's release, then your build, then the additions. The step has two commands that install `"atc==$ATC_VERSION"`. From a folder with both ATC wheels, those commands take your build and skip the release. Replace those commands with the lines below, and leave the lines above and below them as they are.
-
-```yaml
-      "$(atcVenv)/bin/python" -m pip install --no-index --find-links "$WHEELS" "$WHEELS/atc-<atc-release>-py3-none-any.whl"
-      "$(atcVenv)/bin/python" -m pip install --no-deps --no-index --force-reinstall "$WHEELS/atc-<atc-build>-py3-none-any.whl"
-```
-
-The command after them installs the wheel of your additions, and the one after that prints the version.
-
 ### Add The Kit Gate
 
 Add the kit's gate just before the step named `Store the evidence in a directory`, and its evidence step at the end of the file, after the step named `Publish the evidence set`. Use the first two blocks in the wheel form, and the second and third in the Windows form. The store step runs when an earlier step failed, so a build the gate stopped stores its ATC run with the job's status `Failed`, and the run list and the release status read it as `failed`.
@@ -296,7 +285,7 @@ It ends with `Successfully installed` and the additions' name. `<atc-package-fol
 
 Put the new build on the agent. `<agent-wheel-folder>` is the folder the pipeline's `atcWheels` variable names, as the agent reaches it. Where the agent runs on your own computer and `<agent-wheel-folder>` is `<atc-wheel-folder>`, the agent has the new build already. Skip the copy below and go on to Make The Feature For The Move.
 
-Copy the new folder's wheels into `<agent-wheel-folder>`, beside the earlier ones. The definition names each ATC wheel by its filename, so the earlier wheels do no harm. The Windows form keeps ATC installed between builds and installs again only when a wheel it chooses differs from the last install, so the next build installs the new build. For an agent on another computer, write `<agent-wheel-folder>` as the share's path, such as `\\<agent-computer>\atc-wheels`.
+Copy the new folder's wheels into `<agent-wheel-folder>`, beside the earlier ones. The definition names each ATC wheel by its filename, so the earlier wheels do no harm. Each form keeps ATC installed between builds and installs again only when a wheel it chooses differs from the last install, so the next build installs the new build. For an agent on another computer, write `<agent-wheel-folder>` as the share's path, such as `\\<agent-computer>\atc-wheels`.
 
 PowerShell:
 
@@ -338,7 +327,7 @@ ls *.yml
 
 The second command prints `<id>`. The third lists the pipeline files at the top of the clone. `<pipeline-file>` is the one your pipeline runs, which its page on the server names at the top when you open Pipelines, the pipeline, then Edit.
 
-In the Windows form, copy the new Windows form over the definition, keeping the name the pipeline on the server reads, and make your changes to it again. A new version of the additions can change the definition's steps, as 0.2.1 did for the build of a protected branch, so a definition left as it was keeps the earlier steps. Your changes are the lines in the table below, the `atcWheels` variable, and the kit's steps.
+In the Windows form, copy the new Windows form over the definition, keeping the name the pipeline on the server reads, and make your changes to it again. A new version of the additions can change the definition's steps, so a definition left as it was keeps the earlier steps. Your changes are the lines in the table below, the `atcWheels` variable, and the kit's steps.
 
 PowerShell:
 
@@ -366,25 +355,23 @@ The second command opens the file. Change these lines, and save it.
 
 The Windows form reads `atcWheels` from the pipeline on the server. Where your earlier file set `atcWheels` under `variables`, set it on the server instead. Open Pipelines, the pipeline, Edit, then Variables, select New variable, type `atcWheels` as the name and `<agent-wheel-folder>` as the value, select OK, then Save. The kit's steps, which link each pull request to its change and run the gate, are not needed for ATC to run. Where your team uses them, add them in the Windows form as Add The Kit Variables, Add The Kit Steps Before Validation, and Add The Kit Gate give them.
 
-In the wheel form, find the step named `Install ATC and the additions package`, or `Install ATC and the program's package` in a definition copied before the package was renamed. Replace the lines of its `script` from the line that starts `WHEELS=` to the line that starts `echo "program scripts` or `echo "additions scripts`, with these, where `<atc-release>` and `<atc-build>` are the versions of ATC's release and of your new build.
+In the wheel form, copy the new wheel form over the definition in the same way, and change the same lines of the table in it, with `/` in place of `\` in `atcVenv`. A definition left as it was keeps the earlier install step, which installs ATC in every build.
 
-```yaml
-      WHEELS="$(atcWheels)"
-      ADDITIONS_WHEEL="$(ls "$WHEELS"/atc_additions-*.whl | sort -V | tail -1)"
-      echo "additions package: $ADDITIONS_WHEEL"
-      python3 -m venv "$(atcVenv)"
-      "$(atcVenv)/bin/python" -m pip uninstall -y -q atc_program_additions || true
-      "$(atcVenv)/bin/python" -m pip install --no-index --find-links "$WHEELS" "$WHEELS/atc-<atc-release>-py3-none-any.whl"
-      "$(atcVenv)/bin/python" -m pip install --no-deps --no-index --force-reinstall "$WHEELS/atc-<atc-build>-py3-none-any.whl"
-      "$(atcVenv)/bin/python" -m pip install --no-index --find-links "$WHEELS" \
-          --force-reinstall --no-deps "$ADDITIONS_WHEEL"
-      "$(atcVenv)/bin/atc-lab" version
-      LAB_DIR="$("$(atcVenv)/bin/python" -c 'import lab, os; print(os.path.dirname(lab.__file__))')"
-      echo "##vso[task.setvariable variable=labDir]$LAB_DIR"
-      echo "additions scripts: $LAB_DIR"
+PowerShell:
+
+```powershell
+Copy-Item <atc-package-folder>\pipeline\azure-pipelines-atc.yml <pipeline-file> -Force
+notepad <pipeline-file>
 ```
 
-The `uninstall` line takes out the earlier package, which installs the same folder as the new one, and passes on an agent that does not have it. Set the step's `displayName` to `Install ATC and the additions package`. In the same file, change `atc_program_additions` to `atc_additions` wherever else it appears, such as in the message of the step named `Assert the wheel folder is named`, and save the file.
+Bash:
+
+```bash
+cp <atc-package-folder>/pipeline/azure-pipelines-atc.yml <pipeline-file>
+nano <pipeline-file>
+```
+
+The second command opens the file. Make the changes, then add the kit's steps again where your team uses them, and save it.
 
 ### Send The Definition By Pull Request
 
@@ -392,7 +379,7 @@ Bring the definition in by a pull request. Save it on your branch, send the bran
 
 ### Read The Pull Request Build
 
-Read the pull request's build. In the Windows form, the log of `Install ATC and the additions package` has `additions package:` with the new additions wheel's name, `ATC release:` and `ATC build:` with each wheel's filename, then a line that ends with `ATC Version:` and your build's version. In the wheel form, the log of `Install ATC and the additions package` has `additions package:` with the new wheel's name, and a line that ends with `ATC Version:` and your new build's version, such as `6.13.0+local.2`. Have the pull request reviewed and completed.
+Read the pull request's build. In each form, the log of `Install ATC and the additions package` has `additions package:` with the new additions wheel's name and `ATC build:` with your build's wheel, then `installed, and listed the wheels`, then a line that ends with `ATC Version:` and your build's version, such as `6.13.0+local.2`. Have the pull request reviewed and completed.
 
 ## Pipeline Variables
 
@@ -489,7 +476,7 @@ Read the build's log step by step. `<id>` is the pull request's id, and `<work-i
 | --- | --- | --- |
 | `Assert git is present` | Wheel form and Windows form | `git version` and the version. In the Windows form, then `bash:` and the path of the `bash.exe` Git for Windows installs |
 | `Assert the wheel folder is named` | Wheel form and Windows form | The names of the wheel files |
-| `Install ATC and the additions package` | Wheel form and Windows form | In the Windows form, `additions package:`, `ATC release:`, and `ATC build:` with each wheel's filename, then `installed, and listed the wheels` where the step installed, or `installed already` where the wheels match the last install. In each, a line that ends with `ATC Version:` and the version of your build, such as `6.13.0+local.2`, then the last line of your additions' install, which in this page's example reads `additions scripts:` and a folder |
+| `Install ATC and the additions package` | Wheel form and Windows form | `additions package:` and `ATC build:` with each wheel's filename, then `installed, and listed the wheels` where the step installed, or `installed already` where the wheels match the last install. Then a line that ends with `ATC Version:` and the version of your build, such as `6.13.0+local.2`, then the last line of your additions' install, which in this page's example reads `additions scripts:` and a folder |
 | `Determine branch protection` | Each form | `policy lookup HTTP status: 200` |
 | `Link the pull request to its change` | Each form | `Pull request <id> linked to <work-item> (Feature)`, or `Pull request <id> is linked to <work-item> already` where a person or an earlier build linked it first |
 | `Validate the configuration` | Each form | `Issues to address: 0` |
@@ -511,7 +498,7 @@ The wheel form, edited as the steps say, has not run on an agent, and the test s
 
 The Windows form, edited as the steps say with the kit's steps, ran on a Windows agent of the evaluation server at agent version 4.275.0, with Windows PowerShell 5.1, Python 3.14, and Git for Windows. A pull request's build passed each step, and its merge started a build of the integration branch, which passed each step on the protected branch, printed the commit's row with `authorized`, and kept both artifacts. The lead's `cm pipeline runs --verify` read both runs as `intact`.
 
-Under Move The Pipeline To A New Build, the Windows form's move to a new version of the additions ran, from the pull request's build through the build of the integration branch. The wheel form's install lines with the earlier package's `uninstall` ran on the evaluation server's agent with ATC chosen by version. The wheel form's lines naming each ATC wheel by its filename have not run. The first pull request's build after the move proves them, with the log lines Read The Pull Request Build gives.
+Under Move The Pipeline To A New Build, the Windows form's move to a new version of the additions ran, from the pull request's build through the build of the integration branch. The wheel form's install step ran twice in Bash on Linux with a wheel folder made for Linux: the first run installed your build and the additions, and the second printed `installed already`. It has not run on a Linux agent. The first pull request's build after the move proves it, with the log lines Read The Pull Request Build gives.
 
 ## Failures
 
@@ -523,7 +510,7 @@ Under Move The Pipeline To A New Build, the Windows form's move to a new version
 | `FAIL: git is not on PATH` | The agent's account finds no Git | Install Git for the account the agent runs as |
 | `No matching distribution found for` and a package's name, in the step `Install ATC and the additions package` | A wheel is missing from the ATC wheel folder | Copy the whole folder to the agent again |
 | `No matching distribution found for python-tds`, in the step `Install the kit from the wheel folder` | The agent's kit folder has the kit's wheel and not the wheel of `python-tds` | Download the wheel into that folder, as [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) gives, then queue the build again |
-| The install step prints a version with no plus sign | The step installed ATC's release alone, or the wheel folder lacks your build | Change the install step as Change The ATC Install Step shows, and check the wheel folder |
+| `has no atc-` and a wheel's name, in the step `Install ATC and the additions package` | The wheel folder lacks the build of ATC the additions name in `lab/ATC_BUILD` | Copy your build's wheel into the folder, as Put The New Build On The Agent gives |
 | `The build identity was refused by the policy API, HTTP 401`, or `HTTP 403` | The build service cannot read the repository's policies | Give the project's build service Read on the repository |
 | `Could not record the quality gate outcome` with `403` and `TF401027`, in the step `Post the gate outcome to the pull request`, which still passes, and the pull request has no `atc/quality-gates` status | The project's build service lacks `Contribute to pull requests` on the repository | Have the project administrator run `cm project setup --write`, which gives it, as [Set Up The Project On The Server](Set-Up-The-Project-On-The-Server.md) gives under Add What Is Absent, then queue the build again |
 | `The policy configuration route is absent on this server, HTTP 404` | The server does not answer the request for branch policies | Tell the people who keep the server. The build fails until the server answers |

@@ -13,12 +13,17 @@ The version number can stay the same between two builds of a kit, so each instal
 
 ### Bring The Clones Up To Date (A)
 
+Pull each clone, and fetch the tags of ATC's source. `<atc-source>` is your copy of ATC's source, from [Computer](Computer.md) under Clone ATC's Source. `<atc-mirror>` is the address of the repository with ATC's source and the tags of your build, which the README of your additions names under ATC. The last two commands print the build of ATC the additions need, and list the ATC wheels in `<atc-wheel-folder>`, the system's folder of ATC's wheels.
+
 PowerShell:
 
 ```powershell
 git -C <kit-repository> pull --ff-only
 git -C <cmdb-kit-folder> pull --ff-only
 git -C <additions-clone> pull --ff-only
+git -C <atc-source> fetch <atc-mirror> --tags
+Get-Content <additions-clone>\lab\ATC_BUILD
+Get-ChildItem <atc-wheel-folder>\atc-*.whl | Select-Object Name
 ```
 
 Bash:
@@ -27,9 +32,12 @@ Bash:
 git -C <kit-repository> pull --ff-only
 git -C <cmdb-kit-folder> pull --ff-only
 git -C <additions-clone> pull --ff-only
+git -C <atc-source> fetch <atc-mirror> --tags
+cat <additions-clone>/lab/ATC_BUILD
+ls <atc-wheel-folder>/atc-*.whl
 ```
 
-Git prints the files each pull changed, or `Already up to date.` Where a clone names its remote another way than `origin`, name the remote and its branch after `pull`.
+Git prints the files each pull changed, or `Already up to date.` Where a clone names its remote another way than `origin`, name the remote and its branch after `pull`. The fetch prints `[new tag]` and the tag for each tag your copy lacked, or no line. Then comes the build, such as `6.13.0+local.2`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed, and Rebuild ATC And The Additions makes its wheel.
 
 ### Build The New Kit Wheels (A)
 
@@ -63,7 +71,7 @@ Each build ends with `Successfully built`, and the kit's name.
 
 ### Rebuild ATC And The Additions (A)
 
-Where ATC's build changed, make ATC's wheel folder again, into `<test-atc-wheel-folder>`, as [Kit Installs](Kit-Installs.md) gives from Make ATC's Build Environment to Try ATC's Folder Without An Index. Where only the additions changed, build the new additions wheel into the test folder, in place of the earlier one, since a build installs the newest additions wheel its folder has.
+Where ATC's build changed, which Bring The Clones Up To Date shows, make ATC's wheel folder again, into `<test-atc-wheel-folder>`, as [Kit Installs](Kit-Installs.md) gives from Make ATC's Build Environment to Try ATC's Folder Without An Index. Where only the additions changed, build the new additions wheel into the test folder, in place of the earlier one, since a build installs the newest additions wheel its folder has.
 
 PowerShell:
 
@@ -153,7 +161,7 @@ Bash:
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
 ```
 
-Each ends with `Successfully installed` and the kit's name with its version.
+Each ends with `Successfully installed` and the kit's name with its version. Where ATC's build or the additions changed, install ATC again in `<atc-env>`, as [Kit Installs](Kit-Installs.md) gives under Install ATC And The Additions. The agent's next build installs them for the pipeline, since its install step finds wheels it has not installed.
 
 ### Add The Tables cm-kit's Store Lacks (A/B)
 

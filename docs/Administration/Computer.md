@@ -25,7 +25,7 @@ Type each value in place of its placeholder, without the angle brackets.
 | `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it |
 | `<cmdb-kit-address>` | The address of CMDB-kit's repository, or the folder of a copy of it |
 | `<additions-address>` | The address of the repository of the additions to ATC |
-| `<atc-mirror>` | The address of the repository your build of ATC was made in, which has the tags of ATC's release and of your build |
+| `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build. The README of your additions names it under ATC |
 | `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` |
 | `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` |
 | `<collection>` | The address of the collection on Azure DevOps Server, such as `https://<server>/DefaultCollection` |
@@ -224,7 +224,7 @@ Git prints `Cloning into` and the folder for each.
 
 ### Clone ATC's Source (A)
 
-Clone ATC's source code, which Kit Installs builds ATC's wheels from. The clone needs the tags of ATC's release and of your build, which the repository your build was made in has. Bravo has no clone of ATC, since it installs ATC from the wheel folder the transfer brings.
+Clone ATC's source code, which Kit Installs builds ATC's wheels from. The clone needs the tags of ATC's release and of your build. Both are in the repository at `<atc-mirror>`, whose address the README of your additions gives under ATC. Bravo has no clone of ATC, since it installs ATC from the wheel folder the transfer brings.
 
 PowerShell:
 
@@ -240,7 +240,25 @@ git clone <atc-mirror> <atc-source>
 git -C <atc-source> tag -l "v<atc-release>*"
 ```
 
-Git prints `Cloning into` and the folder, then the tag list names `v<atc-release>` and `v<atc-build>`. Where `v<atc-build>` is missing, the address is not the repository your build was made in, which the notes of your additions name.
+Git prints `Cloning into` and the folder, then the tag list names `v<atc-release>` and `v<atc-build>`. Where `v<atc-build>` is missing from the list, the address is not the one the README of your additions gives.
+
+Where you have a copy of ATC's source already, fetch the tags into it in place of the clone, then list them.
+
+PowerShell:
+
+```powershell
+git -C <atc-source> fetch <atc-mirror> --tags
+git -C <atc-source> tag -l "v<atc-release>*"
+```
+
+Bash:
+
+```bash
+git -C <atc-source> fetch <atc-mirror> --tags
+git -C <atc-source> tag -l "v<atc-release>*"
+```
+
+The fetch prints `[new tag]` and the tag for each tag your copy lacked, and the list names `v<atc-release>` and `v<atc-build>`.
 
 ### Clone The Code Repository (A/B)
 
