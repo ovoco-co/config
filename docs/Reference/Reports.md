@@ -117,6 +117,7 @@ The load exits 1 when it skipped a row.
 
 | Line | Meaning |
 | --- | --- |
+| `No settings file in` | The workspace folder, where it has no settings file, and `filled from the default folder layout`. A fill that read a settings file has no such line |
 | `Manual filled` | The count of pages copied, and of blocks shown again with your values |
 | `Values unused` | The lines of the `manual` section that fit no placeholder on any page, or `none` |
 | `A settings line would fill` | Each placeholder left that a line of the settings file would fill, with the line, or `none` |

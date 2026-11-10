@@ -521,6 +521,21 @@ def unique(repository: str, branch: str, more: dict[str, str]) -> dict[str, str]
     return more
 
 
+def unstarted(folder: Path, manual: dict[str, str]) -> Settings:
+    """Return the settings of a folder with no settings file: the folder and the manual lines."""
+    return Settings(
+        folder=folder,
+        name="",
+        network="",
+        collection=None,
+        project=None,
+        token_variable="",
+        approved_state="",
+        output_folder=folder / "output",
+        manual=manual,
+    )
+
+
 def load(folder: Path) -> Settings:
     """Read settings.toml into Settings; raises NoSettingsFile, BadSettingsFile, SettingMissing."""
     path = folder / SETTINGS_FILE

@@ -263,6 +263,28 @@ py -m venv <kit-env>
 
 The install ends with a line that starts `Successfully installed` and names `cm-kit` and `python-tds`, each with its version. The last command prints `cm` and the kit's version.
 
+### Fill The Manual Before The Start (A/B)
+
+Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder has no settings file yet. The kit fills each folder from the default folder layout, and the environment from its own. See Folder Layout on [Computer](Computer.md).
+
+`<workspace-folder>` is the folder you plan for cm-kit's workspace. The kit makes the folder where it is absent. Give the command by its full path, since the commands are not on the path yet.
+
+PowerShell:
+
+```powershell
+<kit-env>\Scripts\cm --workspace <workspace-folder> record manual <kit-repository>\docs
+```
+
+Bash:
+
+```bash
+<kit-env>/Scripts/cm --workspace <workspace-folder> record manual <kit-repository>/docs
+```
+
+The kit shows `No settings file in`, the folder, and `filled from the default folder layout`. It then shows the count of pages and blocks it filled, and the folder it wrote, `output\manual` in the workspace folder. Open `Manual.md` there, and read the setup pages from that copy.
+
+Fill the manual again once the workspace is started, so the copy has the settings file's values. See [Filled Manuals](Filled-Manuals.md).
+
 ### Install CMDB-kit (A/B)
 
 Make CMDB-kit's environment, apart from cm-kit's, and install CMDB-kit from its wheel folder. Each command takes full paths, so run them from any folder.

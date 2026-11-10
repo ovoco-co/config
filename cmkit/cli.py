@@ -1068,13 +1068,19 @@ def _record_model(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _record_manual(args: argparse.Namespace) -> tuple[int, str]:
+    folder = settings.workspace_folder(args.workspace)
+    started = (folder / settings.SETTINGS_FILE).is_file()
+    found = _settings(args) if started else settings.unstarted(folder, _kit_manual_lines(None))
     try:
-        report = manual.build(_settings(args), Path(args.docs))
+        report = manual.build(found, Path(args.docs))
     except manual.Refused as error:
         raise Failure(str(error)) from error
+    if not started:
+        report.unstarted, report.unused = folder, []
     if args.json:
         body = {
             "folder": str(report.folder),
+            "settings_file": started,
             "pages": report.pages,
             "filled": report.filled,
             "unused": report.unused,

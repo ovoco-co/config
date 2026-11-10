@@ -2,6 +2,8 @@
 
 Write a copy of each kit's manual with your values in place of each placeholder, so each later command is copied and pasted as it stands. cm-kit's copy has this Administration section, and cm-kit fills it from cm-kit's settings file, the CMDB-kit and ATC commands on these pages among them. CMDB-kit's copy has CMDB-kit's own record work. The configuration management lead does this after [Workspace Start](Workspace-Start.md), and again after a later page adds a section to a settings file or a value changes. The fill needs no token, no password, and no server.
 
+A first copy of cm-kit's manual came from the default folder layout, before the workspace was started. See Fill The Manual Before The Start on [Kit Installs](Kit-Installs.md). The fill on this page replaces it with a copy that has the settings file's values.
+
 On Alpha the manuals are the `docs` folders of the clones. On Bravo they are the `docs` folders that came in the first transfer, which [Closed Network Files](Closed-Network-Files.md) puts in the same places, `<kit-repository>\docs` and `<cmdb-kit-folder>\docs`.
 
 ## Steps
@@ -124,6 +126,8 @@ wheel-folder = "/c/work/wheels"
 ## Check
 
 Read each fill's report. The `A settings line would fill` line names no placeholder of a section your team uses. Where it names one, add the line beside it and fill again. The `The reader's` line names the placeholders no file fills. Most stand for a value that differs each time, such as `<tag>` or `<change-id>`, and they stay. Give a line in the `manual` section to one that is the same each time, and fill again. A placeholder of a section your team has no use for, such as a `designs` section where the team keeps no design database, stays.
+
+`cm record resume` and `cmdb resume` count the fill as done while the copy is as new as the settings file. After a change to a settings file, each names this page as next until you fill that kit's manual again.
 
 Each fill exits 0. A fill exits 1 when its `Values unused` line names a line of your `manual` section, which fits no placeholder in a command on any page. A mistyped name is the usual cause.
 

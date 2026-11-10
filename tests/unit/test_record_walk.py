@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -258,6 +259,19 @@ def test_the_fill_comes_before_the_token_until_the_workspace_has_a_filled_copy(
     filled.mkdir(parents=True)
     (filled / "Manual.md").write_text("# Manual\n")
     assert state(walk.walk(tmp_path, TOKEN), "S3b").state == walk.DONE
+
+
+def test_a_manual_filled_before_the_settings_file_was_written_is_filled_again(
+    tmp_path: Path,
+) -> None:
+    started(tmp_path, TRACKING + '[manual]\ndocs-folder = "/kit/docs"\n')
+    os.utime(tmp_path / "output" / "manual" / "Manual.md", (1, 1))
+    found = state(walk.walk(tmp_path, TOKEN), "S3b")
+    assert (found.state, found.command, found.findings) == (
+        walk.NOT_DONE,
+        "cm record manual /kit/docs",
+        "output/manual/Manual.md is older than settings.toml; fill it again",
+    )
 
 
 def test_s2_with_the_file_and_no_store_gives_record_create(tmp_path: Path) -> None:

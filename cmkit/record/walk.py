@@ -202,10 +202,23 @@ def _token(found: Folder) -> State:
 
 
 def _filled(found: Folder) -> State:
-    if (found.settings.output_folder / "manual" / "Manual.md").is_file():
+    """Return the state of the filled manual.
+
+    Outcomes: done where the copy is as new as the settings file; not done, with the reason,
+    where the copy is older than the settings file; not done where there is no copy.
+    """
+    copy = found.settings.output_folder / "manual" / "Manual.md"
+    file = found.settings.folder / settings_module.SETTINGS_FILE
+    stale = copy.is_file() and file.is_file() and copy.stat().st_mtime < file.stat().st_mtime
+    if copy.is_file() and not stale:
         return State(DONE, "output/manual/Manual.md")
     docs = found.settings.manual.get("docs-folder")
-    return _run(f"cm record manual {docs}") if docs else _values("cm record manual <docs-folder>")
+    state = _run(f"cm record manual {docs}") if docs else _values("cm record manual <docs-folder>")
+    if stale:
+        state.findings = (
+            f"output/manual/Manual.md is older than {settings_module.SETTINGS_FILE}; fill it again"
+        )
+    return state
 
 
 def _work_items(found: Folder) -> State:

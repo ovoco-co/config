@@ -36,6 +36,7 @@ class Report:
     powershell_left: dict[str, str] = field(default_factory=dict)
     left: list[str] = field(default_factory=list)
     copies: dict[str, Path] = field(default_factory=dict)
+    unstarted: Path | None = None
 
     def flagged(self) -> bool:
         """Return whether a manual line, or a Bash or PowerShell value, fits no placeholder."""
@@ -408,11 +409,21 @@ def _filled(
 
 
 def text(report: Report) -> str:
-    """Render the report for a person."""
+    """Render the report for a person.
+
+    Outcomes: the count line first where the fill read a settings file; before it, a line that
+    names the folder with no settings file, where the fill used the default folder layout.
+    """
+    opening = (
+        [f"No settings file in {report.unstarted}; filled from the default folder layout"]
+        if report.unstarted
+        else []
+    )
     pages = f"{report.pages} page{'' if report.pages == 1 else 's'}"
     blocks = f"{report.filled} block{'' if report.filled == 1 else 's'}"
     return "\n".join(
         [
+            *opening,
             f"Manual filled: {pages}, {blocks} with your values",
             f"Values unused: {', '.join(report.unused) or 'none'}",
             "A settings line would fill: "

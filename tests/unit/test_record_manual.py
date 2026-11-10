@@ -357,3 +357,41 @@ def test_each_default_folder_matches_the_folder_layout_table() -> None:
     for name, folder in rows.items():
         if name in manual.LAYOUT:
             assert folder == manual.LAYOUT[name], name
+
+
+def test_a_folder_with_no_settings_file_states_its_folder_and_the_lines_given(
+    tmp_path: Path,
+) -> None:
+    s = settings_module.unstarted(tmp_path / "new", {"kit-env": "C:\\kit"})
+    common, _ = manual.values(s)
+    assert common["workspace-folder"] == str(tmp_path / "new")
+    assert common["kit-env"] == "C:\\kit"
+    assert common["kit-repository"] == manual.LAYOUT["kit-repository"]
+    assert "project" not in common and "token-variable" not in common
+
+
+def test_the_build_with_no_settings_file_makes_the_folder_and_fills_from_the_layout(
+    tmp_path: Path,
+) -> None:
+    root = docs(tmp_path)
+    s = settings_module.unstarted(tmp_path / "new", {})
+    report = manual.build(s, root)
+    filled = (tmp_path / "new" / "output" / "manual" / "Tasks" / "Page.md").read_text()
+    assert "C:\\cm\\env\\kit-env\\Scripts" in filled
+    assert 'project = "<project>"\n```\n\n```text' in filled
+    assert report.folder == tmp_path / "new" / "output" / "manual"
+    assert "project" in report.fillable and not report.flagged()
+
+
+def test_the_report_of_a_fill_with_no_settings_file_opens_by_saying_so(tmp_path: Path) -> None:
+    report = manual.Report(tmp_path / "output" / "manual", unstarted=tmp_path)
+    assert manual.text(report).splitlines()[0] == (
+        f"No settings file in {tmp_path}; filled from the default folder layout"
+    )
+
+
+def test_the_report_of_a_fill_from_a_settings_file_opens_with_the_count(tmp_path: Path) -> None:
+    report = manual.Report(tmp_path / "output" / "manual", pages=2, filled=3)
+    assert (
+        manual.text(report).splitlines()[0] == "Manual filled: 2 pages, 3 blocks with your values"
+    )

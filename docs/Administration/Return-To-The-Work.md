@@ -69,5 +69,6 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `Run: cm record create` on Workspace Start | The folder has no store, or the store lacks a table a later kit adds | Run `cm record create`. See Add The Tables cm-kit's Store Lacks on [Kit Upgrades](Kit-Upgrades.md). |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Next: Start The Workspace, under Start The Folder: no settings.toml` | CMDB-kit looked in another folder than its workspace | Set `CMDB_WORKSPACE`. See [Workspaces](Workspaces.md). |
+| `output/manual/Manual.md is older than settings.toml; fill it again` | The filled copy was written before the workspace was started, or before a change to the settings file. Either kit shows the line | Fill that kit's manual again. See [Filled Manuals](Filled-Manuals.md). |
 | `not checked:` and the reason | CMDB-kit's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of CMDB-kit's settings file. See [Tokens](Tokens.md). |
 | `This step is not one cmdb command` | `--run` was given for a step done in Excel or with Codex, or whose command has a placeholder | Walk that section of the page |

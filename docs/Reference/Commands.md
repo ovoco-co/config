@@ -121,6 +121,8 @@ It returns these exit codes.
 
 It writes a copy of the manual under `output/manual`, with each command that has a known placeholder shown again with your values.
 
+Where the workspace folder has no settings file, it fills the folders from the default folder layout, and makes the workspace folder where it is absent. Its first line then names the folder.
+
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
