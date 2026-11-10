@@ -206,10 +206,10 @@ def _reporting(path: Path, until: Any, given: list[dict[str, Any]]) -> None:
     )
 
 
-def export(settings: settings_module.Settings, folder: Path, at: str, further: str = "") -> Path:
+def export(settings: settings_module.Settings, folder: Path, at: str, repository: str = "") -> Path:
     """Write the control day, the accepted commits, and the releases' decisions to the file.
 
-    Outcomes: the file under output/decisions, or for a further repository under a folder of
+    Outcomes: the file under output/decisions, or for another code repository under a folder of
     its name there; each release's finding records and baseline confirmation under releases.
     """
     branch = settings.integration_branch
@@ -266,7 +266,7 @@ def export(settings: settings_module.Settings, folder: Path, at: str, further: s
         "releases": releases,
         "closed_releases": [{k: v for k, v in c.items() if k != "commit_id"} for c in closes],
     }
-    path = output.folder(settings.output_folder) / "decisions" / further / FILE
+    path = output.folder(settings.output_folder) / "decisions" / repository / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(body, indent=2))
     return path

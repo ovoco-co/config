@@ -35,6 +35,7 @@ class Report:
     several: dict[str, str] = field(default_factory=dict)
     powershell_left: dict[str, str] = field(default_factory=dict)
     left: list[str] = field(default_factory=list)
+    copies: dict[str, Path] = field(default_factory=dict)
 
     def flagged(self) -> bool:
         """Return whether a manual line, or a Bash or PowerShell value, fits no placeholder."""
@@ -68,19 +69,24 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
     "project": ("work_tracking.project", lambda s: s.project or ""),
     "approved-state": ("work_tracking.approved_state", lambda s: s.approved_state),
     "token-variable": ("work_tracking.token_variable", lambda s: s.token_variable),
-    "repository": ("code.repository", lambda s: s.repository or ""),
-    "integration-branch": ("code.integration_branch", lambda s: s.integration_branch),
-    "clone-folder": ("code.clone", lambda s: s.code_clone),
-    "further-repository": ("code.repositories", lambda s: list(s.more_repositories)),
-    "further-branch": ("code.repositories", lambda s: list(s.more_repositories.values())),
+    "repository": ("code.repositories", lambda s: s.repository or ""),
+    "default-repository": (
+        "code.default",
+        lambda s: s.repositories()[0][0] if s.repositories() else "",
+    ),
+    "integration-branch": (
+        "code.repositories.<repository>.integration_branch",
+        lambda s: s.integration_branch,
+    ),
+    "release-branch": (
+        "code.repositories.<repository>.release_branch",
+        lambda s: s.release_branch,
+    ),
+    "clone-folder": ("code.repositories.<repository>.clone", lambda s: s.code_clone),
     "increment": ("work_tracking.increments", lambda s: list(s.increments)),
     "increment-iteration-path": (
         "work_tracking.increments",
         lambda s: list(s.increments.values()),
-    ),
-    "further-pipeline": (
-        "policies.builds",
-        lambda s: list(s.policies.builds.values()) if s.policies else [],
     ),
     "workspace-name": ("workspace.name", lambda s: s.name),
     "network": ("workspace.network", lambda s: s.network),
@@ -88,7 +94,10 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
     "export-type": ("intake.export_type", lambda s: s.export_type),
     "category-field": ("intake.category_field", lambda s: s.category_field),
     "server-number-field": ("intake.fields", lambda s: s.field_map.get(s.number_field, "")),
-    "pipeline": ("policies.build", lambda s: s.policies.build if s.policies else ""),
+    "pipeline": (
+        "code.repositories.<repository>.build",
+        lambda s: s.policies.build_of(s.repository or "") if s.policies else "",
+    ),
     "group": (
         "policies.required_reviewers.group",
         lambda s: [r.group for r in s.policies.required_reviewers] if s.policies else [],
@@ -326,16 +335,42 @@ def page(
     return "\n".join(out), used, left
 
 
+COPIES = "repositories"
+
+
 def build(settings: settings_module.Settings, docs: Path) -> Report:
-    """Write the filled copy of the manual under the output folder and report what it did."""
+    """Write the filled copy of the manual under the output folder and report what it did.
+
+    Outcomes: the copy with the default repository's values, and a whole copy for each other
+    repository the settings file lists, under the copy's repositories folder.
+    """
     if not (docs / HOME).is_file():
         raise Refused(f"{docs} has no {HOME}; give the kit's docs folder")
-    common, bash = values(settings)
-    _, several = stated(settings)
-    powershell = powershell_values(settings, common)
     out = settings.output_folder / FOLDER
     if docs.resolve() == out.resolve() or out.resolve() in docs.resolve().parents:
         raise Refused(f"{docs} is the filled copy; give the kit's docs folder")
+    report, made = _filled(settings, docs, out)
+    others = {name: settings.as_code(name) for name, _ in settings.repositories()[1:]}
+    copies = {name: _filled(on, docs, out / COPIES / name)[1] for name, on in others.items()}
+    if out.exists():
+        shutil.rmtree(out)
+    for target, content in [*made, *(m for listed in copies.values() for m in listed)]:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, Path):
+            shutil.copyfile(content, target)
+        else:
+            target.write_text(content, encoding="utf-8")
+    report.copies = {name: out / COPIES / name for name in copies}
+    return report
+
+
+def _filled(
+    settings: settings_module.Settings, docs: Path, out: Path
+) -> tuple[Report, list[tuple[Path, Path | str]]]:
+    """Return the report of one filled copy and each file it would write under the folder."""
+    common, bash = values(settings)
+    _, several = stated(settings)
+    powershell = powershell_values(settings, common)
     report = Report(out)
     used: set[str] = set()
     left: set[str] = set()
@@ -358,14 +393,6 @@ def build(settings: settings_module.Settings, docs: Path) -> Report:
         )
         used |= page_used
         left |= page_left
-    if out.exists():
-        shutil.rmtree(out)
-    for target, content in made:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if isinstance(content, Path):
-            shutil.copyfile(content, target)
-        else:
-            target.write_text(content, encoding="utf-8")
     given = set(settings.manual) | set(settings.manual_bash) | set(settings.manual_powershell)
     report.unused = sorted(given - used)
     report.powershell_left = {
@@ -377,7 +404,7 @@ def build(settings: settings_module.Settings, docs: Path) -> Report:
     report.several = {name: several[name] for name in unfilled if name in several}
     report.fillable = {name: FILLABLE[name][0] for name in unfilled if name not in several}
     report.left = sorted(name for name in left - used if name not in unfilled)
-    return report
+    return report, made
 
 
 def text(report: Report) -> str:
@@ -395,5 +422,13 @@ def text(report: Report) -> str:
             + (", ".join(f"{n} ({line})" for n, line in report.powershell_left.items()) or "none"),
             f"The reader's: {', '.join(report.left) or 'none'}",
             f"Folder: {report.folder}",
+            *(
+                [
+                    "Each repository's copy: "
+                    + ", ".join(f"{name} in {folder}" for name, folder in report.copies.items())
+                ]
+                if report.copies
+                else []
+            ),
         ]
     )

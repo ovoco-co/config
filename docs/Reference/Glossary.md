@@ -9,7 +9,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Acceptance | A record that a flagged commit or a run of them, or a report period, departs from the rule with the chief engineer's approval. It has an identifier, `A-` and a number, a classification, a cause, and a corrective action. It is the team's own disposition on its development line |
 | Accepted commit | A flagged commit on the integration branch that an approved or closed acceptance covers. It reads `accepted` and passes |
 | Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. [Change](../Overviews/Change.md) says more |
-| As of | The time of the oldest of the latest runs of the loads a status report reads; the report describes the store as of that time. The kit prints a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the printed day can be the day after the computer's own |
+| As of | The time of the oldest of the latest runs of the loads a status report reads. The report describes the store as of that time. The kit prints a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the printed day can be the day after the computer's own |
 | ATC | The traceability tool your builds run. [ATC](../Overviews/ATC.md) says more |
 | ATC export | A file ATC writes in a run with what it found of one kind, such as the verification of each requirement. The collect reads the exports of a run into the store |
 | Baseline | A set of approved items at a known point. The kit's baseline is a release. [Governance](../Overviews/Governance.md) says more |
@@ -40,6 +40,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Customer's tracker | The system the customer files change requests in. The kit reads its exports and has no connection to it |
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type names no test case |
 | Decisions file | The file `cm governance decisions` writes, with the integration branch's governance decisions. A build reads it as `cm-decisions.json` at the top of the repository |
+| Default repository | The repository a cm-kit command reads when `--repository` is left out. The settings file names it on the `code` section's `default` line, or it is the one repository the file lists. See Code Repositories Section on [Settings File](Settings-File.md) |
 | Definitive media library | The DML, the folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. [Definitive Media Library](../Overviews/Definitive-Media-Library.md) lays them out |
 | Deliverable | A document owed by a due day |
 | Derived requirement | ATC's word for a high level or a low level requirement with no requirement above it. Its heading starts with `Derived`, and its `Derived Rationale` line says why it is there. [ATC Artifacts](ATC-Artifacts.md) shows one under Requirements |
@@ -56,7 +57,6 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Feature branch | The branch Intake makes for a Feature, named by the Feature's id |
 | Finding | A commit that a release audit flags, or a difference the database design audit or the design comparison found. A finding gets an owner and a due date, and ends when its cause is fixed, when it is accepted for the release, or when its commit is accepted on the branch. In a scan, a finding is a fault the scan tool reported. In other reports, the `Finding` column names what a person has to look at in that row |
 | Framework view | A view of the Unified Architecture Framework, which the kit's model names for each module |
-| Further repository | A repository the settings file names under `code.repositories`, beside the `code` section's repository. [Settings File](Settings-File.md) lists the commands that read it |
 | Gate | The pipeline step that judges the commit a build is made from and the commits of the branch beneath it, and exits 1 to stop the build |
 | Hash | A SHA-256 checksum of a file, as the Transfer module names it |
 | HLR | A high level requirement, in ATC's words. The trace reports print it in a requirement's `Type` column |
@@ -119,7 +119,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Unverified | The test trace's state for a requirement that no test case names. `failing` is its state for a requirement with a test whose latest result is not a pass, and `verified` for one whose tests each passed |
 | Update | A change installed on a site system on top of its release |
 | Warehouse | The tables in SQL Server that your dashboards read, being the dimensions, the facts, and the load control table. [Warehouse](../Overviews/Warehouse.md) says more |
-| Wheel | The file the kit is installed from. The wheel folder has it beside the wheels of the packages the kit installs with, which [Build The Kit Wheel Folder](../Tasks/Build-The-Kit-Wheel-Folder.md) lists |
+| Wheel | The file the kit is installed from. The wheel folder has it beside the wheels of the packages the kit installs with, which [Kit Installs](../Administration/Kit-Installs.md) lists |
 | Work tracking server | Azure DevOps Server, where the team's work items, repositories, and pipelines are |
 | Work under a change | A Story, a Task, or a Bug whose parents lead up to a Feature. The Feature is its change |
 | Workspace folder | The folder with the settings file, the store, and the output folder. [Record](../Overviews/Record.md) says more |

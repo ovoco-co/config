@@ -643,9 +643,20 @@ def design_checks(
     return code, f"{database} at {tag}: {count}\n{table.render(rows)}\nEvidence: {path}"
 
 
-def _clone(settings: settings_module.Settings) -> Path:
+def _clone(settings: settings_module.Settings, tag: str) -> Path:
+    """Return the clone of the repository the tag is in, or the default's where the store lacks it.
+
+    Outcomes: the folder; SettingMissing where that repository's table has no clone line.
+    """
+    with store.connect(settings.folder) as db:
+        found = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+    if found is not None and settings.branch_of(str(found[0])) is not None:
+        settings = settings.as_code(str(found[0]))
     if not settings.code_clone:
-        raise settings_module.SettingMissing("Settings file names no code.clone")
+        raise settings_module.SettingMissing(
+            f"Settings file names no clone for {settings.repository}; add a clone line to its"
+            " table under code.repositories"
+        )
     clone = Path(settings.code_clone)
     return clone if clone.is_absolute() else settings.folder / clone
 
@@ -676,7 +687,7 @@ def design_audits(
 
     def build() -> tuple[str, design.Audit, str]:
         folders = list(settings.require_folders(database))
-        clone = _clone(settings)
+        clone = _clone(settings, tag)
         _ready(settings)
         since, commits = design.release_commits(settings, settings.folder, tag, earlier)
         if since is None:

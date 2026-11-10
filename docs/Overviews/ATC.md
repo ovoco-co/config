@@ -19,7 +19,7 @@ ATC converts the customer's change request export into requirement files, one fo
 
 The kit's Intake module reads the same export. Its work is the part ATC leaves, which is the Feature and the feature branch on the server for each change request. `cm intake convert` records the change requests in the store and writes no requirement file. With the `requirements` line of the `atc` section in the settings file, `cm intake list` says for each change request whether ATC's file is there.
 
-The requirement file ATC keeps for a change request has the safety and security lines, which say whether the requirement bears on safety and on security. The responsible engineers decide both, and write the answer on the `Safety Relevant` and `Security Relevant` lines of the requirement, as `Yes` or `No`, with a line that gives the reason for a `Yes`. The product owner reads those lines before approving the change. Where the pull request's description says the answer is the requirements developer's own reading and not the engineers', the owner asks the engineers before approving, as [Role Guide](../Overviews/Role-Guide.md) gives under Product Owner. ATC checks those lines, and the kit keeps no copy of them. [ATC Artifacts](../Reference/ATC-Artifacts.md) shows the lines under Requirements.
+The requirement file ATC keeps for a change request has the safety and security lines, which say whether the requirement bears on safety and on security. The responsible engineers decide both, and write the answer on the `Safety Relevant` and `Security Relevant` lines of the requirement, as `Yes` or `No`, with a line that gives the reason for a `Yes`. The product owner reads those lines before approving the change. Where the pull request's description says the answer is the requirements developer's own reading and not the engineers', the owner asks the engineers before approving. See Product Owner on [Role Guide](../Overviews/Role-Guide.md). ATC checks those lines, and the kit keeps no copy of them. [ATC Artifacts](../Reference/ATC-Artifacts.md) shows the lines under Requirements.
 
 ## Pipeline
 
@@ -34,14 +34,14 @@ ATC's steps and the kit's steps go in one pipeline, in this order.
 
 This order ran in one pipeline on a Linux agent, with ATC's own pipeline definition and the kit's steps added to it. In the build of a pull request the kit linked the pull request, and ATC ran and stored its run. In the build of the integration branch ATC ran and stored its run, and the gate passed the commit. The kit then collected those runs from the evidence store and found each file intact. The unit test audit showed the pull request's ATC result, and the release status showed the ATC run of the release's commit. The same order also ran in a repository whose pull request build runs ATC on a Windows agent, with the same results.
 
-ATC's own steps and settings are on these pages. The kit's steps alone, for a pipeline without ATC, are on [Set Up The Pull Request Build](../Tasks/Set-Up-The-Pull-Request-Build.md).
+ATC's own steps and settings are on these pages. The kit's steps alone, for a pipeline without ATC, are on [Pipelines](../Administration/Pipelines.md).
 
 | Page | Subject | Reader |
 | --- | --- | --- |
-| [Add ATC To A Repository](../Tasks/Add-ATC-To-A-Repository.md) | The wheel folder, the configuration file, and a run of ATC by hand | Pipeline engineer |
-| [Run ATC In The Pull Request Build](../Tasks/Run-ATC-In-The-Pull-Request-Build.md) | The pipeline with ATC's commands and the kit's steps | Pipeline engineer |
+| [ATC](../Administration/ATC.md) | The wheel folder, the configuration file, and a run of ATC by hand | Pipeline engineer |
+| [ATC](../Administration/ATC.md) | The pipeline with ATC's commands and the kit's steps | Pipeline engineer |
 | [ATC Configuration](../Reference/ATC-Configuration.md) | The lines of `atc_config.yaml` | Pipeline engineer |
-| [Set Up ATC On Your Workstation](../Tasks/Set-Up-ATC-On-Your-Workstation.md) | The install on a developer's computer, with the check before each commit | Developer |
+| [Developer Workstation](../Administration/Developer-Workstation.md) | The install on a developer's computer, with the check before each commit | Developer |
 | [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) | The files ATC reads for one change | Developer |
 | [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) | ATC's messages, with the cause and the fix of each | Developer |
 | [ATC Artifacts](../Reference/ATC-Artifacts.md) | The form of each file a developer writes for ATC | Developer |
@@ -125,7 +125,7 @@ Where the output folder has more than one run in it, the store step stores them 
 
 No step of the pipeline deletes a run from the store, and no run expires. Keep the evidence of a repository for as long as the repository is in use. The owner of the storage removes the evidence of a repository that is gone, after the record it supports is closed.
 
-[Run ATC In The Pull Request Build](../Tasks/Run-ATC-In-The-Pull-Request-Build.md) shows, under Store By Hand, how to store a run and check it before a pipeline exists.
+[ATC](../Administration/ATC.md) shows, under Store By Hand, how to store a run and check it before a pipeline exists.
 
 ## Run Evidence
 
@@ -166,7 +166,7 @@ A build can read `passed` and have requirements that read `failing` or `unverifi
 | A gate's threshold lets some requirements go without a passing test | The threshold of the gate in that section |
 | The build gave ATC no test results. ATC then finds no test to fail and passes the gate on passing tests | The table `Test Results By Type` of the test trace reads 0 under `Tests`, and each test's result reads `UNSPECIFIED` |
 
-The third reason goes to the pipeline engineer. The results folder had no test results in it when ATC's `post_build` command ran. The pipeline engineer has the test run write its results before `post_build`, as [ATC Configuration](../Reference/ATC-Configuration.md) says under Settings That Go Wrong, in the row `No test results in the results folder`. After a build with that correction has stored its run, collect the runs and print the test trace again. The table `Test Results By Type` then reads above 0 under `Tests`.
+The third reason goes to the pipeline engineer. The results folder had no test results in it when ATC's `post_build` command ran. The pipeline engineer has the test run write its results before `post_build` in the row `No test results in the results folder`. See Settings That Go Wrong on [ATC Configuration](../Reference/ATC-Configuration.md). After a build with that correction stored its run, collect the runs and print the test trace again. The table `Test Results By Type` then reads above 0 under `Tests`.
 
 The signs of the first two reasons are in `atc_config.yaml`, which is in the repository and not in the workspace folder. The file is at the top of the repository unless the pipeline names another, which the pipeline engineer knows. The kit prints no file of the repository, so read this one in one of these ways.
 
@@ -207,7 +207,7 @@ Read the result as the answer to whether the build met its gates, and the test t
 
 ## Trace Reports
 
-The trace reports of a release read the runs of the commit the release's tag marks. A run of a pull request's build is left out, since it examined the merge and not the branch. `cm status parents` reads one run, which is the run of the release's build. Without a tag it reads the run of the highest build number among the builds of a branch of the `code` section's repository.
+The trace reports of a release read the runs of the commit the release's tag marks. A run of a pull request's build is left out, since it examined the merge and not the branch. `cm status parents` reads one run, which is the run of the release's build. Without a tag it reads the run of the highest build number among the builds of a branch of the default repository.
 
 | Report | Question | Read by |
 | --- | --- | --- |

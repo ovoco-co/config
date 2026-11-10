@@ -112,23 +112,26 @@ class Folder:
         )
 
 
+ADMINISTRATION = "Administration"
+
 Check = Callable[[Folder], State]
 Applies = Callable[[Folder], bool]
 
 
 @dataclass(frozen=True)
 class Step:
-    """One page of the walk: its order, title, file, kind, when it applies, and its check."""
+    """One page of the walk: its order, title, kind, when it applies, its check, and its section."""
 
     key: str
     page: str
     kind: str
     applies: Applies
     check: Check
+    section: str = "Tasks"
 
     @property
     def file(self) -> str:
-        """Return the page's file under docs/Tasks."""
+        """Return the page's file in its section's folder of the manual."""
         return self.page.replace(" ", "-") + ".md"
 
 
@@ -459,21 +462,20 @@ def _bundle(found: Folder) -> State:
 
 
 STEPS: tuple[Step, ...] = (
-    Step("S1", "Install The Kit From A Folder", KIT, _always, _kit),
-    Step("S2", "Set Up The Settings File", VALUES, _always, _set_up),
-    Step("S3", "Make A Personal Access Token", ELSEWHERE, _tracking, _token),
-    Step("S3b", "Fill The Manual With Your Values", KIT, _always, _filled),
+    Step("S1", "Kit Installs", KIT, _always, _kit, ADMINISTRATION),
+    Step("S2", "Workspace Start", VALUES, _always, _set_up, ADMINISTRATION),
+    Step("S3b", "Filled Manuals", KIT, _always, _filled, ADMINISTRATION),
+    Step("S3", "Tokens", ELSEWHERE, _tracking, _token, ADMINISTRATION),
     Step("S4", "Load The Work Items", KIT, _tracking, _work_items),
     Step("S5", "Check A Branch Before Integration Testing", KIT, _code, _branch),
     Step("S6", "Record The Control Change", VALUES, _code, _control),
-    Step("S8", "Set Up A Build Agent", ELSEWHERE, _code, _pull_request_build),
-    Step("S9", "Set Up The Pull Request Build", ELSEWHERE, _code, _pull_request_build),
+    Step("S8", "Build Agent", ELSEWHERE, _code, _pull_request_build, ADMINISTRATION),
+    Step("S9", "Pipelines", ELSEWHERE, _code, _pull_request_build, ADMINISTRATION),
+    Step("S10", "Deployment Gate", ELSEWHERE, _code, _unseen, ADMINISTRATION),
     Step("S9b", "Check The Branch Policies", KIT, _policies, _policy_check),
-    Step("S11", "Add ATC To A Repository", ELSEWHERE, _atc, _pull_request_build),
-    Step("S12", "Run ATC In The Pull Request Build", ELSEWHERE, _atc, _pull_request_build),
+    Step("S11", "ATC", ELSEWHERE, _atc, _pull_request_build, ADMINISTRATION),
     Step("S7", "Use ATC With The Kit", KIT, _atc, _collected),
-    Step("S10", "Add The Deployment Gate To A Pipeline", ELSEWHERE, _code, _unseen),
-    Step("S15", "Set Up ATC On Your Workstation", ELSEWHERE, _atc, _unseen),
+    Step("S15", "Developer Workstation", ELSEWHERE, _atc, _unseen, ADMINISTRATION),
     Step("S13", "Convert A Change Request Export", VALUES, _intake, _converted),
     Step(
         "S14",
@@ -486,7 +488,7 @@ STEPS: tuple[Step, ...] = (
     Step("S17", "Write The ATC Files For A Change", ELSEWHERE, _atc, _unseen),
     Step("S18", "Run The Unit Test Audit", KIT, _code_loaded, _audited),
     Step("S19", "Produce A Status Report", KIT, _items_loaded, _status_reports),
-    Step("S20", "Run The Checks On A Schedule", ELSEWHERE, _items_loaded, _unseen),
+    Step("S20", "Scheduled Checks", ELSEWHERE, _items_loaded, _unseen, ADMINISTRATION),
     Step("S21", "Tag A Release", ELSEWHERE, _code, _tags),
     Step("S22", "Load And Audit A Release", KIT, _tagged, _release),
     Step("S23", "Run The Baseline Audit", KIT, _tagged, _baseline),
@@ -648,7 +650,7 @@ def argv(walked: Walk, workspace: str | None) -> list[str]:
 
 def page_line(step: Step, output_folder: Path | None) -> str:
     """Return the page's title, with its path in the filled copy of the manual where it is."""
-    filled = output_folder / "manual" / "Tasks" / step.file if output_folder else None
+    filled = output_folder / "manual" / step.section / step.file if output_folder else None
     return f"{step.page}, {filled}" if filled and filled.is_file() else step.page
 
 
@@ -683,7 +685,7 @@ def text(walked: Walk) -> str:
     else:
         lines.append("Each step of the walk is done")
     if walked.token_note:
-        lines.append(f"Set {walked.token_note} first, as Make A Personal Access Token shows")
+        lines.append(f"Set {walked.token_note} first. See Tokens.")
     if walked.unseen:
         lines.append("Not seen from this folder: " + "; ".join(s.page for s in walked.unseen))
     if walked.other_work:

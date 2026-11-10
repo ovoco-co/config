@@ -25,7 +25,7 @@ The examples on this page start an identifier with the change request's number. 
 
 That form is this manual's suggestion, and so is a file named for the change request. ATC accepts an identifier in another form, such as `rf-llr-2`, and a file with another name, such as `route-filter.req.md`, as long as the name has the ending the table above gives. A repository that has ATC files already has its own form. Look at a file of the same type in the same folder, and follow its identifiers and its name. A requirement file ATC's conversion wrote names the change's requirement by the change request's number alone, such as `CR1001`, and the low level requirements written under it follow the folder's form, with that number after `Trace Parent`.
 
-A test procedure's identifier also decides whether a test's result reaches the procedure. ATC ties a result to the procedure whose identifier is the test's name in the build's results file, and the results file names a test by its method. So name each procedure for its test method, as the examples on this page do. `atc-lab` stops on a procedure in the test source named otherwise, as [Result Tie](#result-tie) says.
+A test procedure's identifier also decides whether a test's result reaches the procedure. ATC ties a result to the procedure whose identifier is the test's name in the build's results file, and the results file names a test by its method. So name each procedure for its test method, as the examples on this page do. `atc-lab` stops on a procedure in the test source named otherwise. See [Result Tie](#result-tie).
 
 Use an identifier once. ATC refuses a requirement, a test case, a sub-case, or a test procedure whose identifier another one of the same type has, with a message that says `Duplicate ID` or `ID is used more than once`. Keep an identifier different from those of the other types too, since the build counts repeats across them.
 
@@ -580,7 +580,7 @@ An interface control document file stands for one revision of an interface docum
 
 ## Check By Hand
 
-Check one type at a time while you write it. Write one artifact, run the command for its type, correct what ATC reports, and then write the rest. Run the command from the top of the repository, where `atc_config.yaml` is. The name after `-t` is the type's name from the table under [File Types](#file-types). The number after `-p` is the pipeline's number, which ATC requires and a run by hand gives as `1`. [Set Up ATC On Your Workstation](../Tasks/Set-Up-ATC-On-Your-Workstation.md) installs `atc-lab`.
+Check one type at a time while you write it. Write one artifact, run the command for its type, correct what ATC reports, and then write the rest. Run the command from the top of the repository, where `atc_config.yaml` is. The name after `-t` is the type's name from the table under [File Types](#file-types). The number after `-p` is the pipeline's number, which ATC requires and a run by hand gives as `1`. [Developer Workstation](../Administration/Developer-Workstation.md) installs `atc-lab`.
 
 PowerShell:
 
@@ -614,7 +614,7 @@ CRITICAL: One or more plugins had validation failures that were not skipped. Exi
 
 Go by the `ERROR` lines and the exit code. ATC prints `All requirements were validated successfully!` once for each entry under `adaption`, `requirements` in `atc_config.yaml`. So a good run of a repository with two such entries has the line twice, and a run with an `ERROR` line can still have it once, for the entry whose files are right.
 
-Near the top of its output ATC prints a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git, as [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) says under Build Checks.
+Near the top of its output ATC prints a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git. See Build Checks on [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md).
 
 The command checks one type alone. It accepts a test case that names a requirement no file has, a test procedure that names a test case no file has, and a trace comment that names a requirement no file has. [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) shows the check that finds those, under Check. [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) lists each message with its fix.
 

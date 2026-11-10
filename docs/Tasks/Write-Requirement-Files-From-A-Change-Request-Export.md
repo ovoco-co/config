@@ -1,6 +1,6 @@
 # Write Requirement Files From A Change Request Export
 
-Put a change request export into a repository, have ATC turn each change request into a requirement file, and complete the files so ATC accepts them. The requirements developer does this in a clone of the repository, after an export arrives and after the pipeline engineer has added ATC to the repository. [Convert A Change Request Export](Convert-A-Change-Request-Export.md) records the same export in the kit and makes the Features, and [Write The ATC Files For A Change](Write-The-ATC-Files-For-A-Change.md) writes the test cases and the trace comments that follow.
+Put a change request export into a repository, have ATC turn each change request into a requirement file, and complete the files so ATC accepts them. The requirements developer does this in a clone of the repository, after an export arrives and after the pipeline engineer added ATC to the repository. [Convert A Change Request Export](Convert-A-Change-Request-Export.md) records the same export in the kit and makes the Features, and [Write The ATC Files For A Change](Write-The-ATC-Files-For-A-Change.md) writes the test cases and the trace comments that follow.
 
 The export documents go in the repository, in the folder `requirements/cr-exports`. ATC's converter writes one requirement file for each change request into the run's output folder. You copy each new file into the requirements folder, fill in the fields the export lacks, and commit it. The requirements folder is the one `atc_config.yaml` names on the `directory_paths` line under `adaption`, then `requirements`. A repository that keeps high level and low level requirements apart names two folders there, on that line or in an entry for each level, and your files go in the high level one, such as `high_level_requirements`. The commands write the folder as `<requirements-folder>`. The converter writes its files again on each run, so you complete the copy in the requirements folder and leave the file it wrote as it is.
 
@@ -8,8 +8,8 @@ The branch you make here has a name of your own, so the build's link step adds n
 
 ## Prerequisites
 
-- A clone of the repository, with `atc_config.yaml` at its top. `<clone-folder>` is the clone's folder. [Add ATC To A Repository](Add-ATC-To-A-Repository.md) makes the file.
-- ATC and the team's additions installed in an environment, active in your terminal. [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) makes the environment, and in PowerShell sets `PYTHONUTF8` under After A Restart. That page also installs the commit hook and adds a line to the clone's `.gitignore`, so where `git status --short` lists that file, name it in the first command under Commit The Files.
+- A clone of the repository, with `atc_config.yaml` at its top. `<clone-folder>` is the clone's folder. [ATC](../Administration/ATC.md) makes the file.
+- ATC and the team's additions installed in an environment, active in your terminal. [Developer Workstation](../Administration/Developer-Workstation.md) makes the environment, and in PowerShell sets `PYTHONUTF8` under After A Restart. That page also installs the commit hook and adds a line to the clone's `.gitignore`, so where `git status --short` lists that file, name it in the first command under Commit The Files.
 - The export folder, with one document for each change request, as the customer's tracker wrote it. `<export-folder>` is that folder. [Export Format](../Reference/Export-Format.md) shows a document's layout.
 - The identifiers of the requirements in the repository that the change requests trace to, such as the specification paragraphs in the requirements folder, and the pattern those identifiers follow, which Add The Converter needs.
 - The responsible engineers' answer on whether each change request bears on safety and on security, as `Yes` or `No` with the reason for a `Yes`. [Role Guide](../Overviews/Role-Guide.md) says under Responsible Engineer what they decide, and the configuration management lead gives you their names. Ask them before you start, and name them in the pull request's description. The product owner reads their answer in the file before approving the change.
@@ -91,7 +91,7 @@ generic:
 | `requirement_id_regex` | Matches a requirement reference in the export. `<requirement-id-pattern>` is a regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` for identifiers like `SRS-0101`. A reference the pattern does not match yields no trace link |
 | `unallocated_id_regex` | Matches a reference to a requirement that has no number yet. `<unallocated-id-pattern>` is a regular expression for that form, such as `SRS-NEW\\b` |
 
-Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. The kit's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then prints the conversion's report in that step's log on each run. [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) lists the variable.
+Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. The kit's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then prints the conversion's report in that step's log on each run. [ATC](../Administration/ATC.md) lists the variable.
 
 ### Run The Converter
 
@@ -151,8 +151,8 @@ Complete each file you copied. Open it in a text editor and change the lines in 
 | `Verification Method Rationale`, with no text | Text where the method is other than `Test`. Delete the line where the method is `Test` |
 | `Body`, with no text or with the text of the document's `## Description` section | The requirement's text, as one sentence with "shall" in it. Where the description says more, shorten it to that sentence |
 | No `Software Level` line | Add a `Software Level` line with the level, such as `D`, no lower than the parent's level |
-| `Trace Parent`, then the export's reference | The identifier of the requirement in the requirements folder that the reference names. Keep the line where the reference is that identifier already. Where the folder's other files write a parent as a link, write it in their form, as [ATC Artifacts](../Reference/ATC-Artifacts.md) gives under Parent Links |
-| No line for a field the folder's other requirements have, such as `Data Rights` or `Export Control` | Add the line, with the words those files use. A field `atc_config.yaml` lists under `allowed_custom_fields` is required, as [ATC Artifacts](../Reference/ATC-Artifacts.md) says under Requirements |
+| `Trace Parent`, then the export's reference | The identifier of the requirement in the requirements folder that the reference names. Keep the line where the reference is that identifier already. Where the folder's other files write a parent as a link, write it in their form. See Parent Links on [ATC Artifacts](../Reference/ATC-Artifacts.md). |
+| No line for a field the folder's other requirements have, such as `Data Rights` or `Export Control` | Add the line, with the words those files use. A field `atc_config.yaml` lists under `allowed_custom_fields` is required. See Requirements on [ATC Artifacts](../Reference/ATC-Artifacts.md). |
 | No `Relations` lines, and a second `Note` line that says the request names no requirement | The change request has no parent. Put `Derived` at the front of the heading, add a `Derived Rationale` line that says why, and delete the `Note` line |
 
 ### Check The Requirements
@@ -173,7 +173,7 @@ atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1
 atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1 --pipeline_id 1 pre_build
 ```
 
-`validate` ends with `Issues to address: 0`. `pre_build` exits 0, and its log has a line that the Markdown Requirements plugin discovered your requirement files. It can also print `WARNING: GitCommandError: Unable to extract author information from`, then a file's name, for a file no commit has yet. The warning reports no fault. The commit under Commit The Files comes after this check, and the pull request's build, which reads committed files, prints no such line. Where `pre_build` exits 1, the lines that start `ERROR` name the file, the requirement, and the rule, and the table under Failures gives the fix.
+`validate` ends with `Issues to address: 0`. `pre_build` exits 0, and its log has a line that the Markdown Requirements plugin discovered your requirement files. It can also print `WARNING: GitCommandError: Unable to extract author information from`, then a file's name, for a file no commit has yet. The warning reports no fault. The commit under Commit The Files comes after this check, and the pull request's build, which reads committed files, prints no such line. Where `pre_build` exits 1, each line that starts `ERROR` names a file and a requirement in it, with the rule it breaks. The table under Failures gives the fix.
 
 ### Commit The Files
 
@@ -199,7 +199,7 @@ Git prints the commit's line and the push's lines. The run's output in `atc_outp
 
 ### Open The Pull Request
 
-Open a pull request into the integration branch on the server, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives under Start The Pull Request and Link The Work Item. In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done as that page gives under Fill The Definition Of Done. A requirement file has no unit test, so the `pre_build` run under Check The Requirements is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then prints that the pull request is linked by hand, and its change is that Feature.
+Open a pull request into the integration branch on the server. See Start The Pull Request and Link The Work Item on [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md). In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done. See Fill The Definition Of Done on [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md). A requirement file has no unit test, so the `pre_build` run under Check The Requirements is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then prints that the pull request is linked by hand, and its change is that Feature.
 
 ### Share The Branch
 
@@ -207,7 +207,7 @@ Give the product owner the branch's name and the path of each requirement file, 
 
 ### Complete The Pull Request
 
-Complete the pull request after the owner has approved the Feature it links. A pull request completed before that puts a commit on the integration branch that reads `unapproved` until the approval, and the gate stops each build on it.
+Complete the pull request after the owner approved the Feature it links. A pull request completed before that puts a commit on the integration branch that reads `unapproved` until the approval, and the gate stops each build on it.
 
 ## Check
 
@@ -224,7 +224,7 @@ Complete the pull request after the owner has approved the Feature it links. A p
 | `ATCVR-REQ-0012: Missing Verification Method Rationale.` | The method is other than `Test`, and the rationale line has no text | Write the rationale |
 | `ATCVR-REQ-0016: Missing or Invalid Software Level and/or Level of Rigor.` | The file has no `Software Level` line | Add the line with the level |
 | `ATCVR-REQ-0023: Non Existent Trace Parents:`, then an identifier | The parent is the export's reference, or a requirement that is not in the repository | Write the identifier of a requirement in the requirements folder |
-| `unrecognized plugin_id`, then an id that starts with `plugins.`, from `validate` | `atc_config.yaml` names a plugin of the repository's own, and `PYTHONPATH` is not the top of the clone | Set `PYTHONPATH` as Check The Requirements says, and run the command again |
+| `unrecognized plugin_id`, then an id that starts with `plugins.`, from `validate` | `atc_config.yaml` names a plugin of the repository's own, and `PYTHONPATH` is not the top of the clone | Set `PYTHONPATH`, and run the command again. See Check The Requirements. |
 | `ATCVR-REQ-0029: Missing Parent Trace, Derived Rationale, or specified as Child Trace.` | The change request's export named no requirement | Write a parent, or make the requirement derived with a `Derived Rationale` line |
 | `Converted 0 change request records` | `ATC_CHANGE_REQUEST_EXPORT` names a folder with no export documents, or the terminal is not at the top of the clone | Set the variable again in this terminal, from the top of the clone |
 | A requirement file in the requirements folder lost your completed lines | The converter's `output_path` names the requirements folder, so the converter wrote over your copy | Set `output_path` to `./atc_output/change-requests`, take the file back with `git restore`, and run the converter again |

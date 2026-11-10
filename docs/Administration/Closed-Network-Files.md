@@ -98,11 +98,11 @@ Download the build agent's package for Windows, at the version Bravo's server na
 
 ### Download The SBOM Tool (A)
 
-The media build runs Microsoft's `sbom-tool` program to write the bill of materials. On Bravo the agent cannot download it, so it has to be in the agent's tools folder, `<agent-folder>\_work\_tool\sbom-tool.exe`, as [Build Agent](Build-Agent.md) gives. Where Bravo's agent has the file there already, skip this step. Otherwise download `sbom-tool-win-x64.exe` for a Windows agent from the releases of the sbom-tool project on GitHub, and save it in `<items-folder>\sbom`.
+The media build runs Microsoft's `sbom-tool` program to write the bill of materials. On Bravo the agent cannot download it, so it has to be in the agent's tools folder, `<agent-folder>\_work\_tool\sbom-tool.exe`. See [Build Agent](Build-Agent.md). Where Bravo's agent has the file there already, skip this step. Otherwise download `sbom-tool-win-x64.exe` for a Windows agent from the releases of the sbom-tool project on GitHub, and save it in `<items-folder>\sbom`.
 
 ### Download The SBOM Extension (A)
 
-The media build's `sbom-tool@1` step comes from the SBOM Tool extension, published by `rhyskoedijk`. Bravo's server cannot reach the Marketplace. On Bravo, open Collection settings, then Extensions. Where the SBOM Tool is listed there, skip this step. Otherwise download the extension's `.vsix` file from its page on the Visual Studio Marketplace, and save it in `<items-folder>\sbom`. A collection administrator uploads it on Bravo, as [Pipelines](Pipelines.md) gives under Add The Bill Of Materials To The Media Build.
+The media build's `sbom-tool@1` step comes from the SBOM Tool extension, published by `rhyskoedijk`. Bravo's server cannot reach the Marketplace. On Bravo, open Collection settings, then Extensions. Where the SBOM Tool is listed there, skip this step. Otherwise download the extension's `.vsix` file from its page on the Visual Studio Marketplace, and save it in `<items-folder>\sbom`. A collection administrator uploads it on Bravo. See Install The SBOM Tool Extension on [Media Build](Media-Build.md).
 
 ### List The Files (A)
 
@@ -206,7 +206,13 @@ sha256sum <arrival-folder>/<manifest-file-name>
 
 ### Set Up Bravo From The Files (B)
 
-Set up the computer and the kits from the files, in this order: [Computer](Computer.md), with the installers in `<arrival-folder>\installers` and no clone of the kits; [Kit Installs](Kit-Installs.md), from Put The Files In Place; and [Workspace Start](Workspace-Start.md). Then come back for Record The Transfer, with the kit the transfer brought, and after it do [Filled Manuals](Filled-Manuals.md) and go on from [Tokens](Tokens.md).
+Set up the computer and the kits from the files, in this order.
+
+- [Computer](Computer.md), with the installers in `<arrival-folder>\installers` and no clone of the kits.
+- [Kit Installs](Kit-Installs.md), from Put The Files In Place.
+- [Workspace Start](Workspace-Start.md).
+
+Then come back for Record The Transfer, with the kit the transfer brought, and after it do [Filled Manuals](Filled-Manuals.md) and go on from [Tokens](Tokens.md).
 
 ### Record The Transfer (B)
 

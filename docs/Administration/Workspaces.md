@@ -6,7 +6,7 @@ Open a terminal for the work in both workspaces, read each kit's state, and find
 
 ### Put The Commands On The Path (A/B)
 
-Put the three environments' `Scripts` folders at the front of the path, as [Kit Installs](Kit-Installs.md) gives. Where the line is in your PowerShell profile or in `~/.bashrc`, a new window has it already.
+Put the three environments' `Scripts` folders at the front of the path. See [Kit Installs](Kit-Installs.md). Where the line is in your PowerShell profile or in `~/.bashrc`, a new window has it already.
 
 PowerShell:
 
@@ -24,7 +24,7 @@ The command prints no line.
 
 ### Set The Token And The Password (A/B)
 
-Set the token for the work at hand, as [Tokens](Tokens.md) gives under Set The Token. On Bravo, where CMDB-kit signs in with a SQL login, set its password, as Tokens gives under Set CMDB-kit's Password. A token set for your account needs no command.
+Set the token for the work at hand. See Set The Token on [Tokens](Tokens.md). On Bravo, where CMDB-kit signs in with a SQL login, set its password. See Set CMDB-kit's Password on Tokens. A token set for your account needs no command.
 
 ### Name CMDB-kit's Workspace (A/B)
 
@@ -112,7 +112,7 @@ cm-kit prints a table with a row for each page the folder shows done, then `Next
 | --- | --- | --- |
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run Put The Commands On The Path |
 | `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each new terminal | In PowerShell, `$env:CMDB_WORKSPACE` prints the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
-| `Environment variable CM_TOKEN is not set` | The terminal has no token | Set the token, as Tokens gives |
-| `CMDB_PASSWORD is not set`, from `cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it, as Tokens gives under Set CMDB-kit's Password |
+| `Environment variable CM_TOKEN is not set` | The terminal has no token | Set the token. See Tokens. |
+| `CMDB_PASSWORD is not set`, from `cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See Set CMDB-kit's Password on Tokens. |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Settings file <workspace-folder>/settings.toml is not valid TOML` | A line added by hand has a fault | Correct the line the message names |

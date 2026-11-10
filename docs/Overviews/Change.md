@@ -4,7 +4,7 @@ Change ties a commit on the integration branch to the change it was made for, an
 
 ## Behavior
 
-Change reads what Record loaded and applies one rule. The rule starts at a commit and finds the completed pull request that brought it to the integration branch, as Commit gives. From the work items that pull request links it finds the change, as Unit Of Change gives, and reads whether that change is approved, as Change Approval gives.
+Change reads what Record loaded and applies one rule. The rule starts at a commit and finds the completed pull request that brought it to the integration branch. See Commit. From the work items that pull request links it finds the change, and reads whether that change is approved. See Unit Of Change. See Change Approval.
 
 The rule reads links and states, which the server records. It reads no commit message, pull request title, or branch name, since a person types those freely.
 
@@ -28,9 +28,9 @@ A customer change request becomes a change when Intake creates its Feature. A pr
 
 The product owner approves a change by moving its Feature or Bug into the approved state on the server. The settings file names that state on its `approved_state` line, and its default is `Approved`. The server records who moved the work item and when, and Record's work item load writes the move as a work item state row. Intake's list shows it beside the change request, and the rule and the gate read it.
 
-This approval is the team's decision that the change is ready to work, usually once the team has refined it in its backlog. It is not the customer's approval. The customer's board approves a change request before the customer's tracker exports it, so a change request that reaches Intake is approved already, and the product owner's approval comes after it. For a change the team makes itself, such as a Bug or a database change, the product owner's approval is the only one.
+This approval is the team's decision that the change is ready to work, usually once the team refined it in its backlog. It is not the customer's approval. The customer's board approves a change request before the customer's tracker exports it, so a change request that reaches Intake is approved already, and the product owner's approval comes after it. For a change the team makes itself, such as a Bug or a database change, the product owner's approval is the only one.
 
-A change is approved from the time the product owner moves it into the approved state. The approval stands, with the name and the time of the approval, while the change moves on to the states that follow, such as one that says work has started or one that says it is closed. It ends when the change is sent back to the state it started in, or moved to a state the `withdrawn_states` line of the settings file names. A change approved again after that has the later approval.
+A change is approved from the time the product owner moves it into the approved state. The approval stands, with the name and the time of the approval, while the change moves on to the states that follow, such as one that says work started or one that says it is closed. It ends when the change is sent back to the state it started in, or moved to a state the `withdrawn_states` line of the settings file names. A change approved again after that has the later approval.
 
 The kit reports the person who made the move. To have it check the person too, list the people who may approve on the `approvers` line of the settings file. A move by another person then does not count, and the change's commits read `unapproved`.
 

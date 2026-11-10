@@ -20,7 +20,7 @@ The restart command empties the store's rows and the output folder in place, kee
 
 ### Create Command
 
-The create command makes the store, or adds the table of a record type the store lacks, as Store gives.
+The create command makes the store, or adds the table of a record type the store lacks. See Store.
 
 ### Status Command
 
@@ -28,7 +28,7 @@ The status command prints the row count of the record types.
 
 ### Load Command
 
-The load command reads the server and writes what it records, as Loads gives.
+The load command reads the server and writes what it records. See Loads.
 
 ### Model Command
 
@@ -55,7 +55,7 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 | `output/cameo` | `cm record model`. The model files for a modeling tool |
 | `output/manual` | `cm record manual`. A copy of this manual with your values |
 | `output/bundles` | `cm document bundle`. One Git bundle for a release tag |
-| `output/decisions` | `cm governance decisions`. The file a build reads the governance decisions from, and for each further repository a folder of its name with that repository's file |
+| `output/decisions` | `cm governance decisions`. The file a build reads the governance decisions from, with a folder for each repository `--repository` named, which has that repository's file |
 | `output/evidence` | The gate, the release audit, and `cm status evidence`. Each writes one file for a run |
 
 ## Store
@@ -72,11 +72,11 @@ So the people who run commands on one network work in the same workspace folder.
 
 ### Store Lock
 
-The kit lets one command write to the store at a time. A command that starts while another is writing waits up to thirty seconds for it to finish, then goes on. A short command, such as a sheet load, finishes within that wait, so short commands run together finish with the store whole. A load that reads the server can take longer, and a command that waits on it stops with `record.db is in use by another run`. Run that command again once the load has finished.
+The kit lets one command write to the store at a time. A command that starts while another is writing waits up to thirty seconds for it to finish, then goes on. A short command, such as a sheet load, finishes within that wait, so short commands run together finish with the store whole. A load that reads the server can take longer, and a command that waits on it stops with `record.db is in use by another run`. Run that command again once the load finished.
 
 ### Store Backup
 
-Copy `record.db` to a safe place on a schedule. The loads from the server can be run again, and the sheets can be loaded again. The decisions people recorded with a command are in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository, and so is the checksum taken when a revision was first registered. An acceptance of a finding or a transfer's approval that is lost with the store cannot be loaded again. [Back Up The Store](../Tasks/Back-Up-The-Store.md) gives the steps.
+Copy `record.db` to a safe place on a schedule. The loads from the server can be run again, and the sheets can be loaded again. The decisions people recorded with a command are in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository, and so is the checksum taken when a revision was first registered. An acceptance of a finding or a transfer's approval that is lost with the store cannot be loaded again. [Backups](../Administration/Backups.md) gives the steps.
 
 ### Shared Folder
 
@@ -88,21 +88,21 @@ A load reads the server and writes what the server records, once. A second load 
 
 The work item load writes a row for a revision of a work item, and a row when a work item changes state, with the person who changed it and the time. The approval of a change is one of those state changes. When a work item changes on the server, the next load adds a row for its new revision, and the rows of its earlier revisions stay.
 
-The code load reads the commits on each repository's integration branch and the pull requests into it. A commit on two repositories' branches is kept once for each. For a pull request it reads the linked work items, the reviewers' votes, and the commits the pull request brought. The tag load reads each repository's tags and the commits each reaches, which Release reads. The files load reads the files each commit on the `code` section's integration branch changed, which Excerpt reads.
+The code load reads the commits on each repository's integration branch and the pull requests into it. A commit on two repositories' branches is kept once for each. For a pull request it reads the linked work items, the reviewers' votes, and the commits the pull request brought. The tag load reads each repository's tags and the commits each reaches, which Release reads. The files load reads the files each commit on the default repository's integration branch changed, which Excerpt reads.
 
 ### Record Update
 
-A report reads the store, so it describes the server as the loads found it when they last ran. Its `As of` line gives the oldest of those runs. To bring the whole record up to date, run the commands in the order of the table. The configuration management lead or an analyst does this before a report, and [Run The Checks On A Schedule](../Tasks/Run-The-Checks-On-A-Schedule.md) has the computer do it.
+A report reads the store, so it describes the server as the loads found it when they last ran. Its `As of` line gives the oldest of those runs. To bring the whole record up to date, run the commands in the order of the table. The configuration management lead or an analyst does this before a report, and [Scheduled Checks](../Administration/Scheduled-Checks.md) has the computer do it.
 
 | Command | Reads | Needs |
 | --- | --- | --- |
 | `cm record load work-items` | The project's work items with the history of their states, and the fields the settings file names | A token with the scope Work Items (Read) |
 | `cm record load code` | The commits on each repository's integration branch, and the pull requests into it with their work item links and their votes | A token with the scope Code (Read), and the `code` section of the settings file |
 | `cm record load tags` | Each repository's tags, and the commits each tag reaches | The same as the code load |
-| `cm record load files` | The files each commit on the `code` section's integration branch changed. The model excerpt, `cm change show`, and `cm release contents --files` read them | The same as the code load, and the code load before it |
+| `cm record load files` | The files each commit on the default repository's integration branch changed. The model excerpt, `cm change show`, and `cm release contents --files` read them | The same as the code load, and the code load before it |
 | `cm pipeline collect` | The run records under ATC's evidence store, and the evidence of each run. It is where you run ATC | The `atc` section of the settings file. It reads no server and needs no token |
 
-Put the token in the `CM_TOKEN` environment variable first, or in the variable the settings file's `token_variable` line names, as [Load The Work Items](../Tasks/Load-The-Work-Items.md) shows. Run the commands in the workspace folder.
+Put the token in the `CM_TOKEN` environment variable first, or in the variable the settings file's `token_variable` line names. See [Load The Work Items](../Tasks/Load-The-Work-Items.md). Run the commands in the workspace folder.
 
 PowerShell:
 
@@ -138,7 +138,7 @@ Each load has a page that walks it with its failures.
 | Files | [Produce A Model Excerpt](../Tasks/Produce-A-Model-Excerpt.md) |
 | ATC's runs | [Use ATC With The Kit](../Tasks/Use-ATC-With-The-Kit.md) |
 
-The sheets you keep are no part of this sequence. Load a sheet when it changes, with its own command, as Sheets gives.
+The sheets you keep are no part of this sequence. Load a sheet when it changes, with its own command. See Sheets.
 
 ## Sheets
 
@@ -192,12 +192,12 @@ A decision a person records with a command, such as the acceptance of a finding 
 | `cm record load work-items` | Loads the work items and their state history |
 | `cm record load code` | Loads the commits and pull requests of each repository's integration branch |
 | `cm record load tags` | Loads each repository's tags and the commits each reaches |
-| `cm record load files` | Loads the files each commit on the `code` section's integration branch changed |
+| `cm record load files` | Loads the files each commit on the default repository's integration branch changed |
 | `cm record model` | Writes the kit's modules and record types for a modeling tool |
 | `cm record manual <docs-folder>` | Writes a copy of the manual with your values beside each command |
 | `cm record types` | Prints the record types with their fields |
 
-The steps are on [Set Up The Settings File](../Tasks/Set-Up-The-Settings-File.md), [Find The Next Step](../Tasks/Find-The-Next-Step.md), [Begin Again In The Same Folder](../Tasks/Begin-Again-In-The-Same-Folder.md), [Load The Work Items](../Tasks/Load-The-Work-Items.md), [Apply A Model Change](../Tasks/Apply-A-Model-Change.md), [Export The Model To Cameo](../Tasks/Export-The-Model-To-Cameo.md), and [Fill The Manual With Your Values](../Tasks/Fill-The-Manual-With-Your-Values.md).
+The steps are on [Workspace Start](../Administration/Workspace-Start.md), [Find The Next Step](../Tasks/Find-The-Next-Step.md), [Rehearsals](../Administration/Rehearsals.md), [Load The Work Items](../Tasks/Load-The-Work-Items.md), [Kit Upgrades](../Administration/Kit-Upgrades.md), [Export The Model To Cameo](../Tasks/Export-The-Model-To-Cameo.md), and [Filled Manuals](../Administration/Filled-Manuals.md).
 
 ## Records
 

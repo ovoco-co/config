@@ -1,6 +1,6 @@
 # Administration
 
-Set up the whole system, the two kits and ATC together, in each domain, and do its upkeep. The configuration management lead does most of the work, and each page names who else takes part. Follow the steps marked for your domain, `(A)` for Alpha, `(B)` for Bravo, and `(A/B)` for both. Each page has the commands of its steps, cm-kit's, CMDB-kit's, and ATC's, so a page is followed from its top with no other page open.
+Set up the whole system, the two kits and ATC together, in each domain, and do its upkeep. Setup, installs, upgrades, and the pipelines are here and nowhere else. The daily work, once the system is set up, is on [Tasks](Tasks.md). The configuration management lead does most of the work, and each page names who else takes part. Follow the steps marked for your domain, `(A)` for Alpha, `(B)` for Bravo, and `(A/B)` for both. Each page has the commands of its steps, cm-kit's, CMDB-kit's, and ATC's, so a page is followed from its top with no other page open.
 
 Alpha does Setup in the order of the list. Bravo has no internet, so it starts once Alpha has done its part of Closed Network Files. On Bravo, start at that page's Copy The Files On Bravo, which sends you to Computer, Kit Installs, and Workspace Start with the files the transfer brought, and back to record the transfer. Then do Filled Manuals, and go on from Tokens.
 
@@ -19,7 +19,11 @@ Alpha does Setup in the order of the list. Bravo has no internet, so it starts o
 | [Build Agent](Administration/Build-Agent.md) | Give the pipelines a computer to run on |
 | [CM Database](Administration/CM-Database.md) | Build the CM database's tables and the warehouse's tables, and give the lead access to the design databases |
 | [Pipelines](Administration/Pipelines.md) | Make the pipelines each domain runs |
+| [Pull Request Templates](Administration/Pull-Request-Templates.md) | Put the definition of done, with its unit test evidence item, in each new pull request |
+| [Deployment Gate](Administration/Deployment-Gate.md) | Stop a deploying build whose commit has no approved change behind it |
+| [Media Build](Administration/Media-Build.md) | Set up the build a release tag starts, so it stops while the release may not ship and writes the software bill of materials |
 | [ATC](Administration/ATC.md) | Set ATC up in each domain |
+| [Developer Workstation](Administration/Developer-Workstation.md) | Install ATC in a developer's clone, with the check that runs before each commit |
 | [Test Area](Administration/Test-Area.md) | Set up a test area beside Alpha's system, with its own folders, database, and project, and try each new wheel there before the system gets it |
 | [Scheduled Checks](Administration/Scheduled-Checks.md) | Have the computer run the loads and the branch check each day, and report a failed run |
 

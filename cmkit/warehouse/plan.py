@@ -464,7 +464,7 @@ def measures_table(schema: str) -> Table:
             ),
             Column("part", "nvarchar(128)", False, "The test type or name the record gives"),
             Column("measure", "nvarchar(200)", False, "The field's path in the record"),
-            Column("value", "float", True, "The field's value; a flag is 1 or 0"),
+            Column("value", "float", True, "The field's value. A flag is 1 or 0"),
         ],
         ("repository", "build_id", "job_attempt", "kind", "part", "measure"),
     )

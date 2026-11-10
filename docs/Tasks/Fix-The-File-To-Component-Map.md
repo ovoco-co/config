@@ -4,12 +4,12 @@ Load the sheet that says which component a file belongs to, and add a line for a
 
 ## Prerequisites
 
-- The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The kit installed on your computer, with its environment active in your terminal. [Kit Installs](../Administration/Kit-Installs.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
 - These commands need no token.
-- For List The Change Components, the record loaded as [Produce A Model Excerpt](Produce-A-Model-Excerpt.md) shows. Those loads need a token.
+- For List The Change Components, the record loaded. See [Produce A Model Excerpt](Produce-A-Model-Excerpt.md). Those loads need a token.
 - The names of the product's components and interfaces, as the architecture model spells them.
-- A folder for the map sheet and the interfaces sheet. Keep them where you keep your controlled files, as [Back Up The Store](Back-Up-The-Store.md) says of a team's sheets. The kit reads a sheet from the path you give it and does not change it.
+- A folder for the map sheet and the interfaces sheet. Keep them where you keep your controlled files, with the team's other sheets. See [Backups](../Administration/Backups.md). The kit reads a sheet from the path you give it and does not change it.
 
 ## Steps
 
@@ -86,7 +86,7 @@ Bash:
 cm excerpt components <change-id>
 ```
 
-The `Unmapped files` line reads `none`. This is the command the configuration management lead runs on [Produce A Model Excerpt](Produce-A-Model-Excerpt.md). It records the change's component list as produced and writes the names file, so tell the lead you ran it. The lead takes the list to the team lead, and then to the systems engineering lead, as that page gives from Review The Components.
+The `Unmapped files` line reads `none`. This is the command the configuration management lead runs on [Produce A Model Excerpt](Produce-A-Model-Excerpt.md). It records the change's component list as produced and writes the names file, so tell the lead you ran it. The lead takes the list to the team lead, and then to the systems engineering lead. See Review The Components on [Produce A Model Excerpt](Produce-A-Model-Excerpt.md).
 
 ## Check
 
@@ -110,7 +110,7 @@ cm excerpt map <map-file> --dry-run
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kit Installs](../Administration/Kit-Installs.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `<map-file> has no Pattern column`, or another column | The first row of the sheet lacks that column name | Add the column name |
 | `Skipped: line 4 (no Component)`, or another line and column | That row has an empty cell | Fill in the cell |

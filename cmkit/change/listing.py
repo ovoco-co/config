@@ -298,8 +298,7 @@ def rows_of(
         named = settings.branch_of(repository)
         if named is None:
             raise UnknownRepository(
-                f"Settings file names no repository {repository}; give code.repository or a name"
-                " under code.repositories"
+                f"Settings file names no repository {repository}; list it under code.repositories"
             )
         branch = named
     with store.connect(folder) as db:

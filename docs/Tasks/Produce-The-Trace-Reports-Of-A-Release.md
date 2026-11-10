@@ -1,16 +1,16 @@
 # Produce The Trace Reports Of A Release
 
-Produce the trace reports of a release from what ATC found in the release's build. The configuration management lead does this after the release is tagged and its build has stored an ATC run. The integration test leader reads the test trace, and the requirements developer reads the parents report. [ATC](../Overviews/ATC.md) explains where the traces come from, and [Reports](../Reference/Reports.md) explains the columns. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) covers the evidence store, which this page builds on.
+Produce the trace reports of a release from what ATC found in the release's build. The configuration management lead does this after the release is tagged and its build stored an ATC run. The integration test leader reads the test trace, and the requirements developer reads the parents report. [ATC](../Overviews/ATC.md) explains where the traces come from, and [Reports](../Reference/Reports.md) explains the columns. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) covers the evidence store, which this page builds on.
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The settings file has the `code` section, and the `atc` section with its `evidence_store` line. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) covers that line.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. The settings file has the `code` section, and the `atc` section with its `evidence_store` line. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) covers that line.
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads and for the list of fields under Find The Requirement Field. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable. The collect and the report commands read no server and need no token.
-- The release's tag on the server, as [Tag A Release](Tag-A-Release.md) shows.
+- The release's tag on the server. See [Tag A Release](Tag-A-Release.md).
 - A build of the integration branch, on the commit the tag marks, that ran ATC and stored its run. The build of a pull request does not count, since it examined the merge and not the branch.
 - The work item field your team names a work item's requirements in, by its reference name on the server.
 - The folders your build agents check the repository out to. The pipeline engineer knows them.
-- The specifications your requirements trace to, and the text a parent starts with in ATC's requirement files for each, from the requirements developer, who keeps the requirement files. Ask too whether a parent that is itself a requirement, such as a system requirement written `spec110-3-2-1`, is a paragraph of the specification; Decide The Specifications says what hangs on the answer.
+- The specifications your requirements trace to, and the text a parent starts with in ATC's requirement files for each, from the requirements developer, who keeps the requirement files. Ask too whether a parent that is itself a requirement, such as a system requirement written `spec110-3-2-1`, is a paragraph of the specification. Decide The Specifications says what hangs on the answer.
 
 The reports read these lines of the settings file. The first steps find each value and add the lines of the `atc` section. [Settings File](../Reference/Settings-File.md) has the form of each line.
 
@@ -21,7 +21,7 @@ The reports read these lines of the settings file. The first steps find each val
 | `sources_folders`, in the `atc` section | The path the store keeps for each source file ATC traced. No column of the reports on this page prints that path | You can leave it out. The store keeps each path as ATC wrote it, with the agent's folder in front, and the collect counts the paths on its `Source paths not made relative` line. The reports read the same |
 | The `atc.specifications` section | The parents report, which has a table for each specification. In the matrix, the `Specification trace` column | You can leave it out. The parents report then has no table for a specification, and lists each parent under `Parents That Name No Listed Specification`. The `Specification trace` cells are blank |
 | `category_field`, in the `intake` section | The `Category` column of the matrix. The line names an export field that the `intake.fields` section maps, and the conversion keeps the field's value | You can leave it out. The `Category` cells are then blank. They are blank too for a change that came from no converted export |
-| `repository`, in the `code` section | `cm status parents` run without a tag, which reads the builds of that repository | That command stops with `Settings file names no code.repository`. The loads under Load The Records need the `code` section too |
+| A repository's table under `code.repositories` | `cm status parents` run without a tag, which reads the builds of the default repository, or of the one `--repository` names | That command stops with `Settings file lists no repository; add a table for each under code.repositories`. The loads under Load The Records need the tables too |
 
 ## Steps
 
@@ -81,9 +81,9 @@ Bash:
 grep -rhE --include='*implementation*.export.json' '"source_path": ".+"' <evidence-store> | sort -u
 ```
 
-The command prints a line for each source file's path in the stored runs, such as `"source_path": "/project/source_code/View.cs",`. A line ends with a comma, as it does in ATC's file, and Bash prints it with the spaces ATC's file has in front of it. The folder to give is the front part of a path, down to the top folder of the repository. A Windows path has each backslash twice in these lines, and you write it once in the settings file. The kit prints no list of the folder each path fits. The collect's `Source paths not made relative` line counts the paths that fit no folder, as Collect The ATC Runs shows.
+The command prints a line for each source file's path in the stored runs, such as `"source_path": "/project/source_code/View.cs",`. A line ends with a comma, as it does in ATC's file, and Bash prints it with the spaces ATC's file has in front of it. The folder to give is the front part of a path, down to the top folder of the repository. A Windows path has each backslash twice in these lines, and you write it once in the settings file. The kit prints no list of the folder each path fits. The collect's `Source paths not made relative` line counts the paths that fit no folder. See Collect The ATC Runs.
 
-The command shows the paths of the agents that have a stored run. An agent whose first build is not stored prints no line here. Ask the pipeline engineer for the folder that agent checks the repository out to, and add it to the `sources_folders` line with the others. After that agent's first run is collected, read the `Source paths not made relative` line of the run's block. A count of 0 means the folder fits. Where the count is above 0, list the paths again, correct the line, and read the stored runs again, as Read The Stored Runs Again shows.
+The command shows the paths of the agents that have a stored run. An agent whose first build is not stored prints no line here. Ask the pipeline engineer for the folder that agent checks the repository out to, and add it to the `sources_folders` line with the others. After that agent's first run is collected, read the `Source paths not made relative` line of the run's block. A count of 0 means the folder fits. Where the count is above 0, list the paths again, correct the line, and read the stored runs again. See Read The Stored Runs Again.
 
 ### Decide The Specifications
 
@@ -165,7 +165,7 @@ EOF
 
 The command prints no line, and the file ends with the lines of the block. The empty first line of the block starts the added lines on a line of their own where the file's last line has no line end. In PowerShell the line `'@` has to start at the left edge, with no space before it.
 
-In Windows PowerShell use `Add-Content -Encoding UTF8` and not `>>` or `Out-File -Append`. Those two add the lines in another encoding, and the kit then refuses the file as not valid TOML. [Set Up The Settings File](Set-Up-The-Settings-File.md) says the same of the command that writes the file.
+In Windows PowerShell use `Add-Content -Encoding UTF8` and not `>>` or `Out-File -Append`. Those two add the lines in another encoding, and the kit then refuses the file as not valid TOML. [Workspace Start](../Administration/Workspace-Start.md) says the same of the command that writes the file.
 
 ### Load The Records
 
@@ -321,7 +321,7 @@ Bash:
 cm status matrix <tag>
 ```
 
-The matrix has one row for a change. Under it are its lists, each with its file. `Requirements With No Test Case` lists the requirements a change of the release names and no others. The test trace lists each requirement of the build, so it can show more requirements with no test than this list has rows. The `Change request` cell has a number where the change came from a converted export, as [Convert A Change Request Export](Convert-A-Change-Request-Export.md) shows. The `Category` cell has a value where the `intake` section of the settings file has the `category_field` line, which [Settings File](../Reference/Settings-File.md) explains.
+The matrix has one row for a change. Under it are its lists, each with its file. `Requirements With No Test Case` lists the requirements a change of the release names and no others. The test trace lists each requirement of the build, so it can show more requirements with no test than this list has rows. The `Change request` cell has a number where the change came from a converted export. See [Convert A Change Request Export](Convert-A-Change-Request-Export.md). The `Category` cell has a value where the `intake` section of the settings file has the `category_field` line, which [Settings File](../Reference/Settings-File.md) explains.
 
 The command exits 1 while one of its lists has a row. Matrix Lists says who gets a row of each list and what that person does.
 
@@ -425,17 +425,17 @@ The table `Requirements Lacking A Parent Paragraph` of the parents report lists 
 | `names <specification> and no paragraph` | Writes the paragraph after the prefix on the requirement's `Trace Parent` line |
 | `states no parent` | Decides whether the requirement has a parent. Where it has one, the requirements developer adds the `Trace Parent` line. Where it has none by decision, it is a derived requirement, and the requirements developer records that in the requirement file, with `Derived` in the heading and the reason on the `Derived Rationale` line |
 
-A corrected requirement leaves the table once a build that has the corrected file has stored its run and you have collected it. The report of a release reads the build of the commit the tag marks, so a correction made after the tag shows in `cm status parents` without the tag, and in the report of the next release.
+A corrected requirement leaves the table once a build that has the corrected file stored its run and you collected it. The report of a release reads the build of the commit the tag marks, so a correction made after the tag shows in `cm status parents` without the tag, and in the report of the next release.
 
 A derived requirement stays in the table with `states no parent`, since the kit lists each requirement that names no parent. The command exits 1 on each run for it. Ask the requirements developer to confirm that each row that stays in the table is a requirement recorded as derived. [ATC Artifacts](../Reference/ATC-Artifacts.md) shows a derived requirement under Requirements.
 
 ## Matrix Lists
 
-The traceability matrix exits 1 while a list under it has a row. A row of `Requirements With No Test Case` or of `Changes That Name No Requirement` goes to the developer who did the change in the row's `Change` column. That developer wrote the change's requirements and tests in the repository, as [Write The ATC Files For A Change](Write-The-ATC-Files-For-A-Change.md) shows. Send the list's file, and print the matrix again after the work is done.
+The traceability matrix exits 1 while a list under it has a row. A row of `Requirements With No Test Case` or of `Changes That Name No Requirement` goes to the developer who did the change in the row's `Change` column. That developer wrote the change's requirements and tests in the repository. See [Write The ATC Files For A Change](Write-The-ATC-Files-For-A-Change.md). Send the list's file, and print the matrix again after the work is done.
 
 | List | Cause of a row | What the developer does | The row leaves when |
 | --- | --- | --- | --- |
-| `Requirements With No Test Case` | No test case names the requirement, in the collected run stored last among the runs that have the requirement | Writes a test case that names the requirement, with its test procedure, and brings both in by a pull request | A build that has the test case has stored its run, and you have collected it |
+| `Requirements With No Test Case` | No test case names the requirement, in the collected run stored last among the runs that have the requirement | Writes a test case that names the requirement, with its test procedure, and brings both in by a pull request | A build that has the test case stored its run, and you collected it |
 | `Requirements With No Test Case`, for a requirement the test trace has no row for | The work item's field names a requirement the release's build does not have. The name is mistyped in the field, or the requirement's file has not reached a build | Corrects the name in the field on the server, or brings the requirement file in by a pull request | You have run `cm record load work-items` after a corrected field, or collected the run of a build that has the file |
 | `Changes That Name No Requirement` | The requirement field is empty on the change and on each work item under it that a pull request of the release links | Fills in the field on the server with the requirements the change implements, as ATC spells them, divided by commas or semicolons | You have run `cm record load work-items` |
 
@@ -451,7 +451,7 @@ Some rows stay, and the command exits 1 on each run for them.
 
 Tell the reviewer of the release which rows stay, with the reason for each. The matrix reads the collected run stored last among the runs that have a requirement, from any build. So a test case added after the tag takes its requirement off the list once that build's run is collected.
 
-Where each change is listed under `Changes That Name No Requirement`, the settings file lacks the `requirement_field` line, or the work items were loaded before the line was there. Add the line as Find The Requirement Field shows, then run `cm record load work-items`.
+Where each change is listed under `Changes That Name No Requirement`, the settings file lacks the `requirement_field` line, or the work items were loaded before the line was there. Add the line, then run `cm record load work-items`. See Find The Requirement Field.
 
 ## Requirement Changes
 
@@ -459,8 +459,8 @@ The requirement changes check exits 1 while a file reads `no change request` or 
 
 | Row | Cause | Who acts, and what they do |
 | --- | --- | --- |
-| A file reads `no change request` | A commit that changed the file was pushed without a pull request, or its change is a Bug or a Feature with no change request | You ask the product owner whether the change came under a change request. Where it did, the change request is converted and tied to the Feature, as [Convert A Change Request Export](Convert-A-Change-Request-Export.md) shows. Where it did not, the commit is a finding of the release, which [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) settles |
-| A change request reads `not in the run` | The release's build has no requirement of the change request's number | The requirements developer brings the change request's requirement file in, as [Write Requirement Files From A Change Request Export](Write-Requirement-Files-From-A-Change-Request-Export.md) shows |
+| A file reads `no change request` | A commit that changed the file was pushed without a pull request, or its change is a Bug or a Feature with no change request | You ask the product owner whether the change came under a change request. Where it did, the change request is converted and tied to the Feature. See [Convert A Change Request Export](Convert-A-Change-Request-Export.md). Where it did not, the commit is a finding of the release, which [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) settles |
+| A change request reads `not in the run` | The release's build has no requirement of the change request's number | The requirements developer brings the change request's requirement file in. See [Write Requirement Files From A Change Request Export](Write-Requirement-Files-From-A-Change-Request-Export.md). |
 
 Two change requests that changed one file both pass, since the check counts change requests.
 
@@ -478,18 +478,18 @@ The table `Change Requests Of The Release` also gives each change request's `Req
 | `No collect load has run; run cm pipeline collect` | The collect has not run | Collect, as in the steps |
 | `No tags load has run; run cm record load tags` | The tag load has not run | Run the load, as in the steps |
 | `No work-items load has run; run cm record load work-items`, or the same for `code` | The requirements trace and the matrix need the work items and the pull requests | Run the load, as in the steps |
-| `No build of a branch of <repository> has been loaded, so the report lists nothing.` | `cm status parents` ran with no tag, and the store has no run of a branch of the `code` section's repository, or each such run had no bundle file or had its evidence refused | Have the build engineer run the pipeline on the integration branch, then collect again. `cm pipeline runs` lists the runs the store has, each with its repository |
-| The second line of `cm status parents` ends `has no requirements, so the report lists nothing.` | The run of the highest build number has no requirements export with a record | Ask the pipeline engineer whether ATC read the requirement files in that build. After a build that read them has stored its run, collect again |
-| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | A load, or the list of fields, needs the token in that variable | Set the variable, as [Load The Work Items](Load-The-Work-Items.md) shows |
+| `No build of a branch of <repository> has been loaded, so the report lists nothing.` | `cm status parents` ran with no tag, and the store has no run of a branch of the default repository, or each such run had no bundle file or had its evidence refused | Have the build engineer run the pipeline on the integration branch, then collect again. `cm pipeline runs` lists the runs the store has, each with its repository |
+| The second line of `cm status parents` ends `has no requirements, so the report lists nothing.` | The run of the highest build number has no requirements export with a record | Ask the pipeline engineer whether ATC read the requirement files in that build. After a build that read them stored its run, collect again |
+| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | A load, or the list of fields, needs the token in that variable | Set the variable. See [Load The Work Items](Load-The-Work-Items.md). |
 | The second line of `cm status requirement-changes` names commits `not scanned; run cm record load files` | The files load has not read those commits, so the check cannot tell which files they changed | Run `cm record load files`, then the check. A commit of a branch other than the integration branch, such as a maintenance release's, is not scanned by the load |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag was made after the last tags load, or its name is typed another way | Run the load, and check the name against `cm release list` |
 | The `Requirement` cells are blank and the second line ends `The settings file names no atc.requirement_field` | The settings file lacks the line | Add the line, then load the work items again |
 | The `Requirement` cells are blank for a change you know has requirements | The field is empty on the change's work items, or the work items were loaded before the line was added | Fill the field on the server, then load the work items again |
 | `Refused:` names a run in the collect's report | The run's evidence could not be loaded, and the line gives the reason | Look the reason up under ATC Collection Report on [Reports](../Reference/Reports.md), and take it to the pipeline engineer |
-| A specification's table reads `(no rows)` | No parent in the run starts with the specification's prefix. The prefix is written another way in the requirement files, or the build's requirements name no paragraph of that specification | Tell the two apart from the report's last table, as Empty Specification Table shows |
+| A specification's table reads `(no rows)` | No parent in the run starts with the specification's prefix. The prefix is written another way in the requirement files, or the build's requirements name no paragraph of that specification | Tell the two apart from the report's last table. See Empty Specification Table. |
 | The reports are as before after you changed `sources_folders` or the specifications | The store has the rows of each run's first collect | Run `cm pipeline collect --reload`, as the steps show |
 | `is not valid TOML: Cannot declare`, then `atc` and `twice` | The file has the `[atc]` line twice | Open the file, move the lines under the second `[atc]` line up under the first, and delete the second `[atc]` line |
-| The collect's `Source paths not made relative` line stays above 0 after a reload | A path ATC wrote fits no folder on the `sources_folders` line. A folder is written with other capitals than ATC wrote, or an agent's folder is missing from the list | List the paths as ATC wrote them, as Find The Sources Folders shows, and correct the line. Then reload |
+| The collect's `Source paths not made relative` line stays above 0 after a reload | A path ATC wrote fits no folder on the `sources_folders` line. A folder is written with other capitals than ATC wrote, or an agent's folder is missing from the list | List the paths as ATC wrote them, and correct the line. See Find The Sources Folders. Then reload |
 | `Settings file atc.sources_folders has to be a list in square brackets`, or the same for a line of `atc.specifications` | The line has one value with no brackets | Write the value in square brackets |
 | `Settings file has no line`, then another section's name and `requirement_field`, or `Settings file manual.sources_folders has to be text in quotation marks`, or the same for another section's name | The lines were added at the end of a file whose last section is not `[atc]`, so they joined that section, which prints one message or the other | Open the file in a text editor and move the `requirement_field` and `sources_folders` lines up under the `evidence_store` line |
 | `is not valid TOML: Cannot overwrite a value`, then a line number | The `atc` section has the `requirement_field` line or the `sources_folders` line twice, since the block's line was added under a section that had it | Open the file in a text editor and delete the added copy of the line |

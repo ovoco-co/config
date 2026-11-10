@@ -4,8 +4,8 @@ Record software that another organization sent, with a hash of each file, before
 
 ## Prerequisites
 
-- The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. On a network with no lead, it is the folder the receiver of a transfer made, as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) gives under Prerequisites. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The kit installed on your computer, with its environment active in your terminal. [Kit Installs](../Administration/Kit-Installs.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The one workspace folder, which the configuration management lead tells you the place of. On a network with no lead, it is the folder the receiver of a transfer made. See Prerequisites on [Request And Record A Transfer](Request-And-Record-A-Transfer.md). Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
 - These commands need no token.
 - The received files, alone in one folder.
 - The intake checks you require, made, and their results.
@@ -133,7 +133,7 @@ cm transfer receipts --reference <reference>
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kit Installs](../Administration/Kit-Installs.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `An exception needs --authorized-by` | The command gives an exception and no person who authorized it | Add `--authorized-by` with the person's name |
 | `--authorized-by goes with --exception` | The command names a person who authorized an exception and gives no exception | Add `--exception`, or remove the name |

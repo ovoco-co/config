@@ -226,7 +226,7 @@ def load(
                 db.execute("DELETE FROM tag_commit WHERE tag = ?", (name,))
         tags = commits = 0
         for repository, repository_id, refs in read:
-            clone = _clone(settings) if repository == settings.repository else None
+            clone = _clone(settings.as_code(repository))
             added, reached = _write(
                 db, reader, project, repository, repository_id, refs, result, clone
             )

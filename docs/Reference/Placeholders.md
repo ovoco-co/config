@@ -1,6 +1,6 @@
 # Placeholders
 
-A value in angle brackets, such as `<project>`, stands for a value of your own. Type your value in its place and leave the brackets out. The table names the person who gives each value. A value the configuration management lead gives from the settings file is one the lead got from the role that chose it, such as the project administrator for a group's name. [Fill The Manual With Your Values](../Tasks/Fill-The-Manual-With-Your-Values.md) writes a copy of the manual with your values in their place. A task page also explains a placeholder where it first uses it.
+A value in angle brackets, such as `<project>`, stands for a value of your own. Type your value in its place and leave the brackets out. The table names the person who gives each value. A value the configuration management lead gives from the settings file is one the lead got from the role that chose it, such as the project administrator for a group's name. [Filled Manuals](../Administration/Filled-Manuals.md) writes a copy of the manual with your values in their place. A task page also explains a placeholder where it first uses it.
 
 ## Values You Supply
 
@@ -27,14 +27,16 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<server>` | The name of the computer that runs Azure DevOps Server | The project administrator, and the lead writes it in the settings file |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file |
 | `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file |
-| `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the `code` section's repository | The configuration management lead, from the settings file |
+| `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository, and each repository's filled copy with that repository | The configuration management lead, from the settings file |
 | `<integration-branch>` | The name of the branch pull requests complete into | The configuration management lead, from the settings file |
+| `<default-repository>` | The repository a command reads when `--repository` is left out, which the settings file's `code` section names on its `default` line | The configuration management lead, from the settings file |
+| `<release-branch>` | The branch a repository's final and maintenance releases are tagged on, from the `release_branch` line of its table | The configuration management lead, from the settings file |
 | `<folder>` | A folder the settings file names, where a message of the kit names it | The command's output, or a message of the kit |
 | `<source-folder>` | A folder of the repository with the product's source in it, from the repository's top, such as `src` | The configuration management lead, from the settings file |
 | `<generated-pattern>` | The name pattern of a file a tool generates, such as `*.designer.cs` | The configuration management lead, from the settings file |
 | `<language>` | The name of a programming language, as the lines of code report gives it, such as `Python` | The command's output, or a message of the kit |
 | `<extension>` | A file extension with its dot, such as `.py` | The configuration management lead, from the settings file |
-| `<pipeline>` | The name of the pipeline that validates pull requests into the integration branch, as the server's Pipelines page gives it | The pipeline engineer, and the lead writes it in the settings file |
+| `<pipeline>` | The name of the pipeline that validates pull requests into the integration branch. See the server's Pipelines page. | The pipeline engineer, and the lead writes it in the settings file |
 | `<group>` | The name of a group on the server, such as `Team Leads` | The project administrator, and the lead writes it in the settings file |
 | `<decision-group>` | The name of the server group whose vote approves a pull request that changes `cm-decisions.json`, the chief engineer's group | The project administrator, on the team's decision, and the lead writes it in the settings file |
 | `<reviewed-path>` | A path in the repository a required reviewer group reviews, as the server's Required reviewers policy gives it, such as `/database/*` | The project administrator |
@@ -50,9 +52,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<run-folder>` | The folder an ATC run's record, `run.json`, is in, under the evidence store | The pipeline engineer |
 | `<other-repository>` | The name of a second repository, where a message names two | The command's output, or a message of the kit |
 | `<unnamed-repository>` | The name of a repository the settings file does not name, where a message names one | The command's output, or a message of the kit |
-| `<further-repository>` | The name of a repository the settings file names under `code.repositories`, beside the `code` section's repository | The configuration management lead, from the settings file |
-| `<further-branch>` | The name of a further repository's integration branch | The configuration management lead, from the settings file |
-| `<further-pipeline>` | The name of a further repository's pull request pipeline, as the settings file's `policies.builds` section names it | The configuration management lead, from the settings file |
 | `<sheet>` | The path of the release train's objectives sheet, a CSV file | You |
 | `<release>` | A release's name, as a problem's found in release field names it | You, from a problem's found in release on the server |
 | `<increment>` | The name of a program increment, as a Feature's increment field names it and the settings file's `work_tracking.increments` section lists it | The configuration management lead, from the settings file |
@@ -98,7 +97,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<arrival-folder>` | The folder the files of a transfer arrived in | The receiver of a transfer |
 | `<manifest-file>` | The path of a transfer's manifest file | The data transfer agent |
 | `<entry>` | The name of a file or folder inside a folder, where a message names one | The command's output, or a message of the kit |
-| `<record-type>` | The name of a record type, as [Records](Records.md) gives it, such as `install` | The command's output, or a message of the kit |
+| `<record-type>` | The name of a record type such as `install`. See [Records](Records.md). | The command's output, or a message of the kit |
 | `<records-folder>` | The folder a record export is in, with its `manifest.json`. It is `output/records` under the workspace folder, or the folder a transfer's items arrived in | The command's output, or a message of the kit |
 | `<from>` | The first day of a period, as year-month-day, such as `2026-10-01` | You |
 | `<to>` | The last day of a period, as year-month-day, such as `2026-10-31` | You |
@@ -167,7 +166,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<index-address>` | The address of your own package index | The pipeline engineer |
 | `<column>` | A column's name, in a message about a sheet | The command's output, or a message of the kit |
 | `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it in the settings file |
-| `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`; where the file names a folder for each level, it is the high level one | The pipeline engineer, and the lead writes it in the settings file |
+| `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`. Where the file names a folder for each level, it is the high level one | The pipeline engineer, and the lead writes it in the settings file |
 | `<requirement-id-pattern>` | A regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` | The requirements developer, from the identifiers in the repository's requirement files |
 | `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement that has no number yet, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference |
 | `<additions-package>` | The name of the package of your additions to ATC, as the name of its wheel in the wheel folder starts | The pipeline engineer |
@@ -198,7 +197,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-project>` | The `project` line of `atc_config.yaml`, the ATC configuration file | The pipeline engineer |
 | `<atc-team>` | The `team` line of `atc_config.yaml` | The pipeline engineer |
 | `<clone-folder>` | The folder of a clone of the repository | You, and the lead writes the lead's own in the settings file |
-| `<further-clone-folder>` | The folder of a clone of a further repository | You |
 | `<bundle-file>` | The path of a bundle file | The command's output, or a message of the kit |
 | `<new-folder>` | A folder that does not exist | You |
 | `<deliverable>` | A deliverable's identifier, as the submissions sheet spells it | The data manager |

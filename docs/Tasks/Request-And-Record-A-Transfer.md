@@ -4,10 +4,10 @@ Move a set of files from one network to the other with a record on both. The req
 
 ## Prerequisites
 
-- A workspace folder on each network, each with its settings file and store. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them. These commands need no token.
-- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone, as that page gives under Start The Workspace. Where that network has no configuration management lead, the person who receives the media makes the folder.
-- The kit installed for each person who runs a step, and that person able to open the workspace folder of the network the step runs on. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows the install.
-- The files to move, alone in one folder on the sending network. For a release, the configuration management lead gathers the release's copy in that folder, as [Record And Verify Media](Record-And-Verify-Media.md) gives under Gather The Files For A Transfer, and tells you where it is. The copy is the zip of the media with its hash file `SHA256SUMS.txt`, the bundle where there is one, and the release's `reports` and `docs` folders.
+- A workspace folder on each network, each with its settings file and store. [Workspace Start](../Administration/Workspace-Start.md) covers them. These commands need no token.
+- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone. See Start cm-kit's Workspace on [Workspace Start](../Administration/Workspace-Start.md). Where that network has no configuration management lead, the person who receives the media makes the folder.
+- The kit installed for each person who runs a step, and that person able to open the workspace folder of the network the step runs on. [Kit Installs](../Administration/Kit-Installs.md) shows the install.
+- The files to move, alone in one folder on the sending network. For a release, the configuration management lead gathers the release's copy in that folder, and tells you where it is. See Gather The Files For A Transfer on [Record And Verify Media](Record-And-Verify-Media.md). The copy is the zip of the media with its hash file `SHA256SUMS.txt`, the bundle where there is one, and the release's `reports` and `docs` folders.
 - A reviewer who has read the files and found them releasable. The reviewer is another person than the requester. The kit compares the two names and checks no identity. A team of one has the data transfer agent read the files.
 - The media the files move on, and its name or number.
 
@@ -89,7 +89,7 @@ The kit prints `Transfer <reference> approved by <agent>` and the path of the ma
 
 ### Send The Manifest's Hash
 
-Work out the hash of the manifest file once the agent has approved the batch, and send it to the person who receives the media by another channel than the media, such as a message on the receiving network. A person who could alter the files on the media could alter the manifest too, and the hash sent apart shows whether the manifest arrived as it left. `<manifest-file>` is the path of the manifest the approval printed.
+Work out the hash of the manifest file once the agent approved the batch, and send it to the person who receives the media by another channel than the media, such as a message on the receiving network. A person who could alter the files on the media could alter the manifest too, and the hash sent apart shows whether the manifest arrived as it left. `<manifest-file>` is the path of the manifest the approval printed.
 
 PowerShell:
 
@@ -137,7 +137,7 @@ The kit prints `Transfer <reference> received`, then one row for a file with its
 
 ## First Transfer To A Network
 
-The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) gives, and start the network's workspace folder, as [Set Up The Settings File](Set-Up-The-Settings-File.md) gives under Start The Workspace. Then check the files under Check The Files. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
+The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, and start the network's workspace folder. See [Kit Installs](../Administration/Kit-Installs.md) for the install, and Start cm-kit's Workspace on [Workspace Start](../Administration/Workspace-Start.md) for the folder. Then check the files under Check The Files. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
 
 ## Check
 

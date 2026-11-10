@@ -4,11 +4,11 @@ Close a release whose audit is decided, so the gate judges only the commits afte
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs.
-- The release audited, and each of its findings accepted or resolved, so its findings list reads `The release may ship`, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs.
+- The release audited, and each of its findings accepted or resolved, so its findings list reads `The release may ship`. See [Run The Baseline Audit](Run-The-Baseline-Audit.md).
 - The chief engineer's decision to close it, in writing, in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form. Where findings were accepted at the audit, the classification of the acceptance the close makes of them.
-- The release's tag annotated, as [Tag A Release](Tag-A-Release.md) gives.
-- Each build agent with the kit that reads a closed release. A build with an earlier kit reads no closed release, and stops on the flagged commits beneath it as before. Put the kit's wheel in the agent's wheel folder before the decisions file that closes a release reaches the integration branch, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) gives under Update The Kit.
+- The release's tag annotated. See [Tag A Release](Tag-A-Release.md).
+- Each build agent with the kit that reads a closed release. A build with an earlier kit reads no closed release, and stops on the flagged commits beneath it as before. Put the kit's wheel in the agent's wheel folder before the decisions file that closes a release reaches the integration branch. See [Kit Upgrades](../Administration/Kit-Upgrades.md).
 
 ## Steps
 
@@ -66,7 +66,7 @@ cm record load code
 
 ### Bring The Close To The Builds
 
-Bring the decisions file to the integration branch, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives. The file gives the close under `closed_releases`.
+Bring the decisions file to the integration branch. See [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md). The file gives the close under `closed_releases`.
 
 ## Check
 
@@ -110,7 +110,7 @@ The record stays, marked withdrawn, and after the next code load the commits rea
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Release <tag> may not ship: <count> findings open or overdue` | A finding is still open | Have each finding accepted or resolved, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives |
+| `Release <tag> may not ship: <count> findings open or overdue` | A finding is still open | Have each finding accepted or resolved. See [Run The Baseline Audit](Run-The-Baseline-Audit.md). |
 | `Give --classification for the <count> findings accepted at the audit` | Findings were accepted at the audit, and the close makes them an acceptance | Add the classification the chief engineer gives |
 | `No tag <tag> in the store; run cm record load tags` | The tag load has not read the tag | Run `cm record load tags` |
 | `Closed release <tag>: its commit <commit> is not on <integration-branch>` | The branch's history no longer has the release's commit | Ask the chief engineer. Withdraw the close, and investigate how the branch was rewritten |

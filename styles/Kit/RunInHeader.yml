@@ -1,0 +1,10 @@
+extends: existence
+message: "A paragraph does not open with a run-in header."
+level: error
+link: WRITING.md
+# Vale strips markdown before matching, so a bold run-in arrives as plain text.
+# The fault is one capitalised word, a colon, then a whole sentence. A list item
+# such as "Owner: the lead" is a label rather than a run-in header, so the
+# pattern requires a sentence ending after the colon.
+raw:
+  - '(?m)^[A-Z][A-Za-z]{2,14}: +[a-z][^\n]{20,}?\. '

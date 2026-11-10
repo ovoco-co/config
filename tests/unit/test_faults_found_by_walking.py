@@ -65,7 +65,10 @@ def test_a_control_day_needs_the_branch_the_settings_file_names(
     base = folder(tmp_path, "")
     capsys.readouterr()
     code, _, err = run([*base, "governance", "control"], capsys)
-    assert code == 2 and "Settings file names no code.repository" in err
+    assert (
+        code == 2
+        and "Settings file lists no repository; add a table for each under code.repositories" in err
+    )
     code, _, err = run(
         [*base, "governance", "control", "2026-10-07", "--by", "a", "--reason", "b"], capsys
     )
@@ -391,7 +394,11 @@ def test_the_peer_review_report_needs_the_branch_line(
     capsys.readouterr()
     for verb in (["status", "reviews"], ["pipeline", "audit"]):
         code, _, err = run([*base, *verb], capsys)
-        assert code == 2 and "Settings file names no code.repository" in err
+        assert (
+            code == 2
+            and "Settings file lists no repository; add a table for each under code.repositories"
+            in err
+        )
 
 
 def test_a_sheet_with_a_skipped_row_changes_nothing_in_a_load_that_equals_the_sheet(
@@ -730,7 +737,11 @@ def test_the_release_audit_needs_the_branch_line(
     capsys.readouterr()
     for verb in (["release", "audit", "T"], ["release", "contents", "T"]):
         code, _, err = run([*base, *verb], capsys)
-        assert code == 2 and "Settings file names no code.repository" in err, verb
+        assert (
+            code == 2
+            and "Settings file lists no repository; add a table for each under code.repositories"
+            in err
+        ), verb
 
 
 def test_the_count_of_filled_blocks_leaves_out_a_label_quoted_in_running_text(

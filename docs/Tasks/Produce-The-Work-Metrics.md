@@ -4,7 +4,7 @@ Print an iteration's work metrics from the warehouse and get them as files. The 
 
 ## Prerequisites
 
-- The warehouse's tables built, and the terminal set up as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives, including the password, where the settings file's `authentication` is `sql`. The command needs the right to read the warehouse's tables.
+- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`. See [CM Database](../Administration/CM-Database.md). The command needs the right to read the warehouse's tables.
 - The iteration's first and last days set on the server. A project administrator sets them in the project's settings, under Boards, then Project configuration, then Iterations, and that page shows them. An iteration with no days has no metrics.
 - The rights and the token the loads need, which [Load The Work Items](Load-The-Work-Items.md), [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md), and [Load The Warehouse](Load-The-Warehouse.md) give.
 
@@ -70,7 +70,7 @@ The first line names the period and the iterations whose days overlap it. The me
 
 ### Correct The Work Items
 
-Read the work items the data checks name, and correct them on the server where the team agrees. A line `Finished with no points, counted as 0` names a finished work item with no story points. A line `Finished defects with no severity, counted apart` names a finished Bug with no severity. A line `Finished with no move into a started state, timed from the first revision` names a work item that went to a finished state with no step through a started one. After a correction, run the loads again, as Update The Warehouse gives, then the metrics. A line `Added to the scope after the first day` names the work items that joined the iteration on a later day, which is what the team reads in the burndown, and needs no correction. A line `Past the 85th percentile of cycle time` names the work items that took longest, which the team lead reads for waits, and needs no correction either.
+Read the work items the data checks name, and correct them on the server where the team agrees. A line `Finished with no points, counted as 0` names a finished work item with no story points. A line `Finished defects with no severity, counted apart` names a finished Bug with no severity. A line `Finished with no move into a started state, timed from the first revision` names a work item that went to a finished state with no step through a started one. After a correction, run the loads again, then the metrics. See Update The Warehouse. A line `Added to the scope after the first day` names the work items that joined the iteration on a later day, which is what the team reads in the burndown, and needs no correction. A line `Past the 85th percentile of cycle time` names the work items that took longest, which the team lead reads for waits, and needs no correction either.
 
 ## Check
 
@@ -84,8 +84,8 @@ Run the command again on the same warehouse and the figures are the same. The wa
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as Update The Warehouse gives |
+| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [CM Database](../Administration/CM-Database.md). |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Update The Warehouse. |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `Iteration <iteration-path> is not in the warehouse's dim_iteration` | The path is misspelled, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |
 | `Iteration <iteration-path> has no start or finish day; set its days on the server, then load the work items, export them, and load the warehouse again` | The iteration has no days on the server | Have a project administrator set its days, then run Update The Warehouse again |

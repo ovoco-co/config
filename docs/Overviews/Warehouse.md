@@ -12,11 +12,11 @@ The tables command reads the CM tables' columns from the CM database and plans t
 
 ### Dimensions Command
 
-The dimensions command, the dimension load, reads the CM tables with `SELECT` statements alone, and changes rows only in the warehouse's tables. It brings each dimension to its CM table and keeps the rows it replaces, as Dimension History gives.
+The dimensions command, the dimension load, reads the CM tables with `SELECT` statements alone, and changes rows only in the warehouse's tables. It brings each dimension to its CM table and keeps the rows it replaces. See Dimension History.
 
 ### Facts Command
 
-The facts command, the fact load, reads the record export, the CSV files that `cm record export` writes with their manifest. It checks the files it loads, of work items, their state changes, installs, and iterations, against the manifest, and refuses the whole export when one differs. It names the export's other files as not loaded. It makes a row for each state change of a work item and a row for each install. An install names its site, its site system, and its release. The load finds each of them in its dimension, as Fact Join gives, and a Name no dimension has takes the unknown key, as Unknown Key gives.
+The facts command, the fact load, reads the record export, the CSV files that `cm record export` writes with their manifest. It checks the files it loads, of work items, their state changes, installs, and iterations, against the manifest, and refuses the whole export when one differs. It names the export's other files as not loaded. It makes a row for each state change of a work item and a row for each install. An install names its site, its site system, and its release. The load finds each of them in its dimension, and a Name no dimension has takes the unknown key. See Fact Join. See Unknown Key.
 
 ### Load Transaction
 
@@ -61,7 +61,7 @@ A fact names an item by its Name, as an install names its site system. The load 
 
 ## Unknown Key
 
-Each dimension has a row with the key -1, named `Unknown`. The first load that is not a dry run adds it. A fact whose Name no dimension row has takes -1, so the fact is kept and the dashboards still count it. The fact load prints each such Name. Have the item added in CMDB-kit and the CM tables written again, then run the dimension load and the fact load again, as [Load The Warehouse](../Tasks/Load-The-Warehouse.md) gives. The fact then takes the item's key, and the fact load counts it as changed.
+Each dimension has a row with the key -1, named `Unknown`. The first load that is not a dry run adds it. A fact whose Name no dimension row has takes -1, so the fact is kept and the dashboards still count it. The fact load prints each such Name. Have the item added in CMDB-kit and the CM tables written again, then run the dimension load and the fact load again. See [Load The Warehouse](../Tasks/Load-The-Warehouse.md). The fact then takes the item's key, and the fact load counts it as changed.
 
 ## Commands
 
@@ -74,7 +74,7 @@ Each dimension has a row with the key -1, named `Unknown`. The first load that i
 | `cm warehouse dimensions` | Brings the dimensions to the CM tables |
 | `cm warehouse facts --from <records-folder>` | Loads the state changes and the installs from the record export |
 
-The steps are on [Build The Warehouse Tables](../Tasks/Build-The-Warehouse-Tables.md) and [Load The Warehouse](../Tasks/Load-The-Warehouse.md). [Warehouse Tables](../Reference/Warehouse-Tables.md) lists the columns, and [Reports](../Reference/Reports.md) says what each command prints.
+The steps are on [CM Database](../Administration/CM-Database.md) and [Load The Warehouse](../Tasks/Load-The-Warehouse.md). [Warehouse Tables](../Reference/Warehouse-Tables.md) lists the columns, and [Reports](../Reference/Reports.md) says what each command prints.
 
 ## Records
 

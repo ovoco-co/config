@@ -116,7 +116,7 @@ class FakeReader:
         return {"id": work_item_id, "fields": items[work_item_id]["fields"], "relations": relations}
 
     def other(self, repository_id: str) -> dict[str, Any] | None:
-        """Return the recorded answers of a further repository by its id, `id-<name>`."""
+        """Return the recorded answers of another code repository by its id, `id-<name>`."""
         if not repository_id.startswith("id-"):
             return None
         return self.repositories.get(repository_id[len("id-") :])

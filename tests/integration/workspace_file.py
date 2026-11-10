@@ -1,4 +1,4 @@
-"""The test workspace's settings file, with a further repository named in it."""
+"""The test workspace's settings file, with another code repository named in it."""
 
 HEADER = "[code.repositories]\n"
 

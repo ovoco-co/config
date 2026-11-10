@@ -134,7 +134,7 @@ ATC and the commit check accept each of these mistakes, so the reviewer of a pul
 
 ## Check
 
-Check the trace comments alone with this command, from the top of the repository. [Set Up ATC On Your Workstation](../Tasks/Set-Up-ATC-On-Your-Workstation.md) installs `atc-lab`. Where `atc_config.yaml` names a plugin of the repository's own, set `PYTHONPATH` to the top of the clone first, with the command under Build Checks on [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md).
+Check the trace comments alone with this command, from the top of the repository. [Developer Workstation](../Administration/Developer-Workstation.md) installs `atc-lab`. Where `atc_config.yaml` names a plugin of the repository's own, set `PYTHONPATH` to the top of the clone first, with the command under Build Checks on [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md).
 
 PowerShell:
 
@@ -186,7 +186,7 @@ CR1001-LLR-1   POPULATED   Keep                            8
 
 A row with no identifier and the status `UNPOPULATED` is a design element, which has no trace comment of its own.
 
-Read `source_function` on each `POPULATED` row. Where it is the name of a call inside the block and not the function's, the pattern matched the call, as Function Name says. Where the trace is yours, move the call out of the block or close the block above it, and build the trace again. Where it is another change's, tell the team lead, who has that change's developer correct it.
+Read `source_function` on each `POPULATED` row. Where it is the name of a call inside the block and not the function's, the pattern matched the call. See Function Name. Where the trace is yours, move the call out of the block or close the block above it, and build the trace again. Where it is another change's, tell the team lead, who has that change's developer correct it.
 
 ## Untested
 

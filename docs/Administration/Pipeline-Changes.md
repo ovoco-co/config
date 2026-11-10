@@ -6,7 +6,7 @@ Change a pipeline after its settings, its pool, or its token change, and queue a
 
 ### Change The Settings File's Copy (A/B)
 
-A line that differs between the lead's settings file and the repository's copy gives the builds and the lead different results for one commit. After the lead's file changes, make a Feature and a branch named by its id, as [Pipelines](Pipelines.md) gives under Make A Feature And A Branch, copy the file to the top of the clone, and delete the lines that are paths on the lead's computer, as Pipelines gives under Copy The Settings File To The Clone.
+A line that differs between the lead's settings file and the repository's copy gives the builds and the lead different results for one commit. After the lead's file changes, make a Feature and a branch named by its id copy the file to the top of the clone, and delete the lines that are paths on the lead's computer. See Make A Feature And A Branch on [Pipelines](Pipelines.md). See Copy The Settings File To The Clone on Pipelines.
 
 PowerShell:
 
@@ -24,7 +24,7 @@ cp <workspace-folder>/settings.toml .
 git diff settings.toml
 ```
 
-The diff shows the lines that changed. Once the path lines are out of it, commit the file, push the branch, and bring it in by a pull request, as Pipelines gives under Send The Branch To The Server and Open And Complete The Pull Request, with `settings.toml` alone.
+The diff shows the lines that changed. Once the path lines are out of it, commit the file, push the branch, and bring it in by a pull request, with `settings.toml` alone. See Send The Branch To The Server and Open And Complete The Pull Request on Pipelines.
 
 ### Give A Pipeline Another Pool (A/B)
 
@@ -44,11 +44,11 @@ cd <workspace-folder>
 cm pipeline create --branch <integration-branch> --file <pipeline-file> --write
 ```
 
-The pipeline and its trigger read `present`, and the new pool reads `added`. A further repository's pipeline takes `--repository <further-repository>` after `create`, and the media build `--name <pipeline-name>`.
+The pipeline and its trigger read `present`, and the new pool reads `added`. Each repository's pipeline takes `--repository <repository>` after `create`, and the media build `--name <pipeline-name>`.
 
 ### Replace The Build's Token (A/B)
 
-Where the build's token changed, replace the value of each pipeline's `cm-token` variable, as [Token Renewal](Token-Renewal.md) gives under Set It In Each Place.
+Where the build's token changed, replace the value of each pipeline's `cm-token` variable. See Set It In Each Place on [Token Renewal](Token-Renewal.md).
 
 ### Queue A Build Again (A/B)
 

@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' states a prohibition. Write what the reader does, or what the thing does instead."
+level: warning
+ignorecase: true
+link: WRITING.md
+tokens:
+  - 'never'

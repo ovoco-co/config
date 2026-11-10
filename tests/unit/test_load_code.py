@@ -746,3 +746,27 @@ def test_a_completed_only_load_keeps_the_details_a_full_load_stored(tmp_path: Pa
             ).fetchone()
             == links
         )
+
+
+def test_each_repositorys_release_branch_is_read_with_that_repository(tmp_path: Path) -> None:
+    (tmp_path / "settings.toml").write_text(
+        '[workspace]\nname = "Demo"\nnetwork = "north"\n'
+        '[work_tracking]\ncollection = "http://server/DefaultCollection"\n'
+        'project = "Example-Project"\n'
+        '[code]\ndefault = "Example-Project"\n'
+        '[code.repositories."Example-Project"]\nintegration_branch = "DevMaster"\n'
+        '[code.repositories.Tools]\nintegration_branch = "trunk"\nrelease_branch = "rel-tools"\n'
+    )
+    store.create(tmp_path)
+    s = settings_module.load(tmp_path)
+    reader = FakeReader()
+    hotfix = {**reader.code_commits[0], "commitId": HOTFIX, "comment": "Fix", "parents": []}
+    reader.branch_commits["rel-tools"] = [hotfix]
+    reader.branch_commits["trunk"] = []
+    reader.branch_pull_requests["rel-tools"] = []
+    reader.branch_pull_requests["trunk"] = []
+    rep = load_code.load(s, reader, tmp_path, dry_run=False)
+    assert rep.read["commit on rel-tools"] == 1
+    with store.connect(tmp_path) as db:
+        row = db.execute('SELECT repository, branch FROM "commit" WHERE id = ?', (HOTFIX,))
+        assert row.fetchone() == ("Tools", "rel-tools")

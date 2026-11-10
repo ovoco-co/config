@@ -448,7 +448,7 @@ FURTHER = '\n[code.repositories]\n"History" = "line-a"\n"Tools" = "main"\n'
 
 
 def further(reader: FakeReader) -> None:
-    """Give the reader two further repositories with no commits and no pull requests."""
+    """Give the reader two other code repositories with no commits and no pull requests."""
     reader.repositories.update({"History": {}, "Tools": {}})
 
 
@@ -593,8 +593,7 @@ def test_the_branch_list_of_a_repository_the_settings_file_lacks_exits_2_naming_
     code, _, err = run(argv, capsys)
     assert (code, err.strip()) == (
         2,
-        "Settings file names no repository Other;"
-        " give code.repository or a name under code.repositories",
+        "Settings file names no repository Other; list it under code.repositories",
     )
 
 
@@ -757,7 +756,11 @@ def test_record_load_code_without_a_repository_exits_2(
     loaded_folder: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     code, _, err = run(["--workspace", str(loaded_folder), "record", "load", "code"], capsys)
-    assert code == 2 and err.strip() == "Settings file names no code.repository"
+    assert (
+        code == 2
+        and err.strip()
+        == "Settings file lists no repository; add a table for each under code.repositories"
+    )
 
 
 def test_change_list_exits_1_and_prints_json(

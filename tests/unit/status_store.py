@@ -7,7 +7,7 @@ from cmkit import settings as settings_module
 from cmkit.record import load_code, load_tags, load_work_items, store
 from tests.fakes import FakeReader
 
-# Two commits on line-a, the integration branch of the further repository History.
+# Two commits on line-a, the integration branch of the other code repository History.
 SECOND = [
     {
         "commitId": str(n) * 40,
@@ -42,7 +42,7 @@ def loaded(
     repositories: dict[str, dict[str, Any]] | None = None,
 ) -> settings_module.Settings:
     """Create a store in the folder and load the fixtures, with the votes and repositories given,
-    with each further repository's answers keyed by its name.
+    with each other code repository's answers keyed by its name.
     """
     (folder / "settings.toml").write_text(workspace)
     store.create(folder)

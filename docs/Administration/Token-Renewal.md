@@ -6,7 +6,7 @@ Replace a personal access token before it expires. A token stops on the day chos
 
 ### Make A Token With The Same Scopes (A/B)
 
-Make the new token as [Tokens](Tokens.md) gives under Make The Token, with the same scopes as the one it replaces. The Personal access tokens page lists each token with its name, its scopes, and its day. Copy the new token's text when the server shows it, since it shows it once.
+Make the new token, with the same scopes as the one it replaces. See Make The Token on [Tokens](Tokens.md). The Personal access tokens page lists each token with its name, its scopes, and its day. Copy the new token's text when the server shows it, since it shows it once.
 
 ### Set It In Each Place (A/B)
 
@@ -29,7 +29,7 @@ The command prints no line. Then the other places the token can be.
 | Place | Action |
 | --- | --- |
 | Your Windows account | Open Edit environment variables for your account, select the token variable, select Edit, and paste the token |
-| The scheduled checks' service account | Set the variable as [Scheduled Checks](Scheduled-Checks.md) gives under Give The Schedule's Account The Token |
+| The scheduled checks' service account | Set the variable. See Give The Schedule's Account The Token on [Scheduled Checks](Scheduled-Checks.md). |
 | Each pipeline with the build's token: the pull request build, the ATC pipeline, the media build, and a deploying pipeline with the gate | Open Pipelines, the pipeline, Edit, then Variables, select `cm-token`, replace its value with the new token, leave Keep this value secret selected, and select Save |
 
 ### Check The New Token (A/B)

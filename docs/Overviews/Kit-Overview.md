@@ -43,7 +43,7 @@ The kit is built in modules. A module serves one part of the team's work, and it
 | [Service](Service.md) | Keeps the register of shared services and checks the requests and changes made for them |
 | [Governance](Governance.md) | Records the owner and the acceptance of each audit finding, and reports the approvals |
 
-Where you run ATC, the traceability tool, you keep ATC for tracing requirements to code and tests. The kit reads ATC's results into its own record, as [ATC](ATC.md) explains.
+Where you run ATC, the traceability tool, you keep ATC for tracing requirements to code and tests. The kit reads ATC's results into its own record. See [ATC](ATC.md).
 
 A record has one owner, which is the module that writes it. The other modules read it. The one exception is `cm pipeline gate`, which takes Governance's control day and accepted commits from the decisions file into the store. [Exchanges](../Reference/Exchanges.md) lists what passes between the roles and which module records it.
 
@@ -54,7 +54,7 @@ The kit runs from a folder you make, called the workspace folder. You write one 
 | In the workspace folder | Purpose |
 | --- | --- |
 | `settings.toml` | The settings file. You write it, and the kit reads it |
-| `record.db` | The store, a SQLite database with what the kit has loaded |
+| `record.db` | The store, a SQLite database with what the kit loaded |
 | `output` | The files the kit writes for you to keep or hand on, such as the reports and the evidence files. [Record](Record.md) lists its folders |
 
 [Record](Record.md) explains the store, and [Settings File](../Reference/Settings-File.md) lists the lines of `settings.toml`.

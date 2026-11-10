@@ -1,0 +1,13 @@
+extends: substitution
+message: "Use '%s' rather than the jargon here."
+level: error
+ignorecase: true
+link: WRITING.md
+swap:
+  '\bgrain(s|ed|ing)?\b': "one row per something, or the columns that identify one row"
+  '\bprojections?\b': "the record store tables, or the warehouse tables"
+  '\bprojected\b': "generated, or copied"
+  '\b(re)?shape(s|d|it)?\b': "the fields, the headings, or the layout"
+  '\breshaping\b': "what the change makes it state"
+  'the new (system|process|architecture|tool|way|approach)': "the thing itself, because new is old in ten minutes"
+  '\brais(e|es|ed|ing)\s+(a|an|the)\s+(pull request|PR|work item|bug|issue|ticket|change request|defect)\b': "open, for a pull request, or make, for a work item"

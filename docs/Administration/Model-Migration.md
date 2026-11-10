@@ -6,15 +6,15 @@ The installed kit has the new model, with its map, `move-map.json`, in `<cmdb-en
 
 ## Prerequisites
 
-- CMDB-kit and cm-kit installed again at their later versions, as Kit Upgrades gives, since cm-kit's earlier release reads the earlier model's warehouse tables.
-- A terminal opened as [Workspaces](Workspaces.md) gives.
+- CMDB-kit and cm-kit installed again at their later versions, since cm-kit's earlier release reads the earlier model's warehouse tables. See Kit Upgrades.
+- A terminal set up for the kits. See [Workspaces](Workspaces.md).
 - `<moved-folder>`, a folder for the moved model that does not exist yet, such as `model-uaf` in CMDB-kit's workspace.
 
 ## Steps
 
 ### Back Up The Records (A/B)
 
-Copy CMDB-kit's whole workspace to a folder outside it, such as one named for today, and back up the CM database, as [Backups](Backups.md) gives under Back Up The CM Database, or on Alpha ask the DBA group for the backup.
+Copy CMDB-kit's whole workspace to a folder outside it, such as one named for today, and back up the CM database, or on Alpha ask the DBA group for the backup. See Back Up The CM Database on [Backups](Backups.md).
 
 PowerShell:
 
@@ -145,7 +145,7 @@ cmdb rebuild --confirm <cm-database>
 
 The command backs the database up and verifies the backup, drops the CM tables, builds the tables of the new model, and loads the moved records. It prints the backup's path, the count of statements it dropped and built with, and the load's lines.
 
-On Alpha's Prod and Test databases, the DBA group drops the tables in `cm` and runs the script of the new model's tables, which `cmdb tables script --empty` writes, as [CM Database](CM-Database.md) gives under Write The CM Tables Script. Then load the moved records.
+On Alpha's Prod and Test databases, the DBA group drops the tables in `cm` and runs the script of the new model's tables, which `cmdb tables script --empty` writes. See Write The CM Tables Script on [CM Database](CM-Database.md). Then load the moved records.
 
 PowerShell:
 
@@ -163,7 +163,7 @@ The load prints a line for each record type it added, then the database's name, 
 
 ### Bring The Warehouse To The New Tables (A/B)
 
-The rebuild leaves the warehouse's `wh` tables as they were, with the earlier model's dimensions. Check them against the plan of the new model, create what they lack, and load the dimensions, in cm-kit's workspace. On Alpha's Prod and Test, give the DBA group the script in place of the apply, as CM Database gives under Write The Warehouse Script, leaving `--empty` off.
+The rebuild leaves the warehouse's `wh` tables as they were, with the earlier model's dimensions. Check them against the plan of the new model, create what they lack, and load the dimensions, in cm-kit's workspace. On Alpha's Prod and Test, give the DBA group the script in place of the apply leaving `--empty` off. See Write The Warehouse Script on CM Database.
 
 PowerShell:
 
@@ -198,4 +198,4 @@ The check lists what the warehouse lacks, each line starting `lacks:`, `describe
 | `The map names what the models lack:`, then the names | The workspace's model is not the kit's earlier model with fits, or the kit is older than the map | Install the kit again, and check `model.folder` names the workspace's model |
 | `Moved nothing: <count> records or values have no place` | The report has a Not placed section | Fix each line in the current data files, and run the dry run again |
 | `The settings file does not mark <cm-database> rebuildable` | The `database` section has no `rebuildable = true` | Add the line, or have the DBA group drop and build the tables |
-| `Cannot reach` with the database and `CM_WAREHOUSE_PASSWORD is not set` | The warehouse password is not set in this terminal on Bravo | Set it, as [CM Database](CM-Database.md) gives |
+| `Cannot reach` with the database and `CM_WAREHOUSE_PASSWORD is not set` | The warehouse password is not set in this terminal on Bravo | Set it. See [CM Database](CM-Database.md). |

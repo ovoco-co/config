@@ -1,28 +1,26 @@
 # Tasks
 
-A task page walks one task. It says who does the task, lists what you need before you start, gives the steps with what you see after each, and ends with a check and the failures you can meet.
+Do the daily work once the system is set up. Setup, installs, upgrades, and the pipelines are on [Administration](Administration.md), and a task page names the Administration page it needs under Prerequisites.
 
-A task's commands run in a terminal that has the kit's environment active and, for a task that reads the server, the token set. Both last as long as the terminal window. [Install The Kit From A Folder](Tasks/Install-The-Kit-From-A-Folder.md) says under Later Terminals how to set them again in a terminal you open later.
+A task page covers one task. It says who does the task and lists what you need before you start. Its steps say what you see after each one, and it ends with a check and the failures you can meet.
+
+## Terminal
+
+A task's commands run in a terminal that has the kit's environment active and, for a task that reads the server, the token set. Both last as long as the terminal window. See [Workspaces](Administration/Workspaces.md) for a terminal you open later.
 
 ## Run A Step Again
 
-The workspace folder, the settings file, and the store stay as they were between runs. Each page after Set Up The Settings File runs again on its own, in the same folder, once the pages its Prerequisites name have run. Run only the page you want to do again. [Find The Next Step](Tasks/Find-The-Next-Step.md) names the first page the folder does not show done, and [Begin Again In The Same Folder](Tasks/Begin-Again-In-The-Same-Folder.md) empties the folder so the pages start again from the top. A load or a collect changes only what differs from the server or the evidence. A check only reads. A report writes one more file beside the earlier ones.
+The workspace folder, the settings file, and the store stay as they were between runs. Each task page runs again on its own, in the same folder, once the pages its Prerequisites name have run. Run only the page you want to do again. [Find The Next Step](Tasks/Find-The-Next-Step.md) names the first page the folder does not show done, and [Rehearsals](Administration/Rehearsals.md) empties the folder so the pages start again from the top. A load or a collect changes only what differs from the server or the evidence. A check only reads. A report writes one more file beside the earlier ones.
 
 These steps replace, add, or refuse when run again.
 
 | Step | A second run |
 | --- | --- |
-| [Set Up The Settings File](Tasks/Set-Up-The-Settings-File.md) | `cm record start` with the same values prints that the folder is already started, and keeps the file with each section added since. Where a value differs, it names the line and leaves the folder as it was. It makes a store that is absent, and keeps every row of one that is there |
 | A step that adds a section to the settings file, such as `[intake]`, `[atc]`, `[atc.specifications]`, `[release.types]`, or `[warehouse]` | A second copy of the section makes the file invalid, and each command then refuses with `Settings file <path> is not valid TOML`. Where the file has the section already, leave the step out |
-| [Install The Kit From A Folder](Tasks/Install-The-Kit-From-A-Folder.md) | Installing again keeps the kit installed already, since each wheel has the same version number. To install a later wheel, follow [Apply A Model Change](Tasks/Apply-A-Model-Change.md) |
-| [Set Up The Pull Request Build](Tasks/Set-Up-The-Pull-Request-Build.md) | Writing the template again puts its placeholders back. Keep the definition you edited, and leave the pipeline on the server as it is |
-| [Run ATC In The Pull Request Build](Tasks/Run-ATC-In-The-Pull-Request-Build.md) | Copying the definition again drops the edits of the later steps. Store By Hand refuses a build identifier it has stored already, so give a new one |
 | [Write Requirement Files From A Change Request Export](Tasks/Write-Requirement-Files-From-A-Change-Request-Export.md) | The converter writes its files again. Copy into the requirements folder only the files it does not have, or the copy replaces the files you completed |
-| [Set Up ATC On Your Workstation](Tasks/Set-Up-ATC-On-Your-Workstation.md) and [Add ATC To A Repository](Tasks/Add-ATC-To-A-Repository.md) | Run the commands under Install The Wheels on Install ATC With The Additions together, since the first command alone puts ATC as released back in place of your build. Each line added to `.gitignore` or to the path is added again, so leave out a line the file has |
-| [Fill The Manual With Your Values](Tasks/Fill-The-Manual-With-Your-Values.md) | Writes `output/manual` again, and removes a file you added to it by hand |
 | [Load And Audit A Release](Tasks/Load-And-Audit-A-Release.md), [Run The Baseline Audit](Tasks/Run-The-Baseline-Audit.md), and [Produce A Model Excerpt](Tasks/Produce-A-Model-Excerpt.md) | Each audit and each excerpt adds a record and a file. The earlier ones stay |
-| [Run The Gate From Your Terminal](Tasks/Run-The-Gate-From-Your-Terminal.md) and [Add The Deployment Gate To A Pipeline](Tasks/Add-The-Deployment-Gate-To-A-Pipeline.md) | Each run adds a gate record and an evidence file. The gate takes the control day and the acceptances from a `cm-decisions.json` in the folder, in place of those in the store, so write that file again after each decision, as Accept A Commit On The Branch gives |
-| [Add The Release Check To A Media Build](Tasks/Add-The-Release-Check-To-A-Media-Build.md) | A second run of the check changes no record but its own run record and evidence file |
+| [Run The Gate From Your Terminal](Tasks/Run-The-Gate-From-Your-Terminal.md) | Each run adds a gate record and an evidence file. The gate takes the control day and the acceptances from a `cm-decisions.json` in the folder, in place of those in the store, so write that file again after each decision. See Accept A Commit On The Branch. |
+| The release check of Try The Check From Your Terminal on [Media Build](Administration/Media-Build.md) | A second run of the check changes no record but its own run record and evidence file |
 | [Declare The Problems A Release Ships With](Tasks/Declare-The-Problems-A-Release-Ships-With.md) | A second run leaves the first declaration as it was, and lists it with each problem's state now |
 | [Write The Software Version Description](Tasks/Write-The-Software-Version-Description.md) | A second load of the values sheet replaces the rows of each tag it has. A second description writes one more file beside the first |
 | [Record The Software Bill Of Materials](Tasks/Record-The-Software-Bill-Of-Materials.md) | A second record of a tag's bill of materials replaces the first. The comparisons change no record |
@@ -34,26 +32,18 @@ These steps replace, add, or refuse when run again.
 | [Request And Record A Transfer](Tasks/Request-And-Record-A-Transfer.md) | Each request makes another transfer, with the next number. Approve a transfer once. Receiving again records the transfer from the latest check |
 | [Tag A Release](Tasks/Tag-A-Release.md) | Git refuses a tag that exists. Make a tag with the next build number |
 | A step that makes a branch, such as on [Branch And Open A Pull Request That Traces](Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) | Git refuses a branch that exists. Switch to it with `git switch <branch>` in place of making it |
-| [Set Up A Build Agent](Tasks/Set-Up-A-Build-Agent.md) and [Run The Checks On A Schedule](Tasks/Run-The-Checks-On-A-Schedule.md) | Configure the agent once. To configure it again, remove it first, as its page gives under Failures. Make the schedule once too: a second schedule runs the checks twice on one store, and one run is refused with `record.db is in use by another run` |
 | A step done on the server's web pages, such as a new token, a pipeline, a wiki, or a service request | Each time makes another. Do it again only to replace the one you have |
-| [Back Up The Store](Tasks/Back-Up-The-Store.md) | A copy to the same backup folder replaces the earlier copy. Use a folder for each day you keep |
-| [Begin Again In The Same Folder](Tasks/Begin-Again-In-The-Same-Folder.md) | Prints `Nothing to empty` and leaves the folder as it was |
+| [Backups](Administration/Backups.md) | A copy to the same backup folder replaces the earlier copy. Use a folder for each day you keep |
 
 ## First Use
 
-Do these once, in this order, on a computer that is to run the kit. First Run is a trial on one page. The pages after it do the same work for real, in the folder First Run made where you gave it the team's values, or in a new folder otherwise.
+Do Load The Work Items, then Check A Branch Before Integration Testing, then Record The Control Change, once the Setup pages of [Administration](Administration.md) are done. They are the first pages of Branch Checks. Read them in the filled manual from there on. See [Filled Manuals](Administration/Filled-Manuals.md).
 
-Where you were handed a wheel and this manual and have no copy of the kit's repository, skip First Run and Build The Kit Wheel Folder. For the whole system, both kits and ATC, follow the Setup pages of [Administration](Administration.md), which take you to both filled manuals. On a Linux computer, install Python 3.12 or later, Git, and Git Large File Storage from the distribution's packages, and make the folders Computer gives under Folder Layout. The pages after it apply as written, with their Bash blocks. Then follow Install The Kit From A Folder, Set Up The Settings File, Make A Personal Access Token, and Fill The Manual With Your Values, and read the filled copy from there on. After those, do Load The Work Items, Check A Branch Before Integration Testing, and Record The Control Change, the first pages of Branch Checks.
+First Run is a trial of the kit on one page, for a person who has the kit's repository and wants to see it work before setting the system up. Find The Next Step names the next page a workspace folder needs.
 
 | Page | Task | Done by |
 | --- | --- | --- |
 | [First Run](Tasks/First-Run.md) | Go from the kit's repository to a checked branch on one page | A person trying the kit |
-| [Set Up A Windows Computer](Tasks/Set-Up-A-Windows-Computer.md) | Install the programs the kit relies on, make the folder your work goes in, and clone the repository | A person who is to run the kit on Windows, and a developer who works in a clone there |
-| [Build The Kit Wheel Folder](Tasks/Build-The-Kit-Wheel-Folder.md) | Make the file the kit installs from | Configuration management lead |
-| [Install The Kit From A Folder](Tasks/Install-The-Kit-From-A-Folder.md) | Install the kit from the wheel folder, with no package index | Configuration management lead or pipeline engineer |
-| [Set Up The Settings File](Tasks/Set-Up-The-Settings-File.md) | Make the workspace folder, write the settings file, and create the store | Configuration management lead, or the person who receives the media on a network that only receives transfers |
-| [Make A Personal Access Token](Tasks/Make-A-Personal-Access-Token.md) | Make a token on the server, give it to the kit, and renew it when it expires | A person who runs a command that reaches the server, pipeline engineer |
-| [Fill The Manual With Your Values](Tasks/Fill-The-Manual-With-Your-Values.md) | Write a copy of the manual with your values beside each command | Configuration management lead |
 | [Find The Next Step](Tasks/Find-The-Next-Step.md) | See which pages the workspace folder shows done, and which page to open next | Configuration management lead |
 
 ## Branch Checks
@@ -68,28 +58,16 @@ To update the record before a report, run the loads and the collect one after an
 | [Check A Branch Before Integration Testing](Tasks/Check-A-Branch-Before-Integration-Testing.md) | List the integration branch's commits with the change behind each | Configuration management lead or analyst |
 | [Record The Control Change](Tasks/Record-The-Control-Change.md) | Record the day, the audited release, or the converted commit from which the rule governs the integration branch | Configuration management lead |
 | [Accept A Commit On The Branch](Tasks/Accept-A-Commit-On-The-Branch.md) | Correct a flagged commit, or record an acceptance of it or of a run that the chief engineer approves | Configuration management lead |
-| [Run The Gate From Your Terminal](Tasks/Run-The-Gate-From-Your-Terminal.md) | See what a build of a commit would do, before a release or when a build has stopped | Configuration management lead |
+| [Run The Gate From Your Terminal](Tasks/Run-The-Gate-From-Your-Terminal.md) | See what a build of a commit would do, before a release or when a build stopped | Configuration management lead |
 
-## Pipeline Setup
+## Governance
 
-The project administrator sets up the project first, and the pipeline engineer does the rest before the developers rely on the build. The build agent is set up once for a computer, and the other pages are done once for a repository. The ATC pages are for a team that runs ATC, the traceability tool. Use ATC With The Kit adds the `atc` section to the settings file once ATC runs in the pull request build, and collects its runs. Each developer and the requirements developer then set up ATC on their own computer, once for a clone.
+The configuration management lead does these once the pipelines are set up, and again after each decision. The builds read the decisions from the repository, so a decision reaches them only once it is brought to the integration branch.
 
 | Page | Task | Done by |
 | --- | --- | --- |
-| [Set Up The Project On The Server](Tasks/Set-Up-The-Project-On-The-Server.md) | Set up the project on the server for the kit, from the approved state to the permissions | Project administrator |
-| [Set Up A Build Agent](Tasks/Set-Up-A-Build-Agent.md) | Give the pipeline a Windows or Linux computer to run on | Pipeline engineer |
-| [Make A Feature And A Branch For A Setup Change](Tasks/Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) | Make the Feature and the branch for a change that sets the repository up, such as a pipeline file | Pipeline engineer |
-| [Set Up The Pull Request Build](Tasks/Set-Up-The-Pull-Request-Build.md) | Make the pipeline that links a pull request to its change, for a repository that does not run ATC | Pipeline engineer |
-| [Require The Pipeline On Pull Requests](Tasks/Require-The-Pipeline-On-Pull-Requests.md) | Bring a pipeline file in by a pull request, make the pipeline, and require it on pull requests | Pipeline engineer |
-| [Add The Pull Request Templates](Tasks/Add-The-Pull-Request-Templates.md) | Put the definition of done, with its unit test evidence item, in each new pull request | Pipeline engineer |
 | [Check The Branch Policies](Tasks/Check-The-Branch-Policies.md) | Check that the server enforces the branch policies the settings file states, and keep the result as evidence | Configuration management lead |
-| [Install ATC With The Additions](Tasks/Install-ATC-With-The-Additions.md) | Make the wheel folder from ATC's release and your additions, install from it on a computer, and check the install, from start to end | Pipeline engineer |
-| [Add ATC To A Repository](Tasks/Add-ATC-To-A-Repository.md) | Write the repository's ATC configuration file, make its folders, and run ATC on it by hand | Pipeline engineer |
-| [Run ATC In The Pull Request Build](Tasks/Run-ATC-In-The-Pull-Request-Build.md) | Put ATC's commands and the kit's steps in one pipeline, and require it on pull requests | Pipeline engineer |
 | [Use ATC With The Kit](Tasks/Use-ATC-With-The-Kit.md) | Read ATC's run records and each run's evidence, and see each pull request's and release's ATC result | Configuration management lead |
-| [Add The Deployment Gate To A Pipeline](Tasks/Add-The-Deployment-Gate-To-A-Pipeline.md) | Stop a build of a commit with no approved change behind it | Pipeline engineer |
-| [Add The Pull Request Build Of A Further Repository](Tasks/Add-The-Pull-Request-Build-Of-A-Further-Repository.md) | Give a repository beside the code repository its own pull request build, policies, and gate | Pipeline engineer |
-| [Set Up ATC On Your Workstation](Tasks/Set-Up-ATC-On-Your-Workstation.md) | Install ATC from a folder, and the check that runs before each commit | Developer |
 | [Bring The Decisions To The Builds](Tasks/Bring-The-Decisions-To-The-Builds.md) | Write the decisions file and bring it to the integration branch with the chief engineer's approval | Configuration management lead |
 | [Report For A Set Period](Tasks/Report-For-A-Set-Period.md) | Let the gate report a flagged commit and not stop the build, for a period that ends by itself | Configuration management lead |
 
@@ -106,7 +84,7 @@ The responsible engineers decide whether a requirement bears on safety and on se
 
 ## Development
 
-A developer does these for each piece of work, once ATC is set up on the workstation, as Pipeline Setup gives it. The ATC pages are where you run ATC.
+A developer does these for each piece of work, once ATC is set up on the workstation. See [Developer Workstation](Administration/Developer-Workstation.md).
 
 | Page | Task | Done by |
 | --- | --- | --- |
@@ -126,7 +104,6 @@ The configuration management lead does these on the reporting schedule, after th
 | --- | --- | --- |
 | [Run The Unit Test Audit](Tasks/Run-The-Unit-Test-Audit.md) | List each completed pull request with its review and its ATC result | Configuration management lead or analyst |
 | [Produce A Status Report](Tasks/Produce-A-Status-Report.md) | Print the change status, approved changes, and peer review reports | Configuration management lead or analyst |
-| [Run The Checks On A Schedule](Tasks/Run-The-Checks-On-A-Schedule.md) | Have the computer load the record and run the branch check at a set time | Configuration management lead |
 
 ## Builds
 
@@ -134,12 +111,14 @@ The build engineer does these.
 
 | Page | Task | Done by |
 | --- | --- | --- |
-| [Act On A Stopped Build](Tasks/Act-On-A-Stopped-Build.md) | Find out why the gate stopped a build, and get it fixed | Build engineer |
+| [Act On A Stopped Build](Tasks/Act-On-A-Stopped-Build.md) | Learn why the gate stopped a build, and get it fixed | Build engineer |
 | [Tag A Release](Tasks/Tag-A-Release.md) | Mark the commit a release is built from with a tag | Build engineer |
 
 ## Releases
 
-Do these for a release, in this order, from its tag to its delivery. The model excerpt is produced for each change as its pull requests complete, and checked here for the release. The database designer loads the file to component map before the first excerpt, as [Fix The File To Component Map](Tasks/Fix-The-File-To-Component-Map.md) gives it, so the first release's check has a map to read. The database pages apply where the team keeps a design database.
+Do these for a release, in this order, from its tag to its delivery. The model excerpt is produced for each change as its pull requests complete, and checked here for the release. The database designer loads the file to component map before the first excerpt, so the first release's check has a map to read. See [Fix The File To Component Map](Tasks/Fix-The-File-To-Component-Map.md). The database pages apply where the team keeps a design database.
+
+The media build a release tag starts is set up once. See [Media Build](Administration/Media-Build.md).
 
 Several commands together say whether a release is ready. [Governance](Overviews/Governance.md) lists them under Release Readiness, each with the reading that means ready.
 
@@ -153,12 +132,10 @@ Several commands together say whether a release is ready. [Governance](Overviews
 | [Fix The File To Component Map](Tasks/Fix-The-File-To-Component-Map.md) | Load the map from a file to its component, and add a line for an unmapped file | Database designer |
 | [Produce A Model Excerpt](Tasks/Produce-A-Model-Excerpt.md) | List the components and interfaces a change touched | Configuration management lead |
 | [Record Scan Results And The Promotion Decision](Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) | Load a release's scan results, and record an exception and the promotion decision | Configuration management lead |
-| [Add The Release Check To A Media Build](Tasks/Add-The-Release-Check-To-A-Media-Build.md) | Set up the build a release tag starts so it stops before writing media while the release may not ship | Pipeline engineer, configuration management lead |
 | [Record And Verify Media](Tasks/Record-And-Verify-Media.md) | Record a release's media with a hash of each file, and check a copy against it | Configuration management lead |
-| [Record The Software Bill Of Materials](Tasks/Record-The-Software-Bill-Of-Materials.md) | Have the media build write a release's software bill of materials, record it, and compare it with the earlier release, the CMDB, and the media | Pipeline engineer and configuration management lead |
+| [Record The Software Bill Of Materials](Tasks/Record-The-Software-Bill-Of-Materials.md) | Record the software bill of materials a release's media build kept, and compare it with the media, the earlier release, and the CMDB | Configuration management lead |
 | [Write The Software Version Description](Tasks/Write-The-Software-Version-Description.md) | Write a release's Software Version Description from the records, the CMDB's values, and the section files | Configuration management lead |
 | [Build The Delivery Bundle](Tasks/Build-The-Delivery-Bundle.md) | Build one file with the source and its history as of a release tag | Configuration management lead |
-| [Give The Lead Access To The Database Designs](Tasks/Give-The-Lead-Access-To-The-Database-Designs.md) | Give the lead's SQL login the right to read the design and delivered databases | DBA group |
 | [Apply The Scripts Of A Release](Tasks/Apply-The-Scripts-Of-A-Release.md) | Apply a release's database scripts to the delivered database at its tag, in name order, and tell the lead | DBA group |
 | [Read And Compare The Database Designs](Tasks/Read-And-Compare-The-Database-Designs.md) | Read a database's design at a release, and compare the design database with the delivered database | Configuration management lead |
 | [Audit The Database Design Of A Release](Tasks/Audit-The-Database-Design-Of-A-Release.md) | Credit each change of the delivered database's design to the change whose script asked for it | Configuration management lead |
@@ -194,14 +171,12 @@ Do these when files cross between networks or arrive from outside.
 
 ## Warehouse
 
-Do these on each network where the dashboards are, to build the warehouse and load it.
+Do these on each network where the dashboards are, to load the warehouse. The warehouse's tables are built once, and rebuilt when they drift. See [CM Database](Administration/CM-Database.md) and [Warehouse Rebuild](Administration/Warehouse-Rebuild.md).
 
 | Page | Task | Done by |
 | --- | --- | --- |
-| [Build The Warehouse Tables](Tasks/Build-The-Warehouse-Tables.md) | Create the warehouse's tables in SQL Server, or write the script to run by hand | Database designer, configuration management lead |
 | [Export The Records For The Warehouse](Tasks/Export-The-Records-For-The-Warehouse.md) | Write the records the warehouse reads as files a reviewer can read, and send them to the warehouse's network | Configuration management lead, reviewer |
 | [Load The Warehouse](Tasks/Load-The-Warehouse.md) | Load the dimensions from the CM tables, then the facts from the record export | Configuration management lead |
-| [Rebuild The Warehouse](Tasks/Rebuild-The-Warehouse.md) | Drop the warehouse's tables, build them again, and load them | Configuration management lead |
 
 ## Metrics
 
@@ -228,14 +203,10 @@ Do these for the services the team runs.
 | [Ask For A Shared Service](Tasks/Ask-For-A-Shared-Service.md) | Make a service request on the server, and check the requests | Anyone on the team, configuration management lead |
 | [Record A Service Change](Tasks/Record-A-Service-Change.md) | Make a change record for a service, see what it reaches, and confirm the board approved it | The person who makes the change, configuration management lead |
 
-## Upkeep
+## Model Export
 
-Do these on a schedule, or when the kit or the product changes.
+Do this when a modeling tool is to read the kit's model. Backups and upgrades are on [Administration](Administration.md) under Upkeep.
 
 | Page | Task | Done by |
 | --- | --- | --- |
-| [Back Up The Store](Tasks/Back-Up-The-Store.md) | Copy the kit's record to a safe place, and put a copy back | Configuration management lead |
-| [Begin Again In The Same Folder](Tasks/Begin-Again-In-The-Same-Folder.md) | Empty the store's records and the output folder in place, keeping the settings file | Configuration management lead |
-| [Apply A Model Change](Tasks/Apply-A-Model-Change.md) | Add the tables a later version of the kit needs to a store | Configuration management lead |
 | [Export The Model To Cameo](Tasks/Export-The-Model-To-Cameo.md) | Write the kit's modules and record types as files a modeling tool imports | Configuration management lead |
-| [Publish The Manual As The Project Wiki](Tasks/Publish-The-Manual-As-The-Project-Wiki.md) | Show this manual as a wiki in the project | Configuration management lead |

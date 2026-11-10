@@ -7,7 +7,7 @@ Review a pull request into the integration branch and give a vote the kit counts
 - `Contribute to pull requests` on the repository, which lets you vote. [Server Requirements](../Reference/Server-Requirements.md) lists it under Permissions.
 - An account other than the one that opened the pull request and the one that pushed its last commit. The server records those votes and counts them for no policy. On a merge back, the last push is the completion of the hotfix, so the person who completed it does not approve the merge back.
 - For the DBA group's approval of a database script, membership of the group the settings file's `policies.required_reviewers` section names. The pull request's Reviewers list shows the group as required where the change has a file under the policy's path.
-- The pull request's Files page, which shows the change without a clone. `git diff` against the integration branch in a clone that has fetched the branch shows the same. Where the repository runs ATC and you run its check of the trace comments yourself, a clone at the pull request's branch and `atc-lab`, as [Set Up ATC On Your Workstation](Set-Up-ATC-On-Your-Workstation.md) gives. Without them, the build's `atc/quality-gates` status on the Overview page is the check.
+- The pull request's Files page, which shows the change without a clone. `git diff` against the integration branch in a clone that fetched the branch shows the same. Where the repository runs ATC and you run its check of the trace comments yourself, a clone at the pull request's branch and `atc-lab`. See [Developer Workstation](../Administration/Developer-Workstation.md). Without them, the build's `atc/quality-gates` status on the Overview page is the check.
 - For the team lead's approval or a project lead's, membership of the group the settings file names on the `team_lead_group` or `project_lead_group` line of its `code` section. The groups are `Team Leads` and `Project Leads` unless the lines name others, and the server writes a group as `[<project>]\Team Leads`. The project administrator adds you to the group. A vote from an account outside the group counts as a reviewer's, and not as the lead's. Each group needs a voter other than the author among its members. A member of both groups gives one vote, which the server counts for both, and the unit test audit then names that person as team lead and project lead.
 
 ## Steps
@@ -28,7 +28,7 @@ Where an item is open, or the evidence item still has a value in angle brackets,
 
 An evidence item left unchecked, with the plan's file, then `not run` and the reason, is the developer's answer where no run of the test exists yet. The same item with `not applicable` and the reason answers for a change with no code to test, such as a pipeline file. [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) gives both forms under Fill The Definition Of Done. Read the reason. Where it stands, say so in a comment, with what you read in place of the run, and vote. The audit reads the item as `definition of done items open`, and the developer gives the configuration management lead the same reason.
 
-The item on the integration branch merge is true once the developer has merged the integration branch into the branch and pushed the merge, and that push comes before your vote, as [Developer Guide](../Overviews/Developer-Guide.md) gives under Integration Branch Changes.
+The item on the integration branch merge is true once the developer merged the integration branch into the branch and pushed the merge, and that push comes before your vote. See Integration Branch Changes on [Developer Guide](../Overviews/Developer-Guide.md).
 
 ### Check The Work
 
@@ -38,9 +38,9 @@ A pull request with no code is read against its own page.
 
 | The pull request changes | What you read it against |
 | --- | --- |
-| A database script | The items of the Feature's description, as [Make A Database Change](Make-A-Database-Change.md) gives where you open the pull request. Its evidence item is the script's proving run |
-| A requirement file | Its lines, as [ATC Artifacts](../Reference/ATC-Artifacts.md) shows them under Requirements, and its safety and security lines against the description's account of who answered them |
-| A pipeline file | The steps [Run ATC In The Pull Request Build](Run-ATC-In-The-Pull-Request-Build.md) gives |
+| A database script | The items of the Feature's description. See [Make A Database Change](Make-A-Database-Change.md), where the group member opens the pull request. Its evidence item is the script's proving run |
+| A requirement file | Its lines, and its safety and security lines against the description's account of who answered them. See Requirements on [ATC Artifacts](../Reference/ATC-Artifacts.md). |
+| A pipeline file | The steps [ATC](../Administration/ATC.md) gives |
 
 ### Check The Build
 
@@ -48,7 +48,7 @@ On the Overview page, check that the pull request's build passed. Where it faile
 
 ### Write The Findings
 
-Write each finding as a comment on the pull request. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions, under Vote. A push after your vote means a new review, as Vote says.
+Write each finding as a comment on the pull request. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions, under Vote. A push after your vote means a new review. See Vote.
 
 ### Vote
 
@@ -62,7 +62,7 @@ The pull request's Overview page shows your vote beside your name, and the branc
 
 | Finding of the unit test audit | Cause | Fix |
 | --- | --- | --- |
-| `team lead approval missing`, or `project lead approval missing` | No vote from a member of the group approved the pull request, the voter opened the pull request, or the group's name on the server is not the one the settings file names | A member of the group reads the merged work, and the configuration management lead notes it, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives under Completed Without Review. Where you are in the group and your vote did not count, have the configuration management lead check the group's name in the settings file |
+| `team lead approval missing`, or `project lead approval missing` | No vote from a member of the group approved the pull request, the voter opened the pull request, or the group's name on the server is not the one the settings file names | A member of the group reads the merged work, and the configuration management lead notes it. See Completed Without Review on [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md). Where you are in the group and your vote did not count, have the configuration management lead check the group's name in the settings file |
 | `approval before the last push` | The developer pushed after you approved | Read the changes of the last push, and have the lead note it |
 | `self-approved`, or `no approval` | The one approval is the developer's own, or no reviewer approved | Another person reads the merged work, and the lead notes it |
 | `definition of done items open` | An item in the description was left unchecked | Ask the developer why, and have the lead note it |

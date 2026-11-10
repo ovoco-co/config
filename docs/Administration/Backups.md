@@ -1,17 +1,17 @@
 # Backups
 
-Copy the system's records to a safe place, so a lost or damaged record can be put back, as [Restores](Restores.md) gives. The CM database has CMDB-kit's records and, in the schema `wh`, the warehouse, so a backup of the database covers both. cm-kit's store, `record.db`, has the decisions recorded with a command, which no load makes again, and the workspace's evidence files and transfer manifests are written once. The configuration management lead does this on a schedule, after each transfer request and each receipt, and before each CMDB-kit amend, which refuses until the database has a full backup since its last write.
+Copy the system's records to a safe place, so a lost or damaged record can be put back. See [Restores](Restores.md). The CM database has CMDB-kit's records and, in the schema `wh`, the warehouse, so a backup of the database covers both. cm-kit's store, `record.db`, has the decisions recorded with a command, which no load makes again, and the workspace's evidence files and transfer manifests are written once. The configuration management lead does this on a schedule, after each transfer request and each receipt, and before each CMDB-kit amend, which refuses until the database has a full backup since its last write.
 
 ## Prerequisites
 
-- A terminal opened as [Workspaces](Workspaces.md) gives, and a time when no kit command is running in the workspaces.
+- A terminal set up for the kits, and a time when no kit command is running in the workspaces. See [Workspaces](Workspaces.md).
 - A folder to keep the copies in, on another disk or a drive that is backed up. `<backup-folder>` is the folder for this copy, such as a folder named for the day.
 
 ## Steps
 
 ### Back Up The CM Database (B)
 
-Back up the CM database with CMDB-kit. The command backs up the database with a checksum, reads the backup back to verify it, and needs a login that may back up the database and create a database, which verifying needs. Where the everyday login lacks those rights, the `rebuild_user` line of CMDB-kit's settings file names the login that has them, and its password goes in `CMDB_REBUILD_PASSWORD`, as [Tokens](Tokens.md) gives.
+Back up the CM database with CMDB-kit. The command backs up the database with a checksum, reads the backup back to verify it, and needs a login that may back up the database and create a database, which verifying needs. Where the everyday login lacks those rights, the `rebuild_user` line of CMDB-kit's settings file names the login that has them, and its password goes in `CMDB_REBUILD_PASSWORD`. See [Tokens](Tokens.md).
 
 PowerShell:
 
@@ -105,7 +105,7 @@ The command prints no line.
 
 ### Copy ATC's Evidence Store (A/B)
 
-Where the domain runs ATC, copy its evidence store, which is written once too. `<evidence-store>` is the folder the `evidence_store` line of cm-kit's settings file names. The copy goes in a folder named `atc-evidence-store`, apart from the kit's own evidence files.
+Where the domain runs ATC, copy its evidence store, which is written once too. `<evidence-store>` is the folder the `evidence_store` line of cm-kit's settings file names. A path with no drive on that line is a folder in the workspace, so a line that reads `atc-evidence` means `<workspace-folder>\atc-evidence`. Copy the store this way wherever it is, in the workspace, on another disk, or on a shared drive.
 
 PowerShell:
 
@@ -119,7 +119,9 @@ Bash:
 if [ -d <evidence-store> ]; then mkdir -p <backup-folder>/atc-evidence-store && cp -r <evidence-store>/. <backup-folder>/atc-evidence-store; fi
 ```
 
-The command prints no line. Where the evidence store is on a drive that is backed up each day, as Alpha's data disk is, ask whether that backup keeps each run. If it does, leave this step to it.
+The command shows no line. The backup has the store's contents in a folder named `atc-evidence-store`, whatever the store's own folder is named. So a store whose folder is named `evidence` stays apart from the kit's evidence files, which are in the backup's `output\evidence`.
+
+Where the evidence store is on a drive that is backed up each day, as Alpha's data disk is, ask whether that backup keeps each run. If it does, leave this step to it.
 
 ### Check The Store Copy (A/B)
 
@@ -141,11 +143,13 @@ cp <backup-folder>/record.db <backup-folder>/settings.toml <check-folder>
 diff <(cm --workspace <workspace-folder> record status) <(cm --workspace <check-folder> record status)
 ```
 
-The comparison prints no line when the counts are the same. It prints each row that differs where a command wrote to the workspace since the copy.
+The comparison shows no line when the counts are the same. It shows each row that differs, where a load or another command wrote to the workspace since the copy. To read the copy's counts alone, run `cm --workspace <check-folder> record status`. The kit read the copied `settings.toml` to show them, so that copy is whole too.
+
+The `--workspace` option names the folder a command reads, and it comes before the `CM_WORKSPACE` variable where your terminal has that set.
 
 ### Check The File Copies (A/B)
 
-Compare each file under `evidence` and `transfers` in the workspace with the backup's, by its SHA-256 hash. In PowerShell the first line makes a short command, `$list`, which prints the hash and the name of each file under the two folders of the folder you give it.
+Compare each file under `evidence` and `transfers` in the workspace with the backup's, by its SHA-256 hash. A hash is a short text worked out from a file's contents, and files with the same hash have the same contents. In PowerShell the first line makes a short command, `$list`, which prints the hash and the name of each file under the two folders of the folder you give it.
 
 PowerShell:
 
@@ -160,27 +164,57 @@ Bash:
 diff <(cd <workspace-folder>/output && find evidence transfers -type f -exec sha256sum {} + 2>/dev/null | sort -k 2) <(cd <backup-folder>/output && find evidence transfers -type f -exec sha256sum {} + 2>/dev/null | sort -k 2)
 ```
 
-The command prints no line when each file is in the backup with the same contents. A line marked `<=` in PowerShell or `<` in Bash is a file the backup lacks, and a line from each place for one name, with different hashes, is a file whose contents differ. Copy the two folders again for either.
+The command shows no line when each file is in the backup with the same contents.
+
+| Shown | Meaning |
+| --- | --- |
+| No line | The copy has each file, unchanged |
+| One line for a file, marked `<=` in PowerShell or `<` in Bash | The file is in the workspace and not in the backup. A gate, an audit, or a transfer wrote it after the copy, or the copy missed it. Copy the two folders again |
+| A line from each place for one file's name, with different hashes | The file's contents differ between the two places. Copy the two folders again, and where the lines still show, look at the backup drive |
+
+A workspace with neither folder has no file to compare, so leave this check out. Where you copied the report files, add `reports` after `transfers` in the command. PowerShell has that list once, in the first line. Bash has it on both sides.
 
 ### Check The ATC Store Copy (A/B)
 
-Have the kit check the copied runs against the checksums each run recorded. Change the `evidence_store` line of the check folder's `settings.toml` to name the copied store, with the full path of the backup folder written with forward slashes, then list the runs with their evidence checked.
+Have the kit check the copied runs against the checksums each run recorded. First make the check folder's copy of `settings.toml` name the copied store. Leave the workspace's own `settings.toml` and the backup's as they are. The `evidence_store` line of the copy reads as here, with the full path of the backup folder in place of `<backup-folder>`.
+
+```toml
+evidence_store = "<backup-folder>/atc-evidence-store"
+```
+
+Write a Windows path with forward slashes, as in `"D:/backup/monday/atc-evidence-store"`. A backslash inside double quotation marks is not read as part of a path. This command replaces the line, and leaves the other lines as they are.
 
 PowerShell:
 
 ```powershell
 (Get-Content -Encoding UTF8 <check-folder>\settings.toml) -replace '^evidence_store = .*$', 'evidence_store = "<backup-folder>/atc-evidence-store"' | Set-Content -Encoding UTF8 <check-folder>\settings.toml
-cm --workspace <check-folder> pipeline runs --verify
 ```
 
 Bash:
 
 ```bash
 sed -i 's|^evidence_store = .*$|evidence_store = "<backup-folder>/atc-evidence-store"|' <check-folder>/settings.toml
+```
+
+The command shows no line. In PowerShell keep the brackets round `Get-Content` and its file, so the file is read whole before it is written. You can change the line in a text editor instead, under the `[atc]` line. A later check copies `settings.toml` into the check folder again, so change the line again each time.
+
+Then list the runs of the check folder with their evidence checked.
+
+PowerShell:
+
+```powershell
 cm --workspace <check-folder> pipeline runs --verify
 ```
 
-The kit prints one row for a run, and the copy is good when each reads `intact` in the `Evidence` column, and the command exits 0. A row that reads `altered` or `missing` makes it exit 1, and you copy the store again. The check covers the runs the copied store has, so run `cm pipeline collect` before the backup.
+Bash:
+
+```bash
+cm --workspace <check-folder> pipeline runs --verify
+```
+
+The kit shows one row for a run, and the copy is good when each row reads `intact` in the `Evidence` column. The command then exits 0. A row that reads `altered` has a file that differs from the checksum its run recorded, and a row that reads `missing` lacks a file. The command exits 1 for either. Copy the evidence store again, and run the check again.
+
+The check covers the runs the copied `record.db` has. A run that ATC stored after your last `cm pipeline collect` is in the copy and is not checked, so run `cm pipeline collect` before the backup.
 
 ## Check
 

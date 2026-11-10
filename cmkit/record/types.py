@@ -130,7 +130,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "rev",
                 "integer",
-                "The revision in which the state changed. With work_item_id, the key.",
+                "The revision in which the state changed. It and `work_item_id` are the key.",
             ),
             Field("state", "text", "The state the item moved to."),
             Field("changed_by", "text", "The display name of the person who moved it."),
@@ -156,8 +156,8 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "category",
                 "text",
-                "ER or DR, from the CR Type and the settings file's intake.categories section;"
-                " empty without the section.",
+                "ER or DR, from the CR Type and the settings file's intake.categories section."
+                " Empty without the section.",
             ),
             Field("description", "text", "The text of the export's Description section."),
             Field(
@@ -545,7 +545,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "lines_added",
                 "integer",
-                "The lines the commit added to the file, from the clone; empty for a binary file"
+                "The lines the commit added to the file, from the clone. Empty for a binary file"
                 " and for a commit not counted.",
             ),
             Field(
@@ -730,8 +730,8 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "source",
                 "text",
-                "sarif for a row counted from a SARIF file, where the category is a level;"
-                " sheet, or empty, for a row of the scans sheet.",
+                "`sarif` for a row counted from a SARIF file, where the category is a level."
+                " `sheet`, or empty, for a row of the scans sheet.",
             ),
         ),
     ),
@@ -768,10 +768,10 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("release", "text", "The release's tag the reading is for."),
             Field("object_type", "text", "table, column, key, function, or stored procedure."),
             Field(
-                "parent_object", "text", "The table a column or a key is in; empty for the others."
+                "parent_object", "text", "The table a column or a key is in. Empty for the others."
             ),
             Field("object_name", "text", "The name, with its schema where it is not `dbo`."),
-            Field("data_type", "text", "A column's declared type; empty for the others."),
+            Field("data_type", "text", "A column's declared type. Empty for the others."),
             Field("read_at", "text", "When the reading was taken."),
         ),
     ),
@@ -791,7 +791,9 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "What was found, such as `not requested` or `the two types differ`.",
             ),
             Field(
-                "change", "text", "Each change whose request is not shown, with commas; else empty."
+                "change",
+                "text",
+                "Each change whose request is not shown, with commas. Empty where there is none.",
             ),
             Field("found_at", "text", "When the command found it."),
         ),
@@ -847,7 +849,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         loader="code",
         key=("branch", "commit_id"),
         fields=(
-            Field("branch", "text", "The integration branch. With commit_id, the key."),
+            Field("branch", "text", "The integration branch. It and `commit_id` are the key."),
             Field("commit_id", "text", "The converted commit's whole id."),
         ),
     ),
@@ -1017,7 +1019,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="atc_evidence",
-        description="One ATC run whose evidence the collect has loaded into the store.",
+        description="One ATC run whose evidence the collect loaded into the store.",
         loader="collect",
         key=("folder",),
         fields=(
@@ -1278,7 +1280,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "text",
                 "The field's path in the record, such as the orphan count, `orphan_count`.",
             ),
-            Field("value", "real", "The field's value; a flag is 1 or 0."),
+            Field("value", "real", "The field's value. A flag is 1 or 0."),
         ),
     ),
     RecordType(

@@ -12,7 +12,7 @@ The kit's claim is that a build has only approved changes in it. Each check cove
 
 The gate covers the commit it builds and the commits of the branch beneath it, at each build. The branch check covers each commit on the branch, when a person runs it. The release audit covers what one release adds. Run the release audit before a release ships, and treat its result as the statement about that release.
 
-The gate runs when its pipeline runs. [Add The Deployment Gate To A Pipeline](../Tasks/Add-The-Deployment-Gate-To-A-Pipeline.md) says what starts it.
+The gate runs when its pipeline runs. [Deployment Gate](../Administration/Deployment-Gate.md) says what starts it.
 
 ## Rule
 
@@ -47,8 +47,8 @@ The `approvers` line and the `board` line match a person by the name the server 
 | The gate judges from the store without loading when it is given `--no-load` | The verdict is as old as the last load |
 | A tag made without `-a` has no name from Git and no time of its own | The kit shows the account that pushed the tag and the time of the commit it marks |
 | The kit records the hashes of the media folder it is given | It does not check that the media was built from the tag |
-| The kit reads a pull request's votes from the server, and the server accepts no vote on a completed pull request | A review made after a pull request is completed is in no record of the kit. The row of the unit test audit stays, and the audit exits 1 on each run. The lead keeps a note of the later review, as [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md) says under Completed Without Review |
-| The kit reads a commit's author and its pull request. The server alone keeps the push that brought a commit to the branch | The kit keeps no record of who pushed a commit, and the branch list shows the author. Read the person who pushed on the server, as [Check A Branch Before Integration Testing](../Tasks/Check-A-Branch-Before-Integration-Testing.md) says under Person Who Pushed |
+| The kit reads a pull request's votes from the server, and the server accepts no vote on a completed pull request | A review made after a pull request is completed is in no record of the kit. The row of the unit test audit stays, and the audit exits 1 on each run. The lead keeps a note of the later review. See Completed Without Review on [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md). |
+| The kit reads a commit's author and its pull request. The server alone keeps the push that brought a commit to the branch | The kit keeps no record of who pushed a commit, and the branch list shows the author. Read the person who pushed on the server. See Person Who Pushed on [Check A Branch Before Integration Testing](../Tasks/Check-A-Branch-Before-Integration-Testing.md). |
 
 To read what a check recorded, [Pipeline](Pipeline.md) describes the evidence files, [Reports](../Reference/Reports.md) the lists, and [Records](../Reference/Records.md) the tables of the store.
 

@@ -649,7 +649,11 @@ def test_design_audit_prints_json_on_request(
     ("lines", "earlier", "message"),
     [
         (CLONED + DESIGNS, EARLIER, "Settings file names no designs.Planner.folders"),
-        (WORKSPACE + DESIGNS + FOLDERS, EARLIER, "Settings file names no code.clone"),
+        (
+            WORKSPACE + DESIGNS + FOLDERS,
+            EARLIER,
+            "Settings file names no clone for Example-Project",
+        ),
         (CLONED + DESIGNS + FOLDERS, None, f"No release before {FR}; the audit compares two"),
     ],
 )

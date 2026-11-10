@@ -1,0 +1,8 @@
+extends: substitution
+message: "Use '%s'. ATC and cmdb-kit load one store, and its name is in ATC's export bundle contract."
+level: error
+ignorecase: true
+link: WRITING.md
+swap:
+  'data warehouse': "reporting warehouse"
+  'data warehouses': "reporting warehouses"

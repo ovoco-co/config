@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 from cmkit import settings as settings_module
@@ -80,8 +81,9 @@ def test_a_hotfix_on_the_release_branch_reads_not_merged_back_until_its_change_i
 def test_without_a_release_branch_the_hotfix_reads_off_branch(tmp_path: Path) -> None:
     reader = FakeReader()
     settings = released(tmp_path, reader)
-    plain = settings_module.load(tmp_path)
-    object.__setattr__(plain, "release_branch", "")
+    loaded = settings_module.load(tmp_path)
+    own = {r: replace(lines, release_branch="") for r, lines in loaded.repository_lines.items()}
+    plain = replace(loaded, release_branch="", repository_lines=own)
     [row] = audit.rows(plain, tmp_path, MAINTENANCE, None).rows
     assert row["Status"] == audit.OFF_BRANCH
     assert settings.release_branch == "main"

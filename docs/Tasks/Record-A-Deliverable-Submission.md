@@ -4,8 +4,8 @@ Load the sheet of deliverables due and submitted, with the government's decision
 
 ## Prerequisites
 
-- The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The kit installed on your computer, with its environment active in your terminal. [Kit Installs](../Administration/Kit-Installs.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
 - These commands need no token.
 - The submissions sheet, with a row for each deliverable due.
 - The CDRL sheet, `cdrls.csv`, from the configuration management lead, who writes it with CMDB-kit's `cmdb exchange write`. Without it the steps work, and the kit does not check the deliverables against the CDRL list. A deliverable then has the contract its row's `Contract` cell gives, or none. Where the settings file names a contract under `[document]`, a deliverable with none is listed only with `--contract all`.
@@ -104,7 +104,7 @@ The row of the deliverable you submitted reads `submitted`, or `late` where the 
 | `due` | Awaiting submission, and due on the day of the load or later |
 | `overdue` | Awaiting submission, and its due day is past |
 
-The `Registered` column reads `yes` where the revision delivered is in the register, and `no` otherwise. For a `no` on a submitted row, register the revision as [Register A Document Revision](Register-A-Document-Revision.md) shows.
+The `Registered` column reads `yes` where the revision delivered is in the register, and `no` otherwise. For a `no` on a submitted row, register the revision. See [Register A Document Revision](Register-A-Document-Revision.md).
 
 The sheet is the whole record of the deliverables. A row you delete from the sheet leaves the store at the next load. A sheet with a skipped row, or with no rows, is not loaded. The kit prints `Nothing written` and leaves the store as it was.
 
@@ -114,7 +114,7 @@ The kit works out `due` and `overdue` against the day the sheet was last loaded,
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kit Installs](../Administration/Kit-Installs.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `No submissions load has run; run cm document submissions <file>` | The sheet has not been loaded | Load the sheet |
 | `Skipped: line 4 (date 5 Oct is not year-month-day)` | A date is written another way | Write it as `2026-10-05` |

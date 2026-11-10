@@ -325,7 +325,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     started.add_argument("--name", help="the workspace's name, by default the folder's")
     started.add_argument("--network", help="the network this folder is on, by default local")
-    started.add_argument("--clone", help="a clone of the code repository to read the server from")
+    started.add_argument(
+        "--clone",
+        action="append",
+        default=[],
+        help="a clone of a repository to read the server from; once for each repository",
+    )
     started.add_argument("--collection", help="the collection's address on the server")
     started.add_argument("--project", help="the project the work items are in")
     started.add_argument("--token-variable", help="the variable the token is in")
@@ -362,6 +367,9 @@ def _parser() -> argparse.ArgumentParser:
     )
     load.add_argument("sheet", nargs="?", help="objectives only: the release train's sheet")
     load.add_argument(
+        "--repository", help="files only: a repository the settings file lists; default its default"
+    )
+    load.add_argument(
         "--dry-run", action="store_true", help="print what would be written and write nothing"
     )
     load.add_argument(
@@ -381,6 +389,9 @@ def _parser() -> argparse.ArgumentParser:
     create_parser = intake_verbs.add_parser("create", help="create Features and branches")
     create_parser.add_argument(
         "--dry-run", action="store_true", help="print the plan and send no create"
+    )
+    create_parser.add_argument(
+        "--repository", help="the repository to branch in; default the settings file's default"
     )
     intake_verbs.add_parser("list", help="list the change requests with their approval")
     change = nouns.add_parser(
@@ -755,6 +766,7 @@ def _parser() -> argparse.ArgumentParser:
     lines_parser = status_verbs.add_parser("lines", help="count the lines of code changed")
     lines_parser.add_argument("--release", help="the release's tag")
     lines_parser.add_argument("--period", help="the first and last day, YYYY-MM-DD:YYYY-MM-DD")
+    lines_parser.add_argument("--repository", help="a repository the settings file lists")
     metrics_parser = status_verbs.add_parser("metrics", help="count the work metrics")
     metrics_parser.add_argument("--iteration", help="the iteration path")
     metrics_parser.add_argument("--period", help="the first and last day, YYYY-MM-DD:YYYY-MM-DD")
@@ -789,7 +801,8 @@ def _parser() -> argparse.ArgumentParser:
         "--since", help="count the shared causes of problems found since this day"
     )
     screened.add_argument("--area", help="the area path, which names a team")
-    status_verbs.add_parser("reviews", help="report the completed pull requests' votes")
+    reviewed = status_verbs.add_parser("reviews", help="report the completed pull requests' votes")
+    reviewed.add_argument("--repository", help="a repository the settings file lists")
     evidenced = status_verbs.add_parser("evidence", help="assemble a deliverable's evidence")
     evidenced.add_argument("deliverable", help="the deliverable's identifier")
     evidenced.add_argument(
@@ -888,10 +901,13 @@ def _kit_manual_lines(clone: Path | None) -> dict[str, str]:
 
 def _record_start(args: argparse.Namespace) -> tuple[int, str]:
     folder = settings.workspace_folder(args.workspace)
-    clone = Path(args.clone) if args.clone else None
+    paths = [Path(one) for one in args.clone]
+    clone = paths[0] if paths else None
     try:
         given = {line: getattr(args, line) for line in start.OPTIONS}
-        from_clone = start.from_clone(clone) if clone is not None else {}
+        found = [start.from_clone(path) for path in paths]
+        from_clone = found[0] if found else {}
+        repositories = start.clones(found, paths) if len(paths) > 1 else []
         new = not (folder / settings.SETTINGS_FILE).exists()
         chosen, sources = start.chosen_values(
             given, from_clone, start.defaults(folder) if new else {}
@@ -900,7 +916,14 @@ def _record_start(args: argparse.Namespace) -> tuple[int, str]:
             raise start.Refused(f"{clone} records no default branch; give --integration-branch")
         start.values({line: chosen.get(line) for line in start.OPTIONS})
         manual = _kit_manual_lines(clone) if new else {}
-        planned = start.plan(folder, chosen, args.dry_run, sources, manual)
+        if repositories:
+            first = (chosen["repository"], chosen["integration_branch"], repositories[0][2])
+            repositories = [first, *repositories[1:]]
+        elif clone is not None:
+            repositories = [
+                (chosen["repository"], chosen["integration_branch"], str(clone.resolve()))
+            ]
+        planned = start.plan(folder, chosen, args.dry_run, sources, manual, repositories)
         if planned.differences:
             raise Failure(start.refusal(planned))
         created = None if args.dry_run or planned.already else start.make(folder, planned)
@@ -1068,12 +1091,14 @@ def _record_load(args: argparse.Namespace) -> tuple[int, str]:
         raise Failure("--reload is for the work-items loader")
     if args.sheet and args.loader != "objectives":
         raise Failure("A sheet is for the objectives loader")
+    if args.repository and args.loader != "files":
+        raise Failure("--repository is for the files load; the other loads read each repository")
     if args.loader == "objectives":
         return load_objectives.command(_settings(args), args.sheet, args.dry_run, args.json)
     if args.loader == "code":
         return load_code.command(_settings(args), args.dry_run, args.json)
     if args.loader == "files":
-        return load_files.command(_settings(args), args.dry_run, args.json)
+        return load_files.command(_settings_on(args), args.dry_run, args.json)
     if args.loader == "tags":
         return load_tags.command(_settings(args), args.dry_run, args.json)
     return load_work_items.command(_settings(args), args.dry_run, args.json, args.reload)
@@ -1140,7 +1165,7 @@ def _intake_convert(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _intake_create(args: argparse.Namespace) -> tuple[int, str]:
-    s = _settings(args)
+    s = _settings_on(args)
     try:
         collection, _ = s.require_work_tracking()
     except settings.SettingMissing as error:
@@ -1648,7 +1673,7 @@ def _status_design_documents(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _status_lines(args: argparse.Namespace) -> tuple[int, str]:
-    return status_lines.command(_settings(args), args.release, args.period, args.json)
+    return status_lines.command(_settings_on(args), args.release, args.period, args.json)
 
 
 def _status_commitment(args: argparse.Namespace) -> tuple[int, str]:
@@ -1741,7 +1766,7 @@ def _status_evidence(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _status_reviews(args: argparse.Namespace) -> tuple[int, str]:
-    s = _settings(args)
+    s = _settings_on(args)
     return status_command.run(
         s,
         "reviews",

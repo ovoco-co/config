@@ -16,7 +16,7 @@ The list command lists the services in the register.
 
 ### Support Command
 
-The support command lists the services whose support has ended, and those whose support ends within a number of days. It exits 1 when it lists one, so a scheduled job can report it.
+The support command lists the services whose support ended, and those whose support ends within a number of days. It exits 1 when it lists one, so a scheduled job can report it.
 
 ### Impact Command
 

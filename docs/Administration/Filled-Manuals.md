@@ -8,7 +8,7 @@ On Alpha the manuals are the `docs` folders of the clones. On Bravo they are the
 
 ### Add The Values cm-kit's Settings File Lacks (A/B)
 
-CMDB-kit fills its own folder placeholders from its default layout, which names `<cmdb-kit-folder>` as its folder, where its manual is on both domains, so its settings file needs no line. cm-kit fills a placeholder from the section of its settings file that states the value. `cm record start` wrote a `manual` section with the kit's environment and the clone, and the default folder layout, as [Computer](Computer.md) gives under Folder Layout, fills each folder placeholder no line gives. The SQL Server and the CM database are stated in the `warehouse` section, which [CM Database](CM-Database.md) adds later, so give them now in the `manual` section, where the commands of Workspace Start and CM Database use them. The `sql-user` line is for Bravo, where CMDB-kit signs in with a SQL login. On Alpha, which signs in with Windows, leave it out.
+CMDB-kit fills its own folder placeholders from its default layout, which names `<cmdb-kit-folder>` as its folder, where its manual is on both domains, so its settings file needs no line. cm-kit fills a placeholder from the section of its settings file that states the value. `cm record start` wrote a `manual` section with the kit's environment and the clone, and the default folder layout fills each folder placeholder no line gives. See Folder Layout on [Computer](Computer.md). The SQL Server and the CM database are stated in the `warehouse` section, which [CM Database](CM-Database.md) adds later, so give them now in the `manual` section, where the commands of Workspace Start and CM Database use them. The `sql-user` line is for Bravo, where CMDB-kit signs in with a SQL login. On Alpha, which signs in with Windows, leave it out.
 
 Open `<workspace-folder>\settings.toml`, and add the lines under its `[manual]` section. The name on the left is the placeholder without its angle brackets. Write a backslash twice inside the quotation marks, as TOML requires, and leave quotation marks out of the value itself.
 
@@ -54,7 +54,11 @@ Bash:
 cm --workspace <workspace-folder> record manual <kit-repository>/docs
 ```
 
-The kit prints the count of pages and of blocks it filled, then the lines that say what it did not fill, and last the folder it wrote, `output\manual` in the workspace folder.
+The kit shows the count of pages and of blocks it filled, then the lines that say what it did not fill, and the folder it wrote, `output\manual` in the workspace folder. Where the settings file lists two or more repositories, its last line is `Each repository's copy:`, with the folder of each other repository's copy.
+
+#### Each Repository's Copy
+
+The filled copy in `output\manual` has the default repository's values. Each other repository has a whole filled copy of its own, in `output\manual\repositories\<repository>`, with that repository's name, integration branch, release branch, clone, and pipeline in place. A page done once for each repository, such as [Pipelines](Pipelines.md), is followed in each repository's copy in turn. The other values are the same in each copy.
 
 ### Fill CMDB-kit's Manual (A/B)
 
@@ -77,6 +81,45 @@ The command prints the count of pages and of blocks it filled, then the `Values 
 Open `<workspace-folder>\output\manual\Manual.md` and `<cmdb-workspace-folder>\output\manual\Manual.md`, and follow the rest of Setup from cm-kit's copy. Under a command with a placeholder that has a value, the copy has the line `PowerShell, with your values:` or `Bash, with your values:`, then the command with the value in place. A command with no placeholder is shown once, since it is ready to paste. The running text and the examples of output keep their placeholders, and the Values table of a page names each one.
 
 After a later page adds a section to a settings file, such as the warehouse, the policies, or ATC, fill the manual again with the same command.
+
+## Values The Settings File States
+
+The kit knows the values the other sections of the settings file state, so they need no line in the `manual` section. The table lists them. Where you give one of them a line in the `manual` section, the kit fills the value on that line.
+
+| Placeholder | Read from |
+| --- | --- |
+| `<collection>`, `<server>`, `<project>`, `<token-variable>` | The `work_tracking` section |
+| `<approved-state>` | The `approved_state` line of the `work_tracking` section. Where the settings file has no such line, the kit fills `Approved`, the name it reads an approval from |
+| `<default-repository>` | The `code` section's `default` line, or the one repository the file lists |
+| `<repository>`, `<integration-branch>`, `<release-branch>`, `<clone-folder>`, `<pipeline>` | The repository's table under `code.repositories`. The filled copy takes the default repository's, and each repository's copy takes its own |
+| `<workspace-name>`, `<network>` | The `workspace` section |
+| `<workspace-folder>` | The folder the settings file is in |
+| `<export-type>`, `<category-field>` | The `intake` section |
+| `<server-number-field>` | The line of the `intake.fields` section for the export field that `number_field` names |
+| `<group>` | The `policies` section, where one `required_reviewers` section names it |
+| `<decision-group>` | The `policies` section, the group of the `required_reviewers` section whose `filename_patterns` has `/cm-decisions.json` |
+| `<evidence-store>`, `<requirements-folder>`, `<requirement-field>`, `<sources-folder>` | The `atc` section, the folder where `sources_folders` has one entry |
+| `<source-folder>`, `<generated-pattern>`, `<extension>` | The `tracked_files` section, each where its line has one entry |
+| `<cm-database>`, `<warehouse-database>` | The `warehouse` section |
+| `<sql-server>`, `<sql-port>`, `<sql-user>`, `<password-variable>` | The `warehouse` section, or the one `designs` section where the file has no `warehouse` section |
+| `<database>`, `<design-server>`, `<design-database>`, `<delivered-database>`, `<scripts-folder>` | The one `designs` section |
+
+A line of the `manual` section wins over a value the kit reads, in each copy. The SQL Server's placeholders come from the `warehouse` section, or from the one `designs` section where the file has no `warehouse` section.
+
+A placeholder that the manual has only in running text or in a table, such as `<agent-pool>`, is in no command, so a line for it is reported under `Values unused`.
+
+Leave quotation marks out of a value, since the kit adds them where a command needs them. A value goes into each block that has its placeholder, a settings file example and the pipeline definition included, so give a value that is right where the block is used, or leave the placeholder for you to fill by hand.
+
+## Values For Each Shell
+
+Where a value differs between the shells, add a `manual.bash` section with the value for Bash. A folder path is the usual case. On a Linux computer the opposite happens: a value that is a Linux path is left as its placeholder in a PowerShell block, the `For the PowerShell blocks` line of the report names it, and a `manual.powershell` section gives the Windows value. Without such a line, the kit writes a Windows path the Git Bash way in a Bash block, with the drive as a folder and forward slashes, so `C:\\cm\\kit` in the settings file becomes `/c/cm/kit`. In a block of the settings file it writes the path with forward slashes. It leaves a Windows path out of a block of a pipeline definition, since the agent's folders are not your computer's.
+
+```toml
+[manual.bash]
+kit-repository = "/c/work/cm-kit"
+kit-env = "/c/work/kit-env"
+wheel-folder = "/c/work/wheels"
+```
 
 ## Check
 

@@ -1,0 +1,10 @@
+extends: existence
+message: "'%s' is a compound tense. Use the simple past or present."
+level: error
+ignorecase: true
+link: WRITING.md
+# "The gate stopped the build", not "the build has been stopped". A hedge such
+# as "may have failed" is left as it is, since the hedge is part of what the
+# sentence says.
+raw:
+  - '(?<!\bmay )(?<!\bmight )(?<!\bcould )(?<!\bshould )(?<!\bwould )(?<!\bmust )\b(has|have|had) (been )?\w+ed\b'

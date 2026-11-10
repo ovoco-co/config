@@ -20,10 +20,10 @@ It leaves these questions to other places.
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The settings file has the `code` section.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. The settings file has the `code` section.
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads under Run The Loads. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable.
 - For the `ATC` column, the `atc` section in the settings file and ATC's runs collected into the store. [Use ATC With The Kit](Use-ATC-With-The-Kit.md) gives the steps.
-- The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done, as [Add The Pull Request Templates](Add-The-Pull-Request-Templates.md) shows. Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them, as [Settings File](../Reference/Settings-File.md) gives.
+- The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done. See [Pull Request Templates](../Administration/Pull-Request-Templates.md). Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them. See [Settings File](../Reference/Settings-File.md).
 
 ## Steps
 
@@ -58,25 +58,25 @@ A pull request that was reviewed and linked has an empty `Finding` column. `cm p
 | Finding | Meaning | Next action |
 | --- | --- | --- |
 | `policies bypassed` | The pull request was completed with the branch policies bypassed | Ask the person in the `Completed by` column why. The audit names any bypass, also where the change is approved and the branch list reads `authorized` |
-| `no change linked` | The pull request links no work item that leads to a change, which is a work item of a type the `change_types` line names, a Feature where the file has no line, or a parentless Bug | Link it to work under a change, as [Link A Pull Request By Hand](Link-A-Pull-Request-By-Hand.md) shows. Where the project keeps its changes as work items of another type, the configuration management lead names the type in the `change_types` line, as [Settings File](../Reference/Settings-File.md) says under Work Tracking Section |
-| `self-approved` | The one approval is from the person who opened the pull request | Have another person review the merged work, as Completed Without Review says |
+| `no change linked` | The pull request links no work item that leads to a change, which is a work item of a type the `change_types` line names, a Feature where the file has no line, or a parentless Bug | Link it to work under a change. See [Link A Pull Request By Hand](Link-A-Pull-Request-By-Hand.md). Where the project keeps its changes as work items of another type, the configuration management lead names the type in the `change_types` line. See Work Tracking Section on [Settings File](../Reference/Settings-File.md). |
+| `self-approved` | The one approval is from the person who opened the pull request | Have another person review the merged work. See Completed Without Review. |
 | `more than one change:`, then ids | Its linked work items lead to more than one change | Remove the links to work under the wrong change, then run both loads again. A pull request is for one change |
-| `no approval` | The pull request was completed with no approving vote | Have another person review the merged work, as Completed Without Review says |
-| `team lead approval missing` | No reviewer other than its author approved it with a vote that counted for the team lead group | Have the team lead read the merged work, as Completed Without Review says. Where a member of the group did approve, Votes That Count says why the vote did not count |
-| `project lead approval missing` | The same, for the project lead group | Have a project lead read the merged work, as Completed Without Review says |
-| `approval before the last push` | A lead approved, then a developer pushed to the pull request again, so the approval did not cover the last changes | Have that lead read the changes of the last push, and note it as Completed Without Review says |
+| `no approval` | The pull request was completed with no approving vote | Have another person review the merged work. See Completed Without Review. |
+| `team lead approval missing` | No reviewer other than its author approved it with a vote that counted for the team lead group | Have the team lead read the merged work. See Completed Without Review. Where a member of the group did approve, Votes That Count says why the vote did not count |
+| `project lead approval missing` | The same, for the project lead group | Have a project lead read the merged work. See Completed Without Review. |
+| `approval before the last push` | A lead approved, then a developer pushed to the pull request again, so the approval did not cover the last changes | Have that lead read the changes of the last push, and note it. See Completed Without Review. |
 | `definition of done items open` | The description's definition of done has an item not checked | Ask the person in the `Completed by` column why, and note it |
 | `unit test evidence missing` | No checked item of the definition of done gives the unit test evidence. Where the evidence item is there and left open, such as one that reads `not run`, the row reads this finding beside `definition of done items open`, and the item's own words explain both. A description with no definition of done reads this finding and no other about the definition of done | Ask the developer for the unit test plan and its run, and note it |
 | `ATC gates failed` | The pull request's latest ATC run failed, and the pull request was completed all the same. Shown where you run ATC | Ask the person in the `Completed by` column why |
-| `no ATC run` | The store has no ATC run of the pull request | Collect the runs, as [Use ATC With The Kit](Use-ATC-With-The-Kit.md) shows. A pull request that brought no commit had no build, so no collect clears the finding on it. Write its entry as Completed Without Review says of such a pull request |
+| `no ATC run` | The store has no ATC run of the pull request | Collect the runs. See [Use ATC With The Kit](Use-ATC-With-The-Kit.md). A pull request that brought no commit had no build, so no collect clears the finding on it. Write its entry under Completed Without Review |
 
 The `ATC` column has the result of the pull request's latest ATC run, which reads `passed`, `passed with issues`, or `failed`. It reads `none` where the store has no run of that pull request. The table has the column where the settings file has the `evidence_store` line of the `atc` section.
 
-In that column, `passed` means the build job succeeded and the quality gates in the repository's ATC configuration passed. A build can pass its gates while a requirement has no passing test, as [ATC](../Overviews/ATC.md) explains under Run Result.
+In that column, `passed` means the build job succeeded and the quality gates in the repository's ATC configuration passed. A build can pass its gates while a requirement has no passing test. See Run Result on [ATC](../Overviews/ATC.md).
 
 Under the table the audit prints `Not completed:` with the count of pull requests into the integration branch that are still active and the count that were abandoned, where there is one. Neither is in the table, since neither changed the branch.
 
-A row lists every finding it has, in the order of the table above, joined by `; `. A pull request that links no change and also has no approval reads `no change linked; no approval`. Run the code load before the audit, as Run The Loads says, so each row has the findings from `more than one change` to `unit test evidence missing`. [Reports](../Reference/Reports.md) says under Unit Test Audit where the load reads them from.
+A row lists every finding it has, in the order of the table above, joined by `; `. A pull request that links no change and also has no approval reads `no change linked; no approval`. Run the code load before the audit, so each row has the findings from `more than one change` to `unit test evidence missing`. See Run The Loads. [Reports](../Reference/Reports.md) says under Unit Test Audit where the load reads them from.
 
 The audit reads each checked and each open item in the description, under the `Definition of Done` heading or elsewhere in it.
 
@@ -115,6 +115,6 @@ When a later audit exits 1, compare its rows that read `self-approved` or `no ap
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `No code load has run; run cm record load code` | The code load has not run | Run the code load, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows where it loads the commits |
-| `Settings file has no section pipeline` | The settings file has a `pipeline` section, and the kit knows no section of that name | Take the section out of `settings.toml`, as [Set Up The Settings File](Set-Up-The-Settings-File.md) gives under Failures |
-| The table has no `ATC` column | The settings file lacks the `evidence_store` line of the `atc` section | Add the section, as [Use ATC With The Kit](Use-ATC-With-The-Kit.md) shows |
+| `No code load has run; run cm record load code` | The code load has not run | Run the code load. See [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md). |
+| `Settings file has no section pipeline` | The settings file has a `pipeline` section, and the kit knows no section of that name | Take the section out of `settings.toml`. See Failures on [Workspace Start](../Administration/Workspace-Start.md). |
+| The table has no `ATC` column | The settings file lacks the `evidence_store` line of the `atc` section | Add the section. See [Use ATC With The Kit](Use-ATC-With-The-Kit.md). |

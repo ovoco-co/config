@@ -8,7 +8,7 @@ An export is a folder of Markdown files, one file for a document. The kit reads 
 
 ## Document
 
-A document has a title line, then a table of fields. A `## Description` section with the customer's words can follow the table. In this example the settings file names `Change Request` as the export type, `Formal Number` as the number field, and `Requirement Reference` as the reference field, and it maps `CR Type` to a field on the Feature. ATC's converter reads the number and the reference from rows of those two names, as Rows ATC Reads says, which is why [Convert A Change Request Export](../Tasks/Convert-A-Change-Request-Export.md) gives the `number_field` and `reference_field` lines those names.
+A document has a title line, then a table of fields. A `## Description` section with the customer's words can follow the table. In this example the settings file names `Change Request` as the export type, `Formal Number` as the number field, and `Requirement Reference` as the reference field, and it maps `CR Type` to a field on the Feature. ATC's converter reads the number and the reference from rows of those two names, which is why [Convert A Change Request Export](../Tasks/Convert-A-Change-Request-Export.md) gives the `number_field` and `reference_field` lines those names. See Rows ATC Reads.
 
 ```markdown
 # [#KEY-1] Add a column for the planning window
@@ -40,7 +40,7 @@ A document can have more tables after the first. Where a field name appears twic
 
 ## Rows ATC Reads
 
-ATC's converter reads the same export in the repository, as [Write Requirement Files From A Change Request Export](../Tasks/Write-Requirement-Files-From-A-Change-Request-Export.md) gives it. It reads the rows and the `## Description` section in this table, and leaves the other rows in the export. The kit reads the rows the table under Document names.
+ATC's converter reads the same export in the repository. See [Write Requirement Files From A Change Request Export](../Tasks/Write-Requirement-Files-From-A-Change-Request-Export.md). It reads the rows and the `## Description` section in this table, and leaves the other rows in the export. The kit reads the rows the table under Document names.
 
 | Part | What the converter does with it |
 | --- | --- |

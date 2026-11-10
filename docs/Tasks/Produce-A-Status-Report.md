@@ -6,7 +6,7 @@ For the monthly status report, which the project manager reads, take the change 
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them. The settings file has the `code` section.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. [Workspace Start](../Administration/Workspace-Start.md) covers them. The settings file has the `code` section.
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads under Load The Records and under Count The Lines Of Code. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable. The report commands themselves read the store and need no token.
 
 ## Steps
@@ -65,7 +65,7 @@ cm status approved
 
 The table lists the changes that are in the approved state as of the work item load, oldest approval first, with the days since each approval. A change that was approved and has since moved on to a later state, such as `Active`, is off this table. The change status report still shows who approved it and when.
 
-To list the approved changes of one increment, add `--iteration` with the increment's iteration path, as [Placeholders](../Reference/Placeholders.md) gives `<iteration-path>`. The table then has the approved changes whose iteration path is the one given or one below it.
+To list the approved changes of one increment, add `--iteration` with the increment's iteration path, `<iteration-path>`. See [Placeholders](../Reference/Placeholders.md). The table then has the approved changes whose iteration path is the one given or one below it.
 
 PowerShell:
 
@@ -95,11 +95,11 @@ Bash:
 cm status reviews
 ```
 
-The first line gives the time of the code load. The table has one row for a completed pull request, and its `Review` column reads `reviewed`, `self-approved`, or `no approval`. `reviewed` says that a person other than the one who opened the pull request approved it, and no more. The unit test audit says whether that vote counted for the team lead group or the project lead group, and whether the pull request links a change, so give the team lead the audit beside this report, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives it.
+The first line gives the time of the code load. The table has one row for a completed pull request, and its `Review` column reads `reviewed`, `self-approved`, or `no approval`. `reviewed` says that a person other than the one who opened the pull request approved it, and no more. The unit test audit says whether that vote counted for the team lead group or the project lead group, and whether the pull request links a change, so give the team lead the audit beside this report. See [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md).
 
 ### Print The Features That Name No Design Document
 
-Where your Features name their design documents, print the Features that name none. The settings file's `design_document_field` line names the field, as [Settings File](../Reference/Settings-File.md) gives it, and the load under Load The Records reads it.
+Where your Features name their design documents, print the Features that name none. The settings file's `design_document_field` line names the field, and the load under Load The Records reads it. See [Settings File](../Reference/Settings-File.md).
 
 PowerShell:
 
@@ -117,7 +117,7 @@ The table has one row for each Feature, not withdrawn, that names no design docu
 
 ### Count The Lines Of Code
 
-To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the `code` section and the `tracked_files` section, as [Settings File](../Reference/Settings-File.md) gives them under Code Section and Tracked Files Section. A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit an earlier files load read.
+To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the `code` section and the `tracked_files` section. See Code Section and Tracked Files Section on [Settings File](../Reference/Settings-File.md). A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit an earlier files load read.
 
 PowerShell:
 
@@ -171,7 +171,7 @@ The first prints `Governance measures of`, the tag, and the release before it, t
 
 The folder `output/reports` in the workspace folder has a file for each report you ran, named `status-`, then the report's name, then the time of the run. A report run twice in the same second gets `-2` at the end of the second file's name. Open one in a spreadsheet or a reporting tool. Its first row is the column names, and its last column, `As of`, gives the time of the load the report describes.
 
-`cm status reviews` exits 0 when the rows read `reviewed`. It exits 1 when a row reads `self-approved` or `no approval`, so a scheduled job can report it to the team lead. A pull request completed before the kit cannot gain a vote, so its row stays and the command exits 1 on each run. Your note of the later review is the record of it, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives under Completed Without Review. `cm status design-documents` exits 0 when each Feature names a design document, and 1 when one names none. `cm status lines` exits 1 when a line names a commit whose counts were not read.
+`cm status reviews` exits 0 when the rows read `reviewed`. It exits 1 when a row reads `self-approved` or `no approval`, so a scheduled job can report it to the team lead. A pull request completed before the kit cannot gain a vote, so its row stays and the command exits 1 on each run. Your note of the later review is the record of it. See Completed Without Review on [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md). `cm status design-documents` exits 0 when each Feature names a design document, and 1 when one names none. `cm status lines` exits 1 when a line names a commit whose counts were not read.
 
 ## Failures
 
@@ -180,10 +180,10 @@ The folder `output/reports` in the workspace folder has a file for each report y
 | `No work-items load has run; run cm record load work-items` | The store has no work items yet | Run the load, as in the steps |
 | `No code load has run; run cm record load code` | The peer review report needs the pull requests | Run the load, as in the steps |
 | `No work item is in the iteration <iteration-path>; give the path as the server shows it, the project's name then each level after a backslash` | The path after `--iteration` is misspelled, or it lacks the project's name | Copy the path from a work item's Iteration field on the server, and put it in single quotes |
-| `Settings file names no work_tracking.design_document_field` | The design documents report needs the line that names the field | Add the line, as [Settings File](../Reference/Settings-File.md) gives it, then run the work item load |
+| `Settings file names no work_tracking.design_document_field` | The design documents report needs the line that names the field | Add the line, then run the work item load. See [Settings File](../Reference/Settings-File.md). |
 | `The latest work-items load did not read <field>; run cm record load work-items` | The line was added after the latest work item load | Run the work item load, then the report again |
-| The work item load stops with a message that names `TF51535` and the field | The collection has no field of the reference name the `design_document_field` line gives | Correct the line to the field's reference name, as [Server Requirements](../Reference/Server-Requirements.md) says under Work Items, then run the load again |
-| `Settings file names no tracked_files section` | The lines of code report needs the section | Add it, as [Settings File](../Reference/Settings-File.md) gives it under Tracked Files Section |
+| The work item load stops with a message that names `TF51535` and the field | The collection has no field of the reference name the `design_document_field` line gives | Correct the line to the field's reference name, then run the load again. See Work Items on [Server Requirements](../Reference/Server-Requirements.md). |
+| `Settings file names no tracked_files section` | The lines of code report needs the section | Add it. See Tracked Files Section on [Settings File](../Reference/Settings-File.md). |
 | `Settings file code.clone <folder> is not a Git repository` | The `clone` line names a folder that is not a clone | Clone the repository there, or correct the line |
 | `No files load has run; run cm record load files` | The lines of code report reads the files load | Run it, as the step shows |
 | `Give --release or --period, one of them` | Neither option was given, or both | Give one |

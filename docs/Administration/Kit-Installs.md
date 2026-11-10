@@ -71,6 +71,17 @@ The folder then has `cmdb_kit-<version>-py3-none-any.whl` and the wheel of `pyth
 
 ### Make ATC's Build Environment (A)
 
+ATC goes onto a computer in three parts.
+
+| Part | What it is |
+| --- | --- |
+| ATC's release, `<atc-release>` | ATC as its maker releases it |
+| Your build of ATC, `<atc-build>` | That release with your fixes in it, built from your copy of ATC's source, `<atc-source>`, at your build's tag |
+| Your additions | The command `atc-lab`, your report plugins, the store script, and the pipeline definitions, built from `<additions-clone>` |
+
+Your build's wheel lists the packages ATC needs. The additions go into the same environment, since they run the ATC they find there. The steps from here to Try ATC's Folder Without An Index make ATC's wheel folder, which a computer then installs from with no package index.
+
+
 Make the Python environment ATC's build uses, in the additions' clone. The build writes ATC's schema files with a Python that has the packages ATC needs. These commands read the names of those packages from ATC's `pyproject.toml` and install them in `.venv`. ATC itself stays out of `.venv`, since the build reads ATC from `<atc-source>`, and an install of ATC from that folder leaves files in it that stop the build. The last line lets Git write the long file names in ATC's test data. Do this once for the clone, and again where `.venv` was deleted or ATC's release changed.
 
 PowerShell:
@@ -121,7 +132,11 @@ The commands print no line. Where ATC is installed in `.venv`, delete `.venv` to
 
 ### Build The ATC Wheels (A)
 
-Build ATC's release wheel and your build's wheel, each into a folder of its own, and copy both into ATC's wheel folder. ATC's wheel folder is apart from the kits' wheel folders. The build script names the wheel it built by looking in its output folder, so it needs an empty one each time, and Reset A Stopped ATC Build, above, clears them after a build that stopped. Run the whole block each time, from its first line. `SCHEMA_PYTHON` names the build environment's Python, and `$source` turns the backslashes of `<atc-source>` into forward slashes, since the Bash the script runs in drops a backslash. Both last only for the window they are set in. The build works from a folder named `atc-` and the version beside `<atc-source>`, and makes it where it is missing.
+Build ATC's release wheel and your build's wheel, each into a folder of its own, and copy both into ATC's wheel folder. ATC's wheel folder is apart from the kits' wheel folders. Run the whole block each time, from its first line.
+
+The build script names the wheel it built by looking in its output folder, so it needs an empty one each time. Reset A Stopped ATC Build, above, clears them after a build that stopped. The build works from a folder named `atc-` and the version beside `<atc-source>`, and makes it where it is missing.
+
+Two values in the block last only for the window they are set in. `SCHEMA_PYTHON` names the build environment's Python. `$source` turns the backslashes of `<atc-source>` into forward slashes, since the Bash the script runs in drops a backslash.
 
 PowerShell:
 
@@ -182,7 +197,7 @@ Bash:
 py -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl pre-commit
 ```
 
-The last line starts with `Successfully downloaded`. A package with compiled parts has a name that ends in `win_amd64` and has `cp314` in it for Python 3.14, or `cp312` for 3.12. For Linux computers, give `--platform manylinux_2_17_x86_64` in place of `win_amd64`.
+The last line starts with `Successfully downloaded`. A package with compiled parts has a name that ends in `win_amd64` and has `cp314` in it for Python 3.14, or `cp312` for 3.12. For Linux computers, in WSL among them, give `--platform manylinux_2_17_x86_64` in place of `win_amd64`, and the names have `manylinux` in them. A folder made for Windows does not install in WSL, which runs Linux.
 
 ### Try ATC's Folder Without An Index (A)
 
@@ -204,7 +219,7 @@ The last line starts with `Would install`, and names ATC, your additions, and `p
 
 ### Put The Files In Place (B)
 
-Copy the wheel folders and the two manuals from the arrival folder of the first transfer to the folders of the layout. The receiver has checked the manifest's hash already, as [Closed Network Files](Closed-Network-Files.md) gives under Check The Manifest's Hash. Each manual goes where its clone would be on Alpha, so the folder placeholders fill the same on both domains.
+Copy the wheel folders and the two manuals from the arrival folder of the first transfer to the folders of the layout. The receiver checked the manifest's hash already. See Check The Manifest's Hash on [Closed Network Files](Closed-Network-Files.md). Each manual goes where its clone would be on Alpha, so the folder placeholders fill the same on both domains.
 
 PowerShell:
 
@@ -272,7 +287,11 @@ The install ends with `Successfully installed cmdb-kit-` and the version, then `
 
 ### Install ATC And The Additions (A/B)
 
-Install your ATC build with the packages it needs, then your additions with `pre-commit`, into ATC's environment. Your build's wheel lists the same packages as ATC's release wheel, so the install takes your build's wheel alone. ATC's environment is apart from `.venv` in the additions' clone, which has only what the build needs. First list the folder's ATC wheels, and read your values from their names: `<atc-build>` is the highest version with a `+`, and `<additions-package>` is the other file that starts with `atc`, up to its first `-`. Where an environment is at `<atc-env>` from an earlier install, delete it before installing, since an earlier additions package under another name puts its files in the same place.
+Install your ATC build with the packages it needs, then your additions with `pre-commit`, into ATC's environment. Your build's wheel lists the same packages as ATC's release wheel, so the install takes your build's wheel alone. ATC's environment is apart from `.venv` in the additions' clone, which has only what the build needs.
+
+First list the folder's ATC wheels, and read your values from their names. `<atc-build>` is the highest version with a `+`. `<additions-package>` is the other file that starts with `atc`, up to its first `-`.
+
+Where an environment is at `<atc-env>` from an earlier install, delete it before installing. An earlier additions package under another name puts its files in the same place.
 
 PowerShell:
 
@@ -316,7 +335,7 @@ The command prints no line.
 
 ### Open A Window For Each Kit (A/B)
 
-Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, where its settings file is. `cmdb` runs in CMDB-kit's workspace folder. `atc` and `atc-lab` run in the additions' clone. The kits' own folders, `<kit-repository>` and `<cmdb-kit-folder>`, have their source and their manuals, and no kit command runs there. A window for each kit keeps each in its folder. Where the commands are on the path, as Put The Commands On The Path gives, each window has all three. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
+Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, where its settings file is. `cmdb` runs in CMDB-kit's workspace folder. `atc` and `atc-lab` run in the additions' clone. The kits' own folders, `<kit-repository>` and `<cmdb-kit-folder>`, have their source and their manuals, and no kit command runs there. A window for each kit keeps each in its folder. Where the commands are on the path, each window has all three. See Put The Commands On The Path. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
 
 In the first window, go to cm-kit's workspace.
 
@@ -362,7 +381,11 @@ export PYTHONUTF8=1
 cd <additions-clone>
 ```
 
-The commands print no line. Where the build agent runs by hand, not as a service, start it in a window of its own and leave the window open while builds run, as [Build Agent](Build-Agent.md) gives.
+The commands print no line. Where the build agent runs by hand, not as a service, start it in a window of its own and leave the window open while builds run. See [Build Agent](Build-Agent.md).
+
+## Release Alone
+
+A team with no build of its own makes ATC's wheel folder with the release's wheel alone. Leave out the build of `<atc-build>` under Build The ATC Wheels, and install the release's wheel, `atc-<atc-release>-py3-none-any.whl`, in its place under Install ATC And The Additions. `atc-lab version` then reads `ATC Version:` and `<atc-release>`. ATC's defects that a build fixes are still there, which the README of your additions lists.
 
 ## Check
 
@@ -384,7 +407,11 @@ cmdb --help
 atc-lab version
 ```
 
-`cm --version` prints `cm` and the kit's version. `cmdb --help` lists CMDB-kit's modules. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes, as [Kit Upgrades](Kit-Upgrades.md) gives. A wheel built before a module was added installs a kit without that module's commands.
+`cm --version` prints `cm` and the kit's version. `cmdb --help` lists CMDB-kit's modules. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Kit Upgrades](Kit-Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
+
+## Untested
+
+The install of cm-kit with the internet connection turned off. On Windows the kit installed from a folder made as Build cm-kit's Wheel Folder gives, with `pip` told to read that folder alone, and `cm --version` printed the kit's version, on a computer that could reach the internet. To prove it, turn the connection off, install from the same folder, and run `cm --version`.
 
 ## Failures
 
@@ -408,3 +435,10 @@ atc-lab version
 | `atc-lab version` prints `ATC Version:` and `<atc-release>`, with no `+` part | ATC's release wheel went into the environment in place of your build's | Do Install ATC And The Additions again from its first line, with your build's wheel in the first install command |
 | `ModuleNotFoundError: No module named 'atc'`, or `cmdb` or `cm` not found | The environments are not at the front of the path in this window | Run the line under Put The Commands On The Path |
 | `No suitable Python runtime found`, after `py` | The computer has no Python of the version asked for | Install the Python version ATC's wheel folder was made for |
+| `ERROR: Could not find a version that satisfies the requirement`, then `<additions-package>` and `(from versions: none)` | The additions' name typed is not the one in the folder, such as `atc_additions` for a folder with `atc_program_additions` | Type the name. See Install ATC And The Additions. |
+| `ERROR: Could not find a version that satisfies the requirement`, then another package's name | The wheel folder lacks that package, or lacks it for your Python version and system, such as a folder of `win_amd64` wheels installed from WSL | Use a computer and a Python version the folder was made for, or make a folder for them |
+| `ERROR: Could not install packages due to an OSError: [Errno 2] No such file or directory`, then a wheel's name | The wheel file named in the command is not in the folder, or a version in its name is mistyped | List the folder, and type `<atc-release>` and `<atc-build>` as the file names have them |
+| `FileNotFoundError: [WinError 2] The system cannot find the file specified`, after `atc-lab` on Windows | `atc-lab` starts `atc`, and the `Scripts` folder is not on the path | Put the commands on the path in this window. See Put The Commands On The Path. |
+| `ModuleNotFoundError: No module named 'atc'`, under another folder's `atc` program | Another environment's `atc` is ahead on the path | Put the environment at the front of the path. See Put The Commands On The Path. |
+| `The installed ATC is`, then a version, `and lab/ATC_VERSION names` another | The environment has an ATC of another release than your additions name | Make the environment again, and install from one folder. See Install ATC And The Additions. |
+| `WARNING: Location`, then the folder, then `is ignored: it is either a non-existing path` | The folder after `--find-links` is mistyped, or its drive is not open | Correct the folder in the command |

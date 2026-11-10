@@ -1,12 +1,12 @@
 # Warehouse Rebuild
 
-Drop the warehouse's tables, build them again, and load them from the CM tables and the record export. The configuration management lead does this on a warehouse whose rows all come from the loads, such as after CMDB-kit rebuilds the CM database, or where the tables have drifted further than a create can bring back. A rebuild loses each dimension's rows of earlier states, which no load makes again, and each fact whose record export you no longer have. Where a recent backup of the database will do, restore it instead, as [Restores](Restores.md) gives.
+Drop the warehouse's tables, build them again, and load them from the CM tables and the record export. The configuration management lead does this on a warehouse whose rows all come from the loads, such as after CMDB-kit rebuilds the CM database, or where the tables drifted further than a create can bring back. A rebuild loses each dimension's rows of earlier states, which no load makes again, and each fact whose record export you no longer have. Where a recent backup of the database will do, restore it instead. See [Restores](Restores.md).
 
 Run no warehouse load, and let no other session run one, until Load The Facts. A load into a warehouse half built writes rows the rebuild then builds over.
 
 ## Prerequisites
 
-- A terminal opened as [Workspaces](Workspaces.md) gives, with the warehouse password set on Bravo, as [CM Database](CM-Database.md) gives.
+- A terminal set up for the kits, with the warehouse password set on Bravo. See [Workspaces](Workspaces.md) and Set The Warehouse Password on [CM Database](CM-Database.md).
 - The `warehouse` section of cm-kit's settings file marks the warehouse `rebuildable = true`. Add the line in a text editor only where every row of the warehouse comes from the loads.
 - A login with the right to drop the warehouse's tables. Where the everyday login lacks it, the section's `rebuild_user` line names the login that has it, and its password goes in `CM_WAREHOUSE_REBUILD_PASSWORD`. On Alpha's Prod and Test databases, the DBA group drops and builds the tables, from the statements the kit prints.
 - The record export of each network whose facts are in the warehouse. The other network's export comes in a transfer.
@@ -15,7 +15,11 @@ Run no warehouse load, and let no other session run one, until Load The Facts. A
 
 ### Back Up The Warehouse (A/B)
 
-The warehouse is in the CM database, so back up the database, as [Backups](Backups.md) gives under Back Up The CM Database, or on Alpha ask the DBA group for the backup. The backup is the one copy of what the rebuild loses.
+Back up the warehouse. The backup is the one copy of what the rebuild loses.
+
+The warehouse is in the CM database where the settings file's `warehouse` section has no `database` line. Back up the database, or on Alpha ask the DBA group for the backup. See Back Up The CM Database on [Backups](Backups.md). A restore of that backup takes the CM tables back to the day of the backup too, so reload the CM tables with CMDB-kit after one.
+
+Where the warehouse has a database of its own, back it up in SQL Server Management Studio and verify the backup.
 
 ### See What The Drop Does (A/B)
 
@@ -55,7 +59,7 @@ The kit prints `<warehouse-database>: dropped` and the count of tables.
 
 ### Build The Warehouse Tables (A/B)
 
-Where the kit's login may create the tables, create them. On Alpha's Prod and Test, write the script for the DBA group instead, with `cm warehouse tables script --empty`, as [CM Database](CM-Database.md) gives under Write The Warehouse Script.
+Where the kit's login may create the tables, create them. On Alpha's Prod and Test, write the script for the DBA group instead, with `cm warehouse tables script --empty`. See Write The Warehouse Script on [CM Database](CM-Database.md).
 
 PowerShell:
 

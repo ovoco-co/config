@@ -234,16 +234,19 @@ def load(
         commits = reader.commits(project, repository_id, branch)
         pulls = reader.pull_requests(project, repository_id, branch)
         read.append((repository, branch, repository_id, commits, pulls))
-    released = None
-    if settings.release_branch:
-        repository_id, _ = reader.repository(project, settings.require_repository())
-        released = (
-            settings.require_repository(),
-            settings.release_branch,
-            repository_id,
-            reader.commits(project, repository_id, settings.release_branch),
-            reader.pull_requests(project, repository_id, settings.release_branch),
-        )
+    releases = []
+    for repository, repository_id in [(r, i) for r, _, i, _, _ in read]:
+        release_branch = settings.release_branch_of(repository)
+        if release_branch:
+            releases.append(
+                (
+                    repository,
+                    release_branch,
+                    repository_id,
+                    reader.commits(project, repository_id, release_branch),
+                    reader.pull_requests(project, repository_id, release_branch),
+                )
+            )
     with store.connect(folder) as db:
         db.execute("BEGIN IMMEDIATE")
         store.rekey(db, "commit", keep=True)
@@ -263,7 +266,7 @@ def load(
             )
             for each in read
         ]
-        if released is not None:
+        for released in releases:
             _write(
                 db,
                 reader,
@@ -282,14 +285,11 @@ def load(
             dry_run=dry_run,
             read={
                 **_read_counts(read, reached_each),
-                **(
-                    {
-                        f"commit on {released[1]}": len(released[3]),
-                        f"pull_request on {released[1]}": len(released[4]),
-                    }
-                    if released is not None
-                    else {}
-                ),
+                **{
+                    f"{kind} on {released[1]}": len(released[index])
+                    for released in releases
+                    for kind, index in (("commit", 3), ("pull_request", 4))
+                },
             },
             new=new,
         )

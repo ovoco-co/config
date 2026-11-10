@@ -1,0 +1,6 @@
+extends: existence
+message: "No em dashes. Split the sentence."
+level: error
+link: WRITING.md
+raw:
+  - '—'

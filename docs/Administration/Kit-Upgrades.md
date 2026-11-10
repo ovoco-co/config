@@ -6,7 +6,7 @@ The version number can stay the same between two builds of a kit, so each instal
 
 ## Prerequisites
 
-- The clones from [Computer](Computer.md), the test area from [Test Area](Test-Area.md), and a terminal opened as [Workspaces](Workspaces.md) gives.
+- The clones from [Computer](Computer.md), the test area from [Test Area](Test-Area.md), and a terminal set up for the kits. See [Workspaces](Workspaces.md).
 - `<test-wheel-folder>` and `<test-atc-wheel-folder>` are the test area's wheel folders, and `<wheel-folder>`, `<cmdb-wheel-folder>`, and `<atc-wheel-folder>` the system's. Read this page in the system's filled copy, since the test area's copy names the test folders under the system's names.
 
 ## Steps
@@ -71,7 +71,7 @@ Each build ends with `Successfully built`, and the kit's name.
 
 ### Rebuild ATC And The Additions (A)
 
-Where ATC's build changed, which Bring The Clones Up To Date shows, make ATC's wheel folder again, into `<test-atc-wheel-folder>`, as [Kit Installs](Kit-Installs.md) gives from Make ATC's Build Environment to Try ATC's Folder Without An Index. Where only the additions changed, build the new additions wheel into the test folder, in place of the earlier one, since a build installs the newest additions wheel its folder has.
+Where ATC's build changed, which Bring The Clones Up To Date shows, make ATC's wheel folder again, into `<test-atc-wheel-folder>`. See [Kit Installs](Kit-Installs.md), from Make ATC's Build Environment to Try ATC's Folder Without An Index. Where only the additions changed, build the new additions wheel into the test folder, in place of the earlier one, since a build installs the newest additions wheel its folder has.
 
 PowerShell:
 
@@ -111,7 +111,7 @@ Open each run's step `Install the kit from the wheel folder`, or for ATC `Instal
 
 ### Move The Test Project's ATC Pipeline (A)
 
-Where the additions changed, the definition's steps can change too, so move the test project's ATC pipeline to the new definition, as Move The ATC Pipeline gives below, in the test project's clone. The system's ATC pipeline is on Bravo, which moves after its wheels arrive.
+Where the additions changed, the definition's steps can change too, so move the test project's ATC pipeline to the new definition in the test project's clone. See Move The ATC Pipeline below. The system's ATC pipeline is on Bravo, which moves after its wheels arrive.
 
 ### Give The Wheels To The System (A)
 
@@ -137,11 +137,11 @@ cp -f <test-atc-wheel-folder>/*.whl <atc-wheel-folder>/
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
 ```
 
-Each install ends with `Successfully installed` and the kit's name with its version. Where ATC changed, install it again in `<atc-env>`, as [Kit Installs](Kit-Installs.md) gives under Install ATC And The Additions. The system's next build installs the new kit from `<wheel-folder>`.
+Each install ends with `Successfully installed` and the kit's name with its version. Where ATC changed, install it again in `<atc-env>`. See Install ATC And The Additions on [Kit Installs](Kit-Installs.md). The system's next build installs the new kit from `<wheel-folder>`.
 
 ### Bring The New Wheels To Bravo (B)
 
-Move the tried wheels and each kit's manual to Bravo as a transfer, as [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md) gives, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`, laid out as [Closed Network Files](Closed-Network-Files.md) gives under Copy The Kits' Wheel Folders And Manuals. On Bravo, after `cm transfer receive` reads `Result: intact`, copy the folders into place, as [Kit Installs](Kit-Installs.md) gives under Put The Files In Place, then fill the manuals again, as [Filled Manuals](Filled-Manuals.md) gives.
+Move the tried wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`. See Copy The Kits' Wheel Folders And Manuals on [Closed Network Files](Closed-Network-Files.md) for how to lay the folder out. See [Request And Record A Transfer](../Tasks/Request-And-Record-A-Transfer.md). On Bravo, after `cm transfer receive` reads `Result: intact`, copy the folders into place, then fill the manuals again. See Put The Files In Place on [Kit Installs](Kit-Installs.md). See [Filled Manuals](Filled-Manuals.md).
 
 ### Install The Later Wheels (B)
 
@@ -161,7 +161,7 @@ Bash:
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
 ```
 
-Each ends with `Successfully installed` and the kit's name with its version. Where ATC's build or the additions changed, install ATC again in `<atc-env>`, as [Kit Installs](Kit-Installs.md) gives under Install ATC And The Additions. The agent's next build installs them for the pipeline, since its install step finds wheels it has not installed.
+Each ends with `Successfully installed` and the kit's name with its version. Where ATC's build or the additions changed, install ATC again in `<atc-env>`. See Install ATC And The Additions on [Kit Installs](Kit-Installs.md). The agent's next build installs them for the pipeline, since its install step finds wheels it has not installed.
 
 ### Add The Tables cm-kit's Store Lacks (A/B)
 
@@ -181,17 +181,33 @@ cm record create
 cm record status
 ```
 
-The first prints `record.db exists; added`, then the count of record types it added, or `record.db exists; nothing changed`. The status prints a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables and changes no row.
+The first shows `record.db exists; added`, then the count of record types it added, and of columns where it added any. It shows `record.db exists; nothing changed` when the store has each table and column already. Most commands add a missing table as they start, so the store may have the tables before this step.
+
+The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables and changes no row.
+
+To see the record types and their fields, list them. [Records](../Reference/Records.md) is the same list as a page.
+
+PowerShell:
+
+```powershell
+cm record types
+```
+
+Bash:
+
+```bash
+cm record types
+```
 
 ### Build The CM Tables The Model Adds (A/B)
 
-A later CMDB-kit can have a model that adds CM tables. Plan them, and build what the database lacks, as [CM Database](CM-Database.md) gives from Plan The CM Tables to Check The CM Tables. Leave `--empty` off the script, so it creates only what the database lacks. Then check the warehouse's tables against the plan, as CM Database gives under Check The Warehouse Tables, and create what they lack.
+A later CMDB-kit can have a model that adds CM tables. Plan them, and build what the database lacks. See [CM Database](CM-Database.md), from Plan The CM Tables to Check The CM Tables. Leave `--empty` off the script, so it creates only what the database lacks. Then check the warehouse's tables against the plan, and create what they lack. See Check The Warehouse Tables on CM Database.
 
 ### Move The ATC Pipeline (B)
 
 Where the additions changed, put the new definition in the repository by a pull request. The pipeline on the server, its variables, and its branch policy stay as they are. Each build installs the newest additions wheel its folder has, so from the moment the new wheel is in the agent's folder, a pull request on the earlier definition builds with the new additions too.
 
-Make a Feature and a branch named by its id, as [Pipelines](Pipelines.md) gives under Make A Feature And A Branch. Install the new additions in your ATC environment, so the definition you copy is the new one, then copy it over the pipeline's file, keeping the file's name.
+Make a Feature and a branch named by its id. See Make A Feature And A Branch on [Pipelines](Pipelines.md). Install the new additions in your ATC environment, so the definition you copy is the new one, then copy it over the pipeline's file, keeping the file's name.
 
 PowerShell:
 
@@ -225,3 +241,5 @@ The newest run of each test pipeline passed with the new wheels. `Get-FileHash <
 | `ERROR: You must give at least one requirement to install`, from the additions install | The folder has no additions wheel, such as after the earlier one was deleted and before the new one was built | Build the new wheel, then run the install again |
 | `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | Follow [CM Database](CM-Database.md) under Failures |
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
+| `No record store`, from `cm record status` | The workspace folder has no store yet | Run `cm record create`, which makes one |
+| `Could not find a version that satisfies the requirement cm-kit` | The later wheel is missing from the wheel folder | Copy the wheel there, and run the install again |

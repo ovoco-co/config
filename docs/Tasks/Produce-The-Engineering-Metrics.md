@@ -4,16 +4,16 @@ Print an iteration's engineering metrics from the warehouse and get them as a fi
 
 ## Prerequisites
 
-- The warehouse's tables built, and the terminal set up as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives, including the password, where the settings file's `authentication` is `sql`. The command needs the right to read the warehouse's tables.
-- The iteration's first and last days set on the server, as [Produce The Work Metrics](Produce-The-Work-Metrics.md) gives under Prerequisites.
-- The kit set up to read ATC, as [Use ATC With The Kit](Use-ATC-With-The-Kit.md) gives. Without ATC runs in the store, the build health and the coverage read `none`.
+- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`. See [CM Database](../Administration/CM-Database.md). The command needs the right to read the warehouse's tables.
+- The iteration's first and last days set on the server. See Prerequisites on [Produce The Work Metrics](Produce-The-Work-Metrics.md).
+- The kit set up to read ATC. See [Use ATC With The Kit](Use-ATC-With-The-Kit.md). Without ATC runs in the store, the build health and the coverage read `none`.
 - The rights and the token the loads need, which [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md), [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md), and [Load The Warehouse](Load-The-Warehouse.md) give.
 
 ## Steps
 
 ### Check The Warehouse Tables
 
-Check the warehouse's tables, as [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) gives under Check The Warehouse Tables. A warehouse built by an earlier kit lacks `fact_pull_request` and `fact_atc_run`, and the check lists them on lines that start `lacks:`.
+Check the warehouse's tables. See Check The Warehouse Tables on [Produce The Increment Commitment](Produce-The-Increment-Commitment.md). A warehouse built by an earlier kit lacks `fact_pull_request` and `fact_atc_run`, and the check lists them on lines that start `lacks:`.
 
 ### Update The Warehouse
 
@@ -85,9 +85,9 @@ The first line names the period and the iterations whose days overlap it. The da
 
 Take the lines the data checks print to their owners.
 
-- A line `Completed without another person's review` names each pull request completed with no approval from anyone but its author. Give it to the chief engineer, who has it reviewed. Run `cm pipeline audit`, as [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md) gives. Its row of the pull request names who completed it, and the page says under Completed Without Review what to do next.
+- A line `Completed without another person's review` names each pull request completed with no approval from anyone but its author. Give it to the chief engineer, who has it reviewed. Run `cm pipeline audit`. See [Run The Unit Test Audit](Run-The-Unit-Test-Audit.md). Its row of the pull request names who completed it, and the page says under Completed Without Review what to do next.
 - A line `Completed with its policy bypassed` names each pull request whose completion overrode the branch's policies. Give it to the chief engineer.
-- A line `Failed and not restored` names each failed build of an integration branch with no later passed build. Give it to the build engineer, as [Act On A Stopped Build](Act-On-A-Stopped-Build.md) gives.
+- A line `Failed and not restored` names each failed build of an integration branch with no later passed build. Give it to the build engineer. See [Act On A Stopped Build](Act-On-A-Stopped-Build.md).
 - A line `The latest run has no traceability summary` names a repository whose latest build stored no trace. Give it to the pipeline engineer. The coverage reads an earlier build until a later one has a trace.
 
 A line `Failed:` gives a failed build and the hours until the branch passed again, and a line `Past the 85th percentile of review time` names the pull requests that took longest. They are for the owners to read, and call for no correction.
@@ -104,14 +104,14 @@ A figure that reads `none` had no pull request or build to count within the days
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as Update The Warehouse gives |
+| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [CM Database](../Administration/CM-Database.md). |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Update The Warehouse. |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `Iteration <iteration-path> is not in the warehouse's dim_iteration` | The path is misspelled, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |
 | `--period has to be two days, YYYY-MM-DD:YYYY-MM-DD`, or `--period has to start on or before the day it ends` | The period is written another way, or its days are the wrong way round | Write the first day, a colon, and the last day |
 | `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Check the days, or set the iterations' days on the server and run the loads again |
 | `The warehouse's last facts load, <time>, is before <from>`, where `<from>` is the first day of the iteration or the period | The iteration or the period starts after the last facts load | Load the facts again on or after the first day |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables, as Check The Warehouse Tables gives |
+| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables. See Check The Warehouse Tables. |
 | `Iteration <iteration-path> has no start or finish day; set its days on the server, then load the work items, export them, and load the warehouse again` | The iteration has no days on the server | Have a project administrator set them, then run the loads again |
 | `Repository <repository> is not in the settings file's code section` | The name is misspelled, or the repository is not one the settings file names | Type a repository the `code` section names |
 | Every peer review row reads `none` though pull requests were completed | The export had no `pull_request` file, so the warehouse's table was left as it was | Export with the types Update The Warehouse names, and load the facts again |

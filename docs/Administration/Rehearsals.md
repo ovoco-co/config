@@ -6,14 +6,14 @@ Empty the rehearsal workspaces and rebuild the rehearsal database, so the Setup 
 
 - The rehearsal workspaces, `<rehearsal-folder>` for cm-kit's and `<rehearsal-cmdb-folder>` for CMDB-kit's, each with its own settings file, and CMDB-kit's naming the rehearsal database, `<rehearsal-database>`. Read the `[database]` section of CMDB-kit's settings file before you start, and stop where it names the system's database.
 - The rehearsal database marked `rebuildable = true` in the `database` section of CMDB-kit's settings file, and not past its cutover.
-- A login allowed to back up the database, verify the backup, and drop and create its tables. Where the everyday login lacks the right to verify, the `rebuild_user` line names the login that has it, with its password set as [Tokens](Tokens.md) gives.
-- A terminal opened as [Workspaces](Workspaces.md) gives.
+- A login allowed to back up the database, verify the backup, and drop and create its tables. Where the everyday login lacks the right to verify, the `rebuild_user` line names the login that has it, with its password set. See [Tokens](Tokens.md).
+- A terminal set up for the kits. See [Workspaces](Workspaces.md).
 
 ## Steps
 
 ### Back Up The Rehearsal Database (A)
 
-`cmdb rebuild` backs the database up and verifies the backup before it drops a table, so no step of its own is needed. Where the rehearsal's records are worth keeping, copy cm-kit's rehearsal store too, as [Backups](Backups.md) gives under Copy cm-kit's Store And Settings File, with `<rehearsal-folder>` as the workspace.
+`cmdb rebuild` backs the database up and verifies the backup before it drops a table, so no step of its own is needed. Where the rehearsal's records are worth keeping, copy cm-kit's rehearsal store too, with `<rehearsal-folder>` as the workspace. See Copy cm-kit's Store And Settings File on [Backups](Backups.md).
 
 ### See What cm-kit Empties (A)
 
@@ -97,11 +97,15 @@ Bash:
 cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
 ```
 
-The command prints the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too, as [Warehouse Rebuild](Warehouse-Rebuild.md) gives, where the rehearsal goes on to the reports.
+The command prints the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too, where the rehearsal goes on to the reports. See [Warehouse Rebuild](Warehouse-Rebuild.md).
 
 ## Check
 
 `cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cmdb --workspace <rehearsal-cmdb-folder> tables check` prints the database's name and `ready`.
+
+## Untested
+
+The restart's question in Windows PowerShell has not been answered by hand on a Windows computer. The run that proves it is `cm record restart` without `--yes` in a Windows PowerShell window, answered `yes`, then the check.
 
 ## Failures
 
@@ -111,3 +115,6 @@ The command prints the backup's path, the count of statements it dropped and bui
 | `The settings file does not mark <rehearsal-database> rebuildable` | The `database` section has no `rebuildable = true` | Add the line, for a rehearsal database alone |
 | `RESTORE VERIFYONLY`, then `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login with the `dbcreator` role, and set its password |
 | `record.db is in use by another run` | A kit command is running in the rehearsal workspace | Wait for it to end, and run the restart again |
+| `No terminal to ask; give --yes to empty without the question` | The command ran in a script or a pipeline, where it cannot ask | Add `--yes` |
+| `Could not remove <path>; close the program that has it open` | Another program, such as a spreadsheet, has a file in the output folder open. The rows are already emptied | Close that program, then run the command again to remove what is left |
+| `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away. The store and the output folder are as they were |

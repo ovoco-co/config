@@ -4,16 +4,16 @@ Print a period's release and delivery metrics from the warehouse and get them as
 
 ## Prerequisites
 
-- The warehouse's tables built, and the terminal set up as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. The command needs the right to read the warehouse's tables.
-- The settings file's `release.types` section, which names each release type and the form of its tags, as [Tag A Release](Tag-A-Release.md) gives.
-- At least one iteration of the project with days that overlap the period, as [Produce The Work Metrics](Produce-The-Work-Metrics.md) gives under Prerequisites. Where the project's iterations have no days, ask the project administrator to set the team's days.
+- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. See [CM Database](../Administration/CM-Database.md). The command needs the right to read the warehouse's tables.
+- The settings file's `release.types` section, which names each release type and the form of its tags. See [Tag A Release](Tag-A-Release.md).
+- At least one iteration of the project with days that overlap the period. See Prerequisites on [Produce The Work Metrics](Produce-The-Work-Metrics.md). Where the project's iterations have no days, ask the project administrator to set the team's days.
 - The rights and the token the loads need, which [Load And Audit A Release](Load-And-Audit-A-Release.md), [Load The Work Items](Load-The-Work-Items.md), [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md), and [Load The Warehouse](Load-The-Warehouse.md) give.
 
 ## Steps
 
 ### Check The Warehouse Tables
 
-Check the warehouse's tables, as [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) gives under Check The Warehouse Tables. A warehouse built by an earlier kit lacks `fact_release` and `fact_submission`, and the check lists them on lines that start `lacks:`.
+Check the warehouse's tables. See Check The Warehouse Tables on [Produce The Increment Commitment](Produce-The-Increment-Commitment.md). A warehouse built by an earlier kit lacks `fact_release` and `fact_submission`, and the check lists them on lines that start `lacks:`.
 
 ### Update The Warehouse
 
@@ -66,12 +66,12 @@ cm status delivery --iteration '<iteration-path>'
 
 Take the lines the data checks print to their owners.
 
-- A line `Late:` or `Overdue:` names a deliverable submitted after its due day, or not yet submitted. Give it to the document's owner, and correct the submissions sheet where it is wrong, as [Record A Deliverable Submission](Record-A-Deliverable-Submission.md) gives.
+- A line `Late:` or `Overdue:` names a deliverable submitted after its due day, or not yet submitted. Give it to the document's owner, and correct the submissions sheet where it is wrong. See [Record A Deliverable Submission](Record-A-Deliverable-Submission.md).
 - A line `Not accepted:` names a decision that sent a deliverable back. Give it to the document's owner for the next revision.
-- A line `Installed with no release tag:` names an install whose release is no release tag. Correct the install report where the release is misspelled, as [Load Install Reports And Run The Site Comparison](Load-Install-Reports-And-Run-The-Site-Comparison.md) gives. Where the release is right, load the tags, since the tag load has not read its tag.
+- A line `Installed with no release tag:` names an install whose release is no release tag. Correct the install report where the release is misspelled. See [Load Install Reports And Run The Site Comparison](Load-Install-Reports-And-Run-The-Site-Comparison.md). Where the release is right, load the tags, since the tag load has not read its tag.
 - A line `Failed:` names a release a defect was found in, with the defects. Give it to the chief engineer.
 
-After a correction, run the loads again, as Update The Warehouse gives, then the metrics.
+After a correction, run the loads again, then the metrics. See Update The Warehouse.
 
 ## Check
 
@@ -85,10 +85,10 @@ A figure reads `none` where the days have no record of the kind it counts. For t
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives |
-| `Settings file names no release.types; add them as the manual gives` | The settings file has no `release.types` section | Add it, as [Tag A Release](Tag-A-Release.md) gives |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as Update The Warehouse gives |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables, as Check The Warehouse Tables gives |
+| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [CM Database](../Administration/CM-Database.md). |
+| `Settings file names no release.types; add them as the manual gives` | The settings file has no `release.types` section | Add it. See [Tag A Release](Tag-A-Release.md). |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Update The Warehouse. |
+| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables. See Check The Warehouse Tables. |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `--period has to be two days, YYYY-MM-DD:YYYY-MM-DD`, or `--period has to start on or before the day it ends` | The period is written another way, or its days are the wrong way round | Write the first day, a colon, and the last day |
 | `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Set the iterations' days on the server, then run the loads again |

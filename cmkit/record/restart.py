@@ -137,7 +137,7 @@ def text(listed: Listing) -> str:
     lines.append("Kept:")
     lines += [f"  {name} ({note})" if note else f"  {name}" for name, note in listed.kept]
     if any(decision for _, _, decision in listed.rows):
-        lines.append("Copy the store first, as Back Up The Store gives, to keep the decisions")
+        lines.append("Copy the store first to keep the decisions. See Backups.")
     return "\n".join(lines)
 
 

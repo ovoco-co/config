@@ -4,15 +4,15 @@ Record, once, the problems open on the release's day, which the release's Softwa
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The command needs no token.
-- The release's baseline confirmed, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) gives under Confirm The Baseline. Without a confirmation, the declaration is on the day the release was tagged.
-- The `intake.categories` section of the settings file, where the program's discrepancy reports are Features, as [Settings File](../Reference/Settings-File.md) gives under Intake Categories Section.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. The command needs no token.
+- The release's baseline confirmed. See Confirm The Baseline on [Run The Baseline Audit](Run-The-Baseline-Audit.md). Without a confirmation, the declaration is on the day the release was tagged.
+- The `intake.categories` section of the settings file, where the program's discrepancy reports are Features. See Intake Categories Section on [Settings File](../Reference/Settings-File.md).
 
 ## Steps
 
 ### Load The Work Items
 
-Load the work items, as [Load The Work Items](Load-The-Work-Items.md) gives, so the store has each problem's state on the release's day and now.
+Load the work items, so the store has each problem's state on the release's day and now. See [Load The Work Items](Load-The-Work-Items.md).
 
 ### Try The Declaration
 
@@ -76,6 +76,6 @@ The first line reads the tag, `declared its problems on`, the day, and that the 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags, as [Load And Audit A Release](Load-And-Audit-A-Release.md) gives |
-| A problem the team knows was open is missing | The work items were loaded before it was made, or its type or CR Type is not one the declaration reads | Before the declaration, load the work items again and run the dry run. After it, the declaration stands; record the problem with the customer as the program's process gives |
+| `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags. See [Load And Audit A Release](Load-And-Audit-A-Release.md). |
+| A problem the team knows was open is missing | The work items were loaded before it was made, or its type or CR Type is not one the declaration reads | Before the declaration, load the work items again and run the dry run. After it, the declaration stands. Record the problem with the customer as the program's process gives |
 | `No record store: <path>; run cm record create` | The workspace folder has no store | Run `cm record create`, then the loads |

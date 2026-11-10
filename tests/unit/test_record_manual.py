@@ -207,7 +207,6 @@ def test_every_settings_section_fills_the_placeholders_its_lines_give(tmp_path: 
     common, _ = manual.values(settings_module.load(tmp_path))
     assert common["token-variable"] == "ADO_PAT"
     assert common["clone-folder"] == "C:\\clones\\Repo"
-    assert common["further-repository"] == "Other" and common["further-branch"] == "Trunk"
     assert common["category-field"] == "CR Type"
     assert common["pipeline"] == "Repo pull request build" and common["group"] == "DBA"
     assert common["evidence-store"] == "C:\\agent\\atc-evidence"

@@ -206,7 +206,7 @@ def test_an_integration_branch_the_repository_does_not_have_is_refused_with_exit
     FakeClient.prepare = no_branch
     code, out = run(tmp_path, POLICIES, capsys)
     assert code == 2
-    assert "Repository Example has no branch DevMaster; check code.integration_branch" in out
+    assert "Repository Example has no branch DevMaster; check its integration_branch line" in out
 
 
 def test_an_unset_token_is_refused_with_exit_2_naming_the_variable(

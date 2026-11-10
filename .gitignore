@@ -20,3 +20,10 @@ src/*
 # The workspace folder stays on the development computer.
 /cm-workspace/
 
+
+# Spec Kit's own working files for its extensions, kept out as its extensions guide gives
+.specify/extensions/.cache/
+.specify/extensions/.backup/
+.specify/extensions/.registry
+.specify/extensions/*/local-config.yml
+.specify/extensions/*/.specify-dev/

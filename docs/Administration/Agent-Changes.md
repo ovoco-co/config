@@ -25,7 +25,7 @@ The last command lists the agent's service with the status `Running`.
 
 ### Move The Agent To Another Pool (A/B)
 
-Take the agent out of its pool, then configure it again in the other pool, as a service under the same account. Run the commands in `<agent-folder>`, in a PowerShell window run as administrator. `remove` asks how to sign in to the server; answer `integrated`, which uses your Windows account. The configuration asks for the service account's password.
+Take the agent out of its pool, then configure it again in the other pool, as a service under the same account. Run the commands in `<agent-folder>`, in a PowerShell window run as administrator. `remove` asks how to sign in to the server. Answer `integrated`, which uses your Windows account. The configuration asks for the service account's password.
 
 PowerShell:
 
@@ -43,7 +43,7 @@ cd <agent-folder>
 ./config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name> --runAsService --windowsLogonAccount <service-account>
 ```
 
-`remove` prints that it removed the service and the agent from the pool. The configuration prints that the settings were saved, and starts the service. Then change each pipeline's pool, as [Pipeline Changes](Pipeline-Changes.md) gives.
+`remove` prints that it removed the service and the agent from the pool. The configuration prints that the settings were saved, and starts the service. Then change each pipeline's pool. See [Pipeline Changes](Pipeline-Changes.md).
 
 ### Replace The Kit's Wheel On The Agent (A/B)
 
@@ -74,4 +74,4 @@ The agent's row under Collection settings, Agent pools, the pool, Agents reads O
 | `Restart-Service` says it cannot open the service | The window was not run as administrator | Open PowerShell as administrator, and restart again |
 | The agent's row reads Offline after the restart | The service did not start, or the computer cannot reach the server | Start the service, and read the newest file under `_diag` in the agent's folder |
 | A build still fails with `'py' is not recognized` | Python was installed for one account, not for the whole computer | Install it for the whole computer, and restart the service |
-| A build waits with `This pipeline needs permission to access a resource` | The pipeline is not allowed the new pool | Give the pool, as [Pipeline Changes](Pipeline-Changes.md) gives |
+| A build waits with `This pipeline needs permission to access a resource` | The pipeline is not allowed the new pool | Give the pool. See [Pipeline Changes](Pipeline-Changes.md). |

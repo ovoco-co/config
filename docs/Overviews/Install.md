@@ -8,7 +8,7 @@ Install compares what each site system should run with what its latest install r
 
 ### Expect Command
 
-You keep a sheet with one row for a site system. The row names the site and the system, the release the system should run, and its updates. The expect command loads the sheet and makes the store equal to it. Its report names the site systems that were added, changed, and removed since the last load. To correct what a site system should run, have the sheet corrected at its source, as [Record What A Site Should Run](../Tasks/Record-What-A-Site-Should-Run.md) gives, and load it again.
+You keep a sheet with one row for a site system. The row names the site and the system, the release the system should run, and its updates. The expect command loads the sheet and makes the store equal to it. Its report names the site systems that were added, changed, and removed since the last load. To correct what a site system should run, have the sheet corrected at its source, and load it again. See [Record What A Site Should Run](../Tasks/Record-What-A-Site-Should-Run.md).
 
 ### Report Command
 

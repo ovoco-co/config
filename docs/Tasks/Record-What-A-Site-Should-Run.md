@@ -4,7 +4,7 @@ Load the sheet that says which release and updates each site system should run. 
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them. These commands need no token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. [Workspace Start](../Administration/Workspace-Start.md) covers them. These commands need no token.
 - The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cmdb exchange write` writes the sheet from the configuration items into the folder you give it, as CMDB-kit's manual gives on Write The Exchange. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. CMDB-kit's manual gives the sources of the sheet on Exchange Files. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
 
 ## Steps
@@ -75,7 +75,7 @@ The sheet is the whole record of what the sites should run. A site system you le
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `No file: <sheet-file>` | The path is wrong | Correct the path in the command |
-| `<sheet-file> has no Release column`, or another column | The first row of the sheet lacks that column name | Add the column name, as Take The Sheet shows |
+| `<sheet-file> has no Release column`, or another column | The first row of the sheet lacks that column name | Add the column name. See Take The Sheet. |
 | `Skipped: line 4 (no Release)`, or another line and column | That row has an empty cell in that column | Fill in the cell |
 | `Skipped: line 5 (North / Planner 1 is on line 2 already)` | A second row names the same site system | Delete one of the rows |
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |

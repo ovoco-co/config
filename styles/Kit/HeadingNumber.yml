@@ -1,0 +1,7 @@
+extends: existence
+message: "A heading is not numbered. These documents convert to Word, which numbers them again."
+level: error
+scope: heading
+link: WRITING.md
+raw:
+  - '^[0-9]+[a-z]?[. ]'

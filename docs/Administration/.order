@@ -9,7 +9,11 @@ Server-Project
 Build-Agent
 CM-Database
 Pipelines
+Pull-Request-Templates
+Deployment-Gate
+Media-Build
 ATC
+Developer-Workstation
 Test-Area
 Scheduled-Checks
 Backups

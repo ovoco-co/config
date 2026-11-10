@@ -8,11 +8,11 @@ A build runs the link step and the gate, and the other commands run from your te
 
 ### Link Command
 
-The link step runs in the build of a pull request. It reads the name of the pull request's source branch. Where the branch is named by the id of a Feature or a parentless Bug, the step links the pull request to that work item on the server. A developer who works on the feature branch gets the link without adding it, and Change's rule reads it later. Where a developer has linked the pull request to work under a change, the step finds that link and passes. Where the pull request has no such link and its branch name is no such id, the step exits 1 and the build fails, and the developer adds the link by hand.
+The link step runs in the build of a pull request. It reads the name of the pull request's source branch. Where the branch is named by the id of a Feature or a parentless Bug, the step links the pull request to that work item on the server. A developer who works on the feature branch gets the link without adding it, and Change's rule reads it later. Where a developer linked the pull request to work under a change, the step finds that link and passes. Where the pull request has no such link and its branch name is no such id, the step exits 1 and the build fails, and the developer adds the link by hand.
 
 ### Gate Command
 
-The gate runs in a build of the integration branch. It runs Record's work item load and code load, applies Change's rule to the commit being built and to each commit of the branch beneath it, and prints the built commit's row and the rows it flags. It exits 0 when each of those commits has a status that passes, 1 when one has another status, and 2 when it could not judge. [Reports](../Reference/Reports.md) lists the statuses under Branch List. A pipeline that runs the gate before its deploy step stops on a build with a commit that has no approved change behind it. The gate writes an evidence file and a gate run record, as Evidence gives.
+The gate runs in a build of the integration branch. It runs Record's work item load and code load, applies Change's rule to the commit being built and to each commit of the branch beneath it, and prints the built commit's row and the rows it flags. It exits 0 when each of those commits has a status that passes, 1 when one has another status, and 2 when it could not judge. [Reports](../Reference/Reports.md) lists the statuses under Branch List. A pipeline that runs the gate before its deploy step stops on a build with a commit that has no approved change behind it. The gate writes an evidence file and a gate run record. See Evidence.
 
 ### Audit Command
 
@@ -32,7 +32,7 @@ The runs command lists the runs and checks their files against the recorded chec
 
 ### Repositories Read
 
-The link step and the gate read one repository. In a build it is the repository the build checked out, so each repository the settings file names has a pull request build of its own, as [Add The Pull Request Build Of A Further Repository](../Tasks/Add-The-Pull-Request-Build-Of-A-Further-Repository.md) gives. Outside a build it is the `code` section's, or the one `--repository` names. The gate's code load reads that repository's commits and pull requests alone, and with `--no-load` it reads that repository's rows in the store. The audit reads the `code` section's repository, or the one `--repository` names. [Settings File](../Reference/Settings-File.md) lists the repositories each command reads.
+The link step and the gate read one repository. In a build it is the repository the build checked out, so each repository the settings file names has a pull request build of its own. See Each Repository on [Pipelines](../Administration/Pipelines.md). Outside a build it is the `code` section's, or the one `--repository` names. The gate's code load reads that repository's commits and pull requests alone, and with `--no-load` it reads that repository's rows in the store. The audit reads the default repository, or the one `--repository` names. [Settings File](../Reference/Settings-File.md) lists the repositories each command reads.
 
 ## Build Store
 
@@ -70,7 +70,7 @@ A gate run writes one file under `output/evidence` in the workspace folder. The 
 | `loads` | The reports of the work item load and the code load the gate ran before it judged |
 | `exit` | The exit code the gate returned to the build |
 
-The gate also writes a gate run record in the store of the workspace folder it ran in. Run from your own terminal, that is your store. In a build it is the build's own store, as Build Store gives.
+The gate also writes a gate run record in the store of the workspace folder it ran in. Run from your own terminal, that is your store. In a build it is the build's own store. See Build Store.
 
 ### Build Artifact
 
@@ -103,7 +103,7 @@ A load that wrote to the store keeps a copy of its report under `output/reports`
 | `cm pipeline collect` | Reads ATC's run records and each run's evidence from the evidence store. With `--reload` it reads the evidence of each stored run again |
 | `cm pipeline runs` | Lists the ATC runs and checks their evidence |
 
-The steps are on [Set Up The Pull Request Build](../Tasks/Set-Up-The-Pull-Request-Build.md), [Add The Deployment Gate To A Pipeline](../Tasks/Add-The-Deployment-Gate-To-A-Pipeline.md), [Act On A Stopped Build](../Tasks/Act-On-A-Stopped-Build.md), and [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md).
+The steps are on [Pipelines](../Administration/Pipelines.md), [Deployment Gate](../Administration/Deployment-Gate.md), [Act On A Stopped Build](../Tasks/Act-On-A-Stopped-Build.md), and [Run The Unit Test Audit](../Tasks/Run-The-Unit-Test-Audit.md).
 
 ## Records
 

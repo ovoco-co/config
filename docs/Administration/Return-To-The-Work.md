@@ -1,6 +1,6 @@
 # Return To The Work
 
-Find the next page in workspaces you started before. Each kit reads its workspace and lists the pages its folder shows done, then names the next page and the command it runs. The configuration management lead does this on coming back to the work after a break, in a terminal opened as [Workspaces](Workspaces.md) gives.
+Find the next page in workspaces you started before. Each kit reads its workspace and lists the pages its folder shows done, then names the next page and the command it runs. The configuration management lead does this on coming back to the work after a break, in a terminal set up for the kits. See [Workspaces](Workspaces.md).
 
 ## Steps
 
@@ -18,11 +18,7 @@ Bash:
 cm record resume
 ```
 
-The kit prints a table with a row for each page the folder shows done, in the order of the manual's pages. The `Shown by` column says what in the folder shows it, such as the time of the latest load. A row whose `State` is `findings` is a page whose check found rows for you to act on, such as a commit with no approved change, and the walk goes on past it. Under the table the kit prints `Next:` with the first page not done, `Page:` with its path in the filled copy, and `Run:` with its command where the kit has one. A release page's command has the newest tag in place of `<tag>`. Where the settings file's `release.leave_out` section names pages for the newest tag's type, the walk shows each as `left out`.
-
-The line `Not seen from this folder` names pages done on the server or in a build, whose result the folder cannot show, such as the deployment gate. The line `Other work in the store` names the work taken up when it is needed, such as transfers, each with the count of records the store has for it. Where the next page reads the server and the terminal has no token, the kit adds `Set <token-variable> first`.
-
-The command exits 0 when each page is done or left out, and 1 while a page is not done or has findings.
+The kit shows a table with a row for each page the folder shows done, then `Next:` with the first page not done, `Page:` with its path in the filled copy, and `Run:` with its command where the kit has one. It exits 0 when each page is done or left out, and 1 while a page is not done or has findings. See [Find The Next Step](../Tasks/Find-The-Next-Step.md) for what each column and line means.
 
 ### See CMDB-kit's Next Step (A/B)
 
@@ -70,8 +66,8 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Run: cm record create` on Set Up The Settings File | The folder has no store, or the store lacks a table a later kit adds | Run `cm record create`, as [Kit Upgrades](Kit-Upgrades.md) gives under Add The Tables cm-kit's Store Lacks |
+| `Run: cm record create` on Workspace Start | The folder has no store, or the store lacks a table a later kit adds | Run `cm record create`. See Add The Tables cm-kit's Store Lacks on [Kit Upgrades](Kit-Upgrades.md). |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
-| `Next: Start The Workspace, under Start The Folder: no settings.toml` | CMDB-kit looked in another folder than its workspace | Set `CMDB_WORKSPACE`, as [Workspaces](Workspaces.md) gives |
-| `not checked:` and the reason | CMDB-kit's password is not set in this terminal, or the server does not answer | Set it, as [Tokens](Tokens.md) gives, and check the `database` section of CMDB-kit's settings file |
+| `Next: Start The Workspace, under Start The Folder: no settings.toml` | CMDB-kit looked in another folder than its workspace | Set `CMDB_WORKSPACE`. See [Workspaces](Workspaces.md). |
+| `not checked:` and the reason | CMDB-kit's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of CMDB-kit's settings file. See [Tokens](Tokens.md). |
 | `This step is not one cmdb command` | `--run` was given for a step done in Excel or with Codex, or whose command has a placeholder | Walk that section of the page |

@@ -4,11 +4,11 @@ Release treats each tag in the store as a release. It lists the releases, lists 
 
 ## Behavior
 
-Release reads each tag in the store as a release, and Record's tag load writes the tags, as Tag gives.
+Release reads each tag in the store as a release, and Record's tag load writes the tags. See Tag.
 
 ### List Command
 
-The list command prints one row for a tag, with its release type and the release before it, as Earlier Release gives. The release type comes from the tag's name, by the types in your settings file, as Types In The Settings File gives.
+The list command prints one row for a tag, with its release type and the release before it. See Earlier Release. The release type comes from the tag's name, by the types in your settings file. See Types In The Settings File.
 
 ### Contents Command
 
@@ -16,7 +16,7 @@ The contents command lists the changes a release installs. What a release adds i
 
 ### Audit Command
 
-The audit command judges those same commits with Change's rule and prints the status of each. It exits 1 when a commit on the branch has a status that does not pass. [Reports](../Reference/Reports.md) lists the statuses under Branch List. It writes an evidence file and a release audit record, so the result stays with the release. It judges a release on its repository's integration branch, as Off Branch Commits gives. It refuses, with exit 2, a tag whose repository the settings file does not name, and a tag whose branch has no commit in the store. A repository taken out of the settings file keeps the tags it had, so `cm release list` still lists them, and the audit of one of them is refused. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section what the audit reads for that branch, and [Reports](../Reference/Reports.md) says under Release Audit how its report names the repository.
+The audit command judges those same commits with Change's rule and prints the status of each. It exits 1 when a commit on the branch has a status that does not pass. [Reports](../Reference/Reports.md) lists the statuses under Branch List. It writes an evidence file and a release audit record, so the result stays with the release. It judges a release on its repository's integration branch. See Off Branch Commits. It refuses, with exit 2, a tag whose repository the settings file does not name, and a tag whose branch has no commit in the store. A repository taken out of the settings file keeps the tags it had, so `cm release list` still lists them, and the audit of one of them is refused. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section what the audit reads for that branch, and [Reports](../Reference/Reports.md) says under Release Audit how its report names the repository.
 
 ### Media Command
 
@@ -40,7 +40,7 @@ The promote command records the decision to promote the release.
 
 ### Status Command
 
-The status command shows the release's state, row by row, from its scans and media to its baseline and promotion, and exits 1 while the scans block the release or the baseline is not confirmed, as [Governance](Governance.md) gives under Release Readiness. With the `evidence_store` line of the `atc` section in the settings file, the status command also shows the result of the ATC run of the commit the release is built from, and exits 1 when that run failed.
+The status command shows the release's state, row by row, from its scans and media to its baseline and promotion, and exits 1 while the scans block the release or the baseline is not confirmed. See Release Readiness on [Governance](Governance.md). With the `evidence_store` line of the `atc` section in the settings file, the status command also shows the result of the ATC run of the commit the release is built from, and exits 1 when that run failed.
 
 ### SBOM Command
 
@@ -96,7 +96,7 @@ The build engineers name a tag in a form that says which kind of release it mark
 
 A rebuild of a release gets the next build number and a tag of its own.
 
-A partner release often has the same source code as the release it is built from, with other data. Its tag then marks the same commit as that release's tag, and the kit judges both on the same commits, as Earlier Release gives. The media of each is recorded apart, so where their files differ, a copy of one does not pass the check of the other.
+A partner release often has the same source code as the release it is built from, with other data. Its tag then marks the same commit as that release's tag, and the kit judges both on the same commits. See Earlier Release. The media of each is recorded apart, so where their files differ, a copy of one does not pass the check of the other.
 
 ### Types In The Settings File
 
@@ -118,7 +118,7 @@ The post and final releases share the `Formal` line, and the version in the tag'
 
 ## Earlier Release
 
-The kit works out the release before a release from history. It looks at the tags whose marked commit this release's tag reaches. Among them it takes the one that reaches the most commits, which is the nearest. It passes over a tag on the same commit as this release's tag, since such a tag reaches the same commits and is no earlier release. You can name another earlier release with `--since`. The kit accepts a tag on the same commit there; the release then adds no commits, and the audit prints `(no rows)` and passes with `commits 0`.
+The kit works out the release before a release from history. It looks at the tags whose marked commit this release's tag reaches. Among them it takes the one that reaches the most commits, which is the nearest. It passes over a tag on the same commit as this release's tag, since such a tag reaches the same commits and is no earlier release. You can name another earlier release with `--since`. The kit accepts a tag on the same commit there. The release then adds no commits, and the audit prints `(no rows)` and passes with `commits 0`.
 
 A release with no tag before it in its history is compared with the start of the repository.
 
@@ -146,7 +146,7 @@ The work for a release runs in this order, from its tag to the sites. The table 
 | Check that each change in the release has its component list | Configuration management lead | [Produce A Model Excerpt](../Tasks/Produce-A-Model-Excerpt.md) |
 | Scan the release, load the results, and record an exception where the security manager grants one | Product security engineer for the scan, configuration management lead for the record | [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) |
 | Read the ATC result of the release's commit, where you run ATC | Configuration management lead | [Use ATC With The Kit](../Tasks/Use-ATC-With-The-Kit.md) |
-| Build the media from the tag, in a build that stops while the release may not ship | Build engineers, with the pipeline engineer who sets the build up | [Add The Release Check To A Media Build](../Tasks/Add-The-Release-Check-To-A-Media-Build.md) |
+| Build the media from the tag, in a build that stops while the release may not ship | Build engineers, with the pipeline engineer who sets the build up | [Media Build](../Administration/Media-Build.md) |
 | Record the media with a hash of each file, in the release's folder in the definitive media library. The media is the files the release installs from, which the build engineer puts in one folder and names. The task page says what goes in it | Configuration management lead | [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) |
 | Install the recorded media on the test suite and verify it, before any copy is made | System verification test team | [Record And Verify Media](../Tasks/Record-And-Verify-Media.md) |
 | Build the bundle with the source and its history, where the release is delivered with its source. It goes beside the media folder, not in it | Configuration management lead | [Build The Delivery Bundle](../Tasks/Build-The-Delivery-Bundle.md) |

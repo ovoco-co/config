@@ -4,11 +4,11 @@ Read the design of a database at a release, from SQL Server's own list of the da
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. These commands need no token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. These commands need no token.
 - The release's tag in the store. [Load And Audit A Release](Load-And-Audit-A-Release.md) shows the tag load. That load needs a token.
-- A `designs` section in the settings file for the database. The section names the SQL Server and the two databases, and says how the kit signs in. The DBA group gives you the server's name, its port, and the two databases' names, and you and the group agree the login's name, as [Role Guide](../Overviews/Role-Guide.md) says under DBA Group. [Settings File](../Reference/Settings-File.md) gives the section under Designs Section.
-- A sign-in that can open both databases and see their objects. The DBA group gives the login the `VIEW DEFINITION` permission on each database, as [Give The Lead Access To The Database Designs](Give-The-Lead-Access-To-The-Database-Designs.md) gives it.
-- The DBA group's word that the delivered database is at the release's tag. The group applies the release's scripts to it at the tag and tells you, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) shows. A reading taken before that lacks the release's changes, and the audit then reads each of them `not shown`.
+- A `designs` section in the settings file for the database. The section names the SQL Server and the two databases, and says how the kit signs in. The DBA group gives you the server's name, its port, and the two databases' names, and you and the group agree the login's name. See DBA Group on [Role Guide](../Overviews/Role-Guide.md). [Settings File](../Reference/Settings-File.md) gives the section under Designs Section.
+- A sign-in that can open both databases and see their objects. The DBA group gives the login the `VIEW DEFINITION` permission on each database. See Give The Lead Access To The Design Databases on [CM Database](../Administration/CM-Database.md).
+- The DBA group's word that the delivered database is at the release's tag. The group applies the release's scripts to it at the tag and tells you. See [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md). A reading taken before that lacks the release's changes, and the audit then reads each of them `not shown`.
 
 ## Steps
 
@@ -125,8 +125,8 @@ The comparison reads each object's kind, table, and name, and a column's type wi
 | `Settings file names no designs.<database>` | The settings file has no section for that name | Add the section, or give the name the section has |
 | `Settings file names no designs.<database>.server`, or `designed`, `delivered`, or `user` | The section lacks a line it needs | Add the line |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Run the tag load |
-| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password, as Set The Password shows |
+| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password. See Set The Password. |
 | `Cannot reach <design-database> on <design-server>:<sql-port>: no answer within 15 seconds` | The server is down or blocked, or listens on another port | Check the server's name and its port in the section |
 | `Cannot reach <design-database> on <design-server>:<sql-port>:`, then the server's reason, such as `Login failed` | The database is absent, or the login cannot open it | Check the database's name in the section, and have the DBA group give the login access |
-| `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, as [Give The Lead Access To The Database Designs](Give-The-Lead-Access-To-The-Database-Designs.md) gives it, then read it again |
+| `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, then read it again. See Give The Lead Access To The Design Databases on [CM Database](../Administration/CM-Database.md). |
 | `No designed reading of <database> at <tag>`, or `No delivered reading` | The comparison needs both readings of the tag | Read the side the message names |

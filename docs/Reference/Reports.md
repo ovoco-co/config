@@ -19,7 +19,7 @@ A command that records one decision, and on a real run prints one line, prints t
 | `Run:` | The command that does the step, with the newest tag filled in for a release step. A value in angle brackets is yours to give. Absent where the step is done on the server's web pages or in a repository |
 | `Set <token-variable> first` | The next step reads the server, and the terminal has no token |
 | `Not seen from this folder:` | The pages done elsewhere whose result the folder cannot show |
-| `Other work in the store:` | The sections of the manual outside the walk that the store has records of, each with its count, and those the settings file names a section for. The walk is the order of pages `cm record resume` checks, as [Find The Next Step](../Tasks/Find-The-Next-Step.md) gives it |
+| `Other work in the store:` | The sections of the manual outside the walk that the store has records of, each with its count, and those the settings file names a section for. The walk is the order of pages `cm record resume` checks. See [Find The Next Step](../Tasks/Find-The-Next-Step.md). |
 
 With `--run`, it prints `Running:` and the command, then what that command prints.
 
@@ -39,7 +39,7 @@ The expected, services, submissions, scans, map, and interfaces sheets are loade
 | --- | --- |
 | `Load <loader>, <start> to <end>` | The loader that ran, with the times it started and ended |
 | `Dry run: nothing written` | Present on a dry run. The store is unchanged |
-| `Read` | What the server returned. The work item load counts work items by type, and the project's iterations as `iteration`. Where the settings file names a field for the load to read, such as the `requirement_field` line of the `atc` section, the line ends with `work_item_field` and the count of field values the server returned. The code load counts commits and pull requests, as in `commit 13, pull_request 4`. Its pull request figure is one count of the active, the completed, and the abandoned pull requests into the integration branch. Where a control commit is recorded for the branch, the line has `converted_commit` too, with the count of commits the control commit reaches, and 0 where the server does not list that commit on the branch. Where the settings file names a further repository under `code.repositories`, the line counts each repository apart, as `commit in <repository> 13, pull_request in <repository> 4`. It shows `converted_commit in <repository>` for a repository whose branch has a recorded control commit |
+| `Read` | What the server returned. The work item load counts work items by type, and the project's iterations as `iteration`. Where the settings file names a field for the load to read, such as the `requirement_field` line of the `atc` section, the line ends with `work_item_field` and the count of field values the server returned. The code load counts commits and pull requests, as in `commit 13, pull_request 4`. Its pull request figure is one count of the active, the completed, and the abandoned pull requests into the integration branch. Where a control commit is recorded for the branch, the line has `converted_commit` too, with the count of commits the control commit reaches, and 0 where the server does not list that commit on the branch. Where the settings file names another repository under `code.repositories`, the line counts each repository apart, as `commit in <repository> 13, pull_request in <repository> 4`. It shows `converted_commit in <repository>` for a repository whose branch has a recorded control commit |
 | `New` | The rows written to each table. A table reads 0 when the server had no fact for it that the store lacked. `work_item_field` counts the field values the store lacked, so it is above 0 on the first load after a field's line is added and on a load after a value changed on the server. `iteration` counts the iterations the store lacked. On a work item load with `--reload`, `filled` counts the revisions the store had whose values the load filled. The work item load also writes each type's states with their categories, which this line does not count |
 | `Parents absent from the store` | Work items whose parent is missing from the store, or `none` |
 | `Absent from the server` | Work items in the store that the server did not return, or `none` |
@@ -55,7 +55,7 @@ The work item load exits 1 when the `Parents absent from the store` line or the 
 | --- | --- |
 | `Load tags, <start> to <end>` | The times the load started and ended |
 | `Dry run: nothing written` | Present on a dry run. The store is unchanged |
-| `Read` | The count of tags the server returned. Where the settings file names a further repository, the line counts each repository apart, as `tag in <repository> 3` |
+| `Read` | The count of tags the server returned. Where the settings file names another repository, the line counts each repository apart, as `tag in <repository> 3` |
 | `New` | The count of tags the store did not have, and of rows written for the commits that added and moved tags reach |
 | `Moved tags` | Tags that mark another commit than when they were loaded, or that the load read from another repository the settings file names, or `none`. The kit replaces the tag's row and its commits. [Settings File](Settings-File.md) says under Code Repositories Section how the load treats a tag of a repository the settings file does not name |
 | `Absent from the server` | Tags in the store that the server did not return, or `none`. The kit deletes such a tag from the store, so the next load does not list it again |
@@ -190,7 +190,7 @@ The command prints no report where a line of the settings file's `intake.fields`
 
 ## Branch List
 
-`cm change list` prints one row for a commit on the `code` section's integration branch, newest first. With `--repository <repository>`, it prints the rows of that repository's integration branch, each commit judged by that repository's pull requests.
+`cm change list` prints one row for a commit on the default repository's integration branch, newest first. With `--repository <repository>`, it prints the rows of that repository's integration branch, each commit judged by that repository's pull requests.
 
 | Column | Contents |
 | --- | --- |
@@ -280,7 +280,7 @@ A Groups table follows, with the columns Group, Item, Result, and Detail. Its It
 | --- | --- |
 | `Repository` | The repository whose integration branch the row is for |
 | `Policy` | The policy's type as the server names it, such as `Minimum number of reviewers`. For a build, the pipeline's name follows, and for a required reviewer, the group's name. On a `not stated` row, the pipeline's name or the policy's groups follow as the server names them |
-| `Result` | `present`, `absent`, `different`, or `not stated`, as the next table gives |
+| `Result` | `present`, `absent`, `different`, or `not stated`. See the next table. |
 | `Detail` | For `different`, each setting that differs, by the server's name for it, with its value on the server and in the settings file, joined by `; `. [Settings File](Settings-File.md) says under Policies Section which line each name is. For `not stated`, the policy's number on the server |
 
 | Result | Meaning |
@@ -363,7 +363,7 @@ Under those lines the report has a block for each run whose evidence this collec
 | `Rows whose commit the store does not have` | The count of source trace and authorship rows whose commit the code load has not read. For the build of a pull request a count above 0 is expected. That run examined the merge the server made to try the pull request, and that commit is not on the integration branch, so the code load does not read it. For a build of the integration branch a count above 0 means the code load is behind the build. Run `cm record load code`. The rows are in the store either way and meet their commit once the code load has read it, so the run needs no second collect |
 | `Source paths not made relative` | The count of source files whose path starts at a root, such as `/` or a drive letter, and with no folder on the `sources_folders` line of the settings file. The path is kept as ATC wrote it. A path that starts at no root counts as relative |
 
-A measure is a number in one of the run's summary exports. The code coverage summary gives the statements, branches, and conditions the tests covered. The traceability summary gives the counts of requirements, design elements, and tests with and without each kind of trace, and the orphan count. The volatility summary, which ATC writes where a build compares its artifacts with an earlier build's, gives the count of requirements, design elements, source files, tests, and other artifacts added, removed, and modified. The quality gate results give each gate's verdict. Each measure is named by the export's kind, such as `code-coverage-summary` or `calculate-artifact-volatility-summary`, and the number's path in the export's record, such as `code_coverage_details.covered_statements` or `orphan_count`. A yes or no field reads 1 or 0, and text is not a measure. The fields that name the run are not measures. They are the build, the commit, and the branch it ran on, and whether that branch is protected. A record that names a test type, or a part other than the whole project, keeps it as the measure's part. A run with no export of a kind has no measure of that kind, which reads as none and not as 0. Your build of ATC from `6.13.0+local.2` writes the quality gate results, a record for each gate the run checked. The record's part is the gate type, with its setting after a space where it has one, such as `TESTS_PASSING_PERCENT ALL`, and its measures are `threshold`, `measured`, the value the gate compared with the threshold, and `passed`, which reads 1 or 0. ATC's release 6.13.0 writes none, so its runs have no `quality-gates` measures. `cm warehouse facts` loads the measures into `fact_atc_measure`, as [Warehouse Tables](Warehouse-Tables.md) gives under ATC Measures.
+A measure is a number in one of the run's summary exports. The code coverage summary gives the statements, branches, and conditions the tests covered. The traceability summary gives the counts of requirements, design elements, and tests with and without each kind of trace, and the orphan count. The volatility summary, which ATC writes where a build compares its artifacts with an earlier build's, gives the count of requirements, design elements, source files, tests, and other artifacts added, removed, and modified. The quality gate results give each gate's verdict. Each measure is named by the export's kind, such as `code-coverage-summary` or `calculate-artifact-volatility-summary`, and the number's path in the export's record, such as `code_coverage_details.covered_statements` or `orphan_count`. A yes or no field reads 1 or 0, and text is not a measure. The fields that name the run are not measures. They are the build, the commit, and the branch it ran on, and whether that branch is protected. A record that names a test type, or a part other than the whole project, keeps it as the measure's part. A run with no export of a kind has no measure of that kind, which reads as none and not as 0. Your build of ATC from `6.13.0+local.2` writes the quality gate results, a record for each gate the run checked. The record's part is the gate type, with its setting after a space where it has one, such as `TESTS_PASSING_PERCENT ALL`, and its measures are `threshold`, `measured`, the value the gate compared with the threshold, and `passed`, which reads 1 or 0. ATC's release 6.13.0 writes none, so its runs have no `quality-gates` measures. `cm warehouse facts` loads the measures into `fact_atc_measure`. See ATC Measures on [Warehouse Tables](Warehouse-Tables.md).
 
 | Reason on the `Refused` line | Cause |
 | --- | --- |
@@ -398,7 +398,7 @@ The command exits 1 when a row's `Evidence` reads `altered` or `missing`.
 
 ## Pipeline Definition
 
-`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. [Set Up The Pull Request Build](../Tasks/Set-Up-The-Pull-Request-Build.md) says where the file goes.
+`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. [Pipelines](../Administration/Pipelines.md) says where the file goes.
 
 ## Status Report Lines
 
@@ -451,7 +451,7 @@ The change status, approved changes, planned changes, and peer review reports sh
 
 | Column | Contents |
 | --- | --- |
-| `Class` | `source`, `generated`, `untracked`, or `outside`, as [Settings File](Settings-File.md) gives them under Tracked Files Section |
+| `Class` | `source`, `generated`, `untracked`, or `outside`. See Tracked Files Section on [Settings File](Settings-File.md). |
 | `Language` | For a `source` row, the language, and `Total` on the row after the languages. Empty on the other rows |
 | `Files` | The count of file changes. A file two of the commits changed counts twice |
 | `Added` | For a `source` row, the lines added. A binary file adds none. A file in Git Large File Storage adds the lines of its pointer file |
@@ -610,11 +610,11 @@ The Features table, which the `status-commitment-` file also has, gives one row 
 
 ## PI Predictability Report
 
-`cm status predictability` prints a heading and its rule, then a table with one row for each team and a last row for the program. A line after the table names the objectives with no achieved value, once the increment's last day has passed, and the last line gives the path of the CSV file, `status-predictability-`, which has the table's columns, then an `As of` column with the time of the facts load. [Work Metrics](Work-Metrics.md) gives the rule under PI Predictability.
+`cm status predictability` prints a heading and its rule, then a table with one row for each team and a last row for the program. A line after the table names the objectives with no achieved value, once the increment's last day passed, and the last line gives the path of the CSV file, `status-predictability-`, which has the table's columns, then an `As of` column with the time of the facts load. [Work Metrics](Work-Metrics.md) gives the rule under PI Predictability.
 
 | Line | Contents |
 | --- | --- |
-| `PI predictability for`, then the increment and the area | The area or `all areas`, the time of the objectives load the report reads, which is the increment's latest, and the time of the warehouse's facts load |
+| `PI predictability for`, then the increment and the area | The area or `all areas`. Then the time of the objectives load the report reads, which is the increment's latest, and the time of the warehouse's facts load |
 | `Predictability:`, then the rule | How the share is counted |
 | `Not assessed:`, then teams and objectives | Each objective of the latest load with no achieved value, after the increment's last day. The command exits 1 |
 
@@ -773,10 +773,10 @@ A release with no collected run prints `No build of <tag> has been loaded, so th
 | Column | Contents |
 | --- | --- |
 | `Requirement` | The requirement |
-| `Type` | The requirement's level, copied from ATC. `HLR` is a high level requirement, `LLR` is a low level requirement, and `SYSTEM` is a system requirement. The heading of a requirement in its requirement file names the level, as [ATC Artifacts](ATC-Artifacts.md) shows under Requirements |
+| `Type` | The requirement's level, copied from ATC. `HLR` is a high level requirement, `LLR` is a low level requirement, and `SYSTEM` is a system requirement. The heading of a requirement in its requirement file names the level. See Requirements on [ATC Artifacts](ATC-Artifacts.md). |
 | `State` | `verified` when the latest result of each of its tests is `PASS`. `failing` when one is not, which includes a test with no result. `unverified` when no test case names it |
-| `By hand` | `yes` when ATC's record of the requirement has a manual verification. That is a file in which a person records a demonstration, an inspection, or an analysis of the requirement, as [ATC Artifacts](ATC-Artifacts.md) shows under Manual Verifications. The state comes from the requirement's tests |
-| `Test case`, `Procedure`, `Sub-case` | The test. The test case is its identifier in ATC's files. The procedure is the test method that runs it. The sub-case is the row of the test case's sub-cases table that the result is for, which is one set of input values, as [ATC Artifacts](ATC-Artifacts.md) shows under Test Cases. A test with no sub-case has a blank there |
+| `By hand` | `yes` when ATC's record of the requirement has a manual verification. That is a file in which a person records a demonstration, an inspection, or an analysis of the requirement. See Manual Verifications on [ATC Artifacts](ATC-Artifacts.md). The state comes from the requirement's tests |
+| `Test case`, `Procedure`, `Sub-case` | The test. The test case is its identifier in ATC's files. The procedure is the test method that runs it. The sub-case is the row of the test case's sub-cases table that the result is for, which is one set of input values. See Test Cases on [ATC Artifacts](ATC-Artifacts.md). A test with no sub-case has a blank there |
 | `Result` | The test's latest result in ATC's words, such as `PASS` or `FAIL`. A test with no result reads `UNSPECIFIED` or blank. The paragraph under the `Tests` table lists ATC's other words |
 | `Build` | The build the result came from |
 
@@ -786,7 +786,7 @@ The table `Tests` has one row for a test, with the requirements it verifies in t
 
 `Status` and `Result` are separate fields of the test result in ATC's verification export, and the kit copies each as ATC wrote it. `Status` says whether the test ran, and reads `RUN` or `NOTRUN`. `Result` says how it came out. Beside `PASS` and `FAIL`, ATC writes `SKIP`, `DISABLED`, `CRASH`, and `TIMEOUT` there. Both read `UNSPECIFIED` for a test ATC has no result for. The kit works a requirement's state out from `Result` alone, and reads no `Status`.
 
-The `Type` of the `Tests` table is the test's type, copied from ATC. `RBUT` is a requirements based unit test and `DBUT` is a developer based one, which the `@globalTestType` line of the test's file states, as [ATC Artifacts](ATC-Artifacts.md) shows under Test Procedures. A test ATC has no type for reads `UNSPECIFIED`.
+The `Type` of the `Tests` table is the test's type, copied from ATC. `RBUT` is a requirements based unit test and `DBUT` is a developer based one, which the `@globalTestType` line of the test's file states. See Test Procedures on [ATC Artifacts](ATC-Artifacts.md). A test ATC has no type for reads `UNSPECIFIED`.
 
 The table `Tests That Ran With No Requirement` lists each test that names no requirement, with the columns `Procedure`, `Test case`, `Result`, and `Build`. The table `Test Results By Type` has ATC's totals for each test type, with the columns `Build`, `Type`, `Name`, `Tests`, `Passes`, `Failures`, and `Disabled`. Its `Type` and `Name` are ATC's names for the group of tests a row counts, such as `RBUT` and `RBUT_TESTS`, with `ALL` for the tests of each type together.
 
@@ -798,12 +798,12 @@ The table `Tests That Ran With No Requirement` lists each test that names no req
 | --- | --- |
 | `Change` | The change's id |
 | `Work items` | The change, and the work items under it that the release's completed pull requests link |
-| `Requirement` | A requirement those work items name, in the field the `requirement_field` line of the settings file gives. It reads as ATC spells it, as Trace Report Lines says |
+| `Requirement` | A requirement those work items name, in the field the `requirement_field` line of the settings file gives. It reads as ATC spells it. See Trace Report Lines. |
 | `Design elements` | The design elements ATC traced the requirement to, in the latest collected run that traces it. A blank cell means no collected run has a design element traced to the requirement |
 | `Pull requests` | The completed pull requests that delivered the change in this release |
 | `Commits` | The commits of the release those pull requests tie to the change |
 
-The sentence starts with the tag and the earlier release, as Trace Report Lines says of `since the start`. It names each part of the trace that has no row for the release, among `changes`, `requirements named on a work item`, and `design traces`.
+The sentence starts with the tag and the earlier release, in the same form as `since the start` under Trace Report Lines. It names each part of the trace that has no row for the release, among `changes`, `requirements named on a work item`, and `design traces`.
 
 A blank `Design elements` cell is information for the reviewer of the release, and the lead has no step to take on it. The command's exit code stays as it is. The command exits 1 only for a release that installs no change.
 
@@ -822,7 +822,7 @@ A blank `Design elements` cell is information for the reviewer of the release, a
 | `Requirements paper` | The change's id, copied from the `Change` cell. The kit keeps no other record of a requirements paper |
 | `Design paper` | The design elements ATC traced those requirements to, copied from the design trace of the latest collected run that has them, or `none`. The kit keeps no other record of a design paper |
 | `Code and unit test` | The change, then its completed pull requests |
-| `Test plan traces` | Each test of those requirements, as its test case, procedure, sub-case, and result. The sub-case is the row of the test case's sub-cases table the result is for, as Test Trace says |
+| `Test plan traces` | Each test of those requirements, as its test case, procedure, sub-case, and result. The sub-case is the row of the test case's sub-cases table the result is for. See Test Trace. |
 | `Verification method` | How those requirements are verified, in ATC's words, such as `TEST` or `INSPECTION`. A requirement file states the method on its `Verification Method` line, as test, demonstration, inspection, or analysis |
 
 For a requirement the matrix reads the latest collected run that has rows for it. Under the matrix are its lists. `Requirements With No Test Case` lists a requirement with its change. It has the requirements a change of the release names and no others. The test trace lists each requirement of the release's runs, so it can show more requirements as `unverified` than this list has rows. `Changes That Name No Requirement` and `Changes With No Completed Pull Request` each list a change. The kit finds the changes of a release through their completed pull requests, so the last list is empty for a release read that way.
@@ -1267,7 +1267,7 @@ The load exits 1 when the `Skipped` line names a row or the `Unknown dependencie
 
 ## Support Report
 
-`cm service support` prints a first line with the time of the last register load, then one row for a service whose support has ended or ends soon, soonest first.
+`cm service support` prints a first line with the time of the last register load, then one row for a service whose support ended or ends soon, soonest first.
 
 | Column | Contents |
 | --- | --- |
@@ -1336,7 +1336,7 @@ The last line reads `The release may ship`, or `The release may not ship`, a col
 
 | Column | Contents |
 | --- | --- |
-| `Kind` | The kind of approval, as the next table lists |
+| `Kind` | The kind of approval. See the next table. |
 | `Item` | What was approved. For a change it is the id and the title. For a transfer it is the reference. For a document revision it is the document and the revision. For a finding it is the release tag and the commit, or the design finding's id. For an accepted commit it is the branch and the commit |
 | `Approved by` | The person who approved or accepted it |
 | `Approved at` | The time, or for a document revision the day |
@@ -1380,7 +1380,7 @@ With a disposition it prints `Acceptance`, the identifier, `on`, the branch, `is
 | `Covers` | The count of its commits, or `until` and the end day of a report period |
 | `Owner` | Who owns the corrective action |
 | `Due` | The corrective action's due day |
-| `Action` | `open`, `overdue` once the due day has passed, or `closed` |
+| `Action` | `open`, `overdue` once the due day passed, or `closed` |
 | `Withdrawn by` | The person who withdrew the acceptance, blank where it stands |
 
 A table of the commits an earlier version of the kit accepted on their own follows, where there are any, with the columns `Commit`, `Accepted by`, `Reason`, `Accepted at`, and `Withdrawn by`. With `--json` the acceptances are under `acceptances`, and those commits under `earlier`.
@@ -1426,7 +1426,7 @@ The branch list reads a commit the newest closed release reaches as `closed` whe
 | `closed_releases` | Each closed release of the branch. An entry has the release's `tag` and the `commit` its tag marked. It names who decided the close and why, the acceptance the close made, and the withdrawal where the close was withdrawn |
 | `releases` | Each release's finding records and baseline confirmation |
 
-A build refuses a file whose `workspace` and `network` are not its settings file's, and one where an entry is missing or in another form, as [Accept A Commit On The Branch](../Tasks/Accept-A-Commit-On-The-Branch.md) gives under Failures. It refuses a file whose `accepted` names an acceptance the file does not give as approved or closed, and a `report_until` that names an acceptance the file does not give as approved. The build's log names the file and the decisions it read under `Decisions:`.
+A build refuses a file whose `workspace` and `network` are not its settings file's, and one where an entry is missing or in another form. See Failures on [Accept A Commit On The Branch](../Tasks/Accept-A-Commit-On-The-Branch.md). It refuses a file whose `accepted` names an acceptance the file does not give as approved or closed, and a `report_until` that names an acceptance the file does not give as approved. The build's log names the file and the decisions it read under `Decisions:`.
 
 ## Warehouse Tables
 

@@ -4,7 +4,7 @@ Write the kit's own model as files a modeling tool such as Cameo imports. The co
 
 ## Prerequisites
 
-- The workspace folder with its settings file, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. This command needs no token and no store.
+- The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. This command needs no token and no store.
 
 ## Steps
 

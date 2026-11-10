@@ -98,7 +98,9 @@ def test_yes_empties_the_rows_and_the_output_and_keeps_the_settings_file(
     assert counts(tmp_path) == {}
     assert list((tmp_path / "output").iterdir()) == []
     assert kept(tmp_path) == before
-    assert "Next: Load The Work Items" in out or "Next: Make A Personal Access Token" in out
+    assert any(
+        f"Next: {page}" in out for page in ("Load The Work Items", "Filled Manuals", "Tokens")
+    )
     filled_again = tmp_path / "second"
     filled_again.mkdir()
     filled(filled_again)

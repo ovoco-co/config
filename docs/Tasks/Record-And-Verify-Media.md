@@ -4,7 +4,7 @@ Record the files of a release's media with a hash of each, put the release in th
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. These commands need no token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. These commands need no token.
 - The release's tag in the store. [Load And Audit A Release](Load-And-Audit-A-Release.md) shows the tag load. That load needs a token.
 - The media's files, alone in one folder. The media is the files the release installs from. Where the pipeline writes the build's output, the media is that output, written from the tag. Where the build writes no media, the media is the repository's files as of the tag, or the installer the build engineer makes from them by hand. The build engineer puts the files in the folder and names the folder to you. `<media-folder>` is that folder.
 - The place of the release's folder in the DML, named for its tag. Put The Media In The DML makes the folder. [Definitive Media Library](../Overviews/Definitive-Media-Library.md) says under Releases In The Tiers which library a release goes in. `<release-folder>` is that folder, such as `<dml-folder>\<product>\scm-master-library\<tag>` for a formal release, where `<dml-folder>` is the folder of the DML and `<product>` the product's short name, which the configuration management lead gives. `<tag>` is the release's tag.
@@ -124,11 +124,11 @@ Bash:
 cp output/evidence/<evidence-file> <release-folder>/reports/
 ```
 
-Where the release is delivered with its source, put its bundle in the release's folder too, beside `build`, as [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) gives, with the archive of its large files where there is one.
+Where the release is delivered with its source, put its bundle in the release's folder too, beside `build`, with the archive of its large files where there is one. See [Build The Delivery Bundle](Build-The-Delivery-Bundle.md).
 
 ### Copy The Release's Documents
 
-Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library, as [Definitive Media Library](../Overviews/Definitive-Media-Library.md) gives under Document Library.
+Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library. See Document Library on [Definitive Media Library](../Overviews/Definitive-Media-Library.md).
 
 PowerShell:
 
@@ -182,7 +182,7 @@ Bash:
 (cd <release-folder> && sha256sum <zip-file> $(ls -d *.bundle *-lfs.tar reports/* docs/* 2>/dev/null) > SHA256SUMS.txt)
 ```
 
-The commands write the file and print no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it, as Check gives.
+The commands write the file and print no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it. See Check.
 
 ### Make The Copies
 
@@ -223,7 +223,7 @@ Where the release moves to the network it ships from, gather its files in one fo
 | `intact` | The file on the copy has the recorded hash |
 | `altered` | The file's contents differ from the record. Make the copy again |
 | `missing` | The record lists the file, and the copy lacks it |
-| `not listed` | The copy has a file the record does not list. Remove it, or record the media again if the media changed. A bundle copied into the media folder reads this way, so move it beside the media folder, as [Build The Delivery Bundle](Build-The-Delivery-Bundle.md) gives |
+| `not listed` | The copy has a file the record does not list. Remove it, or record the media again if the media changed. A bundle copied into the media folder reads this way, so move it beside the media folder. See [Build The Delivery Bundle](Build-The-Delivery-Bundle.md). |
 
 Recording the media of a tag again replaces the earlier record of that tag.
 

@@ -1,6 +1,6 @@
 # ATC Configuration
 
-`atc_config.yaml` tells ATC where a repository keeps its files, which reports to write, and which quality gates to check. The pipeline engineer writes and keeps the file. Who may change the file, and what the build needs permission for, are under their own headings. [Add ATC To A Repository](../Tasks/Add-ATC-To-A-Repository.md) gives the steps that write the file, and [ATC Artifacts](ATC-Artifacts.md) describes the files the developers write.
+`atc_config.yaml` tells ATC where a repository keeps its files, which reports to write, and which quality gates to check. The pipeline engineer writes and keeps the file. Who may change the file, and what the build needs permission for, are under their own headings. [ATC](../Administration/ATC.md) gives the steps that write the file, and [ATC Artifacts](ATC-Artifacts.md) describes the files the developers write.
 
 ## File Location
 
@@ -330,7 +330,7 @@ The command line gives a run its identity, before the command's name. ATC writes
 | `-p`, `--pipeline_id` | The pipeline's identifier, a whole number | `9999999` |
 | `-s`, `--is_protected_branch` | Present when the branch has a policy that blocks a merge | Recorded as unprotected |
 
-[Run ATC In The Pull Request Build](../Tasks/Run-ATC-In-The-Pull-Request-Build.md) says which value of the build the pipeline gives each option.
+[ATC](../Administration/ATC.md) says which value of the build the pipeline gives each option.
 
 ## Commands
 
@@ -413,4 +413,4 @@ The pull request build runs as the project's build service. The store step runs 
 | The project setting that limits the job authorization scope to the project | The server then checks the two permissions above |
 | Write on the evidence store's folder, for the agent's account | The store step |
 
-Give other accounts read access to the evidence store and no more. The kit's link step and gate use the token in the pipeline's `cm-token` variable, which [Set Up The Pull Request Build](../Tasks/Set-Up-The-Pull-Request-Build.md) describes.
+Give other accounts read access to the evidence store and no more. The kit's link step and gate use the token in the pipeline's `cm-token` variable, which [Pipelines](../Administration/Pipelines.md) describes.

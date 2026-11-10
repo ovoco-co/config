@@ -1,10 +1,10 @@
 # Build The Delivery Bundle
 
-Build one file with the source and its history as of a release tag, to deliver with the release. Where a release is delivered with its source, the configuration management lead does this after the release's media is recorded, as [Record And Verify Media](Record-And-Verify-Media.md) gives. The file is a Git bundle, which Git can clone from like a repository. It goes beside the media folder, and `cm document bundles` lists it with its checksum. [Document](../Overviews/Document.md) describes the module.
+Build one file with the source and its history as of a release tag, to deliver with the release. Where a release is delivered with its source, the configuration management lead does this after the release's media is recorded. See [Record And Verify Media](Record-And-Verify-Media.md). The file is a Git bundle, which Git can clone from like a repository. It goes beside the media folder, and `cm document bundles` lists it with its checksum. [Document](../Overviews/Document.md) describes the module.
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The `cm` commands need no token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. The `cm` commands need no token.
 - Git on the computer.
 - A clone of the repository on the computer. Where you have none, make one with `git clone <collection>/<project>/_git/<repository> <clone-folder>`. Those three values are the `collection`, `project`, and `repository` lines of your settings file, and `<clone-folder>` is a folder that does not exist yet. The branch the clone is on does not matter, since the bundle is made from the tag.
 - A personal access token with the scope Code (Read), for the fetch and the clone, where Git does not sign in with your Windows account, as on a Linux computer. Where Git signs in with your Windows account, you need no token. The token is in the variable the settings file's `token_variable` line names, `CM_TOKEN` unless it names another. [Server Connection Faults](../Reference/Server-Connection-Faults.md) says under Token For Git how Git sends it.
@@ -149,7 +149,7 @@ git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetc
 
 ### Hand Over The Archive
 
-Copy the archive to the folder or the disc you hand over, beside the bundle and outside the media folder. The kit keeps no record of the archive, so work out its checksum as Hand Over The Bundle does for the bundle, and give both checksums to the person who receives them. Where the files cross between networks, the transfer's manifest lists the archive with its hash, as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) gives.
+Copy the archive to the folder or the disc you hand over, beside the bundle and outside the media folder. The kit keeps no record of the archive, so work out its checksum as Hand Over The Bundle does for the bundle, and give both checksums to the person who receives them. Where the files cross between networks, the transfer's manifest lists the archive with its hash. See [Request And Record A Transfer](Request-And-Record-A-Transfer.md).
 
 ### Clone With The Large Files
 
@@ -179,7 +179,7 @@ Git prints `Checking out LFS objects`, and each large file in the new folder has
 
 Without these steps, the clone in the Check section stops with `smudge filter lfs failed` on a computer that has Git Large File Storage, and leaves pointer files on one that lacks it.
 
-The archive has each large file the clone has fetched, which includes the files as of the tag. A version of a file that the clone has not fetched is outside it.
+The archive has each large file the clone fetched, which includes the files as of the tag. A version of a file that the clone has not fetched is outside it.
 
 These steps ran with a repository on a server, and the bundle and the archive copied to a folder with no connection to that server, in both shells.
 
@@ -188,7 +188,7 @@ These steps ran with a repository on a server, and the bundle and the archive co
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `<clone-folder> is not a Git repository` | The path is wrong, or the folder is no clone | Give the folder of a clone |
-| `Tag <tag> is not in the repository at <clone-folder>` | The clone has not fetched the tag, or the tag is misspelled | Fetch the tags into the clone, as Fetch The Tags shows |
+| `Tag <tag> is not in the repository at <clone-folder>` | The clone has not fetched the tag, or the tag is misspelled | Fetch the tags into the clone. See Fetch The Tags. |
 | `git is not on the path` | Git is missing from the computer, or from this terminal's path | Install Git, or open a terminal that finds it |
 | `smudge filter lfs failed`, from the clone | The repository keeps files with Git Large File Storage, and the bundle has only their pointers | Follow the Large Files section |
 | `Tag <tag> marks`, then two commits, one `in the record` and one `in the clone` | The tag was moved on the server after the clone fetched it or after the tag load read it | Run the fetch under Fetch The Tags again, then the tag load, and build again |

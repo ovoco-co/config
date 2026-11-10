@@ -4,16 +4,16 @@ Print a period's release quality metrics from the warehouse and get them as a fi
 
 ## Prerequisites
 
-- The warehouse's tables built, and the terminal set up as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. The command needs the right to read the warehouse's tables.
-- The settings file's `release.types` section, as [Produce The Release And Delivery Metrics](Produce-The-Release-And-Delivery-Metrics.md) gives under Prerequisites, and the `release` section's `blocking_categories` and `blocking_levels` lines where the program sets them, as [Settings File](../Reference/Settings-File.md) gives under Release Section.
-- At least one iteration of the project with days that overlap the period, as [Produce The Release And Delivery Metrics](Produce-The-Release-And-Delivery-Metrics.md) gives under Prerequisites.
+- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. See [CM Database](../Administration/CM-Database.md). The command needs the right to read the warehouse's tables.
+- The settings file's `release.types` section, and the `release` section's `blocking_categories` and `blocking_levels` lines where the program sets them. See Prerequisites on [Produce The Release And Delivery Metrics](Produce-The-Release-And-Delivery-Metrics.md). See Release Section on [Settings File](../Reference/Settings-File.md).
+- At least one iteration of the project with days that overlap the period. See Prerequisites on [Produce The Release And Delivery Metrics](Produce-The-Release-And-Delivery-Metrics.md).
 - The rights and the token the loads need, which [Load And Audit A Release](Load-And-Audit-A-Release.md), [Load The Work Items](Load-The-Work-Items.md), [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md), and [Load The Warehouse](Load-The-Warehouse.md) give.
 
 ## Steps
 
 ### Check The Warehouse Tables
 
-Check the warehouse's tables, as [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) gives under Check The Warehouse Tables. A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`, as that page gives.
+Check the warehouse's tables. See Check The Warehouse Tables on [Produce The Increment Commitment](Produce-The-Increment-Commitment.md). A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`. See that page.
 
 ### Update The Warehouse
 
@@ -67,13 +67,13 @@ cm status release-quality --iteration '<iteration-path>'
 
 Take the lines the data checks print to their owners.
 
-- A line `Blocking findings:` names a release whose scans have findings that stop it. Give it to the chief engineer and the information system security officer, and record the scan results and any decision as [Record Scan Results And The Promotion Decision](Record-Scan-Results-And-The-Promotion-Decision.md) gives. An exception the customer recorded lets the release ship, which `cm release status` shows, and leaves the findings counted here, since they are in the release. The line and the exit 1 recur for each period whose days include the release's tag day.
+- A line `Blocking findings:` names a release whose scans have findings that stop it. Give it to the chief engineer and the information system security officer, and record the scan results and any decision. See [Record Scan Results And The Promotion Decision](Record-Scan-Results-And-The-Promotion-Decision.md). An exception the customer recorded lets the release ship, which `cm release status` shows, and leaves the findings counted here, since they are in the release. The line and the exit 1 recur for each period whose days include the release's tag day.
 - A line `Not scanned:` names a release with no scan result. Have the scans run, and load their results.
-- A line `Database findings:` names a release whose design changed in a way no script asked for. Give it to the database administrator group, as [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md) gives.
-- A line `Design not read:` names a release whose database design was not read. Where the team keeps a design database, read it as [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives.
+- A line `Database findings:` names a release whose design changed in a way no script asked for. Give it to the database administrator group. See [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md).
+- A line `Design not read:` names a release whose database design was not read. Where the team keeps a design database, read it. See [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md).
 - A line `Not at the expected release:` names a site system that runs another release, or none. Give it to the field service lead, who reads the site comparison for the updates as well.
 
-After a correction, run the loads again, as Update The Warehouse gives, then the metrics.
+After a correction, run the loads again, then the metrics. See Update The Warehouse.
 
 ## Check
 
@@ -87,10 +87,10 @@ A release figure reads `none` where the days have no release of the type that wa
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it, as [Build The Warehouse Tables](Build-The-Warehouse-Tables.md) gives |
-| `Settings file names no release.types; add them as the manual gives` | The settings file has no `release.types` section | Add it, as [Tag A Release](Tag-A-Release.md) gives |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts, as Update The Warehouse gives |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables, as Check The Warehouse Tables gives |
+| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [CM Database](../Administration/CM-Database.md). |
+| `Settings file names no release.types; add them as the manual gives` | The settings file has no `release.types` section | Add it. See [Tag A Release](Tag-A-Release.md). |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Update The Warehouse. |
+| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables. See Check The Warehouse Tables. |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `--period has to be two days, YYYY-MM-DD:YYYY-MM-DD`, or `--period has to start on or before the day it ends` | The period is written another way, or its days are the wrong way round | Write the first day, a colon, and the last day |
 | `No iteration with days overlaps <from> to <to>` | No iteration of the project has days that fall in the period | Have the project administrator set the iterations' days on the server, then run the loads again |

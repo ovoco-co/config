@@ -110,13 +110,11 @@ POINTERS_AHEAD = {
     ("Record-The-Control-Change", "Bring-The-Decisions-To-The-Builds"),
     ("Accept-A-Commit-On-The-Branch", "Run-The-Baseline-Audit"),
     ("Set-Up-The-Pull-Request-Build", "Require-The-Pipeline-On-Pull-Requests"),
-    ("Require-The-Pipeline-On-Pull-Requests", "Add-The-Pull-Request-Build-Of-A-Further-Repository"),
     ("Add-ATC-To-A-Repository", "Write-The-ATC-Files-For-A-Change"),
     ("Use-ATC-With-The-Kit", "Run-The-Unit-Test-Audit"),
     ("Use-ATC-With-The-Kit", "Load-And-Audit-A-Release"),
     ("Write-The-ATC-Files-For-A-Change", "Produce-The-Trace-Reports-Of-A-Release"),
     ("Fix-The-File-To-Component-Map", "Produce-A-Model-Excerpt"),
-    ("Fix-The-File-To-Component-Map", "Back-Up-The-Store"),
 }
 
 
@@ -374,16 +372,23 @@ def test_the_settings_file_page_gives_every_section_and_line_the_kit_knows() -> 
 def test_the_gate_page_installs_and_runs_the_kit_as_the_template_does() -> None:
     from cmkit.pipeline import template
 
-    printed = [line.strip() for line in template.render().splitlines()]
-    page = DOCS / "Tasks" / "Add-The-Deployment-Gate-To-A-Pipeline.md"
-    yaml = next(lines for language, _, lines in blocks(page) if language == "yaml")
-    differing = [
-        line
-        for line in yaml
-        if line
-        and not line.startswith("condition:")
-        and line.replace(" --stop", "", 1) not in printed
-    ]
+    page = DOCS / "Administration" / "Deployment-Gate.md"
+    differing: list[str] = []
+    agents: list[str] = []
+    for language, above, yaml in blocks(page):
+        if language != "yaml":
+            continue
+        agent = "windows" if "Windows" in above else "linux"
+        agents.append(agent)
+        printed = [line.strip() for line in template.render(agent).splitlines()]
+        differing += [
+            f"{agent}: {line}"
+            for line in yaml
+            if line
+            and not line.startswith("condition:")
+            and line.replace(" --stop", "", 1) not in printed
+        ]
+    assert sorted(set(agents)) == ["linux", "windows"]
     assert differing == []
 
 
@@ -391,27 +396,27 @@ def test_no_page_uses_bold() -> None:
     assert [relative(page) for page in PAGES if "**" in page.read_text()] == []
 
 
-def test_each_step_of_the_walk_is_a_page_on_tasks_after_first_use_in_its_order() -> None:
+def test_each_step_of_the_walk_is_a_page_listed_on_its_section_page_in_order() -> None:
     from cmkit.record import walk
 
-    index = (DOCS / "Tasks.md").read_text().split("## First Use")[1]
-    listed = re.findall(r"^\| \[([^\]]+)\]\(Tasks/([^)]+\.md)\)", index, re.M)
-    order = [title for title, _ in listed]
+    tasks = (DOCS / "Tasks.md").read_text().split("## First Use")[1]
+    listed = re.findall(r"^\| \[([^\]]+)\]\(Tasks/([^)]+\.md)\)", tasks, re.M)
+    administration = (DOCS / "Administration.md").read_text()
+    set_up = re.findall(r"^\| \[([^\]]+)\]\(Administration/([^)]+\.md)\)", administration, re.M)
     for step in walk.STEPS:
-        assert (step.page, step.file) in listed, step.page
-        assert (DOCS / "Tasks" / step.file).is_file()
-    first_use = [s.page for s in walk.STEPS if s.page in FIRST_USE]
-    later = [s.page for s in walk.STEPS if s.page not in FIRST_USE]
-    assert later == sorted(later, key=order.index)
-    tabled = [p for p in first_use if order.index(p) < order.index("Set Up A Build Agent")]
-    assert later and order.index(later[0]) > max(order.index(p) for p in tabled)
+        assert step.section in ("Tasks", "Administration"), step.page
+        pages = listed if step.section == "Tasks" else set_up
+        assert (step.page, step.file) in pages, step.page
+        assert (DOCS / step.section / step.file).is_file()
+    order = [title for title, _ in listed]
+    tasks_steps = [s.page for s in walk.STEPS if s.section == "Tasks" and s.page not in FIRST_USE]
+    assert tasks_steps == sorted(tasks_steps, key=order.index)
+    setup_order = [title for title, _ in set_up]
+    setup_steps = [s.page for s in walk.STEPS if s.section == "Administration"]
+    assert setup_steps == sorted(setup_steps, key=setup_order.index)
 
 
 FIRST_USE = (
-    "Install The Kit From A Folder",
-    "Set Up The Settings File",
-    "Make A Personal Access Token",
-    "Fill The Manual With Your Values",
     "Load The Work Items",
     "Check A Branch Before Integration Testing",
     "Record The Control Change",
@@ -425,15 +430,7 @@ def test_the_first_use_steps_follow_the_order_first_use_names_them() -> None:
     paragraph = index.split("## First Use")[1].split("| Page |")[0]
     named = sorted(FIRST_USE, key=paragraph.index)
     assert [s.page for s in walk.STEPS if s.page in FIRST_USE] == named
-    assert [s.key for s in walk.STEPS if s.page in FIRST_USE] == [
-        "S1",
-        "S2",
-        "S3",
-        "S3b",
-        "S4",
-        "S5",
-        "S6",
-    ]
+    assert [s.key for s in walk.STEPS if s.page in FIRST_USE] == ["S4", "S5", "S6"]
 
 
 PLACEHOLDER_ROW = re.compile(r"^\| (`<[^|]+) \| ([^|]*) \| ([^|]*) \|$")

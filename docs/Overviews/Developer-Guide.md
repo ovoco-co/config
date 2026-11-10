@@ -10,9 +10,9 @@ A customer's change request arrives as an export from the customer's tracker. Th
 
 The product owner approves a change by moving it into the approved state on the server. That move is the team's approval, which says the change is ready to work, and the server records who made it and when. A customer's change request was approved by the customer's board before it arrived. The team then splits the Feature into Stories, Tasks, and Bugs, and you work one of those. Your work item is under the Feature, so the Feature is its change.
 
-The server tells you of no change. The requirements developer gives you the Feature's id, which is also its branch's name, and the path and the branch of the requirement file, as [Exchanges](../Reference/Exchanges.md) lists under Feature and feature branch and under Requirement files. Your team lead gives you the Story, Task, or Bug under the Feature that you work. A Feature made from a change request has no description, so read the request's text in the requirement file or in the export document.
+The server tells you of no change. The requirements developer gives you the Feature's id, which is also its branch's name, and the path and the branch of the requirement file and feature branch and under Requirement files. See Feature on [Exchanges](../Reference/Exchanges.md). Your team lead gives you the Story, Task, or Bug under the Feature that you work. A Feature made from a change request has no description, so read the request's text in the requirement file or in the export document.
 
-Before you start, check that the Feature above your work item is approved. [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) shows under Check The Change Above Your Work Item how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can answer the same question for you with `cm change show <work-item>`, which names the change above a work item, as [Questions](../Reference/Questions.md) lists.
+Before you start, check that the Feature above your work item is approved. [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) shows under Check The Change Above Your Work Item how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can answer the same question for you with `cm change show <work-item>`, which names the change above a work item. See [Questions](../Reference/Questions.md).
 
 Work on a change that is still to be approved can be reviewed and merged. Its commits then read `unapproved` in the branch check, and a build of the integration branch stops on them until the product owner approves the change.
 
@@ -24,7 +24,7 @@ Work on a change that is still to be approved can be reviewed and merged. Its co
 | Feature branch | The kit, when the requirements developer creates the Feature | The Feature's id, such as `1234` | The work of one Feature made from a customer change request |
 | Your own branch | You | Any name | Your work on one Story, Task, or Bug |
 
-Work on the feature branch where your Feature has one. A pull request from that branch into the integration branch needs no link from you, since the build adds the link to the Feature. Where you work on a branch of your own, you add the link, as Pull Request Form says.
+Work on the feature branch where your Feature has one. A pull request from that branch into the integration branch needs no link from you, since the build adds the link to the Feature. Where you work on a branch of your own, you add the link. See Pull Request Form.
 
 Do not push a commit straight to the integration branch. Such a commit has no pull request, so it belongs to no change. It reads `unauthorized`, and builds of the branch stop on it until the chief engineer accepts it.
 
@@ -44,7 +44,7 @@ Do the parts of this section in the order they are in. The large file setting co
 
 ### Large File Setting
 
-A repository can keep large files, such as images, in Git Large File Storage. It lists the kinds of file it keeps there in a file named `.gitattributes`, on lines that have `filter=lfs`. A checkout or a merge that brings such a file in can wait with no prompt, while Git tries to sign in to the server for the file. Find out before your first checkout whether the integration branch has such files. `<integration-branch>` is the integration branch's name. Run these in your clone.
+A repository can keep large files, such as images, in Git Large File Storage. It lists the kinds of file it keeps there in a file named `.gitattributes`, on lines that have `filter=lfs`. A checkout or a merge that brings such a file in can wait with no prompt, while Git tries to sign in to the server for the file. Check before your first checkout whether the integration branch has such files. `<integration-branch>` is the integration branch's name. Run these in your clone.
 
 PowerShell:
 
@@ -122,7 +122,7 @@ Bash:
 git merge origin/<integration-branch>
 ```
 
-Git prints `Already up to date.` when your branch has the integration branch's commits. Otherwise it prints the files the merge brought in, and the word `Fast-forward` where your branch had no commit of its own. The merge is in your clone alone. You push it later with your own commits, as Integration Branch Changes says.
+Git prints `Already up to date.` when your branch has the integration branch's commits. Otherwise it prints the files the merge brought in, and the word `Fast-forward` where your branch had no commit of its own. The merge is in your clone alone. You push it later with your own commits. See Integration Branch Changes.
 
 Where the requirement file for your change is on the requirements developer's branch and that branch's pull request has yet to complete, [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) says under Requirement File On Another Branch when to merge that branch too.
 
@@ -179,7 +179,7 @@ Link the work item the work was done under, and no other. A link to a work item 
 
 ## Integration Branch Changes
 
-Other people's work reaches the integration branch while you do yours. Bring it into your branch at the start of your work, as Start Of Work Merge says under Branch Checkout. Bring it in again before you open the pull request, and again before the pull request is completed, so the build tests your work together with theirs.
+Other people's work reaches the integration branch while you do yours. Bring it into your branch at the start of your work. See Branch Checkout on Start Of Work Merge. Bring it in again before you open the pull request, and again before the pull request is completed, so the build tests your work together with theirs.
 
 Where the repository has large files, do Large File Setting under Branch Checkout before the first merge. Without the setting, a merge can print `Updating files: 100%` and then wait, with no prompt, while Git tries to sign in for a large file. Press Ctrl+C in the window, and do the fix under Stopped Merge on [Server Connection Faults](../Reference/Server-Connection-Faults.md).
 
@@ -205,7 +205,7 @@ Git prints `Already up to date.` when your branch has the integration branch's c
 
 A branch of yours can have another pull request's commits in it, such as the requirement files' branch merged in. When that pull request completes as a squash, the integration branch gets one new commit with the same changes, and the server marks your pull request `conflicts`. This merge then prints `CONFLICT` for each file both sides changed in the same place. Open each file. Where your branch's version has both sides' lines, keep it. Where your branch has no line of its own in the file, keep the integration branch's version. Then commit.
 
-The merge is in your clone until you push. Push when your work is ready for the pull request's build, and not at the start of your work. Make the last merge and its push before you ask for the review, since the reviewers vote after your last push. After that push, check the item of the definition of done on the merge, since a completed pull request's description accepts no edit the audit reads. Where your branch has another pull request's commits, that pull request completes first, and your last merge brings its squash in. The team lead sets the order, as [Role Guide](Role-Guide.md) says under Team Lead.
+The merge is in your clone until you push. Push when your work is ready for the pull request's build, and not at the start of your work. Make the last merge and its push before you ask for the review, since the reviewers vote after your last push. After that push, check the item of the definition of done on the merge, since a completed pull request's description accepts no edit the audit reads. Where your branch has another pull request's commits, that pull request completes first, and your last merge brings its squash in. The team lead sets the order. See Team Lead on [Role Guide](Role-Guide.md).
 
 PowerShell:
 
@@ -225,7 +225,7 @@ You complete your pull request as a squash once it is approved, and the kit ties
 
 ## Review
 
-The reviewers are people other than you. The team lead and a project lead approve a pull request into the integration branch, and their approval is the unit test audit. The server does not count your own vote, as [Role Guide](Role-Guide.md) says under Reviewer. When the server lists the pull request for the reviewers it names a group and no person, so tell the team lead and the project lead yourself that it waits for their votes. You complete the pull request once they have approved and the build has passed.
+The reviewers are people other than you. The team lead and a project lead approve a pull request into the integration branch, and their approval is the unit test audit. The server does not count your own vote. See Reviewer on [Role Guide](Role-Guide.md). When the server lists the pull request for the reviewers it names a group and no person, so tell the team lead and the project lead yourself that it waits for their votes. You complete the pull request once they approved and the build passed.
 
 A reviewer writes each finding as a comment on the pull request. Answer or fix each one, and mark its thread as resolved.
 
@@ -255,7 +255,7 @@ The server's branch policies then decide whether the pull request can be complet
 
 The kit's gate is a separate step. It runs in a build of the integration branch, after your pull request is completed, and stops that build when a commit on the branch has no approved change behind it.
 
-ATC also checks a commit on your workstation before the commit is made. [Set Up ATC On Your Workstation](../Tasks/Set-Up-ATC-On-Your-Workstation.md) gives the setup.
+ATC also checks a commit on your workstation before the commit is made. [Developer Workstation](../Administration/Developer-Workstation.md) gives the setup.
 
 ## Stopped Builds
 
@@ -263,9 +263,9 @@ Open the failed build from the pull request's Overview page and select the step 
 
 | What you see | Meaning | Who acts |
 | --- | --- | --- |
-| The link step ends with `Branch <name> names no work item` | The pull request has no link to a work item under a change | You. Add the link, as [Link A Pull Request By Hand](../Tasks/Link-A-Pull-Request-By-Hand.md) shows, then select Re-queue beside the build |
+| The link step ends with `Branch <name> names no work item` | The pull request has no link to a work item under a change | You. Add the link, then select Re-queue beside the build. See [Link A Pull Request By Hand](../Tasks/Link-A-Pull-Request-By-Hand.md). |
 | The link step ends with `<id> is a <type>; its change is <change-id>; link the pull request by hand` | Your branch is named by the id of a Story, a Task, or a Bug under a Feature, and the pull request has no link | You. Add the link and select Re-queue |
-| A step ends with `refused the credential (401)` | The pipeline's token has expired. Each pull request's build fails until it is replaced | The pipeline engineer |
+| A step ends with `refused the credential (401)` | The pipeline's token expired. Each pull request's build fails until it is replaced | The pipeline engineer |
 | The build waits and does not start | The build agent is offline | The pipeline engineer |
 | An ATC step fails | A quality gate failed, or a trace comment or an ATC file has a fault | You. [Fix A Refused Commit Or A Failed ATC Run](../Tasks/Fix-A-Refused-Commit-Or-A-Failed-ATC-Run.md) says how to read the result and fix it |
 | The build passed and the server still refuses to complete the pull request | A branch policy is unmet, such as the approvals or the linked work item | You for the link, and the reviewers for the approvals |
@@ -276,7 +276,7 @@ In the rows about the link step, `<name>` is the branch's name, `<id>` is the wo
 | Status of your commit | Meaning | Who acts |
 | --- | --- | --- |
 | `unapproved` | The change above your work item has no approval that stands | The product owner, who approves the change on the server |
-| `unlinked` | Your pull request links no work item under a change | You. Add the link to the completed pull request, as [Link A Pull Request By Hand](../Tasks/Link-A-Pull-Request-By-Hand.md) shows |
+| `unlinked` | Your pull request links no work item under a change | You. Add the link to the completed pull request. See [Link A Pull Request By Hand](../Tasks/Link-A-Pull-Request-By-Hand.md). |
 | `bypassed` | The pull request was completed with the branch policies bypassed, and no approved change is behind it | You for a missing link, then the product owner for the approval |
 | `unauthorized` | The commit was pushed to the integration branch without a pull request | The configuration management lead, who takes it to the chief engineer |
 
@@ -286,7 +286,7 @@ The unit test audit reads each completed pull request after the fact, and the co
 
 | Finding of the unit test audit | What you do |
 | --- | --- |
-| `no change linked` | Add the link to the completed pull request, as [Link A Pull Request By Hand](../Tasks/Link-A-Pull-Request-By-Hand.md) shows |
+| `no change linked` | Add the link to the completed pull request. See [Link A Pull Request By Hand](../Tasks/Link-A-Pull-Request-By-Hand.md). |
 | `more than one change:`, then ids | Remove the links to work under the wrong change, so the pull request links one change |
 | `definition of done items open` | Say why the item was left unchecked, for the lead's note |
 | `unit test evidence missing` | Give the lead the unit test plan and its run, for the lead's note. The server accepts no edit of a completed pull request's description that the audit would read |
@@ -297,10 +297,10 @@ The kit judges a commit by its pull request and its links, and not by the kind o
 
 | Change | Route |
 | --- | --- |
-| A database change | Ask for it with a Feature that has no customer change request number, as [Ask For A Database Change](../Tasks/Ask-For-A-Database-Change.md) gives it. The product owner approves it, and a member of the DBA group scripts it in the repository and brings it through a pull request another member approves |
+| A database change | Ask for it with a Feature that has no customer change request number. See [Ask For A Database Change](../Tasks/Ask-For-A-Database-Change.md). The product owner approves it, and a member of the DBA group scripts it in the repository and brings it through a pull request another member approves |
 | A configuration file, such as a pipeline definition or the kit's `settings.toml` at the top of the repository | Change it on a branch and open a linked pull request, like other work |
 | A document kept in the repository | Change it on a branch and open a linked pull request |
-| A controlled document kept in the library | The document's owner approves the revision, and the records owner registers it, as [Register A Document Revision](../Tasks/Register-A-Document-Revision.md) shows |
+| A controlled document kept in the library | The document's owner approves the revision, and the records owner registers it. See [Register A Document Revision](../Tasks/Register-A-Document-Revision.md). |
 
 The file `cm-decisions.json` at the top of the repository is the one file you leave alone. The kit writes it, and the configuration management lead brings it to the branch.
 
@@ -308,9 +308,9 @@ The file `cm-decisions.json` at the top of the repository is the one file you le
 
 | Step | Page |
 | --- | --- |
-| Install Python and Git on a Windows computer, and clone the repository | [Set Up A Windows Computer](../Tasks/Set-Up-A-Windows-Computer.md) |
+| Install Python and Git on a Windows computer, and clone the repository | [Computer](../Administration/Computer.md) |
 | Check out the branch your work goes on | Branch Checkout, on this page |
-| Set up ATC on your computer | [Set Up ATC On Your Workstation](../Tasks/Set-Up-ATC-On-Your-Workstation.md) |
+| Set up ATC on your computer | [Developer Workstation](../Administration/Developer-Workstation.md) |
 | Make your branch, open the pull request, and link it | [Branch And Open A Pull Request That Traces](../Tasks/Branch-And-Open-A-Pull-Request-That-Traces.md) |
 | Ask for a change to a database | [Ask For A Database Change](../Tasks/Ask-For-A-Database-Change.md) |
 | Write the trace comments and the ATC files | [Write The ATC Files For A Change](../Tasks/Write-The-ATC-Files-For-A-Change.md) |

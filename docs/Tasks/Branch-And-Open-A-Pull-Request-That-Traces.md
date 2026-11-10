@@ -4,9 +4,9 @@ Do your work so the kit can tie your commits to the change they were made for. A
 
 ## Prerequisites
 
-- A clone of the repository, and Git on your computer. A credential for the push, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git.
+- A clone of the repository, and Git on your computer. A credential for the push. See Token For Git on [Server Connection Faults](../Reference/Server-Connection-Faults.md).
 - `Contribute`, `Create branch`, and `Contribute to pull requests` on the repository. [Server Requirements](../Reference/Server-Requirements.md) lists them under Permissions.
-- The id of the work item you are working, which is the number beside its title on the server. It can be a Story, a Task, or a Bug under a Feature, or the Feature itself, or a Bug with no parent. Where your piece of work has no work item yet, add a Story under its Feature, as Add A Story Under The Feature gives.
+- The id of the work item you are working, which is the number beside its title on the server. It can be a Story, a Task, or a Bug under a Feature, or the Feature itself, or a Bug with no parent. Where your piece of work has no work item yet, add a Story under its Feature. See Add A Story Under The Feature.
 
 ## Steps
 
@@ -22,7 +22,7 @@ The Story's page shows its id beside its title. Use the Story's id as the work i
 
 On the server, open your work item and look at the change above it. Open Boards, then Work items, type the work item's id in the Search box at the top of the page, and press Enter. The server opens the work item. The change is the Feature your work item is under, or the work item itself when it is a Feature or a Bug with no parent. The work item's page has a group named Related Work, and the line under `Parent` there is the work item above yours. Select that line to open the parent, and go up the same way until you reach the Feature.
 
-Check that the product owner has approved the change. The `State` box at the top of the change's page has its state. An approved change can be in the approved state or in a later one, such as a state that says work has started. Your team names the approved state. The settings file gives it on the `approved_state` line of its `work_tracking` section, shown here with `<approved-state>` for the name.
+Check that the product owner approved the change. The `State` box at the top of the change's page has its state. An approved change can be in the approved state or in a later one, such as a state that says work started. Your team names the approved state. The settings file gives it on the `approved_state` line of its `work_tracking` section, shown here with `<approved-state>` for the name.
 
 ```toml
 [work_tracking]
@@ -103,9 +103,9 @@ In the form's `Work items to link` box, type your work item's id and select the 
 
 ### Fill The Definition Of Done
 
-Fill the definition of done in the pull request's description. The server put it there from the repository's template. A pull request opened another way than the server's form starts with no template text, as [Add The Pull Request Templates](Add-The-Pull-Request-Templates.md) says, so paste the template's items into the description first.
+Fill the definition of done in the pull request's description. The server put it there from the repository's template. A pull request opened another way than the server's form starts with no template text, so paste the template's items into the description first. See [Pull Request Templates](../Administration/Pull-Request-Templates.md).
 
-Check each item that is true, and write the unit test evidence item with your values in place of the angle brackets. On a pull request from the feature branch, the item on the linked work item is true once the build's link step has added the link, so check that item after the build passes. The server accepts a description of 4000 characters at most, and the Failures table has its message, so keep the long account of what you changed for the commit messages.
+Check each item that is true, and write the unit test evidence item with your values in place of the angle brackets. On a pull request from the feature branch, the item on the linked work item is true once the build's link step added the link, so check that item after the build passes. The server accepts a description of 4000 characters at most, and the Failures table has its message, so keep the long account of what you changed for the commit messages.
 
 | In the template | Your value |
 | --- | --- |
@@ -136,11 +136,11 @@ Wait for the pull request's build. Its step named `Link the pull request to its 
 
 ### Ask For The Review
 
-Ask for the review. First merge the integration branch into your branch and push, as [Developer Guide](../Overviews/Developer-Guide.md) gives under Integration Branch Changes, and then check the item of the definition of done on that merge, since the votes follow your last push. Then tell the team lead and the project lead that the pull request waits for their votes. The server lists it for the members of each reviewer group and names a group and no person.
+Ask for the review. First merge the integration branch into your branch and push, and then check the item of the definition of done on that merge, since the votes follow your last push. See Integration Branch Changes on [Developer Guide](../Overviews/Developer-Guide.md). Then tell the team lead and the project lead that the pull request waits for their votes. The server lists it for the members of each reviewer group and names a group and no person.
 
 ### Complete The Pull Request
 
-When the team lead and a project lead have approved and the build has passed, complete the pull request as a squash. Select `Complete`, select `Squash changes when merging` in the dialog, and complete the merge. Where the branch's Limit merge types policy allows Squash alone, the `Require a merge strategy` row reads rejected until you choose `Squash changes when merging` in that dialog, and then clears. It is no fault.
+When the team lead and a project lead approved and the build passed, complete the pull request as a squash. Select `Complete`, select `Squash changes when merging` in the dialog, and complete the merge. Where the branch's Limit merge types policy allows Squash alone, the `Require a merge strategy` row reads rejected until you choose `Squash changes when merging` in that dialog, and then clears. It is no fault.
 
 ## Check
 
@@ -184,8 +184,8 @@ Git prints `Switched to a new branch`, then the id, and `set up to track`, then 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `TF402455: Pushes to this branch are not permitted; you must use a pull request to update this branch.`, at the push | A blocking branch policy, such as a build policy whose scope is every branch of the repository, covers the branch you pushed to. The server refuses a push to a branch under such a policy, and accepts a push that makes a new branch | Tell the project administrator, who narrows the policy to the integration branch. Until then, push your commits as a new branch of your own. Open a pull request from it into the feature branch and complete that. Then open the pull request into the integration branch from the feature branch |
-| `Branch <name> names no work item` | The pull request has no link to a work item under a change | Add the link, as [Link A Pull Request By Hand](Link-A-Pull-Request-By-Hand.md) shows, then select Re-queue beside the build on the pull request |
+| `Branch <name> names no work item` | The pull request has no link to a work item under a change | Add the link, then select Re-queue beside the build on the pull request. See [Link A Pull Request By Hand](Link-A-Pull-Request-By-Hand.md). |
 | `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by the id of a Story, a Task, or a Bug under a Feature, and the pull request has no link | Add the link by hand, then select Re-queue beside the build |
-| `refused the credential (401)` | The pipeline's token has expired. Each pull request's build fails until it is replaced | Tell the pipeline engineer |
+| `refused the credential (401)` | The pipeline's token expired. Each pull request's build fails until it is replaced | Tell the pipeline engineer |
 | The build waits and does not start | The build agent is offline | Tell the pipeline engineer |
 | `A description for a pull request must not be longer than 4000 characters.`, when the pull request is created or its description saved | The description is over the server's limit | Shorten it. Keep the definition of done and the unit test evidence item, and put the long account of the change in the commit messages |

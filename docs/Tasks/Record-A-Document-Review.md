@@ -4,8 +4,8 @@ Load the reviews of document revisions, and list the revisions with the state of
 
 ## Prerequisites
 
-- The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The kit installed on your computer, with its environment active in your terminal. [Kit Installs](../Administration/Kit-Installs.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
 - These commands need no token.
 - The review's figures from the review tool. You need the reviewer and the day, the count of comments the reviewer made, and the count with no disposition yet.
 
@@ -85,7 +85,7 @@ cm document list --latest
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kit Installs](../Administration/Kit-Installs.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `Skipped: line 2 (Comments four is not a whole number)` | A count is written in words or left with a sign | Write the count as a number |
 | `Skipped: line 3 (more open than comments)` | The `Open` cell is larger than the `Comments` cell | Correct the counts |

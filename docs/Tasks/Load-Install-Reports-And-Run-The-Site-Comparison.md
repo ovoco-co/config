@@ -4,7 +4,7 @@ Load the installs the field service representatives reported, then list the site
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. These commands need no token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. These commands need no token.
 - The sheet of what the sites should run, loaded. [Record What A Site Should Run](Record-What-A-Site-Should-Run.md) covers it.
 - The install table from the field service representatives' reports, saved as a CSV file. [Install Files](../Reference/Install-Files.md) gives its column names under Install Table, and says what goes in each. The `Case` column, for the service case or work order of an install, can be left out.
 
@@ -93,7 +93,7 @@ The kit prints that site's installs, newest first.
 | Difference | Meaning | Next action |
 | --- | --- | --- |
 | `not installed` | The sheet has the site system, and no install is reported for it | Ask the field service lead when the install is planned |
-| `release differs` | The latest install is of another release than the sheet names | Confirm which is right with the field service lead. Where the sheet is wrong, have it corrected at its source, as [Record What A Site Should Run](Record-What-A-Site-Should-Run.md) gives, and load it again. Where the install is wrong, plan the install |
+| `release differs` | The latest install is of another release than the sheet names | Confirm which is right with the field service lead. Where the sheet is wrong, have it corrected at its source, and load it again. See [Record What A Site Should Run](Record-What-A-Site-Should-Run.md). Where the install is wrong, plan the install |
 | `updates differ` | The release matches, and the set of updates is another one | The same |
 | `not expected` | An install is reported for a site system the sheet lacks | Have the site system added to the sheet at its source, or have the report corrected |
 
@@ -119,4 +119,4 @@ cm install compare --all
 | `<table-file> has no Media column`, or another column | The first row of the table lacks that column name | Add the column name |
 | `Skipped: line 3 (date 10/01/2026 is not year-month-day)` | The date is written another way | Write the date as year, month, and day with hyphens, as in `2026-10-01` |
 | `No expected load has run; run cm install expect <file>` | The sheet has not been loaded | Load the sheet |
-| `No installs load has run; run cm install report <file>` | No table has been loaded | Load a table |
+| `No installs load has run; run cm install report <file>` | No table was loaded | Load a table |

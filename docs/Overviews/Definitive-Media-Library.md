@@ -60,9 +60,9 @@ The bundle and the zip go beside `build`, not in it. The media record lists the 
 
 ## Document Library
 
-A controlled document's drafts go in `drafts`. The board approves a revision, and its file goes in the `current` folder of its category, where the records owner registers it, as [Register A Document Revision](../Tasks/Register-A-Document-Revision.md) gives. A release copies the revisions it delivers into its own `docs` folder.
+A controlled document's drafts go in `drafts`. The board approves a revision, and its file goes in the `current` folder of its category, where the records owner registers it. See [Register A Document Revision](../Tasks/Register-A-Document-Revision.md). A release copies the revisions it delivers into its own `docs` folder.
 
-A later revision moves the earlier one from `current` to `archive`. A revision stays in `archive` until the team moves it to long-term storage. The register keeps each file's path, so after a move the records owner writes the new path in the revisions sheet and loads it again, as [Register A Document Revision](../Tasks/Register-A-Document-Revision.md) gives. The kit checks that the file is the one registered, takes the new path, and names the revision on the report's `Moved` line.
+A later revision moves the earlier one from `current` to `archive`. A revision stays in `archive` until the team moves it to long-term storage. The register keeps each file's path, so after a move the records owner writes the new path in the revisions sheet and loads it again. See [Register A Document Revision](../Tasks/Register-A-Document-Revision.md). The kit checks that the file is the one registered, takes the new path, and names the revision on the report's `Moved` line.
 
 ## Records Of The DML
 

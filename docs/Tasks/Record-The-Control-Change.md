@@ -14,8 +14,8 @@ Each form takes the part of the program's CM plan that names the milestone at wh
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The settings file has the `code` section. The commands that record the control change need no token. A workspace folder with no store yet makes it with `cm record create`, as [First Run](First-Run.md) gives.
-- The work items and the code loaded, and for an audited release the tags, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows. The loads need a token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. The settings file has the `code` section. The commands that record the control change need no token. A workspace folder with no store yet makes it with `cm record create`. See [First Run](First-Run.md).
+- The work items and the code loaded, and for an audited release the tags. See [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md). The loads need a token.
 - The chief engineer's decision, in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form, with the plan reference where the program's CM plan names the milestone. Bring the chief engineer the branch list from `cm change list`, and point out the rows that read `unauthorized` and the rows of the first pull request.
 - For a day, the day. It is the day the first pull request's commits reached the integration branch, which the `Date` column of the branch list shows for those commits. Where the chief engineer chooses a later day, the commits between read `before control` too, and the decision form says why.
 - For an audited release, its tag, `<control-tag>`, and where the record of its audit is kept, `<audit-reference>`, such as a document number or a folder.
@@ -40,11 +40,11 @@ cm governance control
 
 The kit prints `Policy in effect on`, the branch, and a line for each part of the branch's policy. The line `Control:` reads `none`, or names the control point recorded, who decided it, and its plan reference.
 
-Also read the decisions file the integration branch has. It is `cm-decisions.json` at the top of the repository, on the server's Files page with the integration branch selected, or in a clone with `git show origin/<integration-branch>:cm-decisions.json`. The builds judge by that file, and a build's log prints the same lines under `Decisions:`. Where the branch has no decisions file yet, the Files page lists none and `git show` prints `fatal: path 'cm-decisions.json' does not exist`. The builds then judge by no decision. A build refuses a file whose branch, workspace, or network is another, or whose entries are in another form, as [Reports](../Reference/Reports.md) gives under Decisions File. A control point in the file that the store lacks was recorded in another workspace folder, or written by hand. Confirm it with the chief engineer, or replace it by this page's steps.
+Also read the decisions file the integration branch has. It is `cm-decisions.json` at the top of the repository, on the server's Files page with the integration branch selected, or in a clone with `git show origin/<integration-branch>:cm-decisions.json`. The builds judge by that file, and a build's log prints the same lines under `Decisions:`. Where the branch has no decisions file yet, the Files page lists none and `git show` prints `fatal: path 'cm-decisions.json' does not exist`. The builds then judge by no decision. A build refuses a file whose branch, workspace, or network is another, or whose entries are in another form. See Decisions File on [Reports](../Reference/Reports.md). A control point in the file that the store lacks was recorded in another workspace folder, or written by hand. Confirm it with the chief engineer, or replace it by this page's steps.
 
 ### Record A Day
 
-`<day>` is the day, written as year, month, and day with hyphens. `<name>` is the name of the person who decided it, and `<reason>` is the reason in a few words. `<plan-reference>` is the part of the CM plan that names the milestone; leave `--plan` out where the plan names none, and the policy reads `not stated`. Put quotation marks round each value that has a space in it. Run it with `--dry-run` first to check it, and the store stays as it was.
+`<day>` is the day, written as year, month, and day with hyphens. `<name>` is the name of the person who decided it, and `<reason>` is the reason in a few words. `<plan-reference>` is the part of the CM plan that names the milestone. Leave `--plan` out where the plan names none, and the policy reads `not stated`. Put quotation marks round each value that has a space in it. Run it with `--dry-run` first to check it, and the store stays as it was.
 
 PowerShell:
 
@@ -117,34 +117,34 @@ Bash:
 cm change list
 ```
 
-The earlier commits read as the table at the top of this page gives.
+The earlier commits read. See the table at the top of this page.
 
 ### Bring The Control Change To The Builds
 
-Give the control change to the builds, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives. A build makes a store of its own, so the gate in a build has the control point only from the decisions file on the integration branch. Until the file is there, each build stops on each commit before the control change that the rule flags.
+Give the control change to the builds. See [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md). A build makes a store of its own, so the gate in a build has the control point only from the decisions file on the integration branch. Until the file is there, each build stops on each commit before the control change that the rule flags.
 
-## Further Repositories
+## Each Repository
 
-For a further repository's integration branch, which the settings file names in its `code.repositories` section, add `--repository <further-repository>` to each `cm governance control` command on this page. The control point then applies to that branch alone. Give it to that repository's builds as the Further Repositories section of [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives.
+Each repository's integration branch has a control change of its own. The commands on this page work on the default repository's branch. For another repository, add `--repository <repository>` to each `cm governance control` command, and the control change applies to that branch alone. Record one for each repository the team governs. Then bring each to its repository's builds. See Each Repository on [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md).
 
 ## Check
 
 `cm governance control` names the control point and its plan reference on its line `Control:`. `before control` and `converted` count as passing. The branch check and the release audit pass those commits, and they are no findings of a release audit. In a build, the commits pass once the decisions file with the control change is on the integration branch.
 
-A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) gives. The same goes for the commit that started the repository where its date is the first pull request's day. Recording another control point replaces the one the store has, and the next list follows it. The kit refuses a day after today.
+A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead. See [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md). The same goes for the commit that started the repository where its date is the first pull request's day. Recording another control point replaces the one the store has, and the next list follows it. The kit refuses a day after today.
 
 ## Another Repository On The Branch
 
-The kit stores the control change and the acceptances under the branch's name. When you change the `code` section's `repository` line to a repository whose integration branch has the same name, they apply to that repository as they are. Where the branch has a control commit and the new repository's branch does not have that commit, no commit reads `converted` or `before control` by it after the code load. Record the new repository's control point by this page's steps.
+The kit stores the control change and the acceptances under the branch's name. When you change the settings file's default repository to a repository whose integration branch has the same name, they apply to that repository as they are. Where the branch has a control commit and the new repository's branch does not have that commit, no commit reads `converted` or `before control` by it after the code load. Record the new repository's control point by this page's steps.
 
 ## Failures
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `No record store: <workspace-folder>/record.db; run cm record create` | The workspace folder has no store yet | Make the store and run the loads, as [First Run](First-Run.md) gives |
+| `No record store: <workspace-folder>/record.db; run cm record create` | The workspace folder has no store yet | Make the store and run the loads. See [First Run](First-Run.md). |
 | `Give --by and --reason with the day`, or with the commit or the tag | The command lacks the name or the reason | Add both |
 | `date <day> is not year-month-day` | The day is written another way | Write it as `2026-10-07` |
-| `Settings file names no code.repository`, or `code.integration_branch` | The settings file lacks the `code` section or a line of it | Add the line the message names |
+| `Settings file lists no repository; add a table for each under code.repositories` | The settings file lists no repository | Add a table for each repository. See Code Repositories Section on [Settings File](../Reference/Settings-File.md). |
 | `is after today` | The day is in the future | Give a day on or before today |
 | `Give the day before --by and --reason` | The command has a name or a reason and no day, commit, or tag | Put the day after `control` |
 | `Give --audit, where the record of the earlier audit is kept` | The tag form lacks the audit reference | Add `--audit` |

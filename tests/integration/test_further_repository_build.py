@@ -1,4 +1,4 @@
-"""A further repository's build on the test project: its link step and its gate."""
+"""Another code repository's build on the test project: its link step and its gate."""
 
 import base64
 import json

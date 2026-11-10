@@ -1,6 +1,6 @@
 # Ask For A Database Change
 
-Ask for a change to a database's tables or its data with a Feature on the server, so the DBA group makes the change and the kit can tie it to your request. A developer does this when a piece of work needs a table, a column, a key, or default data that the database does not have. You run no kit command. A member of the DBA group writes the script, as [Make A Database Change](Make-A-Database-Change.md) gives it, and the product owner approves your Feature first. Ask before you write the code that reads the change, so the DBA group scripts it while your code is reviewed.
+Ask for a change to a database's tables or its data with a Feature on the server, so the DBA group makes the change and the kit can tie it to your request. A developer does this when a piece of work needs a table, a column, a key, or default data that the database does not have. You run no kit command. A member of the DBA group writes the script, and the product owner approves your Feature first. See [Make A Database Change](Make-A-Database-Change.md). Ask before you write the code that reads the change, so the DBA group scripts it while your code is reviewed.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ Write the description. Give each item of this table on a line of its own, so the
 
 | Item | What to write |
 | --- | --- |
-| Database | The database the change is in, by the name the DBA group gives it, as Prerequisites says |
+| Database | The database the change is in, by the name the DBA group gives it. See Prerequisites. |
 | Kind | Structure, for a table, a column, or a key, or data, for rows the database starts with |
 | New table | For a table the database does not have, its name and what it is for |
 | Columns | Each column to add or change, with the table it is in, its type, and whether it allows an empty value |
@@ -37,7 +37,7 @@ Link the change your work is under to the Feature as a related work item, so the
 
 ### Ask For Approval
 
-Save the Feature, and ask the product owner to approve it. A database change Feature has no requirement file of its own, so the owner reads the description's items and the safety and security lines of the linked change's requirement file, as [Role Guide](../Overviews/Role-Guide.md) says under Product Owner. The product owner moves the Feature to the approved state. The settings file gives that state's name on the `approved_state` line of its `work_tracking` section, as [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md) shows.
+Save the Feature, and ask the product owner to approve it. A database change Feature has no requirement file of its own, so the owner reads the description's items and the safety and security lines of the linked change's requirement file. See Product Owner on [Role Guide](../Overviews/Role-Guide.md). The product owner moves the Feature to the approved state. The settings file gives that state's name on the `approved_state` line of its `work_tracking` section. See [Branch And Open A Pull Request That Traces](Branch-And-Open-A-Pull-Request-That-Traces.md).
 
 ### Send The Feature Id
 
@@ -53,5 +53,5 @@ The Feature's `State` box reads the approved state, and its Links tab lists the 
 | --- | --- | --- |
 | The configuration management lead's branch check, `cm change list`, lists the pull request's commits as `unapproved` | The product owner has not approved the Feature | Have the product owner approve it. The lead's next loads read the approval |
 | The DBA group asks what a column's type is, or what existing rows take | The description lacks an item of the table | Add the item to the description |
-| The product owner or the DBA group asks which change the database change serves | The Feature names the change in its description and not under Links | Add the related link, as Link The Change gives it |
+| The product owner or the DBA group asks which change the database change serves | The Feature names the change in its description and not under Links | Add the related link. See Link The Change. |
 | The DBA group reads another name for the database than the description gives | The description's `Database` item has a name taken from a folder or a component, and not the name the DBA group gave | Ask the DBA group for the name and correct the item before the group scripts the change |

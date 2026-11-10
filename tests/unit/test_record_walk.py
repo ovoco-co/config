@@ -99,9 +99,9 @@ def test_a_started_folder_with_no_load_names_load_the_work_items_next(
     code, out, _ = resume(tmp_path, capsys)
     assert code == 1
     for page in (
-        "Install The Kit From A Folder",
-        "Set Up The Settings File",
-        "Make A Personal Access Token",
+        "Kit Installs",
+        "Workspace Start",
+        "Tokens",
     ):
         assert page in out.split("Next:")[0]
     assert "Next: Load The Work Items" in out
@@ -191,12 +191,12 @@ def test_resume_without_run_changes_no_file(
     assert hashes(tmp_path) == before
 
 
-def test_a_folder_with_no_settings_file_names_set_up_the_settings_file(
+def test_a_folder_with_no_settings_file_names_workspace_start(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     code, out, _ = resume(tmp_path, capsys)
     assert code == 1
-    assert "Next: Set Up The Settings File" in out
+    assert "Next: Workspace Start" in out
     assert "Run: cm record start --clone <clone-folder>" in out
 
 
@@ -204,7 +204,8 @@ def test_a_folder_with_no_settings_file_names_set_up_the_settings_file(
 
 
 def test_each_step_has_a_page_file_and_kind() -> None:
-    # A key names its step; the order of the steps follows the Tasks page, which test_docs holds.
+    # A key names its step; the order of the steps follows its section page, which test_docs holds.
+    # S12 was the second ATC page, which the one ATC page of Administration now covers.
     keys = [step.key for step in walk.STEPS]
     assert len(keys) == len(set(keys))
     assert sorted(keys) == sorted(
@@ -212,7 +213,9 @@ def test_each_step_has_a_page_file_and_kind() -> None:
             "S3b",
             *(f"S{n}" for n in range(1, 10)),
             "S9b",
-            *(f"S{n}" for n in range(10, 24)),
+            "S10",
+            "S11",
+            *(f"S{n}" for n in range(13, 24)),
             "S23b",
             *(f"S{n}" for n in range(24, 28)),
             "S27b",
@@ -222,6 +225,7 @@ def test_each_step_has_a_page_file_and_kind() -> None:
     for step in walk.STEPS:
         assert step.file == step.page.replace(" ", "-") + ".md"
         assert step.kind in (walk.KIT, walk.VALUES, walk.ELSEWHERE)
+        assert step.section in ("Tasks", walk.ADMINISTRATION)
 
 
 # S1 to S3
@@ -240,13 +244,15 @@ def test_s2_with_no_settings_file_gives_start_with_placeholders(tmp_path: Path) 
     assert found.argv == []
 
 
-def test_the_fill_follows_the_token_until_the_workspace_has_a_filled_copy(tmp_path: Path) -> None:
+def test_the_fill_comes_before_the_token_until_the_workspace_has_a_filled_copy(
+    tmp_path: Path,
+) -> None:
     started(tmp_path, TRACKING + '[manual]\ndocs-folder = "/kit/docs"\n', fill=False)
     found = state(walk.walk(tmp_path, TOKEN), "S3b")
     assert (found.state, found.command) == (walk.NOT_DONE, "cm record manual /kit/docs")
     assert (
-        keys(walk.walk(tmp_path, TOKEN)).index("S3b")
-        == keys(walk.walk(tmp_path, TOKEN)).index("S3") + 1
+        keys(walk.walk(tmp_path, TOKEN)).index("S3")
+        == keys(walk.walk(tmp_path, TOKEN)).index("S3b") + 1
     )
     filled = tmp_path / "output" / "manual"
     filled.mkdir(parents=True)
@@ -381,11 +387,11 @@ def test_the_pull_request_build_steps_are_done_with_a_run_of_a_pull_request_buil
 ) -> None:
     loaded(tmp_path, workspace=status_store.WORKSPACE + ATC)
     result = walk.walk(tmp_path, TOKEN)
-    for key in ("S8", "S9", "S11", "S12"):
+    for key in ("S8", "S9", "S11"):
         assert state(result, key).state == walk.NOT_SEEN
     atc_run(tmp_path)
     result = walk.walk(tmp_path, TOKEN)
-    for key in ("S8", "S9", "S11", "S12"):
+    for key in ("S8", "S9", "S11"):
         assert (state(result, key).state, state(result, key).shown_by) == (
             walk.DONE,
             "build 77, read from the evidence store",
@@ -862,15 +868,13 @@ def test_the_page_line_names_the_page_and_its_filled_copy_where_there_is_one(
     monkeypatch.delenv("CM_TOKEN", raising=False)
     started(tmp_path)
     _, out, _ = resume(tmp_path, capsys)
-    assert "Page: Make A Personal Access Token\n" in out
-    filled = tmp_path / "output" / "manual" / "Tasks"
+    assert "Page: Tokens\n" in out
+    filled = tmp_path / "output" / "manual" / "Administration"
     filled.mkdir(parents=True)
-    (filled / "Make-A-Personal-Access-Token.md").write_text("# Make A Personal Access Token\n")
+    (filled / "Tokens.md").write_text("# Tokens\n")
     _, out, _ = resume(tmp_path, capsys)
-    assert (
-        f"Page: Make A Personal Access Token, {filled / 'Make-A-Personal-Access-Token.md'}" in out
-    )
-    assert "docs/Tasks" not in out
+    assert f"Page: Tokens, {filled / 'Tokens.md'}" in out
+    assert "docs/Administration" not in out
 
 
 def test_a_folder_with_no_server_says_the_walk_is_for_a_folder_with_one(

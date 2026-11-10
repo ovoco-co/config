@@ -1,0 +1,14 @@
+extends: existence
+message: "A list item names its subject. Do not open it with '%s'."
+level: error
+link: WRITING.md
+# A bulleted list of questions reads as a quiz rather than as a list of things.
+# `Kit.HeadingQuestion` already says this about a heading, and a reader hits
+# the same fault in a list far more often, because a list of questions is the
+# easiest way to write a list of subjects without deciding what they are.
+#
+# The noun phrase is always available. "What source files changed" is "The source
+# files that changed", and the second one is what the list is actually about.
+scope: raw
+raw:
+  - '(?m)^\s*[-*+] +(What|Who|Whom|Whose|Where|Which|Whether|When|Why|How)\b'

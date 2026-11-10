@@ -8,7 +8,7 @@ The sending network runs the request and approve commands, and the receiving net
 
 ### Request Command
 
-The request command takes a folder with the files to move. It lists each file with its size and its hash, records a transfer, and writes the manifest, as Manifest gives. The record names the requester and the reviewer who read the material. It also names the direction of the move, the media, and the classification. The kit refuses a request whose reviewer is the requester. The transfer gets a reference, which is the name of the sending network, a dash, and a number.
+The request command takes a folder with the files to move. It lists each file with its size and its hash, records a transfer, and writes the manifest. See Manifest. The record names the requester and the reviewer who read the material. It also names the direction of the move, the media, and the classification. The kit refuses a request whose reviewer is the requester. The transfer gets a reference, which is the name of the sending network, a dash, and a number.
 
 ### Approve Command
 
@@ -42,11 +42,11 @@ After a transfer, each network's store has it. The receiving store shows it as r
 
 ## Network Workspace Folder
 
-A network gets its own workspace folder. That folder has its own settings file, its own store, and its own output folder. The settings file's `collection` line gives the address of the server on that network, so a run in that folder reads that server and writes under that folder. [Set Up The Settings File](../Tasks/Set-Up-The-Settings-File.md) gives the steps, which you repeat on a computer on the other network.
+A network gets its own workspace folder. That folder has its own settings file, its own store, and its own output folder. The settings file's `collection` line gives the address of the server on that network, so a run in that folder reads that server and writes under that folder. [Workspace Start](../Administration/Workspace-Start.md) gives the steps, which you repeat on a computer on the other network.
 
 ### Network Name
 
-The `network` line in the settings file names the network the folder belongs to. Choose the name the team already uses for it. The gate writes that name in an evidence file, and a transfer's reference starts with it. Where a network has a workspace folder for each project and two of them record installs, each takes a network name of its own, such as the network's name followed by the project's, as [Load The Warehouse](../Tasks/Load-The-Warehouse.md) says under Workspace Folder For Each Project.
+The `network` line in the settings file names the network the folder belongs to. Choose the name the team already uses for it. The gate writes that name in an evidence file, and a transfer's reference starts with it. Where a network has a workspace folder for each project and two of them record installs, each takes a network name of its own, such as the network's name followed by the project's. See Workspace Folder For Each Project on [Load The Warehouse](../Tasks/Load-The-Warehouse.md).
 
 ### Receiving Network
 

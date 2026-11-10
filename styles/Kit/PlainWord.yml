@@ -1,0 +1,10 @@
+extends: substitution
+message: "Use '%s', the everyday word."
+level: suggestion
+ignorecase: true
+link: WRITING.md
+# Programmers' words for what a program does. "Prints" means the window shows
+# the text.
+swap:
+  '\bprints?\b': shows
+  '\bprinted\b': showed

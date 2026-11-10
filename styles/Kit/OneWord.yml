@@ -1,0 +1,11 @@
+extends: substitution
+message: "Use '%s' for this action, the word the manuals use."
+level: suggestion
+ignorecase: true
+link: WRITING.md
+swap:
+  '\bverif(y|ies|ied|ying)\b': check
+  '\butiliz(e|es|ed|ing)\b': use
+  '\bmodif(y|ies|ied|ying)\b': change
+  '\binitiat(e|es|ed|ing)\b': start
+  '\bterminat(e|es|ed|ing)\b': stop

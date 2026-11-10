@@ -332,9 +332,9 @@ def test_start_text_adds_work_tracking_with_the_token_variable_only_where_given(
     assert "[code]" not in given
 
 
-def test_start_text_adds_code_with_the_repository_and_integration_branch() -> None:
+def test_start_text_adds_a_table_for_the_repository_with_its_integration_branch() -> None:
     text = settings.start_text(CODED)
-    assert text.endswith('[code]\nrepository = "Demo-Repo"\nintegration_branch = "DevMaster"\n')
+    assert text.endswith('[code.repositories."Demo-Repo"]\nintegration_branch = "DevMaster"\n')
 
 
 @pytest.mark.parametrize(
@@ -490,8 +490,7 @@ def test_as_code_puts_a_further_repository_in_the_code_sections_place(tmp_path: 
 def test_as_code_refuses_a_repository_the_settings_file_does_not_name(tmp_path: Path) -> None:
     with pytest.raises(
         settings.SettingMissing,
-        match="^Settings file names no repository Nope; give code.repository or a name under"
-        " code.repositories$",
+        match="^Settings file names no repository Nope; list it under code.repositories$",
     ):
         _load(tmp_path, MORE).as_code("Nope")
 

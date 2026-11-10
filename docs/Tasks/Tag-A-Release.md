@@ -8,7 +8,7 @@ The easiest way to tag is on the server's web page for the repository, with no G
 
 - `Create tag` on the repository, which [Server Requirements](../Reference/Server-Requirements.md) lists under Tags. The project's Contributors group has it unless your team changed it.
 - The release the tag is for: its version and its kind, such as the fourth engineering build of 1.0.0. The configuration management lead says which when the release is due.
-- For the steps from a clone, a clone of the repository and Git on your computer, your own name and email address in the clone's Git settings, and a credential for the push, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git. `git config user.name` and `git config user.email` print the name and address. The tag records them as its tagger.
+- For the steps from a clone, a clone of the repository and Git on your computer, your own name and email address in the clone's Git settings, and a credential for the push. See Token For Git on [Server Connection Faults](../Reference/Server-Connection-Faults.md). `git config user.name` and `git config user.email` print the name and address. The tag records them as its tagger.
 
 ## Steps
 
@@ -30,7 +30,7 @@ Name the tag in one of your team's forms. The forms are on Release under Tag For
 | A maintenance release after the final release | `Release-1.0.0-FR-B2` | `Release-1.0.1-FR-B1` |
 | The first build of the next version | `Release-1.0.0-FR-B2` | `Release-1.1.0-ER-B1` |
 
-A build number starts at 1 for each version and goes up by one with each tag of that version and kind. Give each tag a name of its own. For a tag made by mistake, make the next one, as Tag Rules says.
+A build number starts at 1 for each version and goes up by one with each tag of that version and kind. Give each tag a name of its own. For a tag made by mistake, make the next one. See Tag Rules.
 
 ### Choose The Commit
 
@@ -38,7 +38,7 @@ Most releases are built from the newest commit of the integration branch, the br
 
 To tag an older commit, find it on the server. Open Repos, then Commits, and choose the integration branch in the branch list at the top. The page lists the branch's commits, newest first, each with its message, its author, and its id, a short run of letters and numbers. A commit a pull request brought has the pull request's title in its message. The configuration management lead names the commit when it is not the newest.
 
-A final release on the release branch, and a maintenance release, are tagged on the release branch, as Final Release On The Release Branch and Maintenance Release give.
+A final release on the release branch, and a maintenance release, are tagged on the release branch. See Final Release On The Release Branch and Maintenance Release.
 
 ### Make The Tag On The Server
 
@@ -60,7 +60,7 @@ Go on to Tell The Lead.
 
 From here to Push The Tag, the steps make the same tag from a clone. Skip them where you made the tag on the server.
 
-Fetch from the server, so your clone has the commit. The first line turns the token in `<token-variable>` into the header Git sends, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) shows under Token For Git. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
+Fetch from the server, so your clone has the commit. The first line turns the token in `<token-variable>` into the header Git sends. See Token For Git on [Server Connection Faults](../Reference/Server-Connection-Faults.md). Where Git signs in with your Windows account, leave out the first line and the `-c` option.
 
 PowerShell:
 
@@ -136,7 +136,7 @@ Where the settings file's `code` section has a `release_branch` line, the final 
 
 ## Maintenance Release
 
-A maintenance release fixes a problem found after a final release, and is tagged on the release branch the settings file's `code` section names on its `release_branch` line, such as `main`. Its tag has the final form with one added to the third part of the version, such as `Release-1.0.1-FR-B1` after `Release-1.0.0-FR-B2`. The fix comes to the release branch as a hotfix: a branch made from the release branch, and a pull request into it that links the fix's approved change. Make the Feature and the branch as [Make A Feature And A Branch For A Setup Change](Make-A-Feature-And-A-Branch-For-A-Setup-Change.md) gives, with the release branch in place of the integration branch where it makes the branch. Complete the hotfix with a squash merge. Tag the release branch's head after the hotfix pull request is completed, from Fetch The Commit to Push The Tag, with that branch's commit.
+A maintenance release fixes a problem found after a final release, and is tagged on the release branch the settings file's `code` section names on its `release_branch` line, such as `main`. Its tag has the final form with one added to the third part of the version, such as `Release-1.0.1-FR-B1` after `Release-1.0.0-FR-B2`. The fix comes to the release branch as a hotfix: a branch made from the release branch, and a pull request into it that links the fix's approved change. Make the Feature and the branch, with the release branch in place of the integration branch where it makes the branch. See Make A Feature And A Branch on [Pipelines](../Administration/Pipelines.md). Complete the hotfix with a squash merge. Tag the release branch's head after the hotfix pull request is completed, from Fetch The Commit to Push The Tag, with that branch's commit.
 
 Merge the release branch back into the integration branch by a pull request that links the same change, completed with Merge (no fast forward), so the integration branch has the fix too. The merge back's review is the hotfix's review, since the hotfix's own pull request into the release branch is under no branch policy. Until that pull request is completed, the release audit reads the hotfix's commit `not merged back`, a finding. The unit test audit lists the merge back with its review, as it lists any pull request into the integration branch.
 
@@ -151,7 +151,7 @@ The server's steps, Make The Tag On The Server, follow Microsoft's page Use Git 
 | Tag a commit that is on the integration branch, or a maintenance release on the release branch | The audit judges the commits the code load read, which are on those branches. A commit on another branch reads `off branch` and is left out of the audit's result |
 | Leave a tag on its commit | A release that changes after its audit is another release. The tag load names a moved tag, and the release is audited again. For a rebuild, make a tag with the next build number |
 | Leave a tag in place when the gate stops the commit's build | The tag marks the commit whether its build passed or not. The commit the gate flagged is a finding of the lead's audit, and [Act On A Stopped Build](Act-On-A-Stopped-Build.md) says who fixes it. A fix that changes no commit, such as an approval of the change, needs no new tag, since the tag marks the commit. A build of a later commit is another release, with the next build number |
-| Leave a mistyped tag in place | `Force push`, the permission that deletes a tag, is unset for every group, as [Server Requirements](../Reference/Server-Requirements.md) says under Tags. Make a tag with the right name and the next build number, and tell the configuration management lead which tag was mistyped |
+| Leave a mistyped tag in place | `Force push`, the permission that deletes a tag, is unset for every group. See Tags on [Server Requirements](../Reference/Server-Requirements.md). Make a tag with the right name and the next build number, and tell the configuration management lead which tag was mistyped |
 | Name the tag in one of your forms | Where the settings file states forms, `cm release list` exits 1 for a tag that fits none of them |
 | Make an annotated tag | A tag made without `-a` has no name from Git and no time of its own. The kit then shows the account that pushed the tag and the time of the commit it marks |
 | Leave the tags made before the kit in place | The lead begins the audits with the first release due after the kit, and audits no earlier tag. The commits of an earlier tag were made before the rule, and read `before control` once the control day is recorded |

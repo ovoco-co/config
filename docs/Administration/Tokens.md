@@ -134,14 +134,18 @@ In a window opened after you set the variable, PowerShell prints `True`, and Bas
 
 The token check prints the Feature type's fields, and each variable check prints `True` or `set`. On Bravo, `cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and prints the database's name and whether its tables are ready.
 
+## Untested
+
+No command has run with a token of one scope alone, and none with an expired token. Making a token for each row of the Scopes table, and running that row's commands with it, proves the scopes. Running a command with a token past its day proves the `refused the credential (401)` row under Failures.
+
 ## Failures
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Environment variable CM_TOKEN is not set` | This terminal has no token, or it was open before you set the variable for your account | Set the variable, or open another terminal |
-| `<collection> refused the credential (401)` | The token is wrong, has expired, or lacks a scope the command needs | Check that you pasted the whole token. Look at its expiration and its scopes on the Personal access tokens page, and make a token where one of them is short |
+| `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs | Check that you pasted the whole token. Look at its expiration and its scopes on the Personal access tokens page, and make a token where one of them is short |
 | `<collection> refused the credential (403)` | The token lacks a scope, or your account lacks the permission for what the command does | Compare the token's scopes with the table, then ask the project administrator for the permission |
-| `refused the credential (401)` from a command that worked before | The token expired | Renew it, as [Token Renewal](Token-Renewal.md) gives |
+| `refused the credential (401)` from a command that worked before | The token expired | Renew it. See [Token Renewal](Token-Renewal.md). |
 | New Token is absent from the page, or the page does not open | Your account cannot make tokens on this server | Ask the server's administrator |
 | The token's text is gone and you did not copy it | The server shows the text once | Revoke that token and make another |
 | `CMDB_PASSWORD is not set`, from `cmdb` | CMDB-kit's password was not set in this terminal | Run Set CMDB-kit's Password |

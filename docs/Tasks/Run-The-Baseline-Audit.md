@@ -4,7 +4,7 @@ Audit a release from its tag, give each finding an owner, record the chief engin
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. [Workspace Start](../Administration/Workspace-Start.md) covers them.
 - The work items, the code, and the tags loaded since the release was tagged. [Load And Audit A Release](Load-And-Audit-A-Release.md) shows the loads, which need a token. The commands on this page read the store and need none.
 - The release's tag.
 
@@ -12,7 +12,7 @@ Audit a release from its tag, give each finding an owner, record the chief engin
 
 ### Audit The Release
 
-Audit the release. `<tag>` is the release's tag. Each audit writes another audit record and evidence file. Where you have audited this tag on [Load And Audit A Release](Load-And-Audit-A-Release.md) and it failed, start at List The Findings.
+Audit the release. `<tag>` is the release's tag. Each audit writes another audit record and evidence file. Where you audited this tag on [Load And Audit A Release](Load-And-Audit-A-Release.md) and it failed, start at List The Findings.
 
 PowerShell:
 
@@ -26,9 +26,9 @@ Bash:
 cm release audit <tag>
 ```
 
-The kit prints one row for a commit the release adds, then a `Result` line. A result of `pass` means no commit is a finding. Where you have audited or checked the release's database design, list the findings anyway, since a design finding is not in this result.
+The kit prints one row for a commit the release adds, then a `Result` line. A result of `pass` means no commit is a finding. Where you audited or checked the release's database design, list the findings anyway, since a design finding is not in this result.
 
-Where the release delivers an increment, also compare it with the increment's plan and list its files, with `cm release audit <tag> --iteration '<iteration-path>'` and `cm release contents <tag> --files`, as [Load And Audit A Release](Load-And-Audit-A-Release.md) shows. The requirements developer gives you the iteration path. Give the `Plan:` lines and the files list to the chief engineer, since the list of findings does not include them. Where the team plans no increment by iteration, leave the comparison out and tell the chief engineer so.
+Where the release delivers an increment, also compare it with the increment's plan and list its files, with `cm release audit <tag> --iteration '<iteration-path>'` and `cm release contents <tag> --files`. See [Load And Audit A Release](Load-And-Audit-A-Release.md). The requirements developer gives you the iteration path. Give the `Plan:` lines and the files list to the chief engineer, since the list of findings does not include them. Where the team plans no increment by iteration, leave the comparison out and tell the chief engineer so.
 
 ### List The Findings
 
@@ -46,7 +46,7 @@ Bash:
 cm governance findings <tag>
 ```
 
-The kit prints one row for a commit the audit flags, with `open` in the `Disposition` column. Where you have audited or checked the release's database design, it prints a row for each difference found too, with the difference's id in the `Commit` column. The last line reads `The release may not ship`, with the count of findings that are open or overdue.
+The kit prints one row for a commit the audit flags, with `open` in the `Disposition` column. Where you audited or checked the release's database design, it prints a row for each difference found too, with the difference's id in the `Commit` column. The last line reads `The release may not ship`, with the count of findings that are open or overdue.
 
 ### Assign The Findings
 
@@ -57,8 +57,8 @@ Record the owner before the cause is fixed and before the commit is accepted on 
 | Finding | Owner |
 | --- | --- |
 | A commit that a pull request brought | The developer who opened the pull request |
-| A commit pushed without a pull request | The person who pushed it, whom the server's Pushes page names, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows under Person Who Pushed. Where the Pushes page is not open to you, the commit's author, from the `Author` column of the branch list |
-| A design finding | The member of the DBA group who applies the release's scripts, as [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md) gives it |
+| A commit pushed without a pull request | The person who pushed it, whom the server's Pushes page names. See Person Who Pushed on [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md). Where the Pushes page is not open to you, the commit's author, from the `Author` column of the branch list |
+| A design finding | The member of the DBA group who applies the release's scripts. See [Apply The Scripts Of A Release](Apply-The-Scripts-Of-A-Release.md). |
 
 PowerShell:
 
@@ -72,7 +72,7 @@ Bash:
 cm governance assign <tag> <commit> --owner <owner> --due <day>
 ```
 
-The kit prints `Finding`, the commit, the tag, the owner, and the due date.
+The kit prints `Finding` with the commit and the tag. Then it gives the owner and the due date.
 
 ### Settle The Findings
 
@@ -81,8 +81,8 @@ The owner settles the finding. The table gives what the owner does for each kind
 | Finding | What the owner does | What you run |
 | --- | --- | --- |
 | A commit with a status the table under Check on [Load And Audit A Release](Load-And-Audit-A-Release.md) gives a fix for | Fixes the cause on the server, as that table says | The loads |
-| An `unauthorized` commit the chief engineer accepts on the branch | Brings you the decision | `cm governance settle`, as [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) shows, after the owner is recorded |
-| An `unauthorized` commit made before the rule | No fix. The commit is older than the rule | `cm governance control`, as [Record The Control Change](Record-The-Control-Change.md) shows, then the loads. The next list leaves the commit off |
+| An `unauthorized` commit the chief engineer accepts on the branch | Brings you the decision | `cm governance settle` after the owner is recorded. See [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md). |
+| An `unauthorized` commit made before the rule | No fix. The commit is older than the rule | `cm governance control`, then the loads. See [Record The Control Change](Record-The-Control-Change.md). The next list leaves the commit off |
 | A design finding whose id has `/audit/` | The fix [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md) gives under Check | The reading of the delivered database, then the audit |
 | A design finding whose id has `/check/` | The fix [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives under Check | The reading of the side that changed, then the comparison |
 
@@ -142,7 +142,7 @@ Bash:
 cm release confirm <tag> --by <name> --reason <reason>
 ```
 
-The kit prints `Baseline of`, the tag, `confirmed, by`, the name, and the commit. While a finding is open or overdue, it prints that the release may not ship with the count and the findings, leaves the store as it was, and exits 1. Where the tag is moved later, the confirmation reads withdrawn, and you confirm the release again. A release with no finding reads `The release may ship` at once, and still needs the confirmation, since the media build's release check and the promotion stop without it. Then declare the problems the release ships with, as [Declare The Problems A Release Ships With](Declare-The-Problems-A-Release-Ships-With.md) gives.
+The kit prints `Baseline of`, the tag, `confirmed, by`, the name, and the commit. While a finding is open or overdue, it prints that the release may not ship with the count and the findings, leaves the store as it was, and exits 1. Where the tag is moved later, the confirmation reads withdrawn, and you confirm the release again. A release with no finding reads `The release may ship` at once, and still needs the confirmation, since the media build's release check and the promotion stop without it. Then declare the problems the release ships with. See [Declare The Problems A Release Ships With](Declare-The-Problems-A-Release-Ships-With.md).
 
 ## Check
 
@@ -159,16 +159,16 @@ The baseline audit compares the changes authorized for the release with the chan
 
 | Disposition | Meaning |
 | --- | --- |
-| `open` | The audit flags the commit, or the last design audit or comparison found the difference, and no person has accepted it |
+| `open` | The audit flags the commit, or the last design audit or comparison found the difference, and no person accepted it |
 | `overdue` | The same, and its due date is before the day of the audit's `As of` time. The day is that of the earliest of the tag, work items, and code loads, so run all three to bring it up to today |
 | `accepted` | A named person accepted the finding, with a reason |
 | `resolved` | The audit does not flag the commit, or the last design audit or comparison does not find the difference, and the finding has an owner or an acceptance on record |
 
-The first release of a repository reaches the commit that started the repository, which no pull request could bring. In the `code` section's repository that commit reads `before control` once the control day is recorded, as [Record The Control Change](Record-The-Control-Change.md) shows. In a further repository, one the settings file names under `code.repositories`, the chief engineer accepts it with `cm governance accept`, as Record An Acceptance shows, and accepts the repository's other flagged commits the same way, each as a finding of the release that adds it. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges a further repository's commits.
+The first release of a repository reaches the commit that started the repository, which no pull request could bring. In the default repository that commit reads `before control` once the control day is recorded. See [Record The Control Change](Record-The-Control-Change.md). In another repository, one the settings file names under `code.repositories`, the chief engineer accepts it with `cm governance accept`, and accepts the repository's other flagged commits the same way, each as a finding of the release that adds it. See Record An Acceptance. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges another repository's commits.
 
 The findings are about the commits of the release and the approvals behind them, and the kit prints `The release may ship` on those alone. A release is ready when several commands agree, and [Governance](../Overviews/Governance.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
 
-Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them as [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md) shows. Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. [Governance](../Overviews/Governance.md) lists each report with the question it answers, under Trace Reports In An Audit.
+Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them. See [Produce The Trace Reports Of A Release](Produce-The-Trace-Reports-Of-A-Release.md). Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. [Governance](../Overviews/Governance.md) lists each report with the question it answers, under Trace Reports In An Audit.
 
 To see who approved and accepted what across the record, list the approvals.
 
@@ -210,5 +210,5 @@ cm governance accept <tag> <commit> --withdraw
 | `so the release adds no commit to it` | The tag after `--since` is on the release's own commit | Give a tag on an earlier commit the release was built on top of |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the tag | Run the tag load |
 | `No tags load has run; run cm record load tags` | The tag load has not run | Run the loads of work items, code, and tags |
-| `The tag <tag> is in <unnamed-repository>, which the settings file does not name; name it under code.repositories` | The tag's repository is not in the settings file, and the audit has no branch to judge it on. `cm release audit` exits 2. The findings, assign, and accept commands exit 2 too | Name the repository under `code.repositories`, as [Settings File](../Reference/Settings-File.md) describes, and run the command again |
+| `The tag <tag> is in <unnamed-repository>, which the settings file does not name; name it under code.repositories` | The tag's repository is not in the settings file, and the audit has no branch to judge it on. `cm release audit` exits 2. The findings, assign, and accept commands exit 2 too | Name the repository under `code.repositories`, and run the command again. See [Settings File](../Reference/Settings-File.md). |
 | `No commits of <repository> on <integration-branch> in the store; run cm record load code` | The code load has not read the branch of the repository the tag is in. `cm release audit` exits 2. The findings, assign, and accept commands exit 2 too | Run the code load, then run the command again |

@@ -255,7 +255,7 @@ DECISIONS = {
 
 
 def hint(command: str, repository: str | None) -> str:
-    """Return a command a message suggests, with the further repository it was run for."""
+    """Return a command a message suggests, with the other code repository it was run for."""
     return f"{command} --repository {repository}" if repository else command
 
 
@@ -488,13 +488,13 @@ def measured(
     return 0, "\n".join([head, table.render(rows)])
 
 
-def decisions(settings: settings_module.Settings, further: str = "") -> tuple[int, str]:
+def decisions(settings: settings_module.Settings, repository: str = "") -> tuple[int, str]:
     """Write the control day and the accepted commits to the file a build reads.
 
-    Outcomes: a further repository's file in a folder of its name, so each has its own.
+    Outcomes: another code repository's file in a folder of its name, so each has its own.
     """
     _branch(settings)
-    path = _guard(settings, lambda: settle.export(settings, settings.folder, now(), further))
+    path = _guard(settings, lambda: settle.export(settings, settings.folder, now(), repository))
     lines = [
         f"Decisions file: {path}",
         f"A build reads it as {settle.IN_A_BUILD} in its workspace folder",

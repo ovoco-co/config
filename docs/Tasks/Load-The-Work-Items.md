@@ -4,8 +4,8 @@ Load the project's work items into the store, with the history of their states. 
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them.
-- A personal access token for the server with the scope Work Items (Read). [Make A Personal Access Token](Make-A-Personal-Access-Token.md) gives the steps.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. [Workspace Start](../Administration/Workspace-Start.md) covers them.
+- A personal access token for the server with the scope Work Items (Read). [Tokens](../Administration/Tokens.md) gives the steps.
 
 ## Steps
 
@@ -109,8 +109,8 @@ The report's `New` line has `filled` with the count of revisions it filled. Run 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | This terminal has no token in that variable | Set the variable, as Set The Token gives |
-| `<collection> refused the credential (401)` | The token is wrong, has expired, or lacks the scope | Make a token with Work Items (Read) and set the variable again |
+| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | This terminal has no token in that variable | Set the variable. See Set The Token. |
+| `<collection> refused the credential (401)` | The token is wrong, expired, or lacks the scope | Make a token with Work Items (Read) and set the variable again |
 | `Could not reach <collection>` | The server is down, or the address in the settings file is wrong | Open the address in a browser, and correct the `collection` line |
 | `Settings file names no work_tracking.collection` | The settings file lacks the `work_tracking` section | Add the section |
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |

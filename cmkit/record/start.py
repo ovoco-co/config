@@ -45,7 +45,10 @@ class Difference:
     def __str__(self) -> str:
         """Return the line as start prints it."""
         has = "has no line" if self.found is None else f"has {self.found}"
-        return f"{SECTION[self.line]}.{self.line}: the file {has}, start was given {self.given}"
+        return (
+            f"{SECTION.get(self.line, 'code')}.{self.line}: the file {has},"
+            f" start was given {self.given}"
+        )
 
 
 @dataclass
@@ -57,6 +60,7 @@ class Planned:
     dry_run: bool
     sources: dict[str, str] = field(default_factory=dict)
     manual: dict[str, str] = field(default_factory=dict)
+    repositories: list[tuple[str, str, str]] = field(default_factory=list)
     made: list[str] = field(default_factory=list)
     kept: list[str] = field(default_factory=list)
     differences: list[Difference] = field(default_factory=list)
@@ -150,6 +154,38 @@ def values(given: dict[str, str | None]) -> dict[str, str]:
     return chosen
 
 
+def clones(
+    found: list[dict[str, tuple[str, str]]], paths: list[Path]
+) -> list[tuple[str, str, str]]:
+    """Return each clone's repository, integration branch, and folder, the first clone's first.
+
+    Outcomes: the repositories; Refused for a clone in another project than the first clone's,
+    or one that records no default branch.
+    """
+    listed: list[tuple[str, str, str]] = []
+    first = found[0]["project"][0] if found else ""
+    for values_found, path in zip(found, paths, strict=True):
+        project = values_found["project"][0]
+        if project != first:
+            raise Refused(
+                f"{path} is a clone of a repository in {project}; each clone has to be in"
+                f" {first}, the first clone's project"
+            )
+        name = values_found["repository"][0]
+        if any(settings_module.folded(name) == settings_module.folded(r) for r, _, _ in listed):
+            raise Refused(f"{path} is a second clone of {name}; give each repository one clone")
+        if "integration_branch" not in values_found:
+            raise Refused(f"{path} records no default branch; give --integration-branch")
+        listed.append(
+            (
+                values_found["repository"][0],
+                values_found["integration_branch"][0],
+                str(path.resolve()),
+            )
+        )
+    return listed
+
+
 def differences(chosen: dict[str, str], found: settings_module.Settings) -> list[Difference]:
     """Return each start line given whose value the file, as the kit reads it, states otherwise.
 
@@ -184,12 +220,25 @@ def _store_state(folder: Path) -> str:
     return "whole" if all(t.name in present for t in types.RECORD_TYPES) else "lacking"
 
 
+def more_differences(
+    repositories: list[tuple[str, str, str]], found: settings_module.Settings
+) -> list[Difference]:
+    """Return each repository after the first whose branch the file states otherwise, or lacks."""
+    result = []
+    for repository, branch, _ in repositories[1:]:
+        have = found.branch_of(repository)
+        if have != branch:
+            result.append(Difference(f"repositories.{repository}.integration_branch", have, branch))
+    return result
+
+
 def plan(
     folder: Path,
     chosen: dict[str, str],
     dry_run: bool,
     sources: dict[str, str] | None = None,
     manual: dict[str, str] | None = None,
+    repositories: list[tuple[str, str, str]] | None = None,
 ) -> Planned:
     """Check the values, the file, the store, and the folder, and return what start would make.
 
@@ -216,14 +265,18 @@ def plan(
         checked.setdefault("name", found.name)
         checked.setdefault("network", found.network)
     try:
-        settings_module.parse(settings_module.start_text(checked), path)
+        settings_module.parse(settings_module.start_text(checked, None, repositories), path)
     except errors as error:
         raise Refused(str(error)) from error
-    planned = Planned(folder, chosen, dry_run, dict(sources or {}), dict(manual or {}))
+    planned = Planned(
+        folder, chosen, dry_run, dict(sources or {}), dict(manual or {}), list(repositories or [])
+    )
     if not folder.exists():
         planned.made.append("folder")
     if found is not None:
-        planned.differences = differences(chosen, found)
+        planned.differences = differences(chosen, found) + more_differences(
+            planned.repositories, found
+        )
         planned.kept.append(settings_module.SETTINGS_FILE)
     else:
         planned.made.append(settings_module.SETTINGS_FILE)
@@ -244,7 +297,7 @@ def make(folder: Path, planned: Planned) -> store.Created | store.Existed | None
     folder.mkdir(exist_ok=True)
     wrote = None
     if settings_module.SETTINGS_FILE in planned.made:
-        text_of = settings_module.start_text(planned.values, planned.manual)
+        text_of = settings_module.start_text(planned.values, planned.manual, planned.repositories)
         wrote = settings_module.write_start(folder, text_of)
     if store.STORE_FILE not in planned.made:
         return None
@@ -280,6 +333,10 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
                 if line in planned.values:
                     source = planned.sources.get(line, GIVEN)
                     lines.append(f"  {line}: {planned.values[line]}, {source}")
+            lines += [
+                f"  repository: {name}, integration_branch {branch}, from its clone"
+                for name, branch, _ in planned.repositories[1:]
+            ]
             lines += [f"  manual.{name}: {value}" for name, value in planned.manual.items()]
         elif would:
             lines.append(f"Would create {part} with {count} record types")

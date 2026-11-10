@@ -209,6 +209,5 @@ def test_rows_for_a_repository_the_settings_file_lacks_are_refused_naming_it(
         listing.rows(s, folder, "Other")
     assert (type(refused.value).__name__, str(refused.value)) == (
         "UnknownRepository",
-        "Settings file names no repository Other; give code.repository or a name under"
-        " code.repositories",
+        "Settings file names no repository Other; list it under code.repositories",
     )

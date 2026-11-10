@@ -4,8 +4,8 @@ Register an approved revision of a controlled document, so the kit keeps a check
 
 ## Prerequisites
 
-- The kit installed on your computer, with its environment active in your terminal. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive has been tried.
+- The kit installed on your computer, with its environment active in your terminal. [Kit Installs](../Administration/Kit-Installs.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. [Record](../Overviews/Record.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
 - These commands need no token.
 - The approved revision's file in the library, in a folder this computer can read.
 - The revisions sheet, `document-revisions.csv`, from the configuration management lead, who writes it with CMDB-kit's `cmdb exchange write` from the configuration items. The sheet has a revision once the CMDB records the revision, its publish date, and where its file is in the library. For a revision the sheet lacks, give the lead those three. Where the team runs no CMDB-kit, you need a spreadsheet program to keep a sheet of your own in.
@@ -91,7 +91,7 @@ A revision stays registered once loaded. So a revision you registered from a she
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it, as [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) shows |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kit Installs](../Administration/Kit-Installs.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `Skipped: line 3 (no file <path>)` | The `File` cell names a file that is absent | Put the file in the library, or correct the path |
 | `Skipped: line 3 (date 10/01/2026 is not year-month-day)` | The date is written another way | Write it as `2026-10-01` |

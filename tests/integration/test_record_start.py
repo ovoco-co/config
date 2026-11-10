@@ -18,7 +18,7 @@ def folder() -> Path:
     named = os.environ.get("CM_ROUND_TRIP_WORKSPACE")
     if not named:
         pytest.skip("CM_ROUND_TRIP_WORKSPACE names no workspace folder")
-    # Bring the folder up to this kit's record types, as Apply A Model Change does after an install
+    # Bring the folder up to this kit's record types, as an upgrade does after an install
     assert cli.main(["--workspace", named, "record", "create"]) == 0
     return Path(named)
 

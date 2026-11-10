@@ -41,6 +41,18 @@ class RequiredReviewer:
     filename_patterns: tuple[str, ...] = ()
 
 
+REPOSITORY_LINES = ("integration_branch", "release_branch", "clone", "build")
+
+
+@dataclass(frozen=True)
+class RepositoryLines:
+    """A repository's own lines: its integration branch, release branch, and clone."""
+
+    integration_branch: str
+    release_branch: str = ""
+    clone: str = ""
+
+
 @dataclass(frozen=True)
 class Policies:
     """The branch policies the settings file states, with the values the kit relies on."""
@@ -186,6 +198,8 @@ class Settings:
     code_clone: str = ""
     tracked_files: TrackedFiles | None = None
     designs: dict[str, DesignDatabase] = field(default_factory=dict)
+    repository_lines: dict[str, RepositoryLines] = field(default_factory=dict)
+    code_tables: bool = False
 
     @property
     def change_type_field(self) -> str:
@@ -214,12 +228,27 @@ class Settings:
         wanted = folded(repository)
         return next((b for r, b in self.repositories() if folded(r) == wanted), None)
 
+    def release_branch_of(self, repository: str) -> str:
+        """Return a repository's release branch, its name matched as the store matches it.
+
+        Outcomes: the branch its own lines name; an empty text where it has none.
+        """
+        wanted = folded(repository)
+        return next(
+            (
+                lines.release_branch
+                for r, lines in self.repository_lines.items()
+                if folded(r) == wanted
+            ),
+            "",
+        )
+
     def as_code(self, repository: str | None) -> "Settings":
         """Return the settings with the repository named in the code section's place.
 
-        Outcomes: the settings as they are for no name or the code section's; for a further
+        Outcomes: the settings as they are for no name or the code section's; for another code
         repository, its name as the settings file spells it, its branch, the code section's
-        repository first among the further ones, and no release branch, which is the code
+        repository first among the others, and no release branch, which is the code
         section's repository's; SettingMissing for a name the file lacks.
         """
         if repository is None or (
@@ -229,22 +258,25 @@ class Settings:
         found = next((r for r, _ in self.repositories() if folded(r) == folded(repository)), None)
         if found is None:
             raise SettingMissing(
-                f"Settings file names no repository {repository}; give code.repository or a name"
-                " under code.repositories"
+                f"Settings file names no repository {repository}; list it under code.repositories"
             )
         rest = {r: b for r, b in self.repositories() if r != found}
+        own = self.repository_lines.get(found, RepositoryLines(self.more_repositories[found]))
         return replace(
             self,
             repository=found,
-            integration_branch=self.more_repositories[found],
-            release_branch="",
+            integration_branch=own.integration_branch,
+            release_branch=own.release_branch,
+            code_clone=own.clone,
             more_repositories=rest,
         )
 
     def require_repository(self) -> str:
         """Return the repository, or raise SettingMissing naming the absent code line."""
         if not self.repository:
-            raise SettingMissing("Settings file names no code.repository")
+            raise SettingMissing(
+                "Settings file lists no repository; add a table for each under code.repositories"
+            )
         if not self.integration_branch:
             raise SettingMissing("Settings file names no code.integration_branch")
         return self.repository
@@ -302,7 +334,12 @@ class Settings:
         if self.policies is None:
             raise SettingMissing(
                 "Settings file names no policies section; state the policies the branch has to"
-                " have, as the Settings File page gives them"
+                " have. See Policies Section on Settings File"
+            )
+        if not self.policies.build and self.code_tables:
+            raise SettingMissing(
+                f"Settings file names no code.repositories.{self.repository}.build; name the"
+                " pipeline that validates the repository's pull requests"
             )
         if not self.policies.build:
             raise SettingMissing(
@@ -352,6 +389,7 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "report_period_days",
         "unit_test_evidence",
         "clone",
+        "default",
     ),
     "intake": (
         "export_type",
@@ -468,7 +506,7 @@ def folded(name: str) -> str:
 
 
 def unique(repository: str, branch: str, more: dict[str, str]) -> dict[str, str]:
-    """Return the further repositories, refusing a repository or a branch named twice."""
+    """Return the other code repositories, refusing a repository or a branch named twice."""
     names = [repository, *more]
     for index, named in enumerate(names):
         if folded(named) in {folded(n) for n in names[:index]}:
@@ -508,10 +546,21 @@ START_LINES = (
 )
 
 
-def start_text(values: dict[str, str], manual: dict[str, str] | None = None) -> str:
-    """Return the settings file's text for the start lines and manual lines, one section each."""
+def start_text(
+    values: dict[str, str],
+    manual: dict[str, str] | None = None,
+    repositories: list[tuple[str, str, str]] | None = None,
+) -> str:
+    """Return the settings file's text for the start lines and manual lines, one section each.
+
+    Outcomes: a table under code.repositories for each repository, with its integration branch
+    and its clone where one is given, the repository and branch values the first; a default
+    line where there are two or more.
+    """
     sections: list[str] = []
     for section in dict.fromkeys(name for name, _ in START_LINES):
+        if section == "code":
+            continue
         lines = [
             f"{line} = {json.dumps(values[line], ensure_ascii=False)}\n"
             for name, line in START_LINES
@@ -519,6 +568,17 @@ def start_text(values: dict[str, str], manual: dict[str, str] | None = None) -> 
         ]
         if lines:
             sections.append(f"[{section}]\n" + "".join(lines))
+    listed = list(repositories or [])
+    if not listed and values.get("repository"):
+        listed = [(values["repository"], values.get("integration_branch", ""), "")]
+    if len(listed) > 1:
+        sections.append(f"[code]\ndefault = {json.dumps(listed[0][0], ensure_ascii=False)}\n")
+    for repository, branch, clone in listed:
+        lines = [f"integration_branch = {json.dumps(branch, ensure_ascii=False)}\n"]
+        if clone:
+            lines.append(f"clone = {json.dumps(clone, ensure_ascii=False)}\n")
+        name = json.dumps(repository, ensure_ascii=False)
+        sections.append(f"[code.repositories.{name}]\n" + "".join(lines))
     if manual:
         lines = [
             f"{name} = {json.dumps(value, ensure_ascii=False)}\n" for name, value in manual.items()
@@ -684,6 +744,7 @@ def parse(body: str, path: Path) -> Settings:
             text(section, lines, "delivered"),
             folders,
         )
+    code_form = _code_form(data, code, table, text)
     cm_database = text("warehouse", warehouse, "cm_database")
     out = text("output", output, "folder") or "output"
     if Path(out).is_absolute() or ".." in Path(out).parts:
@@ -706,7 +767,7 @@ def parse(body: str, path: Path) -> Settings:
         feature_type=text("intake", intake, "feature_type") or "Feature",
         field_map=pairs("intake.fields", table("fields", intake, "intake.")),
         categories=_categories(pairs("intake.categories", table("categories", intake, "intake."))),
-        repository=text("code", code, "repository") or None,
+        repository=code_form.repository or None,
         release_types=pairs("release.types", table("types", release, "release.")),
         release_blocking=texts("release", release, "blocking_categories"),
         release_blocking_levels=texts("release", release, "blocking_levels"),
@@ -726,8 +787,8 @@ def parse(body: str, path: Path) -> Settings:
         svd_distribution=text("svd", svd, "distribution"),
         svd_fields=texts("svd", svd, "fields"),
         svd_tailored_out=texts("svd", svd, "tailored_out"),
-        integration_branch=text("code", code, "integration_branch"),
-        release_branch=text("code", code, "release_branch"),
+        integration_branch=code_form.integration_branch,
+        release_branch=code_form.release_branch,
         team_lead_group=text("code", code, "team_lead_group") or "Team Leads",
         project_lead_group=text("code", code, "project_lead_group") or "Project Leads",
         report_period_days=period_days,
@@ -736,9 +797,11 @@ def parse(body: str, path: Path) -> Settings:
         else ["Build Engineers", "Configuration Management"],
         unit_test_evidence=text("code", code, "unit_test_evidence") or "unit test",
         more_repositories=unique(
-            text("code", code, "repository"),
-            text("code", code, "integration_branch"),
-            pairs("code.repositories", table("repositories", code, "code.")),
+            code_form.repository,
+            code_form.integration_branch,
+            code_form.more
+            if code_form.tables
+            else pairs("code.repositories", table("repositories", code, "code.")),
         ),
         withdrawn_states=withdrawn if "withdrawn_states" in tracking else ["Removed"],
         approvers=texts("work_tracking", tracking, "approvers"),
@@ -788,14 +851,145 @@ def parse(body: str, path: Path) -> Settings:
         )
         or "CM_WAREHOUSE_REBUILD_PASSWORD",
         document_contract=text("document", document, "contract"),
-        policies=_policies(data["policies"]) if "policies" in data else None,
-        code_clone=text("code", code, "clone"),
+        policies=code_form.policies,
+        code_clone=code_form.clone,
         tracked_files=_tracked(data["tracked_files"]) if "tracked_files" in data else None,
         designs=designs,
     )
+    made = replace(made, repository_lines=_lines_of(made, code_form), code_tables=code_form.tables)
     if made.policies is None or not made.policies.builds:
         return made
     return replace(made, policies=replace(made.policies, builds=_named(made, made.policies.builds)))
+
+
+@dataclass(frozen=True)
+class CodeForm:
+    """The repositories the code section lists, in either of its two forms."""
+
+    tables: bool
+    repository: str
+    integration_branch: str
+    release_branch: str
+    clone: str
+    more: dict[str, str]
+    lines: dict[str, RepositoryLines]
+    policies: "Policies | None"
+
+
+def _listing(names: list[str]) -> str:
+    """Return names joined with commas and a last "and"."""
+    if len(names) < 3:
+        return " and ".join(names)
+    return ", ".join(names[:-1]) + ", and " + names[-1]
+
+
+def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any) -> CodeForm:
+    """Read the code section's repositories, as tables of their own lines or in the earlier form.
+
+    Outcomes: the default repository's lines, the others' branches, each one's own lines, and the
+    policies with each table's build line; BadSettingsFile for a table with a line it does not
+    have or no integration branch, a default that names no table, two tables and no default, and
+    a table beside the lines of the earlier form.
+    """
+    listed = table("repositories", code, "code.")
+    raw_policies = data.get("policies")
+    if not any(isinstance(lines, dict) for lines in listed.values()):
+        if "default" in code:
+            raise BadSettingsFile(
+                "Settings file code.default names the default among the tables under"
+                " code.repositories, and the file lists none"
+            )
+        policies = _policies(raw_policies) if "policies" in data else None
+        return CodeForm(
+            False,
+            text("code", code, "repository"),
+            text("code", code, "integration_branch"),
+            text("code", code, "release_branch"),
+            text("code", code, "clone"),
+            {},
+            {},
+            policies,
+        )
+    for name, lines in listed.items():
+        if not isinstance(lines, dict):
+            raise BadSettingsFile(
+                f"Settings file code.repositories.{name} has to be a table of the repository's"
+                f" lines, written [code.repositories.{name}]"
+            )
+    for line in ("repository", "integration_branch", "release_branch", "clone"):
+        if line in code:
+            raise BadSettingsFile(
+                f"Settings file code.{line} is for a file that lists no repository tables; give"
+                " each repository's lines in its table under code.repositories"
+            )
+    if isinstance(raw_policies, dict):
+        for line in ("build", "builds"):
+            if line in raw_policies:
+                raise BadSettingsFile(
+                    f"Settings file policies.{line} is for a file that lists no repository"
+                    " tables; give each repository's pipeline on the build line of its table"
+                    " under code.repositories"
+                )
+    own: dict[str, RepositoryLines] = {}
+    builds: dict[str, str] = {}
+    for name, lines in listed.items():
+        section = f"code.repositories.{name}"
+        for key in lines:
+            if key not in REPOSITORY_LINES:
+                raise BadSettingsFile(f"Settings file has no line {section}.{key}")
+        branch = text(section, lines, "integration_branch")
+        if not branch:
+            raise BadSettingsFile(f"Settings file names no {section}.integration_branch")
+        own[str(name)] = RepositoryLines(
+            branch, text(section, lines, "release_branch"), text(section, lines, "clone")
+        )
+        if text(section, lines, "build"):
+            builds[str(name)] = text(section, lines, "build")
+    names = list(own)
+    named = text("code", code, "default")
+    if not named and len(names) > 1:
+        raise BadSettingsFile(
+            f"Settings file lists the repositories {_listing(names)} and no code.default; name"
+            " the one a command reads when --repository is left out"
+        )
+    default = next((n for n in names if folded(n) == folded(named or names[0])), None)
+    if default is None:
+        raise BadSettingsFile(
+            f"Settings file code.default names {named}, which code.repositories does not list"
+        )
+    policies = _policies(raw_policies) if "policies" in data else None
+    if builds:
+        policies = replace(
+            policies or Policies(),
+            build=builds.get(default, ""),
+            builds={n: b for n, b in builds.items() if n != default},
+        )
+    first = own[default]
+    return CodeForm(
+        True,
+        default,
+        first.integration_branch,
+        first.release_branch,
+        first.clone,
+        {n: lines.integration_branch for n, lines in own.items() if n != default},
+        own,
+        policies,
+    )
+
+
+def _lines_of(made: "Settings", form: CodeForm) -> dict[str, RepositoryLines]:
+    """Return each repository's own lines; in the earlier form the code section's alone has more."""
+    if form.tables:
+        return form.lines
+    found = {r: RepositoryLines(b) for r, b in made.more_repositories.items()}
+    if made.repository:
+        found = {
+            made.repository: RepositoryLines(
+                made.integration_branch, made.release_branch, made.code_clone
+            ),
+            **found,
+        }
+    return found
 
 
 def _named(made: Settings, builds: dict[str, str]) -> dict[str, str]:

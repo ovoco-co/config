@@ -4,7 +4,7 @@ Load the sheet of the shared services the team runs, and see which are near the 
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them. These commands need no token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. [Workspace Start](../Administration/Workspace-Start.md) covers them. These commands need no token.
 - The services sheet, `services.csv`. Where the team runs CMDB-kit, its `cmdb exchange write` writes the sheet from the configuration items into the folder you give it, as CMDB-kit's manual gives on Write The Exchange. The write leaves out a service with no owner in the CMDB, and names it. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
 - The facts of each service. You need its owner, its host, and its version. You also need the day its support ends and the names of the services it depends on.
 
@@ -63,7 +63,7 @@ The kit prints the report again, without the dry run line.
 
 ### List The Expiring Services
 
-List the services whose support has ended or ends soon.
+List the services whose support ended or ends soon.
 
 PowerShell:
 
@@ -77,7 +77,7 @@ Bash:
 cm service support
 ```
 
-The first line gives the time of the load. The table has one row for a service whose support has ended, or ends within 90 days of that load, with the days left. To look further ahead, add `--days` with a number. Use the number of days the team needs to plan and finish an upgrade, counted from the notice that a service's support ends, so the report names a service while there is still time to upgrade it.
+The first line gives the time of the load. The table has one row for a service whose support ended, or ends within 90 days of that load, with the days left. To look further ahead, add `--days` with a number. Use the number of days the team needs to plan and finish an upgrade, counted from the notice that a service's support ends, so the report names a service while there is still time to upgrade it.
 
 PowerShell:
 

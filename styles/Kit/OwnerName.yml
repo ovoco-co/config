@@ -1,0 +1,8 @@
+extends: existence
+message: "'%s' names the workspace owner. This repository does not carry that name."
+level: error
+ignorecase: false
+# The token is written as a character class so a sweep for the literal name cannot
+# rewrite this rule.
+tokens:
+  - '[O]voco[A-Za-z]*'

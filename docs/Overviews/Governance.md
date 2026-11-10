@@ -12,19 +12,19 @@ The findings command lists a release's findings, each with its disposition, and 
 
 ### Assign Command
 
-The assign command records a finding's owner and due date, as Due Date gives.
+The assign command records a finding's owner and due date. See Due Date.
 
 ### Accept Command
 
-The accept command records a named person's acceptance of a finding, as Accepted Finding gives.
+The accept command records a named person's acceptance of a finding. See Accepted Finding.
 
 ### Control Command
 
-The control command records the control point from which the rule governs the integration branch, as [Change](Change.md) gives under Control Point. Run with no control point, it prints the branch's policy in effect, a line for each part, as [Reports](../Reference/Reports.md) gives under Control Day.
+The control command records the control point from which the rule governs the integration branch. See Control Point on [Change](Change.md). Run with no control point, it prints the branch's policy in effect, a line for each part. See Control Day on [Reports](../Reference/Reports.md).
 
 ### Settle Command
 
-The settle command records an acceptance of flagged commits on the integration branch, as Commit Acceptance gives, and a report period, as Report Period gives.
+The settle command records an acceptance of flagged commits on the integration branch, and a report period. See Commit Acceptance. See Report Period.
 
 ### Settled Command
 
@@ -32,11 +32,11 @@ The settled command lists the acceptances, with the disposition of each.
 
 ### Close Command
 
-The close command closes a release whose audit is decided, as Closed Release gives.
+The close command closes a release whose audit is decided. See Closed Release.
 
 ### Measures Command
 
-The measures command counts how a release's commits arrived, how quickly flagged commits were settled, and whether the same departures recur, as [Reports](../Reference/Reports.md) gives under Governance Measures. With `--trend` it counts the flagged commits and findings across releases. The kit keeps when it first judged each commit flagged, and when it first read it passing after that.
+The measures command counts how a release's commits arrived, how quickly flagged commits were settled, and whether the same departures recur. See Governance Measures on [Reports](../Reference/Reports.md). With `--trend` it counts the flagged commits and findings across releases. The kit keeps when it first judged each commit flagged, and when it first read it passing after that.
 
 ### Decisions Command
 
@@ -48,7 +48,7 @@ The approvals command lists the approvals the store has from the other modules, 
 
 ### Repositories Read
 
-The control, settle, and close commands write records for the `code` section's integration branch alone, and the settled, measures, and decisions commands read that branch alone. The findings, assign, and accept commands work out a release's commit findings from the release audit, which judges the release on the integration branch of the repository its tag is in. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges a further repository's commits and how the chief engineer accepts them, and lists the repositories each command reads.
+The control, settle, and close commands write records for the default repository's integration branch alone, and the settled, measures, and decisions commands read that branch alone. The findings, assign, and accept commands work out a release's commit findings from the release audit, which judges the release on the integration branch of the repository its tag is in. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges another repository's commits and how the chief engineer accepts them, and lists the repositories each command reads.
 
 ## Baseline
 
@@ -58,7 +58,7 @@ The customer's baselines are outside the kit. They change only through the custo
 
 ### Closed Release
 
-A closed release is the team's internal baseline of its development line. The configuration management lead closes a release whose audit is decided, on the chief engineer's decision, as [Close An Audited Release](../Tasks/Close-An-Audited-Release.md) gives. The findings accepted at its audit become one acceptance.
+A closed release is the team's internal baseline of its development line. The configuration management lead closes a release whose audit is decided, on the chief engineer's decision. See [Close An Audited Release](../Tasks/Close-An-Audited-Release.md). The findings accepted at its audit become one acceptance.
 
 A closed release is tied to the commit its tag marks. The commits that commit reaches read `closed` where their own status does not pass, so from then on the gate judges only the commits after it. Closing a release changes no release audit.
 
@@ -74,11 +74,11 @@ A finding gets an owner and a due date, which the chief engineer names. A findin
 
 ### Resolved Finding
 
-A finding ends when its cause is fixed. The audit stops flagging the commit, or the next design audit or design check does not find the difference. The next list then shows the finding as `resolved` where it has an owner or an acceptance on record. A fixed finding with neither is off the list, and the record then does not show it was a finding. So record the owner first, as [Run The Baseline Audit](../Tasks/Run-The-Baseline-Audit.md) gives.
+A finding ends when its cause is fixed. The audit stops flagging the commit, or the next design audit or design check does not find the difference. The next list then shows the finding as `resolved` where it has an owner or an acceptance on record. A fixed finding with neither is off the list, and the record then does not show it was a finding. So record the owner first. See [Run The Baseline Audit](../Tasks/Run-The-Baseline-Audit.md).
 
 ### Accepted Finding
 
-A finding also ends when the chief engineer accepts it for the release, and the lead records the engineer's name and reason. An accepted finding does not stop that release. A flagged commit can instead be accepted on the branch, as Commit Acceptance gives, and the audit of that release and of each later one passes it.
+A finding also ends when the chief engineer accepts it for the release, and the lead records the engineer's name and reason. An accepted finding does not stop that release. A flagged commit can instead be accepted on the branch, and the audit of that release and of each later one passes it. See Commit Acceptance.
 
 ## Commit Acceptance
 
@@ -117,7 +117,7 @@ The kit runs a check at each point where an unapproved item could get through. T
 | Service requests | `cm service requests` | Does each request name a known service, and did the board approve each service change? |
 | Support report | `cm service support` | Has a shared service's support ended, or does it end within the warning the settings file gives? |
 
-A check exits 1 when it finds a difference, so a pipeline or a scheduled job can stop on it. A check reads the store, so have such a job run the loads first. A check run without a fresh load gives the answer it gave before, and its count of days stops at the loads it reads. The gate and the release audit each write an evidence file, as [Pipeline](Pipeline.md) gives under Evidence.
+A check exits 1 when it finds a difference, so a pipeline or a scheduled job can stop on it. A check reads the store, so have such a job run the loads first. A check run without a fresh load gives the answer it gave before, and its count of days stops at the loads it reads. The gate and the release audit each write an evidence file. See Evidence on [Pipeline](Pipeline.md).
 
 ### Trace Reports In An Audit
 
@@ -131,7 +131,7 @@ The release audit reads the commits and the approvals behind them, and none of A
 | What is the whole chain for each change, from the change request to the tests? | `cm status matrix <tag>` |
 | Which paragraph of a specification does each requirement trace up to? | `cm status parents <tag>` |
 
-`<tag>` is the release's tag. Produce the reports when the release's build has stored its ATC run. Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. [Produce The Trace Reports Of A Release](../Tasks/Produce-The-Trace-Reports-Of-A-Release.md) gives the steps.
+`<tag>` is the release's tag. Produce the reports when the release's build stored its ATC run. Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. [Produce The Trace Reports Of A Release](../Tasks/Produce-The-Trace-Reports-Of-A-Release.md) gives the steps.
 
 ## Release Readiness
 
@@ -155,9 +155,9 @@ A release is ready on the word of several commands together. The kit prints `The
 | Did a reviewed change ask for each change of the database's design? | `cm release design-audit <tag> --database <database>`, for each database | The first line ends `0 not requested, 0 not shown`, or `cm governance findings <tag>` lists each of its findings as `accepted` | A finding is not accepted, or the command stops with `No delivered reading` | 1 for a finding, and 2 for the stop |
 | Does each requirement of the release's build have a passing test? | `cm status test-trace <tag>`, where you run ATC | Each requirement reads `verified` | A requirement reads `failing` or `unverified`, or the report reads `No build of <tag> has been loaded` | 1 |
 
-A build can read `passed` on the `ATC` row while a requirement reads `failing` or `unverified` in the test trace, as [ATC](ATC.md) explains under Run Result. Where the pipeline runs the kit's gate after ATC's store step, the row also reads `passed` for a build the gate stopped, and the findings row and the release audit show the stop. [Run ATC In The Pull Request Build](../Tasks/Run-ATC-In-The-Pull-Request-Build.md) puts the gate before the store step.
+A build can read `passed` on the `ATC` row while a requirement reads `failing` or `unverified` in the test trace. See Run Result on [ATC](ATC.md). Where the pipeline runs the kit's gate after ATC's store step, the row also reads `passed` for a build the gate stopped, and the findings row and the release audit show the stop. [ATC](../Administration/ATC.md) puts the gate before the store step.
 
-The kit records a promotion decision while a finding is open. So the `Promotion` row can read `decided` while the findings row reads `The release may not ship`. When that happens, the configuration management lead tells the chief engineer, as [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md) gives.
+The kit records a promotion decision while a finding is open. So the `Promotion` row can read `decided` while the findings row reads `The release may not ship`. When that happens, the configuration management lead tells the chief engineer. See [Record Scan Results And The Promotion Decision](../Tasks/Record-Scan-Results-And-The-Promotion-Decision.md).
 
 ## Commands
 

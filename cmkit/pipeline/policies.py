@@ -368,7 +368,7 @@ def check(
         repository_id, _ = reader.repository(project, repository)
         if reader.ref(project, repository_id, branch) is None:
             raise NoBranch(
-                f"Repository {repository} has no branch {branch}; check code.integration_branch"
+                f"Repository {repository} has no branch {branch}; check its integration_branch line"
             )
         found = []
         for policy in configurations:

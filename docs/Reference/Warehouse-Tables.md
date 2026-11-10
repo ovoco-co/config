@@ -122,7 +122,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 ## ATC Measures
 
-`fact_atc_measure` has a row for each measure of each ATC run, from the export's `atc_measure` file, with the run's build and commit from its `atc_run` file. `cm pipeline collect` writes both. A measure is a number in one of the run's summary exports, named by the export's kind and the number's path in the export, as [Reports](Reports.md) gives under ATC Collection Report. A network, a workspace, a repository, a build, an attempt, a kind, a part, and a measure together name one row. An export without the `atc_measure` file leaves the table as it was. A measure reads by build, and by release through the commit its tag names.
+`fact_atc_measure` has a row for each measure of each ATC run, from the export's `atc_measure` file, with the run's build and commit from its `atc_run` file. `cm pipeline collect` writes both. A measure is a number in one of the run's summary exports, named by the export's kind and the number's path in the export. See ATC Collection Report on [Reports](Reports.md). A network, a workspace, a repository, a build, an attempt, a kind, a part, and a measure together name one row. An export without the `atc_measure` file leaves the table as it was. A measure reads by build, and by release through the commit its tag names.
 
 | Column | Value |
 | --- | --- |

@@ -1,12 +1,12 @@
 # Test Area
 
-Set up a test area beside Alpha's system, with folders of its own under `C:\cm-test`, a CM database of its own, and a project of its own on the server. A new wheel of a kit, or a new build of ATC, goes to the test project's builds first, and the system's builds take it once the test builds pass, as [Kit Upgrades](Kit-Upgrades.md) gives. The configuration management lead does this once, after [ATC](ATC.md). The test project's builds run on the system's agent. Its pull request build and ATC pipeline rehearse the builds Bravo runs, so a new wheel is tried on Alpha before it goes to Bravo in a transfer.
+Set up a test area beside Alpha's system, with folders of its own under `C:\cm-test`, a CM database of its own, and a project of its own on the server. A new wheel of a kit, or a new build of ATC, goes to the test project's builds first, and the system's builds take it once the test builds pass. See [Kit Upgrades](Kit-Upgrades.md). The configuration management lead does this once, after [ATC](ATC.md). The test project's builds run on the system's agent. Its pull request build and ATC pipeline rehearse the builds Bravo runs, so a new wheel is tried on Alpha before it goes to Bravo in a transfer.
 
 ## Prerequisites
 
 - The test area's CM database on the SQL Server, `<test-cm-database>`, which the DBA group makes. On Alpha it is the Test database, where the kits' service account may not create tables, so a DBA runs the table scripts.
 - A project of its own for the test area on the server, `<test-project>`, with a code repository, `<test-repository>`, which the collection's administrator makes.
-- A terminal opened as [Workspaces](Workspaces.md) gives.
+- A terminal set up for the kits. See [Workspaces](Workspaces.md).
 
 ## Values
 
@@ -117,7 +117,7 @@ Bash:
 cmdb start /c/cm-test/cmdb-workspace --server <sql-server> --database <test-cm-database> --network <network>
 ```
 
-The command prints `Started` and the folder, and each value it wrote. Then open `C:\cm-test\cmdb-workspace\settings.toml`, and add `authentication = "windows"` under `[database]`, as [Workspace Start](Workspace-Start.md) gives on Alpha.
+The command prints `Started` and the folder, and each value it wrote. Then open `C:\cm-test\cmdb-workspace\settings.toml`, and add `authentication = \"windows\"` under `[database]`, the same line Alpha's workspace has. See [Workspace Start](Workspace-Start.md).
 
 ### Build And Load The Test CM Tables (A)
 
@@ -188,5 +188,5 @@ Set up the test project as the system's, from the test workspace's filled copy, 
 | `settings.toml differs from the values given; nothing changed` | The test workspace was started before, with other values | Where the file's values are the test project's, go on. Otherwise correct each line it names |
 | `Cannot reach <test-cm-database> on <sql-server>:<sql-port>` | The DBA group has not made the database, or the sign-in has no access to it | Ask the DBA group for the database and the access |
 | `cmdb tables check` names statements the database lacks | The DBA has not run the script yet | Give the DBA the script, and check again after it is run |
-| The test workspace's filled copy names `C:\cm\kits\cm-wheels` | The test workspace's settings file lacks the `manual` lines | Add them as Name The Test Area In The Settings File gives, and fill the manual again |
+| The test workspace's filled copy names `C:\cm\kits\cm-wheels` | The test workspace's settings file lacks the `manual` lines | Add them, and fill the manual again. See Name The Test Area In The Settings File. |
 | The step `Install the kit from the wheel folder` of a test build reads `c:\cm\kits\cm-wheels` | The build ran before the test project's pipeline files named the test area's folder | Run the pipeline again, and read the newest run |

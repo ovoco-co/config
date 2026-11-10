@@ -4,10 +4,10 @@ Gather the facts that show one deliverable is ready. The kit checks whether it w
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. This command needs no token.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. This command needs no token.
 - The revisions sheet, the reviews sheet, and the submissions sheet, loaded. [Register A Document Revision](Register-A-Document-Revision.md), [Record A Document Review](Record-A-Document-Review.md), and [Record A Deliverable Submission](Record-A-Deliverable-Submission.md) cover them.
 - The deliverable's identifier, as the submissions sheet spells it, and its contract where the identifier is on more than one contract. The CDRL sheet's `Contract` column gives the contract number.
-- The CDRL list, loaded as [Record A Deliverable Submission](Record-A-Deliverable-Submission.md) gives. Without it the `CDRL` row reads `not checked`.
+- The CDRL list, loaded. See [Record A Deliverable Submission](Record-A-Deliverable-Submission.md). Without it the `CDRL` row reads `not checked`.
 
 ## Steps
 
@@ -27,7 +27,7 @@ Bash:
 cm status evidence <deliverable>
 ```
 
-The kit reads the deliverable on the contract the settings file names under `[document]`, or on any contract where it names none. The first line reads `Deliverable`, the identifier, its contract and delivery order where the submission has them, and the time of the submissions load, in UTC. The `Submission` row judges a due day against the day of that load on this computer's clock. Where the computer is not on UTC, the date in the first line can be a day off from that day. The table has one row for each piece of the evidence, with its state and a detail. The Check section lists the rows. The last line reads `Evidence:`, then the path of the file the kit wrote.
+The kit reads the deliverable on the contract the settings file names under `[document]`, or on any contract where it names none. The first line reads `Deliverable` and the identifier, with its contract and delivery order where the submission has them. It ends with the time of the submissions load, in UTC. The `Submission` row judges a due day against the day of that load on this computer's clock. Where the computer is not on UTC, the date in the first line can be a day off from that day. The table has one row for each piece of the evidence, with its state and a detail. The Check section lists the rows. The last line reads `Evidence:`, then the path of the file the kit wrote.
 
 For a deliverable on another contract, add `--contract <contract>`, where `<contract>` is that contract's number.
 
@@ -58,9 +58,9 @@ Keep the evidence file with the deliverable's records. It has the same rows, the
 | Row | State that is a gap | Task that closes it |
 | --- | --- | --- |
 | `Submission` | `overdue` | [Record A Deliverable Submission](Record-A-Deliverable-Submission.md), once the deliverable is submitted |
-| `Decision` | `disapproved` | Submit the deliverable again, and add a row for the new due day, as [Record A Deliverable Submission](Record-A-Deliverable-Submission.md) gives |
+| `Decision` | `disapproved` | Submit the deliverable again, and add a row for the new due day. See [Record A Deliverable Submission](Record-A-Deliverable-Submission.md). |
 | `Revision` | `not registered` | [Register A Document Revision](Register-A-Document-Revision.md) |
-| `Library copy` | `altered` or `missing` | Restore the registered file, as [Register A Document Revision](Register-A-Document-Revision.md) says under Failures |
+| `Library copy` | `altered` or `missing` | Restore the registered file. See Failures on [Register A Document Revision](Register-A-Document-Revision.md). |
 | `Reviews` | `no review` or `open comments` | [Record A Document Review](Record-A-Document-Review.md) |
 | `CDRL` | `not listed` | Where the CDRL list was loaded after the submissions sheet, load the submissions sheet again, so each deliverable takes its contract from the list. Otherwise correct the deliverable's contract in the submissions sheet and load it again, or ask the configuration management lead to add the CDRL to the CMDB and give you a new `cdrls.csv` |
 

@@ -15,7 +15,7 @@ The person who asks does the steps on the server. The configuration management l
 
 ### Create The Request
 
-On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project with no work item type of its own for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`, as [Settings File](../Reference/Settings-File.md) gives under Service Section.
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project with no work item type of its own for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`. See Service Section on [Settings File](../Reference/Settings-File.md).
 
 ### Title The Request
 
@@ -87,7 +87,7 @@ The two long text fields have not been typed into in the browser from this page.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section, as [Settings File](../Reference/Settings-File.md) shows |
+| `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section. See [Settings File](../Reference/Settings-File.md). |
 | `No services load has run; run cm service register <file>` | The register has not been loaded | Load it |
 | `No work-items load has run; run cm record load work-items` | The work item load has not run | Run the load |
 | The server answers 400 for the work item load, naming the service field | The `service_field` line names a field the server lacks | Correct the reference name of the field |

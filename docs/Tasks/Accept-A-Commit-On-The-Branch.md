@@ -1,6 +1,6 @@
 # Accept A Commit On The Branch
 
-Settle a commit the rule flags on the integration branch: correct it where its trace can be restored, and where it cannot, record an acceptance of it that the chief engineer approves, and give that decision to the builds. The configuration management lead does this when a branch check or a build flags a commit. A commit pushed without a pull request is the usual case for an acceptance; a commit whose change the product owner will not approve is another. One acceptance can cover a run of flagged commits, such as the commits of the weeks after control while the team learns to link its pull requests. Until each flagged commit is settled, the branch check exits 1, the gate stops each build of the branch, and a release audit that covers the commit fails. [Change](../Overviews/Change.md) explains the rule, and [Report For A Set Period](Report-For-A-Set-Period.md) covers a period in which the gate reports and does not stop.
+Settle a commit the rule flags on the integration branch: correct it where its trace can be restored, and where it cannot, record an acceptance of it that the chief engineer approves, and give that decision to the builds. The configuration management lead does this when a branch check or a build flags a commit. A commit pushed without a pull request is the usual case for an acceptance. A commit whose change the product owner will not approve is another. One acceptance can cover a run of flagged commits, such as the commits of the weeks after control while the team learns to link its pull requests. Until each flagged commit is settled, the branch check exits 1, the gate stops each build of the branch, and a release audit that covers the commit fails. [Change](../Overviews/Change.md) explains the rule, and [Report For A Set Period](Report-For-A-Set-Period.md) covers a period in which the gate reports and does not stop.
 
 An acceptance is the team's own disposition on its development line. It stands in for no deviation or waiver against the customer's baselines.
 
@@ -14,10 +14,10 @@ An acceptance is the team's own disposition on its development line. It stands i
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The settings file has the `code` section.
-- The work items and the code loaded, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows. Proposing a run reads the server's history, so it needs a token with the scope Code (Read), as [Make A Personal Access Token](Make-A-Personal-Access-Token.md) gives.
-- For an acceptance, the fields the chief engineer and you agree, in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form: the classification, `minor` or `major`, by the criteria of the program's CM plan; the justification; the cause; the corrective action, with its owner and due day. The chief engineer reads each commit's files on the server's commit page first, as [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) shows under Person Who Pushed.
-- The finding's owner recorded, where the commit is a finding of a release, as [Run The Baseline Audit](Run-The-Baseline-Audit.md) shows under Assign The Findings. The finding then reads `resolved` once the commit is accepted.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. The settings file has the `code` section.
+- The work items and the code loaded. See [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md). Proposing a run reads the server's history, so it needs a token with the scope Code (Read). See [Tokens](../Administration/Tokens.md).
+- For an acceptance, the fields the chief engineer and you agree, in the form [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form. The classification is `minor` or `major` by the criteria of the program's CM plan. The justification, the cause, and the corrective action with its owner and due day come next. The chief engineer reads each commit's files on the server's commit page first. See Person Who Pushed on [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md).
+- The finding's owner recorded, where the commit is a finding of a release. See Assign The Findings on [Run The Baseline Audit](Run-The-Baseline-Audit.md). The finding then reads `resolved` once the commit is accepted.
 
 ## Steps
 
@@ -43,7 +43,7 @@ Correct a commit first where its trace can be restored, so an acceptance covers 
 
 | Status | Correction |
 | --- | --- |
-| `unlinked` | The developer links the pull request to its Feature or parentless Bug, as [Link A Pull Request By Hand](Link-A-Pull-Request-By-Hand.md) shows |
+| `unlinked` | The developer links the pull request to its Feature or parentless Bug. See [Link A Pull Request By Hand](Link-A-Pull-Request-By-Hand.md). |
 | `unapproved` | The product owner approves the change, where they will |
 | `bypassed` | The product owner approves the change, and the team lead says why the policies were bypassed |
 
@@ -83,7 +83,7 @@ The kit prints `Acceptance A-1 proposed for`, the count of its commits, the bran
 
 ### Record The Chief Engineer's Decision
 
-Send the chief engineer the identifier and the evidence file. The chief engineer reads the list and gives you the decision in writing, as [Role Guide](../Overviews/Role-Guide.md) gives under Decision Form. Record it with the identifier. `<acceptance-id>` is the identifier the proposal printed, and `<name>` the chief engineer's name.
+Send the chief engineer the identifier and the evidence file. The chief engineer reads the list and gives you the decision in writing. See Decision Form on [Role Guide](../Overviews/Role-Guide.md). Record it with the identifier. `<acceptance-id>` is the identifier the proposal printed, and `<name>` the chief engineer's name.
 
 PowerShell:
 
@@ -101,7 +101,7 @@ The kit prints `Acceptance`, the identifier, the branch, `is approved by`, and t
 
 ### Bring The Decision To The Builds
 
-Give the decision to the builds, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives. Until the decisions file with the approved acceptance is on the integration branch, each build stops on the commits as before.
+Give the decision to the builds. See [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md). Until the decisions file with the approved acceptance is on the integration branch, each build stops on the commits as before.
 
 ### Follow The Corrective Action
 
@@ -147,11 +147,11 @@ Bash:
 cm governance settle <acceptance-id> --close --by <name> --reason <reason>
 ```
 
-Bring each of these to the builds as Bring The Decision To The Builds gives.
+Bring each of these to the builds. See Bring The Decision To The Builds.
 
-## Further Repositories
+## Each Repository
 
-For a commit on a further repository's integration branch, which the settings file names in its `code.repositories` section, add `--repository <further-repository>` to each `cm governance settle` and `cm governance settled` command on this page. Find the commit with `cm change list --repository <further-repository>`. Give the acceptance to that repository's builds as the Further Repositories section of [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives.
+The commands on this page work on the default repository's integration branch. For a commit on another repository's branch, add `--repository <repository>` to each `cm governance settle` and `cm governance settled` command, and find the commit with `cm change list --repository <repository>`. The repository's filled copy of this page has the option in place. Then bring the acceptance to that repository's builds. See Each Repository on [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md).
 
 ## Withdraw An Acceptance
 
@@ -169,13 +169,13 @@ Bash:
 cm governance settle <acceptance-id> --withdraw --by <name>
 ```
 
-A commit an earlier version of the kit accepted on its own is listed under the acceptances, and is withdrawn by its id in place of the identifier. Give the withdrawal to the builds as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives.
+A commit an earlier version of the kit accepted on its own is listed under the acceptances, and is withdrawn by its id in place of the identifier. Give the withdrawal to the builds. See [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md).
 
 ## Check
 
 List the branch again. Each commit the approved acceptance covers reads `accepted` in the `Status` column, and `accepted` counts as passing. The command exits 0 once each row passes. `cm change list --json` gives each row's own status beside it, and the acceptance that covers it.
 
-Once the file is on the integration branch, the commits read `accepted` in the builds as well, and the gate passes when the commit being built and the commits beneath it pass, as [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md) gives under Check. The build's log names the acceptance on its line `Acceptances:`.
+Once the file is on the integration branch, the commits read `accepted` in the builds as well, and the gate passes when the commit being built and the commits beneath it pass. See Check on [Bring The Decisions To The Builds](Bring-The-Decisions-To-The-Builds.md). The build's log names the acceptance on its line `Acceptances:`.
 
 ## Failures
 
@@ -192,7 +192,7 @@ Once the file is on the integration branch, the commits read `accepted` in the b
 | `<acceptance-id> is <disposition>; it cannot be approved` | The acceptance was disapproved or closed already | Propose a new acceptance |
 | `Give <acceptance-id> one of --approve` and the others | The identifier was given with no disposition | Add the disposition the chief engineer gave |
 | `has no acceptance to withdraw` | The commit has no acceptance of an earlier kit | Withdraw the acceptance by its identifier |
-| `Environment variable <token-variable> is not set` | Proposing a run reads the server | Set the token, as [Make A Personal Access Token](Make-A-Personal-Access-Token.md) gives |
+| `Environment variable <token-variable> is not set` | Proposing a run reads the server | Set the token. See [Tokens](../Administration/Tokens.md). |
 | `No commits of <repository> on <integration-branch> in the store; run cm record load code` | The list needs the loads | Run the loads |
 | `No work items in the store; run cm record load work-items` | The list needs the loads | Run the loads |
 | `unrecognized arguments`, then part of a value | A value with a space in it has no quotation marks round it | Put quotation marks round the value |

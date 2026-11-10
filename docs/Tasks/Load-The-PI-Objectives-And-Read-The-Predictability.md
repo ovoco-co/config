@@ -5,8 +5,8 @@ Load the release train's PI objectives into the store, and read each team's pred
 ## Prerequisites
 
 - The release train's objectives sheet for the increment, a CSV file whose layout [Status Files](../Reference/Status-Files.md) gives under Objectives Sheet. `<sheet>` on this page is its path.
-- The warehouse's tables built, and the terminal set up for the warehouse, as [Produce The Work Metrics](Produce-The-Work-Metrics.md) gives under Prerequisites.
-- The increment in the settings file's `work_tracking.increments` section with its iteration path, and its iteration's days set on the server, as [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) gives. The predictability names the objectives with no achieved value once that iteration's last day has passed.
+- The warehouse's tables built, and the terminal set up for the warehouse. See Prerequisites on [Produce The Work Metrics](Produce-The-Work-Metrics.md).
+- The increment in the settings file's `work_tracking.increments` section with its iteration path, and its iteration's days set on the server. See [Produce The Increment Commitment](Produce-The-Increment-Commitment.md). The predictability names the objectives with no achieved value once that iteration's last day passed.
 
 ## Steps
 
@@ -48,11 +48,11 @@ The report is the dry run's, without its `Dry run` line. The store keeps this lo
 
 ### Check The Warehouse Tables
 
-Check the warehouse's tables, as [Produce The Increment Commitment](Produce-The-Increment-Commitment.md) gives under Check The Warehouse Tables. A warehouse built before the kit kept the objectives lacks their table.
+Check the warehouse's tables. See Check The Warehouse Tables on [Produce The Increment Commitment](Produce-The-Increment-Commitment.md). A warehouse built before the kit kept the objectives lacks their table.
 
 ### Update The Warehouse
 
-Export the records with the `pi_objective` type among the types [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names, and load the facts, as [Load The Warehouse](Load-The-Warehouse.md) gives under Try The Fact Load and Load The Facts.
+Export the records with the `pi_objective` type among the types [Export The Records For The Warehouse](Export-The-Records-For-The-Warehouse.md) names, and load the facts. See Try The Fact Load and Load The Facts on [Load The Warehouse](Load-The-Warehouse.md).
 
 ### Read The Predictability
 
@@ -94,15 +94,15 @@ The table has the team's row, the rows of the teams under it, and the program's 
 
 The folder `output/reports` in the workspace folder has a file whose name starts with `status-predictability-`, then the time of the run. Its last column, `As of`, gives the time of the warehouse's facts load.
 
-`cm record load objectives` exits 0 when it reads every row, and 1 when it skips a row, which leaves the store unchanged. `cm status predictability` exits 0, or 1 when the increment's last day has passed and an objective has no achieved value. Load the sheet again with the values, then export and load the facts again. Either command exits 2 when it cannot run, with the message in the Failures table.
+`cm record load objectives` exits 0 when it reads every row, and 1 when it skips a row, which leaves the store unchanged. `cm status predictability` exits 0, or 1 when the increment's last day passed and an objective has no achieved value. Load the sheet again with the values, then export and load the facts again. Either command exits 2 when it cannot run, with the message in the Failures table.
 
 ## Failures
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `<sheet> has no <column> column` | The sheet's first row lacks a column the load needs | Add the column, as [Status Files](../Reference/Status-Files.md) gives |
+| `<sheet> has no <column> column` | The sheet's first row lacks a column the load needs | Add the column. See [Status Files](../Reference/Status-Files.md). |
 | `No file: <sheet>` | The path is misspelled | Give the sheet's path |
 | `Give the objectives sheet: cm record load objectives <sheet>` | No sheet was given | Give the sheet's path after `objectives` |
 | `The warehouse has no objectives of <increment>; load the sheet with cm record load objectives, export the records, and load the facts` | The objectives are not in the warehouse, or the name differs from the sheet's | Load and export as the steps give, and type the increment as the sheet gives it |
 | `fact_pi_objective: left as it was, since the export has no pi_objective records`, from the facts load | The export left out the `pi_objective` type | Export again with it, then load the facts |
-| No line names an objective with no achieved value though the increment has ended | The settings file names no iteration for the increment, or its iteration has no last day | Add the increment's line to the `work_tracking.increments` section, or set the iteration's days on the server, then load the work items and the warehouse again |
+| No line names an objective with no achieved value though the increment ended | The settings file names no iteration for the increment, or its iteration has no last day | Add the increment's line to the `work_tracking.increments` section, or set the iteration's days on the server, then load the work items and the warehouse again |

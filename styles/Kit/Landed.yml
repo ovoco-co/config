@@ -1,0 +1,14 @@
+extends: existence
+message: "'%s' is a picture. Say what wrote it, or what it was written to."
+level: error
+# Case sensitive on purpose. The lower case verb is the metaphor: a change lands,
+# a file lands, a commit lands. The capitalised word is a real thing the kits
+# writes about, being an aircraft landing in the capability taxonomy, the
+# `landedOn` attribute, and a commit message quoted by its own title.
+ignorecase: false
+link: WRITING.md
+tokens:
+  - 'land'
+  - 'lands'
+  - 'landed'
+  - 'landing'

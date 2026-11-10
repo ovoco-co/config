@@ -1,15 +1,15 @@
 # System Map
 
-A change goes through the configuration management system from the customer's change request to the warehouse. For each stage it gives the folder the files are in, the commands that move them on, and the tables those commands fill. The configuration management lead reads it filled with the workspace's values, as Your Values gives, and traces a change by it. [Records](Records.md) gives the columns of the store's tables, and [Warehouse Tables](Warehouse-Tables.md) the columns of the warehouse's.
+A change goes through the configuration management system from the customer's change request to the warehouse. For each stage it gives the folder the files are in, the commands that move them on, and the tables those commands fill. The configuration management lead reads it filled with the workspace's values, and traces a change by it. See Your Values. [Records](Records.md) gives the columns of the store's tables, and [Warehouse Tables](Warehouse-Tables.md) the columns of the warehouse's.
 
 ## Your Values
 
-[Fill The Manual With Your Values](../Tasks/Fill-The-Manual-With-Your-Values.md) writes this page with your values under each command. The settings file gives most of them. Give the rest on lines of the `manual` section.
+[Filled Manuals](../Administration/Filled-Manuals.md) writes this page with your values under each command. The settings file gives most of them. Give the rest on lines of the `manual` section.
 
 | Placeholder | What to give |
 | --- | --- |
 | `<export-folder>` | The folder the customer's change request exports arrive in |
-| `<clone-folder>` | Your clone of the code repository |
+| `<clone-folder>` | Your clone of a repository |
 | `<requirements-folder>` | The clone's folder of high level requirements, where ATC's converted files go |
 | `<media-folder>` | The folder of the release's media |
 | `<release-values-file>` | The release values sheet CMDB-kit's exchange writes |

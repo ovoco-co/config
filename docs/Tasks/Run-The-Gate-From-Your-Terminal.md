@@ -1,12 +1,12 @@
 # Run The Gate From Your Terminal
 
-Judge one commit of the integration branch, and the commits beneath it, the way a build does, from your own terminal. The configuration management lead does this to see what a build of that commit would do, before a release or when a build has stopped. [Pipeline](../Overviews/Pipeline.md) describes the gate.
+Judge one commit of the integration branch, and the commits beneath it, the way a build does, from your own terminal. The configuration management lead does this to see what a build of that commit would do, before a release or when a build stopped. [Pipeline](../Overviews/Pipeline.md) describes the gate.
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. The settings file has the `code` section.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. The settings file has the `code` section.
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable.
-- No `cm-decisions.json` in the workspace folder. The gate copies that file's decisions into the folder's store in place of the ones there, and they stay after the file is gone, so an old copy removes a control day or an acceptance you recorded since. Where a run read such a file, record the day and the acceptances again, as [Record The Control Change](Record-The-Control-Change.md) and [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md) show.
+- No `cm-decisions.json` in the workspace folder. The gate copies that file's decisions into the folder's store in place of the ones there, and they stay after the file is gone, so an old copy removes a control day or an acceptance you recorded since. Where a run read such a file, record the day and the acceptances again. See [Record The Control Change](Record-The-Control-Change.md) and [Accept A Commit On The Branch](Accept-A-Commit-On-The-Branch.md).
 
 ## Steps
 
@@ -59,4 +59,4 @@ In PowerShell, `$LASTEXITCODE` has the exit code after the command. In Bash, `ec
 | `Give eight characters or more of the commit` | The id given is shorter than eight characters | Copy the id from `cm change list` |
 | `Commit <sha> matches <count> commits on <integration-branch>` | The eight or more characters given begin more than one commit's id | Give more of the id |
 | `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | The terminal has no token in that variable | Set the variable, as the prerequisites say |
-| `refused the credential (401)` | The token has expired or is mistyped | Make a new token on the server and set the variable again |
+| `refused the credential (401)` | The token expired or is mistyped | Make a new token on the server and set the variable again |

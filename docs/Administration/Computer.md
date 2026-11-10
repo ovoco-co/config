@@ -1,12 +1,12 @@
 # Computer
 
-Get a Windows computer ready for the kits and ATC. You install the programs the kits rely on, check that a terminal finds them, set up Git and PowerShell, make the folders the work goes in, and clone the kits and the code repository. The configuration management lead does this once on each computer that runs the kits. On Alpha this is the first page. On Bravo it comes after the receiver has copied and checked the files of the first transfer, as [Closed Network Files](Closed-Network-Files.md) gives, since the installers are among them. A developer does the programs, Git, and the code repository's clone, and needs no kit. A build agent is set up on [Build Agent](Build-Agent.md).
+Get a Windows computer ready for the kits and ATC. You install the programs the kits rely on, check that a terminal finds them, set up Git and PowerShell, make the folders the work goes in, and clone the kits and each repository. The configuration management lead does this once on each computer that runs the kits. On Alpha this is the first page. On Bravo it comes after the receiver copied and checked the files of the first transfer, since the installers are among them. See [Closed Network Files](Closed-Network-Files.md). A developer does the programs, Git, and the repository's clone, and needs no kit. A build agent is set up on [Build Agent](Build-Agent.md).
 
 ## Programs
 
 | Program | Used for | Installer |
 | --- | --- | --- |
-| Python 3.12 or later | The kits and ATC run on it | The Windows installer from the Python project, a file with a name like `python-3.12.10-amd64.exe`. On a computer that runs ATC, install the Python version ATC's wheel folder was downloaded for, since some of the packages ATC needs are built for one version alone. On a network with no internet, the installer comes in as [Closed Network Files](Closed-Network-Files.md) gives. Leave the option that installs the `py` launcher selected. The launcher is the `py` command, which starts the Python you installed |
+| Python 3.12 or later | The kits and ATC run on it | The Windows installer from the Python project, a file with a name like `python-3.12.10-amd64.exe`. On a computer that runs ATC, install the Python version ATC's wheel folder was downloaded for, since some of the packages ATC needs are built for one version alone. On a network with no internet, the installer comes in. See [Closed Network Files](Closed-Network-Files.md). Leave the option that installs the `py` launcher selected. The launcher is the `py` command, which starts the Python you installed |
 | Git | Clones and commits | The Git for Windows installer, a file with a name like `Git-2.53.0-64-bit.exe`. Accept its defaults |
 | Git Bash | The `Bash:` blocks of this manual | It comes with Git for Windows |
 | Git Large File Storage | Repositories that keep large files outside the history | It comes with Git for Windows. Its command is `git lfs` |
@@ -30,11 +30,11 @@ Type each value in place of its placeholder, without the angle brackets.
 | `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` |
 | `<collection>` | The address of the collection on Azure DevOps Server, such as `https://<server>/DefaultCollection` |
 | `<project>` | The project the work items and the code are in |
-| `<repository>` | The code repository |
+| `<repository>` | Each of the team's repositories, one clone for each |
 
 ## Folder Layout
 
-The manuals take these folders as the default. A folder placeholder that no line of a settings file gives fills from this table, so a filled manual names these folders where you keep them. To keep another layout, use your own folders in place of these, and give each one a line in the `manual` section of each settings file, as [Filled Manuals](Filled-Manuals.md) gives. Keep the workspace folders outside the clones, so that Git does not offer a store for a commit. Keep the folders on a disk of the computer. A folder on a network drive, or one that a file sync program copies elsewhere, slows Git down and can lock the kit's store.
+The manuals take these folders as the default. A folder placeholder that no line of a settings file gives fills from this table, so a filled manual names these folders where you keep them. To keep another layout, use your own folders in place of these, and give each one a line in the `manual` section of each settings file. See [Filled Manuals](Filled-Manuals.md). Keep the workspace folders outside the clones, so that Git does not offer a store for a commit. Keep the folders on a disk of the computer. A folder on a network drive, or one that a file sync program copies elsewhere, slows Git down and can lock the kit's store.
 
 | Folder | Contents | Placeholder |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The manuals take these folders as the default. A folder placeholder that no line
 | `C:\cm\env\kit-env` | The Python environment cm-kit runs in | `<kit-env>` |
 | `C:\cm\env\atc-env` | The Python environment ATC runs in | `<atc-env>` |
 | `C:\cm\env\cmdb-env` | The Python environment CMDB-kit runs in | `<cmdb-env>` |
-| `C:\cm\projects` | The code repository's clone and the two workspaces | `<projects-folder>` |
+| `C:\cm\projects` | Each repository's clone and the two workspaces | `<projects-folder>` |
 | `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
 | `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
@@ -202,7 +202,7 @@ PowerShell lists the folders. Bash prints no line.
 
 ### Clone The Kits (A)
 
-Clone cm-kit, CMDB-kit, and the additions to ATC into the folders of the layout. Where you keep the clones in other folders, give each a line in the `manual` section of cm-kit's settings file, as [Filled Manuals](Filled-Manuals.md) gives, so each later page names the folder you cloned into. Where a kit is cloned already, skip its line. Bravo has no clone of the kits, since it installs them from wheel folders.
+Clone cm-kit, CMDB-kit, and the additions to ATC into the folders of the layout. Where you keep the clones in other folders, give each a line in the `manual` section of cm-kit's settings file, so each later page names the folder you cloned into. See [Filled Manuals](Filled-Manuals.md). Where a kit is cloned already, skip its line. Bravo has no clone of the kits, since it installs them from wheel folders.
 
 PowerShell:
 
@@ -260,9 +260,9 @@ git -C <atc-source> tag -l "v<atc-release>*"
 
 The fetch prints `[new tag]` and the tag for each tag your copy lacked, and the list names `v<atc-release>` and `v<atc-build>`.
 
-### Clone The Code Repository (A/B)
+### Clone Each Repository (A/B)
 
-Clone the code repository the kit reads and the builds check out. The clone is for the tasks that work in the repository's files on this computer: the delivery bundle is made from it, the decisions file is committed in it, and the developer's and the pipeline engineer's work is committed in it. The loads and the reports read the server and the workspace folder, and no clone.
+Clone each of the team's repositories, once for each, with its name in place of `<repository>`. The kit reads each, and the builds check each out. A clone is for the tasks that work in the repository's files on this computer: the delivery bundle is made from it, the decisions file is committed in it, and the developer's and the pipeline engineer's work is committed in it. The loads and the reports read the server and the workspace folder, and no clone.
 
 PowerShell:
 
@@ -276,9 +276,9 @@ Bash:
 git clone <collection>/<project>/_git/<repository> /c/cm/projects/<repository>
 ```
 
-Git prints `Cloning into '<repository>'...`, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git, and the clone keeps no token.
+Git prints `Cloning into '<repository>'...`, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, and the clone keeps no token. See Token For Git on [Server Connection Faults](../Reference/Server-Connection-Faults.md).
 
-Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file, as [Developer Guide](../Overviews/Developer-Guide.md) gives under Branch Checkout.
+Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout on [Developer Guide](../Overviews/Developer-Guide.md).
 
 ## Execution Policy By Window
 
@@ -304,7 +304,7 @@ The other way needs no script. Run a kit by its full path, such as `<kit-env>\Sc
 
 ## Check
 
-Open a PowerShell window you have not used, and a Git Bash window. In each, `py --version`, `git --version`, and `git lfs version` print a version. `C:\cm` has the folders `kits`, `env`, `projects`, and `evidence`. On Alpha, `C:\cm\kits` has the clones of cm-kit, CMDB-kit, the additions, and ATC's source. This command in the code repository's clone prints the branch you are on.
+Open a PowerShell window you have not used, and a Git Bash window. In each, `py --version`, `git --version`, and `git lfs version` print a version. `C:\cm` has the folders `kits`, `env`, `projects`, and `evidence`. On Alpha, `C:\cm\kits` has the clones of cm-kit, CMDB-kit, the additions, and ATC's source. This command in the repository's clone prints the branch you are on.
 
 PowerShell:
 
@@ -319,6 +319,10 @@ git -C /c/cm/projects/<repository> status
 ```
 
 Git prints `On branch`, then the branch's name, then whether the clone is up to date with the server.
+
+## Untested
+
+The installs of Python and Git, and the command that sets the policy for your account, have not run from this page. An install of both programs, then this page from Install The Programs on an account whose policy is `Restricted`, proves them.
 
 ## Failures
 

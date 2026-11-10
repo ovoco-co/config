@@ -1,0 +1,10 @@
+extends: existence
+message: "'%s' hides the subject. Name what does read it, or what should."
+level: warning
+ignorecase: true
+link: WRITING.md
+tokens:
+  - 'nothing'
+  - 'anything'
+  - 'something'
+  - 'everything'

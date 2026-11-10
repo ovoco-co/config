@@ -4,9 +4,9 @@ List the components and interfaces a change touched, and write their names to a 
 
 ## Prerequisites
 
-- The workspace folder with its settings file and store, and the terminal in that folder. [Install The Kit From A Folder](Install-The-Kit-From-A-Folder.md) says under Later Terminals what a terminal you open later needs. [Set Up The Settings File](Set-Up-The-Settings-File.md) covers them.
+- The workspace folder with its settings file and store, and the terminal in that folder. [Workspaces](../Administration/Workspaces.md) says what a terminal you open later needs. [Workspace Start](../Administration/Workspace-Start.md) covers them.
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. [Load The Work Items](Load-The-Work-Items.md) shows how to set the variable.
-- The file to component map and the interfaces sheet, loaded, as [Fix The File To Component Map](Fix-The-File-To-Component-Map.md) covers. The database designer loads both before the first excerpt, which comes before the first release's check of the component lists. Until they are loaded, `cm excerpt check` reads `not produced` for each change.
+- The file to component map and the interfaces sheet, loaded. See [Fix The File To Component Map](Fix-The-File-To-Component-Map.md). The database designer loads both before the first excerpt, which comes before the first release's check of the component lists. Until they are loaded, `cm excerpt check` reads `not produced` for each change.
 - The id of the change, which is a Feature or a Bug with no parent.
 
 ## Steps
@@ -115,11 +115,11 @@ The kit prints the table again, with the marked row's `Note` filled in, and the 
 
 ### Send The Names File
 
-Send the newest names file to the systems engineering lead, who extracts those components and interfaces from the architecture model as an excerpt. The file names an interface and not the component on each side, so send the interfaces sheet with it where the systems engineering lead needs the sides. Where the file has to cross to another network, move it as [Request And Record A Transfer](Request-And-Record-A-Transfer.md) shows.
+Send the newest names file to the systems engineering lead, who extracts those components and interfaces from the architecture model as an excerpt. The file names an interface and not the component on each side, so send the interfaces sheet with it where the systems engineering lead needs the sides. Where the file has to cross to another network, move it. See [Request And Record A Transfer](Request-And-Record-A-Transfer.md).
 
 ## Check
 
-`cm excerpt components` exits 0 when each file fits a pattern. It exits 1 when the `Unmapped files` line names a file. Fix the map for that file, as [Fix The File To Component Map](Fix-The-File-To-Component-Map.md) shows, and list the components again.
+`cm excerpt components` exits 0 when each file fits a pattern. It exits 1 when the `Unmapped files` line names a file. Fix the map for that file, and list the components again. See [Fix The File To Component Map](Fix-The-File-To-Component-Map.md).
 
 Before a release ships, check its changes. `<tag>` is the release's tag.
 

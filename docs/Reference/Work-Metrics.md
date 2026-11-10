@@ -1,6 +1,6 @@
 # Work Metrics
 
-Each work metric `cm status metrics` prints has a measurement specification below. A specification starts with the question the metric answers and the people who ask it. It says what the kit counts and how it works out the figure. It ends with how to read the figure and the role that owns the metric. The configuration management lead produces the metrics, as [Produce The Work Metrics](../Tasks/Produce-The-Work-Metrics.md) gives, and hands them to the readers each specification names. [Reports](Reports.md) explains the lines and columns under Work Metrics Report.
+Each work metric `cm status metrics` prints has a measurement specification below. A specification starts with the question the metric answers and the people who ask it. It says what the kit counts and how it works out the figure. It ends with how to read the figure and the role that owns the metric. The configuration management lead produces the metrics, and hands them to the readers each specification names. See [Produce The Work Metrics](../Tasks/Produce-The-Work-Metrics.md). [Reports](Reports.md) explains the lines and columns under Work Metrics Report.
 
 ## Counting Rules
 
@@ -309,7 +309,7 @@ The days are counted as the work metrics count them, under Counting Rules above.
 | Counted | Each submission due within the days, its due day, and its submitted day |
 | Figure | The submissions made on or before their due day over those due, as a share with three decimals, with the two counts |
 | Reading | 1.000 is expected. Each late or overdue deliverable is named. Read it beside acceptance, since a deliverable sent on time and sent back is not delivered |
-| Data check | A submission not yet due is not counted. One with no submitted day whose due day has passed by the day of the last facts load is overdue, and counts as late |
+| Data check | A submission not yet due is not counted. One with no submitted day whose due day passed by the day of the last facts load is overdue, and counts as late |
 | Owner | The configuration management lead |
 | Review | Once a program increment, with the other metrics |
 

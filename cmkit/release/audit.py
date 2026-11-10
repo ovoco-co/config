@@ -116,7 +116,7 @@ def rows(
         known = [row for row in on_branch if row[0] in added]
         hotfixes: set[int] = set()
         merged: set[int] = set()
-        released = settings.release_branch if repository == settings.repository else ""
+        released = settings.release_branch_of(repository)
         if released:
             known += [
                 tuple(row)

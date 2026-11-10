@@ -1,20 +1,20 @@
 # Apply The Scripts Of A Release
 
-Apply the database scripts a release brings to the delivered database, at the release's tag, so the configuration management lead's reading of that database at the tag shows the release's design. A member of the DBA group does this when a release is tagged, before the lead reads the databases at the tag, and tells the lead when it is done. The design database took each script when its pull request completed, as [Make A Database Change](Make-A-Database-Change.md) shows. [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives the lead's readings, and [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md) the audit that credits each change to its Feature.
+Apply the database scripts a release brings to the delivered database, at the release's tag, so the configuration management lead's reading of that database at the tag shows the release's design. A member of the DBA group does this when a release is tagged, before the lead reads the databases at the tag, and tells the lead when it is done. The design database took each script when its pull request completed. See [Make A Database Change](Make-A-Database-Change.md). [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives the lead's readings, and [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md) the audit that credits each change to its Feature.
 
 ## Prerequisites
 
 - The release's tag, `<tag>`, which the configuration management lead gives you when the release is tagged, and the tag of the release before, `<earlier-tag>`, whose scripts the delivered database has. [Tag A Release](Tag-A-Release.md) says who tags a release.
-- A clone of the repository, and Git on your computer, with a credential for the fetch, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) gives under Token For Git.
-- The database's folder in the repository, `<scripts-folder>`, as [Make A Database Change](Make-A-Database-Change.md) gives under Prerequisites.
-- The delivered database, `<delivered-database>`, on the SQL Server `<design-server>` at the port `<sql-port>`, which the group named for the lead's settings file as [Role Guide](../Overviews/Role-Guide.md) gives under DBA Group. A login that can change the database's objects, `<sql-user>`, and `sqlcmd` on your computer, which the SQL Server command line tools install.
+- A clone of the repository, and Git on your computer, with a credential for the fetch. See Token For Git on [Server Connection Faults](../Reference/Server-Connection-Faults.md).
+- The database's folder in the repository, `<scripts-folder>`. See Prerequisites on [Make A Database Change](Make-A-Database-Change.md).
+- The delivered database, `<delivered-database>`, on the SQL Server `<design-server>` at the port `<sql-port>`, which the group named for the lead's settings file. See DBA Group on [Role Guide](../Overviews/Role-Guide.md). A login that can change the database's objects, `<sql-user>`, and `sqlcmd` on your computer, which the SQL Server command line tools install.
 - A delivered database that has the scripts of the release before and no later script. The database takes a release's scripts at the tag and no other, so the lead's reading at each tag shows one release's changes. Where the database has this release's scripts already and the lead has no reading at the release before, Return To An Earlier Release below takes the database back before the lead reads it.
 
 ## Steps
 
 ### Fetch The Tag
 
-Fetch the tag from the server. The first line turns the token in `CM_TOKEN` into the header Git sends, as [Server Connection Faults](../Reference/Server-Connection-Faults.md) shows under Token For Git. Where your token is in a variable of another name, write that name in place of `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
+Fetch the tag from the server. The first line turns the token in `CM_TOKEN` into the header Git sends. See Token For Git on [Server Connection Faults](../Reference/Server-Connection-Faults.md). Where your token is in a variable of another name, write that name in place of `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
 
 PowerShell:
 
@@ -48,7 +48,7 @@ Bash:
 git diff --name-only <earlier-tag> <tag> -- <scripts-folder>
 ```
 
-Git prints one path a line, from the top of the repository, in name order. A release that brought no script prints no line, and the database is at the tag as it is; go on to Tell The Lead.
+Git prints one path a line, from the top of the repository, in name order. A release that brought no script prints no line, and the database is at the tag as it is. Go on to Tell The Lead.
 
 ### List The Scripts At The Tag
 
@@ -120,7 +120,7 @@ Record each application on the script's Feature, which is the Feature the script
 
 ### Tell The Lead
 
-Tell the configuration management lead that the delivered database is at the tag. The lead reads both databases at the tag, as [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives it, and tells you when the readings are kept. Apply no script to either database before that word, since a reading taken after a later script credits the next release's change to this one.
+Tell the configuration management lead that the delivered database is at the tag. The lead reads both databases at the tag, and tells you when the readings are kept. See [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md). Apply no script to either database before that word, since a reading taken after a later script credits the next release's change to this one.
 
 ## Check
 
@@ -128,11 +128,11 @@ The lead's reading of the delivered database at the tag prints the counts with t
 
 ## Return To An Earlier Release
 
-The lead's audit of a release compares the delivered database's readings at the release and at the release before, as [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md) gives under Prerequisites. Where the database has this release's scripts and the lead has no reading at the release before, take the database back to the release before in these steps, so the lead reads it there, and then apply the scripts again. Apply no other script to either database until the lead says the readings are kept. One case has no return. Where the release before leaves no table in the delivered database, the kit cannot read it, so leave the database as it is and tell the lead; the audit then begins at the next release.
+The lead's audit of a release compares the delivered database's readings at the release and at the release before. See Prerequisites on [Audit The Database Design Of A Release](Audit-The-Database-Design-Of-A-Release.md). Where the database has this release's scripts and the lead has no reading at the release before, take the database back to the release before in these steps, so the lead reads it there, and then apply the scripts again. Apply no other script to either database until the lead says the readings are kept. One case has no return. Where the release before leaves no table in the delivered database, the kit cannot read it, so leave the database as it is and tell the lead. The audit then begins at the next release.
 
 ### Read The Release Scripts
 
-List the scripts the release brings, as List The Release Scripts shows, and read each one's text at the tag with `git show <tag>:<script>`, to see the objects it makes.
+List the scripts the release brings, and read each one's text at the tag with `git show <tag>:<script>`, to see the objects it makes. See List The Release Scripts.
 
 ### Drop The Objects
 
@@ -146,7 +146,7 @@ The tool prints no line for a statement that succeeds. For a column, a key, a fu
 
 ### Tell The Lead About The Earlier Release
 
-Tell the configuration management lead that the delivered database is at the tag of the release before. The lead reads it there, as [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md) gives it, and tells you when the reading is kept.
+Tell the configuration management lead that the delivered database is at the tag of the release before. The lead reads it there, and tells you when the reading is kept. See [Read And Compare The Database Designs](Read-And-Compare-The-Database-Designs.md).
 
 ### Apply The Scripts Again
 
@@ -156,9 +156,9 @@ Apply the release's scripts again, from Fetch The Tag to Tell The Lead, and writ
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `fatal: bad revision '<tag>'`, or `fatal: Not a valid object name <tag>` | The clone lacks the tag | Fetch the tags, as Fetch The Tag shows, and check the tag's name with the lead |
+| `fatal: bad revision '<tag>'`, or `fatal: Not a valid object name <tag>` | The clone lacks the tag | Fetch the tags, and check the tag's name with the lead. See Fetch The Tag. |
 | `fatal: path '<script>' does not exist in '<tag>'` | The path is not a file at the tag | Type the path as the list printed it |
 | `Msg 2714`, then `There is already an object named` and the object's name | The script was applied to the database before | Read the Feature's comments for the earlier application, and leave the script out |
 | `Msg 208`, then `Invalid object name` and the object's name | The script changes a table that a script later in name order makes | Apply the script that makes the table, then this one, and have the files renamed through a pull request so that name order is the order they run in |
-| `Login failed for user`, then the login's name | The password is wrong, or `SQLCMDPASSWORD` is not set | Set the variable, as Set The Password shows |
+| `Login failed for user`, then the login's name | The password is wrong, or `SQLCMDPASSWORD` is not set | Set the variable. See Set The Password. |
 | The lead's audit reads a request of the release `not shown` | A script of the release was not applied before the lead read the database | Apply it, write the comment, and ask the lead to read the delivered database at the tag again |

@@ -8,8 +8,8 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set` | The terminal has no personal access token | Set the variable, as [Make A Personal Access Token](../Tasks/Make-A-Personal-Access-Token.md) shows |
-| `<collection> refused the credential (401)` | The token is wrong, has expired, or lacks a scope the command needs. The server answers the three the same way | Do the check under Token Check. Then look at the token's expiration and scopes on the server, and make a token where one is short |
+| `Environment variable CM_TOKEN is not set` | The terminal has no personal access token | Set the variable. See [Tokens](../Administration/Tokens.md). |
+| `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs. The server answers the three the same way | Do the check under Token Check. Then look at the token's expiration and scopes on the server, and make a token where one is short |
 | `<collection> refused the credential (403)` | The token lacks a scope, or its account lacks the permission for what the command does | Compare the token's scopes with the table on [Commands](Commands.md), then ask the project administrator for the permission |
 | `Could not reach <collection>`, then `certificate verify failed` | The server's certificate comes from an authority this computer does not trust | Do the fix under Trusted Certificate |
 | `Could not reach <collection>: timed out`, after a minute | No server answers at that address, or a firewall drops the request | Open the address in a browser on the same computer. Correct the `collection` line, or ask the server's administrator |
@@ -29,25 +29,25 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 | `Failed to connect to`, then an address that is not the server's | A proxy setting sends Git to a proxy that does not answer, or that cannot reach the server | Do the fix under Proxy |
 | `HTTP_1_1_REQUIRED` on a clone, a push, or a Git Large File Storage call | The server refuses the later version of the protocol that Git tries first | In the clone, run `git config http.version HTTP/1.1`. For a clone, add `-c http.version=HTTP/1.1` after `git clone` |
 | `TF200016: The following project does not exist` | The project's name in the clone's address is wrong, as it is after a project is renamed | Run `git remote set-url origin <collection>/<project>/_git/<repository>` in the clone |
-| A clone or a pull stops at `Filtering content` and does not end, or fails with a message about `smudge` | The repository keeps large files in Git Large File Storage, and the server does not have them | Do the fix under Large Files. A switch of branches that stopped on the filter leaves the clone half switched; `git checkout -- .` and then `git clean -fd` put it back, and `GIT_LFS_SKIP_SMUDGE=1` before the switch command lets it through |
+| A clone or a pull stops at `Filtering content` and does not end, or fails with a message about `smudge` | The repository keeps large files in Git Large File Storage, and the server does not have them | Do the fix under Large Files. A switch of branches that stopped on the filter leaves the clone half switched. `git checkout -- .` and then `git clean -fd` put it back, and `GIT_LFS_SKIP_SMUDGE=1` before the switch command lets it through |
 | A merge, a checkout, or a pull prints `Updating files: 100%` and does not end, with no prompt | The repository keeps large files in Git Large File Storage, which is waiting to sign in to the server for them, and the terminal shows no prompt | Press Ctrl+C in the terminal, then do the fix under Stopped Merge |
-| A switch of branches or a checkout prints `warning: use of unencrypted HTTP remote URLs is not recommended` again and again, and does not end | Git Large File Storage asks Git Credential Manager to sign in for each large file over plain HTTP, and the manager has no way to show its sign-in window, as in a terminal a script started | Press Ctrl+C in the terminal, and put the clone back as Stopped Merge shows. Then run the command again with the token, as Token For Git shows, with `-c http.extraHeader` after `git` |
-| `error: The following untracked working tree files would be overwritten by merge:`, then a file's name, such as `.gitattributes` | A merge you stopped had written that file to your folder before it stopped | Delete the file and merge again, as Large Files shows under Stopped Merge |
+| A switch of branches or a checkout prints `warning: use of unencrypted HTTP remote URLs is not recommended` again and again, and does not end | Git Large File Storage asks Git Credential Manager to sign in for each large file over plain HTTP, and the manager has no way to show its sign-in window, as in a terminal a script started | Press Ctrl+C in the terminal, and put the clone back. See Stopped Merge. Then run the command again with the token, with `-c http.extraHeader` after `git`. See Token For Git. |
+| `error: The following untracked working tree files would be overwritten by merge:`, then a file's name, such as `.gitattributes` | A merge you stopped had written that file to your folder before it stopped | Delete the file and merge again. See Stopped Merge on Large Files. |
 | `Unable to create`, then a path that ends in `index.lock`, then `File exists` | A Git command in the clone was stopped before it ended, such as a merge that waited on a large file, and its lock file is still there | See that no Git command is running in the clone, then delete the file `index.lock` in the clone's `.git` folder. Stopped Merge has the command |
 | A push ends with a line that the remote does not support the Git Large File Storage locking API | The server has no file locking for large files | In the clone, run `git config lfs.locksverify false` |
 | A push ends with `Locking support detected on remote "origin". Consider enabling it with:` and a `git config` command | The server has file locking for large files, and the clone has no `lfs.locksverify` setting. The line is advice, and the push went through | In the clone, run `git config lfs.locksverify true` to have Git Large File Storage check the locks on each push, or `git config lfs.locksverify false` to leave the check out. Either setting stops the line |
 
 ## Pipeline
 
-The pipeline engineer does these fixes. [Set Up The Pull Request Build](../Tasks/Set-Up-The-Pull-Request-Build.md) lists the messages of the kit's own steps.
+The pipeline engineer does these fixes. [Pipelines](../Administration/Pipelines.md) lists the messages of the kit's own steps.
 
 | Message in the build | Cause | Fix |
 | --- | --- | --- |
 | `This pipeline needs permission to access a resource before this run can continue` | A pipeline's first build asks to use the agent pool | Open the build, select View, select Permit, and select Permit again to confirm |
-| The build stays queued and names no agent | The pool has no agent that is online | Start the agent, as [Set Up A Build Agent](../Tasks/Set-Up-A-Build-Agent.md) shows |
-| `refused the credential (401)` from a step of the kit | The pipeline's `cm-token` variable is absent, or its token has expired or lacks a scope | Make a token and put it in the variable |
+| The build stays queued and names no agent | The pool has no agent that is online | Start the agent. See [Build Agent](../Administration/Build-Agent.md). |
+| `refused the credential (401)` from a step of the kit | The pipeline's `cm-token` variable is absent, or its token expired or lacks a scope | Make a token and put it in the variable |
 | `certificate verify failed` from a step of the kit | The agent's account does not trust the authority that signed the server's certificate | Do the fix under Trusted Certificate, for the account the agent runs as, and start the agent again |
-| The checkout step fails on the server's certificate | The agent's own Git does not trust that authority | On Windows, configure the agent with `--gitUseSChannel`. On Linux, configure it with `--sslcacert` and the certificate file, as the agent page shows |
+| The checkout step fails on the server's certificate | The agent's own Git does not trust that authority | On Windows, configure the agent with `--gitUseSChannel`. On Linux, configure it with `--sslcacert` and the certificate file. See [Build Agent](../Administration/Build-Agent.md). |
 | A step that runs Git by itself fails on the certificate, after the checkout step passed | Git in a step does not read the agent's certificate setting | Set `GIT_SSL_CAINFO` to the certificate file in that step's `env` lines |
 
 ## Token Check
@@ -87,7 +87,7 @@ PowerShell prints the project names, and Git Bash prints `200`. An answer of `40
 
 ## Token For Git
 
-Where Git cannot sign in with a Windows account, send a personal access token with the scope Code (Read), or Code (Read and write) to push. Git takes the token in a header that you add to the command. The first line below makes the header's value from the token in `CM_TOKEN`, so the token's text stays out of the command; where your settings file's `token_variable` line names another variable, write that one in the first line.
+Where Git cannot sign in with a Windows account, send a personal access token with the scope Code (Read), or Code (Read and write) to push. Git takes the token in a header that you add to the command. The first line below makes the header's value from the token in `CM_TOKEN`, so the token's text stays out of the command. Where your settings file's `token_variable` line names another variable, write that one in the first line.
 
 PowerShell:
 
@@ -269,7 +269,7 @@ rm .git/index.lock
 
 The command prints no line. Then run the two commands under Large Files that keep the pointer files, and run your command again.
 
-A merge you stopped can leave a file in your folder that it had started to write. The next merge then prints these lines and exits 1.
+A merge you stopped can leave a file in your folder that it started to write. The next merge then prints these lines and exits 1.
 
 ```text
 error: The following untracked working tree files would be overwritten by merge:
@@ -298,4 +298,4 @@ The merge prints the files it changed and exits 0. A large file it brought in is
 
 ## Untested
 
-No token with one scope alone or past its day has been tried, so the page cannot say which cause the server reports as `(401)` and which as `(403)`. No certificate has been added to the Windows trusted roots, so `schannel` has not been seen to accept a server. `HTTP_1_1_REQUIRED`, the clone that stops at `Filtering content`, and the locking line have not been reproduced, and their fixes come from work on another server. The sign-in that Git Large File Storage waits for in a stopped merge has not been completed, so the page fetches the large files with a token and gives no way to fetch them with a Windows account. A stopped checkout and a stopped pull have not been run; they fetch the large files the same way a merge does. The pipeline rows have not been reproduced, and the agent's `--sslcacert` option is from the settings of an agent configured with it. The kit has not run on Windows behind a proxy named in the Windows settings. A clone of a repository whose large files are absent, on a server with an `https` address signed by an organization's own authority, proves those rows.
+No token with one scope alone or past its day was tried, so the page cannot say which cause the server reports as `(401)` and which as `(403)`. No certificate was added to the Windows trusted roots, so `schannel` has not been seen to accept a server. `HTTP_1_1_REQUIRED`, the clone that stops at `Filtering content`, and the locking line have not been reproduced, and their fixes come from work on another server. The sign-in that Git Large File Storage waits for in a stopped merge has not been completed, so the page fetches the large files with a token and gives no way to fetch them with a Windows account. A stopped checkout and a stopped pull have not been run. They fetch the large files the same way a merge does. The pipeline rows have not been reproduced, and the agent's `--sslcacert` option is from the settings of an agent configured with it. The kit has not run on Windows behind a proxy named in the Windows settings. A clone of a repository whose large files are absent, on a server with an `https` address signed by an organization's own authority, proves those rows.

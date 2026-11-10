@@ -8,18 +8,21 @@ The project administrator does this once for each domain's project, with the con
 
 | Word | What it is |
 | --- | --- |
+| Work item | A record on the server's Boards page, such as a Feature or a Bug |
 | Process | The set of work item types, states, and fields a project uses. Several projects can share one, and a change to it reaches them all |
 | System process | A process the server ships, such as Agile. The server refuses a change to it |
 | Inherited process | A copy of a system process that you can change |
+| Group | A security group of the project, such as Contributors. A group's members take the group's permissions |
 | Reference name | The name the server uses for a field in its interface for programs, such as `Custom.FormalNumber` |
 | Build service | The account the project's pipelines run as, `<project> Build Service (<collection>)` |
 | Branch policy | A rule the server applies before a pull request can complete into a branch, such as a reviewer's approval |
+| Workspace folder | The folder on your computer with the team's `settings.toml`. You run the kit's commands in it |
 
 ## Prerequisites
 
 - Membership of the project's Project Administrators group, which makes groups and changes members, policies, and permissions, and of Project Collection Administrators, which changes the process. To see your groups, open the collection's home page, select Collection Settings, then Security, and each group's Members tab.
-- A token of your own account with the scopes Work Items (Read and write), Project and Team (Read), Code (Read and write), Build (Read), Identity (Read and manage), and Security (Manage), set in the terminal, as [Tokens](Tokens.md) gives. A token made for the loads lacks some of them. Keep this one in the terminal, and revoke it when the page is done.
-- A terminal in cm-kit's workspace, as [Workspaces](Workspaces.md) gives.
+- A token of your own account with the scopes Work Items (Read and write), Project and Team (Read), Code (Read and write), Build (Read), Identity (Read and manage), and Security (Manage), set in the terminal. See [Tokens](Tokens.md). A token made for the loads lacks some of them. Keep this one in the terminal, and revoke it when the page is done.
+- A terminal in cm-kit's workspace. See [Workspaces](Workspaces.md).
 
 ## Steps
 
@@ -38,13 +41,24 @@ The kit makes each group the settings file names that the project lacks. Where t
 
 The server shows a group's name two ways, `Team Leads` on the group's page and `[<project>]\Team Leads` in a policy and a vote. The settings file takes either.
 
+### Name Each Repository's Pipeline (A/B)
+
+Name the pull request pipeline each repository is to have. Open `settings.toml` in a text editor, and add a `build` line to each repository's table under `code.repositories`, with the pipeline's name in place of `<pipeline>`, such as `<repository> pull request build`. The pipelines need not exist yet. [Pipelines](Pipelines.md) makes each one under this name.
+
+```toml
+[code.repositories."<repository>"]
+integration_branch = "<integration-branch>"
+build = "<pipeline>"
+```
+
+Give each repository a pipeline of its own, with a name of its own. Each repository's pipeline runs from the pipeline file in that repository.
+
 ### Add The Policies Section (A/B)
 
-Add the `policies` section at the end of `settings.toml`, with the name the pull request pipeline is to have in place of `<pipeline>`, such as `<project> pull request build`. The pipeline need not exist yet. The section asks the server for one approval from a reviewer other than the author, with the votes cleared on a new push, and a work item linked to each pull request.
+Add the `policies` section at the end of `settings.toml`. The section asks the server for one approval from a reviewer other than the author, with the votes cleared on a new push, and a work item linked to each pull request. The same policies apply on each repository's integration branch, each with its own pipeline.
 
 ```toml
 [policies]
-build = "<pipeline>"
 ```
 
 On Bravo, where the database scripts and the decisions file are, add a required reviewer for each. The DBA group reviews the scripts' folder. The decision group approves each change to the decisions file the builds read.
@@ -59,7 +73,16 @@ group = "<decision-group>"
 filename_patterns = ["/cm-decisions.json"]
 ```
 
-Where the team requires a merge type, add its lines, such as `allow_squash = true` with `allow_no_fast_forward`, `allow_rebase`, and `allow_rebase_merge` each `false` for a squash merge alone. [Settings File](../Reference/Settings-File.md) gives each line under Policies Section.
+Where the team requires a merge type, add its lines. This example allows a squash merge alone. [Settings File](../Reference/Settings-File.md) gives each line under Policies Section. Leave out a line where the policy is to have the value in its `Default` column.
+
+```toml
+allow_squash = true
+allow_no_fast_forward = false
+allow_rebase = false
+allow_rebase_merge = false
+```
+
+Where a reviewer group reviews each pull request, such as the team lead group, add a `policies.required_reviewers` section with its `group` line and no `filename_patterns` line.
 
 ### Require A CM Reviewer On The Pipeline Files (B)
 
@@ -115,19 +138,37 @@ Bash:
 cm project setup --write
 ```
 
-Each row that read `absent` now reads `added`. The kit makes the groups first, so the approval rule can name the product owners' group in the same run. A field the kit makes is a text field, on the work item's page in a group named Configuration management. The rule it adds makes the server refuse a move into the approved state by anyone outside the product owners' group. The build service gets `Read` and `Contribute to pull requests` on each repository, which lets a build link a pull request and post the gate's status on it. A permission a group takes through another group reads `present`, and the kit leaves it. Rows that read `different` stay as they are, and the command exits 1 while one is left.
+Each row that read `absent` now reads `added`. Rows that read `different` stay as they are, and the command exits 1 while one is left. The next two steps settle the people and the rights the kit leaves. See Failures for the other rows.
+
+The kit makes these.
+
+| What | How the kit makes it |
+| --- | --- |
+| Groups | First, so the approval rule can name the product owners' group in the same run. Each group's description names the settings line it serves |
+| Fields | As text fields, on the work item's page in a group named Configuration management. A rich text field the collection has, such as the Proposed Fix and the Workaround the `svd` section asks for, goes in a group of its own named for it, since the server puts a rich text field in no shared group |
+| Approval rule | The server refuses a move into the approved state by anyone outside the product owners' group |
+| Build service rights | `Read` and `Contribute to pull requests` on each repository, so a build links a pull request and posts the gate's status on it |
+
+A permission a group takes through another group reads `present`, and the kit leaves it. A group in Contributors has `Read` that way, so the kit gives a tag group `Create tag` alone.
 
 ### Add The People To The Groups (A/B)
 
-The kit makes the groups empty. Open the project, select Project settings at the bottom left, then Permissions. Open each group the kit made, select its Members tab, then Add, and add each person the lead names.
+The kit makes the groups empty. Open the project, select Project settings at the bottom left, then Permissions. Open each group the kit made, select its Members tab, then Add, and add each person the lead names. Where the lead has not named the members yet, add them later.
 
 A person's own vote on their pull request does not count, so a group that approves pull requests needs a member besides the author. A person in a group the kit made is a member of Contributors through it. Add each other person who works in the repositories, such as a developer or a reviewer, to Contributors itself, under Project settings, then Permissions, then Contributors, then Members, then Add. A person outside the project's groups cannot open a Feature or vote on a pull request.
 
 ### Take Away The Rights The Kit Leaves (A/B)
 
-A release tag comes from the tag groups alone, and the kit takes no right away. A Repository permissions row that reads `different` for `Create tag` or `Force push` names a holder with a right the team keeps from it, and its Detail column says where to take it away. On All Repositories, open Project settings, then Repositories, select All Repositories at the top of the list, then Security. On the repository, select the repository instead, then Security. Select the holder the row names, and set the permission to Not set. Leave it at Not set rather than Deny, since a build engineer is also in Contributors, and a Deny for Contributors stops the build engineer too.
+A release tag comes from the tag groups alone, and the kit takes no right away. A Repository permissions row that reads `different` for `Create tag` or `Force push` names a holder with a right the team keeps from it. Where no row reads `different`, no other holder has either right, so go on to the bypass rights below.
 
-Give `Bypass policies when completing pull requests` and `Bypass policies when pushing` to as few people as you can, since they skip the branch policies. A Project Collection Administrator keeps these rights whatever this page says.
+The row's Detail column says where to take the right away.
+
+- On the repository, which gives it. Open Project settings, then Repositories, select the repository, then Security.
+- On All Repositories, where the project's level gives it. Open Project settings, then Repositories, select All Repositories at the top of the list, then Security.
+
+Select the holder the row names, and set the permission to Not set. A right set to Not set on the repository's own page stays in force where All Repositories gives it, so set it where the Detail column says. Leave it at Not set rather than Deny. A build engineer is also in Contributors, and a Deny for Contributors stops the build engineer too.
+
+Give `Bypass policies when completing pull requests` and `Bypass policies when pushing` to as few people as you can, since they skip the branch policies. A Project Collection Administrator keeps these rights whatever this page says. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
 
 Run `cm project setup` again. Each row reads `present`.
 
@@ -177,7 +218,11 @@ Each row that read `absent` now reads `added`, on the integration branch alone. 
 
 ### Publish The Manual As The Wiki (A/B)
 
-Show cm-kit's manual as a wiki in the project, so the team reads it where it works. The server reads the pages from a repository of the project, so this needs the manual in one. On Alpha, push the clone of cm-kit to a repository of the project. On Bravo, commit the `docs` folder that came in the first transfer to a repository of the project. Then, on the server, open the project, then Overview, then Wiki, and select Publish code as wiki. In a project that has a wiki already, the choice is in the menu that opens from the wiki's name.
+Show cm-kit's manual as a wiki in the project, so the team reads it where it works. Publishing a wiki needs permission to create one in the project, which a member of Project Administrators has.
+
+The server reads the pages from a repository of the project, so put the manual in one first. On Alpha, push the clone of cm-kit to a repository of the project. On Bravo, commit the `docs` folder that came in the first transfer to a repository of the project.
+
+Then, on the server, open the project, then Overview, then Wiki, and select Publish code as wiki. In a project that has a wiki already, the choice is in the menu that opens from the wiki's name. The wiki changes each time the `docs` folder changes on the branch you publish.
 
 | Field | Value to choose |
 | --- | --- |
@@ -186,7 +231,7 @@ Show cm-kit's manual as a wiki in the project, so the team reads it where it wor
 | Folder | `/docs` |
 | Wiki name | A name for the wiki, such as `Kit Manual` |
 
-Select Publish. The server opens the wiki on the page named Manual. The wiki follows the `docs` folder on that branch, and the `.order` file in each folder sets the order of its pages.
+Select Publish. The server opens the wiki on the page named Manual. The wiki follows the `docs` folder on that branch. A file named `.order` in each folder lists that folder's pages in the order the wiki shows them, one filename to a line, without `.md`. A page missing from the file comes after the listed ones, so add a line to the file when you add a page.
 
 ### Tell The Lead (A/B)
 
@@ -202,25 +247,31 @@ Have a member of the team lead group approve another person's pull request. The 
 
 Once [Pipelines](Pipelines.md) has made the pipeline, `cm pipeline policies` reads each row `present` and exits 0. A row that reads `continues on error` is a gate step with `continueOnError: true`, which the pipeline engineer removes by a pull request.
 
+## Untested
+
+The runs that proved `cm project setup --write` used a token with full access. A token with the scopes under Prerequisites alone is still to be run, and the run that proves it makes a group and gives a permission with such a token.
+
 ## Failures
 
 | Problem | Cause | Fix |
 | --- | --- | --- |
-| `uses the system process <process>, which takes no change` | The project is on a process the server ships | Give the project an inherited process, as Read What The Project Lacks gives, and run the command again |
+| `uses the system process <process>, which takes no change` | The project is on a process the server ships | Give the project an inherited process, and run the command again. See Read What The Project Lacks. |
 | A rule row reads `absent` with `make the group [<project>]\<group> first` | The project had no group of the `approver_group` line's name when the run read the process | Run `cm project setup --write` again. The kit made the group in the run before |
 | A rule row reads `different` and names another group | A rule of the process already limits the move to another group | Where that group is the team's approvers, set the `approver_group` line to its name. Otherwise change the rule's group under Collection Settings, then the process, then the work item type, then Rules |
 | A field row reads `absent` with `a field of the server's own; the kit adds none` | The settings file names a field whose reference name does not start with `Custom.` | Run `cm record fields Feature`, which lists each field with its reference name, and correct the line |
 | A Groups row reads `absent` with `the project has no Contributors` | The project's Contributors group was deleted or renamed | Make a group named Contributors with the permissions the Repository permissions rows name, and run the command again |
 | A Repository permissions row reads `absent` with `the server has no user <project> Build Service (<collection>)` | The pipelines run as another build service, such as the collection's | Give that build service `Read` and `Contribute to pull requests` on the repository's Security page |
 | A Repository permissions row reads `different` with `denied on the repository` | A person set Deny for the holder on the repository | Where the team wants the holder to have it, set it to Not set, and run the command again |
-| `Settings file names no policies section` | The settings file has no `policies` section | Add it as Add The Policies Section gives |
-| `Settings file names no policies.build; name the pipeline that validates pull requests` | The `policies` section has no `build` line | Add the line with the pipeline's name |
+| `Settings file names no policies section` | The settings file has no `policies` section | Add it. See Add The Policies Section. |
+| `Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests` | The default repository's table has no `build` line | Add the line with the pipeline's name. See Name Each Repository's Pipeline |
 | `Settings file has no line policies.`, then a line's name | A line in the section is misspelled | Compare it with the lines [Settings File](../Reference/Settings-File.md) gives |
 | A policy row reads `absent` with `make the group [<project>]\<group> first` | The project has no group of a `required_reviewers` section's name | Run `cm project setup --write`, which makes it, and run `cm pipeline policies --write` again |
-| `Repository <repository> has no branch <integration-branch>; check code.integration_branch` | The `integration_branch` line is misspelled, or the branch is gone | Correct the line to the branch's name on the server's Branches page |
+| `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone | Correct the line to the branch's name on the server's Branches page |
 | `refused the credential (403)` on a run with `--write` | Your account lacks the right. A process change needs Project Collection Administrators, and a group, a member, or a permission needs Project Administrators | Have the right added, and run the command again. What the run added before the refusal stays |
-| `refused the credential (401)` | The token has expired, or lacks a scope | Make a token with the scopes under Prerequisites, and set the variable again |
+| `refused the credential (401)` | The token expired, or lacks a scope | Make a token with the scopes under Prerequisites, and set the variable again |
+| A person cannot vote, push, or tag | The person is in no group with the permission | Add the person to the group. See Add The People To The Groups. |
 | `The field 'State' contains the value 'Approved' that is not in the list of supported values` | The person who saved the change is outside the product owners' group | Add the person to the group, or have a product owner make the move |
 | A new pull request's `Require a merge strategy` row reads rejected | The settings file requires a squash merge, and no merge type is chosen until completion | Choose Squash commit as the merge type when you complete the pull request |
 | A vote given before the voter joined a group does not count for it | The server reads a voter's groups when the vote is cast | Have the voter reset the vote and approve again |
+| The wiki form has no Publish button to select | Your account lacks permission to create a wiki | Ask a project administrator to publish it |
 | The wiki opens on a page other than Manual | The folder in the form was the repository's top folder | Unpublish the wiki from its menu and publish it again with the folder `/docs` |

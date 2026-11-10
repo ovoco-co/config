@@ -35,7 +35,7 @@ Table `work_item_state`. One change of a work item's state, with who made it and
 | Field | Type | Description |
 | --- | --- | --- |
 | `work_item_id` | integer | The work item's id. |
-| `rev` | integer | The revision in which the state changed. With work_item_id, the key. |
+| `rev` | integer | The revision in which the state changed. It and `work_item_id` are the key. |
 | `state` | text | The state the item moved to. |
 | `changed_by` | text | The display name of the person who moved it. |
 | `changed_at` | text | When they moved it. |
@@ -54,7 +54,7 @@ Table `change_request`. One customer change request, keyed by its number. Owned 
 | `feature_id` | integer | The Feature's id on the server, once created or found. |
 | `converted` | text | When the conversion last recorded it. |
 | `fields` | text | The mapped export fields and their values, as JSON. |
-| `category` | text | ER or DR, from the CR Type and the settings file's intake.categories section; empty without the section. |
+| `category` | text | ER or DR, from the CR Type and the settings file's intake.categories section. Empty without the section. |
 | `description` | text | The text of the export's Description section. |
 | `requirement_id` | text | The id ATC's converter gives the change request's requirement: its Formal Number, or the tracker's key where it has none. |
 
@@ -338,7 +338,7 @@ Table `commit_file`. One file a commit changed, as the server lists the commit's
 | `commit_id` | text | The commit. With `path`, the key. |
 | `path` | text | The file's path in the repository, without a leading slash. |
 | `change` | text | The kind of change, such as add, edit, or delete. |
-| `lines_added` | integer | The lines the commit added to the file, from the clone; empty for a binary file and for a commit not counted. |
+| `lines_added` | integer | The lines the commit added to the file, from the clone. Empty for a binary file and for a commit not counted. |
 | `lines_removed` | integer | The lines the commit removed from the file, the same way. |
 
 ## Commit Scan
@@ -489,7 +489,7 @@ Table `release_scan`. The count of findings one scan tool reported in one catego
 | `category` | text | The category of the findings, in your own words. |
 | `findings` | integer | The count of findings. |
 | `scanned_on` | text | The day of the scan. |
-| `source` | text | sarif for a row counted from a SARIF file, where the category is a level; sheet, or empty, for a row of the scans sheet. |
+| `source` | text | `sarif` for a row counted from a SARIF file, where the category is a level. `sheet`, or empty, for a row of the scans sheet. |
 
 ## Release Decision
 
@@ -514,9 +514,9 @@ Table `design_object`. One object of a database's design, as a reading of the ca
 | `side` | text | designed or delivered. |
 | `release` | text | The release's tag the reading is for. |
 | `object_type` | text | table, column, key, function, or stored procedure. |
-| `parent_object` | text | The table a column or a key is in; empty for the others. |
+| `parent_object` | text | The table a column or a key is in. Empty for the others. |
 | `object_name` | text | The name, with its schema where it is not `dbo`. |
-| `data_type` | text | A column's declared type; empty for the others. |
+| `data_type` | text | A column's declared type. Empty for the others. |
 | `read_at` | text | When the reading was taken. |
 
 ## Design Finding
@@ -530,7 +530,7 @@ Table `design_finding`. One finding of a release's database design audit or desi
 | `source` | text | audit or check, the command that found it. |
 | `finding` | text | The finding's id, which the findings list prints. |
 | `detail` | text | What was found, such as `not requested` or `the two types differ`. |
-| `change` | text | Each change whose request is not shown, with commas; else empty. |
+| `change` | text | Each change whose request is not shown, with commas. Empty where there is none. |
 | `found_at` | text | When the command found it. |
 
 ## Control Change
@@ -568,7 +568,7 @@ Table `converted_commit`. A commit the branch's control commit reaches, from the
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `branch` | text | The integration branch. With commit_id, the key. |
+| `branch` | text | The integration branch. It and `commit_id` are the key. |
 | `commit_id` | text | The converted commit's whole id. |
 
 ## Commit Acceptance
@@ -687,7 +687,7 @@ Table `atc_run`. One run of ATC, as its store step recorded it in the evidence s
 
 ## ATC Evidence
 
-Table `atc_evidence`. One ATC run whose evidence the collect has loaded into the store. Owned by Pipeline and written by the collect loader. Its key is `folder`.
+Table `atc_evidence`. One ATC run whose evidence the collect loaded into the store. Owned by Pipeline and written by the collect loader. Its key is `folder`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -877,7 +877,7 @@ Table `atc_measure`. One measure of one ATC run: a numeric field of a summary ex
 | `kind` | text | The export's kind, such as traceability-summary. |
 | `part` | text | The test type or the name the record gives, or empty. |
 | `measure` | text | The field's path in the record, such as the orphan count, `orphan_count`. |
-| `value` | real | The field's value; a flag is 1 or 0. |
+| `value` | real | The field's value. A flag is 1 or 0. |
 
 ## Problem Declaration
 

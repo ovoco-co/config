@@ -6,7 +6,7 @@ Take the kit from its repository to a checked branch on this one page. A person 
 
 - A copy of the kit's repository on the computer.
 - Python 3.12 or later on the computer.
-- A way for the wheel build to get `setuptools`, which is an internet connection or a package index of your own. For such an index, add `--index-url` and its address to the build command, as [Build The Kit Wheel Folder](Build-The-Kit-Wheel-Folder.md) shows.
+- A way for the wheel build to get `setuptools`, which is an internet connection or a package index of your own. For such an index, add `--index-url` and its address to the build command. See [Kit Installs](../Administration/Kit-Installs.md).
 - A project on Azure DevOps Server with a Feature or a Bug in it, and a repository with a branch that pull requests complete into. This manual calls that branch the integration branch.
 - A personal access token for the server with the scopes Work Items (Read) and Code (Read). You make a token on the server, under your user settings, on the Personal access tokens page.
 - A note of the values you type, so you can reuse them in later steps.
@@ -116,7 +116,7 @@ The prompt gains the environment's name in brackets.
 
 ### Start The Workspace
 
-Make the workspace folder, write the settings file in it, and create the store, which is the database the kit keeps what it reads in. Replace the values in angle brackets. `<workspace-name>` and `<network>` are the team's workspace name and network, as [Set Up The Settings File](Set-Up-The-Settings-File.md) explains them, or any names for a trial. Where this folder is to become the team's workspace, add `--token-variable <token-variable>` where your token is in a variable other than `CM_TOKEN`. That page's command then finds the folder started and leaves each file as it is.
+Make the workspace folder, write the settings file in it, and create the store, which is the database the kit keeps what it reads in. Replace the values in angle brackets. `<workspace-name>` and `<network>` are the team's workspace name and network, or any names for a trial. See [Workspace Start](../Administration/Workspace-Start.md). Where this folder is to become the team's workspace, add `--token-variable <token-variable>` where your token is in a variable other than `CM_TOKEN`. That page's command then finds the folder started and leaves each file as it is.
 
 PowerShell:
 
@@ -240,15 +240,15 @@ The table from List The Branch has these columns. A wide table wraps in a narrow
 
 A commit reads `authorized` when a completed pull request brought it and that pull request is linked to a Feature or Bug that was moved into the `Approved` state. The approval stands after the change moves on to a later state. The other statuses say what is missing, and [Check A Branch Before Integration Testing](Check-A-Branch-Before-Integration-Testing.md) explains each with its fix. The command exits 1 while a row needs a person, which is usual on a first run, since the commit that started the repository reads `unauthorized`.
 
-A project whose work items use another state name for approval shows `unapproved` on its rows. Name that state on an `approved_state` line, as [Settings File](../Reference/Settings-File.md) shows, and run `cm change list` again.
+A project whose work items use another state name for approval shows `unapproved` on its rows. Name that state on an `approved_state` line, and run `cm change list` again. See [Settings File](../Reference/Settings-File.md).
 
 ## Next Tasks
 
 | Task | Page |
 | --- | --- |
 | Bring customer change requests in as Features | [Convert A Change Request Export](Convert-A-Change-Request-Export.md) |
-| Have a build link pull requests to their changes | [Set Up The Pull Request Build](Set-Up-The-Pull-Request-Build.md) |
-| Stop a build whose commit has no approved change | [Add The Deployment Gate To A Pipeline](Add-The-Deployment-Gate-To-A-Pipeline.md) |
+| Have a build link pull requests to their changes | [Pipelines](../Administration/Pipelines.md) |
+| Stop a build whose commit has no approved change | [Deployment Gate](../Administration/Deployment-Gate.md) |
 
 ## Failures
 
@@ -259,7 +259,7 @@ A project whose work items use another state name for approval shows `unapproved
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `is not valid TOML`, then the fault and its line | A value lacks a quotation mark, or a section name lacks a bracket | Correct the line the message names |
 | `Environment variable CM_TOKEN is not set` | This terminal has no token | Set the variable, as in the steps |
-| `refused the credential (401)`, or `(403)` | The token is wrong, has expired, or lacks a scope | Make a token with the scopes under Prerequisites |
+| `refused the credential (401)`, or `(403)` | The token is wrong, expired, or lacks a scope | Make a token with the scopes under Prerequisites |
 | `Could not reach`, then the address | The server is down, or the `collection` line is wrong | Open the address in a browser, and correct the line |
 | `Could not reach`, then the address and `certificate verify failed` | The server's certificate comes from an authority this computer does not trust | Have that authority's certificate added to the computer's trusted certificates |
 | `answered 404`, then an address | The collection name or the project name in the settings file is wrong | Correct the `collection` line or the `project` line |
