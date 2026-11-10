@@ -274,6 +274,16 @@ def test_a_manual_filled_before_the_settings_file_was_written_is_filled_again(
     )
 
 
+def test_a_manual_filled_in_the_same_instant_as_the_settings_file_is_done(
+    tmp_path: Path,
+) -> None:
+    started(tmp_path, TRACKING + '[manual]\ndocs-folder = "/kit/docs"\n')
+    for path in (tmp_path / "settings.toml", tmp_path / "output" / "manual" / "Manual.md"):
+        os.utime(path, (1_000_000, 1_000_000))
+    found = state(walk.walk(tmp_path, TOKEN), "S3b")
+    assert (found.state, found.findings) == (walk.DONE, "")
+
+
 def test_s2_with_the_file_and_no_store_gives_record_create(tmp_path: Path) -> None:
     (tmp_path / "settings.toml").write_text(TRACKING)
     found = state(walk.walk(tmp_path, {}), "S2")

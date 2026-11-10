@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -417,3 +418,40 @@ def test_a_work_item_delivers_through_its_pull_requests_commits_and_merge_commit
     brought = {1: ["c1"], 2: ["c2"], 3: ["c3"]}
     reach = {"R-1": {"m1"}, "R-2": {"m1", "c3", "c4"}}
     assert load_tags.deliveries(prs, brought, reach) == {10: "R-1", 12: "R-2"}
+
+
+def test_each_repositorys_tags_are_read_with_that_repositorys_own_clone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "settings.toml").write_text(
+        '[workspace]\nname = "Demo"\nnetwork = "north"\n'
+        '[work_tracking]\ncollection = "http://server/DefaultCollection"\n'
+        'project = "Example-Project"\n'
+        '[code]\ndefault = "Example-Project"\n'
+        '[code.repositories."Example-Project"]\nintegration_branch = "DevMaster"\n'
+        'clone = "clones/Example"\n'
+        '[code.repositories.History]\nintegration_branch = "line-a"\nclone = "clones/History"\n'
+    )
+    store.create(tmp_path)
+    s = settings_module.load(tmp_path)
+    reader = FakeReader()
+    reader.repositories["History"] = {
+        "commits": [{"commitId": FIRST, "committer": {"date": "2019-05-01T10:00:00Z"}}],
+        "tags": {
+            "refs": [{"name": "refs/tags/1.0", "objectId": FIRST}],
+            "commits": {"1.0": [FIRST]},
+        },
+    }
+    seen: dict[str, str] = {}
+    original = load_tags._write
+
+    def spy(db: Any, rd: Any, project: str, repository: str, *rest: Any) -> Any:
+        seen[repository] = str(rest[-1]).replace("\\", "/")
+        return original(db, rd, project, repository, *rest)
+
+    monkeypatch.setattr(load_tags, "_write", spy)
+    load_tags.load(s, reader, tmp_path, dry_run=False)
+    assert seen == {
+        "Example-Project": f"{tmp_path}/clones/Example",
+        "History": f"{tmp_path}/clones/History",
+    }

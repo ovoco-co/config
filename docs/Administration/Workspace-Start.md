@@ -33,10 +33,10 @@ Bash:
 cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository> --clone <projects-folder>/<repository>
 ```
 
-Add `--clone` and a folder for each other repository. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default, gives four.
+Add `--clone` and a folder for each other repository. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
 
 ```text
-cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data
+cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
 ```
 
 The kit shows `Made` and the folder, then `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md).
@@ -67,8 +67,9 @@ Give a value yourself where the one the kit reads is not the one you want. A val
 | Option | Give it where |
 | --- | --- |
 | `--name "<workspace-name>"` | The workspace's name differs from the folder's. The kit writes the name in each evidence file and in the decisions file. Keep the quotation marks where the name has a space |
-| `--integration-branch <integration-branch>` | The default repository's clone records another default branch than the integration branch. For another repository's clone, run `git remote set-head origin --auto` in the clone first, which reads the default branch from the server again. A clone records the server's default branch when it is made |
-| `--collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>` | You have no clone. Give the four in place of `--clone`, for one repository. Add the others' tables to the settings file in a text editor |
+| `--repository <repository>=<integration-branch>` beside that repository's `--clone` | The clone records another default branch than the integration branch, or none, as a clone of a repository first pushed rather than cloned does. The value gives that repository's integration branch. Check each line `integration_branch:` and `repository:` the command shows |
+| `--collection <collection> --project <project> --repository <repository>=<integration-branch>` | You have no clones. Give `--repository` once for each repository, each with its integration branch after `=`, the default first, in place of `--clone` |
+| `--repository <repository>=<integration-branch>` beside `--clone` | A repository has no clone on this computer. The clones' repositories come first, so the first clone stays the default |
 | `--token-variable <token-variable>` | The token is to be in a variable other than `CM_TOKEN` |
 | `--dry-run` | You want to see what the command would write. Each line then starts with `Would`, and the last line is `Dry run: nothing written` |
 
@@ -202,8 +203,11 @@ Run each start command again. cm-kit prints the folder and `is already started; 
 | `<clone-folder> is no clone with an origin` | The folder after `--clone` is no clone, or its clone has no remote named `origin` | Give the folder of the repository's clone |
 | `<clone-folder> is a clone of a repository in <project>; each clone has to be in <project>, the first clone's project` | A clone is of a repository in another project | Start a workspace folder of its own for that project. See Second Project |
 | `<clone-folder> is a second clone of <repository>; give each repository one clone` | Two folders after `--clone` are clones of one repository | Give each repository's clone once |
+| `--repository <value>: give the repository as <name>=<integration-branch>` | A `--repository` value lacks its name or its branch, beside another repository | Give each as `<name>=<integration-branch>` |
+| `<repository> is given twice; give each repository once` | One repository is given twice, by two values or by a value and a clone | Give each repository once |
+| `--integration-branch goes with one --repository <name>` | `--integration-branch` is given beside a `<name>=<integration-branch>` value | Leave `--integration-branch` out, and give each repository's branch after its `=` |
 | `is no Azure DevOps Server repository address` | The clone's `origin` is on another kind of server | Give `--collection`, `--project`, `--repository`, and `--integration-branch` in place of `--clone` |
-| `records no default branch; give --integration-branch` | The clone does not record which branch `origin` starts on | Run `git remote set-head origin --auto` in that clone, then the start again |
+| `<clone-folder> records no default branch; give --repository <repository>=<integration-branch>` | The clone does not record which branch `origin` starts on | Add `--repository <repository>=<integration-branch>` for that clone's repository |
 | `Settings file workspace.name has a character a filename cannot have`, or the same for `workspace.network` | The value has a slash, a colon, or a like character | Take the character out of the value |
 | `still has its angle brackets; type your own value` | A value is still a placeholder | Type your own value in its place |
 | `Could not create record.db`, then the fault | The disk is full, or another program has the folder open. The kit removed the settings file it wrote | Free the disk or close the program, then run the command again |

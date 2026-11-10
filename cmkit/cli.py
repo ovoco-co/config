@@ -334,7 +334,13 @@ def _parser() -> argparse.ArgumentParser:
     started.add_argument("--collection", help="the collection's address on the server")
     started.add_argument("--project", help="the project the work items are in")
     started.add_argument("--token-variable", help="the variable the token is in")
-    started.add_argument("--repository", help="the repository the code is in")
+    started.add_argument(
+        "--repository",
+        action="append",
+        default=[],
+        help="a repository with no clone, as <name>=<integration-branch>, once for each;"
+        " or one repository's name, with --integration-branch",
+    )
     started.add_argument("--integration-branch", help="the branch pull requests complete into")
     started.add_argument("--dry-run", action="store_true", help="print what it would make")
     resumed = verbs.add_parser("resume", help="list the steps done and name the next")
@@ -904,16 +910,35 @@ def _record_start(args: argparse.Namespace) -> tuple[int, str]:
     paths = [Path(one) for one in args.clone]
     clone = paths[0] if paths else None
     try:
-        given = {line: getattr(args, line) for line in start.OPTIONS}
+        named_form = len(args.repository) > 1 or any("=" in r for r in args.repository)
+        if named_form and args.integration_branch:
+            raise start.Refused(
+                "--integration-branch goes with one --repository <name>; give"
+                " <name>=<integration-branch> for each repository in its place"
+            )
+        named = start.named(args.repository) if named_form else []
         found = [start.from_clone(path) for path in paths]
-        from_clone = found[0] if found else {}
-        repositories = start.clones(found, paths) if len(paths) > 1 else []
+        cloned = {settings.folded(f["repository"][0]) for f in found}
+        branches = {n: b for n, b, _ in named if settings.folded(n) in cloned}
+        named = [r for r in named if settings.folded(r[0]) not in cloned]
+        given = {line: getattr(args, line) for line in start.OPTIONS if line != "repository"}
+        given["repository"] = None if named_form else (args.repository or [None])[0]
+        if named and not paths:
+            given["repository"], given["integration_branch"] = named[0][0], named[0][1]
+        from_clone = dict(found[0]) if found else {}
+        named_first = settings.folded(found[0]["repository"][0]) if found else ""
+        first_branch = next(
+            (b for n, b in branches.items() if settings.folded(n) == named_first), None
+        )
+        if first_branch:
+            from_clone["integration_branch"] = (first_branch, start.GIVEN)
+        repositories = start.clones(found, paths, branches) if len(paths) > 1 else []
         new = not (folder / settings.SETTINGS_FILE).exists()
         chosen, sources = start.chosen_values(
             given, from_clone, start.defaults(folder) if new else {}
         )
         if clone is not None and "integration_branch" not in chosen:
-            raise start.Refused(f"{clone} records no default branch; give --integration-branch")
+            raise start.Refused(start.no_default(clone, found[0]["repository"][0]))
         start.values({line: chosen.get(line) for line in start.OPTIONS})
         manual = _kit_manual_lines(clone) if new else {}
         if repositories:
@@ -923,6 +948,10 @@ def _record_start(args: argparse.Namespace) -> tuple[int, str]:
             repositories = [
                 (chosen["repository"], chosen["integration_branch"], str(clone.resolve()))
             ]
+        repositories = [*repositories, *(named if paths else named[1:])]
+        if named and not paths:
+            repositories = [named[0], *repositories]
+        start.once(repositories)
         planned = start.plan(folder, chosen, args.dry_run, sources, manual, repositories)
         if planned.differences:
             raise Failure(start.refusal(planned))

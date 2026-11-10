@@ -9,7 +9,8 @@ from typing import Any
 import pytest
 
 from cmkit import cli
-from cmkit.record import types
+from cmkit import settings as settings_module
+from cmkit.record import store, types
 from cmkit.release import audit as release_audit
 from cmkit.release import design, history, scripts
 from tests.unit.status_store import FR, WORKSPACE, loaded
@@ -857,3 +858,42 @@ def test_design_audit_takes_since_and_audits_that_range(
     assert (code, seen) == (0, [EARLIER])
     code, _, _ = run(folder, capsys, "design-audit", FR, "--database", "Planner")
     assert (code, seen) == (0, [EARLIER, None])
+
+
+TABLES = (
+    '[workspace]\nname = "Demo"\nnetwork = "north"\n'
+    '[code]\ndefault = "Example-Project"\n'
+    '[code.repositories."Example-Project"]\nintegration_branch = "DevMaster"\n'
+    'clone = "main-clone"\n'
+)
+
+
+def _tagged_in(folder: Path, body: str, repository: str) -> settings_module.Settings:
+    (folder / "settings.toml").write_text(body)
+    store.create(folder)
+    with store.connect(folder) as db:
+        db.execute(
+            "INSERT INTO tag VALUES (?, ?, ?, 0, NULL, NULL, NULL)", (FR, repository, "a" * 40)
+        )
+        db.commit()
+    return settings_module.load(folder)
+
+
+def test_the_design_audit_reads_the_clone_of_the_repository_the_tag_is_in(tmp_path: Path) -> None:
+    from cmkit.release import command
+
+    body = (
+        TABLES + '[code.repositories.History]\nintegration_branch = "line-a"\nclone = "history"\n'
+    )
+    s = _tagged_in(tmp_path, body, "History")
+    assert command._clone(s, FR) == tmp_path / "history"
+
+
+def test_design_audit_names_the_tags_repository_where_its_table_has_no_clone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    body = TABLES + '[code.repositories.History]\nintegration_branch = "line-a"\n'
+    _tagged_in(tmp_path, body + DESIGNS + FOLDERS, "History")
+    code, out, err = run(tmp_path, capsys, "design-audit", FR, "--database", "Planner")
+    assert (code, out) == (2, "")
+    assert err.startswith("Settings file names no clone for History; add a clone line to its table")

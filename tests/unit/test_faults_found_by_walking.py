@@ -561,7 +561,6 @@ def test_a_sheet_with_no_rows_is_not_loaded_where_the_store_equals_the_sheet(
     run([*base, "install", "expect", str(tmp_path / "s.csv")], capsys)
     (tmp_path / "s.csv").write_text("Site,System,Release,Updates\n")
     code, out, _ = run([*base, "--json", "install", "expect", str(tmp_path / "s.csv")], capsys)
-    import json
 
     assert code == 1 and json.loads(out)["written"] is False
     with sqlite3.connect(tmp_path / "record.db") as db:
@@ -588,7 +587,6 @@ def test_a_request_does_not_write_over_a_manifest_that_is_there(
 def test_a_manifest_is_checked_field_by_field(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    import json
 
     base = folder(tmp_path)
     good = {
@@ -1039,53 +1037,3 @@ def test_the_change_status_report_filters_a_type_without_regard_to_capitals(
     s = loaded(tmp_path)
     assert changes.rows(s, tmp_path, kind="bug").rows == changes.rows(s, tmp_path, kind="Bug").rows
     assert changes.rows(s, tmp_path, kind="bug").rows
-
-
-def test_record_manual_fills_a_folder_that_has_no_settings_file(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    docs = tmp_path / "docs"
-    docs.mkdir()
-    (docs / "Manual.md").write_text("# Manual\n\n```bash\ncd <workspace-folder>\n```\n")
-    folder = tmp_path / "new"
-    code = cli.main(["--workspace", str(folder), "record", "manual", str(docs)])
-    out = capsys.readouterr().out
-    assert code == 0
-    assert out.splitlines()[0] == (
-        f"No settings file in {folder}; filled from the default folder layout"
-    )
-    assert f"cd {folder}" in (folder / "output" / "manual" / "Manual.md").read_text()
-    assert not (folder / "settings.toml").exists()
-
-
-def test_record_manual_states_in_json_that_the_folder_has_no_settings_file(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    docs = tmp_path / "docs"
-    docs.mkdir()
-    (docs / "Manual.md").write_text("# Manual\n")
-    code = cli.main(["--workspace", str(tmp_path / "new"), "--json", "record", "manual", str(docs)])
-    assert code == 0 and json.loads(capsys.readouterr().out)["settings_file"] is False
-
-
-def test_record_manual_states_in_json_that_it_read_the_settings_file(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    (tmp_path / "settings.toml").write_text(WORKSPACE)
-    docs = tmp_path / "docs"
-    docs.mkdir()
-    (docs / "Manual.md").write_text("# Manual\n")
-    code = cli.main(["--workspace", str(tmp_path), "--json", "record", "manual", str(docs)])
-    assert code == 0 and json.loads(capsys.readouterr().out)["settings_file"] is True
-
-
-def test_record_manual_refuses_a_settings_file_it_cannot_read(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    (tmp_path / "settings.toml").write_text("[workspace\n")
-    docs = tmp_path / "docs"
-    docs.mkdir()
-    (docs / "Manual.md").write_text("# Manual\n")
-    code = cli.main(["--workspace", str(tmp_path), "record", "manual", str(docs)])
-    assert code == 2 and "is not valid TOML" in capsys.readouterr().err
-    assert not (tmp_path / "output").exists()

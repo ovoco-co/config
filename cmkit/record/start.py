@@ -155,13 +155,17 @@ def values(given: dict[str, str | None]) -> dict[str, str]:
 
 
 def clones(
-    found: list[dict[str, tuple[str, str]]], paths: list[Path]
+    found: list[dict[str, tuple[str, str]]],
+    paths: list[Path],
+    branches: dict[str, str] | None = None,
 ) -> list[tuple[str, str, str]]:
     """Return each clone's repository, integration branch, and folder, the first clone's first.
 
-    Outcomes: the repositories; Refused for a clone in another project than the first clone's,
-    or one that records no default branch.
+    Outcomes: the repositories, each with the branch named for it where one is, else its
+    clone's default branch; Refused for a clone in another project than the first clone's,
+    a second clone of a repository, or a clone with neither branch.
     """
+    named = {settings_module.folded(r): b for r, b in (branches or {}).items()}
     listed: list[tuple[str, str, str]] = []
     first = found[0]["project"][0] if found else ""
     for values_found, path in zip(found, paths, strict=True):
@@ -174,16 +178,19 @@ def clones(
         name = values_found["repository"][0]
         if any(settings_module.folded(name) == settings_module.folded(r) for r, _, _ in listed):
             raise Refused(f"{path} is a second clone of {name}; give each repository one clone")
-        if "integration_branch" not in values_found:
-            raise Refused(f"{path} records no default branch; give --integration-branch")
-        listed.append(
-            (
-                values_found["repository"][0],
-                values_found["integration_branch"][0],
-                str(path.resolve()),
-            )
+        branch = (
+            named.get(settings_module.folded(name))
+            or values_found.get("integration_branch", ("", ""))[0]
         )
+        if not branch:
+            raise Refused(no_default(path, name))
+        listed.append((name, branch, str(path.resolve())))
     return listed
+
+
+def no_default(path: Path, repository: str) -> str:
+    """Return the message for a clone that records no default branch, naming the option."""
+    return f"{path} records no default branch; give --repository {repository}=<integration-branch>"
 
 
 def differences(chosen: dict[str, str], found: settings_module.Settings) -> list[Difference]:
@@ -218,6 +225,33 @@ def _store_state(folder: Path) -> str:
     except (store.NotAStore, store.StoreBusy) as error:
         raise Refused(str(error)) from error
     return "whole" if all(t.name in present for t in types.RECORD_TYPES) else "lacking"
+
+
+def named(given: list[str]) -> list[tuple[str, str, str]]:
+    """Return each repository given as <name>=<integration-branch>, with no clone.
+
+    Outcomes: the repositories in the order given; Refused for a value with no name or no
+    branch.
+    """
+    listed = []
+    for value in given:
+        name, _, branch = value.partition("=")
+        if not name.strip() or not branch.strip():
+            raise Refused(
+                f"--repository {value}: give the repository as <name>=<integration-branch>"
+            )
+        listed.append((name.strip(), branch.strip(), ""))
+    return listed
+
+
+def once(repositories: list[tuple[str, str, str]]) -> None:
+    """Refuse a repository given twice, its name matched as the settings file matches it."""
+    for index, (name, _, _) in enumerate(repositories):
+        if any(
+            settings_module.folded(name) == settings_module.folded(r)
+            for r, _, _ in repositories[:index]
+        ):
+            raise Refused(f"{name} is given twice; give each repository once")
 
 
 def more_differences(
@@ -334,8 +368,9 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
                     source = planned.sources.get(line, GIVEN)
                     lines.append(f"  {line}: {planned.values[line]}, {source}")
             lines += [
-                f"  repository: {name}, integration_branch {branch}, from its clone"
-                for name, branch, _ in planned.repositories[1:]
+                f"  repository: {name}, integration_branch {branch},"
+                f" {'from its clone' if clone else GIVEN}"
+                for name, branch, clone in planned.repositories[1:]
             ]
             lines += [f"  manual.{name}: {value}" for name, value in planned.manual.items()]
         elif would:

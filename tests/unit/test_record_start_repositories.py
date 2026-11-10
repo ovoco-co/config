@@ -142,3 +142,114 @@ def test_one_clone_writes_its_table_with_its_clone_line(
     assert "default =" not in text
     assert '[code.repositories."App"]\nintegration_branch = "develop"\nclone = ' in text
     assert settings.load(folder).code_clone == str(app.resolve())
+
+
+SERVER_VALUES = ["--collection", "http://server/DefaultCollection", "--project", "Demo-Project"]
+
+
+def test_each_repository_named_with_its_branch_gets_a_table_the_first_the_default(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "workspace"
+    named = ["App=develop", "Tools=trunk", "Docs=main", "Data=release/dev"]
+    argv = [*SERVER_VALUES, *(w for n in named for w in ("--repository", n))]
+    code, out, err = run(folder, argv, capsys)
+    assert code == 0, err
+    found = settings.load(folder)
+    assert found.repositories() == [
+        ("App", "develop"),
+        ("Tools", "trunk"),
+        ("Docs", "main"),
+        ("Data", "release/dev"),
+    ]
+    assert found.code_clone == ""
+    assert "repository: Tools, integration_branch trunk, given" in out
+
+
+def test_a_clone_and_named_repositories_together_list_the_clone_first(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = clone_of(tmp_path / "a", SERVER + "App", "develop")
+    folder = tmp_path / "workspace"
+    argv = ["--clone", str(app), "--repository", "Tools=trunk"]
+    code, _, err = run(folder, argv, capsys)
+    assert code == 0, err
+    found = settings.load(folder)
+    assert found.repositories() == [("App", "develop"), ("Tools", "trunk")]
+    assert found.code_clone == str(app.resolve())
+
+
+@pytest.mark.parametrize("value", ["Tools", "=trunk", "Tools="])
+def test_a_named_repository_without_a_name_and_a_branch_is_refused_naming_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], value: str
+) -> None:
+    folder = tmp_path / "workspace"
+    argv = [*SERVER_VALUES, "--repository", "App=develop", "--repository", value]
+    code, _, err = run(folder, argv, capsys)
+    assert code != 0
+    assert f"--repository {value}: give the repository as <name>=<integration-branch>" in err
+    assert not folder.exists()
+
+
+def test_a_repository_named_twice_is_refused_naming_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "workspace"
+    argv = [*SERVER_VALUES, "--repository", "App=develop", "--repository", "app=main"]
+    code, _, err = run(folder, argv, capsys)
+    assert code != 0
+    assert "app is given twice; give each repository once" in err
+    assert not folder.exists()
+
+
+def test_the_named_form_with_integration_branch_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "workspace"
+    argv = [*SERVER_VALUES, "--repository", "App=develop", "--integration-branch", "x"]
+    code, _, err = run(folder, argv, capsys)
+    assert code != 0
+    assert (
+        "--integration-branch goes with one --repository <name>; give"
+        " <name>=<integration-branch> for each repository in its place" in err
+    )
+
+
+def test_a_named_branch_for_a_cloned_repository_is_that_clones_integration_branch(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = clone_of(tmp_path / "a", SERVER + "App", "main")
+    tools = clone_of(tmp_path / "t", SERVER + "Tools", "trunk")
+    git(tools, "remote", "set-head", "origin", "-d")
+    folder = tmp_path / "workspace"
+    argv = ["--clone", str(app), "--clone", str(tools)]
+    argv += ["--repository", "App=DevMaster", "--repository", "tools=Tools-Dev"]
+    code, out, err = run(folder, argv, capsys)
+    assert code == 0, err
+    found = settings.load(folder)
+    assert found.repositories() == [("App", "DevMaster"), ("Tools", "Tools-Dev")]
+    assert found.as_code("Tools").code_clone == str(tools.resolve())
+    assert "integration_branch: DevMaster, given" in out
+
+
+def test_a_clone_with_no_default_branch_names_the_option_that_gives_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = clone_of(tmp_path / "a", SERVER + "App", "develop")
+    tools = clone_of(tmp_path / "t", SERVER + "Tools", "trunk")
+    git(tools, "remote", "set-head", "origin", "-d")
+    code, _, err = run(tmp_path / "workspace", ["--clone", str(app), "--clone", str(tools)], capsys)
+    assert code != 0
+    assert f"{tools} records no default branch; give --repository Tools=<integration-branch>" in err
+
+
+def test_a_named_branch_wins_over_a_later_clones_own_default_branch(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = clone_of(tmp_path / "a", SERVER + "App", "develop")
+    tools = clone_of(tmp_path / "t", SERVER + "Tools", "main")
+    folder = tmp_path / "workspace"
+    argv = ["--clone", str(app), "--clone", str(tools), "--repository", "Tools=Tools-Dev"]
+    code, _, err = run(folder, argv, capsys)
+    assert code == 0, err
+    assert settings.load(folder).repositories() == [("App", "develop"), ("Tools", "Tools-Dev")]
