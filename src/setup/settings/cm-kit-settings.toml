@@ -1,44 +1,84 @@
+# cm-kit's settings file, settings.toml in the lead's workspace folder, for a project with four
+# repositories. Each repository has a table of its own under code.repositories, with the same lines.
+# The copy a repository holds for its builds is repository-settings.toml beside this file.
+
+# The workspace's name and its network. The kit writes both in each evidence file and in the decisions file.
 [workspace]
 name = "CM System"
 network = "north"
 
+# The server and the project the work items are in. The token is in a variable of the terminal, CM_TOKEN,
+# and in no file.
 [work_tracking]
 collection = "http://172.25.224.1/DefaultCollection"
 project = "CM-System"
 
+# The repository a command reads where you name none with --repository.
 [code]
-repository = "CM-System"
-integration_branch = "DevMaster"
+default = "CM-System"
 
-[policies]
+# One table for each repository. integration_branch is the branch pull requests complete into, clone is
+# the folder of its clone on this computer, and build is the pipeline that validates its pull requests.
+# CM-System and Route-Planner run ATC, so their build is the ATC pipeline. The other two run the kit's
+# pull request build.
+[code.repositories."CM-System"]
+integration_branch = "DevMaster"
+clone = "C:/cm/projects/CM-System"
 build = "CM-System ATC build"
 
+[code.repositories."Route-Planner"]
+integration_branch = "Route-Planner-Dev"
+clone = "C:/cm/projects/Route-Planner"
+build = "Route-Planner ATC build"
+
+[code.repositories."Data-Viewer"]
+integration_branch = "Data-Viewer-Dev"
+clone = "C:/cm/projects/Data-Viewer"
+build = "Data-Viewer pull request build"
+
+[code.repositories."Workflow-Control"]
+integration_branch = "Workflow-Control-Dev"
+clone = "C:/cm/projects/Workflow-Control"
+build = "Workflow-Control pull request build"
+
+# The branch policies each integration branch has to have. cm pipeline policies compares the server with
+# these lines, and with --write adds what is missing.
+[policies]
+
+# The group whose approval a change to the decisions file needs.
 [[policies.required_reviewers]]
 group = "Chief Engineers"
 filename_patterns = ["/cm-decisions.json"]
 
+# ATC's evidence store, which cm pipeline collect reads, and the work item field that names a change's
+# requirements.
 [atc]
 evidence_store = "C:/cm/evidence"
 requirement_field = "Custom.Requirements"
 
+# The customer's change request export: its type, and the fields the kit reads from it.
 [intake]
 export_type = "Change Request"
 number_field = "Formal Number"
 reference_field = "Requirement Reference"
 category_field = "CR Type"
 
+# The Feature field each export field is written to, by its reference name on the server.
 [intake.fields]
 "Formal Number" = "Custom.ChangeRequestNumber"
 
+# The category each change request type counts as: ER for an enhancement, DR for a discrepancy.
 [intake.categories]
 "Enhancement" = "ER"
 "Discrepancy" = "DR"
 
+# Each release type, with the form its tags take. A tag that fits none is a finding of Release Tag.
 [release.types]
 "Engineering" = "Release-.*-ER-B[0-9]+"
 "Maintenance" = "Release-[0-9]+[.][0-9]+[.][1-9][0-9]*-FR-B[0-9]+"
 "Formal" = "Release-.*-FR-B[0-9]+"
 
+# The values of the Software Version Description that no record has.
 [svd]
 sections_folder = "svd"
 system = "PLN"
@@ -47,6 +87,12 @@ prepared_by = "The software team"
 distribution = "Distribution A. Approved for public release."
 fields = ["LUM_Version"]
 
+# The SQL Server and the CM database, and how the kit signs in. This file signs in with a SQL login, whose
+# password is in CM_WAREHOUSE_PASSWORD. With Windows sign-in and the company's certificate, the section
+# has these lines in place of authentication and user:
+#   authentication = "windows"
+#   certificate = "C:/cm/projects/cm-workspace/company-root.cer"
+# and the server line is the server's full name, as its certificate names it.
 [warehouse]
 server = "localhost"
 cm_database = "CM"
@@ -55,12 +101,21 @@ user = "cmdbkit"
 rebuildable = true
 rebuild_user = "rebuilder"
 
+# Values for the filled manual that no other section has. A folder you keep where the default layout
+# puts it needs no line.
 [manual]
+python-version = "3.14"
+atc-release = "6.13.0"
+atc-build = "6.13.0+local.2"
+additions-package = "atc_additions"
+kit-repository = "C:\\cm\\kits\\cm-kit"
+cmdb-kit-folder = "C:\\cm\\kits\\cmdb-kit"
+additions-clone = "C:\\cm\\kits\\atcv1"
+atc-source = "C:\\cm\\kits\\atc"
 export-folder = "C:\\cm\\projects\\cm-workspace\\inputs\\cr-exports"
-clone-folder = "C:\\cm\\projects\\CM-System"
 requirements-folder = "C:\\cm\\projects\\CM-System\\high_level_requirements"
 media-folder = "C:\\cm\\projects\\cm-workspace\\inputs\\media\\Release-6.0.0-FR-B1"
 release-values-file = "C:\\cm\\projects\\cm-workspace\\inputs\\exchange\\release-values.csv"
 records-folder = "C:\\cm\\projects\\cm-workspace\\output\\records"
 cmdb-workspace-folder = "C:\\cm\\projects\\cmdb-workspace"
-docs-folder = "C:\\Users\\Artist\\projects\\cm-kit\\docs"
+docs-folder = "C:\\cm\\kits\\cm-kit\\docs"

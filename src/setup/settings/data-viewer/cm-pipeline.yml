@@ -1,0 +1,37 @@
+trigger: none
+
+pool:
+  name: Windows
+
+variables:
+  CM_WORKSPACE: $(Build.SourcesDirectory)
+  CM_ENV: $(Agent.TempDirectory)\cm-env
+
+steps:
+  - checkout: self
+    clean: true
+
+  - script: |
+      py -m venv $(CM_ENV)
+      $(CM_ENV)\Scripts\pip install --no-index --find-links C:\cm\kits\cm-wheels cm-kit
+    displayName: Install the kit from the wheel folder
+
+  - script: $(CM_ENV)\Scripts\cm pipeline link --pull-request $(System.PullRequest.PullRequestId)
+    displayName: Link the pull request to its change
+    condition: and(succeeded(), ne(variables['System.PullRequest.PullRequestId'], ''))
+    env:
+      CM_TOKEN: $(cm-token)
+
+  - script: $(CM_ENV)\Scripts\cm pipeline gate --commit $(Build.SourceVersion)
+    displayName: Stop the build when the change is not approved
+    condition: and(succeeded(), eq(variables['System.PullRequest.PullRequestId'], ''))
+    env:
+      CM_TOKEN: $(cm-token)
+
+  - task: PublishBuildArtifacts@1
+    displayName: Keep the gate's evidence with the build
+    condition: and(always(), ne(variables['cmGateEvidence'], ''))
+    inputs:
+      PathtoPublish: $(Build.SourcesDirectory)/output/evidence
+      ArtifactName: cm-evidence
+

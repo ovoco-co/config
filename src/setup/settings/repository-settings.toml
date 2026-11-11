@@ -1,0 +1,74 @@
+# The copy of cm-kit's settings file a repository holds at its top, where a build reads it. Each
+# repository's copy is the same. It is the lead's settings.toml without the lines that are paths on the
+# lead's computer: each table's clone line, the atc section's evidence_store line, and the manual section.
+# Keep it the same as the lead's file from then on, by a pull request, apart from those lines.
+
+[workspace]
+name = "CM System"
+network = "north"
+
+[work_tracking]
+collection = "http://172.25.224.1/DefaultCollection"
+project = "CM-System"
+
+[code]
+default = "CM-System"
+
+[code.repositories."CM-System"]
+integration_branch = "DevMaster"
+build = "CM-System ATC build"
+
+[code.repositories."Route-Planner"]
+integration_branch = "Route-Planner-Dev"
+build = "Route-Planner ATC build"
+
+[code.repositories."Data-Viewer"]
+integration_branch = "Data-Viewer-Dev"
+build = "Data-Viewer pull request build"
+
+[code.repositories."Workflow-Control"]
+integration_branch = "Workflow-Control-Dev"
+build = "Workflow-Control pull request build"
+
+[policies]
+
+[[policies.required_reviewers]]
+group = "Chief Engineers"
+filename_patterns = ["/cm-decisions.json"]
+
+[atc]
+requirement_field = "Custom.Requirements"
+
+[intake]
+export_type = "Change Request"
+number_field = "Formal Number"
+reference_field = "Requirement Reference"
+category_field = "CR Type"
+
+[intake.fields]
+"Formal Number" = "Custom.ChangeRequestNumber"
+
+[intake.categories]
+"Enhancement" = "ER"
+"Discrepancy" = "DR"
+
+[release.types]
+"Engineering" = "Release-.*-ER-B[0-9]+"
+"Maintenance" = "Release-[0-9]+[.][0-9]+[.][1-9][0-9]*-FR-B[0-9]+"
+"Formal" = "Release-.*-FR-B[0-9]+"
+
+[svd]
+sections_folder = "svd"
+system = "PLN"
+prepared_for = "The program office"
+prepared_by = "The software team"
+distribution = "Distribution A. Approved for public release."
+fields = ["LUM_Version"]
+
+[warehouse]
+server = "localhost"
+cm_database = "CM"
+authentication = "sql"
+user = "cmdbkit"
+rebuildable = true
+rebuild_user = "rebuilder"

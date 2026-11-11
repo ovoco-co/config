@@ -34,8 +34,14 @@ schema. The `cm` tables hold the system's records, and the `wh` tables are loade
 
 | File | Kit | State |
 | --- | --- | --- |
-| `settings/cm-kit-settings.toml` | cm-kit, `C:\cm\projects\cm-workspace\settings.toml` | Built. The repository's copy has no `atc` section |
+| `settings/cm-kit-settings.toml` | cm-kit, `C:\cm\projects\cm-workspace\settings.toml`, for a project with four repositories, each with a table of its own. A comment above each section says what it is for. The kit folders in its `manual` section are the default layout's | Built: the loads, the project setup, and the policy check read each repository from it |
+| `settings/repository-settings.toml` | The copy of that file each repository holds at its top, where a build reads it. It leaves out each `clone` line, the `evidence_store` line, and the `manual` section | Built for Route-Planner |
 | `settings/cmdb-kit-settings.toml` | CMDB-kit, `C:\cm\projects\cmdb-workspace\settings.toml` | Built |
+| `settings/route-planner/azure-pipelines-atc-windows.yml` | The pull request build of a repository that runs ATC, at the top of Route-Planner: ATC's Windows definition with the kit's install, link, test, gate, and evidence steps, its own environment folder on the agent, and its integration branch under `trigger` | Built: pull request builds 1769 and 1771 and the branch build 1772 pass |
+| `settings/route-planner/atc_config.yaml` | ATC's configuration for Route-Planner, with its own project and team names, its code folder, and its requirement identifier pattern | Built: `validate` ends with no issue |
+| `settings/data-viewer/cm-pipeline.yml` | The pull request build of a repository that does not run ATC, as `cm pipeline template --agent windows` prints it, with the agent pool and the wheel folder in place. Workflow-Control's file is the same | Built: pull request builds 1774 and 1775 and the branch builds 1779 and 1780 pass |
+| `settings/route-planner/cm-decisions.json` | A decisions file with a control day and three acceptances of commits pushed without a pull request | Built: the gate of build 1772 reads it and passes |
+| `settings/workflow-control/cm-decisions.json` | A decisions file with a control day, one acceptance, and a report period, while another acceptance is deferred | Built: the gate of build 1779 prints `Reported, not stopped` and the build goes on |
 | `settings/atc_config.yaml` | ATC, at the top of the system project's repository, `C:\cm\projects\CM-System\atc_config.yaml` | Built: `validate`, `pre_build`, and `post_build` pass on the repository |
 | `settings/azure-pipelines-atc-windows.yml` | The system project's pull request build, at the top of its repository | Built: pull requests and builds of `DevMaster` pass |
 | `settings/cm-decisions.json` | The chief engineer's decisions, at the top of the system project's repository | Built: the gate reads it |

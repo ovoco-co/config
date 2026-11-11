@@ -1,0 +1,168 @@
+{
+  "workspace": "CM System",
+  "network": "north",
+  "branch": "Route-Planner-Dev",
+  "written_at": "2026-11-11T14:16:55Z",
+  "controlled_from": {
+    "day": "2026-03-08",
+    "by": "ProjectLead",
+    "reason": "The first pull request reached the branch on this day",
+    "at": "2026-11-11T14:14:52Z",
+    "plan": "CM plan, branch control"
+  },
+  "controlled_from_commit": null,
+  "accepted": [
+    {
+      "commit": "1db92d32e1d651b45d7efbf87c278881d8a56e7e",
+      "by": "ProjectLead",
+      "reason": "Work by a developer new to the team, pushed with no pull request. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:53Z",
+      "acceptance": "A-3"
+    },
+    {
+      "commit": "35152465d8de728aa594dc940838e72903ba6c5d",
+      "by": "ProjectLead",
+      "reason": "Work by a developer new to the team, pushed with no pull request. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:53Z",
+      "acceptance": "A-3"
+    },
+    {
+      "commit": "405c3a195880c834d6b1c2c336a1d15c3b10fdc4",
+      "by": "ProjectLead",
+      "reason": "A fix pushed to the branch during a test event, with no pull request. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:52Z",
+      "acceptance": "A-2"
+    },
+    {
+      "commit": "7040846516d3691e63f6022433ab3cfd4b71935a",
+      "by": "ProjectLead",
+      "reason": "A fix pushed to the branch during a test event, with no pull request. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:52Z",
+      "acceptance": "A-2"
+    },
+    {
+      "commit": "708fb4ebd0c59b61b33c66c3053c7c280016ac66",
+      "by": "ProjectLead",
+      "reason": "A fix pushed to the branch during a test event, with no pull request. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:52Z",
+      "acceptance": "A-2"
+    },
+    {
+      "commit": "74007d842438402d8d8afc39ce4e99bae3e42868",
+      "by": "ProjectLead",
+      "reason": "Work pushed to the branch before the team required pull requests on it. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:52Z",
+      "acceptance": "A-1"
+    },
+    {
+      "commit": "8d3ffabd3286d2f827a1d1f706629fb2d74ae5f2",
+      "by": "ProjectLead",
+      "reason": "Work pushed to the branch before the team required pull requests on it. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:52Z",
+      "acceptance": "A-1"
+    },
+    {
+      "commit": "e1072c2197cfa6b8ba8722811141f4b5555f9b14",
+      "by": "ProjectLead",
+      "reason": "Work by a developer new to the team, pushed with no pull request. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:53Z",
+      "acceptance": "A-3"
+    },
+    {
+      "commit": "f83e8a576e2afca9f36a496c26d647f229f4a295",
+      "by": "ProjectLead",
+      "reason": "Work pushed to the branch before the team required pull requests on it. The code was read after the push and kept.",
+      "at": "2026-11-11T14:15:52Z",
+      "acceptance": "A-1"
+    }
+  ],
+  "acceptances": [
+    {
+      "id": "A-1",
+      "classification": "minor",
+      "description": "The gate flags 3 commits on Route-Planner-Dev",
+      "justification": "Work pushed to the branch before the team required pull requests on it. The code was read after the push and kept.",
+      "effectivity": "commits",
+      "until": null,
+      "limitations": "",
+      "cause": "The branch had no policy that refused a direct push",
+      "action": "Branch policies on Route-Planner-Dev refuse a push without a pull request",
+      "owner": "Project administrator",
+      "due": "2026-11-20",
+      "closure": "When the corrective action is done",
+      "proposed_by": "Artist",
+      "proposed_at": "2026-11-11T14:15:36Z",
+      "evidence": "output/evidence/acceptance-A-1-20261111-141536.json",
+      "disposition": "approved",
+      "decided_by": "ProjectLead",
+      "decided_at": "2026-11-11T14:15:52Z",
+      "decision_reason": "",
+      "withdrawn_by": null,
+      "withdrawn_at": null,
+      "commits": [
+        "74007d842438402d8d8afc39ce4e99bae3e42868",
+        "8d3ffabd3286d2f827a1d1f706629fb2d74ae5f2",
+        "f83e8a576e2afca9f36a496c26d647f229f4a295"
+      ]
+    },
+    {
+      "id": "A-2",
+      "classification": "minor",
+      "description": "The gate flags 3 commits on Route-Planner-Dev",
+      "justification": "A fix pushed to the branch during a test event, with no pull request. The code was read after the push and kept.",
+      "effectivity": "commits",
+      "until": null,
+      "limitations": "",
+      "cause": "The branch had no policy that refused a direct push",
+      "action": "Branch policies on Route-Planner-Dev refuse a push without a pull request",
+      "owner": "Project administrator",
+      "due": "2026-11-20",
+      "closure": "When the corrective action is done",
+      "proposed_by": "Artist",
+      "proposed_at": "2026-11-11T14:15:51Z",
+      "evidence": "output/evidence/acceptance-A-2-20261111-141551.json",
+      "disposition": "approved",
+      "decided_by": "ProjectLead",
+      "decided_at": "2026-11-11T14:15:52Z",
+      "decision_reason": "",
+      "withdrawn_by": null,
+      "withdrawn_at": null,
+      "commits": [
+        "405c3a195880c834d6b1c2c336a1d15c3b10fdc4",
+        "7040846516d3691e63f6022433ab3cfd4b71935a",
+        "708fb4ebd0c59b61b33c66c3053c7c280016ac66"
+      ]
+    },
+    {
+      "id": "A-3",
+      "classification": "minor",
+      "description": "The gate flags 3 commits on Route-Planner-Dev",
+      "justification": "Work by a developer new to the team, pushed with no pull request. The code was read after the push and kept.",
+      "effectivity": "commits",
+      "until": null,
+      "limitations": "",
+      "cause": "The developer had no training on pull requests",
+      "action": "Each new developer follows the Development chapter before a first change",
+      "owner": "Team lead",
+      "due": "2026-12-04",
+      "closure": "When the corrective action is done",
+      "proposed_by": "Artist",
+      "proposed_at": "2026-11-11T14:15:51Z",
+      "evidence": "output/evidence/acceptance-A-3-20261111-141551.json",
+      "disposition": "approved",
+      "decided_by": "ProjectLead",
+      "decided_at": "2026-11-11T14:15:53Z",
+      "decision_reason": "",
+      "withdrawn_by": null,
+      "withdrawn_at": null,
+      "commits": [
+        "1db92d32e1d651b45d7efbf87c278881d8a56e7e",
+        "35152465d8de728aa594dc940838e72903ba6c5d",
+        "e1072c2197cfa6b8ba8722811141f4b5555f9b14"
+      ]
+    }
+  ],
+  "report_until": null,
+  "releases": [],
+  "closed_releases": []
+}
