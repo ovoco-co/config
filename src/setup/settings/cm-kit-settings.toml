@@ -13,6 +13,11 @@ network = "north"
 collection = "http://172.25.224.1/DefaultCollection"
 project = "CM-System"
 
+# Each program increment, as a Feature's Planned Program Increment field names it, with its iteration
+# path. cm status commitment reads the increment's days and its Features from it.
+[work_tracking.increments]
+"PI 26.4" = "CM-System\\PI 26.4"
+
 # The repository a command reads where you name none with --repository.
 [code]
 default = "CM-System"
@@ -30,6 +35,8 @@ build = "CM-System ATC build"
 integration_branch = "Route-Planner-Dev"
 clone = "C:/cm/projects/Route-Planner"
 build = "Route-Planner ATC build"
+# The people whose approval of a Feature counts for this repository. Without the line, any approval counts.
+approvers = ["Grace Holt", "ProjectLead", "owner-rp"]
 
 [code.repositories."Data-Viewer"]
 integration_branch = "Data-Viewer-Dev"
@@ -44,6 +51,14 @@ build = "Workflow-Control pull request build"
 # The branch policies each integration branch has to have. cm pipeline policies compares the server with
 # these lines, and with --write adds what is missing.
 [policies]
+
+# The groups that review each pull request. The server records which group a vote counts for, and
+# cm pipeline audit reads the team lead's and the project lead's approval from that.
+[[policies.required_reviewers]]
+group = "Team Leads"
+
+[[policies.required_reviewers]]
+group = "Project Leads"
 
 # The group whose approval a change to the decisions file needs.
 [[policies.required_reviewers]]
@@ -66,11 +81,16 @@ category_field = "CR Type"
 # The Feature field each export field is written to, by its reference name on the server.
 [intake.fields]
 "Formal Number" = "Custom.ChangeRequestNumber"
+"CR Type" = "Custom.CRType"
 
 # The category each change request type counts as: ER for an enhancement, DR for a discrepancy.
 [intake.categories]
 "Enhancement" = "ER"
 "Discrepancy" = "DR"
+"New Requirement" = "ER"
+"ER Adaptive" = "ER"
+"ER Perfective" = "ER"
+"DR Preventative" = "DR"
 
 # Each release type, with the form its tags take. A tag that fits none is a finding of Release Tag.
 [release.types]

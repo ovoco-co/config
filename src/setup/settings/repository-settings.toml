@@ -11,6 +11,9 @@ network = "north"
 collection = "http://172.25.224.1/DefaultCollection"
 project = "CM-System"
 
+[work_tracking.increments]
+"PI 26.4" = "CM-System\\PI 26.4"
+
 [code]
 default = "CM-System"
 
@@ -54,10 +57,15 @@ category_field = "CR Type"
 
 [intake.fields]
 "Formal Number" = "Custom.ChangeRequestNumber"
+"CR Type" = "Custom.CRType"
 
 [intake.categories]
 "Enhancement" = "ER"
 "Discrepancy" = "DR"
+"New Requirement" = "ER"
+"ER Adaptive" = "ER"
+"ER Perfective" = "ER"
+"DR Preventative" = "DR"
 
 [release.types]
 "Engineering" = "Release-.*-ER-B[0-9]+"
