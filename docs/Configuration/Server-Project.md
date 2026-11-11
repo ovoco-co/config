@@ -167,7 +167,15 @@ allow_rebase = false
 allow_rebase_merge = false
 ```
 
-Where a reviewer group reviews each pull request, such as the team lead group, add a `policies.required_reviewers` section with its `group` line and no `filename_patterns` line.
+Where a reviewer group reviews each pull request, such as the team lead group, add a `policies.required_reviewers` section with its `group` line and no `filename_patterns` line. Add one for the team lead group and one for the project lead group. The server then records which group a lead's vote counts for, and `cm pipeline audit` reads the team lead's and the project lead's approval from that. Without the two sections, the audit shows `team lead approval missing` and `project lead approval missing` on a pull request both leads approved.
+
+```toml
+[[policies.required_reviewers]]
+group = "Team Leads"
+
+[[policies.required_reviewers]]
+group = "Project Leads"
+```
 
 ### Reviewer For The Pipeline Files
 

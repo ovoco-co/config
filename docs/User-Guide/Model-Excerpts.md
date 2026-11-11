@@ -12,13 +12,8 @@ Excerpt works out which components of the product a change touched. The configur
 
 Record's files load reads the files each commit on the integration branch changed. It reads a commit once.
 
-#### Map Command
-
-The database designer keeps the file to component map, a sheet whose rows give a path pattern and a component. A file belongs to the component of the first row whose pattern fits the file's path. The map command loads the sheet and makes the store equal to it.
-
-#### Interfaces Command
-
-The designer also keeps a sheet of interfaces, with the component on each side. The interfaces command loads it and makes the store equal to it.
+- The database designer keeps the file to component map, a sheet whose rows give a path pattern and a component. A file belongs to the component of the first row whose pattern fits the file's path. The map command loads the sheet and makes the store equal to it.
+- The designer also keeps a sheet of interfaces, with the component on each side. The interfaces command loads it and makes the store equal to it.
 
 #### Components Command
 
@@ -26,13 +21,8 @@ The components command takes a change. It gathers the files changed by the commi
 
 The command also writes the component and interface names to a CSV file. That file has no filenames in it, so it can go to the other network. The kit records that the list was produced.
 
-#### Mark Command
-
-The team lead can say that a change did not affect a component, with a reason, and the configuration management lead marks it with the mark command and the team lead's name. A marked component stays on the screen with its reason and is left out of the written file.
-
-#### Check Command
-
-The check command takes a release's tag. It lists the changes the release installs and says whether each has its component list.
+- The team lead can say that a change did not affect a component, with a reason, and the configuration management lead marks it with the mark command and the team lead's name. A marked component stays on the screen with its reason and is left out of the written file.
+- The check command takes a release's tag. It lists the changes the release installs and says whether each has its component list.
 
 ### Commands
 
@@ -45,7 +35,7 @@ The check command takes a release's tag. It lists the changes the release instal
 | `cm excerpt mark <change-id> <component>` | Marks a component as not affected by a change |
 | `cm excerpt check <tag>` | Says whether each change a release installs has its component list |
 
-The steps are on Excerpt and File To Component Map. [Excerpt Files](../Reference/Excerpt-Files.md) shows the layout of the sheets.
+The steps are under Excerpt and File To Component Map. [Excerpt Files](../Reference/Excerpt-Files.md) shows the layout of the sheets.
 
 ### Records
 

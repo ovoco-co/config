@@ -8,33 +8,13 @@ Transfer records a move of files from one network to another. It lists the files
 
 The sending network runs the request and approve commands, and the receiving network runs the receive command.
 
-#### Request Command
-
-The request command takes a folder with the files to move. It lists each file with its size and its hash, records a transfer, and writes the manifest. See Manifest. The record names the requester and the reviewer who read the material. It also names the direction of the move, the media, and the classification. The kit refuses a request whose reviewer is the requester. The transfer gets a reference, which is the name of the sending network, a dash, and a number.
-
-#### Approve Command
-
-The approve command records the data transfer agent's approval. One approval covers the items of the transfer, and the kit writes it into the manifest.
-
-#### Receive Command
-
-On the receiving network, the receive command reads the manifest and the folder the files arrived in. It works out the hash of each file on arrival and compares it with the manifest. It records the transfer in that network's store under the same reference, with the hash before and the hash after of each item. It exits 1 when a file is altered or missing, or when a file arrived that the manifest does not list. It refuses a manifest with no approval.
-
-#### Receipt Command
-
-The receipt command records software that another organization sent. It lists each received file with its hash, and records the sender, the intake checks made, and what the software was accepted against. An exception to the checks is recorded with the person who authorized it.
-
-#### Receipts Command
-
-The receipts command lists the receipts.
-
-#### List Command
-
-The list command lists the transfers the store has, both sent and received.
-
-#### Show Command
-
-The show command prints one transfer with the hashes of its items.
+- The request command takes a folder with the files to move. It lists each file with its size and its hash, records a transfer, and writes the manifest. See Manifest. The record names the requester and the reviewer who read the material. It also names the direction of the move, the media, and the classification. The kit refuses a request whose reviewer is the requester. The transfer gets a reference, which is the name of the sending network, a dash, and a number.
+- The approve command records the data transfer agent's approval. One approval covers the items of the transfer, and the kit writes it into the manifest.
+- On the receiving network, the receive command reads the manifest and the folder the files arrived in. It works out the hash of each file on arrival and compares it with the manifest. It records the transfer in that network's store under the same reference, with the hash before and the hash after of each item. It exits 1 when a file is altered or missing, or when a file arrived that the manifest does not list. It refuses a manifest with no approval.
+- The receipt command records software that another organization sent. It lists each received file with its hash, and records the sender, the intake checks made, and what the software was accepted against. An exception to the checks is recorded with the person who authorized it.
+- The receipts command lists the receipts.
+- The list command lists the transfers the store has, both sent and received.
+- The show command prints one transfer with the hashes of its items.
 
 ### Manifest
 
@@ -66,7 +46,7 @@ A network with no server of your team's, which only receives transfers and recei
 | `cm transfer list` | Lists the transfers this store has, sent and received |
 | `cm transfer show <reference>` | Prints one transfer with the hashes of its items |
 
-The steps are on Transfer and Receipt. [Transfer Files](../Reference/Transfer-Files.md) shows the layout of the manifest.
+The steps are under Transfer and Receipt. [Transfer Files](../Reference/Transfer-Files.md) shows the layout of the manifest.
 
 ### Records
 

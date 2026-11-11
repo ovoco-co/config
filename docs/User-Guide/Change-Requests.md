@@ -12,13 +12,8 @@ Intake brings a change request into the work. The requirements developer runs it
 
 The export is a folder with one document for a change request, in the layout the kit reads. How you get that layout out of another tracker is your own step. [Export Format](../Reference/Export-Format.md) shows the layout Intake reads.
 
-#### Convert Command
-
-The convert command reads the documents and writes a change request record in the store for a change request. It writes no file. It lists a document it left out, with the reason. It also lists a change request whose requirement reference is empty, so you can have it corrected in the tracker and exported again.
-
-#### Create Command
-
-The create command makes a Feature on the server for a change request, with the fields the settings file maps from the export. It makes the feature branch off the integration branch and names the branch by the Feature's id. It links the branch to the Feature. Where a Feature with the change request's number is on the server already, the command records that Feature and creates no second one.
+- The convert command reads the documents and writes a change request record in the store for a change request. It writes no file. It lists a document it left out, with the reason. It also lists a change request whose requirement reference is empty, so you can have it corrected in the tracker and exported again.
+- The create command makes a Feature on the server for a change request, with the fields the settings file maps from the export. It makes the feature branch off the integration branch and names the branch by the Feature's id. It links the branch to the Feature. Where a Feature with the change request's number is on the server already, the command records that Feature and creates no second one.
 
 #### List Command
 
@@ -34,7 +29,7 @@ ATC writes the requirement file of a change request from the same export, since 
 | `cm intake create` | Makes the Features and the feature branches on the server |
 | `cm intake list` | Lists the change requests with their Feature and approval |
 
-The steps are on Change Request Export.
+The steps are under Change Request Export.
 
 ### Records
 
@@ -203,6 +198,22 @@ Bash:
 ```bash
 cm intake create
 ```
+
+The command makes the feature branches in the default repository. For a change request of another repository, name that repository. `<repository>` is the name of the repository's table in the settings file.
+
+PowerShell:
+
+```powershell
+cm intake create --repository <repository>
+```
+
+Bash:
+
+```bash
+cm intake create --repository <repository>
+```
+
+The store does not record which repository a change request is for. So the command makes a branch in the repository you name for each change request in the store that has a Feature and no branch there, also for one that is work on another repository. Its line reads `found` with `branch created`. Delete such a branch on the server's Branches page.
 
 The kit prints one line for a change request. The line reads `created` with the new Feature's id and `branch created`, or it reads `found`. Where the server refuses a Feature, the line reads `refused` with the server's reason, and the command exits 2 after it handled the other change requests.
 
@@ -445,7 +456,7 @@ Git prints the commit's line and the push's lines. The run's output in `atc_outp
 
 ### Pull Request
 
-Open a pull request into the integration branch on the server. See Branch And Pull Request on Development and Branch And Pull Request on [Development](Development.md). In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done. See Branch And Pull Request on [Development](Development.md). A requirement file has no unit test, so the `pre_build` run under Requirement Files is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then prints that the pull request is linked by hand, and its change is that Feature.
+Open a pull request into the integration branch on the server. See Branch And Pull Request under Development and Branch And Pull Request on [Development](Development.md). In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done. See Branch And Pull Request on [Development](Development.md). A requirement file has no unit test, so the `pre_build` run under Requirement Files is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then prints that the pull request is linked by hand, and its change is that Feature.
 
 ### Shared Branch
 

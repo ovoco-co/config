@@ -12,57 +12,19 @@ Release treats each tag in the store as a release. It lists the releases, lists 
 
 Release reads each tag in the store as a release, and Record's tag load writes the tags. See Tag.
 
-#### List Command
-
-The list command prints one row for a tag, with its release type and the release before it. See Earlier Release. The release type comes from the tag's name, by the types in your settings file. See Types In The Settings File.
-
-#### Contents Command
-
-The contents command lists the changes a release installs. What a release adds is the commits its tag reaches that the earlier release's tag does not, and the command lists the change behind those commits, with its change request, its state, and its approval.
-
-#### Audit Command
-
-The audit command judges those same commits with Change's rule and prints the status of each. It exits 1 when a commit on the branch has a status that does not pass. [Reports](../Reference/Reports.md) lists the statuses under Branch List. It writes an evidence file and a release audit record, so the result stays with the release. It judges a release on its repository's integration branch. See Off Branch Commits. It refuses, with exit 2, a tag whose repository the settings file does not name, and a tag whose branch has no commit in the store. A repository taken out of the settings file keeps the tags it had, so `cm release list` still lists them, and the audit of one of them is refused. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section what the audit reads for that branch, and [Reports](../Reference/Reports.md) says under Release Audit how its report names the repository.
-
-#### Media Command
-
-The media command records the files of a release's media with a hash of each.
-
-#### Verify Command
-
-The verify command checks a copy of the media against that record.
-
-#### Scans Command
-
-The scans command loads the count of findings each scan tool reported, from a sheet a person fills in or from the tool's own SARIF file.
-
-#### Exception Command
-
-The exception command records a named person's exception to those findings.
-
-#### Promote Command
-
-The promote command records the decision to promote the release.
-
-#### Status Command
-
-The status command shows the release's state, row by row, from its scans and media to its baseline and promotion, and exits 1 while the scans block the release or the baseline is not confirmed. See Release Readiness on Decisions on [Governance](Governance.md). With the `evidence_store` line of the `atc` section in the settings file, the status command also shows the result of the ATC run of the commit the release is built from, and exits 1 when that run failed.
-
-#### SBOM Command
-
-The SBOM command, `cm release sbom`, records the software bill of materials the release's media build wrote, from the build or from the file, with its packages, its files, and their hashes, and the security advisories it gives. It compares the packages with the earlier release's and with the CMDB's components and supplied products, and the files with the media record. Software Bill Of Materials on [Release Delivery](Release-Delivery.md) gives the steps.
-
-#### Design Command
-
-The design command reads the design of a database at a release from SQL Server's own list of the database's objects, and keeps it in the store. It reads one side at a time, the design database or the delivered database, as the settings file's `designs` section names them.
-
-#### Design Check Command
-
-The design check command compares the two readings of a release, keeps each difference as a finding of the release, and exits 1 when they differ, which means the Database Design Description describes another database than the one that ships. Design Comparison on [Database Designs](Database-Designs.md) gives the steps.
-
-#### Design Audit Command
-
-The design audit command compares the delivered database's readings at a release and at the release before. It reads the database scripts of each commit the release audit judges for the release, and credits each difference to the change of the commit whose script asked for it. It keeps each difference no script asked for, and each request the design does not show, as a finding of the release, and exits 1 for either. Design Audit on [Database Designs](Database-Designs.md) gives the steps.
+- The list command prints one row for a tag, with its release type and the release before it. See Earlier Release. The release type comes from the tag's name, by the types in your settings file. See Types In The Settings File.
+- The contents command lists the changes a release installs. What a release adds is the commits its tag reaches that the earlier release's tag does not, and the command lists the change behind those commits, with its change request, its state, and its approval.
+- The audit command judges those same commits with Change's rule and prints the status of each. It exits 1 when a commit on the branch has a status that does not pass. [Reports](../Reference/Reports.md) lists the statuses under Branch List. It writes an evidence file and a release audit record, so the result stays with the release. It judges a release on its repository's integration branch. See Off Branch Commits. It refuses, with exit 2, a tag whose repository the settings file does not name, and a tag whose branch has no commit in the store. A repository taken out of the settings file keeps the tags it had, so `cm release list` still lists them, and the audit of one of them is refused. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section what the audit reads for that branch, and [Reports](../Reference/Reports.md) says under Release Audit how its report names the repository.
+- The media command records the files of a release's media with a hash of each.
+- The verify command checks a copy of the media against that record.
+- The scans command loads the count of findings each scan tool reported, from a sheet a person fills in or from the tool's own SARIF file.
+- The exception command records a named person's exception to those findings.
+- The promote command records the decision to promote the release.
+- The status command shows the release's state, row by row, from its scans and media to its baseline and promotion, and exits 1 while the scans block the release or the baseline is not confirmed. See Release Readiness under Decisions on [Governance](Governance.md). With the `evidence_store` line of the `atc` section in the settings file, the status command also shows the result of the ATC run of the commit the release is built from, and exits 1 when that run failed.
+- The SBOM command, `cm release sbom`, records the software bill of materials the release's media build wrote, from the build or from the file, with its packages, its files, and their hashes, and the security advisories it gives. It compares the packages with the earlier release's and with the CMDB's components and supplied products, and the files with the media record. Software Bill Of Materials on [Release Delivery](Release-Delivery.md) gives the steps.
+- The design command reads the design of a database at a release from SQL Server's own list of the database's objects, and keeps it in the store. It reads one side at a time, the design database or the delivered database, as the settings file's `designs` section names them.
+- The design check command compares the two readings of a release, keeps each difference as a finding of the release, and exits 1 when they differ, which means the Database Design Description describes another database than the one that ships. Design Comparison on [Database Designs](Database-Designs.md) gives the steps.
+- The design audit command compares the delivered database's readings at a release and at the release before. It reads the database scripts of each commit the release audit judges for the release, and credits each difference to the change of the commit whose script asked for it. It keeps each difference no script asked for, and each request the design does not show, as a finding of the release, and exits 1 for either. Design Audit on [Database Designs](Database-Designs.md) gives the steps.
 
 ### Tag
 
@@ -296,7 +258,7 @@ The easiest way to tag is on the server's web page for the repository, with no G
 
 This section needs the following.
 
-- `Create tag` on the repository, which [Server Requirements](../Reference/Server-Requirements.md) lists under Tags. The project's Contributors group has it unless your team changed it.
+- `Create tag` on the repository, which [Server Requirements](../Reference/Server-Requirements.md) lists under Tags. Your account has it through the build engineers' group or the configuration management group. The server refuses a tag from another account, with `TF401027: You need the Git 'CreateTag' permission to perform this action`.
 - The release the tag is for: its version and its kind, such as the fourth engineering build of 1.0.0. The configuration management lead says which when the release is due.
 - For the steps from a clone, a clone of the repository and Git on your computer, your own name and email address in the clone's Git settings, and a credential for the push. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). `git config user.name` and `git config user.email` print the name and address. The tag records them as its tagger.
 
@@ -317,6 +279,8 @@ Name the tag in one of your team's forms. The forms are on Release under Tag For
 | A rebuild of a final release | `Release-1.0.0-FR-B1` | `Release-1.0.0-FR-B2` |
 | A maintenance release after the final release | `Release-1.0.0-FR-B2` | `Release-1.0.1-FR-B1` |
 | The first build of the next version | `Release-1.0.0-FR-B2` | `Release-1.1.0-ER-B1` |
+
+Where the project has several repositories, put the product in the name, as in `Release-Route-Planner-2.4.0-ER-B1`. The tag load refuses a name that two repositories have, so a name with the product is a name of its own. The form `Release-.*-ER-B[0-9]+` fits such a name.
 
 A build number starts at 1 for each version and goes up by one with each tag of that version and kind. Give each tag a name of its own. For a tag made by mistake, make the next one. See Tag Rules.
 
@@ -502,6 +466,22 @@ cm record load files
 ```
 
 The kit prints a load report after each.
+
+The files load reads the default repository. For a release of another repository, run it again with that repository's name. `<repository>` is the name of the repository's table in the settings file.
+
+PowerShell:
+
+```powershell
+cm record load files --repository <repository>
+```
+
+Bash:
+
+```bash
+cm record load files --repository <repository>
+```
+
+The kit prints the load report, with the count of commits it read.
 
 Load the tags.
 
@@ -787,6 +767,8 @@ cm release confirm <tag> --by <name> --reason <reason>
 
 The kit prints `Baseline of`, the tag, `confirmed, by`, the name, and the commit. While a finding is open or overdue, it prints that the release may not ship with the count and the findings, leaves the store as it was, and exits 1. Where the tag is moved later, the confirmation reads withdrawn, and you confirm the release again. A release with no finding reads `The release may ship` at once, and still needs the confirmation, since the media build's release check and the promotion stop without it. Then declare the problems the release ships with. See Known Problems.
 
+### Audit Inputs
+
 The baseline audit compares the changes authorized for the release with the changes the release installs. These commands give it what it reads, and the chief engineer receives their findings.
 
 | Command | What it gives the audit |
@@ -795,6 +777,8 @@ The baseline audit compares the changes authorized for the release with the chan
 | `cm release audit <tag> --iteration '<iteration-path>'` | The planned changes the release does not deliver, and the changes it delivers that were not planned |
 | `cm release contents <tag> --files` | The files each change altered in the release |
 | `cm governance findings <tag>` | Each finding with its owner and disposition, and whether the release may ship |
+
+### Dispositions
 
 `cm governance findings` exits 0 when the release may ship and 1 while a finding is open or overdue. Put it before the delivery step of a release, in a script that runs in your workspace folder. A build has a store of its own, with no owners and no acceptances of findings, so run the command in your folder, not in a build.
 
@@ -805,11 +789,17 @@ The baseline audit compares the changes authorized for the release with the chan
 | `accepted` | A named person accepted the finding, with a reason |
 | `resolved` | The audit does not flag the commit, or the last design audit or comparison does not find the difference, and the finding has an owner or an acceptance on record |
 
+### First Release Of A Repository
+
 The first release of a repository reaches the commit that started the repository, which no pull request could bring. In the default repository that commit reads `before control` once the control day is recorded. See Control Change on [Governance](Governance.md). In another repository, one the settings file names under `code.repositories`, the chief engineer accepts it with `cm governance accept`, and accepts the repository's other flagged commits the same way, each as a finding of the release that adds it. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges another repository's commits.
+
+### Readiness
 
 The findings are about the commits of the release and the approvals behind them, and the kit prints `The release may ship` on those alone. A release is ready when several commands agree, and Decisions on [Governance](Governance.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
 
 Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them. See [Trace Reports](Trace-Reports.md). Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. Decisions on [Governance](Governance.md) lists each report with the question it answers, under Trace Reports In An Audit.
+
+### Approvals List
 
 To see who approved and accepted what across the record, list the approvals.
 
@@ -825,6 +815,10 @@ Bash:
 cm governance approvals
 ```
 
+The kit prints a row for each approved change, each acceptance, and each confirmed baseline, with the person and the time.
+
+### Withdrawn Acceptance
+
 To undo an acceptance recorded by mistake, withdraw it.
 
 PowerShell:
@@ -838,6 +832,8 @@ Bash:
 ```bash
 cm governance accept <tag> <commit> --withdraw
 ```
+
+### Closed Release
 
 Close a release whose audit is decided, so the gate judges only the commits after it. The configuration management lead does this on the chief engineer's decision, once each finding of the release's audit is accepted or resolved. A closed release is the team's internal baseline of its development line, tied to the commit its tag marks. It neither sets nor changes a customer baseline, which changes only through the customer's change process. Decisions on [Governance](Governance.md) explains how the two relate.
 
@@ -868,7 +864,7 @@ The verdict line under the findings reads `The release may ship`. A table of the
 
 ### Close
 
-`<name>` is the chief engineer's name, and `<reason>` the reason in a few words. Add `--classification <class>` where findings were accepted at the audit.
+`<name>` is the chief engineer's name, and `<reason>` the reason in a few words. Add `--classification <class>` where findings were accepted at the audit. For a tag of a repository other than the default, add `--repository <repository>`. Without it, the kit records the close on the default repository's branch.
 
 PowerShell:
 
@@ -902,9 +898,11 @@ cm record load code
 
 ### Decisions File After A Close
 
-Bring the decisions file to the integration branch. See Decisions File on [Governance](Governance.md). The file gives the close under `closed_releases`.
+Bring the decisions file to the integration branch. See Decisions File on [Governance](Governance.md). The file gives the close under `closed_releases`. For another repository, write the file with `cm governance decisions --repository <repository>`, and bring it to that repository's integration branch.
 
 ### Withdrawn Close
+
+Withdraw a close recorded by mistake. Add `--repository <repository>` where the close had it.
 
 PowerShell:
 
@@ -1167,12 +1165,61 @@ cm release status <tag>
 
 Loading a later sheet for the same release replaces its scan results. A later exception or promotion decision replaces the earlier one. A sheet with a skipped row is not loaded at all. The kit names the row, exits 1, and leaves the release's earlier scan results as they were. So a finding with a typing fault in its row cannot drop out and let the release read `clear`. A recorded exception stays with the release when a later sheet is loaded, so a later sheet with a new blocking finding reads `exception` at once. Have the security manager look at the new finding, and record the exception again with a new reference where it still stands.
 
+## Examples
+
+On the development computer, a release of the repository `Route-Planner` was tagged, audited, confirmed, and closed. `Route-Planner` is one of four repositories in the settings file, and it is not the default.
+
+A developer pushed the tag first, and the server refused it. The build engineer then pushed the same tag.
+
+```text
+ ! [remote rejected] Release-Route-Planner-2.4.0-ER-B1 -> Release-Route-Planner-2.4.0-ER-B1 (TF401027: You need the Git 'CreateTag' permission to perform this action. Details: identity 'ARTIST\dev1-rp', scope 'repository'.)
+ * [new tag]         Release-Route-Planner-2.4.0-ER-B1 -> Release-Route-Planner-2.4.0-ER-B1
+```
+
+After the loads, `cm release list` showed the tag with its type, its tagger, and the release before it.
+
+```text
+Tag                                Type         Commit    Tagged by  Tagged at             Commits  Previous
+Release-Route-Planner-2.4.0-ER-B1  Engineering  e53e2ee9  cm-build   2026-11-11T15:58:54Z  47       Release-2.3.0-FR-B1
+```
+
+`cm release audit Release-Route-Planner-2.4.0-ER-B1 --iteration 'CM-System\PI 26.4'` showed a row for each of the release's ten commits, each `authorized`. Seven of its Features were made by hand on the server, so the audit showed a `Plan:` line for each and exited 1.
+
+```text
+Release Release-Route-Planner-2.4.0-ER-B1 in Route-Planner since Release-2.3.0-FR-B1, as of 2026-11-11T15:59:09Z
+Plan: delivered, not planned: 2927
+Result: pass; commits 10, flagged 0, off branch 0
+```
+
+`cm governance findings` showed no finding, and the lead confirmed the baseline.
+
+```text
+(no rows)
+The release may ship
+Baseline of Release-Route-Planner-2.4.0-ER-B1 confirmed, by Artist, at commit e53e2ee9
+```
+
+The lead closed the release on the chief engineer's decision, with `--repository Route-Planner`.
+
+```text
+Release Release-Route-Planner-2.4.0-ER-B1 on Route-Planner-Dev is closed at commit e53e2ee9, by cm-chief
+```
+
+The decisions file went to `Route-Planner-Dev` by a pull request the chief engineer approved. The gate of the next build of the branch then showed the close.
+
+```text
+Decisions: cm-decisions.json
+  Control: from 2026-03-08, decided by ProjectLead; plan CM plan, branch control
+  Report period: none
+  Closed release: Release-Route-Planner-2.4.0-ER-B1 at commit e53e2ee9
+  Acceptances: A-1, A-2, A-3
+```
+
+The kit repository's `src/setup/examples` folder has this release with pictures of the server's pages.
+
 ## Untested
 
 The server's steps, Release Tag, follow Microsoft's page Use Git tags for Azure DevOps Server 2022, and have not been walked on the evaluation server. The run that proves them is a tag made with Create tag on a repository's Tags page, and another from a commit's menu on its Commits page, each then listed by `cm release list` after `cm record load tags`, with the signed-in account as its tagger.
-
-- The tag load in PowerShell on Windows, with a `code.repositories` section. To prove it, run the tag load in PowerShell on a workspace folder whose settings file lists two repositories.
-- The code load and the release audit with another repository, in PowerShell on Windows. To prove them, run `cm record load code`, then `cm release audit <tag>` for a tag of a repository other than the default, in PowerShell on a workspace folder whose settings file names that repository.
 
 ## Troubleshooting
 

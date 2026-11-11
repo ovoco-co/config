@@ -133,7 +133,7 @@ Where the release is delivered with its source, put its bundle in the release's 
 
 ### Documents
 
-Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library. See Document Library on Release Kinds on [Releases](Releases.md).
+Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library. See Document Library under Release Kinds on [Releases](Releases.md).
 
 PowerShell:
 

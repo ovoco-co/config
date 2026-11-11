@@ -12,9 +12,7 @@ Install records what each site system should run and what the install reports sa
 
 Install compares what each site system should run with what its latest install report says it runs.
 
-#### Expect Command
-
-You keep a sheet with one row for a site system. The row names the site and the system, the release the system should run, and its updates. The expect command loads the sheet and makes the store equal to it. Its report names the site systems that were added, changed, and removed since the last load. To correct what a site system should run, have the sheet corrected at its source, and load it again. See Expected Installs.
+- You keep a sheet with one row for a site system. The row names the site and the system, the release the system should run, and its updates. The expect command loads the sheet and makes the store equal to it. Its report names the site systems that were added, changed, and removed since the last load. To correct what a site system should run, have the sheet corrected at its source, and load it again. See Expected Installs.
 
 #### Report Command
 
@@ -22,13 +20,8 @@ The field service representatives report an install in a table. A row names the 
 
 The kit knows an install by its site, system, date, and release. To correct another cell of an install, such as its updates, fix its row in the table and load the table again. The report names the install on its `Corrected` line.
 
-#### List Command
-
-The list command lists the installs, newest first.
-
-#### Compare Command
-
-The compare command takes the latest install of a site system and compares its release and updates with what the system should run. It lists the site systems that differ and exits 1 when one does. It also writes the comparison as a CSV file.
+- The list command lists the installs, newest first.
+- The compare command takes the latest install of a site system and compares its release and updates with what the system should run. It lists the site systems that differ and exits 1 when one does. It also writes the comparison as a CSV file.
 
 ### Commands
 
@@ -39,7 +32,7 @@ The compare command takes the latest install of a site system and compares its r
 | `cm install list` | Lists the installs, newest first |
 | `cm install compare` | Lists the site systems whose latest install differs from what they should run |
 
-The steps are on Expected Installs and Site Comparison. [Install Files](../Reference/Install-Files.md) shows the layout of the sheet and the table.
+The steps are under Expected Installs and Site Comparison. [Install Files](../Reference/Install-Files.md) shows the layout of the sheet and the table.
 
 ### Records
 

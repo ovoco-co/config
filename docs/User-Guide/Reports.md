@@ -14,65 +14,25 @@ A report describes the store as of its last load. Its first line gives that time
 
 The trace commands put what ATC found in a build beside the kit's record of a release. The kit works out no trace of its own, and each trace in these reports is one ATC wrote. ATC Runs on [Change Control](Change-Control.md) says more.
 
-#### Changes Command
-
-The changes command prints the change status report, which has one row for a change, which is a Feature or a Bug with no parent. The row names the change request the change came from. It gives the change's state, with the time the change entered that state and the days since. It gives the approver and the time of the approval for an approved change. It counts the completed pull requests and the commits on the integration branch that are tied to the change.
-
-#### Approved Command
-
-The approved command prints the approved changes report, which lists the changes in the approved state, oldest approval first. The product owner reads it to see the approved work that waits.
-
-#### Reviews Command
-
-The reviews command prints the peer review report, which has one row for a completed pull request into the integration branch. It counts the approving votes from people other than the person who opened the pull request, and the rejecting votes. Its last column is the review result. The command exits 1 when a pull request was completed without an approval from another person.
-
-#### Metrics Command
-
-The metrics command counts an iteration's work from the warehouse, for one team by its area path or for the whole program. The work metrics give the velocity, the burndown and burnup by day, the cycle time and lead time, the cumulative flow, the work by type, and the defect rate by severity. Each figure comes with the rule it was counted by. The engineering metrics count, for each repository and the program, the share of pull requests another person reviewed and their review time, the share of integration builds that passed and the time to restore a failed one, and the requirements test coverage beside the statement coverage. The release and delivery metrics count the releases of each type and the share a defect was found in, the days from a release's tag to each install, and the share of deliverables submitted on time and accepted. The release quality metrics count the releases' blocking security findings beside the share scanned, their database design findings beside the share read, and the share of site systems at the expected release. [Work Metrics](../Reference/Work-Metrics.md) gives each metric's measurement specification.
-
-#### Commitment Command
-
-The commitment command lists the Features a program increment committed to, with the story points of their children planned, now, and done, and the Features its iteration has that it did not commit.
-
-#### Predictability Command
-
-The predictability command prints a row for each team and one for the program from the increment's PI objectives. A row gives the business value planned for the committed objectives and the value achieved, and their share, which is the predictability.
-
-#### Problems Command
-
-The problems command lists the problems with their releases and age.
+- The changes command prints the change status report, which has one row for a change, which is a Feature or a Bug with no parent. The row names the change request the change came from. It gives the change's state, with the time the change entered that state and the days since. It gives the approver and the time of the approval for an approved change. It counts the completed pull requests and the commits on the integration branch that are tied to the change.
+- The approved command prints the approved changes report, which lists the changes in the approved state, oldest approval first. The product owner reads it to see the approved work that waits.
+- The reviews command prints the peer review report, which has one row for a completed pull request into the integration branch. It counts the approving votes from people other than the person who opened the pull request, and the rejecting votes. Its last column is the review result. The command exits 1 when a pull request was completed without an approval from another person.
+- The metrics command counts an iteration's work from the warehouse, for one team by its area path or for the whole program. The work metrics give the velocity, the burndown and burnup by day, the cycle time and lead time, the cumulative flow, the work by type, and the defect rate by severity. Each figure comes with the rule it was counted by. The engineering metrics count, for each repository and the program, the share of pull requests another person reviewed and their review time, the share of integration builds that passed and the time to restore a failed one, and the requirements test coverage beside the statement coverage. The release and delivery metrics count the releases of each type and the share a defect was found in, the days from a release's tag to each install, and the share of deliverables submitted on time and accepted. The release quality metrics count the releases' blocking security findings beside the share scanned, their database design findings beside the share read, and the share of site systems at the expected release. [Work Metrics](../Reference/Work-Metrics.md) gives each metric's measurement specification.
+- The commitment command lists the Features a program increment committed to, with the story points of their children planned, now, and done, and the Features its iteration has that it did not commit.
+- The predictability command prints a row for each team and one for the program from the increment's PI objectives. A row gives the business value planned for the committed objectives and the value achieved, and their share, which is the predictability.
+- The problems command lists the problems with their releases and age.
 
 #### Pareto Command
 
 `cm status pareto` counts the problems by Cause, largest first.
 
-#### Screening Command
-
-The screening command screens the open problems for non-conformance and corrective action.
-
-#### Evidence Command
-
-The evidence command gathers the facts behind one deliverable from Document's records. It shows whether the deliverable was submitted and whether the revision it delivers is registered. It also checks that revision's library copy and its reviews. It exits 1 when one of them has a gap.
-
-#### Unimplemented Command
-
-The unimplemented command lists the requirements a release leaves with no code.
-
-#### Test Trace Command
-
-The test-trace command gives each requirement's tests and their results.
-
-#### Requirements Trace Command
-
-The requirements-trace command follows each change of a release to its requirements, their design elements, and the pull requests that delivered it.
-
-#### Matrix Command
-
-The matrix command puts that whole chain in one row for a change.
-
-#### Parents Command
-
-The parents command gives each requirement's parent paragraph in a specification.
+- The screening command screens the open problems for non-conformance and corrective action.
+- The evidence command gathers the facts behind one deliverable from Document's records. It shows whether the deliverable was submitted and whether the revision it delivers is registered. It also checks that revision's library copy and its reviews. It exits 1 when one of them has a gap.
+- The unimplemented command lists the requirements a release leaves with no code.
+- The test-trace command gives each requirement's tests and their results.
+- The requirements-trace command follows each change of a release to its requirements, their design elements, and the pull requests that delivered it.
+- The matrix command puts that whole chain in one row for a change.
+- The parents command gives each requirement's parent paragraph in a specification.
 
 ### Commands
 
@@ -94,7 +54,7 @@ The parents command gives each requirement's parent paragraph in a specification
 | `cm status matrix <tag>` | Prints the traceability matrix of a release |
 | `cm status parents <tag>` | Lists each requirement's parent paragraph in a specification, as the release's build has it. Without the tag it reads the branch's build of the highest number |
 
-The steps are on Status Reports, Work Metrics on [Metrics](Metrics.md), Engineering Metrics on [Metrics](Metrics.md), Release Metrics on [Metrics](Metrics.md), Release Metrics on [Metrics](Metrics.md), Increment Reports on [Metrics](Metrics.md), Problem Reports on [Metrics](Metrics.md), Problem Reports on [Metrics](Metrics.md), Increment Reports on [Metrics](Metrics.md), Deliverables on [Documents](Documents.md), and [Trace Reports](Trace-Reports.md). [Reports](../Reference/Reports.md) explains the columns.
+The steps are under Status Reports, Work Metrics on [Metrics](Metrics.md), Engineering Metrics on [Metrics](Metrics.md), Release Metrics on [Metrics](Metrics.md), Increment Reports on [Metrics](Metrics.md), Problem Reports on [Metrics](Metrics.md), Deliverables on [Documents](Documents.md), and [Trace Reports](Trace-Reports.md). [Reports](../Reference/Reports.md) explains the columns.
 
 ### Records
 
@@ -276,17 +236,9 @@ Warehouse builds the reporting warehouse in SQL Server and loads it. The warehou
 
 The warehouse is the schema `wh` in the CM database, the SQL Server database where CMDB-kit keeps the configuration items, in its CM tables. The settings file's `warehouse` section names the server and the CM database. It can also name a database of its own for the warehouse, on the same server. [Settings File](../Reference/Settings-File.md) lists its lines.
 
-#### Tables Command
-
-The tables command reads the CM tables' columns from the CM database and plans the warehouse's tables from them. A dimension has a column for each reference, number, flag, date, and text column of its CM table, such as a site system's site or its serial number. A column of another type is left out. The command writes the plan as a script, compares the warehouse database with it, or creates what the warehouse database lacks.
-
-#### Dimensions Command
-
-The dimensions command, the dimension load, reads the CM tables with `SELECT` statements alone, and changes rows only in the warehouse's tables. It brings each dimension to its CM table and keeps the rows it replaces. See Dimension History.
-
-#### Facts Command
-
-The facts command, the fact load, reads the record export, the CSV files that `cm record export` writes with their manifest. It checks the files it loads, of work items, their state changes, installs, and iterations, against the manifest, and refuses the whole export when one differs. It names the export's other files as not loaded. It makes a row for each state change of a work item and a row for each install. An install names its site, its site system, and its release. The load finds each of them in its dimension, and a Name no dimension has takes the unknown key. See Fact Join. See Unknown Key.
+- The tables command reads the CM tables' columns from the CM database and plans the warehouse's tables from them. A dimension has a column for each reference, number, flag, date, and text column of its CM table, such as a site system's site or its serial number. A column of another type is left out. The command writes the plan as a script, compares the warehouse database with it, or creates what the warehouse database lacks.
+- The dimensions command, the dimension load, reads the CM tables with `SELECT` statements alone, and changes rows only in the warehouse's tables. It brings each dimension to its CM table and keeps the rows it replaces. See Dimension History.
+- The facts command, the fact load, reads the record export, the CSV files that `cm record export` writes with their manifest. It checks the files it loads, of work items, their state changes, installs, and iterations, against the manifest, and refuses the whole export when one differs. It names the export's other files as not loaded. It makes a row for each state change of a work item and a row for each install. An install names its site, its site system, and its release. The load finds each of them in its dimension, and a Name no dimension has takes the unknown key. See Fact Join. See Unknown Key.
 
 #### Load Transaction
 
@@ -344,7 +296,7 @@ Each dimension has a row with the key -1, named `Unknown`. The first load that i
 | `cm warehouse dimensions` | Brings the dimensions to the CM tables |
 | `cm warehouse facts --from <records-folder>` | Loads the state changes and the installs from the record export |
 
-The steps are on [CM Database](../Configuration/CM-Database.md) and Warehouse. [Warehouse Tables](../Reference/Warehouse-Tables.md) lists the columns, and [Reports](../Reference/Reports.md) says what each command prints.
+The steps are under [CM Database](../Configuration/CM-Database.md) and Warehouse. [Warehouse Tables](../Reference/Warehouse-Tables.md) lists the columns, and [Reports](../Reference/Reports.md) says what each command prints.
 
 ### Records
 

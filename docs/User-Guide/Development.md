@@ -341,6 +341,14 @@ On the server, open the Feature. In its Related Work group, select Add link, the
 
 The Story's page shows its id beside its title. Use the Story's id as the work item's id from here on. The Story is work on the Feature, and the Feature stays the change, so the Story needs no approval of its own.
 
+### Change In Several Repositories
+
+Where one need reaches several repositories, one Feature stands for it, with a Story under it for each repository. Each Story has its own branch and its own pull request, in its own repository. The kit follows each pull request's Story to the Feature, so the Feature's one approval covers them, and `cm change show <change-id>` lists each pull request under the Feature.
+
+The person who approves the Feature has to count as an approver in each of the repositories. See Code Repositories Section on [Settings File](../Reference/Settings-File.md), which gives the `approvers` line of a repository's table.
+
+A team that reads its own area alone cannot open a Feature in another area, and cannot link a Story to it. Ask the person who made the Feature to add the Story as its child.
+
 ### Change Above Your Work Item
 
 On the server, open your work item and look at the change above it. Open Boards, then Work items, type the work item's id in the Search box at the top of the page, and press Enter. The server opens the work item. The change is the Feature your work item is under, or the work item itself when it is a Feature or a Bug with no parent. The work item's page has a group named Related Work, and the line under `Parent` there is the work item above yours. Select that line to open the parent, and go up the same way until you reach the Feature.
@@ -459,7 +467,7 @@ Wait for the pull request's build. Its step named `Link the pull request to its 
 
 ### Review
 
-Ask for the review. First merge the integration branch into your branch and push, and then check the item of the definition of done on that merge, since the votes follow your last push. See Integration Branch Changes on Developer Work. Then tell the team lead and the project lead that the pull request waits for their votes. The server lists it for the members of each reviewer group and names a group and no person.
+Ask for the review. First merge the integration branch into your branch and push, and then check the item of the definition of done on that merge, since the votes follow your last push. See Integration Branch Changes under Developer Work. Then tell the team lead and the project lead that the pull request waits for their votes. The server lists it for the members of each reviewer group and names a group and no person.
 
 ### Completion
 
@@ -561,7 +569,7 @@ Where an item is open, or the evidence item still has a value in angle brackets,
 
 An evidence item left unchecked, with the plan's file, then `not run` and the reason, is the developer's answer where no run of the test exists yet. The same item with `not applicable` and the reason answers for a change with no code to test, such as a pipeline file. Branch And Pull Request gives both forms under Branch And Pull Request. Read the reason. Where it stands, say so in a comment, with what you read in place of the run, and vote. The audit reads the item as `definition of done items open`, and the developer gives the configuration management lead the same reason.
 
-The item on the integration branch merge is true once the developer merged the integration branch into the branch and pushed the merge, and that push comes before your vote. See Integration Branch Changes on Developer Work.
+The item on the integration branch merge is true once the developer merged the integration branch into the branch and pushed the merge, and that push comes before your vote. See Integration Branch Changes under Developer Work.
 
 ### Work
 

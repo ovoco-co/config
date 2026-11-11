@@ -314,6 +314,23 @@ WARNING: The ALL tests passing percentage (50.0) is less than the configured thr
 CRITICAL: One or more quality gates failed their checks. Exiting.
 ```
 
+`UNIMPLEMENTED_REQUIREMENTS` and `CHILDLESS_REQUIREMENTS` need a `requirement_type` setting, which is `SYSTEM`, `HLR`, or `LLR`. A gate counts one type, so a file has a gate for each type it counts. This gate stops a build where a low level requirement has no trace comment in the code.
+
+```yaml
+quality_gates:
+  - gate_type: UNIMPLEMENTED_REQUIREMENTS
+    threshold: 0
+    settings:
+      required:
+        requirement_type: "LLR"
+```
+
+On the development computer, a pull request deleted the trace comments of one low level requirement. Without the gate, its build passed. The Implementation Report showed `Unimplemented Requirements` 1, and the Traceability Gaps Report had a row for the requirement. With the gate, `post_build` printed this line and exited 1.
+
+```text
+ERROR: The number of unimplemented LLR requirements (1) is higher than the configured threshold (0.0).
+```
+
 A gate in the file stops the build. ATC has no setting for a gate that reports and does not stop. To watch a measure without stopping builds on it, leave its gate out of the file and read the measure in the Traceability Gaps Report and in the export file whose name ends in `traceability-summary.export.json`.
 
 An empty list, written `quality_gates: []`, checks no gate. ATC then prints `There are no quality gates defined, so this check passes by default`.

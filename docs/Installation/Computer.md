@@ -286,7 +286,7 @@ git clone <collection>/<project>/_git/<repository> /c/cm/projects/<repository>
 
 Git prints `Cloning into '<repository>'...`, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, and the clone keeps no token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
-Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout on Developer Work on [Development](../User-Guide/Development.md).
+Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout under Developer Work on [Development](../User-Guide/Development.md).
 
 ## Execution Policy By Window
 

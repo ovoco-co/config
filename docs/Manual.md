@@ -37,7 +37,7 @@ Find your part in the work. The second column is the page to start at.
 | Configuration management lead or analyst | [Roles](Introduction/Roles.md), then [Records](User-Guide/Records.md) and [Change Control](User-Guide/Change-Control.md) |
 | Requirements developer | [Change Requests](User-Guide/Change-Requests.md) |
 | Developer, reviewer, team lead, or project lead | [Development](User-Guide/Development.md) |
-| Build engineer | [Releases](User-Guide/Releases.md), under Release Tag, and [Change Control](User-Guide/Change-Control.md), under Gate |
+| Build engineer | [Releases](User-Guide/Releases.md), under Release Tag, and [Change Control](User-Guide/Change-Control.md), under Stopped Builds |
 | Pipeline engineer | [Build Agent](Configuration/Build-Agent.md), [Pipelines](Configuration/Pipelines.md), and [ATC](Configuration/ATC.md) |
 | Project administrator | [Server Project](Configuration/Server-Project.md) |
 | Chief engineer | [Governance](User-Guide/Governance.md) |

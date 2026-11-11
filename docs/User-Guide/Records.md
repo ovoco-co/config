@@ -12,41 +12,15 @@ Record keeps the store and loads it from the server. The configuration managemen
 
 Record keeps no configuration item number. A configuration item's number is CMDB-kit's, an alias of kind `CI Number` on the item's record, which CMDB-kit's data files and its workbooks show.
 
-#### Start Command
-
-The start command writes the settings file from your values and makes the store, and a second start with the same values leaves the folder as it was.
-
-#### Resume Command
-
-The resume command reads the workspace folder against the order of [User Guide](../User-Guide.md), lists the pages it shows done, and names the next page with its command.
-
-#### Restart Command
-
-The restart command empties the store's rows and the output folder in place, keeping the settings file, so the pages start again from the top.
-
-#### Create Command
-
-The create command makes the store, or adds the table of a record type the store lacks. See Store.
-
-#### Status Command
-
-The status command prints the row count of the record types.
-
-#### Load Command
-
-The load command reads the server and writes what it records. See Loads.
-
-#### Model Command
-
-The model command writes the kit's modules and record types as files a modeling tool imports.
-
-#### Manual Command
-
-The manual command writes a copy of this manual with your values beside each command.
-
-#### Types Command
-
-The types command prints the record types with their fields.
+- The start command writes the settings file from your values and makes the store, and a second start with the same values leaves the folder as it was.
+- The resume command reads the workspace folder against the order of [User Guide](../User-Guide.md), lists the steps it shows done, and names the next step with its command.
+- The restart command empties the store's rows and the output folder in place, keeping the settings file, so the steps start again from the first.
+- The create command makes the store, or adds the table of a record type the store lacks. See Store.
+- The status command prints the row count of the record types.
+- The load command reads the server and writes what it records. See Loads.
+- The model command writes the kit's modules and record types as files a modeling tool imports.
+- The manual command writes a copy of this manual with your values beside each command.
+- The types command prints the record types with their fields.
 
 ### Workspace Folder
 
@@ -86,7 +60,7 @@ Copy `record.db` to a safe place on a schedule. The loads from the server can be
 
 #### Shared Folder
 
-The workspace folder can be on the computer's own disk, or reached through a Windows share on that same computer. Over the share, commands from Windows and from Linux can write and read the store at once, and the store stays whole.
+The workspace folder can be on the computer's own disk, or reached through a Windows share on that same computer. Over the share, commands from more than one computer can write and read the store at once, and the store stays whole.
 
 ### Loads
 
@@ -134,9 +108,9 @@ Each command prints its report. [Reports](../Reference/Reports.md) explains the 
 
 A load exits 1 when its report names an item for a person to look at, such as a work item deleted on the server or a tag that moved. The record is loaded all the same. A load that exits 2 did not run, and its message says why.
 
-Each load has a page that walks it with its failures.
+Each load has a section with its commands and its messages.
 
-| Load | Page |
+| Load | Section |
 | --- | --- |
 | Work items | Work Item Load |
 | Commits and pull requests | Branch List on [Change Control](Change-Control.md) |
@@ -191,7 +165,7 @@ A decision a person records with a command, such as the acceptance of a finding 
 | Command | Result |
 | --- | --- |
 | `cm record start` | Writes the settings file and makes the store |
-| `cm record resume` | Lists the pages done and names the next |
+| `cm record resume` | Lists the steps done and names the next |
 | `cm record restart` | Empties the store's rows and the output folder |
 | `cm record create` | Makes the store, or adds the table of a record type the store lacks |
 | `cm record status` | Prints the row count of the record types |
@@ -203,7 +177,7 @@ A decision a person records with a command, such as the acceptance of a finding 
 | `cm record manual <docs-folder>` | Writes a copy of the manual with your values beside each command |
 | `cm record types` | Prints the record types with their fields |
 
-The steps are on [Workspaces](../Installation/Workspaces.md), Next Step, [Rehearsals](../Maintenance/Rehearsals.md), Work Item Load, [Upgrades](../Maintenance/Upgrades.md), Model Export, and [Filled Manuals](../Installation/Filled-Manuals.md).
+The steps are under [Workspaces](../Installation/Workspaces.md), Next Step, [Rehearsals](../Maintenance/Rehearsals.md), Work Item Load, [Upgrades](../Maintenance/Upgrades.md), Model Export, and [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ### Records
 

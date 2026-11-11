@@ -1,4 +1,5 @@
-trigger: none
+trigger:
+  - Data-Viewer-Dev
 
 pool:
   name: Windows

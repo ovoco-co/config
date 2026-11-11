@@ -168,7 +168,7 @@ Take the lines the data checks print to their owners.
 
 - A line `Completed without another person's review` names each pull request completed with no approval from anyone but its author. Give it to the chief engineer, who has it reviewed. Run `cm pipeline audit`. See Unit Test Audit on [Change Control](Change-Control.md). Its row of the pull request names who completed it, and the page says under Completed Without Review what to do next.
 - A line `Completed with its policy bypassed` names each pull request whose completion overrode the branch's policies. Give it to the chief engineer.
-- A line `Failed and not restored` names each failed build of an integration branch with no later passed build. Give it to the build engineer. See Gate on [Change Control](Change-Control.md).
+- A line `Failed and not restored` names each failed build of an integration branch with no later passed build. Give it to the build engineer. See Stopped Builds on [Change Control](Change-Control.md).
 - A line `The latest run has no traceability summary` names a repository whose latest build stored no trace. Give it to the pipeline engineer. The coverage reads an earlier build until a later one has a trace.
 
 A line `Failed:` gives a failed build and the hours until the branch passed again, and a line `Past the 85th percentile of review time` names the pull requests that took longest. They are for the owners to read, and call for no correction.

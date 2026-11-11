@@ -105,7 +105,14 @@ The command prints no line. Where the clone has a `cm-decisions.json` file at it
 
 ### Placeholders
 
-Open `cm-pipeline.yml` in a text editor and replace its placeholders, then save it. The file's first line is `trigger: none`, so it runs for a pull request and when a person starts it.
+Open `cm-pipeline.yml` in a text editor and replace its placeholders, then save it. The file's first line is `trigger: none`, so it runs for a pull request and when a person starts it. With that line, no build runs when a pull request completes, and the gate judges the merge only in a build a person queues. To have the server build the integration branch after each completed pull request, name the branch on the trigger line.
+
+```yaml
+trigger:
+  - <integration-branch>
+```
+
+The build of the branch then starts by itself, with the reason `individualCI`, and its gate step judges the merge.
 
 | Text in the file | Replace it with |
 | --- | --- |
@@ -460,7 +467,7 @@ A software bill of materials lists the packages a release is built from and the 
 
 ### Trial In A Terminal
 
-Run the check on a release's tag in your workspace folder. `<tag>` is the release's tag. Keep `cm-decisions.json` out of your workspace folder. See Deployment Gate on Deployment Gate.
+Run the check on a release's tag in your workspace folder. `<tag>` is the release's tag. Keep `cm-decisions.json` out of your workspace folder, as for the trial of the gate. See Trial In A Terminal under Deployment Gate.
 
 PowerShell:
 

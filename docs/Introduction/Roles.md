@@ -106,7 +106,7 @@ A Feature for a database change has no requirement file of its own. Read its des
 ### Handed To You
 
 - A Feature to approve. The server tells you of no Feature, so people send you the ids. The requirements developer sends the ids of Features made from change requests. A developer sends the id of a Feature for a database change. The pipeline engineer sends the id of the Feature for the pipeline setup. See [Pipelines](../Configuration/Pipelines.md) and [ATC](../Configuration/ATC.md).
-- A stopped build's `unapproved` or `bypassed` row, from the build engineer. See Gate on [Change Control](../User-Guide/Change-Control.md).
+- A stopped build's `unapproved` or `bypassed` row, from the build engineer. See Stopped Builds on [Change Control](../User-Guide/Change-Control.md).
 
 A Feature made from a change request has the request's number, its title, and the fields copied from the export, and no description. The request's text is in the requirement file, which the requirements developer names to you with its branch. A setup Feature has no requirement file. Its description says what its pull request brings, and you approve it on the description and the pull request's files.
 
@@ -177,7 +177,7 @@ You and a project lead approve each pull request into the integration branch, an
 
 Each group needs a voter other than the pull request's author among its members. A vote from a member of both groups counts for both, and the audit then names that one person as team lead and project lead. The developer who opened the pull request completes it as a squash once it is approved. The kit reads from the server who completed it, and makes no check of that person.
 
-A developer's branch sometimes has the commits of another pull request in it, such as the pipeline setup's or the requirement files'. That other pull request completes first. The developer then merges the integration branch into their branch, pushes, and completes after the votes. See Integration Branch Changes on Developer Work on [Development](../User-Guide/Development.md).
+A developer's branch sometimes has the commits of another pull request in it, such as the pipeline setup's or the requirement files'. That other pull request completes first. The developer then merges the integration branch into their branch, pushes, and completes after the votes. See Integration Branch Changes under Developer Work on [Development](../User-Guide/Development.md).
 
 ### Votes That Count
 
@@ -234,7 +234,7 @@ Where you approved and the vote did not count, one of these happened. You opened
 
 ### Your Work
 
-You tag each release's commit, and you act when the gate stops a build. Release Tag on [Releases](../User-Guide/Releases.md) and Gate on [Change Control](../User-Guide/Change-Control.md) have the steps.
+You tag each release's commit, and you act when the gate stops a build. Release Tag on [Releases](../User-Guide/Releases.md) and Stopped Builds on [Change Control](../User-Guide/Change-Control.md) have the steps.
 
 ### Handed To You
 
@@ -424,7 +424,7 @@ The kit keeps the component list and the names file, and no record of the excerp
 
 ### Your Work
 
-You scan a release and report its findings, and you build the monthly and quarterly updates. You run no kit command. An update you build is tagged and recorded like a release. See Order Of Work on Release Kinds on [Releases](../User-Guide/Releases.md).
+You scan a release and report its findings, and you build the monthly and quarterly updates. You run no kit command. An update you build is tagged and recorded like a release. See Order Of Work under Release Kinds on [Releases](../User-Guide/Releases.md).
 
 ### Handed To You
 

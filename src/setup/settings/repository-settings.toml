@@ -21,6 +21,7 @@ build = "CM-System ATC build"
 [code.repositories."Route-Planner"]
 integration_branch = "Route-Planner-Dev"
 build = "Route-Planner ATC build"
+approvers = ["Grace Holt", "ProjectLead", "owner-rp"]
 
 [code.repositories."Data-Viewer"]
 integration_branch = "Data-Viewer-Dev"
@@ -31,6 +32,12 @@ integration_branch = "Workflow-Control-Dev"
 build = "Workflow-Control pull request build"
 
 [policies]
+
+[[policies.required_reviewers]]
+group = "Team Leads"
+
+[[policies.required_reviewers]]
+group = "Project Leads"
 
 [[policies.required_reviewers]]
 group = "Chief Engineers"

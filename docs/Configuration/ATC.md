@@ -109,7 +109,7 @@ ATC prints a summary with a check mark beside each quality gate and each plugin,
 
 ### Pull Request
 
-Commit `atc_config.yaml`, `.gitignore`, and the folders that have files, push the branch, and open a pull request into the integration branch, with these files in place of the pipeline file. See Pipeline File on Pipelines and Pull Request Pipeline on [Pipelines](Pipelines.md). The ATC pipeline below starts from a branch made after this pull request completes, so it has `atc_config.yaml` to validate.
+Commit `atc_config.yaml`, `.gitignore`, and the folders that have files, push the branch, and open a pull request into the integration branch, with these files in place of the pipeline file. See Pipeline File under Pipelines and Pull Request Pipeline on [Pipelines](Pipelines.md). The ATC pipeline below starts from a branch made after this pull request completes, so it has `atc_config.yaml` to validate.
 
 Add `atc_config.yaml` and `.gitignore`, then list what Git sees, and add each folder the list names, since a folder with a file shows there and an empty one does not.
 
