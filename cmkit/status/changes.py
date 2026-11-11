@@ -52,23 +52,26 @@ class Report:
 
 
 def _counts(db: Any, items: rule.Items, settings: settings_module.Settings) -> tuple[Any, Any]:
-    """Return the completed pull requests and the branch's commits tied to each change."""
+    """Return each change's completed pull requests and its commits on each repository's branch."""
     prs, _ = listing.pull_requests(db, settings=settings)
     pull_requests: dict[int, int] = {}
     for pr in prs.values():
         if pr.status == "completed":
             for change in set(rule.changes_of(pr, items, settings.change_types)):
                 pull_requests[change] = pull_requests.get(change, 0) + 1
-    own, own_brought = listing.pull_requests(db, settings.repository)
-    ties = rule.tie(own, own_brought)
     commits: dict[int, int] = {}
-    for (commit_id,) in db.execute(
-        'SELECT id FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE',
-        (settings.integration_branch, settings.repository),
-    ):
-        tied = [own[i] for i in ties.get(commit_id, []) if own[i].status == "completed"]
-        for change in {c for pr in tied for c in rule.changes_of(pr, items, settings.change_types)}:
-            commits[change] = commits.get(change, 0) + 1
+    for repository, branch in settings.repositories():
+        own, own_brought = listing.pull_requests(db, repository)
+        ties = rule.tie(own, own_brought)
+        for (commit_id,) in db.execute(
+            'SELECT id FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE',
+            (branch or settings.integration_branch, repository),
+        ):
+            tied = [own[i] for i in ties.get(commit_id, []) if own[i].status == "completed"]
+            for change in {
+                c for pr in tied for c in rule.changes_of(pr, items, settings.change_types)
+            }:
+                commits[change] = commits.get(change, 0) + 1
     return pull_requests, commits
 
 

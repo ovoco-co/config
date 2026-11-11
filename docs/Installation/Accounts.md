@@ -1,0 +1,130 @@
+# Accounts
+
+Name the accounts the kits sign in through, and choose how each kit signs in to SQL Server. The kits sign in to two servers. On Azure DevOps Server, a command signs in with the token of the person who runs it, which [Tokens](Tokens.md) makes. On SQL Server, a kit signs in one of two ways, with the Windows account it runs as or with a SQL login and its password, and each domain uses the way its server takes. The configuration management lead does this once for each domain, after [Filled Manuals](Filled-Manuals.md), with the site's account administrators and the DBA group.
+
+## Service Account
+
+The service account is the Windows account the kits run as when no person runs them. `<service-account>` is its name, written `domain\name`. The site's account administrators make it, and the DBA group gives it a login on the SQL Server.
+
+| Work | Runs as the service account | Page |
+| --- | --- | --- |
+| The build agent | The agent's Windows service, so each step of a build is the account's | [Build Agent](../Configuration/Build-Agent.md) |
+| The scheduled checks | The task of Windows Task Scheduler, whether or not a person is signed in | [Scheduled Checks](../Configuration/Scheduled-Checks.md) |
+| The loads of a build, on Alpha | The sign-in to the CM database, with Windows sign-in | [CM Database](../Configuration/CM-Database.md) |
+
+Ask the account administrators for the account's name and its password. You type the password when you configure the agent's service and when you make the scheduled task, and it goes in no file. The account has its own token variable, since a task that runs as the account reads the account's variables and not yours. See Schedule on Scheduled Checks.
+
+## Database Login
+
+Each kit signs in to SQL Server one of two ways. The settings file of each kit says which, on its `authentication` line.
+
+| Way | Signs in as | Password | Use it where |
+| --- | --- | --- | --- |
+| Windows sign-in | The Windows account the kit runs as: your own in your terminal, and the service account in a build or a scheduled check | None | The server knows the domain's Windows accounts, as Alpha's does |
+| SQL login | A login that SQL Server itself keeps, `<sql-user>` | In a variable of the terminal, and in no file | The server takes SQL logins, as a lab's server on Bravo can |
+
+cm-kit states the sign-in in the `warehouse` section of its settings file, which [CM Database](../Configuration/CM-Database.md) adds under Warehouse Settings. CMDB-kit states it in the `database` section of its own settings file, which [Workspaces](Workspaces.md) writes under CMDB-kit Workspace. Give both kits the same way on one domain.
+
+### Windows Sign-In
+
+With Windows sign-in, each section has the `authentication` line and no `user` line. cm-kit's section reads like this.
+
+```toml
+[warehouse]
+server = "<sql-server>"
+cm_database = "<cm-database>"
+authentication = "windows"
+```
+
+CMDB-kit's section reads like this.
+
+```toml
+[database]
+server = "<sql-server>"
+name = "<cm-database>"
+authentication = "windows"
+```
+
+The DBA group gives a login on the server, and a user in the CM database, to each Windows account that runs a kit: yours, each other person's who runs the kits, and the service account.
+
+### SQL Login
+
+With a SQL login, the `user` line gives the login's name. A kit takes `sql` as the way where the settings file has no `authentication` line. cm-kit's section reads like this.
+
+```toml
+[warehouse]
+server = "<sql-server>"
+cm_database = "<cm-database>"
+user = "<sql-user>"
+```
+
+CMDB-kit's section reads like this.
+
+```toml
+[database]
+server = "<sql-server>"
+name = "<cm-database>"
+user = "<sql-user>"
+```
+
+Each kit reads the login's password from a variable of the terminal. cm-kit reads `CM_WAREHOUSE_PASSWORD`, and CMDB-kit reads `CMDB_PASSWORD`, unless a `password_variable` line names another. See Password on [CM Database](../Configuration/CM-Database.md), and CMDB-kit Password on [Tokens](Tokens.md).
+
+### Company Certificate
+
+Where the SQL Server asks for an encrypted connection, as a company's server often does, add a `certificate` line to each section. The line works with either way of signing in. It names the file of the certificate of the authority that signed the server's certificate, such as the company's root certificate. With the line, a kit encrypts the connection and checks the server's certificate, so the `server` line has to be the server's full name, as its certificate names it. Without the line, the connection is not encrypted.
+
+```toml
+certificate = "<database-certificate>"
+```
+
+Server Certificate on [CM Database](../Configuration/CM-Database.md) saves the file from Windows, which keeps the certificate among its trusted root authorities.
+
+### Rights
+
+The DBA group decides the login's rights in the CM database. The table names the work that needs more than reading and writing rows.
+
+| Work | Right it needs | Where the login lacks it |
+| --- | --- | --- |
+| Building the CM tables and the warehouse's tables | The right to create tables in the database | The kit writes a script, and a DBA runs it. See CM Tables on [CM Database](../Configuration/CM-Database.md). |
+| A backup with CMDB-kit | The right to back up the database, and to create a database, which verifying the backup needs | The `rebuild_user` line of CMDB-kit's settings file names a login that has them, or the DBA group makes the backup. See [Backups And Restores](../Maintenance/Backups-And-Restores.md). |
+| A rebuild of a rehearsal database, or of the warehouse | The right to drop and create the tables | The `rebuild_user` line names a login for rebuilds. See [Rehearsals](../Maintenance/Rehearsals.md) and [Warehouse Rebuild](../Maintenance/Warehouse-Rebuild.md). |
+
+## Groups
+
+The kits read approvals and votes from groups of the server's project, such as the product owners, the team leads, and the groups that may tag a release. `cm project setup` makes each group the settings file names, and the project administrator adds its members. See Groups on [Server Project](../Configuration/Server-Project.md). The DBA group and the group that decides with the chief engineer are named in the settings file's `policies` section. See Policies on Server Project.
+
+## Check
+
+Run each kit's check of its tables, once [Workspaces](Workspaces.md) and [CM Database](../Configuration/CM-Database.md) have written the two sections. Each check signs in to the database first, so it proves the sign-in.
+
+PowerShell:
+
+```powershell
+cmdb --workspace <cmdb-workspace-folder> tables check
+cm warehouse tables check
+```
+
+Bash:
+
+```bash
+cmdb --workspace <cmdb-workspace-folder> tables check
+cm warehouse tables check
+```
+
+Each command prints the database's name. It then prints `ready`, or the statements the database lacks where the tables are not built yet. Either answer shows the kit signed in. A sign-in that fails prints `Cannot reach`, the database, and the server.
+
+## Untested
+
+Windows sign-in with the `certificate` line has not been run from a Windows computer. A SQL login with the line was run against a SQL Server whose certificate a test authority signed. The connection was encrypted, and a file of another authority was refused with its message. To prove Windows sign-in, add the line to a section that has `authentication = "windows"`, and run the check above from Windows.
+
+## Troubleshooting
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Cannot reach <cm-database> on <sql-server>:<sql-port>` | The server did not answer, refused the sign-in, or has no such database | Check the `server` line and the port. Ask the DBA group whether the account or the login has a user in the database |
+| `CM_WAREHOUSE_PASSWORD is not set`, or `CMDB_PASSWORD is not set` | The section names a SQL login, and the terminal has no password for it | Set the variable. See SQL Login. |
+| `Settings file warehouse.authentication has to be sql or windows` | The `authentication` line has another value | Write `sql` or `windows` |
+| `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate, then check that the line names that file. See Company Certificate. |
+| `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is the certificate of another authority, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name |
+| `You are trying to use encryption but pyOpenSSL does not work` | The kit's environment lacks the `pyOpenSSL` package, as after an upgrade that installed the kit's wheel alone | Install the packages the kit needs. See System Install on [Upgrades](../Maintenance/Upgrades.md). |
+| A scheduled check or a build cannot sign in, and your own terminal can | The service account has no login on the server, or no user in the database | Ask the DBA group for the login and the user |

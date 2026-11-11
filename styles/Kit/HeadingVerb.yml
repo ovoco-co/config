@@ -1,0 +1,11 @@
+extends: existence
+message: "A heading names its subject. Do not open it with the verb in '%s'. Put the verb in the sentence under the heading."
+level: error
+scope: heading
+link: WRITING.md
+# The first line is for words that are verbs alone at the head of a heading. The
+# second is for words that also name a thing, such as Check and Record, which
+# read as verbs where the word after them is an article or a possessive.
+raw:
+  - '^(?:(?:Make|Add|Set|Put|Get|Give|Take|Install|Open|Copy|Clone|Find|Fill|Tell|Try|Choose|Fetch|Push|Send|Save|Bring|Keep|Download|Gather|Approve|Extract|Configure|Retire|Replace|Require|Limit|Authorize|Publish|Allow|Reset|Ask|See|Rebuild|Restart|Queue|Revoke|Collect|Edit|Print|Produce|Declare|Apply|Compare|Convert|Fix|Assemble|Accept|Create|Decide|Preview|Have|Attest|Amend|Assign|Settle|Withdraw|Correct|Confirm|Enter|Remove|Delete|Write) (?!Commands?\b|Reports?\b)\S+'
+  - '|(?:Read|Run|List|Register|Verify|Tag|Branch|Outline|Act|Pass|Hand|Turn|Fit|Draft|Check|Load|Record|Report|Build|Schedule|Change|Move|Drop|Restore|Request|Review|Link|Export|Audit|Plan|Screen|Use|Update|Name|Start|Stop|Show|Mark|Close|Back) (?:The|A|An|Each|Your|Its|It|Up|What|ATC|cm-kit|CMDB-kit|With|From|For|On)\b)'

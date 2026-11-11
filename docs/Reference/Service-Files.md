@@ -1,6 +1,6 @@
 # Service Files
 
-`cm service register` reads the services sheet. The sheet is a CSV file, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names, in any order. [Register The Shared Services](../Tasks/Register-The-Shared-Services.md) gives the steps.
+`cm service register` reads the services sheet. The sheet is a CSV file, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names, in any order. Service Register on [Shared Services](../User-Guide/Shared-Services.md) gives the steps.
 
 ## Services Sheet
 

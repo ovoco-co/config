@@ -11,6 +11,7 @@ import pytest
 
 from cmkit import cli, settings
 from cmkit.ado import ZERO, Client
+from tests.integration.default_repository import default_repository
 
 pytestmark = pytest.mark.integration
 
@@ -95,7 +96,7 @@ def test_the_tags_load_once_and_the_release_commands_agree_with_the_branch_list(
     assert nearer["Commits"] >= rows[EARLY]["Commits"] and rows[EARLY]["Previous"] == STRAY
     assert rows[LATE]["Tagged by"] and rows[LATE]["Tagged at"] and rows[EARLY]["Tagged at"]
 
-    _, branch = out(capsys, workspace, "change", "list")
+    _, branch = out(capsys, workspace, "change", "list", *default_repository(workspace))
     code, late = out(capsys, workspace, "release", "audit", LATE, "--since", EARLY)
     assert late["since"] == EARLY and late["off_branch"] == 0
     assert late["commits"] + rows[EARLY]["Commits"] == len(branch)

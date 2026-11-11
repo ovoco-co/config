@@ -341,7 +341,7 @@ def test_the_dml_folder_fills_from_the_default_layout(tmp_path: Path) -> None:
 
 
 def test_each_default_folder_matches_the_folder_layout_table() -> None:
-    page = Path(__file__).parents[2] / "docs" / "Administration" / "Computer.md"
+    page = Path(__file__).parents[2] / "docs" / "Installation" / "Computer.md"
     rows = {}
     for line in page.read_text().splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]

@@ -1,11 +1,13 @@
 # Placeholders
 
-A value in angle brackets, such as `<project>`, stands for a value of your own. Type your value in its place and leave the brackets out. The table names the person who gives each value. A value the configuration management lead gives from the settings file is one the lead got from the role that chose it, such as the project administrator for a group's name. [Filled Manuals](../Administration/Filled-Manuals.md) writes a copy of the manual with your values in their place. A task page also explains a placeholder where it first uses it.
+A value in angle brackets, such as `<project>`, stands for a value of your own. Type your value in its place and leave the brackets out. The table names the person who gives each value. A value the configuration management lead gives from the settings file is one the lead got from the role that chose it, such as the project administrator for a group's name. [Filled Manuals](../Installation/Filled-Manuals.md) writes a copy of the manual with your values in their place. A page also explains a placeholder where it first uses it.
 
 ## Values You Supply
 
 | Placeholder | Value | Given by |
 | --- | --- | --- |
+| `<authority-name>` | The name of the authority that signed the SQL Server's certificate. Windows lists it among the trusted root authorities | The DBA group |
+| `<database-certificate>` | The file of the certificate of the authority that signed the SQL Server's certificate, in Base-64 form | The database designer saves it, and the lead writes it in the settings file |
 | `<kit-repository>` | The folder your copy of the kit's repository is in | You |
 | `<projects-folder>` | The folder your clones and the workspace folder go in, side by side | You |
 | `<wheel-folder>` | The folder the kit's wheel is copied to and installed from | You |
@@ -95,6 +97,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<path>` | The path of a file or folder, where a message of the kit names one | The command's output, or a message of the kit |
 | `<items-folder>` | The folder with the files a transfer moves | The requester |
 | `<arrival-folder>` | The folder the files of a transfer arrived in | The receiver of a transfer |
+| `<artifact-folder>` | The folder you saved a build's artifact in, after downloading it from the build's page | The person who checks the artifact |
 | `<manifest-file>` | The path of a transfer's manifest file | The data transfer agent |
 | `<entry>` | The name of a file or folder inside a folder, where a message names one | The command's output, or a message of the kit |
 | `<record-type>` | The name of a record type such as `install`. See [Records](Records.md). | The command's output, or a message of the kit |
@@ -189,7 +192,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<test-cm-database>` | The test area's CM database | The DBA group |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
-| `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheel of `python-tds` | You |
+| `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheels of the packages it installs with | You |
 | `<atc-source>` | The folder of your copy of ATC's source code | The pipeline engineer |
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |

@@ -412,6 +412,29 @@ def settles(settings: settings_module.Settings, asked: Settle) -> tuple[int, str
     return 0, "\n".join([line, *([DRY] if asked.dry_run else after)])
 
 
+def each_repository(
+    settings: settings_module.Settings,
+    read: Callable[[settings_module.Settings], tuple[int, str]],
+    as_json: bool,
+) -> tuple[int, str]:
+    """Run a reading command for each repository, in the settings file's order.
+
+    Outcomes: each repository's result under a line naming it and its branch, or in JSON a list
+    with each repository's name, branch, and result; the highest exit code of the runs.
+    """
+    results = [
+        (name, branch, *read(settings.as_code(name))) for name, branch in settings.repositories()
+    ]
+    code = max(found for _, _, found, _ in results)
+    if as_json:
+        body = [
+            {"repository": name, "branch": branch, "result": json.loads(text)}
+            for name, branch, _, text in results
+        ]
+        return code, json.dumps(body, indent=2)
+    return code, "\n\n".join(f"{name} ({branch})\n{text}" for name, branch, _, text in results)
+
+
 def settled(settings: settings_module.Settings, as_json: bool) -> tuple[int, str]:
     """List the acceptances of the integration branch, then the commits an earlier kit accepted."""
     branch = _branch(settings)

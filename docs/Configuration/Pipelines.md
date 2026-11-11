@@ -1,0 +1,725 @@
+# Pipelines
+
+Make the pipelines each domain runs. A pipeline is a set of steps the server runs on a build agent, from a pipeline file in a repository. On Bravo, where the development is, the pull request build links each pull request to its Feature and, in a build of the integration branch, runs the gate, which stops a build whose commit has no approved change. The media build of a release tag runs the release check, which stops it while the release may not ship, and writes the bill of materials. Each of those builds has a section on this page. On Alpha, which has no development, the pipelines are the loads and the reports. The pipeline engineer does this, with the configuration management lead, after [CM Database](CM-Database.md), on the pool [Build Agent](Build-Agent.md) set up.
+
+Each pipeline comes in as a setup change: a Feature the product owner approves, a branch named by its id, and a pull request another account approves.
+
+## Before You Begin
+
+Each section of this page needs these. A section that needs more says so at its start.
+
+- A terminal set up for the kits, with your own token set. See [Workspaces](../Installation/Workspaces.md).
+- The repository's clone, `<clone-folder>`, which is `<projects-folder>\<repository>` from [Computer](../Installation/Computer.md).
+- The settings file's `policies` section, and each repository's `build` line, which names its pull request pipeline. See [Server Project](Server-Project.md).
+- The permissions `Edit build pipeline` and `Queue builds` on the pipelines, `Edit policies`, `Contribute`, `Create branch`, and `Contribute to pull requests` on the repository, and the Administrator role on the agent pool. [Server Requirements](../Reference/Server-Requirements.md) lists them under Permissions.
+- A second person who can approve your pull requests, since the server counts no author's vote on their own.
+
+## Each Repository
+
+Do the Bravo sections from Feature And Branch to Pull Request Pipeline once for each repository the settings file lists, in that repository's clone. Each repository gets its own pipeline file, its own pipeline, and its own policies on its integration branch.
+
+On this page `<repository>`, `<clone-folder>`, `<integration-branch>`, and `<pipeline>` are the values of the repository you are setting up. The filled manual has the default repository's values in place, and a filled copy for each other repository has that repository's. See [Filled Manuals](../Installation/Filled-Manuals.md). So follow this page in the repository's own copy.
+
+## Two Tokens
+
+| Token | Whose | What it is for | Where it goes |
+| --- | --- | --- | --- |
+| Your own | Your account | The kit's commands you run on this page. Scopes Work Items (Read), Code (Read and write), and Build (Read and execute) | The token variable of your terminal. See [Tokens](../Installation/Tokens.md). |
+| The build's | An account the team keeps for builds, not a person's own | The kit's steps in each build, which write the link from a pull request to its Feature. Scopes Work Items (Read and write) and Code (Read) | The pipeline's `cm-token` variable on the server |
+
+Keep the build's account off the settings file's `approvers` line. Where the team keeps no account for builds, use your own token for both and replace it when the team makes one. Note the day the build's token expires, since each build fails from that day until the variable has a new token.
+
+## Feature And Branch
+
+Do this on Bravo.
+
+A Feature is a work item, a record on the server's Boards page that describes one change the team plans to make. The kit counts a commit into a repository as approved only where it traces to a Feature the product owner approved. A setup change, such as a pipeline file, is a change to the repository too, so it needs a Feature of its own. A branch keeps your change apart from the team's work until a pull request brings it in, and naming the branch by the Feature's id tells the pipeline which Feature the change is for.
+
+In a browser, open the project on the server, select Boards, then Work items. Select New Work Item, then Feature, and a blank Feature opens. In the Title box, type what the change is, such as `Run the kit in the pull request build`. In the Description box, type what the change adds, such as `Adds cm-pipeline.yml and settings.toml at the top of <repository>, so the kit checks each pull request.`, with your repository's name. The product owner reads this description to decide whether to approve the change.
+
+Select Save. The server gives the Feature a number, shown beside its title. That number is the Feature's id, written `<id>` on this page.
+
+Send the product owner the id and ask them to approve it. To approve, the product owner opens the Feature, changes its State box to the approved state, and selects Save. The product owner's account needs to be in the project's Contributors group to open the Feature. You can go on before the approval. Until then the kit reads the change as `unapproved`.
+
+Make a branch named by the id from the integration branch, in the clone's folder. Where Git cannot sign in with your Windows account, first make `$pair`, then write `git -c http.extraHeader="Authorization: Basic $pair" fetch origin` in place of `git fetch origin`. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+
+PowerShell:
+
+```powershell
+cd <clone-folder>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+```
+
+Bash:
+
+```bash
+cd <clone-folder>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+```
+
+Git prints `Switched to a new branch '<id>'` and `branch '<id>' set up to track 'origin/<integration-branch>'`. `git branch --show-current` then prints `<id>`.
+
+## Pipeline File
+
+### Repository's Own Files
+
+Do this on Bravo.
+
+Where the repository has a pipeline file or a settings file at its top already, read them before you write yours, so the lines another team added stay. The command lists the top's files, then prints the settings file the integration branch has.
+
+PowerShell:
+
+```powershell
+git ls-tree --name-only origin/<integration-branch>
+git show origin/<integration-branch>:settings.toml
+```
+
+Bash:
+
+```bash
+git ls-tree --name-only origin/<integration-branch>
+git show origin/<integration-branch>:settings.toml
+```
+
+The first lists the files and folders at the top of the branch. The second prints the settings file, or `fatal: path 'settings.toml' does not exist` where the branch has none.
+
+### File
+
+Write the pull request build's file, `cm-pipeline.yml`, at the top of the clone. The kit prints it, in the form for a Windows agent. Where the repository is to run ATC, write the ATC pipeline from [ATC](ATC.md) in its place later. The file's steps install the kit on the agent, link a pull request to its Feature, and, in a build of the integration branch, run the gate and keep its evidence.
+
+PowerShell:
+
+```powershell
+cm pipeline template --agent windows | Set-Content -Encoding Ascii cm-pipeline.yml
+```
+
+Bash:
+
+```bash
+cm pipeline template --agent windows > cm-pipeline.yml
+```
+
+The command prints no line. Where the clone has a `cm-decisions.json` file at its top, leave it. The gate reads it. See Acceptance on [Governance](../User-Guide/Governance.md).
+
+### Placeholders
+
+Open `cm-pipeline.yml` in a text editor and replace its placeholders, then save it. The file's first line is `trigger: none`, so it runs for a pull request and when a person starts it.
+
+| Text in the file | Replace it with |
+| --- | --- |
+| `<agent-pool>` | The agent pool's name |
+| `<wheel-folder>` | The path of cm-kit's wheel folder on the agent |
+| `CM_TOKEN`, in each `env` block | Leave it, unless the settings file has a `token_variable` line. Then type that line's name |
+
+### Settings File Copy
+
+Copy your settings file to the top of the clone, beside the pipeline file. A build reads this copy. Then open the copy and delete the lines that are paths on your own computer, which the agent cannot reach, and a section's heading where no line is left under it. Each repository's clone has the same copy. Keep the copies the same as yours from then on, except for those lines. Where the repository had a settings file, keep the lines it has that yours lacks, and add them to yours.
+
+PowerShell:
+
+```powershell
+Copy-Item <workspace-folder>\settings.toml .
+```
+
+Bash:
+
+```bash
+cp <workspace-folder>/settings.toml .
+```
+
+| Line | Section |
+| --- | --- |
+| `evidence_store` | `atc` |
+| `clone` | Each table under `code.repositories` |
+| Each line | `manual` |
+
+### Pushed Branch
+
+PowerShell:
+
+```powershell
+git add cm-pipeline.yml settings.toml
+git commit -m "Add the pull request pipeline"
+git push -u origin <id>
+```
+
+Bash:
+
+```bash
+git add cm-pipeline.yml settings.toml
+git commit -m "Add the pull request pipeline"
+git push -u origin <id>
+```
+
+Git prints the branch it sent, ending with `branch '<id>' set up to track 'origin/<id>'`.
+
+## Pull Request Pipeline
+
+### Pipeline And Pool
+
+Do this on Bravo.
+
+In your workspace, read the pipeline the kit would make from the file on your branch of the repository, then make it. The pipeline takes the name the repository's `build` line gives, and the right to use the pool the file names.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.yml
+cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.yml --write
+```
+
+Bash:
+
+```bash
+cd <workspace-folder>
+cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.yml
+cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.yml --write
+```
+
+The first prints a row for the pipeline, a row named `Trigger from the file`, and a row for the pool, each `absent`, and exits 1. The second prints each row `added`, and exits 0.
+
+### Build Token
+
+On the server, open Pipelines, select the pipeline, and select Edit. Select Variables, then New variable. Type `cm-token` as the name, paste the build's token as the value, select Keep this value secret, then OK. Select Save, then Save again. The kit sends no token to the server, so you set it on the web page.
+
+### Branch Policy
+
+Have the server run the pipeline on each pull request into the integration branch. The command reads each repository the settings file lists, so a repository you have not set up yet has rows that read `absent`.
+
+PowerShell:
+
+```powershell
+cm pipeline policies --write
+```
+
+Bash:
+
+```bash
+cm pipeline policies --write
+```
+
+The `Build <pipeline>` row reads `added`. Until the pull request that brings `cm-pipeline.yml` completes, the `Gate step` row reads `absent`, and the command exits 1. The last line is `Evidence:` and the path of the file it wrote.
+
+### Pull Request
+
+On the server, open Repos, then Pull requests, then New pull request. Choose `<id>` as the branch to merge from and `<integration-branch>` as the branch to merge into, give it a title, say in the description what it adds, and select Create. The server starts a build for it. Once the build ends, its step `Link the pull request to its change` has a line such as `Pull request 412 linked to 377 (Feature)`, and the Feature is under Work items on the pull request's page.
+
+Have a reviewer other than you approve it, then select Complete. In the box that opens, set Merge type to Squash commit, leave Complete associated work items after merging checked, since the setup change's work ends here, and select Complete merge.
+
+Then run the policy check again. Each row reads `present`, the `Gate step` row among them, and the command exits 0.
+
+### Default Branch
+
+The kit made the pipeline with your branch as its default, since the file was on that branch alone. Set it to the integration branch, so a build you start by hand builds that branch. Open the pipeline, select Edit, then the three dots at the top right, then Triggers. Select the YAML tab, then Get sources. Select the box under Default branch for manual and scheduled builds, select All branches, type the integration branch's name in the filter, and select it. Select the arrow beside Save & queue, then Save, then Save again. Open the pipeline and select Run pipeline: Branch/tag reads the integration branch. Select Cancel.
+
+## Pull Request Templates
+
+Put the definition of done in each new pull request's description, from two template files in the repository. The pipeline engineer does this once for each repository, after the repository has its pull request build. The developer checks each item before asking for review, and the team lead and a project lead read the items before they approve. `cm pipeline audit` reads the checked and open items when it audits a merge. See Unit Test Audit on [Change Control](../User-Guide/Change-Control.md).
+
+Do this on Bravo. The section also needs the name of the integration branch, `<integration-branch>`, from the `code` section of your settings file.
+
+### Template Files
+
+The server fills a new pull request's description from a template file in the repository's default branch. The default branch is the one the repository's Branches page on the server marks as default, `<default-branch>` on this page. It can differ from the integration branch.
+
+A template under `pull_request_template/branches/` and named for a branch applies to pull requests into that branch. The template named `pull_request_template.md` applies to the rest. Here the branch template is for pull requests into the integration branch, and the other is for pull requests into a feature branch.
+
+The server fills the description only for a pull request made in its web portal. A pull request made another way, such as by a script that calls the server, starts with no description.
+
+### Feature And Branch
+
+Make a Feature for the templates, such as `Add the pull request templates to <repository>`, and ask the product owner to approve it, as Feature And Branch at the top of this page does for the pull request build. Make the Feature alone, since this branch starts from another branch. `<id>` is the Feature's id.
+
+Make a branch named by the Feature's id from the default branch, since the server reads the templates from that branch alone. The branch's name lets the pull request build link the pull request to its Feature.
+
+PowerShell:
+
+```powershell
+git -C <clone-folder> fetch origin
+git -C <clone-folder> switch -c <id> origin/<default-branch>
+```
+
+Bash:
+
+```bash
+git -C <clone-folder> fetch origin
+git -C <clone-folder> switch -c <id> origin/<default-branch>
+```
+
+Git shows `Switched to a new branch '<id>'`.
+
+### Feature Branch Template
+
+Save this text in the clone as `.azuredevops/pull_request_template.md`, and make the `.azuredevops` folder at the top of the clone. It is the definition of done for a pull request into a feature branch.
+
+```markdown
+## Change
+
+<!-- What the change does, in a sentence or two. -->
+
+## Definition of Done
+
+- [ ] Feature, Story, or Bug linked under Work items (the pull request build links the Feature from the branch)
+- [ ] Trace comments around each member added or altered
+- [ ] ATC artifacts in place: unit test cases, manual verifications, design elements
+- [ ] Pre-commit hook run on each commit
+- [ ] Feature branch merged into this branch just before the pull request completes
+```
+
+Where the repository has the file already, open it and compare it with this text. Keep the project's own work item type names in the first item, and bring the other items into line with the text here.
+
+### Integration Branch Template
+
+Save this text as `.azuredevops/pull_request_template/branches/<integration-branch>.md`, and make the two folders under `.azuredevops`. It is the definition of done for a pull request into the integration branch.
+
+```markdown
+## Change
+
+<!-- What the change delivers, in a sentence or two. -->
+
+## Definition of Done
+
+- [ ] Unit test evidence: plan <file>, run by <person> on <YYYY-MM-DD>, <outcome>
+- [ ] Feature, Story, or Bug linked under Work items (the pull request build links the Feature from the branch)
+- [ ] Trace comments and artifacts in place
+- [ ] Every pull request into the feature branch completed
+- [ ] <integration-branch> merged into this branch just before the pull request completes
+```
+
+Before you save the file, write the integration branch's name in place of `<integration-branch>` in the last item. Leave the other values in angle brackets as they are. The developer fills them in each pull request. See Branch And Pull Request on [Development](../User-Guide/Development.md).
+
+The first item is the unit test evidence the audit looks for. It has the words `unit test` in it. The settings file's `unit_test_evidence` line names those words, so keep the two the same. The audit reads a checked evidence item that still has text in angle brackets with no space in it, such as `<person>`, as `unit test evidence missing`.
+
+### Push
+
+Commit the templates and push the branch.
+
+PowerShell:
+
+```powershell
+git -C <clone-folder> add .azuredevops
+git -C <clone-folder> commit -m "Add the pull request templates (<id>)"
+git -C <clone-folder> push -u origin <id>
+```
+
+Bash:
+
+```bash
+git -C <clone-folder> add .azuredevops
+git -C <clone-folder> commit -m "Add the pull request templates (<id>)"
+git -C <clone-folder> push -u origin <id>
+```
+
+Git shows the branch it pushed, `<id>`.
+
+### Pull Request
+
+Open a pull request from `<id>` into `<default-branch>` on the server. Ask the second person to approve it, then complete it. The templates apply to pull requests made after that.
+
+## Decisions File
+
+Do this on Bravo.
+
+Record the control day first. See Control Day on [Scheduled Checks](Scheduled-Checks.md). Then bring the decisions file, `cm-decisions.json`, to the integration branch before the gate and the media build depend on it. A build has a store of its own, so it reads the governance decisions only from that file. See Decisions File on [Governance](../User-Guide/Governance.md). The configuration management lead brings the file again after each decision.
+
+## Deployment Gate
+
+Run the kit's gate before a deploy step, so a build stops when its commit, or a commit of the branch beneath it, has no approved change behind it. The pipeline engineer does this once for each pipeline that deploys from the integration branch, after the repository has its pull request build. Build Steps on [Change Control](../User-Guide/Change-Control.md) describes the evidence file the gate leaves.
+
+Do this on Bravo. Add the gate to each pipeline that deploys, in the repository its file is in. Do the steps once for each, in that repository's filled copy of this page. See [Filled Manuals](../Installation/Filled-Manuals.md).
+
+The section also needs these.
+
+- The work items and the code loaded in your workspace.
+- The repository's pull request build, or the pipeline from [ATC](ATC.md), with `settings.toml` at the top of the repository.
+- The pipeline that deploys from the integration branch.
+- The build's token, with the scopes Work Items (Read) and Code (Read). See Two Tokens.
+- The id of a commit on the integration branch that a completed pull request brought, for Trial In A Terminal.
+- A branch list in which each row passes, so the gate stops only on new work. See Branch List on [Change Control](../User-Guide/Change-Control.md).
+- The decisions file, `cm-decisions.json`, at the top of the repository, where the control day or an accepted commit makes a row pass. See Decisions File, above.
+
+### Gate Runs
+
+The repository's pull request build runs the gate in a build of the integration branch, without `--stop`. Inside an approved report period it reports a flagged commit and the build goes on. See Report Period on [Governance](../User-Guide/Governance.md). The pipeline from [ATC](ATC.md) runs the gate the same way on each merge.
+
+A pipeline that deploys stops on a flagged commit in any period. So its gate step has `--stop`, and this page adds it.
+
+The gate judges the commit a build is made from and each commit of the integration branch beneath it. A build has a store of its own, so it reads the governance decisions from `cm-decisions.json` at the top of the repository. [Limits](../Introduction/Limits.md) says which commits each check covers.
+
+### Trial In A Terminal
+
+Run the gate on the commit in your workspace folder, before a pipeline stops on it. `<sha>` is the commit's id. The eight characters `cm change list` shows are enough.
+
+Keep `cm-decisions.json` out of your workspace folder. The gate copies that file's decisions into the folder's store in place of the ones there, and they stay after the file is gone. So an old copy removes a control day or an acceptance you recorded since.
+
+PowerShell:
+
+```powershell
+cm pipeline gate --commit <sha>
+```
+
+Bash:
+
+```bash
+cm pipeline gate --commit <sha>
+```
+
+The gate loads the work items and the branch. It shows the commit's row, ending with the status, and the path of the evidence file. Where a commit beneath it is flagged, it shows `Flagged commits beneath it:` and those rows.
+
+The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, `converted`, `promotion`, or `closed`. It exits 1 when one of them has another status. Settle a flagged commit before you add the gate to the pipeline. See Acceptance on [Governance](../User-Guide/Governance.md).
+
+### Feature And Branch
+
+Make a Feature for this change, such as `Stop the deploy on an unapproved change`, and a branch named by its id, in the clone of the repository that has the deploying pipeline's file. Feature And Branch, at the top of this page, has the steps. Go on from here on the branch `<id>`.
+
+### Variables
+
+Open the deploying pipeline's file. Add these lines to its `variables`. A definition has one `variables` key, so merge them into the one it has.
+
+```yaml
+variables:
+  CM_WORKSPACE: $(Build.SourcesDirectory)
+  CM_ENV: $(Agent.TempDirectory)\cm-env
+```
+
+### Gate Steps
+
+Add these steps before the deploy step. A definition has one `steps` key, so merge them into the one it has. Replace `<wheel-folder>` with the path of cm-kit's wheel folder on the agent.
+
+```yaml
+steps:
+  - checkout: self
+    clean: true
+
+  - script: |
+      py -m venv $(CM_ENV)
+      $(CM_ENV)\Scripts\pip install --no-index --find-links <wheel-folder> cm-kit
+    displayName: Install the kit from the wheel folder
+
+  - script: $(CM_ENV)\Scripts\cm pipeline gate --stop --commit $(Build.SourceVersion)
+    displayName: Stop the build when the change is not approved
+    env:
+      CM_TOKEN: $(cm-token)
+
+  - task: PublishBuildArtifacts@1
+    displayName: Keep the gate's evidence with the build
+    condition: and(always(), ne(variables['cmGateEvidence'], ''))
+    inputs:
+      PathtoPublish: $(Build.SourcesDirectory)/output/evidence
+      ArtifactName: cm-evidence
+```
+
+Where the pipeline has a checkout step of its own, add `clean: true` to that one in place of this one. Where it has gate steps already, from an earlier run of `cm pipeline template`, replace them with these. Where the settings file has a `token_variable` line, type that line's name in place of `CM_TOKEN` in the `env` block.
+
+#### Step Behavior
+
+The checkout step cleans the agent's folder, so the build starts with no store and no evidence of an earlier build.
+
+The gate step fails the build when the gate exits 1, or 2 where it could not judge, so the deploy step is skipped. The gate names the folder of its evidence in the pipeline variable `cmGateEvidence`. The publish step runs where that variable is set, so it keeps the evidence of a build the gate stopped too. A gate that could not judge writes no evidence and sets no variable, and the publish step is skipped.
+
+### Pull Request
+
+Commit the file with the message `Add the deployment gate (<id>)`, push the branch, and complete its pull request into the integration branch. See Pipeline File and Pull Request Pipeline.
+
+### Token
+
+Add the `cm-token` secret variable to the deploying pipeline, with the build's token. See Build Token under Pull Request Pipeline. Where the pipeline is new, its first build waits for permission to use the agent pool. See Pipeline And Pool under Pull Request Pipeline.
+
+### Default Branch
+
+Where the deploying pipeline's default branch on the server is another branch, set it to the integration branch. A build you queue then builds that branch. See Default Branch under Pull Request Pipeline.
+
+## Media Build
+
+Set up the build that writes a release's media, so it stops when the release may not ship and writes the release's software bill of materials. The pipeline engineer sets the build up once, after the repository has its pull request build. The build engineers push each release's tag, and the configuration management lead records what each build kept. See Media on [Release Delivery](../User-Guide/Release-Delivery.md) and Software Bill Of Materials on [Release Delivery](../User-Guide/Release-Delivery.md).
+
+Do this on Bravo. Each repository whose releases are built into media has a media build of its own, from a `cm-media.yml` in its clone. Do the steps once for each such repository, in its filled copy of this page, which has its values in place. See [Filled Manuals](../Installation/Filled-Manuals.md).
+
+The section also needs these.
+
+- The work items, the code, and the tags loaded in your workspace.
+- The repository's pull request build, with `settings.toml` at the top of the repository. The media build reads that copy of the settings file at the tag's commit.
+- The decisions file on the integration branch. See Decisions File, above.
+- A build agent at version 3.232.1 or later, which the bill of materials task needs. Agent pools, the pool, the agent, then Capabilities, shows the version on the line `Agent.Version`.
+- Microsoft's `sbom-tool` program in the agent's tools folder, since Bravo's agents do not reach GitHub to download it. See SBOM Tool on [Build Agent](Build-Agent.md).
+- A collection administrator, to install the SBOM Tool extension.
+- The steps that build and write the program's media, from the build engineers.
+
+### Release Check
+
+The media build starts when a release tag is pushed. Before any step that writes media, the release check judges the release the way `cm governance findings` does. It stops the build while a finding is open or overdue, or while the release's baseline is not confirmed. Baseline Audit on [Releases](../User-Guide/Releases.md) settles the findings and confirms the baseline.
+
+The check reads the decisions file from the integration branch's latest commit, not from the tag's commit. The findings are settled and the baseline confirmed after the tag is made, so the tag's commit has an older file.
+
+### Bill Of Materials
+
+A software bill of materials lists the packages a release is built from and the files it delivers, each file with its SHA-256 hash. The media build writes it with the SBOM Tool extension's task, `sbom-tool@1`, in the SPDX form, a published format for a bill of materials. The task runs Microsoft's `sbom-tool` program on the agent.
+
+### Trial In A Terminal
+
+Run the check on a release's tag in your workspace folder. `<tag>` is the release's tag. Keep `cm-decisions.json` out of your workspace folder. See Deployment Gate on Deployment Gate.
+
+PowerShell:
+
+```powershell
+cm pipeline release-check --tag <tag>
+```
+
+Bash:
+
+```bash
+cm pipeline release-check --tag <tag>
+```
+
+The kit loads the work items, the code, and the tags. It shows `Release check of`, the tag, and the release it compares with. Then come the findings, a `Baseline:` line, the verdict, and the path of the evidence file. The verdict reads `The release may ship`, or says why the release may not ship. The command exits 0 when the release may ship, and 1 when it may not.
+
+### SBOM Tool Extension
+
+Have a collection administrator install the SBOM Tool extension, whose publisher is `rhyskoedijk`, in the collection. Bravo's server cannot reach the Marketplace, so the extension's `.vsix` file comes over with the other files. See [Closed Network](../Installation/Closed-Network.md). It is in `<arrival-folder>\sbom`.
+
+On the server, open Collection settings, then Extensions. Select Browse local extensions, then Manage extensions, then Upload extension. Choose the `.vsix` file, then install the extension in the collection.
+
+### Feature And Branch
+
+Make a Feature for the media build, such as `Run the release check in the media build`, and a branch named by its id. Feature And Branch, at the top of this page, has the steps. Go on from here with the terminal in the clone's folder, on the branch `<id>`.
+
+### Pipeline File
+
+Write the media build's pipeline file, `cm-media.yml`, at the top of the clone.
+
+PowerShell:
+
+```powershell
+cm pipeline template --media --agent windows | Set-Content -Encoding Ascii cm-media.yml
+```
+
+Bash:
+
+```bash
+cm pipeline template --media --agent windows > cm-media.yml
+```
+
+The command shows no line. The file's steps take the decisions file from the integration branch, install the kit, run the release check, and keep its evidence with the build.
+
+### Placeholders
+
+Open `cm-media.yml` in a text editor and replace its placeholders.
+
+| Text in the file | Replace it with |
+| --- | --- |
+| `<release-tag-pattern>` | The form of the release tags that start a media build, with `*` for the parts that change, such as `Release-*` for each release, or `Release-*-FR-*` for final releases alone. `cm release list` lists the repository's tags |
+| `<agent-pool>` | The name of the agent pool, as Agent pools under Project settings shows it |
+| `<integration-branch>` | The integration branch's name, from the settings file's `code` section |
+| `<wheel-folder>` | The path of cm-kit's wheel folder on the agent |
+| The line that starts `# <media-steps>` | The build engineers' steps that build and write the media. Keep them after the release check step and before the publish step |
+| `CM_TOKEN`, in the `env` block | Leave it, unless the settings file has a `token_variable` line. Then type that line's name in its place |
+
+### Bill Of Materials Steps
+
+Put the bill of materials steps after the media steps and before the step `Keep the release check's evidence with the build`. They take the place of a publish step for the media where the file has one.
+
+The first step makes the folder the task writes in, since the task stops where the folder is absent.
+
+```yaml
+  - powershell: New-Item -ItemType Directory -Force "$(Agent.TempDirectory)/sbom"
+    displayName: Make the folder for the software bill of materials
+```
+
+The task and the publish steps follow it. `<product-name>` is the product the release is a version of, and `<supplier>` the organization that supplies it. The task takes the version from the tag, since `$(Build.SourceBranchName)` is the tag's name in a build that a tag starts.
+
+```yaml
+  - task: sbom-tool@1
+    displayName: Write the software bill of materials
+    inputs:
+      command: generate
+      buildSourcePath: $(Build.SourcesDirectory)
+      buildArtifactPath: $(Build.ArtifactStagingDirectory)
+      manifestOutputPath: $(Agent.TempDirectory)/sbom
+      enablePackageMetadataParsing: true
+      packageName: <product-name>
+      packageVersion: $(Build.SourceBranchName)
+      packageSupplier: <supplier>
+
+  - task: PublishBuildArtifacts@1
+    displayName: Keep the media
+    inputs:
+      PathtoPublish: $(Build.ArtifactStagingDirectory)
+      ArtifactName: media
+
+  - task: PublishBuildArtifacts@1
+    displayName: Keep the software bill of materials
+    inputs:
+      PathtoPublish: $(Agent.TempDirectory)/sbom
+      ArtifactName: sbom
+```
+
+Save the file.
+
+#### Task Inputs
+
+The task writes the bill of materials as `_manifest/spdx_2.2/manifest.spdx.json` under `manifestOutputPath`. That folder is outside the media's folder, so the media artifact keeps the media's files alone.
+
+`enablePackageMetadataParsing` reads each package's license and supplier from the package's own files where the build restored them, such as a `node_modules` folder. It needs no network. Where the build restores no package, the bill of materials lists each package with its version and no supplier or license.
+
+Leave out the inputs that reach the internet, since Bravo's agents do not reach it.
+
+| Input | What it reaches |
+| --- | --- |
+| `fetchLicenseInformation` | ClearlyDefined, a public service of license data, for the license of each package |
+| `fetchSecurityAdvisories`, with `gitHubConnection` or `gitHubAccessToken` | The GitHub Advisory Database, for the known security advisories of each package |
+
+### Pull Request
+
+Commit `cm-media.yml` with the message `Add the media build pipeline (<id>)`, push the branch, and complete its pull request into the integration branch. Use `cm-media.yml` as `<pipeline-file>`. See Pipeline File and Pull Request Pipeline.
+
+### Pipeline
+
+Make the pipeline from the integration branch once the pull request is completed, and give it the agent pool. `<pipeline-name>` is the name the team gives the media build, in quotation marks, such as `"<project> media build"`. Run the command first without `--write` to see the rows, then with it.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+cm pipeline create --repository <repository> --branch <integration-branch> --file cm-media.yml --name <pipeline-name>
+cm pipeline create --repository <repository> --branch <integration-branch> --file cm-media.yml --name <pipeline-name> --write
+```
+
+Bash:
+
+```bash
+cd <workspace-folder>
+cm pipeline create --repository <repository> --branch <integration-branch> --file cm-media.yml --name <pipeline-name>
+cm pipeline create --repository <repository> --branch <integration-branch> --file cm-media.yml --name <pipeline-name> --write
+```
+
+Each row reads `added`, or `present` where the server had it already. With the pool given, a build the tag starts runs without waiting for a person to permit it. Where the pool row reads `absent` after the write, your account lacks the pool's Administrator role. Ask the person who has it to run the same command. Where you set the media build up again, such as for another agent pool, the pipeline and its trigger read `present` and the new pool reads `added`.
+
+### Token
+
+Give the pipeline the `cm-token` variable with the build's token. See Build Token under Pull Request Pipeline. Where the pipeline has the variable already, keep it, unless the build's token changed.
+
+## Load And Report Pipelines
+
+### Load Pipeline
+
+Do this on Alpha.
+
+Make the pipeline that runs the loads in order: the work items, then the code, the tags, and the files, then `cm pipeline collect`. No kit has this pipeline's file yet. Until it has, the loads run on a schedule. See [Scheduled Checks](Scheduled-Checks.md).
+
+### Report Pipelines
+
+Make a pipeline for each report, with its values, such as a release tag or an iteration path, as parameters, so the CM team and the operations team start a report from its Run button. No kit has these pipelines' files yet.
+
+## Later Changes
+
+| Change | Action |
+| --- | --- |
+| The build's token nears its expiry | Make a new token for the same account. Open each repository's pipeline, select Edit, then Variables, and replace the value of `cm-token` |
+| A later version of the kit | Build its wheel and put it in the agent's folder in place of the earlier one. See [Upgrades](../Maintenance/Upgrades.md). Each build installs the kit from that folder |
+| The settings file changes | Change the copy in each repository by a pull request of its own, and the lead's copy with it, so the copies stay the same |
+| The team adds a repository | Add its table to the settings file, fill the manual again, and do this page's Bravo steps for it. Then bring the settings file's new lines to each other repository's copy. See Repository Added Later on [Workspaces](../Installation/Workspaces.md). |
+| A build failed at the link step or the gate, and the cause is put right | Queue the build again from the pull request's page, since the Build policy reads the last build |
+
+## First Release
+
+For each release, the build engineers push the tag, and the server starts the media build. See Release Tag on [Releases](../User-Guide/Releases.md). A build of a tag runs `cm-media.yml` as the tagged commit has it, so a change to the file reaches only a tag made after the change.
+
+The first build of a release stops at the release check while the release's baseline is not confirmed. Settle the release's findings and confirm its baseline. See Baseline Audit on [Releases](../User-Guide/Releases.md). Then bring the decisions to the builds. See Decisions File on [Governance](../User-Guide/Governance.md).
+
+Queue the media build again on the tag. On the server, open Pipelines, select the media build, then Run pipeline. Under Branch/tag, select the Tags tab and the release's tag, then Run. The build reads the decisions file from the integration branch and runs the release check again.
+
+## Check
+
+On the pull request build, the step `Link the pull request to its change` passes, and a build of the integration branch runs the step `Stop the build when the change is not approved`, whose log has the commit's row with `authorized`, then `Decisions:` with the file's name, then the branch's policy in effect. `cm pipeline policies` reads each row `present`, and exits 0.
+
+To see what the link step would do for another open pull request, run this in your workspace folder, where `<id>` is the pull request's id.
+
+PowerShell:
+
+```powershell
+cm pipeline link --pull-request <id> --dry-run
+```
+
+Bash:
+
+```bash
+cm pipeline link --pull-request <id> --dry-run
+```
+
+The kit prints `Would link pull request <id> to <work-item>` for a pull request with no link yet, and `Pull request <id> is linked to <work-item> already` for one the build linked. For a pull request a person linked to work under a change, it prints `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`.
+
+The pages the later steps point to have checks of their own.
+
+In the server's web portal, start a pull request into the integration branch. Its description opens with `## Change`, and its definition of done starts with the unit test evidence item. A pull request into a feature branch has the other list. Abandon the two pull requests if you opened them only to check.
+
+Queue the deploying pipeline on a commit that a completed pull request brought, where the pull request's change is approved. The step `Stop the build when the change is not approved` passes. Its log has the commit's row with the status `authorized`, then the `Evidence:` line. The deploy step runs.
+
+Queue it on a commit whose change is unapproved, or on a commit pushed without a pull request. The gate step fails with the status `unapproved` or `unauthorized` in its log, and the deploy step is skipped. A later build fails too, with the commit under `Flagged commits beneath it:`, until the change is approved or the commit is accepted.
+
+Both builds have an artifact named `cm-evidence` on their page. It has one file, `gate-<commit>-<time>-<run>.json`, with the verdict.
+
+Open the media build the tag started. The step `Stop the build when the release may not ship` passes where the release may ship. Its log ends with `The release may ship` and the `Evidence:` line. The media steps run after it.
+
+Where a finding is open or overdue, or the baseline is not confirmed, the step fails with the verdict in its log, and the media steps are skipped. See First Release.
+
+The run that passes has the artifacts `media`, `sbom`, and `cm-evidence`. `cm-evidence` has the file `release-check-<tag>-<time>-<run>.json`. Select the run's published artifacts link, or Artifacts under the three dots at its top right, to see them. The Summary's count of artifacts can read 0 while the build is open.
+
+The step `Write the software bill of materials` ends with no warning. A warning on it means the task wrote no file, and its log gives the reason.
+
+## Untested
+
+
+## Troubleshooting
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `'py' is not recognized`, in a build | The agent's account has no Python on its path | Install Python for the whole computer and restart the agent's service |
+| `Could not find a version that satisfies the requirement cm-kit` | The wheel is missing from the agent's wheel folder, or the agent's account cannot read the folder | Copy the wheel there and check the folder's permissions |
+| `No settings file`, in a build | `settings.toml` is missing from the top of the repository | Add it. See Pipeline File. |
+| `refused the credential (401)`, in a build | The pipeline has no `cm-token` variable, or the build's token expired or lacks a scope | Set the variable with a token that has the scopes under Two Tokens |
+| `Environment variable CM_TOKEN is not set`, in a build | The step has no `env` lines that set `CM_TOKEN` | Print the definition again, which has them |
+| `refused the credential (401)` straight after setup | The pipeline has no `cm-token` variable, so the step sent the variable's name in place of a token | Add the variable. See Pull Request Pipeline. |
+| `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by the id of work under a change, and the pull request has no link | The developer links the pull request. See Branch And Pull Request on [Development](../User-Guide/Development.md). |
+| `Branch <name> names no work item` | The pull request's source branch is not named by a change's id | Link the pull request by hand, and queue the build again from the pull request's page. See Branch And Pull Request on [Development](../User-Guide/Development.md). |
+| `Branch <id> of repository <repository> has no <pipeline-file>` | The push did not run, or the file is not at the top of the clone | Push again, and check that `git ls-files <pipeline-file>` prints the name |
+| The pool row reads `different` with `the file names no agent pool` | The file still has its placeholder for the pool | Replace it, commit, push, and run the create again |
+| The pool row reads `absent` with `the project has no agent pool` | The project lacks the pool | Add it under Project settings, then Agent pools, then Add pool, choosing the existing pool |
+| `This pipeline needs permission to access a resource before this run can continue` | The pipeline has no permission for the pool | Run the create with `--write` again, which gives the pool |
+| The pull request lists two builds | The branch already requires another pipeline's build | Have the project administrator remove that requirement or limit it to that pipeline's folder, on the branch's Policies page |
+| The product owner sees `VS800075` and cannot open the Feature | The product owner's account has no access to the project | Add the account to the project's Contributors group. See Groups on [Server Project](Server-Project.md). |
+| New Work Item offers no Feature | The project's process names its change type another way, such as Change Request | Make the type the settings file's `change_types` line names |
+| `fatal: 'origin/<integration-branch>' is not a commit` | The branch name is spelled another way on the server, or the fetch did not run | Run `git branch -r`, which lists the server's branches, and use the name as it shows it |
+| `fatal: a branch named '<id>' already exists` | You made the branch before | Switch to it with `git switch <id>` |
+| The pull request lists no build | The pull request was opened before the server required the pipeline | Select Abandon on the pull request, then Reactivate |
+| A build started by hand fails at the gate with `is not on <integration-branch> in the store` | A build started by hand from the Pipelines page is no pull request's build | Start a pull request's build from the pull request's page, with Queue beside its build |
+| `is not a decisions file for <integration-branch>` | The decisions file was edited by hand, or written for another branch | Write it again with `cm governance decisions` and bring it to the branch |
+| `Pipeline Artifact Task is not supported in on-premises` | The definition uses `publish:` in place of the build artifact task | Use the `PublishBuildArtifacts@1` task |
+| `Settings file names no repository <repository>; list it under code.repositories` in a build | The repository's copy of `settings.toml` lacks the repository's table, or names it with another spelling | Copy the settings file again, and bring it in by a pull request. See Pipeline File. |
+| `Repository <repository> has no branch <integration-branch>` | The branch's name in the repository's table differs from the server's | Copy the name from the branch list under Repos, then Branches |
+| A repository's row `Build <pipeline>` reads `not stated`, naming another repository's pipeline | That repository's Build policy covers this branch too, such as one set on every repository of the project | Have the project administrator limit that policy to its own repository's branch, on the Policies page of this repository's branch |
+| A new pull request has no description | The pull request was not made in the web portal | Make pull requests in the web portal |
+| A new pull request's description has the commit messages and no definition of done | The templates are not in the default branch yet, or a folder name or a filename differs from the ones on this page | Complete the pull request that adds the templates. Compare the folder names with the ones under Pull Request Templates and Pull Request Templates. The server does not mind capitals in them |
+| A pull request into the integration branch has the feature branch list | The branch template's filename is not the integration branch's name | Rename the file to `<integration-branch>.md` and complete another pull request into the default branch |
+| The pull request build reads the templates' pull request as `unapproved` | The product owner has not approved the Feature yet | Ask the product owner to approve it, then queue the build again |
+| `cm pipeline audit` reads `unit test evidence missing` on a pull request whose evidence item is checked | The item does not contain the settings file's `unit_test_evidence` words, or it still has text in angle brackets with no space in it, such as `<person>` | Have the developer fill in the item. Keep the words of the template's first item, or set the line to the words your template uses |
+| `No commit: pass --commit or set BUILD_SOURCEVERSION` | The command ran outside a build without `--commit` | Add `--commit <sha>` |
+| `Commit <sha> is not on <integration-branch> in the store` | The commit is on another branch, or the id is mistyped. The build of a pull request is on no branch, since its commit is a merge the server makes only to try the pull request | Run the gate in builds of the integration branch |
+| `Environment variable CM_TOKEN is not set` | The step has no `env` lines that set `CM_TOKEN` | Add them. See Deployment Gate. |
+| `refused the credential (401)` straight after setup | The pipeline has no `cm-token` variable, so the step sent the variable's name in place of a token | Add the variable. See Deployment Gate. |
+| `Pipeline Artifact Task is not supported in on-premises` | The definition uses `publish:` in place of the build artifact task | Use the `PublishBuildArtifacts@1` task. See Deployment Gate. |
+| `Give eight characters or more of the commit` | The id is shorter than eight characters | Copy the id from `cm change list` |
+| `Commit <sha> matches <count> commits on <integration-branch>` | The characters given begin more than one commit's id | Give more of the id |
+| `is not a decisions file for <integration-branch>` | The `cm-decisions.json` in the repository was edited by hand, or was written for another branch | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |
+| `names no workspace, so an earlier version of the kit wrote it` | An earlier version of the kit wrote the `cm-decisions.json` in the repository | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |
+| `is a decisions file for workspace <workspace-name>, network <network>; this folder is` another | The `cm-decisions.json` was written in another workspace folder, such as another project's, or on another network | Ask the configuration management lead to write the file in the project's own folder and bring it to the branch |
+| `The build has no tag: pass --tag, or run the check in a build that a tag starts` | The build was started from a branch, or the check ran outside a build with no `--tag` | Queue the build on the tag, or give `--tag <tag>` |
+| `Tag <tag> is not in the store; run cm record load tags` | The tag load did not return the tag | Check the tag on the server, under Repos, then Tags |
+| `fatal: path 'cm-decisions.json' does not exist`, in the build step `Take the decisions file from the integration branch` | The integration branch has no decisions file | Bring the decisions to the builds. See Decisions File. |
+| `The baseline is not confirmed; the release may not ship`, or `is withdrawn` | The baseline was not confirmed, or the decisions file was written before the confirmation | Confirm the baseline and bring the decisions to the builds again |
+| `cm-decisions.json is not a decisions file for <integration-branch>` | The file is not one the kit wrote | Write it again with `cm governance decisions` |
+| The step `Write the software bill of materials` ends with a warning, and its log has `ManifestDirPath directory not found` | The folder `manifestOutputPath` names is absent | Add the step that makes the folder before the task. See Media Build. |
+| The task's log has `SBOM Tool install was not found, attempting to install now`, then a download that fails | The program is neither on the agent's path nor in its tools folder | Place the program. See SBOM Tool on [Build Agent](Build-Agent.md). |
+| `sbom-tool@1` is not a known task when the build starts | The SBOM Tool extension is not installed in the collection | Install it. See Media Build. |

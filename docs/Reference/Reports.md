@@ -4,22 +4,22 @@ A command prints lines or a table for a person. Each time the kit prints is in U
 
 With `--json` after `cm`, a command that prints a list, a report, or a load report prints it as JSON for a script. For most tables the names in the JSON are the column names on this page. The table itself is under `rows`, and each line printed round it has a name of its own, such as `as_of` for the `As of` line. Some results use names of their own, among them the record types and the items of a transfer request, so look at one result before you write a script against it. The JSON of the gate has the commit's row, with the flagged rows beneath it and the path of the evidence file.
 
-A command that records one decision, and on a real run prints one line, prints that line either way. [Commands](Commands.md) lists the exit codes of each command. The sections follow the modules in the order [Kit Overview](../Overviews/Kit-Overview.md) lists them.
+A command that records one decision, and on a real run prints one line, prints that line either way. [Commands](Commands.md) lists the exit codes of each command. The sections follow the modules in the order [Overview](../Introduction/Overview.md) lists them.
 
 ## Store Status
 
 `cm record start` prints a line for each part it made. The lines are `Made` and the folder, `Wrote settings.toml`, and `Created record.db with` and the count of record types. Under `Wrote settings.toml` an indented line gives each value written and where it came from: `given`, `the clone's remote`, `the clone's default branch`, `the folder's name`, or `the default`, as in `network: local, the default`. An indented line that starts `manual.` gives each line of the `manual` section. A part the folder had is followed by `kept`. Where the store lacks a table for a record type of the kit, the line `Added`, the count, and `record types to record.db` comes first. Then come `Run cm record resume to see the next step` and, last, the command that fills the manual, as in `Fill the manual: cm record manual` and the kit's `docs` folder. On a folder started with the same values it prints the folder and `is already started; nothing changed`. Where the file states a value otherwise, it prints `settings.toml differs from the values given; nothing changed` and a line for each difference, such as `workspace.network: the file has east, start was given south`. With `--dry-run` each line starts with `Would`, and the last is `Dry run: nothing written`.
 
-`cm record resume` prints a table with a row for each step the folder shows done, with the columns `Step`, `State`, and `Shown by`. `Step` is the page's title. `State` is `done`, or `findings` where the step's check found rows for you to act on. `Shown by` says what in the folder shows the step done, and for findings their count and the page. Under the table it prints the next step and the lines this table gives.
+`cm record resume` prints a table with a row for each step the folder shows done, with the columns `Step`, `State`, and `Shown by`. `Step` is the step's name, which is its page's title or the heading of its section of the page. `State` is `done`, or `findings` where the step's check found rows for you to act on. `Shown by` says what in the folder shows the step done, and for findings their count and the page. Under the table it prints the next step and the lines this table gives.
 
 | Line | Meaning |
 | --- | --- |
-| `Next:` | The title of the first page not done |
-| `Page:` | The page's file under `docs/Tasks` |
+| `Next:` | The name of the first step not done |
+| `Page:` | The page the step is on, with `under` and its section where the step is one section of the page. Where the filled copy of the manual has the page, its path in that copy follows |
 | `Run:` | The command that does the step, with the newest tag filled in for a release step. A value in angle brackets is yours to give. Absent where the step is done on the server's web pages or in a repository |
 | `Set <token-variable> first` | The next step reads the server, and the terminal has no token |
-| `Not seen from this folder:` | The pages done elsewhere whose result the folder cannot show |
-| `Other work in the store:` | The sections of the manual outside the walk that the store has records of, each with its count, and those the settings file names a section for. The walk is the order of pages `cm record resume` checks. See [Find The Next Step](../Tasks/Find-The-Next-Step.md). |
+| `Not seen from this folder:` | The steps done elsewhere whose result the folder cannot show |
+| `Other work in the store:` | The sections of the manual outside the walk that the store has records of, each with its count, and those the settings file names a section for. The walk is the order of steps `cm record resume` checks. See Next Step on [Records](../User-Guide/Records.md). |
 
 With `--run`, it prints `Running:` and the command, then what that command prints.
 
@@ -105,7 +105,7 @@ The load exits 1 when it skipped a row.
 | --- | --- | --- |
 | `elements.csv` | `Kind`, `Name`, `View` | One for a capability, a module, or a record type. For a module, `View` names the framework view the module creates. For a record type it reads `Rs-If Resources Information Model`, and for a capability it is empty |
 | `relations.csv` | `From`, `Relation`, `To` | One for a module and the capability it serves, and one for a module and a record type it owns |
-| `model.xmi` | A UML file with no columns | The same elements and relations as packages, with a record type's fields as attributes. [Export The Model To Cameo](../Tasks/Export-The-Model-To-Cameo.md) describes it |
+| `model.xmi` | A UML file with no columns | The same elements and relations as packages, with a record type's fields as attributes. Model Export on [Records](../User-Guide/Records.md) describes it |
 
 ## Record Export
 
@@ -202,7 +202,7 @@ The command prints no report where a line of the settings file's `intake.fields`
 | `Change` | The id of the change the pull request leads to |
 | `Type` | `Feature` or `Bug` |
 | `Title` | The change's title. The table shortens a long title and ends it with three dots. `--json` prints it whole |
-| `State` | The change's latest state. It can be a later state than the approved one, such as `Active`, on a row that reads `authorized`, since an approval stands from the move into the approved state and through the states that follow. [Change](../Overviews/Change.md) explains it under Change Approval |
+| `State` | The change's latest state. It can be a later state than the approved one, such as `Active`, on a row that reads `authorized`, since an approval stands from the move into the approved state and through the states that follow. Rule on [Change Control](../User-Guide/Change-Control.md) explains it under Change Approval |
 | `Approved by` | The person who approved the change. Blank for an unapproved change |
 | `Approved at` | The time of the approval |
 | `Status` | The kit's verdict on the commit, from the next table |
@@ -220,7 +220,7 @@ The command prints no report where a line of the settings file's `intake.fields`
 
 The command exits 1 when a row has a status that does not pass.
 
-A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Overviews/Limits.md) says under Rule that an approval counts whenever it is given.
+A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Introduction/Limits.md) says under Rule that an approval counts whenever it is given.
 
 ## Change Detail
 
@@ -248,7 +248,7 @@ The server records a vote as a number.
 
 ## Gate Verdict
 
-`cm pipeline gate` prints the commit's row in the layout of the branch list. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it prints the commit's row with two more entries, `Flagged` with the flagged rows and `Evidence` with the path. [Pipeline](../Overviews/Pipeline.md) describes the file.
+`cm pipeline gate` prints the commit's row in the layout of the branch list. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it prints the commit's row with two more entries, `Flagged` with the flagged rows and `Evidence` with the path. Rule on [Change Control](../User-Guide/Change-Control.md) describes the file.
 
 ## Release Check
 
@@ -328,7 +328,7 @@ Under the table, `Not completed:` gives the count of pull requests into the inte
 
 The findings from `more than one change` to `unit test evidence missing` come from the pull request's pushes and description, which the code load reads. A row has them once a code load has read the pull request's pushes and description, and lacks them until that load.
 
-The audit reads no test. `passed` means the build job that ran ATC succeeded, and [ATC](../Overviews/ATC.md) says under Run Result what that does and does not show.
+The audit reads no test. `passed` means the build job that ran ATC succeeded, and ATC Runs on [Change Control](../User-Guide/Change-Control.md) says under Run Result what that does and does not show.
 
 ## ATC Collection Report
 
@@ -399,7 +399,7 @@ The command exits 1 when a row's `Evidence` reads `altered` or `missing`.
 
 ## Pipeline Definition
 
-`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. [Pipelines](../Administration/Pipelines.md) says where the file goes.
+`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. [Pipelines](../Configuration/Pipelines.md) says where the file goes.
 
 ## Status Report Lines
 
@@ -751,7 +751,7 @@ With `--json` the result has `as_of`, `load`, `statement`, and `tables`, and eac
 
 The runs of a release are the collected runs of the commit its tag marks, leaving out the build of a pull request. Where a release has more than one, the report names each build it read.
 
-The sentence of the requirements trace and of the matrix starts with the tag, then `since` and the earlier release the kit compares it with. The report lists the changes the release adds to that earlier one. It reads `since the start` for a release with no earlier tag in its history. Such a release is compared with the start of the repository, so the report lists each change up to the tag. Where the release installs no change, the requirements trace's sentence starts `<tag> installs no change, so no change can be traced.`, with no `since` part, while the matrix's keeps its `since` part and gives `0 changes.` The requirements trace's sentence then names each part of the trace with no rows for the release, after `Parts of the trace with no rows for the release:`, and ends `The settings file names no atc.requirement_field.` where the settings file names none. [Release](../Overviews/Release.md) explains how the kit finds the earlier release.
+The sentence of the requirements trace and of the matrix starts with the tag, then `since` and the earlier release the kit compares it with. The report lists the changes the release adds to that earlier one. It reads `since the start` for a release with no earlier tag in its history. Such a release is compared with the start of the repository, so the report lists each change up to the tag. Where the release installs no change, the requirements trace's sentence starts `<tag> installs no change, so no change can be traced.`, with no `since` part, while the matrix's keeps its `since` part and gives `0 changes.` The requirements trace's sentence then names each part of the trace with no rows for the release, after `Parts of the trace with no rows for the release:`, and ends `The settings file names no atc.requirement_field.` where the settings file names none. Release Kinds on [Releases](../User-Guide/Releases.md) explains how the kit finds the earlier release.
 
 A trace report prints a requirement as ATC spells it. The requirements trace and the matrix read a change's requirements from its work items, and print each as the latest collected run that has the requirement spells it. A requirement that no collected run has is printed as the work item spells it. Such a requirement is one ATC does not know, or one whose build has not been collected.
 
@@ -781,7 +781,7 @@ A release with no collected run prints `No build of <tag> has been loaded, so th
 | `Result` | The test's latest result in ATC's words, such as `PASS` or `FAIL`. A test with no result reads `UNSPECIFIED` or blank. The paragraph under the `Tests` table lists ATC's other words |
 | `Build` | The build the result came from |
 
-The table lists each requirement the release's runs have, whether or not a change of the release names it. [ATC](../Overviews/ATC.md) says under Run Result why a build that reads `passed` in the run list can have a requirement that reads `failing` or `unverified` here.
+The table lists each requirement the release's runs have, whether or not a change of the release names it. ATC Runs on [Change Control](../User-Guide/Change-Control.md) says under Run Result why a build that reads `passed` in the run list can have a requirement that reads `failing` or `unverified` here.
 
 The table `Tests` has one row for a test, with the requirements it verifies in the `Verifies` column and, after `Result`, the columns `Status`, `Type`, `Environment`, and `Result time` from ATC's test result, then `Build`.
 
@@ -835,7 +835,7 @@ The command exits 1 while a list has a row. A row of `Requirements With No Test 
 | `Requirements With No Test Case` | Writes a test case that names the requirement, and brings it in by a pull request. Where the build does not have the requirement at all, the developer corrects its name in the work item's field |
 | `Changes That Name No Requirement` | Fills in the requirement field on the change's work items on the server. You then run `cm record load work-items` |
 
-A requirement tested through the requirements beneath it, or verified by hand with no test case, stays on the list `Requirements With No Test Case`, and the command exits 1 on each run for it. [Produce The Trace Reports Of A Release](../Tasks/Produce-The-Trace-Reports-Of-A-Release.md) says more under Matrix Lists.
+A requirement tested through the requirements beneath it, or verified by hand with no test case, stays on the list `Requirements With No Test Case`, and the command exits 1 on each run for it. [Trace Reports](../User-Guide/Trace-Reports.md) says more under Matrix Lists.
 
 ## Requirement Changes
 
@@ -891,7 +891,7 @@ The table `Parents That Name No Listed Specification` has a row for each parent 
 
 The command exits 1 when the lacking table has a row. The last table's rows leave the exit code as it is.
 
-A row of the lacking table goes to the requirements developer, who keeps the requirement files. For `names <specification> and no paragraph`, the requirements developer writes the paragraph on the requirement's `Trace Parent` line. For `states no parent`, the requirements developer adds the parent, or records in the requirement file that the requirement is derived, which means it has no parent by decision. A derived requirement names no parent, so it stays in the table and the command exits 1 on each run for it. [Produce The Trace Reports Of A Release](../Tasks/Produce-The-Trace-Reports-Of-A-Release.md) says more under Requirements Lacking A Parent.
+A row of the lacking table goes to the requirements developer, who keeps the requirement files. For `names <specification> and no paragraph`, the requirements developer writes the paragraph on the requirement's `Trace Parent` line. For `states no parent`, the requirements developer adds the parent, or records in the requirement file that the requirement is derived, which means it has no parent by decision. A derived requirement names no parent, so it stays in the table and the command exits 1 on each run for it. [Trace Reports](../User-Guide/Trace-Reports.md) says more under Requirements Lacking A Parent.
 
 Where the store has no run to read, the report prints `No build of <tag> has been loaded, so the report lists nothing.`, or without a tag `No build of a branch of <repository> has been loaded, so the report lists nothing.`, and no table. Where the run has no requirements, the sentence names the run and ends `has no requirements, so the report lists nothing.`, and the report has no table. The command exits 1 in both cases.
 
@@ -1427,7 +1427,7 @@ The branch list reads a commit the newest closed release reaches as `closed` whe
 | `closed_releases` | Each closed release of the branch. An entry has the release's `tag` and the `commit` its tag marked. It names who decided the close and why, the acceptance the close made, and the withdrawal where the close was withdrawn |
 | `releases` | Each release's finding records and baseline confirmation |
 
-A build refuses a file whose `workspace` and `network` are not its settings file's, and one where an entry is missing or in another form. See Failures on [Accept A Commit On The Branch](../Tasks/Accept-A-Commit-On-The-Branch.md). It refuses a file whose `accepted` names an acceptance the file does not give as approved or closed, and a `report_until` that names an acceptance the file does not give as approved. The build's log names the file and the decisions it read under `Decisions:`.
+A build refuses a file whose `workspace` and `network` are not its settings file's, and one where an entry is missing or in another form. See Acceptance on [Governance](../User-Guide/Governance.md). It refuses a file whose `accepted` names an acceptance the file does not give as approved or closed, and a `report_until` that names an acceptance the file does not give as approved. The build's log names the file and the decisions it read under `Decisions:`.
 
 ## Warehouse Tables
 

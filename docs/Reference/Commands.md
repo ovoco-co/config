@@ -223,12 +223,12 @@ It returns these exit codes.
 
 ### `cm change list`
 
-It prints the commits on the default repository's integration branch, each with its change and its status. With `--repository <repository>`, it prints that repository's integration branch. The repository is one the settings file lists under `code.repositories`, and its capital letters need not match the settings file's.
+It prints the commits on each repository's integration branch, each with its change and its status, under a line with the repository's name and its branch. With one repository, it prints its branch with no such line. With `--repository <repository>`, it prints that repository's integration branch alone. With `--json` and several repositories, each row has two more entries, `Repository` and `Branch`. The repository is one the settings file lists under `code.repositories`, and its capital letters need not match the settings file's.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 1 when a row has a status that does not pass. See Branch List on [Reports](Reports.md).
+- Exit 1 when a row of any repository has a status that does not pass. See Branch List on [Reports](Reports.md).
 - Exit 2 when the store has no commit of that repository on its branch, such as before its first code load, or no work item, when the settings file lacks a `code` line, or no section of the settings file names the repository given to `--repository`.
 
 ### `cm change show <change-id>`
@@ -1096,7 +1096,7 @@ It returns these exit codes.
 
 ### `cm governance control`
 
-It prints the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--dry-run` it checks the day or the commit and writes no record. Without `--repository <repository>` it works on the default repository's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+It prints the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--dry-run` it checks the day or the commit and writes no record. Without `--repository <repository>`, it prints each repository's control change, each under a line with the repository's name and its branch, and it records on the default repository's integration branch. With `--repository`, it works on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
@@ -1135,7 +1135,7 @@ It returns these exit codes.
 
 ### `cm governance settled`
 
-It prints the acceptances of the integration branch: each one's identifier, classification, disposition, what it covers, the owner and due day of its corrective action, the action's state, `open`, `overdue` past its due day, or `closed`, and who withdrew it. A table of the commits an earlier version of the kit accepted on their own follows, where there are any. Without `--repository <repository>` it works on the default repository's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+It prints the acceptances of the integration branch: each one's identifier, classification, disposition, what it covers, the owner and due day of its corrective action, the action's state, `open`, `overdue` past its due day, or `closed`, and who withdrew it. A table of the commits an earlier version of the kit accepted on their own follows, where there are any. Without `--repository <repository>` it prints each repository's acceptances, each under a line with the repository's name and its branch, and with it the acceptances of that repository's integration branch alone, which a `code` section names.
 
 It returns these exit codes.
 
@@ -1259,7 +1259,7 @@ It returns these exit codes.
 
 ### `cm warehouse settings --server <sql-server> --cm-database <cm-database>`
 
-It adds the `warehouse` section to the settings file, with the lines its options give. `--port`, `--authentication`, `--user`, `--password-variable`, `--database`, and `--schema` give the other lines of the section. See Warehouse Section on [Settings File](Settings-File.md). It leaves the settings file as it was where the file has the section already, and it leaves the file as it was where the lines it would write are refused, such as a `sql` sign-in with no `--user`.
+It adds the `warehouse` section to the settings file, with the lines its options give. `--port`, `--authentication`, `--user`, `--password-variable`, `--database`, `--schema`, and `--certificate` give the other lines of the section. See Warehouse Section on [Settings File](Settings-File.md). It leaves the settings file as it was where the file has the section already, and it leaves the file as it was where the lines it would write are refused, such as a `sql` sign-in with no `--user`.
 
 It returns these exit codes.
 

@@ -5,7 +5,7 @@ import sqlite3
 from collections import Counter
 from collections.abc import Callable, Mapping
 from contextlib import closing
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +30,9 @@ NOT_DONE = "not done"
 NOT_SEEN = "not seen"
 LEFT_OUT = "left out"
 START = "cm record start --clone <clone-folder>"
+UNTYPED_SHOWN = 5
+BRANCH_STEPS = ("S5", "S6", "S16")
+NAMES_REPOSITORY = ("cm governance control",)
 SERVER = ("record load", "intake create")
 TRACES = ("unimplemented", "test-trace", "requirements-trace", "matrix", "parents")
 OTHER_WORK: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
@@ -112,7 +115,9 @@ class Folder:
         )
 
 
-ADMINISTRATION = "Administration"
+INSTALLATION = "Installation"
+CONFIGURATION = "Configuration"
+USER_GUIDE = "User-Guide"
 
 Check = Callable[[Folder], State]
 Applies = Callable[[Folder], bool]
@@ -120,18 +125,45 @@ Applies = Callable[[Folder], bool]
 
 @dataclass(frozen=True)
 class Step:
-    """One page of the walk: its order, title, kind, when it applies, its check, and its section."""
+    """One step of the walk: its order, its page and the page's part, its kind, and its check.
+
+    `heading` is the section of the page the step is in, blank where the step is the whole page.
+    `was` is the title the step had before the manual had parts. A settings file may still name it.
+    """
 
     key: str
     page: str
     kind: str
     applies: Applies
     check: Check
-    section: str = "Tasks"
+    section: str = USER_GUIDE
+    heading: str = ""
+    was: str = ""
+    repository: str = ""
+
+    @property
+    def name(self) -> str:
+        """Return the step's own name: its section of the page, or the page itself."""
+        return self.heading or self.page
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """Return each name a settings file may give the step."""
+        return tuple(n for n in (self.name, self.was) if n)
+
+    @property
+    def title(self) -> str:
+        """Return the step's name, with the repository it was checked for where it names one."""
+        return f"{self.name} ({self.repository})" if self.repository else self.name
+
+    @property
+    def place(self) -> str:
+        """Return where the step is in the manual: its page, and its section of the page."""
+        return f"{self.page}, under {self.heading}" if self.heading else self.page
 
     @property
     def file(self) -> str:
-        """Return the page's file in its section's folder of the manual."""
+        """Return the page's file in its part's folder of the manual."""
         return self.page.replace(" ", "-") + ".md"
 
 
@@ -365,7 +397,22 @@ def _status_reports(found: Folder) -> State:
 def _tags(found: Folder) -> State:
     if not found.loaded("tags"):
         return _run("cm record load tags")
-    return State(DONE, str(found.tag)) if found.tag else _page()
+    if not found.tag:
+        return _page()
+    forms = found.settings.release_types
+    untyped = (
+        sorted(
+            n for (n,) in found.rows("SELECT DISTINCT name FROM tag") if not kinds.kind(n, forms)
+        )
+        if forms
+        else []
+    )
+    if untyped:
+        shown = ", ".join(untyped[:UNTYPED_SHOWN]) + (
+            ", and more" if len(untyped) > UNTYPED_SHOWN else ""
+        )
+        return State(FINDINGS, str(found.tag), f"{len(untyped)} tags fit no release type: {shown}")
+    return State(DONE, str(found.tag))
 
 
 def _release(found: Folder) -> State:
@@ -474,50 +521,220 @@ def _bundle(found: Folder) -> State:
     )
 
 
+def _tagged_with_atc(found: Folder) -> bool:
+    return _tagged(found) and _atc(found)
+
+
 STEPS: tuple[Step, ...] = (
-    Step("S1", "Kit Installs", KIT, _always, _kit, ADMINISTRATION),
-    Step("S2", "Workspace Start", VALUES, _always, _set_up, ADMINISTRATION),
-    Step("S3b", "Filled Manuals", KIT, _always, _filled, ADMINISTRATION),
-    Step("S3", "Tokens", ELSEWHERE, _tracking, _token, ADMINISTRATION),
-    Step("S4", "Load The Work Items", KIT, _tracking, _work_items),
-    Step("S5", "Check A Branch Before Integration Testing", KIT, _code, _branch),
-    Step("S6", "Record The Control Change", VALUES, _code, _control),
-    Step("S8", "Build Agent", ELSEWHERE, _code, _pull_request_build, ADMINISTRATION),
-    Step("S9", "Pipelines", ELSEWHERE, _code, _pull_request_build, ADMINISTRATION),
-    Step("S10", "Deployment Gate", ELSEWHERE, _code, _unseen, ADMINISTRATION),
-    Step("S9b", "Check The Branch Policies", KIT, _policies, _policy_check),
-    Step("S11", "ATC", ELSEWHERE, _atc, _pull_request_build, ADMINISTRATION),
-    Step("S7", "Use ATC With The Kit", KIT, _atc, _collected),
-    Step("S15", "Developer Workstation", ELSEWHERE, _atc, _unseen, ADMINISTRATION),
-    Step("S13", "Convert A Change Request Export", VALUES, _intake, _converted),
+    Step("S1", "Kits", KIT, _always, _kit, INSTALLATION, was="Kit Installs"),
+    Step(
+        "S2",
+        "Workspaces",
+        VALUES,
+        _always,
+        _set_up,
+        INSTALLATION,
+        heading="cm-kit Workspace",
+        was="Workspace Start",
+    ),
+    Step("S3b", "Filled Manuals", KIT, _always, _filled, INSTALLATION),
+    Step("S3", "Tokens", ELSEWHERE, _tracking, _token, INSTALLATION),
+    Step(
+        "S4",
+        "Records",
+        KIT,
+        _tracking,
+        _work_items,
+        heading="Work Item Load",
+        was="Load The Work Items",
+    ),
+    Step(
+        "S5",
+        "Change Control",
+        KIT,
+        _code,
+        _branch,
+        heading="Branch List",
+        was="Check A Branch Before Integration Testing",
+    ),
+    Step(
+        "S6",
+        "Governance",
+        VALUES,
+        _code,
+        _control,
+        heading="Control Change",
+        was="Record The Control Change",
+    ),
+    Step("S8", "Build Agent", ELSEWHERE, _code, _pull_request_build, CONFIGURATION),
+    Step("S9", "Pipelines", ELSEWHERE, _code, _pull_request_build, CONFIGURATION),
+    Step("S10", "Pipelines", ELSEWHERE, _code, _unseen, CONFIGURATION, heading="Deployment Gate"),
+    Step(
+        "S9b",
+        "Server Project",
+        KIT,
+        _policies,
+        _policy_check,
+        CONFIGURATION,
+        heading="Policy Check",
+        was="Check The Branch Policies",
+    ),
+    Step("S11", "ATC", ELSEWHERE, _atc, _pull_request_build, CONFIGURATION),
+    Step(
+        "S7",
+        "Change Control",
+        KIT,
+        _atc,
+        _collected,
+        heading="ATC Runs",
+        was="Use ATC With The Kit",
+    ),
+    Step(
+        "S15",
+        "ATC",
+        ELSEWHERE,
+        _atc,
+        _unseen,
+        CONFIGURATION,
+        heading="Developer Computers",
+        was="Developer Workstation",
+    ),
+    Step(
+        "S13",
+        "Change Requests",
+        VALUES,
+        _intake,
+        _converted,
+        heading="Change Request Export",
+        was="Convert A Change Request Export",
+    ),
     Step(
         "S14",
-        "Write Requirement Files From A Change Request Export",
+        "Change Requests",
         ELSEWHERE,
         _requirements,
         _requirement_files,
+        heading="Requirement Files",
+        was="Write Requirement Files From A Change Request Export",
     ),
-    Step("S16", "Branch And Open A Pull Request That Traces", ELSEWHERE, _code_loaded, _traced),
-    Step("S17", "Write The ATC Files For A Change", ELSEWHERE, _atc, _unseen),
-    Step("S18", "Run The Unit Test Audit", KIT, _code_loaded, _audited),
-    Step("S19", "Produce A Status Report", KIT, _items_loaded, _status_reports),
-    Step("S20", "Scheduled Checks", ELSEWHERE, _items_loaded, _unseen, ADMINISTRATION),
-    Step("S21", "Tag A Release", ELSEWHERE, _code, _tags),
-    Step("S22", "Load And Audit A Release", KIT, _tagged, _release),
-    Step("S23", "Run The Baseline Audit", KIT, _tagged, _baseline),
-    Step("S23b", "Declare The Problems A Release Ships With", KIT, _tagged, _declared),
+    Step(
+        "S16",
+        "Development",
+        ELSEWHERE,
+        _code_loaded,
+        _traced,
+        heading="Branch And Pull Request",
+        was="Branch And Open A Pull Request That Traces",
+    ),
+    Step(
+        "S17",
+        "ATC Files",
+        ELSEWHERE,
+        _atc,
+        _unseen,
+        heading="ATC Files For A Change",
+        was="Write The ATC Files For A Change",
+    ),
+    Step(
+        "S18",
+        "Change Control",
+        KIT,
+        _code_loaded,
+        _audited,
+        heading="Unit Test Audit",
+        was="Run The Unit Test Audit",
+    ),
+    Step(
+        "S19",
+        "Reports",
+        KIT,
+        _items_loaded,
+        _status_reports,
+        heading="Status Reports",
+        was="Produce A Status Report",
+    ),
+    Step("S20", "Scheduled Checks", ELSEWHERE, _items_loaded, _unseen, CONFIGURATION),
+    Step("S21", "Releases", ELSEWHERE, _code, _tags, heading="Release Tag", was="Tag A Release"),
+    Step(
+        "S22",
+        "Releases",
+        KIT,
+        _tagged,
+        _release,
+        heading="Release Audit",
+        was="Load And Audit A Release",
+    ),
+    Step(
+        "S23",
+        "Releases",
+        KIT,
+        _tagged,
+        _baseline,
+        heading="Baseline Audit",
+        was="Run The Baseline Audit",
+    ),
+    Step(
+        "S23b",
+        "Releases",
+        KIT,
+        _tagged,
+        _declared,
+        heading="Known Problems",
+        was="Declare The Problems A Release Ships With",
+    ),
     Step(
         "S24",
-        "Produce The Trace Reports Of A Release",
+        "Trace Reports",
         KIT,
-        lambda found: _tagged(found) and _atc(found),
+        _tagged_with_atc,
         _trace_reports,
+        was="Produce The Trace Reports Of A Release",
     ),
-    Step("S25", "Produce A Model Excerpt", KIT, _mapped, _excerpts),
-    Step("S26", "Record Scan Results And The Promotion Decision", VALUES, _tagged, _scans),
-    Step("S27", "Record And Verify Media", VALUES, _tagged, _media),
-    Step("S27b", "Write The Software Version Description", VALUES, _svd_section, _svd),
-    Step("S28", "Build The Delivery Bundle", VALUES, _tagged, _bundle),
+    Step(
+        "S25",
+        "Model Excerpts",
+        KIT,
+        _mapped,
+        _excerpts,
+        heading="Excerpt",
+        was="Produce A Model Excerpt",
+    ),
+    Step(
+        "S26",
+        "Releases",
+        VALUES,
+        _tagged,
+        _scans,
+        heading="Scans And Promotion",
+        was="Record Scan Results And The Promotion Decision",
+    ),
+    Step(
+        "S27",
+        "Release Delivery",
+        VALUES,
+        _tagged,
+        _media,
+        heading="Media",
+        was="Record And Verify Media",
+    ),
+    Step(
+        "S27b",
+        "Release Delivery",
+        VALUES,
+        _svd_section,
+        _svd,
+        heading="Software Version Description",
+        was="Write The Software Version Description",
+    ),
+    Step(
+        "S28",
+        "Release Delivery",
+        VALUES,
+        _tagged,
+        _bundle,
+        heading="Delivery Bundle",
+        was="Build The Delivery Bundle",
+    ),
 )
 
 
@@ -609,6 +826,21 @@ def _other_work(found: Folder) -> list[str]:
     return named
 
 
+def _for_each_repository(step: Step, found: Folder) -> list[tuple[Step, Folder]]:
+    """Return the step once for each repository where it reads a branch and there are several.
+
+    Outcomes: the step and the folder as they are for a step that reads no branch, or for one
+    repository; otherwise the step named for each repository, with that repository's settings.
+    """
+    named = [name for name, _ in found.settings.repositories()]
+    if step.key not in BRANCH_STEPS or len(named) < 2:
+        return [(step, found)]
+    return [
+        (replace(step, repository=name), replace(found, settings=found.settings.as_code(name)))
+        for name in named
+    ]
+
+
 def walk(folder: Path, environ: Mapping[str, str]) -> Walk:
     """Return the state of each step that applies to the folder, read without a write.
 
@@ -631,17 +863,20 @@ def walk(folder: Path, environ: Mapping[str, str]) -> Walk:
         for step in STEPS[2:]:
             if not step.applies(found):
                 continue
-            if step.page in leave_out:
+            if any(name in leave_out for name in step.names):
                 left = State(LEFT_OUT, f"not taken by {kind} releases", kind=step.kind)
                 walked.steps.append((step, left))
                 continue
-            try:
-                state = step.check(found)
-            except REFUSALS as error:
-                state = State(NOT_DONE, findings=str(error), kind=step.kind)
-            state.kind = state.kind or step.kind
-            found.states[step.key] = state
-            walked.steps.append((step, state))
+            for each, at in _for_each_repository(step, found):
+                try:
+                    state = each.check(at)
+                except REFUSALS as error:
+                    state = State(NOT_DONE, findings=str(error), kind=each.kind)
+                state.kind = state.kind or each.kind
+                if each.repository and state.command.startswith(NAMES_REPOSITORY):
+                    state.command += f" --repository {each.repository}"
+                found.states[each.key] = state
+                walked.steps.append((each, state))
         walked.other_work = _other_work(found)
         upcoming = walked.next
         if (
@@ -664,21 +899,21 @@ def argv(walked: Walk, workspace: str | None) -> list[str]:
 def page_line(step: Step, output_folder: Path | None) -> str:
     """Return the page's title, with its path in the filled copy of the manual where it is."""
     filled = output_folder / "manual" / step.section / step.file if output_folder else None
-    return f"{step.page}, {filled}" if filled and filled.is_file() else step.page
+    return f"{step.place}, {filled}" if filled and filled.is_file() else step.place
 
 
 def _shown(step: Step, state: State) -> str:
     if state.state == FINDINGS:
         said = state.findings.startswith(state.shown_by)
         shown = state.findings if said else f"{state.shown_by}; {state.findings}"
-        return f"{shown}; see {step.page}"
+        return f"{shown}; see {step.title}"
     return state.shown_by
 
 
 def text(walked: Walk) -> str:
     """Return the table of the done steps and the lines that name the next step."""
     rows = [
-        {"Step": step.page, "State": state.state, "Shown by": _shown(step, state)}
+        {"Step": step.title, "State": state.state, "Shown by": _shown(step, state)}
         for step, state in walked.steps
         if state.state in (DONE, FINDINGS, LEFT_OUT)
     ]
@@ -688,7 +923,7 @@ def text(walked: Walk) -> str:
         lines.append("This folder has no server; the walk is for a folder with one")
     elif upcoming:
         step, state = upcoming
-        lines += [f"Next: {step.page}", f"Page: {page_line(step, walked.output_folder)}"]
+        lines += [f"Next: {step.title}", f"Page: {page_line(step, walked.output_folder)}"]
         if state.command:
             lines.append(f"Run: {state.command}")
         if state.findings:
@@ -700,7 +935,7 @@ def text(walked: Walk) -> str:
     if walked.token_note:
         lines.append(f"Set {walked.token_note} first. See Tokens.")
     if walked.unseen:
-        lines.append("Not seen from this folder: " + "; ".join(s.page for s in walked.unseen))
+        lines.append("Not seen from this folder: " + "; ".join(s.name for s in walked.unseen))
     if walked.other_work:
         lines.append("Other work in the store: " + ", ".join(walked.other_work))
     return "\n".join(lines)
@@ -714,6 +949,8 @@ def as_json(walked: Walk) -> str:
             {
                 "step": step.key,
                 "page": step.page,
+                "section": step.heading,
+                "repository": step.repository,
                 "state": state.state,
                 "shown_by": state.shown_by,
                 "findings": state.findings,
@@ -725,11 +962,12 @@ def as_json(walked: Walk) -> str:
         else {
             "step": upcoming[0].key,
             "page": upcoming[0].page,
+            "section": upcoming[0].heading,
             "file": upcoming[0].file,
             "kind": upcoming[1].kind,
             "command": upcoming[1].command,
         },
-        "unseen": [step.page for step in walked.unseen],
+        "unseen": [step.name for step in walked.unseen],
         "other_work": walked.other_work,
         "token_note": walked.token_note,
     }

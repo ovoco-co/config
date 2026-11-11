@@ -3,6 +3,7 @@
 import logging
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 from cmkit.errors import Failure
@@ -14,15 +15,35 @@ logging.getLogger("pytds").addHandler(logging.NullHandler())
 
 
 def sign_in(place: SqlServer, environ: Mapping[str, str]) -> dict[str, Any]:
-    """Return the driver's sign-in arguments for the place's way of signing in."""
+    """Return the driver's sign-in arguments for the place's way of signing in.
+
+    Outcomes: the Windows sign-in or the SQL login, with the certificate check where the place
+    names a certificate; a Failure where the password variable is not set or the certificate
+    file is absent.
+    """
+    checked = encryption(place)
     if place.authentication == "windows":
         import pytds.login
 
-        return {"auth": pytds.login.SspiAuth(server_name=place.server, port=place.port)}
+        auth = pytds.login.SspiAuth(server_name=place.server, port=place.port)
+        return {"auth": auth, **checked}
     password = environ.get(place.password_variable, "")
     if not password:
         raise Failure(f"{place.password_variable} is not set")
-    return {"user": place.user, "password": password}
+    return {"user": place.user, "password": password, **checked}
+
+
+def encryption(place: SqlServer) -> dict[str, Any]:
+    """Return the driver's arguments that encrypt and check the connection, where a file is named.
+
+    Outcomes: none without a certificate; the file and the name check with one; a Failure where
+    the file is absent.
+    """
+    if not place.certificate:
+        return {}
+    if not Path(place.certificate).is_file():
+        raise Failure(f"No certificate file: {place.certificate}")
+    return {"cafile": place.certificate, "validate_host": True}
 
 
 def reason(error: Exception) -> str:
@@ -38,6 +59,17 @@ def reason(error: Exception) -> str:
     return str(error) or type(error).__name__
 
 
+def checks(place: SqlServer) -> str:
+    """Return what to check on a refused connection that names a certificate, or nothing."""
+    if not place.certificate:
+        return ""
+    return (
+        f". Check that {place.certificate} is the certificate of the authority that signed the"
+        f" server's certificate, and that the server line, {place.server}, is the name on the"
+        " server's certificate"
+    )
+
+
 @contextmanager
 def connect(
     place: SqlServer, database: str, environ: Mapping[str, str], autocommit: bool = True
@@ -47,6 +79,10 @@ def connect(
 
     where = f"{database} on {place.server}:{place.port}"
     try:
+        arguments = sign_in(place, environ)
+    except Failure as error:
+        raise Failure(f"Cannot reach {where}: {error}") from error
+    try:
         connection = pytds.connect(
             dsn=place.server,
             port=place.port,
@@ -54,10 +90,10 @@ def connect(
             autocommit=autocommit,
             login_timeout=LOGIN_TIMEOUT,
             disable_connect_retry=True,
-            **sign_in(place, environ),
+            **arguments,
         )
     except Exception as error:
-        raise Failure(f"Cannot reach {where}: {reason(error)}") from error
+        raise Failure(f"Cannot reach {where}: {reason(error)}{checks(place)}") from error
     try:
         yield connection
     finally:

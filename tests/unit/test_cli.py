@@ -575,14 +575,14 @@ def test_the_branch_list_of_a_further_repository_lists_its_commits_alone(
     ), err
 
 
-def test_the_branch_list_with_no_repository_lists_the_code_sections_branch_alone(
+def test_the_branch_list_with_no_repository_lists_each_repositorys_branch(
     two_folder: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     run(["--workspace", str(two_folder), "record", "load", "code"], capsys)
     code, out, err = run(["--workspace", str(two_folder), "--json", "change", "list"], capsys)
     listed = [r["Commit"] for r in json.loads(out)]
-    assert (code, len(listed)) == (1, 14), err
-    assert "1" * 8 not in listed and "2" * 8 not in listed
+    assert (code, len(listed)) == (1, 16), err
+    assert "1" * 8 in listed and "2" * 8 in listed
 
 
 def test_the_branch_list_of_a_repository_the_settings_file_lacks_exits_2_naming_it(

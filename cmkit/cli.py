@@ -872,6 +872,9 @@ def _parser() -> argparse.ArgumentParser:
     placed.add_argument("--password-variable", help="the variable that holds the password")
     placed.add_argument("--database", help="the warehouse database, the CM database when left out")
     placed.add_argument("--schema", help="the warehouse's schema, wh when left out")
+    placed.add_argument(
+        "--certificate", help="the file of the authority's certificate that signed the server's"
+    )
     return parser
 
 
@@ -975,6 +978,10 @@ def _record_resume(args: argparse.Namespace) -> tuple[int, str]:
     return main(command), ""
 
 
+def _after(step: walk.Step) -> dict[str, str]:
+    return {"step": step.title, "page": step.place, "section": step.heading, "file": step.file}
+
+
 def _record_restart(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     try:
@@ -998,14 +1005,14 @@ def _record_restart(args: argparse.Namespace) -> tuple[int, str]:
     except restart.Refused as error:
         raise Failure(str(error)) from error
     upcoming = walk.walk(s.folder, os.environ).next
-    after = {"page": upcoming[0].page, "file": upcoming[0].file} if upcoming else None
+    after = _after(upcoming[0]) if upcoming else None
     code = 1 if left else 0
     if args.json:
         return code, restart.as_json(listed, True, after)
     lines = [f"Emptied {len(listed.rows)} record types and {s.output_folder}"]
     lines += [f"Could not remove {entry}; close the program that has it open" for entry in left]
     if after:
-        lines += [f"Next: {after['page']}", f"Page: {after['page']}"]
+        lines += [f"Next: {after['step']}", f"Page: {after['page']}"]
     return code, "\n".join(lines)
 
 
@@ -1141,6 +1148,8 @@ def _record_load(args: argparse.Namespace) -> tuple[int, str]:
 
 def _change_list(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
+    if not args.repository and len(s.repositories()) > 1:
+        return _change_list_each(s, args.json)
     try:
         rows = change_listing.rows(s, s.folder, args.repository)
     except (
@@ -1157,6 +1166,31 @@ def _change_list(args: argparse.Namespace) -> tuple[int, str]:
     if args.json:
         return code, json.dumps(change_listing.beside(s, s.folder, rows, args.repository), indent=2)
     return code, table.render(rows, limits={"Title": 32})
+
+
+def _change_list_each(s: settings.Settings, as_json: bool) -> tuple[int, str]:
+    """List each repository's integration branch, and exit 1 where any has a flagged commit."""
+    try:
+        listed = change_listing.each(s, s.folder)
+    except (change_listing.NoWorkItems, store.NoStore) as error:
+        raise Failure(str(error)) from error
+    code = 1 if any(change_listing.flagged(rows) for _, _, rows in listed) else 0
+    with store.connect(s.folder) as db:
+        for _, branch, rows in listed:
+            governance_measures.note(db, branch, rows, governance_command.now())
+    if as_json:
+        body = [
+            {"Repository": name, "Branch": branch, **row}
+            for name, branch, rows in listed
+            for row in change_listing.beside(s, s.folder, rows, name)
+        ]
+        return code, json.dumps(body, indent=2)
+    shown = [
+        f"{name} ({branch})\n"
+        + (table.render(rows, limits={"Title": 32}) if rows else f"No commits on {branch}")
+        for name, branch, rows in listed
+    ]
+    return code, "\n\n".join(shown)
 
 
 def _change_show(args: argparse.Namespace) -> tuple[int, str]:
@@ -1456,6 +1490,7 @@ def _warehouse_settings(args: argparse.Namespace) -> tuple[int, str]:
         args.password_variable,
         args.database,
         args.schema,
+        args.certificate,
     )
 
 
@@ -1525,6 +1560,15 @@ def _governance_accept(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _governance_control(args: argparse.Namespace) -> tuple[int, str]:
+    printing = args.day is None and args.commit is None and args.tag is None
+    if printing and _each(args):
+        return governance_command.each_repository(
+            _settings(args),
+            lambda s: governance_command.controls(
+                s, None, args.by, args.reason, args.dry_run, args.json
+            ),
+            args.json,
+        )
     return governance_command.controls(
         _settings_on(args),
         args.day,
@@ -1547,7 +1591,16 @@ def _governance_settle(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _governance_settled(args: argparse.Namespace) -> tuple[int, str]:
+    if _each(args):
+        return governance_command.each_repository(
+            _settings(args), lambda s: governance_command.settled(s, args.json), args.json
+        )
     return governance_command.settled(_settings_on(args), args.json)
+
+
+def _each(args: argparse.Namespace) -> bool:
+    """Return whether a reading command reads each repository: no --repository, and several."""
+    return not args.repository and len(_settings(args).repositories()) > 1
 
 
 def _governance_measures(args: argparse.Namespace) -> tuple[int, str]:

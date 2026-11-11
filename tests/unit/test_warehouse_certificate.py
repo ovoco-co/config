@@ -1,0 +1,135 @@
+"""The certificate a connection to SQL Server is encrypted and checked with."""
+
+from pathlib import Path
+from typing import Any
+
+import pytds
+import pytds.login
+import pytest
+
+from cmkit import settings
+from cmkit.errors import Failure
+from cmkit.warehouse import command, database
+
+BASE = '[workspace]\nname = "Demo"\nnetwork = "office"\n'
+WAREHOUSE = '[warehouse]\nserver = "db.example.com"\ncm_database = "CM"\nuser = "loader"\n'
+PLANNER = (
+    '[designs.Planner]\nserver = "db.example.com"\nuser = "reader"\n'
+    'designed = "Planner_Design"\ndelivered = "Planner"\n'
+)
+SECRET = "not-a-real-password"
+
+
+def load(tmp_path: Path, lines: str) -> settings.Settings:
+    (tmp_path / "settings.toml").write_text(BASE + lines)
+    return settings.load(tmp_path)
+
+
+def certificate(tmp_path: Path) -> Path:
+    path = tmp_path / "company-root.cer"
+    path.write_text("-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n")
+    return path
+
+
+class Sspi:
+    """Stands in for the driver's Windows sign-in, which constructs only on Windows."""
+
+    def __init__(self, **given: Any) -> None:
+        self.given = given
+
+
+def test_the_warehouse_certificate_line_is_kept_on_the_warehouse_place(tmp_path: Path) -> None:
+    path = certificate(tmp_path)
+    found = load(tmp_path, WAREHOUSE + f"certificate = {str(path)!r}\n")
+    assert found.warehouse_place.certificate == str(path)
+
+
+def test_a_designs_certificate_line_is_kept_on_its_place(tmp_path: Path) -> None:
+    path = certificate(tmp_path)
+    found = load(tmp_path, PLANNER + f"certificate = {str(path)!r}\n")
+    assert found.require_design("Planner").place.certificate == str(path)
+
+
+def test_a_relative_certificate_path_is_read_from_the_workspace_folder(tmp_path: Path) -> None:
+    certificate(tmp_path)
+    found = load(tmp_path, WAREHOUSE + 'certificate = "company-root.cer"\n')
+    assert found.warehouse_place.certificate == str(tmp_path / "company-root.cer")
+
+
+def test_without_the_line_the_place_has_no_certificate(tmp_path: Path) -> None:
+    assert load(tmp_path, WAREHOUSE).warehouse_place.certificate == ""
+
+
+def test_a_sql_login_with_the_certificate_gives_cafile_and_the_host_check(tmp_path: Path) -> None:
+    path = certificate(tmp_path)
+    place = load(tmp_path, WAREHOUSE + f"certificate = {str(path)!r}\n").warehouse_place
+    assert database.sign_in(place, {"CM_WAREHOUSE_PASSWORD": SECRET}) == {
+        "user": "loader",
+        "password": SECRET,
+        "cafile": str(path),
+        "validate_host": True,
+    }
+
+
+def test_windows_sign_in_with_the_certificate_gives_cafile_and_the_host_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pytds.login, "SspiAuth", Sspi)
+    path = certificate(tmp_path)
+    lines = WAREHOUSE + f'authentication = "windows"\ncertificate = {str(path)!r}\n'
+    found = database.sign_in(load(tmp_path, lines).warehouse_place, {})
+    assert isinstance(found.pop("auth"), Sspi)
+    assert found == {"cafile": str(path), "validate_host": True}
+
+
+def test_without_the_certificate_the_arguments_have_no_cafile(tmp_path: Path) -> None:
+    place = load(tmp_path, WAREHOUSE).warehouse_place
+    assert "cafile" not in database.sign_in(place, {"CM_WAREHOUSE_PASSWORD": SECRET})
+
+
+def test_an_absent_certificate_file_is_refused_naming_it(tmp_path: Path) -> None:
+    missing = tmp_path / "no-such.cer"
+    place = load(tmp_path, WAREHOUSE + f"certificate = {str(missing)!r}\n").warehouse_place
+    with pytest.raises(Failure) as caught:
+        database.sign_in(place, {"CM_WAREHOUSE_PASSWORD": SECRET})
+    assert str(caught.value) == f"No certificate file: {missing}"
+
+
+def refuse(**_: object) -> None:
+    raise OSError("certificate verify failed")
+
+
+def test_a_refused_connection_with_the_certificate_says_what_to_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pytds, "connect", refuse)
+    path = certificate(tmp_path)
+    place = load(tmp_path, WAREHOUSE + f"certificate = {str(path)!r}\n").warehouse_place
+    with pytest.raises(Failure) as caught:
+        with database.connect(place, "Warehouse", {"CM_WAREHOUSE_PASSWORD": SECRET}):
+            pass
+    assert str(caught.value) == (
+        "Cannot reach Warehouse on db.example.com:1433: certificate verify failed. Check that"
+        f" {path} is the certificate of the authority that signed the server's certificate,"
+        " and that the server line, db.example.com, is the name on the server's certificate"
+    )
+
+
+def test_the_rebuild_login_keeps_the_certificate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = certificate(tmp_path)
+    lines = WAREHOUSE + f'rebuild_user = "rebuilder"\ncertificate = {str(path)!r}\n'
+    found = load(tmp_path, lines)
+    assert command.rebuild_place(found).certificate == str(path)
+    assert command.rebuild_place(found).user == "rebuilder"
+
+
+def test_warehouse_settings_writes_the_certificate_line(tmp_path: Path) -> None:
+    path = certificate(tmp_path)
+    plain = load(tmp_path, "")
+    code, text = command.write_settings(
+        plain, server="db.example.com", cm_database="CM", user="loader", certificate=str(path)
+    )
+    assert code == 0 and f"certificate = {str(path)!r}".replace("'", '"') in text
+    assert settings.load(tmp_path).warehouse_place.certificate == str(path)

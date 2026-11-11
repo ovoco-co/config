@@ -1,0 +1,657 @@
+# Release Delivery
+
+This chapter delivers a release once its audit lets it go out. The configuration management lead records the release's media with a hash of each file, records its software bill of materials, writes its Software Version Description from the records, and builds the bundle of its source. The build engineer names the media folder. Release Kinds on [Releases](Releases.md) describes the kinds of release and the folders of the definitive media library.
+
+## Before You Begin
+
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+
+## Media
+
+Record the files of a release's media with a hash of each, put the release in the definitive media library, and check each copy against the record before it ships. The configuration management lead does this when the build engineer names the media folder. A hash is a SHA-256 checksum, a short value worked out from a file's contents. Release Kinds on [Releases](Releases.md) describes the module, Release Kinds on [Releases](Releases.md) lays out the folders, and Delivery Bundle covers the bundle of the source, which goes beside the media and not in it.
+
+This section needs the following.
+
+- The release's tag in the store. Release Audit on [Releases](Releases.md) shows the tag load. That load needs a token.
+- The media's files, alone in one folder. The media is the files the release installs from. Where the pipeline writes the build's output, the media is that output, written from the tag. Where the build writes no media, the media is the repository's files as of the tag, or the installer the build engineer makes from them by hand. The build engineer puts the files in the folder and names the folder to you. `<media-folder>` is that folder.
+- The place of the release's folder in the DML, named for its tag. Media In The DML makes the folder. Release Kinds on [Releases](Releases.md) says under Releases In The Tiers which library a release goes in. `<release-folder>` is that folder, such as `<dml-folder>\<product>\scm-master-library\<tag>` for a formal release, where `<dml-folder>` is the folder of the DML and `<product>` the product's short name, which the configuration management lead gives. `<tag>` is the release's tag.
+- The release's reports, made for the tag. Release Audit on [Releases](Releases.md) makes the release contents, and [Trace Reports](Trace-Reports.md) the trace reports.
+
+### File Names
+
+List the files in `<media-folder>`, and compare each name with the team's naming standard, which the configuration management lead keeps in the configuration management plan. Rename a file whose name does not follow it. The record keeps the names, so a file renamed after the record reads `missing` and `not listed` when a copy is checked.
+
+PowerShell:
+
+```powershell
+Get-ChildItem <media-folder>
+```
+
+Bash:
+
+```bash
+ls -l <media-folder>
+```
+
+The command lists the files with their sizes.
+
+### Media In The DML
+
+Make the release's folder and its `build` folder, and copy the media's files into `build`.
+
+PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force <release-folder>\build
+Copy-Item -Recurse <media-folder>\* <release-folder>\build
+```
+
+Bash:
+
+```bash
+mkdir -p <release-folder>/build
+cp -r <media-folder>/. <release-folder>/build/
+```
+
+PowerShell prints a `Directory:` listing for the new folder. The `build` folder has the media's files alone.
+
+### File List
+
+List the files as a dry run.
+
+PowerShell:
+
+```powershell
+cm release media <tag> <release-folder>\build --dry-run
+```
+
+Bash:
+
+```bash
+cm release media <tag> <release-folder>/build --dry-run
+```
+
+The kit prints `Media of`, the tag, and `to record`, then the line `Dry run: nothing written`, then a header row, `Item`, `Size`, and `Hash`, and one row for a file with its size and its hash.
+
+### Record
+
+Record the media, with the same command and no `--dry-run`.
+
+PowerShell:
+
+```powershell
+cm release media <tag> <release-folder>\build
+```
+
+Bash:
+
+```bash
+cm release media <tag> <release-folder>/build
+```
+
+The first line reads `Media of`, then the tag, then `recorded`, and one row for a file follows, with its size and its hash. Where the tag has a record already, as after a build folder that changed, the first line ends with `in place of the record of` and that record's time, and the new record takes the place of the earlier one. The dry run's first line says the same. The kit records the folder's files and not a zip of them, since the bill of materials lists the files inside the media and `cm release sbom <tag> --media` compares them with this record.
+
+### Verification
+
+Tell the system verification test team where `build` is. The team installs the media on the test suite and verifies it. Make no copy until the team reports the verification. The configuration management lead records the release's Library Items in CMDB-kit, as CMDB-kit's page Record The Library gives under Record A Release. They read `Held` until the verification is reported, and the lead then writes what it found in the media item's known issues and sets the items to `Releasable`.
+
+### Reports
+
+Copy the release's reports into the release's `reports` folder. The release's reports are the release contents and the trace reports you produced for the tag, in `output/reports`, with the tag in their file names. List them first, and copy the newest file of each report, since an earlier run of the same report stays in the folder too. The time in a report's name, in UTC, tells the newest. Copy the reports the tag has, since a tag can have no trace report. A partner release's reports have its own tag, with the country code, in their names, so leave those out of an earlier release's copy.
+
+PowerShell:
+
+```powershell
+Get-ChildItem output\reports\*<tag>*
+New-Item -ItemType Directory -Force <release-folder>\reports
+Copy-Item output\reports\<report-file> <release-folder>\reports
+```
+
+Bash:
+
+```bash
+ls -l output/reports/*<tag>*
+mkdir -p <release-folder>/reports
+cp output/reports/<report-file> <release-folder>/reports/
+```
+
+`<report-file>` is the name of one report's newest file. Run the copy once for each report, and once for each evidence file of the release's audit, in `output\evidence`, with the tag in its name, as `<evidence-file>`.
+
+PowerShell:
+
+```powershell
+Copy-Item output\evidence\<evidence-file> <release-folder>\reports
+```
+
+Bash:
+
+```bash
+cp output/evidence/<evidence-file> <release-folder>/reports/
+```
+
+Where the release is delivered with its source, put its bundle in the release's folder too, beside `build`, with the archive of its large files where there is one. See Delivery Bundle.
+
+### Documents
+
+Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library. See Document Library on Release Kinds on [Releases](Releases.md).
+
+PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force <release-folder>\docs
+Copy-Item <document-file> <release-folder>\docs
+```
+
+Bash:
+
+```bash
+mkdir -p <release-folder>/docs
+cp <document-file> <release-folder>/docs/
+```
+
+Run the copy once for each revision. `cm document verify` checks the copy in the document library, and the hash file covers the copies in `docs`.
+
+### Zip
+
+Make the zip of `build` that goes to the receivers, in the release's folder. `<zip-file>` is the zip's name, in the form the team's naming standard gives, ending in `.zip`. The command runs Python's own `zipfile` module, from the kit's environment.
+
+PowerShell:
+
+```powershell
+python -m zipfile -c <release-folder>\<zip-file> <release-folder>\build
+```
+
+Bash:
+
+```bash
+python -m zipfile -c <release-folder>/<zip-file> <release-folder>/build
+```
+
+The command makes the zip and prints no line. The zip has the folder `build` with the media's files in it.
+
+### Hash File
+
+Write `SHA256SUMS.txt` in the release's folder, with the hash of each file that goes out with the zip. Those are the zip itself, the bundle and the archive of its large files where there are any, and the files in `reports` and `docs`. The commands go to the release's folder, take the files that are there, and come back to the workspace folder.
+
+PowerShell:
+
+```powershell
+Push-Location <release-folder>
+Get-ChildItem <zip-file>, *.bundle, *-lfs.tar, reports\*, docs\* -File -ErrorAction SilentlyContinue | Get-FileHash -Algorithm SHA256 | ForEach-Object { $_.Hash.ToLower() + "  " + (Resolve-Path -Relative $_.Path).Substring(2).Replace("\", "/") } | Set-Content SHA256SUMS.txt
+Pop-Location
+```
+
+Bash:
+
+```bash
+(cd <release-folder> && sha256sum <zip-file> $(ls -d *.bundle *-lfs.tar reports/* docs/* 2>/dev/null) > SHA256SUMS.txt)
+```
+
+The commands write the file and print no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it. See Check.
+
+### Copies
+
+Make the copies that ship. A copy is the zip with `SHA256SUMS.txt`, the bundle and its large files where there are any, and the `reports` and `docs` folders, which go out together on a CD or by an electronic transfer.
+
+Label a CD with the release's tag and its classification marking. `MIL-HDBK-61B` paragraph 5.6.2.1.3 has the software's identifier marked on the media that contains it. Record the CD in CMDB-kit as a Transfer Media record, with the media type `Optical Disc`, as CMDB-kit's page Record The Library gives under Record A Copy That Goes Out.
+
+Extract the zip from the copy into a folder of its own, and check the media against the record. `<copy-folder>` is the folder or the drive the copy is on, and `<extract-folder>` is a new folder for the check, which the extract command makes. Run the commands in the workspace folder.
+
+PowerShell:
+
+```powershell
+python -m zipfile -e <copy-folder>\<zip-file> <extract-folder>
+cm release verify <tag> <extract-folder>\build
+```
+
+Bash:
+
+```bash
+python -m zipfile -e <copy-folder>/<zip-file> <extract-folder>
+cm release verify <tag> <extract-folder>/build
+```
+
+The extract command prints no line. The kit prints one row for a file, with its recorded hash under `Hash before`, its hash on the copy under `Hash after`, and a result. The last line reads `Result: intact`.
+
+### Files For A Transfer
+
+Where the release moves to the network it ships from, gather its files in one folder the requester can reach, named for the tag. The folder has the copy that Copies gives. Tell the requester where the folder is. Transfer on [Transfers](Transfers.md) moves that folder.
+
+`cm release verify` exits 0 for `Result: intact` and 1 for `Result: differs`. A copy ships only when it reads intact.
+
+| Result | Meaning |
+| --- | --- |
+| `intact` | The file on the copy has the recorded hash |
+| `altered` | The file's contents differ from the record. Make the copy again |
+| `missing` | The record lists the file, and the copy lacks it |
+| `not listed` | The copy has a file the record does not list. Remove it, or record the media again if the media changed. A bundle copied into the media folder reads this way, so move it beside the media folder. See Delivery Bundle. |
+
+Recording the media of a tag again replaces the earlier record of that tag.
+
+The receiver checks the files against `SHA256SUMS.txt`, in the folder the copy's files are in, `<copy-folder>`. The Bash command prints each file's name, a colon, and `OK`, and the PowerShell command prints the name with `OK` or `FAILED`.
+
+PowerShell:
+
+```powershell
+Push-Location <copy-folder>
+Get-Content SHA256SUMS.txt | ForEach-Object { $hash, $name = $_ -split "  "; if ((Test-Path -LiteralPath $name) -and (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash.ToLower() -eq $hash) { "$name OK" } else { "$name FAILED" } }
+Pop-Location
+```
+
+Bash:
+
+```bash
+(cd <copy-folder> && sha256sum -c SHA256SUMS.txt)
+```
+
+## Software Bill Of Materials
+
+Record the software bill of materials a release's media build kept, then compare it with the media, the earlier release, and the CMDB. A software bill of materials lists the packages a release is built from and the files it delivers, each file with its SHA-256 hash. The media build writes it in the SPDX form, a published format for a bill of materials. The configuration management lead records it for each release whose media build passed.
+
+This section needs the following.
+
+- The media build, with the bill of materials steps. See [Pipelines](../Configuration/Pipelines.md).
+- A media build of the release's tag that passed, with the artifacts `media`, `sbom`, and `cm-evidence`. See First Release on [Pipelines](../Configuration/Pipelines.md).
+- A terminal set up for the kits, with the tags loaded. See [Workspaces](../Installation/Workspaces.md).
+- A personal access token with the scope Build (Read), in the variable the settings file's `token_variable` line names, `CM_TOKEN` by default. The kit reads the build's files with it. See [Tokens](../Installation/Tokens.md).
+
+### Record
+
+Record the bill of materials the tag's media build kept. `<tag>` is the release's tag.
+
+PowerShell:
+
+```powershell
+cm release sbom <tag> --dry-run
+cm release sbom <tag>
+```
+
+Bash:
+
+```bash
+cm release sbom <tag> --dry-run
+cm release sbom <tag>
+```
+
+The kit reads the newest completed build of the tag that kept the file, and prints `Bill of materials of`, the tag, and `recorded`, or `to record` with `Dry run: nothing written` on a dry run. Then it prints `Source:` with the build's number and id, the artifact, and the file's path. Then come `SHA-256:`, `Format:` with `SPDX 2.2` or `SPDX 2.3`, `Created:`, `Creators:`, and `Packages:` with the count and a table of the packages. `Files:` gives the count of files, and `Advisories:` the count of advisories, with a table of them where the file has any. The package the document describes, `yes` in the `Described` column, is the release itself.
+
+Where you have the file and not the build, such as one a build engineer sent you, give its path as `<sbom-file>`. The kit records it the same way, with the path as its source.
+
+PowerShell:
+
+```powershell
+cm release sbom <tag> <sbom-file>
+```
+
+Bash:
+
+```bash
+cm release sbom <tag> <sbom-file>
+```
+
+### Comparison With The Media
+
+Download the run's `media` artifact from the run's page, under Related, then the artifacts, and extract it. The download has a folder named `media` with the media's files in it, and that folder is `<media-folder>`. Record the media from it, then compare the bill of materials' files with the media. See Media.
+
+PowerShell:
+
+```powershell
+cm release media <tag> <media-folder>
+cm release sbom <tag> --media
+```
+
+Bash:
+
+```bash
+cm release media <tag> <media-folder>
+cm release sbom <tag> --media
+```
+
+The comparison prints `Bill of materials of`, the tag, and `against the media`, then `No difference` and `Result: matches the media`, and exits 0. A file on one side alone, or with another hash, is a row of the table, and the result reads `Result: differs from the media`, with exit 1.
+
+### Comparison With The Earlier Release
+
+`<earlier-tag>` is the tag of the release before. Its bill of materials has to be recorded first, from its build or from a file.
+
+PowerShell:
+
+```powershell
+cm release sbom <tag> --compare <earlier-tag>
+```
+
+Bash:
+
+```bash
+cm release sbom <tag> --compare <earlier-tag>
+```
+
+The kit prints `Bill of materials of`, the tag, `against`, and the earlier tag, then a row for each package added, removed, or changed in version, or `No difference`. It leaves out the package the document describes, which is the release itself, and exits 0.
+
+### Packages Against The CMDB
+
+Load the release values sheet CMDB-kit's exchange wrote, then check the packages against it. See Software Version Description. The sheet has rows for the tag only where the CMDB's release record names the tag on its `releaseTags` line. Where the check says no release values are loaded for the tag, ask the CMDB's owner to add the tag to the release record and write the exchange again. The sheet's `component` rows name the components of the release's baseline, and its `supplied` rows the products supplied for the release's product version. [Release Files](../Reference/Release-Files.md) gives the sheet's layout.
+
+PowerShell:
+
+```powershell
+cm release values <release-values-file>
+cm release sbom <tag> --check
+```
+
+Bash:
+
+```bash
+cm release values <release-values-file>
+cm release sbom <tag> --check
+```
+
+The check prints `Bill of materials of`, the tag, and `against the CMDB`, then a row for each difference, or `No difference`, and the result.
+
+| Finding | Meaning |
+| --- | --- |
+| `not in the CMDB` | A package of the bill of materials that no component and no supplied product of the CMDB names |
+| `not in the bill of materials` | A COTS or GOTS product the CMDB records for the product version that no package names |
+| `version differs` | A supplied product whose version in the CMDB is not the package's |
+
+The check exits 1 for a row, and the result reads `Result: differs from the CMDB`. Record the package in the CMDB, or take the product out of the release, then load the sheet and check again.
+
+`cm release status <tag>` has the row `Bill of materials`, `recorded`, with its source, its SHA-256, and the counts of its packages and advisories. When you write the release's Software Version Description, its section 3.1 lists the bill of materials, with its file's name, its format, and its SHA-256. See Software Version Description. [Deliverable Evidence](../Reference/Deliverable-Evidence.md) gives these as the evidence for the software bill of materials.
+
+## Software Version Description
+
+Write a release's Software Version Description. The description is the document that tells the customer which version a release is and which files it installs. It also lists the changes the release installs and the problems it ships with. The configuration management lead does this after declaring the problems and recording the media, before the chief engineer reviews the description. The kit writes it as a Markdown file in the sections of DI-IPSC-81442A, the data item description the document is prepared to. It fills each section from the records. The values of the title page and the identification come from the CMDB, through the release values sheet. The files and their hashes come from the media record. The changes come from the release's list of changes, and the problems from its declaration with each one's Proposed Fix and Workaround. The text of each section the records do not hold comes from a file you write. Where an input is absent, the kit names what is absent and where it comes from, and writes no document. [Reports](../Reference/Reports.md) explains the lines under Software Version Description.
+
+This section needs the following.
+
+- The `svd` section of the settings file, with the folder of the section files, the system's name, the notices of the title page, and any section tailored out. [Settings File](../Reference/Settings-File.md) gives it under SVD Section.
+- The Proposed Fix and Workaround fields on the Bug and on each type a change can be. Once the settings file has the `svd` section, give it to the project administrator, who adds both fields with `cm project setup --write`. See [Server Project](../Configuration/Server-Project.md). That command changes the project's process, so it needs the administrator's token and rights. The engineer responsible for each problem fills in both fields on the server: the Proposed Fix with the steps being taken to correct the problem, and the Workaround with how to recognize, avoid, or correct it until then.
+- The release's problems declared, and its media recorded. See Known Problems on [Releases](Releases.md). See Media.
+- The release's software bill of materials, where it has one, recorded. See Software Bill Of Materials. Section 3.1 then lists it with its SHA-256.
+- The release values sheet, `release-values.csv`, which CMDB-kit's exchange writes from the CMDB, with the release's tag on its release record. The CMDB's owner gives you the sheet. [Release Files](../Reference/Release-Files.md) shows its layout under Release Values Sheet.
+
+### Section Files
+
+Make the folder the `svd` section's `sections_folder` line names, under the workspace folder. In it, write one Markdown file for each section the records do not hold, named by its number and title, such as `1.2 System Overview.md`. See Section Files on [Release Files](../Reference/Release-Files.md). Write a section's text as the data item description asks for it. A file has the section's text alone, since the kit writes each section's heading. Markdown paragraphs, lists, and tables go into the document as written. A section the program's contract tailors out needs no file once its number is on the `tailored_out` line. The files stay from one release to the next, so change only the text that changed.
+
+### Work Item Load
+
+Load the work items, so the store has each problem's latest Proposed Fix and Workaround. See Work Item Load on [Records](Records.md).
+
+### Release Values Sheet
+
+Check the release values sheet as a dry run. `<release-values-file>` is the path of the sheet. The store is left as it was.
+
+PowerShell:
+
+```powershell
+cm release values <release-values-file> --dry-run
+```
+
+Bash:
+
+```bash
+cm release values <release-values-file> --dry-run
+```
+
+The kit prints `Release values to load from` and the path, `Dry run: nothing written`, the count of rows read, a line for each tag with its count of rows, and `Skipped: none`. A skipped row is named with its line and the reason. Ask the CMDB's owner for a sheet the exchange wrote again, since the kit loads no sheet with a skipped row.
+
+Load the sheet.
+
+PowerShell:
+
+```powershell
+cm release values <release-values-file>
+```
+
+Bash:
+
+```bash
+cm release values <release-values-file>
+```
+
+The first line reads `Release values loaded from` and the path. The rest is the dry run's. The rows of each tag in the sheet replace the rows the store had for that tag.
+
+### Description
+
+Write the description. `<tag>` is the release's tag.
+
+PowerShell:
+
+```powershell
+cm release svd <tag>
+```
+
+Bash:
+
+```bash
+cm release svd <tag>
+```
+
+The kit prints `Software Version Description of` and the tag, then a line for each value with the record it came from, such as `DocNumber: EXT0000599, from Information.documentNumber`. The last line reads `Wrote` and the path of the document under `output/reports`. Where an input of the document is absent, a line names each one, the last line reads `No document written`, and the command exits 1. The Troubleshooting table says how to supply each one. Supply them all, then run the command again.
+
+### Review
+
+Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. See Software Version Description on [Deliverable Evidence](../Reference/Deliverable-Evidence.md). The kit keeps no record of the review, so keep the chief engineer's answer in your own note. See Chief Engineer on [Roles](../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
+
+The folder `output/reports` has a file named `svd-`, then the tag and the time, ending in `.md`. Where the release's tag is the newest, `cm record resume` lists Software Version Description done, shown by that file's name, once the steps before it are done too. The command exits 0 when it writes the document, 1 when an input is absent, and 2 when it cannot run, with the message in the Troubleshooting table.
+
+## Delivery Bundle
+
+Build one file with the source and its history as of a release tag, to deliver with the release. Where a release is delivered with its source, the configuration management lead does this after the release's media is recorded. See Media. The file is a Git bundle, which Git can clone from like a repository. It goes beside the media folder, and `cm document bundles` lists it with its checksum. Document Control on [Documents](Documents.md) describes the module.
+
+This section needs the following.
+
+- Git on the computer.
+- A clone of the repository on the computer. Where you have none, make one with `git clone <collection>/<project>/_git/<repository> <clone-folder>`. Those three values are the `collection`, `project`, and `repository` lines of your settings file, and `<clone-folder>` is a folder that does not exist yet. The branch the clone is on does not matter, since the bundle is made from the tag.
+- A personal access token with the scope Code (Read), for the fetch and the clone, where Git does not sign in with your Windows account, as on a Linux computer. Where Git signs in with your Windows account, you need no token. The token is in the variable the settings file's `token_variable` line names, `CM_TOKEN` unless it names another. [Server Connection](../Troubleshooting/Server-Connection.md) says under Token For Git how Git sends it.
+
+### Tags
+
+Fetch the tags into the clone, so it has the release's tag. `<clone-folder>` is the folder of the clone, and `<token-variable>` is the variable your token is in. The first line turns the token into the header Git sends. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
+
+PowerShell:
+
+```powershell
+$pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-variable>"))
+git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
+```
+
+Bash:
+
+```bash
+pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
+git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
+```
+
+Git prints the tags it brought, or no line where the clone had them, and asks for no password.
+
+### Dry Run
+
+See where the bundle would go. `<tag>` is the release's tag.
+
+PowerShell:
+
+```powershell
+cm document bundle <tag> --repository <clone-folder> --dry-run
+```
+
+Bash:
+
+```bash
+cm document bundle <tag> --repository <clone-folder> --dry-run
+```
+
+The kit prints `Bundle of`, the tag, and `to build`, then `Dry run: nothing written`, then the path of the file under `output/bundles` in the workspace folder. Where the tag has files kept with Git Large File Storage, it prints the `Outside the bundle:` lines as well.
+
+### Bundle
+
+Build the bundle.
+
+PowerShell:
+
+```powershell
+cm document bundle <tag> --repository <clone-folder>
+```
+
+Bash:
+
+```bash
+cm document bundle <tag> --repository <clone-folder>
+```
+
+The kit has Git write the bundle and verify it. It prints `Bundle of`, the tag, and `built`, then the file's path and its SHA-256 checksum. Where the tag has files kept with Git Large File Storage, the kit prints `Outside the bundle:` and their paths. The Large Files section gives the steps for them.
+
+### Delivery
+
+Copy the bundle file to the folder or the disc you hand over. Put it beside the media folder, not inside it. The media record lists the media's files alone, so a copy of the media with the bundle in it reads `not listed` in the check of Media. Give the bundle's checksum, which the build printed, to the person who receives it. That person works out the checksum of the file they received and compares the two. In PowerShell `Get-FileHash <bundle-file>` prints it, and in Bash `sha256sum <bundle-file>` does. Capital and small letters do not matter in the comparison.
+
+### Large Files
+
+A repository can keep some files, such as images, with Git Large File Storage. A bundle has a short pointer for such a file and leaves the file itself out. The bundle command names those files under the line `Outside the bundle:`. Deliver them beside the bundle with these steps. Both computers need Git Large File Storage installed.
+
+#### Pack The Large Files
+
+On your computer, fetch the tag's large files into the clone and pack them into one archive. `<tag>` is the release's tag. `<objects-file>` is the path of the archive, which ends in `.tar`. Put it beside the bundle in the folder you hand over, under a name such as the tag followed by `-lfs.tar`.
+
+PowerShell:
+
+```powershell
+git -C <clone-folder> lfs fetch origin <tag>
+tar -cf <objects-file> -C <clone-folder>\.git\lfs objects
+```
+
+Bash:
+
+```bash
+git -C <clone-folder> lfs fetch origin <tag>
+tar -cf <objects-file> -C <clone-folder>/.git/lfs objects
+```
+
+The fetch prints `Fetching reference`, then the tag, and ends. The `tar` command prints no line.
+
+Where the fetch repeats a warning about sign-in and does not end, stop it with Ctrl+C. Git Large File Storage has found no sign-in for the server, as happens with a server reached over `http`. Run the fetch again with your token in a header, as the first fetch of this section does. `<token-variable>` is the variable your token is in.
+
+PowerShell:
+
+```powershell
+$basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":" + $env:<token-variable>))
+git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetch origin <tag>
+```
+
+Bash:
+
+```bash
+basic=$(printf ':%s' "$<token-variable>" | base64 -w0)
+git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetch origin <tag>
+```
+
+#### Archive Delivery
+
+Copy the archive to the folder or the disc you hand over, beside the bundle and outside the media folder. The kit keeps no record of the archive, so work out its checksum as Delivery does for the bundle, and give both checksums to the person who receives them. Where the files cross between networks, the transfer's manifest lists the archive with its hash. See Transfer on [Transfers](Transfers.md).
+
+#### Large Files In A Clone
+
+On the receiving computer, clone from the bundle with the large files left as pointers, unpack the archive into the new clone, and have Git put the files in place.
+
+PowerShell:
+
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
+git clone --branch <tag> <bundle-file> <new-folder>
+New-Item -ItemType Directory -Force <new-folder>\.git\lfs
+tar -xf <objects-file> -C <new-folder>\.git\lfs
+git -C <new-folder> lfs checkout
+```
+
+Bash:
+
+```bash
+export GIT_LFS_SKIP_SMUDGE=1
+git clone --branch <tag> <bundle-file> <new-folder>
+mkdir -p <new-folder>/.git/lfs
+tar -xf <objects-file> -C <new-folder>/.git/lfs
+git -C <new-folder> lfs checkout
+```
+
+Git prints `Checking out LFS objects`, and each large file in the new folder has its full contents. `git -C <new-folder> status` then reports no change.
+
+Without these steps, the clone in the Check section stops with `smudge filter lfs failed` on a computer that has Git Large File Storage, and leaves pointer files on one that lacks it.
+
+The archive has each large file the clone fetched, which includes the files as of the tag. A version of a file that the clone has not fetched is outside it.
+
+These steps ran with a repository on a server, and the bundle and the archive copied to a folder with no connection to that server, in both shells.
+
+### Result
+
+List the bundles.
+
+PowerShell:
+
+```powershell
+cm document bundles
+```
+
+Bash:
+
+```bash
+cm document bundles
+```
+
+The kit prints one row for a bundle, with the tag, the commit the tag marks, and `intact` in the `Result` column. The command exits 1 when a bundle file reads `altered` or `missing`.
+
+To try the bundle, clone from it into a new folder. `<bundle-file>` is the path of the bundle, and `<new-folder>` is a folder that does not exist yet. The `--branch` option names the tag, since the bundle has the tag and no branch.
+
+PowerShell:
+
+```powershell
+git clone --branch <tag> <bundle-file> <new-folder>
+```
+
+Bash:
+
+```bash
+git clone --branch <tag> <bundle-file> <new-folder>
+```
+
+Git prints `Cloning into`, then a note that the folder is at the tag and on no branch. The new folder has the source as of the tag.
+
+Building the bundle of a tag again replaces the file and the record. The kit names the file by the tag, with a dash in place of a slash. Where that gives the filename of another tag's bundle, the kit refuses and names the other tag.
+
+## Untested
+
+- The security advisories of a bill of materials written with `fetchSecurityAdvisories` on an agent that reaches GitHub. The kit reads them from a file of the form the task writes. A build on such an agent, then `cm release sbom <tag>`, would prove it.
+
+## Troubleshooting
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Run the tag load |
+| `No folder: <media-folder>`, or `No file in <media-folder>` | The folder path is wrong, or the folder is empty | Correct the path |
+| `No media is recorded for <tag>` | The verify command ran before the media was recorded | Record the media |
+| `No folder:`, then the path of `build` in `<extract-folder>` | The extract went to another folder, or the zip has no `build` folder | Extract the zip into `<extract-folder>`, and make the zip of `build` again where it has none |
+| `FileNotFoundError` from `python -m zipfile -e` | The path of the copy or of the zip is wrong | Correct the path |
+| `No settings file:`, then a path in the release's folder | The terminal is in the release's folder | Go back to the workspace folder |
+| `FAILED` from the hash check, or `computed checksum did NOT match` | A file of the copy differs from the one the hash file names | Make the copy again |
+| `The file is a CycloneDX file; the kit reads SPDX 2.2 or 2.3 in JSON`, or another form after `The file is` | The file is not the bill of materials the task writes | Give the `manifest.spdx.json` file the task wrote |
+| `No build of <tag> in <project>` | The tag started no build in the settings file's project | Check that the media build's `trigger` has the tag's form, and that the tag is on the server |
+| `No completed build of <tag> kept _manifest/spdx_2.2/manifest.spdx.json`, then the builds read | The release check stopped the build before the task, or the build has no step that publishes the task's folder | Settle the release and queue the media build again on the tag, or add the publish step. See First Release and Media Build on [Pipelines](../Configuration/Pipelines.md). |
+| `Environment variable CM_TOKEN is not set`, or the variable the settings file names | The terminal has no token | Set the token. See Prerequisites. |
+| `No bill of materials is recorded for <tag>; run cm release sbom <tag>` | The comparison reads a recorded bill of materials | Record it first |
+| `No release values are loaded for <tag>; run cm release values` | The check reads the release values sheet | Load the sheet CMDB-kit's exchange wrote |
+| `No media is recorded for <tag>; run cm release media` | The media comparison reads the media record | Record the media first |
+| `Give a file to record, or one of --compare, --check, and --media` | The command was given a file and a comparison, or two comparisons | Run each on its own |
+| `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags. See Release Audit on [Releases](Releases.md). |
+| `absent: DocNumber, from Information.documentNumber`, or another value with its record | The sheet has no such value for the tag, because the CMDB's record lacks it or the sheet was written before the tag was on the release record | Ask the CMDB's owner to fill in the attribute the line names and write the exchange again. Load the new sheet, then write the description again |
+| `absent: svd.system in the settings file`, or another line of the `svd` section | The settings file's `svd` section lacks the line | Add the line. See SVD Section on [Settings File](../Reference/Settings-File.md). |
+| `absent: svd.sections_folder in the settings file` | The settings file has no `svd` section, or the section has no `sections_folder` line | Add the section with the line |
+| `absent: section 3.6 Installation Instructions, from the file 3.6 Installation Instructions.md`, or another section | The sections folder has no file of that name, or the file is empty | Write the file in the sections folder, or put the section's number on the `tailored_out` line where the contract tailors it out |
+| `absent: the media; record it with cm release media` | The release's media is not recorded | Record it. See Media. |
+| `<tag> has not declared its problems; run cm release problems` | The release has not declared the problems it ships with | Declare them. See Known Problems on [Releases](Releases.md). |
+| `absent: the Proposed Fix of problem 1029`, or the Workaround, or another problem | The problem's work item has no value in the field, or the store was loaded before the value was filled in | Have the responsible engineer fill in the field on the server, load the work items again, then write the description again |
+| `Part table is not field, component, or document` in the `Skipped` line of the values load | The sheet's `Part` column was edited by hand | Load a sheet the exchange wrote, unedited |
+| `No record store: <path>; run cm record create` | The workspace folder has no store | Run `cm record create`, then the loads |
+| `<clone-folder> is not a Git repository` | The path is wrong, or the folder is no clone | Give the folder of a clone |
+| `Tag <tag> is not in the repository at <clone-folder>` | The clone has not fetched the tag, or the tag is misspelled | Fetch the tags into the clone. See Delivery Bundle. |
+| `git is not on the path` | Git is missing from the computer, or from this terminal's path | Install Git, or open a terminal that finds it |
+| `smudge filter lfs failed`, from the clone | The repository keeps files with Git Large File Storage, and the bundle has only their pointers | Follow the Large Files section |
+| `Tag <tag> marks`, then two commits, one `in the record` and one `in the clone` | The tag was moved on the server after the clone fetched it or after the tag load read it | Run the fetch under Delivery Bundle again, then the tag load, and build again |

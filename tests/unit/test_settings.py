@@ -819,13 +819,9 @@ def test_the_change_types_line_takes_feature_where_absent_and_the_types_it_names
 def test_the_release_leave_out_table_names_the_pages_a_kind_does_not_take(tmp_path: Path) -> None:
     s = _load(
         tmp_path,
-        BASE
-        + "[release.leave_out]\n"
-        + 'Engineering = ["Record And Verify Media", "Build The Delivery Bundle"]\n',
+        BASE + "[release.leave_out]\n" + 'Engineering = ["Media", "Delivery Bundle"]\n',
     )
-    assert s.release_leave_out == {
-        "Engineering": ["Record And Verify Media", "Build The Delivery Bundle"]
-    }
+    assert s.release_leave_out == {"Engineering": ["Media", "Delivery Bundle"]}
 
 
 def test_the_blocking_levels_line_is_read(tmp_path: Path) -> None:

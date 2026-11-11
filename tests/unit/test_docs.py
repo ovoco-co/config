@@ -14,7 +14,22 @@ from tests.unit.warehouse_catalog import cm_listing
 DOCS = Path(__file__).parent.parent.parent / "docs"
 PAGES = sorted(DOCS.rglob("*.md"))
 HOME = DOCS / "Manual.md"
-SECTIONS = [DOCS / f"{name}.md" for name in ("Overviews", "Tasks", "Administration", "Reference")]
+PARTS = (
+    "Introduction",
+    "Installation",
+    "Configuration",
+    "User-Guide",
+    "Reference",
+    "Maintenance",
+    "Troubleshooting",
+)
+SECTIONS = [DOCS / f"{name}.md" for name in PARTS]
+SETUP = [
+    p
+    for part in ("Installation", "Configuration", "Maintenance")
+    for p in sorted((DOCS / part).glob("*.md"))
+]
+CHAPTERS = sorted((DOCS / "User-Guide").glob("*.md"))
 LINK = re.compile(r"\[[^\]]+\]\(([^)#]+\.md)(?:#[^)]*)?\)")
 FENCE = re.compile(r"^\s*```(\w*)\s*$")
 LABEL = {"powershell": "PowerShell:", "bash": "Bash:"}
@@ -32,12 +47,28 @@ def written(page: Path) -> bool:
     return not to_come(page)
 
 
-def blocks(page: Path) -> list[tuple[str, str, list[str]]]:
+def section_of(page: Path, heading: str) -> str:
+    """Return the text of one of a page's sections, from its heading to the next of its level."""
+    kept: list[str] = []
+    inside = False
+    fenced = False
+    for line in page.read_text().splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if not fenced and line.startswith("## "):
+            inside = line == f"## {heading}"
+        if inside:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def blocks(page: Path | str) -> list[tuple[str, str, list[str]]]:
     """Return each fenced block as its language, the line above it, and its lines."""
     found: list[tuple[str, str, list[str]]] = []
     inside: tuple[str, str, list[str]] | None = None
     last_text = ""
-    for line in page.read_text().splitlines():
+    text = page if isinstance(page, str) else page.read_text()
+    for line in text.splitlines():
         fence = FENCE.match(line)
         if fence and inside is None:
             inside = (fence.group(1), last_text, [])
@@ -54,9 +85,6 @@ def blocks(page: Path) -> list[tuple[str, str, list[str]]]:
 
 def links(page: Path) -> set[Path]:
     return {(page.parent / target).resolve() for target in LINK.findall(page.read_text())}
-
-
-HOW_TOS = [p for p in PAGES if p.parent.name == "Tasks" and written(p)]
 
 
 def test_the_home_page_links_every_section_page() -> None:
@@ -91,8 +119,6 @@ def test_each_section_page_lists_its_pages_in_the_order_its_folder_gives() -> No
     wrong: list[str] = []
     for section in SECTIONS:
         text = section.read_text()
-        if "## First Use" in text:
-            text = text[text.index("## First Use") :]
         listed = []
         for target in re.findall(rf"^\| \[[^\]]+\]\(({section.stem}/[^)#]+)\.md\)", text, re.M):
             name = Path(target).stem
@@ -104,34 +130,49 @@ def test_each_section_page_lists_its_pages_in_the_order_its_folder_gives() -> No
     assert wrong == []
 
 
-# A page's prerequisites can point ahead for a detail or for a case that applies later, as these do.
-POINTERS_AHEAD = {
-    ("First-Run", "Build-The-Kit-Wheel-Folder"),
-    ("Record-The-Control-Change", "Bring-The-Decisions-To-The-Builds"),
-    ("Accept-A-Commit-On-The-Branch", "Run-The-Baseline-Audit"),
-    ("Set-Up-The-Pull-Request-Build", "Require-The-Pipeline-On-Pull-Requests"),
-    ("Add-ATC-To-A-Repository", "Write-The-ATC-Files-For-A-Change"),
-    ("Use-ATC-With-The-Kit", "Run-The-Unit-Test-Audit"),
-    ("Use-ATC-With-The-Kit", "Load-And-Audit-A-Release"),
-    ("Write-The-ATC-Files-For-A-Change", "Produce-The-Trace-Reports-Of-A-Release"),
-    ("Fix-The-File-To-Component-Map", "Produce-A-Model-Excerpt"),
-}
+def headings(page: Path, level: int = 2) -> list[str]:
+    """Return a page's headings of one level, read outside its code fences."""
+    found: list[str] = []
+    fenced = False
+    for line in page.read_text().splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced and line.startswith("#" * level + " "):
+            found.append(line[level + 1 :])
+    return found
 
 
-def test_a_task_pages_prerequisites_name_only_task_pages_before_it() -> None:
-    order = ordered(DOCS / "Tasks")
-    later: list[str] = []
-    for page in HOW_TOS:
-        text = page.read_text()
-        if "## Prerequisites" not in text:
-            continue
-        prerequisites = text.split("## Prerequisites")[1].split("\n## ")[0]
-        for target in LINK.findall(prerequisites):
-            name = Path(target).stem
-            ahead = name in order and order.index(name) > order.index(page.stem)
-            if ahead and (page.stem, name) not in POINTERS_AHEAD:
-                later.append(f"{page.stem} names {name}")
-    assert later == []
+@pytest.mark.parametrize("page", CHAPTERS, ids=lambda p: p.name)
+def test_a_chapter_says_what_the_reader_needs_once_and_ends_with_its_troubleshooting(
+    page: Path,
+) -> None:
+    found = headings(page)
+    assert found.count("Before You Begin") <= 1, f"{page.name} has more than one Before You Begin"
+    if "Before You Begin" in found:
+        assert found[0] == "Before You Begin", f"{page.name} opens with another section"
+    assert found[-1] == "Troubleshooting", f"{page.name} does not end with Troubleshooting"
+    assert "Prerequisites" not in found and "Steps" not in found and "Failures" not in found
+
+
+@pytest.mark.parametrize("page", SETUP, ids=lambda p: p.name)
+def test_a_setup_page_has_sections_with_commands_then_its_check_and_troubleshooting(
+    page: Path,
+) -> None:
+    found = headings(page)
+    assert found[-1] == "Troubleshooting", f"{page.name} does not end with Troubleshooting"
+    assert "Check" in found, f"{page.name} has no Check"
+    assert "Steps" not in found and "Failures" not in found and "Prerequisites" not in found
+    assert blocks(page), f"{page.name} has no command"
+
+
+def test_no_heading_is_a_step_marked_for_a_network() -> None:
+    marked = [
+        f"{relative(page)}: {line}"
+        for page in PAGES
+        for line in page.read_text().splitlines()
+        if re.match(r"^#{2,4} .+ \((A|B|A/B)\)$", line)
+    ]
+    assert marked == []
 
 
 def test_every_file_is_named_for_its_title_so_the_wiki_shows_the_title() -> None:
@@ -199,15 +240,6 @@ def test_every_command_is_given_in_powershell_and_then_in_bash() -> None:
         if shells != ["powershell", "bash"] * (len(shells) // 2) or len(shells) % 2:
             unpaired.append(relative(page))
     assert unpaired == []
-
-
-@pytest.mark.parametrize("page", HOW_TOS, ids=lambda p: p.name)
-def test_every_how_to_has_its_prerequisites_steps_check_and_failures(page: Path) -> None:
-    text = page.read_text()
-    for heading in ("## Prerequisites", "## Steps", "## Check", "## Failures"):
-        assert heading in text, f"{page.name} has no {heading}"
-    order = [text.index(h) for h in ("## Prerequisites", "## Steps", "## Check", "## Failures")]
-    assert order == sorted(order), f"{page.name} has its sections out of order"
 
 
 def test_no_page_points_at_a_step_by_its_number() -> None:
@@ -370,67 +402,69 @@ def test_the_settings_file_page_gives_every_section_and_line_the_kit_knows() -> 
 
 
 def test_the_gate_page_installs_and_runs_the_kit_as_the_template_does() -> None:
+    # The pages show the Windows agent alone, since the system runs on Windows.
     from cmkit.pipeline import template
 
-    page = DOCS / "Administration" / "Deployment-Gate.md"
-    differing: list[str] = []
-    agents: list[str] = []
-    for language, above, yaml in blocks(page):
-        if language != "yaml":
-            continue
-        agent = "windows" if "Windows" in above else "linux"
-        agents.append(agent)
-        printed = [line.strip() for line in template.render(agent).splitlines()]
-        differing += [
-            f"{agent}: {line}"
-            for line in yaml
-            if line
-            and not line.startswith("condition:")
-            and line.replace(" --stop", "", 1) not in printed
-        ]
-    assert sorted(set(agents)) == ["linux", "windows"]
+    gate = section_of(DOCS / "Configuration" / "Pipelines.md", "Deployment Gate")
+    printed = [line.strip() for line in template.render("windows").splitlines()]
+    shown = [yaml for language, _, yaml in blocks(gate) if language == "yaml"]
+    assert len(shown) == 2
+    differing = [
+        line
+        for yaml in shown
+        for line in yaml
+        if line
+        and not line.startswith("condition:")
+        and line.replace(" --stop", "", 1) not in printed
+    ]
     assert differing == []
+
+
+def test_no_setup_page_has_a_step_for_linux() -> None:
+    labels = re.compile(r"^On a Linux (agent|computer)", re.M)
+    with_steps = [
+        relative(page)
+        for page in PAGES
+        if labels.search(page.read_text()) or any("Linux" in h for h in headings(page))
+    ]
+    assert with_steps == []
 
 
 def test_no_page_uses_bold() -> None:
     assert [relative(page) for page in PAGES if "**" in page.read_text()] == []
 
 
-def test_each_step_of_the_walk_is_a_page_listed_on_its_section_page_in_order() -> None:
+def test_each_step_of_the_walk_is_a_section_of_a_page_its_part_lists() -> None:
     from cmkit.record import walk
 
-    tasks = (DOCS / "Tasks.md").read_text().split("## First Use")[1]
-    listed = re.findall(r"^\| \[([^\]]+)\]\(Tasks/([^)]+\.md)\)", tasks, re.M)
-    administration = (DOCS / "Administration.md").read_text()
-    set_up = re.findall(r"^\| \[([^\]]+)\]\(Administration/([^)]+\.md)\)", administration, re.M)
     for step in walk.STEPS:
-        assert step.section in ("Tasks", "Administration"), step.page
-        pages = listed if step.section == "Tasks" else set_up
-        assert (step.page, step.file) in pages, step.page
-        assert (DOCS / step.section / step.file).is_file()
-    order = [title for title, _ in listed]
-    tasks_steps = [s.page for s in walk.STEPS if s.section == "Tasks" and s.page not in FIRST_USE]
-    assert tasks_steps == sorted(tasks_steps, key=order.index)
-    setup_order = [title for title, _ in set_up]
-    setup_steps = [s.page for s in walk.STEPS if s.section == "Administration"]
-    assert setup_steps == sorted(setup_steps, key=setup_order.index)
+        part = (DOCS / f"{step.section}.md").read_text()
+        assert f"[{step.page}]({step.section}/{step.file})" in part, step.name
+        page = DOCS / step.section / step.file
+        assert page.is_file(), step.name
+        if step.heading:
+            assert step.heading in headings(page), step.name
 
 
-FIRST_USE = (
-    "Load The Work Items",
-    "Check A Branch Before Integration Testing",
-    "Record The Control Change",
-)
+def test_the_installation_steps_of_the_walk_follow_the_order_of_the_part() -> None:
+    from cmkit.record import walk
+
+    part = (DOCS / "Installation.md").read_text()
+    order = re.findall(r"^\| \[([^\]]+)\]\(Installation/", part, re.M)
+    steps = [s.page for s in walk.STEPS if s.section == "Installation"]
+    assert steps == sorted(steps, key=order.index)
+
+
+FIRST_USE = ("Work Item Load", "Branch List", "Control Change")
 
 
 def test_the_first_use_steps_follow_the_order_first_use_names_them() -> None:
     from cmkit.record import walk
 
-    index = (DOCS / "Tasks.md").read_text()
-    paragraph = index.split("## First Use")[1].split("| Page |")[0]
+    paragraph = (DOCS / "User-Guide.md").read_text().split("## First Use")[1]
     named = sorted(FIRST_USE, key=paragraph.index)
-    assert [s.page for s in walk.STEPS if s.page in FIRST_USE] == named
-    assert [s.key for s in walk.STEPS if s.page in FIRST_USE] == ["S4", "S5", "S6"]
+    assert [s.name for s in walk.STEPS if s.name in FIRST_USE] == named
+    assert [s.key for s in walk.STEPS if s.name in FIRST_USE] == ["S4", "S5", "S6"]
 
 
 PLACEHOLDER_ROW = re.compile(r"^\| (`<[^|]+) \| ([^|]*) \| ([^|]*) \|$")
@@ -504,28 +538,6 @@ def test_no_command_block_has_a_literal_where_a_settings_backed_placeholder_belo
         and f"<{name}>" not in line
     )
     assert found == []
-
-
-ADMINISTRATION = sorted((DOCS / "Administration").glob("*.md"))
-DOMAIN_MARK = re.compile(r"^### .+ \((A|B|A/B)\)$")
-
-
-def test_each_administration_page_has_steps() -> None:
-    assert (
-        ADMINISTRATION
-        and [relative(page) for page in ADMINISTRATION if "\n## Steps\n" not in page.read_text()]
-        == []
-    )
-
-
-def test_each_administration_step_names_the_domains_it_applies_to() -> None:
-    unmarked = [
-        f"{relative(page)}: {line}"
-        for page in ADMINISTRATION
-        for line in page.read_text().split("\n## Steps\n")[-1].split("\n## ")[0].splitlines()
-        if line.startswith("### ") and not DOMAIN_MARK.match(line)
-    ]
-    assert unmarked == []
 
 
 PLACEHOLDER = re.compile(r"<([a-z][a-z0-9-]*)>")

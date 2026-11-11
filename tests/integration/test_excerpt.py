@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli
+from tests.integration.default_repository import default_repository
 
 pytestmark = pytest.mark.integration
 
@@ -32,7 +33,7 @@ def test_the_files_load_once_and_a_change_gets_its_components(
     code, again = out(capsys, tmp_path, "record", "load", "files")
     assert isinstance(again, dict) and again["new"] == {"commit_scan": 0, "commit_file": 0}
 
-    _, branch = out(capsys, tmp_path, "change", "list")
+    _, branch = out(capsys, tmp_path, "change", "list", *default_repository(tmp_path))
     assert isinstance(branch, list)
     # The oldest authorized change: later work on the test project adds changes above it.
     change = [r["Change"] for r in branch if r["Status"] == "authorized"][-1]

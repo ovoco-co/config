@@ -1,6 +1,6 @@
 # Record Export Files
 
-`cm record export` writes one CSV file for a record type, and a manifest. The kit's fact load, `cm warehouse facts`, reads them on the warehouse's network. [Export The Records For The Warehouse](../Tasks/Export-The-Records-For-The-Warehouse.md) gives the steps.
+`cm record export` writes one CSV file for a record type, and a manifest. The kit's fact load, `cm warehouse facts`, reads them on the warehouse's network. Warehouse on [Reports](../User-Guide/Reports.md) gives the steps.
 
 ## Folder
 

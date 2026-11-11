@@ -100,13 +100,13 @@ def test_a_started_folder_with_no_load_names_load_the_work_items_next(
     code, out, _ = resume(tmp_path, capsys)
     assert code == 1
     for page in (
-        "Kit Installs",
-        "Workspace Start",
+        "Kits",
+        "cm-kit Workspace",
         "Tokens",
     ):
         assert page in out.split("Next:")[0]
-    assert "Next: Load The Work Items" in out
-    assert "Page: Load The Work Items" in out
+    assert "Next: Work Item Load" in out
+    assert "Page: Records, under Work Item Load" in out
     assert "Run: cm record load work-items" in out
     assert "secret-token" not in out
 
@@ -137,8 +137,8 @@ def test_resume_run_on_a_step_done_elsewhere_names_the_page_and_runs_nothing(
     before = hashes(tmp_path)
     code, out, _ = resume(tmp_path, capsys, "--run")
     assert code == 1
-    assert "Next: Branch And Open A Pull Request That Traces" in out
-    assert "Page: Branch And Open A Pull Request That Traces" in out
+    assert "Next: Branch And Pull Request" in out
+    assert "Page: Development, under Branch And Pull Request" in out
     assert "Running:" not in out
     assert hashes(tmp_path) == before
 
@@ -154,8 +154,8 @@ def test_an_unauthorized_branch_row_reads_done_with_findings_and_the_walk_goes_o
     assert keys(result).index("S6") > keys(result).index("S5")
     code, out, _ = resume(tmp_path, capsys)
     assert code == 1
-    assert "see Check A Branch Before Integration Testing" in out
-    assert "Next: Record The Control Change" in out
+    assert "see Branch List" in out
+    assert "Next: Control Change" in out
 
 
 def test_with_a_tag_loaded_and_audited_the_next_release_step_has_the_tag(
@@ -178,7 +178,7 @@ def test_with_a_tag_loaded_and_audited_the_next_release_step_has_the_tag(
     code, out, _ = resume(tmp_path, capsys)
     assert code == 1
     assert tag in out.split("Next:")[0]
-    assert "Next: Record Scan Results And The Promotion Decision" in out
+    assert "Next: Scans And Promotion" in out
     assert f"Run: cm release scans {tag} <sheet>" in out
 
 
@@ -197,7 +197,7 @@ def test_a_folder_with_no_settings_file_names_workspace_start(
 ) -> None:
     code, out, _ = resume(tmp_path, capsys)
     assert code == 1
-    assert "Next: Workspace Start" in out
+    assert "Next: cm-kit Workspace" in out
     assert "Run: cm record start --clone <clone-folder>" in out
 
 
@@ -205,8 +205,8 @@ def test_a_folder_with_no_settings_file_names_workspace_start(
 
 
 def test_each_step_has_a_page_file_and_kind() -> None:
-    # A key names its step; the order of the steps follows its section page, which test_docs holds.
-    # S12 was the second ATC page, which the one ATC page of Administration now covers.
+    # A key names its step; the order of the steps follows its part's page, which test_docs holds.
+    # S12 was the second ATC page, which the one ATC page of Configuration now covers.
     keys = [step.key for step in walk.STEPS]
     assert len(keys) == len(set(keys))
     assert sorted(keys) == sorted(
@@ -226,7 +226,29 @@ def test_each_step_has_a_page_file_and_kind() -> None:
     for step in walk.STEPS:
         assert step.file == step.page.replace(" ", "-") + ".md"
         assert step.kind in (walk.KIT, walk.VALUES, walk.ELSEWHERE)
-        assert step.section in ("Tasks", walk.ADMINISTRATION)
+        assert step.section in (walk.INSTALLATION, walk.CONFIGURATION, walk.USER_GUIDE)
+    names = [step.name for step in walk.STEPS]
+    assert len(names) == len(set(names))
+
+
+def test_a_step_is_named_by_its_section_of_the_page_and_placed_by_both() -> None:
+    by_key = {step.key: step for step in walk.STEPS}
+    tag = by_key["S21"]
+    assert (tag.page, tag.heading, tag.name) == ("Releases", "Release Tag", "Release Tag")
+    assert (tag.place, tag.file, tag.section) == (
+        "Releases, under Release Tag",
+        "Releases.md",
+        "User-Guide",
+    )
+    tokens = by_key["S3"]
+    assert (tokens.name, tokens.place, tokens.section) == ("Tokens", "Tokens", "Installation")
+    assert by_key["S9"].section == "Configuration"
+
+
+def test_a_step_keeps_the_title_its_page_had_as_a_second_name() -> None:
+    by_key = {step.key: step for step in walk.STEPS}
+    assert by_key["S27"].names == ("Media", "Record And Verify Media")
+    assert by_key["S3"].names == ("Tokens",)
 
 
 # S1 to S3
@@ -787,7 +809,7 @@ def test_run_on_a_step_that_needs_values_prints_the_page_and_runs_nothing(
     loaded(tmp_path)
     code, out, _ = resume(tmp_path, capsys, "--run")
     assert code == 1
-    assert "Next: Record The Control Change" in out
+    assert "Next: Control Change" in out
     assert "Running:" not in out
 
 
@@ -800,8 +822,16 @@ def test_the_text_has_the_columns_and_the_json_has_the_keys(
     _, out, _ = resume(tmp_path, capsys, json_out=True)
     body = json.loads(out)
     assert set(body) == {"steps", "next", "unseen", "other_work", "token_note"}
-    assert set(body["steps"][0]) == {"step", "page", "state", "shown_by", "findings"}
-    assert set(body["next"]) == {"step", "page", "file", "kind", "command"}
+    assert set(body["steps"][0]) == {
+        "step",
+        "page",
+        "section",
+        "repository",
+        "state",
+        "shown_by",
+        "findings",
+    }
+    assert set(body["next"]) == {"step", "page", "section", "file", "kind", "command"}
 
 
 def test_the_record_resume_row_is_in_the_commands_list() -> None:
@@ -842,10 +872,14 @@ def test_s16_names_a_pull_request_of_the_code_sections_repository_alone(tmp_path
 # The walks' code findings
 
 
-def test_a_page_the_newest_tags_kind_leaves_out_is_passed_with_its_reason(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    "named", ["Scans And Promotion", "Record Scan Results And The Promotion Decision"]
+)
+def test_a_step_the_newest_tags_kind_leaves_out_is_passed_with_its_reason(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, named: str
 ) -> None:
-    leave = '[release.leave_out]\n"Post" = ["Record Scan Results And The Promotion Decision"]\n'
+    # The second name is the title the step's page had before the manual had parts.
+    leave = f'[release.leave_out]\n"Post" = ["{named}"]\n'
     loaded(tmp_path, tags=True, workspace=status_store.WORKSPACE + status_store.TYPES + leave)
     control(tmp_path)
     monkeypatch.setenv("CM_TOKEN", "secret-token")
@@ -893,12 +927,12 @@ def test_the_page_line_names_the_page_and_its_filled_copy_where_there_is_one(
     started(tmp_path)
     _, out, _ = resume(tmp_path, capsys)
     assert "Page: Tokens\n" in out
-    filled = tmp_path / "output" / "manual" / "Administration"
+    filled = tmp_path / "output" / "manual" / "Installation"
     filled.mkdir(parents=True)
     (filled / "Tokens.md").write_text("# Tokens\n")
     _, out, _ = resume(tmp_path, capsys)
     assert f"Page: Tokens, {filled / 'Tokens.md'}" in out
-    assert "docs/Administration" not in out
+    assert "docs/Installation" not in out
 
 
 def test_a_folder_with_no_server_says_the_walk_is_for_a_folder_with_one(

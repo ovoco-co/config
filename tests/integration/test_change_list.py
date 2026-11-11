@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli
+from tests.integration.default_repository import default_repository
 
 pytestmark = pytest.mark.integration
 
@@ -25,7 +26,9 @@ def test_each_kind_is_present_and_classified_and_a_second_load_adds_zero(
     workspace: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     capsys.readouterr()
-    code = cli.main(["--workspace", str(workspace), "--json", "change", "list"])
+    code = cli.main(
+        ["--workspace", str(workspace), "--json", "change", "list", *default_repository(workspace)]
+    )
     rows = json.loads(capsys.readouterr().out)
     assert code == 1
     statuses = {r["Status"] for r in rows}

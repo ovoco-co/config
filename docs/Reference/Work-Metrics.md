@@ -1,6 +1,6 @@
 # Work Metrics
 
-Each work metric `cm status metrics` prints has a measurement specification below. A specification starts with the question the metric answers and the people who ask it. It says what the kit counts and how it works out the figure. It ends with how to read the figure and the role that owns the metric. The configuration management lead produces the metrics, and hands them to the readers each specification names. See [Produce The Work Metrics](../Tasks/Produce-The-Work-Metrics.md). [Reports](Reports.md) explains the lines and columns under Work Metrics Report.
+Each work metric `cm status metrics` prints has a measurement specification below. A specification starts with the question the metric answers and the people who ask it. It says what the kit counts and how it works out the figure. It ends with how to read the figure and the role that owns the metric. The configuration management lead produces the metrics, and hands them to the readers each specification names. See Work Metrics on [Metrics](../User-Guide/Metrics.md). [Reports](Reports.md) explains the lines and columns under Work Metrics Report.
 
 ## Counting Rules
 
@@ -390,7 +390,7 @@ The days are counted as the work metrics count them, under Counting Rules above.
 | Readers | The configuration management lead, the field service lead, and the customer |
 | Counted | Each site system the expected sheet names, with its expected release, and its latest install on or before the last day counted |
 | Figure | The site systems whose latest install is of the expected release over all the expected site systems, as a share with three decimals, with the two counts, for each site and for all |
-| Reading | The trend toward 1.000 over a rollout. Each site system not at its expected release is named with the release it runs, or `not installed`. Read it beside the delivery lead time, since a rollout hurried to the sites is read there. [Load Install Reports And Run The Site Comparison](../Tasks/Load-Install-Reports-And-Run-The-Site-Comparison.md) compares the updates as well |
+| Reading | The trend toward 1.000 over a rollout. Each site system not at its expected release is named with the release it runs, or `not installed`. Read it beside the delivery lead time, since a rollout hurried to the sites is read there. Site Comparison on [Sites](../User-Guide/Sites.md) compares the updates as well |
 | Data check | A site system with no install reads `not installed`. An install after the last day counted is not read |
 | Owner | The configuration management lead |
 | Review | Once a program increment, with the other metrics |

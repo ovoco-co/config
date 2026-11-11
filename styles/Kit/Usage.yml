@@ -1,0 +1,29 @@
+extends: substitution
+message: "Use '%s' in place of '%s'."
+level: error
+ignorecase: true
+link: WRITING.md
+# Words and phrases a company style guide for technical documents rules out,
+# each with the form it gives in their place.
+swap:
+  alright: all right
+  can not: cannot
+  comprised of: made of
+  based upon: based on
+  inside of: inside
+  off of: "off"
+  outside of: outside
+  orientate: orient
+  orientated: oriented
+  preventative: preventive
+  towards: toward
+  more importantly: more important
+  subsequent to: after
+  past experience: experience
+  close proximity: proximity
+  knots per hour: knots
+  implementate: implement
+  implementated: implemented
+  impacted: affected
+  impacting: affecting
+  and/or: or

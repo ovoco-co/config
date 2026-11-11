@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Configuration management from the systems the developers already use"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["python-tds"]
+dependencies = ["python-tds", "pyOpenSSL"]
 
 [project.scripts]
 cm = "cmkit.cli:main"

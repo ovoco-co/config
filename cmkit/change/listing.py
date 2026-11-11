@@ -358,6 +358,24 @@ def covering(db: Any, branch: str) -> dict[str, str]:
         return {}
 
 
+def each(
+    settings: settings_module.Settings, folder: Path
+) -> list[tuple[str, str, list[dict[str, Any]]]]:
+    """Return each repository's name, integration branch, and rows, in the settings file's order.
+
+    Outcomes: a repository with no commit on its branch gives no rows, and the others are read;
+    NoWorkItems where no work-items load ran.
+    """
+    found = []
+    for name, branch in settings.repositories():
+        try:
+            listed = rows(settings, folder, name)
+        except NoCommits:
+            listed = []
+        found.append((name, branch, listed))
+    return found
+
+
 def beside(
     settings: settings_module.Settings,
     folder: Path,

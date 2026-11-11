@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from cmkit import cli
+from tests.integration.default_repository import default_repository
 
 pytestmark = pytest.mark.integration
 
@@ -50,7 +51,9 @@ def test_the_three_reports_agree_with_the_branch_list_and_leave_their_files(
     assert times == sorted(times)
 
     capsys.readouterr()
-    cli.main(["--workspace", str(workspace), "--json", "change", "list"])
+    cli.main(
+        ["--workspace", str(workspace), "--json", "change", "list", *default_repository(workspace)]
+    )
     branch = json.loads(capsys.readouterr().out)
     tied = {r["Change"] for r in branch if r["Change"]}
     counted = {r["Change"] for r in changes["rows"] if r["Commits"]}

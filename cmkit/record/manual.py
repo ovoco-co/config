@@ -143,6 +143,10 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
         "warehouse.user or designs.<database>.user",
         lambda s: _distinct([p.user for p in _places(s)]),
     ),
+    "database-certificate": (
+        "warehouse.certificate or designs.<database>.certificate",
+        lambda s: _distinct([p.certificate for p in _places(s)]),
+    ),
     "password-variable": (
         "warehouse.password_variable or designs.<database>.password_variable",
         lambda s: _distinct([p.password_variable for p in _places(s)]),

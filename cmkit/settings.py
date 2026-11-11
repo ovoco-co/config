@@ -41,7 +41,7 @@ class RequiredReviewer:
     filename_patterns: tuple[str, ...] = ()
 
 
-REPOSITORY_LINES = ("integration_branch", "release_branch", "clone", "build")
+REPOSITORY_LINES = ("integration_branch", "release_branch", "clone", "build", "approvers")
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,7 @@ class RepositoryLines:
     integration_branch: str
     release_branch: str = ""
     clone: str = ""
+    approvers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,7 @@ class SqlServer:
     authentication: str
     user: str
     password_variable: str
+    certificate: str = ""
 
 
 @dataclass(frozen=True)
@@ -173,6 +175,7 @@ class Settings:
     unit_test_evidence: str = "unit test"
     withdrawn_states: list[str] = field(default_factory=lambda: ["Removed"])
     approvers: list[str] = field(default_factory=list)
+    tracking_approvers: list[str] = field(default_factory=list)
     approver_group: str = "Product Owners"
     atc_evidence_store: str = ""
     atc_requirements: str = ""
@@ -193,6 +196,7 @@ class Settings:
     warehouse_rebuildable: bool = False
     warehouse_rebuild_user: str = ""
     warehouse_rebuild_password_variable: str = "CM_WAREHOUSE_REBUILD_PASSWORD"
+    warehouse_certificate: str = ""
     document_contract: str = ""
     policies: Policies | None = None
     code_clone: str = ""
@@ -269,6 +273,7 @@ class Settings:
             release_branch=own.release_branch,
             code_clone=own.clone,
             more_repositories=rest,
+            approvers=list(own.approvers) or self.tracking_approvers,
         )
 
     def require_repository(self) -> str:
@@ -296,6 +301,7 @@ class Settings:
             self.warehouse_authentication,
             self.warehouse_user,
             self.warehouse_password_variable,
+            self.warehouse_certificate,
         )
 
     def require_design(self, name: str) -> DesignDatabase:
@@ -433,6 +439,7 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "rebuildable",
         "rebuild_user",
         "rebuild_password_variable",
+        "certificate",
     ),
     "document": ("contract",),
     "tracked_files": ("folders", "generated", "languages"),
@@ -453,6 +460,7 @@ DESIGN_LINES = (
     "authentication",
     "user",
     "password_variable",
+    "certificate",
     "designed",
     "delivered",
     "folders",
@@ -743,6 +751,7 @@ def parse(body: str, path: Path) -> Settings:
             _sign_in(section, text(section, lines, "authentication")),
             text(section, lines, "user"),
             text(section, lines, "password_variable") or "CM_DESIGN_PASSWORD",
+            _certificate(path.parent, text(section, lines, "certificate")),
         )
         folders = tuple(
             f.replace("\\", "/").removeprefix("./").strip("/")
@@ -860,6 +869,9 @@ def parse(body: str, path: Path) -> Settings:
         warehouse_database=text("warehouse", warehouse, "database") or cm_database,
         warehouse_schema=text("warehouse", warehouse, "schema") or "wh",
         warehouse_rebuildable=rebuildable,
+        warehouse_certificate=_certificate(
+            path.parent, text("warehouse", warehouse, "certificate")
+        ),
         warehouse_rebuild_user=text("warehouse", warehouse, "rebuild_user"),
         warehouse_rebuild_password_variable=text(
             "warehouse", warehouse, "rebuild_password_variable"
@@ -872,6 +884,14 @@ def parse(body: str, path: Path) -> Settings:
         designs=designs,
     )
     made = replace(made, repository_lines=_lines_of(made, code_form), code_tables=code_form.tables)
+    default_lines = made.repository_lines.get(made.repository or "")
+    made = replace(
+        made,
+        tracking_approvers=made.approvers,
+        approvers=list(default_lines.approvers)
+        if default_lines and default_lines.approvers
+        else made.approvers,
+    )
     if made.policies is None or not made.policies.builds:
         return made
     return replace(made, policies=replace(made.policies, builds=_named(made, made.policies.builds)))
@@ -950,13 +970,21 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
     for name, lines in listed.items():
         section = f"code.repositories.{name}"
         for key in lines:
+            if key == "approver_group":
+                raise BadSettingsFile(
+                    f"Settings file {section}.approver_group: the approval group is one for the"
+                    " project; give it on work_tracking.approver_group"
+                )
             if key not in REPOSITORY_LINES:
                 raise BadSettingsFile(f"Settings file has no line {section}.{key}")
         branch = text(section, lines, "integration_branch")
         if not branch:
             raise BadSettingsFile(f"Settings file names no {section}.integration_branch")
         own[str(name)] = RepositoryLines(
-            branch, text(section, lines, "release_branch"), text(section, lines, "clone")
+            branch,
+            text(section, lines, "release_branch"),
+            text(section, lines, "clone"),
+            _names(section, lines.get("approvers", [])),
         )
         if text(section, lines, "build"):
             builds[str(name)] = text(section, lines, "build")
@@ -990,6 +1018,13 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
         own,
         policies,
     )
+
+
+def _names(section: str, given: Any) -> tuple[str, ...]:
+    """Return a repository table's approvers, refusing a value that is not a list of names."""
+    if not isinstance(given, list) or not all(isinstance(n, str) for n in given):
+        raise BadSettingsFile(f"Settings file {section}.approvers has to be a list of names")
+    return tuple(given)
 
 
 def _lines_of(made: "Settings", form: CodeForm) -> dict[str, RepositoryLines]:
@@ -1029,6 +1064,14 @@ def _port(section: str, lines: dict[str, Any]) -> int:
     if not isinstance(port, int) or isinstance(port, bool) or not 0 < port < 65536:
         raise BadSettingsFile(f"Settings file {section}.port has to be a whole number, 1 to 65535")
     return port
+
+
+def _certificate(folder: Path, given: str) -> str:
+    """Return the certificate file's path, from the workspace folder where it is not absolute."""
+    if not given:
+        return ""
+    path = Path(given)
+    return str(path if path.is_absolute() else folder / path)
 
 
 def _sign_in(section: str, given: str) -> str:

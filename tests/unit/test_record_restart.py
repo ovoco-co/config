@@ -98,9 +98,7 @@ def test_yes_empties_the_rows_and_the_output_and_keeps_the_settings_file(
     assert counts(tmp_path) == {}
     assert list((tmp_path / "output").iterdir()) == []
     assert kept(tmp_path) == before
-    assert any(
-        f"Next: {page}" in out for page in ("Load The Work Items", "Filled Manuals", "Tokens")
-    )
+    assert any(f"Next: {page}" in out for page in ("Work Item Load", "Filled Manuals", "Tokens"))
     filled_again = tmp_path / "second"
     filled_again.mkdir()
     filled(filled_again)
@@ -143,7 +141,7 @@ def test_after_restart_resume_starts_after_set_up_the_settings_file(
     code = cli.main(["--workspace", str(tmp_path), "record", "resume"])
     out = capsys.readouterr().out
     assert code == 1
-    assert "Next: Load The Work Items" in out
+    assert "Next: Work Item Load" in out
 
 
 def test_restart_keeps_the_filled_manual(

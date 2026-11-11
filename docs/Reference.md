@@ -1,13 +1,13 @@
 # Reference
 
-A reference page is a catalog. You look one thing up in it and go back to your task.
+The pages of this part are catalogs. Look a command, a settings line, a report, or a file layout up in them.
+
 
 | Page | Contents |
 | --- | --- |
 | [Placeholders](Reference/Placeholders.md) | The values in angle brackets that you replace with your own |
 | [Server Requirements](Reference/Server-Requirements.md) | The states, fields, branch policies, and token the kit expects on the server |
 | [Settings File](Reference/Settings-File.md) | The lines of `settings.toml`, with the default of each |
-| [Server Connection Faults](Reference/Server-Connection-Faults.md) | The messages you meet when the kit, Git, or a pipeline connects to the server, with the cause and the fix of each |
 | [Commands](Reference/Commands.md) | The kit's commands with their options and exit codes |
 | [Exit Codes](Reference/Exit-Codes.md) | The meaning of the code a command returns |
 | [Reports](Reference/Reports.md) | What a command prints, line by line and column by column |

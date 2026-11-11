@@ -11,7 +11,7 @@ from typing import Any
 from cmkit import output, table
 from cmkit import settings as settings_module
 from cmkit.errors import Failure
-from cmkit.settings import Settings
+from cmkit.settings import Settings, SqlServer
 from cmkit.warehouse import (
     catalog,
     compare,
@@ -178,14 +178,7 @@ def drop(
     ]
     if dry_run:
         return 0, sql.script(statements)
-    signed = found.warehouse_place
-    if found.warehouse_rebuild_user:
-        signed = replace(
-            signed,
-            user=found.warehouse_rebuild_user,
-            password_variable=found.warehouse_rebuild_password_variable,
-        )
-    with database.connect(signed, name, environ, autocommit=False) as connection:
+    with database.connect(rebuild_place(found), name, environ, autocommit=False) as connection:
         with database.transaction(connection):
             database.run(connection, statements)
     if as_json:
@@ -507,6 +500,17 @@ def control(found: Settings, environ: Mapping[str, str], as_json: bool = False) 
     return 0, table.render(rows, limits={"Message": 60})
 
 
+def rebuild_place(found: Settings) -> SqlServer:
+    """Return the warehouse's server and sign-in for a drop, with the rebuild login where named."""
+    if not found.warehouse_rebuild_user:
+        return found.warehouse_place
+    return replace(
+        found.warehouse_place,
+        user=found.warehouse_rebuild_user,
+        password_variable=found.warehouse_rebuild_password_variable,
+    )
+
+
 def write_settings(
     found: Settings,
     server: str,
@@ -517,6 +521,7 @@ def write_settings(
     password_variable: str | None = None,
     database_name: str | None = None,
     schema: str | None = None,
+    certificate: str | None = None,
 ) -> tuple[int, str]:
     """Add the warehouse section to the settings file, and leave the file as it was on a fault."""
     path = found.folder / settings_module.SETTINGS_FILE
@@ -532,6 +537,7 @@ def write_settings(
         ("cm_database", cm_database),
         ("database", database_name),
         ("schema", schema),
+        ("certificate", certificate),
     ]
     lines = [
         f"{key} = {value if isinstance(value, int) else json.dumps(value)}"

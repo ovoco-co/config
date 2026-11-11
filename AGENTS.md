@@ -5,7 +5,7 @@ This folder is cm-kit: the `cm` command and its manual. The configuration manage
 ## Kit Layout
 
 - The `cm` command does the kit's work. `cm --help` lists its nouns, and `cm <noun> --help` lists each noun's verbs.
-- The manual is `docs/Manual.md`. Setup, installs, and upgrades are under `docs/Administration.md`, and the daily work under `docs/Tasks.md`.
+- The manual is `docs/Manual.md`. Its parts are Introduction, Installation, Configuration, User Guide, Reference, Maintenance, and Troubleshooting. The daily work is under `docs/User-Guide.md`.
 - `docs/Reference/Commands.md` says what each command does and the codes it ends with.
 
 ## Rules

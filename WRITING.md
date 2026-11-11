@@ -8,7 +8,7 @@ This page quotes the forms it rules out, so Vale does not read it.
 
 The manuals are for the people who run the kits and the people whose work the kits read: the configuration management lead, the analysts, the requirements developer, the developers, and the pipeline engineer. They know their tools and have never seen these repositories. A page is written so a reader can do the task on a new computer with the page and the pages it names.
 
-A manual is complete on its own. What a page needs from outside the set is written into the set.
+What a page needs from outside the set of manuals is written into the set.
 
 ## Voice
 
@@ -54,6 +54,8 @@ Answer the question and stop.
 
 Use a system's own name for a thing where the system has one: Azure DevOps Server, ATC, the CM database, a Feature, a pull request, a personal access token.
 
+Use the standard word. "Toward", not "towards". "Cannot", not "can not". "Based on", not "based upon". "After", not "subsequent to". "Affect", not "impact" as a verb. "Or", not "and/or". The `Kit.Usage` check has the list.
+
 Use plain words. A word programmers use for their own work gets the everyday word: a command shows its result, it does not print it, and a file is saved in a folder, it does not land there.
 
 Use one word for one action on a page and across a manual: check, not check and verify; delete, not delete and remove.
@@ -80,7 +82,7 @@ Use US spelling. A product keeps its own spelling in its own names. No ampersand
 
 ## Headings
 
-Give a section a subheading for each idea in it, so a reader can scan to the part they need. A role, a step, or a reference section that covers several things, such as the work, what others hand over, and what the kit reads, gets a subheading for each.
+Give a section a subheading for each idea in it, so a reader can scan to the part they need. A heading starts with no verb. The verb goes in the sentence under the heading. The `Kit.HeadingVerb` check reports one. A role, a step, or a reference section that covers several things, such as the work, what others hand over, and what the kit reads, gets a subheading for each.
 
 A heading is a line of its own with text under it. It names its subject in Title Case: `## Load Report`, not `## What The Report Shows`. It asks no question, opens with no article and no question word, has no number in it, and joins no two subjects with "and". Heading levels run in order.
 
@@ -90,50 +92,11 @@ A paragraph opens with its own sentence. A bold label at the start of a paragrap
 
 A list item names its subject. `- The person who checked it in`, not `- Who checked it in`.
 
-Lists take bullets. Number a list only where the reader does the items in order and each one is short, such as the fields of a form filled top to bottom. A step that has its own commands and what they print stays a heading, and a page points at a step by its heading.
+The items of one list are all sentences or all fragments, built the same way. Each item ends with a period. Where the list finishes the sentence before it, that sentence takes no colon. The `Kit.ListPeriod` and `Kit.ListLeadIn` checks report both.
+
+Lists take bullets. Number a list only where the reader does the items in order and each one is short, such as the fields of a form filled top to bottom. A page points at a part of another page by its heading.
 
 A comparison of the same things made several times over is a table. Failures are a table of the message, its cause, and the fix. Table cells have plain text, code, and links in them, and no bold.
-
-## Manual Layout
-
-A kit's manual is its `docs` folder, published as the project's wiki from the repository. atcv1's is `lab/docs`. A manual is a set of short linked pages.
-
-| Part | Contents |
-| --- | --- |
-| `Manual.md` | The home page. It says what the kit is, links the section pages, and sends each reader to a first page |
-| `Overviews` | One page for the kit, one for a module with the ideas it rests on, and one for an idea no module has |
-| `Administration` | One page for a task of the whole system, under Setup or Upkeep: installing, upgrading, setting up servers and agents |
-| `Tasks` | One page for a task of the daily work, once the system is set up |
-| `Reference` | The catalogs |
-
-A job has one page. Setup, installs, and upgrades are in Administration and nowhere else. A task page that needs the system set up says so under Prerequisites, naming the Administration page, and repeats none of its steps.
-
-A section has a page of its own beside its folder, such as `Tasks.md` beside `Tasks`, which lists the section's pages with a line on each. The page opens by saying which work belongs in the section.
-
-A file is named for its page's title, with a hyphen for a space, as in `First-Run.md`. A file named `.order` in a folder lists that folder's pages in the order the wiki shows them.
-
-A page names another page by its title, as a link, and a part of it by the part's heading.
-
-## Page Kinds
-
-A page covers one task or one subject. It opens with a paragraph that says what it covers and who does the work.
-
-An overview page says what a module does under Behavior, lists its commands under Commands, and names the records it owns under Records.
-
-An administration page covers one task of the whole system. Its steps are under Steps, in order, each under a heading that ends with the domains it applies to: `(A)` for Alpha, `(B)` for Bravo, or `(A/B)` for both. After Steps come Check and Failures.
-
-A task page runs in this order.
-
-- The opening, which says what the task is, who does it, and when.
-- Prerequisites, which say what the reader has before starting and name the page that gets them there. A token is named with its scopes.
-- Steps, each under a heading of its own that names it. A step gives the action, then the command, then what the reader sees.
-- Check, which says what a good result looks like.
-- Untested, where a step has yet to be run end to end, with the run that would prove it.
-- Failures, as a table of the message, its cause, and the fix.
-
-A team page states the team's workflow and how to start, and ends with a table of the team's jobs, each naming the page that covers it.
-
-A reference page is a catalog that changes in the same commit as the code it describes. Tests compare the generated pages with the code.
 
 ## Commands And Code
 
@@ -165,4 +128,4 @@ Run Vale with the repository's settings, and the repository's clean check. Then 
 - Every term is explained where the page first uses it, or is in the Glossary.
 - Every placeholder is explained where the page first uses it.
 - The opening says what the page covers and who does the work.
-- A task page was followed in a new folder, step by step, as written.
+- A section with commands was followed in a new folder, as written.

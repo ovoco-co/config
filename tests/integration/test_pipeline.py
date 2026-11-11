@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import ado, cli, settings
+from tests.integration.default_repository import default_repository
 
 pytestmark = pytest.mark.integration
 
@@ -46,7 +47,9 @@ def test_gate_exits_0_on_an_authorized_commit_and_1_on_the_direct_commit(
     assert cli.main(["--workspace", str(workspace), "record", "load", "work-items"]) in (0, 1)
     assert cli.main(["--workspace", str(workspace), "record", "load", "code"]) == 0
     capsys.readouterr()
-    cli.main(["--workspace", str(workspace), "--json", "change", "list"])
+    cli.main(
+        ["--workspace", str(workspace), "--json", "change", "list", *default_repository(workspace)]
+    )
     rows = json.loads(capsys.readouterr().out)
     # The oldest authorized commit: later work on the test project adds commits above it.
     authorized = [r["Commit"] for r in rows if r["Status"] == "authorized"][-1]
