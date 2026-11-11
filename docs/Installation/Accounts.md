@@ -113,9 +113,19 @@ cm warehouse tables check
 
 Each command prints the database's name. It then prints `ready`, or the statements the database lacks where the tables are not built yet. Either answer shows the kit signed in. A sign-in that fails prints `Cannot reach`, the database, and the server.
 
-## Untested
+## Examples
 
-Windows sign-in with the `certificate` line has not been run from a Windows computer. A SQL login with the line was run against a SQL Server whose certificate a test authority signed. The connection was encrypted, and a file of another authority was refused with its message. To prove Windows sign-in, add the line to a section that has `authentication = "windows"`, and run the check above from Windows.
+On the development computer, both ways of signing in were run with the `certificate` line against a SQL Server whose certificate a test authority signed. The `warehouse` section of a workspace on Windows read like this.
+
+```toml
+[warehouse]
+server = "<sql-server>"
+cm_database = "<cm-database>"
+authentication = "windows"
+certificate = "C:/cm-test/test-authority.cer"
+```
+
+`cm warehouse tables check`, run from Windows PowerShell as the signed-in Windows account, printed the database's name and the state of its tables, and exited 0. With the file of another authority on the `certificate` line, the same command exited 2 with `certificate verify failed` and the sentence that names the file and the `server` line. A SQL login with the line was run the same way, with the same two results.
 
 ## Troubleshooting
 

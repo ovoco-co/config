@@ -289,6 +289,17 @@ cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
 
 The install ends with `Successfully installed` and the additions' name. Then make your changes to the copy again, as [ATC](../Configuration/ATC.md) gives under ATC Pipeline on ATC: the `trigger` branch, `agentPool`, `evidenceRoot`, `atcVenv`, `clean: true`, and the kit's steps. Commit it with a message that says what moved, such as `Move the pipeline to additions 0.2.1 (<id>)`, push, and bring it in by a pull request. The pull request's build log of `Install ATC and the additions package` names the new additions wheel and ends a line with `ATC Version:` and your build's version.
 
+## Examples
+
+On the development computer, cm-kit went from a build that needed `python-tds` alone to one that also needs `pyOpenSSL`, on Python 3.14, with the clones under the lead's own folder and an internet connection.
+
+| Section | What ran | Time |
+| --- | --- | --- |
+| Kit Wheels | The build of cm-kit's wheel, and the download of the packages into the test area's folder | 13 seconds |
+| System Install | The copy to the system's folder, the two install commands in `C:\cm\env\kit-env`, and the fill of the manual | 16 seconds |
+
+The first install command printed `Successfully installed cm-kit-0.1.0`. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`, and `cm record resume` named the next step with its page in the filled copy. The ATC wheels and the test builds were not part of this run.
+
 ## Check
 
 The newest run of each test pipeline passed with the new wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints the same hash twice. `cm --version` prints the new version, and the system's next build installs the new wheel and passes. On Bravo, the transfer reads `intact`, and its next build passes.
