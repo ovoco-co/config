@@ -298,7 +298,7 @@ On the development computer, cm-kit went from a build that needed `python-tds` a
 | Kit Wheels | The build of cm-kit's wheel, and the download of the packages into the test area's folder | 13 seconds |
 | System Install | The copy to the system's folder, the two install commands in `C:\cm\env\kit-env`, and the fill of the manual | 16 seconds |
 
-The first install command printed `Successfully installed cm-kit-0.1.0`. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`, and `cm record resume` named the next step with its page in the filled copy. The ATC wheels and the test builds were not part of this run.
+The first install command printed `Successfully installed cm-kit-0.1.0`. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`, and `cm record resume` named the next step with its page in the filled copy. The test project's pull request build then ran on its integration branch and passed. Its step `Install the kit from the wheel folder` read `Looking in links: c:\cm-test\kits\cm-wheels` and installed `pyOpenSSL` and the packages it brings from that folder. The ATC wheels were not part of this run, and CMDB-kit was not installed again.
 
 ## Check
 
