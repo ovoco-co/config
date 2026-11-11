@@ -38,7 +38,7 @@ schema. The `cm` tables hold the system's records, and the `wh` tables are loade
 | `settings/repository-settings.toml` | The copy of that file each repository holds at its top, where a build reads it. It leaves out each `clone` line, the `evidence_store` line, and the `manual` section | Built for Route-Planner |
 | `settings/cmdb-kit-settings.toml` | CMDB-kit, `C:\cm\projects\cmdb-workspace\settings.toml` | Built |
 | `settings/route-planner/azure-pipelines-atc-windows.yml` | The pull request build of a repository that runs ATC, at the top of Route-Planner: ATC's Windows definition with the kit's install, link, test, gate, and evidence steps, its own environment folder on the agent, and its integration branch under `trigger` | Built: pull request builds 1769 and 1771 and the branch build 1772 pass |
-| `settings/route-planner/atc_config.yaml` | ATC's configuration for Route-Planner, with its own project and team names, its code folder, and its requirement identifier pattern | Built: `validate` ends with no issue |
+| `settings/route-planner/atc_config.yaml` | ATC's configuration for Route-Planner, with its own project and team names, its code folder, and its requirement identifier pattern | Built: `validate` ends with no issue. Its quality gates stop a build where a low level requirement has no trace comment in the code: build 1796 failed at that gate |
 | `settings/data-viewer/cm-pipeline.yml` | The pull request build of a repository that does not run ATC, as `cm pipeline template --agent windows` prints it, with the agent pool and the wheel folder in place. Workflow-Control's file is the same | Built: pull request builds 1774 and 1775 and the branch builds 1779 and 1780 pass |
 | `settings/route-planner/cm-decisions.json` | A decisions file with a control day and three acceptances of commits pushed without a pull request | Built: the gate of build 1772 reads it and passes |
 | `settings/workflow-control/cm-decisions.json` | A decisions file with a control day, one acceptance, and a report period, while another acceptance is deferred | Built: the gate of build 1779 prints `Reported, not stopped` and the build goes on |
@@ -50,6 +50,10 @@ schema. The `cm` tables hold the system's records, and the `wh` tables are loade
 | `inputs/cr-exports/TST-0001.md` | The change request export, in the workspace's `inputs\cr-exports` folder, and in the repository's `requirements\cr-exports` folder | Built: converted into Feature 1460 and the requirement `TST-0001` |
 | `svd/` | The section files of the SVD, `C:\cm\projects\cm-workspace\svd` | Built: `cm release svd` wrote the SVD of `Release-6.0.0-FR-B1` |
 | `settings/test.env` | The variable names the tests read, with no values. `TEST_SECRETS` names the secrets, which the shell sets and no file has | Built: cm-kit's and CMDB-kit's integration tests pass from it |
+
+## Examples
+
+`examples/README.md` shows the process done once on the evaluation server: a change request from its export to a completed pull request, a change that lost a trace comment, a need in two repositories, a scrum team's sprint record, a kanban board with limits, a release, and the decisions. `examples/screenshots` has the pictures of the server's pages the page shows.
 
 ## Kit Files
 

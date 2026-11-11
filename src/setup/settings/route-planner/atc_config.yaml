@@ -162,6 +162,12 @@ quality_gates:
     threshold: 0
   - gate_type: ORPHAN_ARTIFACT_COUNT
     threshold: 0
+  # A low level requirement with no trace comment in the code stops the build.
+  - gate_type: UNIMPLEMENTED_REQUIREMENTS
+    threshold: 0
+    settings:
+      required:
+        requirement_type: "LLR"
   - gate_type: TESTS_PASSING_PERCENT
     threshold: 100
     settings:
