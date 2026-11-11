@@ -31,7 +31,7 @@ Bash:
 cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository> --clone <projects-folder>/<repository>
 ```
 
-Add `--clone` and a folder for each other repository. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
+Add `--clone` and a folder for each other repository. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. Where each repository has an integration branch with a name of its own, as [Repositories](../Configuration/Repositories.md) asks, expect to give the option for each repository. Such a branch is seldom the one a clone starts on, and the command stops at a clone that records no default branch. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
 
 ```text
 cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
