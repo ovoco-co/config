@@ -62,6 +62,52 @@ cm record load tags
 
 The kit prints each load's report. A tag name that two repositories have is refused, and the store stays as it was, so give each repository's tags names of their own, such as names with the product and the version in them.
 
+## Branching Scheme
+
+State the team's branching scheme in the `branching` section of `settings.toml`. The kit names no branch of its own. It reads which branches are release branches and which are protected from this section, so another scheme is another section and no other change. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.
+
+The diagram shows a scheme with a test branch and a main branch. A feature branch is merged into the integration branch. The integration branch is promoted into `test`, where an engineering release is tagged, and `test` is promoted into `main`, where a final release is tagged. A hotfix is made from `main`, tagged there as a maintenance release, and merged back.
+
+```mermaid
+gitGraph
+    commit id: "start"
+    branch DevMaster
+    checkout DevMaster
+    commit id: "change 1"
+    branch feature
+    checkout feature
+    commit id: "work"
+    checkout DevMaster
+    merge feature id: "change 2"
+    branch test
+    checkout test
+    commit id: "promotion" tag: "engineering release"
+    checkout main
+    merge test id: "to main" tag: "final release"
+    branch hotfix
+    checkout hotfix
+    commit id: "fix"
+    checkout main
+    merge hotfix id: "fix in" tag: "maintenance release"
+    checkout DevMaster
+    merge main id: "merge back"
+```
+
+Choose the lines for your scheme from the table.
+
+| Scheme | Lines of the `branching` section |
+| --- | --- |
+| One release branch, where final and maintenance releases are tagged | None. Give the branch on the repository's `release_branch` line |
+| A test branch for engineering releases and a main branch for final releases | `release_branches = ["test", "main"]` |
+| A release branch for each version, each named in one folder | `release_branches = ["release/*"]` |
+| A test branch, a main branch, and a release branch for each version | `release_branches = ["test", "main", "release/*"]` |
+
+Name the branches of a version in a folder, as in `release/<version>`. The server's policy for a name that ends in `*` covers each branch whose name starts with the text before it, so a branch made later is protected from its first commit.
+
+Where the team's branch names have the work item's number inside them, add the `work_item_in_branch` line with a pattern that finds the number. The link step then links a pull request from such a branch. Without the line, a feature branch is named by the work item's number alone.
+
+After a change to the section, run the code load, then check the policies. See Record Store on [Records](../User-Guide/Records.md) and Policy Check on [Server Project](Server-Project.md).
+
 ## Server Setup
 
 Run the project setup and the policy check again. Each reads every repository the settings file names: the setup gives each one its permissions, and the policy check reads each one's integration branch with its own pipeline. The first command of each pair reads the server, and the second adds what is missing.
@@ -118,6 +164,36 @@ The table names the work that is done once for each repository, and the page tha
 | The media build, where its releases are built into media | Media Build on Pipelines | The pipeline takes `--repository <repository>` and its own name |
 
 The commands that read, such as `cm change list` and `cm record resume`, read each repository with no option.
+
+## Examples
+
+On the development computer, the repository `Data-Viewer` was given a test branch and a release branch for each version, with `main` protected as well.
+
+```toml
+[code.repositories."Data-Viewer"]
+integration_branch = "Data-Viewer-Dev"
+release_branches = ["test", "release/*"]
+protected_branches = ["main"]
+```
+
+`cm pipeline policies --write` added the two policies that protect each branch, and the next check showed each `present`.
+
+```text
+Data-Viewer       Minimum number of reviewers on main        present
+Data-Viewer       Work item linking on main                  present
+Data-Viewer       Minimum number of reviewers on test        present
+Data-Viewer       Work item linking on test                  present
+Data-Viewer       Minimum number of reviewers on release/*   present
+Data-Viewer       Work item linking on release/*             present
+```
+
+A push to `release/1.1`, a branch made after the policies, was refused by the server.
+
+```text
+TF402455: Pushes to this branch are not permitted; you must use a pull request to update this branch.
+```
+
+The demonstrations under `src/setup/examples/branching` have each step, a release and a hotfix on a version's branch, and the server's pages as screenshots.
 
 ## Check
 

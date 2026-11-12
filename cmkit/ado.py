@@ -221,6 +221,19 @@ class Client:
                 return str(ref["objectId"])
         return None
 
+    def branch_names(self, project: str, repository_id: str) -> list[str]:
+        """Return the name of each branch of the repository, without refs/heads/."""
+        url = (
+            f"{self.collection}/{quote(project)}/_apis/git/repositories/{repository_id}/refs"
+            f"?filter=heads/&{API}"
+        )
+        start = "refs/heads/"
+        return sorted(
+            str(ref["name"])[len(start) :]
+            for ref in self._call(url).get("value", [])
+            if str(ref.get("name", "")).startswith(start)
+        )
+
     def create_branch(self, project: str, repository_id: str, name: str, commit: str) -> None:
         """Create the branch at the commit, raising BranchRefused with the server's status."""
         url = (

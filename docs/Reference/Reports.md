@@ -986,6 +986,8 @@ The load exits 1 when the `Skipped` line names a row.
 | `Baseline` | `confirmed`, `not confirmed`, or `withdrawn`, where the tag names another commit than the one confirmed | The person, the time, and the reason |
 | `Problems` | `declared` or `not declared` | The count of problems and the day they were declared as open on |
 | `Promotion` | `decided` or `not decided` | The person, the time, and the decision |
+| `Gate` | `present`, `absent`, or `continues on error`, as the newest policy check read the gate step of the repository's pipeline, or `not read` where no policy check has run. The row does not block the release | The check's detail, and when it was read |
+| `Branch` | The branch the tag's commit is on, or `not known` where the store has no such commit. The row does not block the release | `integration branch`, `release branch`, or `off branch` for a branch the repository's branching scheme does not name |
 | `ATC` | `passed`, `passed with issues`, `failed`, or `not run`, or `not used` for a repository whose table has `atc = false`. Present where the settings file has the `evidence_store` line of the `atc` section | The build and the ATC version of the latest ATC run of the commit the tag marks on the integration branch |
 
 The `ATC` row reads the newest run of the release's commit on the integration branch or built from the tag, with the job's status when ATC's store step ran. With the kit's gate before the store step, a build the gate stopped reads `failed` here. Where the gate comes after it, such a build reads `passed` where ATC's gates passed, and the release audit shows the stop.

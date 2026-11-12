@@ -105,3 +105,21 @@ def test_the_link_command_reads_the_builds_repository_and_refuses_one_unnamed(
     assert "id-History" in reader.relations[219][-1][1]
     with pytest.raises(Failure, match="^Settings file names no repository Tools;"):
         link.command(s, 50, dry_run=False, as_json=False, repository="Tools")
+
+
+def test_link_reads_the_work_item_from_inside_a_branch_name_where_the_scheme_has_a_pattern(
+    tmp_path: Path,
+) -> None:
+    pattern = '[branching]\nwork_item_in_branch = "-(?:fix|change)-([0-9]+)-"\n'
+    (tmp_path / "settings.toml").write_text(WORKSPACE + pattern)
+    s = settings_module.load(tmp_path)
+    reader = FakeReader()
+    reader.add_pull_request(70, "2.4-change-219-jdoe", "DevMaster")
+    result = link.run(s, reader, 70, dry_run=False)
+    assert (result.outcome, result.work_item) == ("linked", 219)
+    assert result.branch == "2.4-change-219-jdoe"
+    reader.add_pull_request(71, "2.4-jdoe", "DevMaster")
+    assert link.run(s, reader, 71, dry_run=False).outcome == "no work item named"
+    plain = workspace(tmp_path)
+    reader.add_pull_request(72, "2.4-change-219-other", "DevMaster")
+    assert link.run(plain, reader, 72, dry_run=False).outcome == "no work item named"

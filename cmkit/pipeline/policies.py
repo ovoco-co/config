@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from cmkit import output, table
+from cmkit import branching, output, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
@@ -107,8 +107,52 @@ def stated(policies: Policies, repository: str = "") -> list[Stated]:
     found.extend(
         Stated(REQUIRED, r.group, {"filenamePatterns": list(r.filename_patterns)})
         for r in policies.required_reviewers
+        if not r.branches
     )
     return found
+
+
+def protecting(policies: Policies, item: str) -> list[Stated]:
+    """Return the policies that make a protected branch take changes by pull request alone.
+
+    Outcomes: the reviewer count and the work item link, as stated for the integration branch,
+    then each required reviewer whose branches line names the item.
+    """
+    found = stated(policies)[:2]
+    found.extend(
+        Stated(REQUIRED, r.group, {"filenamePatterns": list(r.filename_patterns)})
+        for r in policies.required_reviewers
+        if item in r.branches
+    )
+    return found
+
+
+def scope_of(item: str) -> tuple[str, str]:
+    """Return the ref and the match kind of the policy scope that covers a branch item.
+
+    Outcomes: an item that ends in a star is a prefix match on the text before the star, so
+    a branch made later is covered; another item is an exact match on the branch.
+    """
+    if item.endswith("*"):
+        return f"refs/heads/{item[:-1]}", "Prefix"
+    return f"refs/heads/{item}", "Exact"
+
+
+def protects(entry: dict[str, Any], repository_id: str, item: str) -> bool:
+    """Say whether a policy's scope entry covers each branch a branch item names.
+
+    Outcomes: for an item with no star, as the entry covers that branch; for an item that ends
+    in a star, covered where the entry is a prefix match on the item's start or on less, or
+    names no branch, and not covered by an entry that names one branch exactly.
+    """
+    if not item.endswith("*"):
+        return covers(entry, repository_id, item)
+    if entry.get("repositoryId") not in (None, repository_id):
+        return False
+    ref = entry.get("refName")
+    if ref is None:
+        return True
+    return entry.get("matchKind") == "Prefix" and scope_of(item)[0].startswith(str(ref))
 
 
 def _candidate(want: Stated, policy: Branch) -> bool:
@@ -223,10 +267,13 @@ def exit_code(rows: list[Result]) -> int:
 def body(
     want: Stated, type_id: str, repository_id: str, branch: str, reference: str | int | None
 ) -> dict[str, Any]:
-    """Return the policy configuration to add: on, blocking, scoped to the branch exactly."""
-    scope = [
-        {"repositoryId": repository_id, "refName": f"refs/heads/{branch}", "matchKind": "Exact"}
-    ]
+    """Return the policy configuration to add: on, blocking, scoped to the branch item.
+
+    Outcomes: scoped to the branch exactly, or by a prefix match for an item that ends in a
+    star.
+    """
+    ref, match = scope_of(branch)
+    scope = [{"repositoryId": repository_id, "refName": ref, "matchKind": match}]
     settings: dict[str, Any] = dict(want.settings)
     if want.kind == BUILD:
         settings = {
@@ -356,6 +403,7 @@ def check(
     stated_policies = settings.require_policies()
     _, project = settings.require_work_tracking()
     settings.require_repository()
+    _reviewers_branches(settings, stated_policies)
     configurations = reader.policy_configurations(project)
     reviewers = sorted(
         {
@@ -402,7 +450,66 @@ def check(
             rows.append(Result(repository, GATE_STEP, ABSENT, NO_BUILD_LINE))
             continue
         rows.append(_gate_row(reader, project, repository, repository_id, branch, pipeline))
+    for repository, branch in settings.repositories():
+        repository_id, _ = reader.repository(project, repository)
+        for item in branching.of(settings, repository).protected:
+            if item == branch:
+                continue
+            found = [
+                _branch(policy, _names(policy, groups, builds, reader, project))
+                for policy in configurations
+                if any(
+                    protects(entry, repository_id, item)
+                    for entry in policy.get("settings", {}).get("scope", [])
+                )
+            ]
+            wanted = protecting(stated_policies, item)
+            compared = [
+                row for row in compare(repository, wanted, found) if row.result != NOT_STATED
+            ]
+            if writer is not None:
+                compared = add(project, wanted, compared, repository_id, item, writer)
+            rows.extend(
+                Result(row.repository, f"{row.policy} on {item}", row.result, row.detail)
+                for row in compared
+            )
     return Report(now, rows)
+
+
+def _names(
+    policy: dict[str, Any],
+    groups: dict[str, str],
+    builds: dict[int, str],
+    reader: Reader,
+    project: str,
+) -> tuple[str, ...]:
+    """Return the pipeline a build policy names, or the groups a reviewer policy names."""
+    definition = policy.get("settings", {}).get("buildDefinitionId")
+    if definition is None:
+        return tuple(
+            groups[str(i)]
+            for i in policy.get("settings", {}).get("requiredReviewerIds", [])
+            if str(i) in groups
+        )
+    if int(definition) not in builds:
+        builds[int(definition)] = reader.build_definition_name(project, int(definition))
+    return (builds[int(definition)],)
+
+
+def _reviewers_branches(settings: settings_module.Settings, policies: Policies) -> None:
+    """Raise Failure naming a required reviewer's branch that no repository protects."""
+    protected = {
+        item
+        for repository, _ in settings.repositories()
+        for item in branching.of(settings, repository).protected
+    }
+    for reviewer in policies.required_reviewers:
+        for item in reviewer.branches:
+            if item not in protected:
+                raise Failure(
+                    f"Settings file policies.required_reviewers names the branch {item} for"
+                    f" {reviewer.group}, which no repository's branching scheme protects"
+                )
 
 
 def _gate_row(

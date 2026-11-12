@@ -354,3 +354,105 @@ def test_the_write_adds_no_build_policy_for_a_table_with_no_build_line(
     assert of_history["Build"] == "absent"
     made = FakeClient.made[-1].reader.created_policies
     assert not any("buildDefinitionId" in body.get("settings", {}) for body in made)
+
+
+PROTECTED = POLICIES + '[branching]\nprotected_branches = ["main", "release/*"]\n'
+
+
+def on(reader: FakeReader, kind: str, ref: str, match: str) -> None:
+    """Give the server a policy of the kind as stated, scoped to the ref."""
+    like = next(p for p in reader.policies if p["type"]["displayName"] == kind)
+    scope = [{"repositoryId": "repo-id", "refName": ref, "matchKind": match}]
+    settings = {**like["settings"], **RELIED_ON, "scope": scope}
+    reader.policies.append({**like, "id": 900 + len(reader.policies), "settings": settings})
+
+
+def test_a_protected_branch_with_no_policy_reads_absent_for_each_policy_that_protects_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    FakeClient.prepare = reviewers_as_stated
+    code, out = run(tmp_path, PROTECTED, capsys)
+    assert code == 1
+    for branch in ("main", "release/*"):
+        assert "absent" in row(out, f"Minimum number of reviewers on {branch}")
+        assert "absent" in row(out, f"Work item linking on {branch}")
+    assert "present" in row(out, "Minimum number of reviewers")
+
+
+def test_a_protected_branch_reads_present_under_a_policy_that_names_it_or_its_start(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def prepare(reader: FakeReader) -> None:
+        reviewers_as_stated(reader)
+        for kind in ("Minimum number of reviewers", "Work item linking"):
+            on(reader, kind, "refs/heads/main", "Exact")
+            on(reader, kind, "refs/heads/release/", "Prefix")
+
+    FakeClient.prepare = prepare
+    code, out = run(tmp_path, PROTECTED, capsys)
+    assert code == 0
+    for branch in ("main", "release/*"):
+        assert "present" in row(out, f"Minimum number of reviewers on {branch}")
+        assert "present" in row(out, f"Work item linking on {branch}")
+
+
+def test_a_policy_on_one_release_branch_alone_does_not_cover_the_branches_made_later(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def prepare(reader: FakeReader) -> None:
+        reviewers_as_stated(reader)
+        on(reader, "Minimum number of reviewers", "refs/heads/release/2.4", "Exact")
+
+    FakeClient.prepare = prepare
+    code, out = run(tmp_path, PROTECTED, capsys)
+    assert code == 1 and "absent" in row(out, "Minimum number of reviewers on release/*")
+
+
+def test_the_write_adds_each_protected_branchs_policies_exactly_or_by_the_start_of_the_name(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    FakeClient.prepare = reviewers_as_stated
+    code, out = write(tmp_path, PROTECTED, capsys)
+    assert code == 0 and "added" in row(out, "Work item linking on release/*")
+    scopes = sorted(
+        (b["settings"]["scope"][0]["refName"], b["settings"]["scope"][0]["matchKind"])
+        for b in created()
+    )
+    assert scopes == [
+        ("refs/heads/main", "Exact"),
+        ("refs/heads/main", "Exact"),
+        ("refs/heads/release/", "Prefix"),
+        ("refs/heads/release/", "Prefix"),
+    ]
+
+
+def test_a_required_reviewer_with_a_branches_line_is_checked_on_those_branches_alone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    FakeClient.prepare = reviewers_as_stated
+    lines = PROTECTED + (
+        '\n[[policies.required_reviewers]]\ngroup = "Build Engineers"\nbranches = ["main"]\n'
+    )
+    code, out = run(tmp_path, lines, capsys)
+    assert code == 1
+    assert "absent" in row(out, "Required reviewers Build Engineers on main")
+    assert "Required reviewers Build Engineers on release/*" not in out
+    assert not [
+        line
+        for line in out.splitlines()
+        if "Required reviewers Build Engineers" in line and " on main" not in line
+    ]
+
+
+def test_a_reviewers_branch_that_is_not_protected_is_refused_naming_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lines = PROTECTED + (
+        '\n[[policies.required_reviewers]]\ngroup = "Build Engineers"\nbranches = ["test"]\n'
+    )
+    code, out = run(tmp_path, lines, capsys)
+    assert code == 2
+    assert (
+        "Settings file policies.required_reviewers names the branch test for Build Engineers,"
+        " which no repository's branching scheme protects" in out
+    )

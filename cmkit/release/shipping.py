@@ -6,6 +6,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.change import listing
 from cmkit.pipeline import atc, policies
 from cmkit.record import store
 from cmkit.release import baseline, history, sarif
@@ -230,8 +231,8 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
     """Return the state of a release's checks, one row each, with the ATC run's where kept.
 
     Outcomes: rows for the scans, the media, the bill of materials, the baseline, the problems,
-    the promotion decision, and the newest reading of the gate step, then the ATC run where the
-    settings name an evidence store.
+    the promotion decision, the newest reading of the gate step, and the branch the tag's
+    commit is on, then the ATC run where the settings name an evidence store.
     """
     with store.connect(folder) as db:
         _known(db, tag)
@@ -261,6 +262,19 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         marked_repository = db.execute(
             "SELECT repository FROM tag WHERE name = ?", (tag,)
         ).fetchone()
+        tagged = db.execute(
+            'SELECT c.branch, t.repository FROM tag t LEFT JOIN "commit" c'
+            " ON c.id = t.commit_id WHERE t.name = ?",
+            (tag,),
+        ).fetchone()
+        on = str((tagged or [""])[0] or "")
+        owner = str((tagged or ["", ""])[1] or settings.repository or "")
+        if on and on == settings.branch_of(owner):
+            where = "integration branch"
+        elif on and on in listing.release_branches(db, settings, owner):
+            where = "release branch"
+        else:
+            where = "off branch"
         stepped = policies.gate_reading(
             db, str((marked_repository or [""])[0] or settings.repository)
         )
@@ -341,6 +355,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
             "State": stepped[0] if stepped else "not read",
             "Detail": f"{stepped[1]}, read {stepped[2]}" if stepped else "",
         },
+        {"Check": "Branch", "State": on or "not known", "Detail": where},
         *ran_row,
     ]
 

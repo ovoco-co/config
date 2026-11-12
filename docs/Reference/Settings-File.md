@@ -117,6 +117,8 @@ build = "<pipeline>"
 | --- | --- | --- |
 | `integration_branch` | The name of the branch pull requests complete into, without `refs/heads/` | Required |
 | `release_branch` | The branch final and maintenance releases are tagged on, such as `main`, without `refs/heads/`. The code load reads its own commits and the pull requests into it, and the release audit judges a hotfix on it | None. Without the line the kit reads the integration branch alone |
+| `release_branches` | The repository's release branches, as a list, where it has more than one. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. A table has this line or `release_branch`, and not both | The `branching` section's `release_branches` line |
+| `protected_branches` | The branches of the repository that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected without being listed | The `branching` section's `protected_branches` line |
 | `clone` | The folder of a clone of the repository on this computer, such as `clone = "C:/work/<repository>"`, with forward slashes on Windows. A folder that does not start at a drive or at `/` is read from the workspace folder. With it, `cm record load files` reads the lines each commit added and removed in each file, which `cm status lines` counts. `cm release design-audit` reads the database scripts each commit of a release changed from it. The load fetches into the clone a commit it lacks, and changes none of its branches or files | None. Without the line, the files load reads no line counts |
 | `build` | The name of the pipeline that validates the repository's pull requests, which the policy check looks for on its integration branch and `cm pipeline create` makes | None. The default repository needs it for the policy check |
 | `approvers` | The names of the people who may approve a change for this repository, as the server shows them, as a list of names in quotation marks. A change's approval counts on this repository's integration branch where one of them moved it into the approved state. The approval group stays the `work_tracking` section's `approver_group` line, since the server's rule is one for the project | The `work_tracking` section's `approvers` line |
@@ -171,6 +173,37 @@ The table lists the commands that read commits, pull requests, or tags, with the
 The store keeps the governance decisions of a branch under the branch's name alone, with no repository. The converted commits the code load keeps from a control commit are kept the same way. Each integration branch has a name of its own, so each repository's records stay apart.
 
 The governance commands write the decisions for the default repository's integration branch, or with `--repository <repository>` for that repository's. `cm governance decisions` writes the default repository's file as `output/decisions/decisions.json`, and each other repository's under a folder of its name, `output/decisions/<repository>`. A repository's builds read its decisions from the file in its own clone. See Decisions File on [Governance](../User-Guide/Governance.md). Without them, the branch list and the release audit judge each commit of that repository by the rule alone. A commit no approved change brought reads a status that does not pass. See Branch List on [Reports](Reports.md).
+
+## Branching Section
+
+The section name is `branching`. It states the branching scheme: which branches are release branches, which are protected, and how a branch's name gives its work item. The section is optional. Without it, a repository has the one release branch its `release_branch` line names, or none.
+
+```toml
+[branching]
+release_branches = ["test", "main", "release/*"]
+protected_branches = ["main"]
+work_item_in_branch = "-(?:fix|change)-([0-9]+)-"
+```
+
+| Line | Value | Default |
+| --- | --- | --- |
+| `release_branches` | The release branches of each repository, as a list. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. Capital letters matter, as they do in Git | None |
+| `protected_branches` | The branches that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected without being listed | The release branches |
+| `work_item_in_branch` | A pattern that finds a work item's number inside a branch's name, with one pair of round brackets around the number. The example finds `8103` in a branch named `2.4-fix-8103-jdoe` | None. A branch names a work item where its whole name is the number |
+
+A repository's own table can state `release_branches` and `protected_branches` of its own, and those take the place of this section's lines for that repository. The pattern is one for the project.
+
+The kit reads the scheme in these places.
+
+| Command | What the scheme changes |
+| --- | --- |
+| `cm record load code` | It reads the commits and the pull requests of each release branch. For an item that ends in `*` it reads each branch of the server the item fits, and its report has the line `release branch fitting`, the item, and `0` for an item that fits none |
+| `cm release audit` | It judges a release on the integration branch and on each release branch. A commit on another branch reads `off branch` |
+| `cm release status` | The `Branch` row names the branch the tag's commit is on, and whether the scheme has it as a release branch |
+| `cm pipeline policies` | It checks each protected branch for the reviewer count and the work item link, and `--write` adds them |
+| `cm pipeline link` | It links a pull request to the work item its branch's name gives |
+
+A pull request into a release branch from the integration branch, or from another release branch, is a promotion. It is no change, and its links are left out of a release's contents. A pull request into a release branch from any other branch is a hotfix.
 
 ## Tracked Files Section
 
@@ -238,6 +271,14 @@ group = "<group>"
 [[policies.required_reviewers]]
 group = "<group>"
 filename_patterns = ["<reviewed-path>"]
+```
+
+A required reviewer can have a `branches` line, a list of protected branches as the branching scheme names them. The group is then a required reviewer on those branches, and not on the integration branch. This is how the build engineers are made the ones who approve a pull request into a release branch.
+
+```toml
+[[policies.required_reviewers]]
+group = "<group>"
+branches = ["main", "release/*"]
 ```
 
 The chief engineer's group is a required reviewer of the decisions file a build reads, so a pull request that changes it completes only with that group's vote:

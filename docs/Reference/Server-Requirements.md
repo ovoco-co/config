@@ -43,7 +43,7 @@ The kit reads a pull request's votes, its link to a work item, and its build. Th
 | Build Validation | The kit's pipeline, Required | The build's link step checks that the linked work item leads to a change. [Pipelines](../Configuration/Pipelines.md) gives the steps |
 | Limit merge types, on each release branch the integration branch is merged into | Basic merge | The release audit reads the integration branch's commits on the release branch, and a squash would make them one new commit |
 
-`cm pipeline policies` checks the minimum number of reviewers with its options, the linked work items, and the build validation on the integration branch of each repository the settings file names, against the settings file's `policies` section. See Policy Check on [Server Project](../Configuration/Server-Project.md). It does not read the release branches. The server's Policies page and the check name the policies in other words.
+`cm pipeline policies` checks the minimum number of reviewers with its options, the linked work items, and the build validation on the integration branch of each repository the settings file names, against the settings file's `policies` section. See Policy Check on [Server Project](../Configuration/Server-Project.md). Where the settings file states a branching scheme, it also checks each protected branch, the release branches among them, for the minimum number of reviewers and the linked work items. It does not check the merge type of a release branch. See Branching Scheme on [Repositories](../Configuration/Repositories.md). The server's Policies page and the check name the policies in other words.
 
 | On the Policies page | In the check |
 | --- | --- |

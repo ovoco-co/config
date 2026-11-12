@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from cmkit import output
+from cmkit import branching, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
@@ -35,6 +35,10 @@ class CodeReader(Protocol):
 
     def history(self, project: str, repository_id: str, commit: str) -> list[dict[str, Any]]:
         """Return the commits one commit reaches, itself first."""
+        ...
+
+    def branch_names(self, project: str, repository_id: str) -> list[str]:
+        """Return the name of each branch of the repository."""
         ...
 
     def commits(self, project: str, repository_id: str, branch: str) -> list[dict[str, Any]]:
@@ -235,9 +239,11 @@ def load(
         pulls = reader.pull_requests(project, repository_id, branch)
         read.append((repository, branch, repository_id, commits, pulls))
     releases = []
+    unfitted: list[str] = []
     for repository, repository_id in [(r, i) for r, _, i, _, _ in read]:
-        release_branch = settings.release_branch_of(repository)
-        if release_branch:
+        for release_branch in _release_branches(
+            branching.of(settings, repository), reader, project, repository_id, unfitted
+        ):
             releases.append(
                 (
                     repository,
@@ -290,6 +296,7 @@ def load(
                     for released in releases
                     for kind, index in (("commit", 3), ("pull_request", 4))
                 },
+                **{f"release branch fitting {item}": 0 for item in unfitted},
             },
             new=new,
         )
@@ -302,6 +309,26 @@ def load(
         )
         db.commit()
     return result
+
+
+def _release_branches(
+    scheme: branching.Scheme,
+    reader: CodeReader,
+    project: str,
+    repository_id: str,
+    unfitted: list[str],
+) -> list[str]:
+    """Return the release branches the scheme names, each once, in its items' order.
+
+    Outcomes: where no item ends in a star, the items themselves, and the server's branch
+    list is not read; else each branch of the server an item fits, with each item that fits
+    none added to the unfitted list.
+    """
+    if not any(item.endswith("*") for item in scheme.release):
+        return list(scheme.release)
+    listed = reader.branch_names(project, repository_id)
+    unfitted += scheme.unfitted(listed)
+    return scheme.release_branches(listed)
 
 
 def _claim(db: Any, repository: str, branch: str, ids: list[str]) -> None:

@@ -1,0 +1,4 @@
+# A test branch for engineering releases and a main branch for formal releases.
+# Copy the section into settings.toml, and change the names to the team's own.
+[branching]
+release_branches = ["test", "main"]

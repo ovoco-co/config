@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
+from cmkit import branching
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import rule
@@ -90,19 +91,24 @@ def _by_hand(
 
 
 def run(settings: settings_module.Settings, linker: Linker, pr: int, dry_run: bool) -> Result:
-    """Link the pull request to the change its branch names, or pass one linked by hand."""
+    """Link the pull request to the change its branch names, or pass one linked by hand.
+
+    The branch names a work item where its name is the item's number, or where the scheme's
+    pattern finds the number in the name.
+    """
     _, project = settings.require_work_tracking()
     repository_id, project_id = linker.repository(project, settings.require_repository())
     branch = str(
         linker.pull_request(project, repository_id, pr).get("sourceRefName", "")
     ).removeprefix("refs/heads/")
     by_hand = _by_hand(linker, project, repository_id, pr, settings.change_types)
-    if by_hand is not None and not (branch.isdigit() and by_hand.work_item == int(branch)):
+    named = branching.of(settings, settings.require_repository()).work_item_of(branch)
+    if by_hand is not None and by_hand.work_item != named:
         by_hand.branch = branch
         return by_hand
-    if not branch.isdigit():
+    if named is None:
         return Result(pr, branch, "no work item named")
-    work_item = int(branch)
+    work_item = named
     items = _items(linker, work_item)
     if work_item not in items:
         return Result(pr, branch, "no work item named", work_item)

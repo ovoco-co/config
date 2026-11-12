@@ -1782,6 +1782,7 @@ def test_release_media_verify_scans_exception_promote_and_status(
     )
     rows = {r["Check"]: r["State"] for r in json.loads(out)}
     assert code == 1 and rows == {
+        "Branch": "DevMaster",
         "Scans": "exception",
         "Media": "recorded",
         "Bill of materials": "not recorded",

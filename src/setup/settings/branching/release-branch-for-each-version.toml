@@ -1,0 +1,5 @@
+# A release branch for each version, each named in one folder, such as release/2.0.
+# The policies cover a branch made later, since the item ends in a star.
+[branching]
+release_branches = ["release/*"]
+protected_branches = ["main"]

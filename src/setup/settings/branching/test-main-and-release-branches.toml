@@ -1,0 +1,5 @@
+# A test branch, a main branch, and a release branch for each version.
+# The last line finds a work item's number inside a branch's name, such as 2.0-change-3373-jdoe.
+[branching]
+release_branches = ["test", "main", "release/*"]
+work_item_in_branch = "-(?:fix|change)-([0-9]+)-"

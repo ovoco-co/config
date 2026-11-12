@@ -770,3 +770,47 @@ def test_each_repositorys_release_branch_is_read_with_that_repository(tmp_path: 
     with store.connect(tmp_path) as db:
         row = db.execute('SELECT repository, branch FROM "commit" WHERE id = ?', (HOTFIX,))
         assert row.fetchone() == ("Tools", "rel-tools")
+
+
+def test_each_release_branch_an_item_fits_is_read_and_an_item_that_fits_none_is_counted(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "settings.toml").write_text(
+        '[workspace]\nname = "Demo"\nnetwork = "north"\n'
+        '[work_tracking]\ncollection = "http://server/DefaultCollection"\n'
+        'project = "Example-Project"\n'
+        '[code.repositories."Example-Project"]\nintegration_branch = "DevMaster"\n'
+        'release_branches = ["release/*", "lts", "old/*"]\n'
+    )
+    store.create(tmp_path)
+    s = settings_module.load(tmp_path)
+    reader = FakeReader()
+    first = {**reader.code_commits[0], "commitId": HOTFIX, "comment": "Fix", "parents": []}
+    second = {**first, "commitId": "e" * 40}
+    reader.branch_commits.update(
+        {"release/2.4": [first], "release/2.5": [second], "lts": [], "releases": [first]}
+    )
+    for branch in ("release/2.4", "release/2.5", "lts"):
+        reader.branch_pull_requests[branch] = []
+    rep = load_code.load(s, reader, tmp_path, dry_run=False)
+    assert rep.read["commit on release/2.4"] == rep.read["commit on release/2.5"] == 1
+    assert rep.read["commit on lts"] == 0 and "commit on releases" not in rep.read
+    assert rep.read["release branch fitting old/*"] == 0
+    assert "release branch fitting release/*" not in rep.read
+    with store.connect(tmp_path) as db:
+        found = db.execute(
+            'SELECT id, branch FROM "commit" WHERE branch LIKE ? ORDER BY branch', ("release/%",)
+        ).fetchall()
+    assert found == [(HOTFIX, "release/2.4"), ("e" * 40, "release/2.5")]
+
+
+def test_a_release_branch_named_outright_is_read_without_the_servers_branch_list(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "settings.toml").write_text(WORKSPACE + 'release_branch = "main"\n')
+    store.create(tmp_path)
+    reader = FakeReader()
+    reader.branch_commits["main"] = []
+    reader.branch_pull_requests["main"] = []
+    load_code.load(settings_module.load(tmp_path), reader, tmp_path, dry_run=False)
+    assert "branch_names" not in reader.calls

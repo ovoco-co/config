@@ -241,3 +241,7 @@ Each repository has a decisions file at its top, `cm-decisions.json`, which its 
 | An acceptance the chief engineer deferred | `Workflow-Control` | `cm governance settle A-<n> --defer --by <name>` |
 | A report period, in which the gate reports and does not stop | `Workflow-Control` | `cm governance settle --report --until <day>`, then the approval |
 | A closed release | `Route-Planner` | `cm governance close <tag> --by <name> --reason <reason>` |
+
+## Branching Scheme
+
+`Data-Viewer` was given a branching scheme of its own, with a test branch and a release branch for each version. The kit added the policies that protect those branches, a release was tagged and fixed on `release/2.0`, and a pull request from a branch with a long name was linked to its work item. [Branching Scheme Demonstrations](branching/README.md) has each step, with the kit's output and the server's pages.

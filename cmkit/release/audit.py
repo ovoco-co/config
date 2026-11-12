@@ -116,16 +116,16 @@ def rows(
         known = [row for row in on_branch if row[0] in added]
         hotfixes: set[int] = set()
         merged: set[int] = set()
-        released = settings.release_branch_of(repository)
+        released = listing.release_branches(db, settings, repository)
         if released:
             known += [
-                tuple(row)
-                for row in db.execute(
-                    'SELECT id, author, author_date FROM "commit"'
-                    " WHERE branch = ? AND repository = ? COLLATE NOCASE",
-                    (released, repository),
+                (commit, author, at)
+                for commit, author, at, on in db.execute(
+                    'SELECT id, author, author_date, branch FROM "commit"'
+                    " WHERE repository = ? COLLATE NOCASE",
+                    (repository,),
                 )
-                if row[0] in added
+                if on in released and commit in added
             ]
             known.sort(key=lambda row: (str(row[2] or ""), str(row[0])), reverse=True)
             hotfixes, merged = _hotfixes(db, released, branch)
@@ -179,27 +179,22 @@ def rows(
     return report
 
 
-def _hotfixes(db: Any, released: str, integration: str) -> tuple[set[int], set[int]]:
+def _hotfixes(db: Any, released: list[str], integration: str) -> tuple[set[int], set[int]]:
     """Return the hotfixes and the pull requests that could merge one back.
 
-    Outcomes: the completed pull requests into the release branch from a branch other than the
-    integration branch, and the completed pull requests into the integration branch.
+    Outcomes: the completed pull requests into a release branch from a branch that is neither
+    the integration branch nor a release branch, and the completed pull requests into the
+    integration branch.
     """
-    hotfixes = {
-        int(pr)
-        for (pr,) in db.execute(
-            "SELECT id FROM pull_request WHERE status = 'completed' AND target_branch = ?"
-            " AND source_branch <> ?",
-            (released, integration),
-        )
-    }
-    merged = {
-        int(pr)
-        for (pr,) in db.execute(
-            "SELECT id FROM pull_request WHERE status = 'completed' AND target_branch = ?",
-            (integration,),
-        )
-    }
+    hotfixes: set[int] = set()
+    merged: set[int] = set()
+    for pr, target, source in db.execute(
+        "SELECT id, target_branch, source_branch FROM pull_request WHERE status = 'completed'"
+    ):
+        if target in released and source != integration and source not in released:
+            hotfixes.add(int(pr))
+        if target == integration:
+            merged.add(int(pr))
     return hotfixes, merged
 
 

@@ -121,6 +121,11 @@ class FakeReader:
             return None
         return self.repositories.get(repository_id[len("id-") :])
 
+    def branch_names(self, project: str, repository_id: str) -> list[str]:
+        self.calls.append("branch_names")
+        other = self.other(repository_id)
+        return list(other.get("branches", [])) if other else sorted(self.branch_commits)
+
     def commits(self, project: str, repository_id: str, branch: str) -> list[dict[str, Any]]:
         self.calls.append(f"commits {branch}")
         other = self.other(repository_id)

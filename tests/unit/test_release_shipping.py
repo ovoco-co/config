@@ -149,6 +149,7 @@ def test_status_reads_the_scans_the_exception_the_media_and_the_promotion(
         {"Check": "Problems", "State": "not declared", "Detail": ""},
         {"Check": "Promotion", "State": "not decided", "Detail": ""},
         {"Check": "Gate", "State": "not read", "Detail": ""},
+        {"Check": "Branch", "State": "DevMaster", "Detail": "integration branch"},
     ]
     assert shipping.blocked(rows)
     shipping.load_scans(ready, tmp_path, FR, write(tmp_path, "s.csv", SCANS), "T", False)
@@ -177,6 +178,7 @@ def test_status_reads_the_scans_the_exception_the_media_and_the_promotion(
         {"Check": "Problems", "State": "not declared", "Detail": ""},
         {"Check": "Promotion", "State": "decided", "Detail": "by Fen at T2: Promote the increment"},
         {"Check": "Gate", "State": "not read", "Detail": ""},
+        {"Check": "Branch", "State": "DevMaster", "Detail": "integration branch"},
     ]
     assert not shipping.blocked([r for r in rows if r["Check"] != "Baseline"])
     with pytest.raises(history.NoTag):

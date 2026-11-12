@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from cmkit import branching
 from cmkit import settings as settings_module
 from cmkit.change import approval, rule
 from cmkit.record import store
@@ -94,7 +95,7 @@ def pull_requests(
         "SELECT pull_request_id, commit_id FROM pull_request_commit"
     ):
         brought.setdefault(int(pr_id), []).append(commit_id)
-    if settings is not None and settings.release_branch:
+    if settings is not None and release_branches(db, settings):
         promotions, merge_backs = _crossings(db, settings)
         for promotion in promotions:
             prs.pop(promotion, None)
@@ -104,25 +105,51 @@ def pull_requests(
     return prs, brought
 
 
+def release_branches(
+    db: Any, settings: settings_module.Settings, repository: str | None = None
+) -> list[str]:
+    """Return the release branches of a repository that the store has, by its scheme.
+
+    Outcomes: the branches the store has a commit or a pull request for that a release item
+    fits, and each item with no star; the code section's repository where none is named.
+    """
+    named = repository or settings.repository or ""
+    known = [
+        str(b)
+        for (b,) in db.execute(
+            'SELECT branch FROM "commit" WHERE repository = ? COLLATE NOCASE'
+            " UNION SELECT target_branch FROM pull_request"
+            " WHERE repository IS NULL OR repository = ? COLLATE NOCASE",
+            (named, named),
+        )
+        if b
+    ]
+    return branching.of(settings, named).release_branches(known)
+
+
 def _crossings(db: Any, settings: settings_module.Settings) -> tuple[set[int], set[int]]:
-    """Return the promotions into the release branch and the merge backs from it."""
-    released, integration = settings.release_branch, settings.integration_branch
+    """Return the promotions into a release branch and the merge backs from one.
 
-    def between(target: str, source: str) -> set[int]:
-        return {
-            int(pr)
-            for (pr,) in db.execute(
-                "SELECT id FROM pull_request WHERE target_branch = ? AND source_branch = ?",
-                (target, source),
-            )
-        }
-
-    return between(released, integration), between(integration, released)
+    Outcomes: a promotion is a pull request into a release branch from the integration branch
+    or from another release branch; a merge back is one from a release branch into the
+    integration branch.
+    """
+    released, integration = release_branches(db, settings), settings.integration_branch
+    promotions: set[int] = set()
+    merge_backs: set[int] = set()
+    for pr, target, source in db.execute(
+        "SELECT id, target_branch, source_branch FROM pull_request"
+    ):
+        if target in released and (source == integration or source in released):
+            promotions.add(int(pr))
+        if target == integration and source in released:
+            merge_backs.add(int(pr))
+    return promotions, merge_backs
 
 
 def promotion_merges(db: Any, settings: settings_module.Settings) -> set[str]:
     """Return the merge commits of the completed promotions into the release branch."""
-    if not settings.release_branch:
+    if not release_branches(db, settings):
         return set()
     promotions, _ = _crossings(db, settings)
     return {

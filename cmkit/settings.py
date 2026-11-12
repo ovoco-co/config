@@ -39,9 +39,28 @@ class RequiredReviewer:
 
     group: str
     filename_patterns: tuple[str, ...] = ()
+    branches: tuple[str, ...] = ()
 
 
-REPOSITORY_LINES = ("integration_branch", "release_branch", "clone", "build", "approvers", "atc")
+REPOSITORY_LINES = (
+    "integration_branch",
+    "release_branch",
+    "release_branches",
+    "protected_branches",
+    "clone",
+    "build",
+    "approvers",
+    "atc",
+)
+
+
+@dataclass(frozen=True)
+class BranchingLines:
+    """The branching section: the scheme each repository has where its own table states none."""
+
+    release_branches: tuple[str, ...] = ()
+    protected_branches: tuple[str, ...] = ()
+    work_item_in_branch: str = ""
 
 
 @dataclass(frozen=True)
@@ -53,6 +72,8 @@ class RepositoryLines:
     clone: str = ""
     approvers: tuple[str, ...] = ()
     atc: bool = True
+    release_branches: tuple[str, ...] = ()
+    protected_branches: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -214,6 +235,7 @@ class Settings:
     tracked_files: TrackedFiles | None = None
     designs: dict[str, DesignDatabase] = field(default_factory=dict)
     repository_lines: dict[str, RepositoryLines] = field(default_factory=dict)
+    branching: BranchingLines = field(default_factory=BranchingLines)
     code_tables: bool = False
 
     @property
@@ -443,6 +465,7 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "tailored_out",
     ),
     "output": ("folder",),
+    "branching": ("release_branches", "protected_branches", "work_item_in_branch"),
     "atc": (
         "evidence_store",
         "requirements",
@@ -729,6 +752,7 @@ def parse(body: str, path: Path) -> Settings:
     svd = table("svd")
     manual = table("manual")
     atc = table("atc")
+    branching = table("branching")
     warehouse = table("warehouse")
     document = table("document")
     bash = table("bash", manual, "manual.")
@@ -902,6 +926,7 @@ def parse(body: str, path: Path) -> Settings:
         or "CM_WAREHOUSE_REBUILD_PASSWORD",
         document_contract=text("document", document, "contract"),
         policies=code_form.policies,
+        branching=_branching(branching),
         code_clone=code_form.clone,
         tracked_files=_tracked(data["tracked_files"]) if "tracked_files" in data else None,
         designs=designs,
@@ -1003,6 +1028,10 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
         branch = text(section, lines, "integration_branch")
         if not branch:
             raise BadSettingsFile(f"Settings file names no {section}.integration_branch")
+        if "release_branch" in lines and "release_branches" in lines:
+            raise BadSettingsFile(
+                f"Settings file {section} has release_branch and release_branches; keep one"
+            )
         if not isinstance(lines.get("atc", True), bool):
             raise BadSettingsFile(f"Settings file {section}.atc has to be true or false")
         own[str(name)] = RepositoryLines(
@@ -1011,6 +1040,8 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
             text(section, lines, "clone"),
             _names(section, lines.get("approvers", [])),
             bool(lines.get("atc", True)),
+            _branches(section, "release_branches", lines),
+            _branches(section, "protected_branches", lines),
         )
         if text(section, lines, "build"):
             builds[str(name)] = text(section, lines, "build")
@@ -1045,6 +1076,50 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
         own,
         policies,
     )
+
+
+def _branching(lines: dict[str, Any]) -> BranchingLines:
+    """Read the branching section; raise BadSettingsFile naming a line of the wrong kind."""
+    pattern = lines.get("work_item_in_branch", "")
+    if not isinstance(pattern, str):
+        raise BadSettingsFile(
+            "Settings file branching.work_item_in_branch has to be text in quotation marks"
+        )
+    if pattern:
+        try:
+            groups = re.compile(pattern).groups
+        except re.error as fault:
+            raise BadSettingsFile(
+                f"Settings file branching.work_item_in_branch is no pattern the kit can read:"
+                f" {fault}"
+            ) from None
+        if groups != 1:
+            raise BadSettingsFile(
+                "Settings file branching.work_item_in_branch has to be a pattern with one pair"
+                " of round brackets, around the work item's number"
+            )
+    return BranchingLines(
+        _branches("branching", "release_branches", lines),
+        _branches("branching", "protected_branches", lines),
+        pattern,
+    )
+
+
+def _branches(section: str, line: str, lines: Any) -> tuple[str, ...]:
+    """Read a list of branch names; raise BadSettingsFile naming an item of the wrong kind."""
+    given = lines.get(line, [])
+    if not isinstance(given, list) or not all(isinstance(n, str) and n.strip() for n in given):
+        raise BadSettingsFile(f"Settings file {section}.{line} has to be a list of branch names")
+    for item in given:
+        if item == "*":
+            raise BadSettingsFile(
+                f"Settings file {section}.{line}: * names each branch; give the start of the names"
+            )
+        if "*" in item[:-1]:
+            raise BadSettingsFile(
+                f"Settings file {section}.{line}: {item} has a star that is not at its end"
+            )
+    return tuple(given)
 
 
 def _names(section: str, given: Any) -> tuple[str, ...]:
@@ -1206,7 +1281,7 @@ def _reviewer(lines: Any) -> RequiredReviewer:
     if not isinstance(lines, dict):
         raise BadSettingsFile(f"{within} has to be written as [[policies.required_reviewers]]")
     for key in lines:
-        if key not in ("group", "filename_patterns"):
+        if key not in ("group", "filename_patterns", "branches"):
             raise BadSettingsFile(f"{within} has no line {key}")
     group = lines.get("group")
     if not isinstance(group, str) or not group.strip():
@@ -1219,4 +1294,5 @@ def _reviewer(lines: Any) -> RequiredReviewer:
             f"{within}.filename_patterns has to be a list in square brackets,"
             " each path in quotation marks"
         )
-    return RequiredReviewer(group.strip(), tuple(patterns))
+    branches = _branches("policies.required_reviewers", "branches", lines)
+    return RequiredReviewer(group.strip(), tuple(patterns), branches)

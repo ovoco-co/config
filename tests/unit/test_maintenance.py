@@ -23,14 +23,23 @@ def pull(reader: FakeReader, number: int, source: str, target: str) -> dict[str,
     }
 
 
-def released(folder: Path, reader: FakeReader) -> settings_module.Settings:
+ONE = 'release_branch = "main"\n'
+SEVERAL = '[branching]\nrelease_branches = ["test", "release/*"]\n'
+
+
+def released(
+    folder: Path, reader: FakeReader, lines: str = ONE, main: str = "main"
+) -> settings_module.Settings:
     """Load a store whose release branch has a hotfix that change 216's pull request brought."""
-    (folder / "settings.toml").write_text(WORKSPACE + 'release_branch = "main"\n')
+    (folder / "settings.toml").write_text(WORKSPACE + lines)
     store.create(folder)
     settings = settings_module.load(folder)
     hotfix = {**reader.code_commits[0], "commitId": HOTFIX, "comment": "Fix the route"}
-    reader.branch_commits["main"] = [hotfix]
-    reader.branch_pull_requests["main"] = [pull(reader, 801, "hotfix-1", "main")]
+    reader.branch_commits[main] = [hotfix]
+    reader.branch_pull_requests[main] = [pull(reader, 801, "hotfix-1", main)]
+    if main != "main":
+        reader.branch_commits["test"] = []
+        reader.branch_pull_requests["test"] = []
     reader.code_pr_commits["801"] = [HOTFIX]
     reader.code_links["801"] = ["216"]
     load_work_items.load(settings, reader, folder, dry_run=False)
@@ -163,3 +172,56 @@ def test_a_promotions_merge_commit_reads_promotion_and_passes(tmp_path: Path) ->
     }
     assert rows[merge[:8]] == listing.PROMOTION
     assert listing.PROMOTION in listing.PASSING
+
+
+def test_a_hotfix_on_one_of_several_release_branches_reads_not_merged_back_until_its_change_is(
+    tmp_path: Path,
+) -> None:
+    reader = FakeReader()
+    settings = released(tmp_path, reader, SEVERAL, "release/1.0")
+    [row] = audit.rows(settings, tmp_path, MAINTENANCE, None).rows
+    assert (row["Pull request"], row["Status"]) == (801, audit.NOT_MERGED_BACK)
+    reader.code_pull_requests.append(pull(reader, 802, "release/1.0", "DevMaster"))
+    reader.code_links["802"] = ["216"]
+    load_code.load(settings, reader, tmp_path, dry_run=False)
+    [row] = audit.rows(settings, tmp_path, MAINTENANCE, None).rows
+    assert row["Status"] == "authorized"
+
+
+def test_a_promotion_from_one_release_branch_into_another_is_no_change_and_no_hotfix(
+    tmp_path: Path,
+) -> None:
+    from cmkit.release import contents
+
+    reader = FakeReader()
+    settings = released(tmp_path, reader, SEVERAL, "release/1.0")
+    reader.branch_pull_requests["release/1.0"].append(pull(reader, 803, "test", "release/1.0"))
+    reader.code_pr_commits["803"] = [HOTFIX]
+    reader.code_links["803"] = ["217", "223"]
+    load_code.load(settings, reader, tmp_path, dry_run=False)
+    assert [r["Change"] for r in contents.rows(settings, tmp_path, MAINTENANCE, None).rows] == [216]
+    [row] = audit.rows(settings, tmp_path, MAINTENANCE, None).rows
+    assert (row["Pull request"], row["Status"]) == (801, audit.NOT_MERGED_BACK)
+
+
+def test_a_tags_commit_on_a_branch_no_release_item_fits_reads_off_branch(tmp_path: Path) -> None:
+    reader = FakeReader()
+    settings = released(tmp_path, reader, '[branching]\nrelease_branches = ["lts"]\n', "side")
+    [row] = audit.rows(settings, tmp_path, MAINTENANCE, None).rows
+    assert row["Status"] == audit.OFF_BRANCH
+
+
+def test_the_release_status_names_the_branch_the_tags_commit_is_on(tmp_path: Path) -> None:
+    from cmkit.release import shipping
+
+    reader = FakeReader()
+    settings = released(tmp_path, reader, SEVERAL, "release/1.0")
+    by = {r["Check"]: r for r in shipping.status(settings, tmp_path, MAINTENANCE)}
+    assert (by["Branch"]["State"], by["Branch"]["Detail"]) == ("release/1.0", "release branch")
+    by = {r["Check"]: r for r in shipping.status(settings, tmp_path, FINAL)}
+    assert (by["Branch"]["State"], by["Branch"]["Detail"]) == ("DevMaster", "integration branch")
+    with store.connect(tmp_path) as db:
+        db.execute('UPDATE "commit" SET branch = ? WHERE id = ?', ("side", HOTFIX))
+    by = {r["Check"]: r for r in shipping.status(settings, tmp_path, MAINTENANCE)}
+    assert (by["Branch"]["State"], by["Branch"]["Detail"]) == ("side", "off branch")
+    assert not shipping.blocked([by["Branch"]])

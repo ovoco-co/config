@@ -207,7 +207,9 @@ Bash:
 cm pipeline policies
 ```
 
-The first line reads `As of`, then the time the kit read the server. The table has a row for each policy the `policies` section asks for, on the integration branch of each repository the settings file names. The minimum number of reviewers, the work item linking, and the build always have a row. Then comes a `Gate step` row for each repository, then a row for each other policy on the branch, which reads `not stated`. The last line gives the path of the evidence file, `output/evidence/policies-` and the time.
+The first line reads `As of`, then the time the kit read the server. The table has a row for each policy the `policies` section asks for, on the integration branch of each repository the settings file names. The minimum number of reviewers, the work item linking, and the build always have a row.
+
+Where the settings file has a branching scheme, the table also has rows for each protected branch. Each such row ends in `on` and the branch, as in `Minimum number of reviewers on main`. The rows are the minimum number of reviewers and the work item linking, since a branch with either policy takes no push that is not a pull request's. A row for a name that ends in `*` reads `present` under one policy of the server that matches by the start of the name. See Branching Scheme on [Repositories](Repositories.md). Then comes a `Gate step` row for each repository, then a row for each other policy on the branch, which reads `not stated`. The last line gives the path of the evidence file, `output/evidence/policies-` and the time.
 
 ### Missing Policies
 
