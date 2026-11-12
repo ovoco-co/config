@@ -157,6 +157,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
             ).fetchall()
         )
     report = Report(as_of, LOAD)
+    used = settings.runs_atc()
     if open_or_dropped:
         report.notes.append(
             f"Not completed: {open_or_dropped.get('active', 0)} active,"
@@ -175,7 +176,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
         row = dict(zip(COLUMNS[:-1], values, strict=True))
         ran_as = ran.get(pr.id, "none") if ran is not None else None
         if ran_as is not None:
-            row["ATC"] = ran_as
+            row["ATC"] = ran_as if used else "none"
         ready = None
         if last_push:
             leads = [
@@ -191,7 +192,9 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
         if not pr.merge_commit and not brought.get(pr.id):
             row["Finding"] = NO_COMMIT
         else:
-            row["Finding"] = "; ".join(findings(bool(bypass), changes, review, ran_as, ready))
+            row["Finding"] = "; ".join(
+                findings(bool(bypass), changes, review, ran_as if used else None, ready)
+            )
         report.rows.append(row)
     return report
 

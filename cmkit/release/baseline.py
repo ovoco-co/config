@@ -9,6 +9,7 @@ from cmkit import settings as settings_module
 from cmkit.governance import findings
 from cmkit.record import store
 from cmkit.release import history
+from cmkit.status.metrics import under
 
 CONFIRMED = "baseline confirmed"
 CLOSED = frozenset({"Completed", "Removed"})
@@ -114,6 +115,7 @@ class ProblemRevision:
     changed: str
     change_type: str | None
     duplicate_of: int | None
+    area: str = ""
 
 
 @dataclass(frozen=True)
@@ -136,11 +138,13 @@ def open_problems(
     day: date,
     defect_types: list[str],
     dr_types: set[str],
+    area: str | None = None,
 ) -> tuple[list[Problem], list[int]]:
     """Return the problems open at the end of the day, and the Duplicates left out.
 
     Outcomes: a defect or a DR Feature, at its last revision on or before the day, whose state's
-    category does not close it; a work item with no revision by then is left out.
+    category does not close it; a work item with no revision by then is left out; with an area,
+    one whose area path then is neither the area nor a path under it is left out.
     """
     defects = {t.casefold() for t in defect_types}
     latest: dict[int, ProblemRevision] = {}
@@ -154,6 +158,8 @@ def open_problems(
         if one.kind.casefold() not in defects and not is_dr:
             continue
         if one.category in CLOSED:
+            continue
+        if area and not under(one.area, area):
             continue
         if one.duplicate_of is not None:
             duplicates.append(number)
@@ -188,10 +194,11 @@ def _revisions(db: Any) -> list[ProblemRevision]:
             ch or "",
             ct,
             None if d is None else int(d),
+            a or "",
         )
-        for n, r, k, t, s, c, ch, ct, d in db.execute(
+        for n, r, k, t, s, c, ch, ct, d, a in db.execute(
             "SELECT id, rev, type, title, state, state_category, changed, change_type,"
-            " duplicate_of FROM work_item"
+            " duplicate_of, area_path FROM work_item"
         )
     ]
 
@@ -233,12 +240,18 @@ def declaration(folder: Path, tag: str) -> Declaration | None:
 
 
 def declare(
-    settings: settings_module.Settings, folder: Path, tag: str, at: str, dry_run: bool
+    settings: settings_module.Settings,
+    folder: Path,
+    tag: str,
+    at: str,
+    dry_run: bool,
+    area: str | None = None,
 ) -> Declaration:
     """Record, once, the problems open on the release's day; return the declaration.
 
     Outcomes: the earlier declaration, recording nothing, where the release has one; the day is
-    the standing confirmation's, or else the tag's.
+    the standing confirmation's, or else the tag's; with an area, the problems of that area
+    path and the paths under it alone.
     """
     earlier = declaration(folder, tag)
     if earlier is not None:
@@ -251,7 +264,9 @@ def declare(
         else:
             day, source = _day(str(tagged)), "tagged"
         dr_types = {k for k, v in settings.categories.items() if v == DR}
-        problems, duplicates = open_problems(_revisions(db), day, settings.defect_types, dr_types)
+        problems, duplicates = open_problems(
+            _revisions(db), day, settings.defect_types, dr_types, area
+        )
         made = Declaration(tag, day.isoformat(), source, at, problems, duplicates, recorded=True)
         made.now = {p.number: p.state for p in problems}
         if not dry_run:

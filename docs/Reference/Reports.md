@@ -322,7 +322,7 @@ The evidence file in `output/evidence` is named `policies-`, then the time. It h
 | `definition of done items open` | Its description's definition of done has an item not checked |
 | `unit test evidence missing` | No checked item of its definition of done contains the settings file's `unit_test_evidence` words, `unit test` unless the line names others |
 | `ATC gates failed` | Its latest ATC run failed |
-| `no ATC run` | It has no ATC run |
+| `no ATC run` | It has no ATC run. A repository whose table has `atc = false` gets no such finding |
 
 Under the table, `Not completed:` gives the count of pull requests into the integration branch that are active and the count that were abandoned, where the store has one. The JSON form has the line under `notes`.
 
@@ -986,7 +986,7 @@ The load exits 1 when the `Skipped` line names a row.
 | `Baseline` | `confirmed`, `not confirmed`, or `withdrawn`, where the tag names another commit than the one confirmed | The person, the time, and the reason |
 | `Problems` | `declared` or `not declared` | The count of problems and the day they were declared as open on |
 | `Promotion` | `decided` or `not decided` | The person, the time, and the decision |
-| `ATC` | `passed`, `passed with issues`, `failed`, or `not run`. Present where the settings file has the `evidence_store` line of the `atc` section | The build and the ATC version of the latest ATC run of the commit the tag marks on the integration branch |
+| `ATC` | `passed`, `passed with issues`, `failed`, or `not run`, or `not used` for a repository whose table has `atc = false`. Present where the settings file has the `evidence_store` line of the `atc` section | The build and the ATC version of the latest ATC run of the commit the tag marks on the integration branch |
 
 The `ATC` row reads the newest run of the release's commit on the integration branch or built from the tag, with the job's status when ATC's store step ran. With the kit's gate before the store step, a build the gate stopped reads `failed` here. Where the gate comes after it, such a build reads `passed` where ATC's gates passed, and the release audit shows the stop.
 

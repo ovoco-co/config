@@ -969,6 +969,8 @@ Bash:
 cm release problems <tag> --dry-run
 ```
 
+Where the project has more than one product, add `--area '<area-path>'` to the dry run and to the declaration, with the area path of the release's product. The declaration then has the problems of that area and the areas under it, and its first line names the area. Without the option, the declaration has each open problem of the project.
+
 The first line reads `Problems of`, the tag, `to declare, as open on`, then the release's day and whether it is the day of the baseline's confirmation or of its tag. The second line gives the count. A table follows with one row for each problem. The declaration reads the problems of the whole project. Where the project has several repositories, the table also lists the problems of the other products, so read each row before you declare. [Reports](../Reference/Reports.md) gives its columns under Problem Declaration. A line `Duplicates left out:` names each work item marked a Duplicate of another, which the declaration leaves out. Where a problem is missing, or one is listed that the team closed, correct it on the server, load the work items again, and run the dry run again.
 
 ### Declaration

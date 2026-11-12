@@ -105,17 +105,11 @@ The command prints no line. Where the clone has a `cm-decisions.json` file at it
 
 ### Placeholders
 
-Open `cm-pipeline.yml` in a text editor and replace its placeholders, then save it. The file's first line is `trigger: none`, so it runs for a pull request and when a person starts it. With that line, no build runs when a pull request completes, and the gate judges the merge only in a build a person queues. To have the server build the integration branch after each completed pull request, name the branch on the trigger line.
-
-```yaml
-trigger:
-  - <integration-branch>
-```
-
-The build of the branch then starts by itself, with the reason `individualCI`, and its gate step judges the merge.
+Open `cm-pipeline.yml` in a text editor and replace its placeholders, then save it. The file's first lines name the integration branch under `trigger`. So the server builds the branch after each completed pull request, with the reason `individualCI`, and the build's gate step judges the merge. The file also runs for a pull request, through the branch's build policy.
 
 | Text in the file | Replace it with |
 | --- | --- |
+| `<integration-branch>` | The repository's integration branch |
 | `<agent-pool>` | The agent pool's name |
 | `<wheel-folder>` | The path of cm-kit's wheel folder on the agent |
 | `CM_TOKEN`, in each `env` block | Leave it, unless the settings file has a `token_variable` line. Then type that line's name |

@@ -63,3 +63,10 @@ def test_the_command_takes_the_agents_system(capsys: object) -> None:
     assert "Scripts\\cm pipeline gate" in capsys.readouterr().out  # type: ignore[attr-defined]
     assert cli.main(["pipeline", "template"]) == 0
     assert "/bin/cm pipeline gate" in capsys.readouterr().out  # type: ignore[attr-defined]
+
+
+def test_template_builds_the_integration_branch_after_a_merge_so_the_gate_judges_it() -> None:
+    text = template.render()
+    assert text.startswith("trigger:\n  - <integration-branch>\n")
+    assert "trigger: none" not in text
+    assert template.render(agent="windows").startswith("trigger:\n  - <integration-branch>\n")

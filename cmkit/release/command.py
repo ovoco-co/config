@@ -321,13 +321,20 @@ PROBLEM_COLUMNS = ["Work item", "Type", "Category", "Title", "State at delivery"
 
 
 def declares(
-    settings: settings_module.Settings, tag: str, dry_run: bool, as_json: bool
+    settings: settings_module.Settings,
+    tag: str,
+    dry_run: bool,
+    as_json: bool,
+    area: str | None = None,
 ) -> tuple[int, str]:
-    """Declare, once, the problems a release ships with; list the declaration with states now."""
+    """Declare, once, the problems a release ships with; list the declaration with states now.
+
+    With an area, the declaration has the problems of that area path and the paths under it.
+    """
 
     def build() -> baseline.Declaration:
         _ready(settings)
-        return baseline.declare(settings, settings.folder, tag, _now(), dry_run)
+        return baseline.declare(settings, settings.folder, tag, _now(), dry_run, area)
 
     made = _build(build)
     rows = [
@@ -347,6 +354,7 @@ def declares(
             "declared_on": made.day,
             "source": made.source,
             "recorded": made.recorded and not dry_run,
+            **({"area": area} if area and made.recorded else {}),
             "problems": rows,
             "duplicates": made.duplicates,
         }
@@ -354,7 +362,8 @@ def declares(
     source = "the baseline's confirmation" if made.source == baseline.CONFIRMED else "its tag"
     if made.recorded:
         head = [
-            f"Problems of {tag} {'to declare' if dry_run else 'declared'}, as open on {made.day},"
+            f"Problems of {tag} {'to declare' if dry_run else 'declared'},"
+            f"{' area ' + area + ',' if area else ''} as open on {made.day},"
             f" the day of {source}",
             f"Problems: {len(rows) or 'none open on ' + made.day}",
         ]

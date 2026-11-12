@@ -275,6 +275,8 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
                 "",
                 "",
             )
+            if not settings.runs_atc(str(marked[1] or "")):
+                ran = ("not used", "", "")
     excepted = decisions.get("scan exception")
     state, count = scan_state(
         scanned,

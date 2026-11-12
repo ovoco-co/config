@@ -275,3 +275,46 @@ def test_a_store_made_before_the_confirmation_gains_its_column_and_tables(
     assert baseline.declaration(tmp_path, ER) is None
     baseline.confirm(stocked, tmp_path, ER, "Jem", "Clean", "2026-10-12T09:00:00Z", False)
     assert baseline.declare(stocked, tmp_path, ER, "2026-10-12T10:00:00Z", False).recorded
+
+
+def test_a_declaration_with_an_area_lists_the_problems_of_that_area_and_under_it(
+    stocked: settings_module.Settings, tmp_path: Path
+) -> None:
+    with store.connect(tmp_path) as db:
+        db.execute("UPDATE work_item SET area_path = 'Demo\\Planner' WHERE id = 221")
+        db.execute("UPDATE work_item SET area_path = 'Demo\\Planner\\Routes' WHERE id = 901")
+        db.execute("UPDATE work_item SET area_path = 'Demo\\Planner2' WHERE id = 902")
+        db.execute("UPDATE work_item SET area_path = 'Demo\\Planner' WHERE id = 904")
+        db.commit()
+    made = baseline.declare(
+        stocked, tmp_path, ER, "2026-10-12T10:00:00Z", True, area="demo\\planner"
+    )
+    assert [p.number for p in made.problems] == [221, 901] and made.duplicates == [904]
+    assert [p.number for p in baseline.declare(stocked, tmp_path, ER, "T", True).problems] == [
+        221,
+        222,
+        901,
+        902,
+    ]
+
+
+def test_release_problems_takes_an_area_and_names_it(
+    stocked: settings_module.Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from cmkit import cli
+
+    code = cli.main(
+        [
+            "--workspace",
+            str(tmp_path),
+            "release",
+            "problems",
+            ER,
+            "--area",
+            "Demo\\Nowhere",
+            "--dry-run",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert code == 0 and f"Problems of {ER} to declare, area Demo\\Nowhere, as open on" in out
+    assert "Problems: none open on" in out

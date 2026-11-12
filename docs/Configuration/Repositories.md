@@ -42,7 +42,7 @@ clone = "<clone-folder>"
 build = "<pipeline>"
 ```
 
-Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Give each repository an integration branch with a name of its own, since the store keeps a branch's decisions under the branch's name. Where a repository's changes have their own approvers, such as the product owner of one version line, add an `approvers` line to its table, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line, and the repositories each command reads.
+Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Give each repository an integration branch with a name of its own, since the store keeps a branch's decisions under the branch's name. Where a repository's changes have their own approvers, such as the product owner of one version line, add an `approvers` line to its table, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, add `atc = false` to its table, and the unit test audit asks no ATC run of its pull requests. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line, and the repositories each command reads.
 
 Then load the code and the tags, which read each repository.
 

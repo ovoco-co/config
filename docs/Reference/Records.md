@@ -361,6 +361,7 @@ Table `component_map`. One line of the file to component map. It names a path pa
 | `position` | integer | The line's place in the sheet. The key. |
 | `pattern` | text | The path pattern, with * for any run of characters. |
 | `component` | text | The component the files that fit belong to. |
+| `repository` | text | The repository whose files the line fits. Blank for a line that fits each one. |
 
 ## Interface
 

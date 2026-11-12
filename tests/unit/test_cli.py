@@ -932,7 +932,7 @@ def test_pipeline_link_prints_the_outcome_and_exit_codes(
 
 def test_pipeline_template_prints_the_yaml(capsys: pytest.CaptureFixture[str]) -> None:
     code, out, _ = run(["pipeline", "template"], capsys)
-    assert code == 0 and out.startswith("trigger: none")
+    assert code == 0 and out.startswith("trigger:\n  - <integration-branch>\n")
 
 
 def test_a_settings_file_that_is_not_valid_toml_exits_2_with_the_path(

@@ -514,42 +514,28 @@ The dry run's first line reads `Collect ATC runs` and the time, its second `Dry 
 
 ## Developer Computers
 
-Install ATC in your own clone of a repository, and install the check that runs before each commit. A developer does this once for each clone, once the pipeline engineer added ATC to the repository.
+Install ATC on your computer once, and install the check that runs before each commit in each clone you work in. A developer does this once the pipeline engineer added ATC to the repository. One install serves each clone, since the repositories use the same ATC build.
 
-The setup goes into a clone of the repository you work in, the one with `atc_config.yaml` at its top, and not into the repository of your additions. After it, Git runs ATC on your requirement files, test cases, test procedures, and trace comments each time you commit. Git refuses a commit that has a mistake in one of them. The pull request build runs the same checks, so this setup saves you a failed build.
+The check goes into a clone of the repository you work in, the one with `atc_config.yaml` at its top, and not into the repository of your additions. After it, Git runs ATC on your requirement files, test cases, test procedures, and trace comments each time you commit. Git refuses a commit that has a mistake in one of them. The pull request build runs the same checks, so this setup saves you a failed build.
 
 A developer needs these.
 
-- Git on your computer, and a clone of the repository with an `atc_config.yaml` file at its top. `<clone-folder>` is the clone's folder. The clone is your own, in a folder of its own, since the setup writes the `.atc` folder and the commit hook into the clone and your checkout changes its branch. Use no clone the kit reads, such as the one the settings file's `clone` line names. [Computer](../Installation/Computer.md) installs Python and Git and makes the clone.
+- Git on your computer, and a clone of the repository with an `atc_config.yaml` file at its top. `<clone-folder>` is the clone's folder. The clone is your own, in a folder of its own, since the setup writes the commit hook into the clone and your checkout changes its branch. Use no clone the kit reads, such as the one the settings file's `clone` line names. [Computer](../Installation/Computer.md) installs Python and Git and makes the clone.
 - The branch your work goes on, checked out. Developer Work on [Development](../User-Guide/Development.md) says under Branch Checkout how you learn its name, and gives the commands.
 - A terminal at the top of the clone.
 - The wheel folder on your computer or on a drive it reaches, made for your computer's system and Python version. `<atc-wheel-folder>` is that folder. The pipeline engineer makes it and gives you the path, or you make it yourself. See [Kits](../Installation/Kits.md), under ATC Wheel Folder.
 
 ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) is the page for the work itself. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) lists the messages.
 
-The install itself is the one [Kits](../Installation/Kits.md) gives under ATC. The steps below put it in your clone and add what a developer needs beside it.
+The install itself is the one [Kits](../Installation/Kits.md) gives under ATC. The steps below add what a developer needs beside it.
 
 Do this on Bravo.
 
 The pipeline engineer puts ATC's wheel folder on a share the developers reach, and tells them its path.
 
-### ATC In The Clone
+### ATC Install
 
-Install ATC into a folder named `.atc` at the top of the clone. Go to the clone, then follow the whole Install part of [Kits](../Installation/Kits.md). Where that page writes `<atc-env>`, use `.atc`, and run its commands from the top of the clone.
-
-PowerShell:
-
-```powershell
-cd <clone-folder>
-```
-
-Bash:
-
-```bash
-cd <clone-folder>
-```
-
-Then check the install in the same terminal.
+Install ATC and your additions in `<atc-env>`, once for the computer. First see whether the computer has them. Run this command in a terminal with the environments on its path. See New Terminal on [Workspaces](../Installation/Workspaces.md).
 
 PowerShell:
 
@@ -563,43 +549,47 @@ Bash:
 atc-lab version
 ```
 
-It prints the letters ATC and the version drawn large, then a line that ends with `ATC Version: <atc-build>`, the version of your build.
+It shows the letters ATC and the version drawn large, then a line that ends with `ATC Version: <atc-build>`, the version of your build. Where it does, go on to Account Path. Where the command is not found, or the version is another, install ATC, then run the command again. See ATC on [Kits](../Installation/Kits.md).
 
-### Environment Kept Out Of Git
+### Account Path
 
-Keep the environment out of Git. Open `.gitignore` at the top of the clone. Where it has the line `.atc/`, go on to keep the path in later terminals. Where it lacks the line, add it with this command. Where it also lacks the line `atc_output/`, add that line the same way, since ATC writes its output to that folder.
+Put the `Scripts` folder of `<atc-env>` on your account's path, once for the computer. Git runs the check at each commit, also a commit made from a program outside the terminal, such as Visual Studio. Such a program reads your account's path and no PowerShell profile. The command adds the folder only where the path lacks it.
 
 PowerShell:
 
 ```powershell
-Add-Content .gitignore ".atc/"
+$scripts = "<atc-env>\Scripts"
+$user = [Environment]::GetEnvironmentVariable('Path', 'User')
+if (($user -split ';') -notcontains $scripts) { [Environment]::SetEnvironmentVariable('Path', "$scripts;$user", 'User') }
 ```
 
 Bash:
 
 ```bash
-echo ".atc/" >> .gitignore
+grep -qs '<atc-env>/Scripts' ~/.bashrc || echo 'export PATH="<atc-env>/Scripts:$PATH"' >> ~/.bashrc
 ```
 
-The command prints no line. `git status --short` then lists `.gitignore` as changed. Commit the file with your next change, so the other clones get the line.
+The commands show no line. Each terminal and program you open after it has the folder on its path, and the terminal you are in stays as it was. Restart Visual Studio where you commit from it.
 
-### Path In Later Terminals
+### ATC Output Kept Out Of Git
 
-Keep the environment at the front of the path in each terminal you open later. This command writes `.atc\Scripts` to the front of your account's path, so each terminal you open after it has the folder, and so does a program you start outside the terminal, such as Visual Studio. Run it from the top of the clone, since it reads the folder you are in.
+Open `.gitignore` at the top of the clone. Where it lacks the line `atc_output/`, add it, since ATC writes its output to that folder. Go to the clone first.
 
 PowerShell:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('Path', "$PWD\.atc\Scripts;" + [Environment]::GetEnvironmentVariable('Path', 'User'), 'User')
+cd <clone-folder>
+Add-Content .gitignore "atc_output/"
 ```
 
 Bash:
 
 ```bash
-echo "export PATH=\"$PWD/.atc/bin:\$PATH\"" >> ~/.bashrc
+cd <clone-folder>
+echo "atc_output/" >> .gitignore
 ```
 
-The command prints no line. It leaves the terminal you are in as it was, where the Install part already put the folder at the front. Restart Visual Studio where you commit from it.
+The command shows no line. `git status --short` then lists `.gitignore` as changed. Commit the file with your next change, so the other clones get the line.
 
 ### Hook File
 
@@ -874,13 +864,11 @@ When your repository gets a type of file it did not have, such as its first desi
 
 ## After A Restart
 
-The Install part of [Kits](../Installation/Kits.md) puts the environment at the front of the path for its own terminal alone. After a restart, or in a terminal you open later, go to the clone and run these commands, unless you ran the command under Developer Computers on that computer. In PowerShell, also set `PYTHONUTF8`, so that `validate` can print the check mark in its summary.
+A terminal you open later has ATC through your account's path. Where it does not, put the environments on the terminal's path. See New Terminal on [Workspaces](../Installation/Workspaces.md). In PowerShell, also set `PYTHONUTF8`, so that `validate` can show the check mark in its summary.
 
 PowerShell:
 
 ```powershell
-cd <clone-folder>
-$env:Path = "$PWD\.atc\Scripts;" + $env:Path
 $env:PYTHONUTF8 = '1'
 atc-lab version
 ```
@@ -888,12 +876,10 @@ atc-lab version
 Bash:
 
 ```bash
-cd <clone-folder>
-export PATH="$PWD/.atc/bin:$PATH"
 atc-lab version
 ```
 
-The last line ends with `ATC Version:` and your `<atc-build>`. Where `atc-lab` is not found, or the version is the release's, install the environment again. See Developer Computers.
+The last line ends with `ATC Version:` and your `<atc-build>`. Where `atc-lab` is not found, or the version is the release's, install ATC again. See Developer Computers, under ATC Install.
 
 ## Check
 
@@ -976,6 +962,8 @@ git restore --staged --worktree <requirement-file>
 ## Untested
 
 A commit from Visual Studio has not been run. To prove it, commit the same bad requirement from Visual Studio's Git Changes window and see where it shows the check's lines.
+
+The Account Path command has not been run. To prove it, run it on a computer whose account path lacks the folder, open a new terminal, and run `atc-lab version`. Then run it again, and see that the path has the folder once.
 
 ## Troubleshooting
 

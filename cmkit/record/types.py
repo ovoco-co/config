@@ -582,6 +582,11 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("position", "integer", "The line's place in the sheet. The key."),
             Field("pattern", "text", "The path pattern, with * for any run of characters."),
             Field("component", "text", "The component the files that fit belong to."),
+            Field(
+                "repository",
+                "text",
+                "The repository whose files the line fits. Blank for a line that fits each one.",
+            ),
         ),
     ),
     RecordType(

@@ -205,7 +205,10 @@ COMMANDS = [
     ("release scans <tag> <sheet>", "load a release's scan results"),
     ("release exception <tag>", "record an exception to a release's scan findings"),
     ("release confirm <tag>", "confirm a release's baseline, once its findings let it ship"),
-    ("release problems <tag>", "declare the problems a release ships with, once, and read them"),
+    (
+        "release problems <tag> [--area <area-path>]",
+        "declare the problems a release ships with, once, and read them",
+    ),
     ("release values <release-values-file>", "load the CMDB's values of each release's SVD"),
     ("release svd <tag>", "write a release's Software Version Description from the records"),
     ("release sbom <tag> [<sbom-file>]", "record a release's software bill of materials"),
@@ -731,6 +734,7 @@ def _parser() -> argparse.ArgumentParser:
     described.add_argument("tag", help="the release's tag")
     declared = release_verbs.add_parser("problems", help="declare the problems it ships with")
     declared.add_argument("tag", help="the release's tag")
+    declared.add_argument("--area", help="the area path of the release's product")
     declared.add_argument("--dry-run", action="store_true", help="check, write nothing")
     promoted = release_verbs.add_parser("promote", help="record the promotion decision")
     promoted.add_argument("tag", help="the release's tag")
@@ -1691,7 +1695,7 @@ def _release_svd(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _release_problems(args: argparse.Namespace) -> tuple[int, str]:
-    return release_command.declares(_settings(args), args.tag, args.dry_run, args.json)
+    return release_command.declares(_settings(args), args.tag, args.dry_run, args.json, args.area)
 
 
 def _release_promote(args: argparse.Namespace) -> tuple[int, str]:

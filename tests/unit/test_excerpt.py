@@ -223,3 +223,39 @@ def test_a_commit_whose_files_are_not_read_is_named_and_the_command_exits_1(
     assert cli.main(["--workspace", str(tmp_path), "excerpt", "components", "217"]) == 1
     out = capsys.readouterr().out
     assert f"Files not read for commit {commit[:8]}; run cm record load files" in out
+
+
+def test_a_map_line_with_a_repository_fits_that_repositorys_files_alone() -> None:
+    lines = [("tests/*", "Planner Tests", "Planner"), ("tests/*", "Other Tests", "")]
+    assert components.component_of("tests/a.py", lines, "planner") == "Planner Tests"
+    assert components.component_of("tests/a.py", lines, "Viewer") == "Other Tests"
+    assert components.component_of("tests/a.py", lines) == "Other Tests"
+
+
+def test_the_map_keeps_a_sheets_repository_column_and_reads_a_sheet_without_one(
+    ready: settings_module.Settings, tmp_path: Path
+) -> None:
+    with_column = "Pattern,Component,Repository\nroute-*,Summary View,Example-Project\n*,Rest,\n"
+    loaded_map = sheets.load_map(ready, write(tmp_path, "m2.csv", with_column), tmp_path, False)
+    assert (loaded_map.kept, loaded_map.skipped) == (2, [])
+    with store.connect(tmp_path) as db:
+        kept = db.execute(
+            "SELECT pattern, component, repository FROM component_map ORDER BY position"
+        ).fetchall()
+    assert kept == [("route-*", "Summary View", "Example-Project"), ("*", "Rest", "")]
+    names = {r["Name"] for r in components.rows(ready, tmp_path, 217).rows}
+    assert "Summary View" in names
+    sheets.load_map(ready, write(tmp_path, "m3.csv", MAP), tmp_path, False)
+    with store.connect(tmp_path) as db:
+        assert {r[0] for r in db.execute("SELECT repository FROM component_map")} == {""}
+
+
+def test_a_map_line_for_another_repository_leaves_this_repositorys_file_to_a_later_line(
+    ready: settings_module.Settings, tmp_path: Path
+) -> None:
+    other = "Pattern,Component,Repository\nroute-*,Not Ours,History\n*,Rest,\n"
+    sheets.load_map(ready, write(tmp_path, "m4.csv", other), tmp_path, False)
+    names = {
+        r["Name"] for r in components.rows(ready, tmp_path, 217).rows if r["Kind"] == "component"
+    }
+    assert names == {"Rest"}

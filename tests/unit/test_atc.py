@@ -353,3 +353,48 @@ def test_collect_removes_another_projects_runs_an_earlier_collect_stored(tmp_pat
     assert report.removed == 1 and "Another project's removed: 1" in atc.text(report)
     with store.connect(tmp_path) as db:
         assert db.execute("SELECT COUNT(*) FROM atc_run WHERE build_id = '501'").fetchone()[0] == 0
+
+
+def no_atc(tmp_path: Path, tags: bool = False) -> settings_module.Settings:
+    shutil.copytree(STORE, tmp_path / "evidence-store")
+    code = '[code]\nrepository = "Example-Project"\nintegration_branch = "DevMaster"\n'
+    tables = (
+        '[code.repositories."Example-Project"]\nintegration_branch = "DevMaster"\natc = false\n'
+    )
+    workspace = WORKSPACE.replace(code, tables)
+    workspace += f'[atc]\nevidence_store = "{tmp_path / "evidence-store"}"\n'
+    return loaded(tmp_path, tags=tags, workspace=workspace)
+
+
+def test_a_repository_whose_table_says_atc_false_runs_no_atc(tmp_path: Path) -> None:
+    s = no_atc(tmp_path)
+    assert not s.runs_atc("example-project") and not s.runs_atc()
+    assert ready(tmp_path / "other").runs_atc()
+
+
+def test_an_atc_line_that_is_not_true_or_false_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "settings.toml").write_text(
+        '[workspace]\nname = "Demo"\nnetwork = "north"\n'
+        '[code.repositories.Tools]\nintegration_branch = "trunk"\natc = "no"\n'
+    )
+    with pytest.raises(
+        settings_module.BadSettingsFile,
+        match="^Settings file code.repositories.Tools.atc has to be true or false$",
+    ):
+        settings_module.load(tmp_path)
+
+
+def test_the_audit_of_a_repository_that_runs_no_atc_has_none_and_no_finding(
+    tmp_path: Path,
+) -> None:
+    s = no_atc(tmp_path)
+    by = {r["Pull request"]: r for r in audit.rows(s, tmp_path).rows}
+    assert by[34]["ATC"] == "none" and by[34]["Finding"] == "no approval"
+
+
+def test_the_release_status_of_a_repository_that_runs_no_atc_reads_not_used(
+    tmp_path: Path,
+) -> None:
+    s = no_atc(tmp_path, tags=True)
+    by = {r["Check"]: r for r in shipping.status(s, tmp_path, FR)}
+    assert (by["ATC"]["State"], by["ATC"]["Detail"]) == ("not used", "")

@@ -661,7 +661,7 @@ def test_s25_is_walked_with_a_map_and_names_the_files_load_then_the_check(
 ) -> None:
     loaded(tmp_path, tags=True)
     assert "S25" not in keys(walk.walk(tmp_path, TOKEN))
-    sql(tmp_path, "INSERT INTO component_map VALUES (1, '*', 'All')")
+    sql(tmp_path, "INSERT INTO component_map (position, pattern, component) VALUES (1, '*', 'All')")
     found = state(walk.walk(tmp_path, TOKEN), "S25")
     assert (found.state, found.command) == (walk.NOT_DONE, "cm record load files")
     sql(tmp_path, "INSERT INTO load_run VALUES (98, 'files', 's', 'f', '{}', 0)")

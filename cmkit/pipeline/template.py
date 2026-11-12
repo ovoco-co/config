@@ -1,6 +1,7 @@
 """The pipeline definition that runs the link step and the gate."""
 
-TEMPLATE = """trigger: none
+TEMPLATE = """trigger:
+  - <integration-branch>
 
 pool:
   name: <agent-pool>

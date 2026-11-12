@@ -1,6 +1,8 @@
 """The component list of a change, the mark, and the release check."""
 
 import csv
+import sqlite3
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -32,12 +34,33 @@ class Listed:
         return [(r["Kind"], r["Name"]) for r in self.rows if not r["Note"]]
 
 
-def component_of(path: str, lines: list[tuple[str, str]]) -> str | None:
-    """Return the component of the first pattern that fits the path, or None for none."""
-    for pattern, component in lines:
+def component_of(path: str, lines: Sequence[tuple[str, ...]], repository: str = "") -> str | None:
+    """Return the component of the first line that fits the path, or None for none.
+
+    Outcomes: a line with a repository fits a file of that repository alone, its name matched
+    without regard to capitals; a line with none fits a file of each repository.
+    """
+    for pattern, component, *rest in lines:
+        named = rest[0] if rest else ""
+        if named and named.casefold() != repository.casefold():
+            continue
         if fnmatchcase(path, pattern):
             return component
     return None
+
+
+def _map(db: Any) -> list[tuple[str, str, str]]:
+    """Return the map's lines in the sheet's order, each with its repository or a blank."""
+    try:
+        found = db.execute(
+            "SELECT pattern, component, repository FROM component_map ORDER BY position"
+        ).fetchall()
+    except sqlite3.OperationalError:
+        found = [
+            (p, c, "")
+            for p, c in db.execute("SELECT pattern, component FROM component_map ORDER BY position")
+        ]
+    return [(str(p), str(c), str(r or "")) for p, c, r in found]
 
 
 def interfaces_of(found: set[str], known: list[tuple[str, str, str]]) -> list[str]:
@@ -55,10 +78,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
     with store.connect(folder) as db:
         moment.of(db, "files")
         moment.of(db, "map")
-        lines = [
-            (str(p), str(c))
-            for p, c in db.execute("SELECT pattern, component FROM component_map ORDER BY position")
-        ]
+        lines = _map(db)
         known = [
             (str(n), str(a), str(b))
             for n, a, b in db.execute("SELECT name, side_a, side_b FROM interface")
@@ -78,19 +98,22 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
         _, unread = show.files_of(db, sorted(commits))
         files = sorted(
             {
-                str(path)
+                (str(repository or ""), str(path))
                 for commit in commits
-                for (path,) in db.execute(
-                    "SELECT path FROM commit_file WHERE commit_id = ?", (commit,)
+                for repository, path in db.execute(
+                    'SELECT c.repository, f.path FROM commit_file f LEFT JOIN "commit" c'
+                    " ON c.id = f.commit_id WHERE f.commit_id = ?",
+                    (commit,),
                 )
             }
         )
     counts: dict[str, int] = {}
     listed = Listed(change_id, unread=unread)
-    for path in files:
-        component = component_of(path, lines)
+    for repository, path in files:
+        component = component_of(path, lines, repository)
         if component is None:
-            listed.unmapped.append(path)
+            if path not in listed.unmapped:
+                listed.unmapped.append(path)
         else:
             counts[component] = counts.get(component, 0) + 1
     for component in sorted(counts):

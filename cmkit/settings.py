@@ -41,7 +41,7 @@ class RequiredReviewer:
     filename_patterns: tuple[str, ...] = ()
 
 
-REPOSITORY_LINES = ("integration_branch", "release_branch", "clone", "build", "approvers")
+REPOSITORY_LINES = ("integration_branch", "release_branch", "clone", "build", "approvers", "atc")
 
 
 @dataclass(frozen=True)
@@ -52,6 +52,7 @@ class RepositoryLines:
     release_branch: str = ""
     clone: str = ""
     approvers: tuple[str, ...] = ()
+    atc: bool = True
 
 
 @dataclass(frozen=True)
@@ -284,6 +285,18 @@ class Settings:
             code_clone=own.clone,
             more_repositories=rest,
             approvers=list(own.approvers) or self.tracking_approvers,
+        )
+
+    def runs_atc(self, repository: str = "") -> bool:
+        """Say whether the repository runs ATC; with no name, the settings' own repository.
+
+        Outcomes: false where the repository's table has the line atc = false; true for each
+        other repository, and for a name the file lacks.
+        """
+        wanted = folded(repository or self.repository or "")
+        return next(
+            (own.atc for name, own in self.repository_lines.items() if folded(name) == wanted),
+            True,
         )
 
     def require_repository(self) -> str:
@@ -990,11 +1003,14 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
         branch = text(section, lines, "integration_branch")
         if not branch:
             raise BadSettingsFile(f"Settings file names no {section}.integration_branch")
+        if not isinstance(lines.get("atc", True), bool):
+            raise BadSettingsFile(f"Settings file {section}.atc has to be true or false")
         own[str(name)] = RepositoryLines(
             branch,
             text(section, lines, "release_branch"),
             text(section, lines, "clone"),
             _names(section, lines.get("approvers", [])),
+            bool(lines.get("atc", True)),
         )
         if text(section, lines, "build"):
             builds[str(name)] = text(section, lines, "build")

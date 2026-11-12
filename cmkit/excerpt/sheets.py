@@ -10,6 +10,7 @@ from cmkit import sheet
 from cmkit.record import store
 
 MAP_COLUMNS = ["Pattern", "Component"]
+MAP_OPTIONAL = ("Repository",)
 INTERFACE_COLUMNS = ["Interface", "Side A", "Side B"]
 
 
@@ -62,9 +63,10 @@ def _replace(
     folder: Path,
     dry_run: bool,
     unique: bool,
+    optional: tuple[str, ...] = (),
 ) -> Loaded:
     started = now()
-    rows = sheet.read(path, columns)
+    rows = sheet.read(path, columns, optional)
     report = Loaded(loader, started, started, dry_run, read=len(rows))
     seen: dict[str, tuple[int, str]] = {}
     with store.connect(folder) as db:
@@ -83,6 +85,7 @@ def _replace(
             seen[sheet.key(first)] = (line, first)
             report.kept += 1
             values: list[object] = [cells[c] for c in columns]
+            values += [cells.get(c, "") for c in optional]
             if not unique:
                 values = [report.kept, *values]
             db.execute(f"INSERT INTO {table} VALUES ({','.join('?' * len(values))})", values)
@@ -107,8 +110,13 @@ def _replace(
 
 
 def load_map(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Loaded:
-    """Make the component map equal to the sheet's valid rows, in the sheet's order."""
-    return _replace("map", "component_map", MAP_COLUMNS, path, folder, dry_run, unique=False)
+    """Make the component map equal to the sheet's valid rows, in the sheet's order.
+
+    Outcomes: each line kept with its repository, blank where the sheet has no Repository
+    column or the cell is empty; a store made by an earlier kit gains the column first.
+    """
+    store.create(folder)
+    return _replace("map", "component_map", MAP_COLUMNS, path, folder, dry_run, False, MAP_OPTIONAL)
 
 
 def load_interfaces(
