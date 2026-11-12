@@ -676,9 +676,6 @@ The run that passes has the artifacts `media`, `sbom`, and `cm-evidence`. `cm-ev
 
 The step `Write the software bill of materials` ends with no warning. A warning on it means the task wrote no file, and its log gives the reason.
 
-## Untested
-
-
 ## Troubleshooting
 
 | Message | Cause | Fix |

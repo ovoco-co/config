@@ -460,3 +460,9 @@ def test_record_manual_refuses_a_settings_file_it_cannot_read(
     code = cli.main(["--workspace", str(tmp_path), "record", "manual", str(docs)])
     assert code == 2 and "is not valid TOML" in capsys.readouterr().err
     assert not (tmp_path / "output").exists()
+
+
+def test_the_agent_folder_fills_from_the_default_layout(tmp_path: Path) -> None:
+    (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "north"\n')
+    common, _ = manual.values(settings_module.load(tmp_path))
+    assert common["agent-folder"] == "C:\\cm\\agent"

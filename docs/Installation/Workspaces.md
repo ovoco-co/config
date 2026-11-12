@@ -22,16 +22,16 @@ Name the default repository's clone first. The default repository is the one a c
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>\<default-repository> --clone <projects-folder>\<repository>
+cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>\<default-repository>
 ```
 
 Bash:
 
 ```bash
-cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository> --clone <projects-folder>/<repository>
+cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository>
 ```
 
-Add `--clone` and a folder for each other repository. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. Where each repository has an integration branch with a name of its own, as [Repositories](../Configuration/Repositories.md) asks, expect to give the option for each repository. Such a branch is seldom the one a clone starts on, and the command stops at a clone that records no default branch. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
+Add `--clone <projects-folder>\<repository>` to the line for each other repository, with its name in place of `<repository>`. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. Where each repository has an integration branch with a name of its own, as [Repositories](../Configuration/Repositories.md) asks, expect to give the option for each repository. Such a branch is seldom the one a clone starts on, and the command stops at a clone that records no default branch. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
 
 ```text
 cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
@@ -330,6 +330,10 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `record.db is in use by another run` | Another command has the store open | Wait for it to finish, then start again |
 | `cmdb start needs`, then the names of the lines | A line the settings file needs was left out | Give each option the message names |
 | `Settings file`, a section and a line, then `not a line the kit knows` | A line added to CMDB-kit's settings file is misspelled | Correct it as CMDB-kit's settings file reference spells it, such as `authentication` |
+| `Settings file`, a section and a line, then `is required`, from `cmdb` | CMDB-kit's settings file lacks a line it needs | Add the line. CMDB-kit's settings file reference gives each one |
+| `No model folder: <path>`, from `cmdb` | The `folder` line of the `model` section names a folder that is absent | Give the model folder's path, from the workspace or in full |
+| `No data folder: <path>`, from `cmdb` | The `data` line names a folder that is absent | Give the data folder's path |
+| `No model in <path>`, from `cmdb start` | `--model` names a folder with no model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
 | `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a number with no quotation marks |
 | `No settings file: <path>` | A later command runs in another folder | Go to the workspace folder, or name it with `--workspace` |
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run Put The Commands On The Path |

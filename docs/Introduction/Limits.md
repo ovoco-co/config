@@ -60,6 +60,8 @@ A pull request's build runs that pull request's own copy of both files, before a
 
 ## Still To Be Proved
 
+The table gives what the kit as a whole is yet to prove. A page with a step that no run proved lists the step under Untested, near the page's end, with the run that would prove it.
+
 | Item | Page |
 | --- | --- |
 | A SARIF file written by your own scan tools. The kit read one written by another tool | [Release Files](../Reference/Release-Files.md) |

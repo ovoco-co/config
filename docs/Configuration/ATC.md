@@ -306,7 +306,7 @@ Open `azure-pipelines-atc-windows.yml` and change these lines. A variable the fi
 
 | Line | Change |
 | --- | --- |
-| The branch names under `trigger` | Keep the integration branch alone. A merge into it then starts a build of it, which runs the kit's gate |
+| The branch names under `trigger` | Replace them with this repository's integration branch alone. The copied file names the branches of the repository it came from. A merge into the integration branch then starts a build of it, which runs the kit's gate |
 | `agentPool` under `variables` | The agent pool's name |
 | `evidenceRoot` under `variables` | `<evidence-store>`, as a full path, so each agent stores the runs in one place |
 | `atcVenv` under `variables` | `$(Agent.HomeDirectory)\<repository>-atc-venv`, a folder of its own for the repository, so two pipelines on one agent do not install over each other |
@@ -377,7 +377,7 @@ Where the repository has tests, add a step that runs them and writes the results
 
 ### Pull Request Build Replaced
 
-The ATC pipeline runs the kit's steps too, so it takes the place of the pull request build. Write its name, such as `<repository> ATC build`, on the `build` line of the `policies` section, in your settings file and in the clone's copy. Copy your settings file to the top of the clone, and delete the path lines. See Pipeline File on [Pipelines](Pipelines.md).
+The ATC pipeline runs the kit's steps too, so it takes the place of the pull request build. Write its name, such as `<repository> ATC build`, on the `build` line of the repository's table under `code.repositories`, in your settings file and in the clone's copy. Copy your settings file to the top of the clone, and delete the path lines. See Pipeline File on [Pipelines](Pipelines.md).
 
 PowerShell:
 

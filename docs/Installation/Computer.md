@@ -10,9 +10,9 @@ Type each value in place of its placeholder, without the angle brackets.
 | --- | --- |
 | `<name>` | Your name, as Git writes it on your commits |
 | `<email-address>` | Your email address, as Git writes it on your commits |
-| `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it |
-| `<cmdb-kit-address>` | The address of CMDB-kit's repository, or the folder of a copy of it |
-| `<additions-address>` | The address of the repository of the additions to ATC |
+| `<cm-kit-address>` | The address of cm-kit's repository: the address of the page you read this manual from, up to the repository's name, such as the address before `/blob/` or `/tree/`. On Bravo, the folder of the copy the transfer brought |
+| `<cmdb-kit-address>` | The address of CMDB-kit's repository, beside cm-kit's under the same owner, with `cmdb-kit` in place of `cm-kit`. On Bravo, the folder of the copy the transfer brought |
+| `<additions-address>` | The address of the repository of the additions to ATC, beside cm-kit's under the same owner, with `atcv1` in place of `cm-kit`. On Bravo, the folder of the copy the transfer brought |
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build. The README of your additions names it under ATC |
 | `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` |
 | `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` |
@@ -51,6 +51,7 @@ The manuals take these folders as the default. A folder placeholder that no line
 | `C:\cm\projects` | Each repository's clone and the two workspaces | `<projects-folder>` |
 | `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
+| `C:\cm\agent` | The build agent, on the computer that runs one. A short path, since a build makes deep folders under it | `<agent-folder>` |
 | `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
 | `C:\cm\dml` | The definitive media library, as Release Kinds on [Releases](../User-Guide/Releases.md) lays it out. CMDB-kit's settings file names it in its `library` section | `<dml-folder>` |
 

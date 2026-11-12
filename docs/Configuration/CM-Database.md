@@ -94,7 +94,7 @@ Bash:
 cmdb tables check
 ```
 
-The command prints the database's name and `ready`, and exits 0. Where it exits 1, it names each statement the database lacks, each column the database types otherwise than the plan, and each table in `cm` the model does not state.
+The command prints the database's name and `ready`, and exits 0. Where it exits 1, it names each statement the database lacks, each column the database types otherwise than the plan, and each table in `cm` the model does not state. The commands drop no table and change no column. So a column typed otherwise, and a table the model does not state, stay until you or a DBA decide each one and change it by hand.
 
 ## Server Certificate
 

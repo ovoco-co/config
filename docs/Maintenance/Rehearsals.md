@@ -111,6 +111,7 @@ The restart's question in Windows PowerShell has not been answered by hand on a 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
+| `Left <path>: it is outside the workspace`, from `cmdb restart` | The settings file's model folder is outside the workspace, so the command keeps that folder as it is | Leave it. To restart the records too, name the workspace's own `model` folder on the `folder` line of the `model` section, then restart again |
 | The database's name in the dry run or the rebuild is the system's | CMDB-kit's settings file names the system's database | Stop, and correct the rehearsal workspace's settings file |
 | `The settings file does not mark <rehearsal-database> rebuildable` | The `database` section has no `rebuildable = true` | Add the line, for a rehearsal database alone |
 | `RESTORE VERIFYONLY`, then `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login with the `dbcreator` role, and set its password |

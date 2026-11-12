@@ -56,14 +56,16 @@ Each section starts with its name and a colon, and lists one line per item. A li
 
 | Section | What it lists | What you do |
 | --- | --- | --- |
-| Moved | Each earlier type, the type its records became, and how many | No step |
+| Moved | Each earlier type, the type its records became, and how many, as in `Product -> System: 17` | No step |
 | Written | Each record the move made from a value, such as a duty from an owner | Read the lines for one record you know, to see where its values went |
-| Mapped | Each list value rewritten to the value of the same meaning, or `no value` where the new list has none | After the move, set a value from the new list where a record needs one |
+| Mapped | Each list value rewritten to the value of the same meaning, as in `Readiness Kind: In Service -> InService (12 records)`, or `no value` where the new list has none, as in `Security Level: Not stated -> no value` | After the move, set a value from the new list where a record needs one |
 | Typed | Each reference written with its type, since two kinds of record share its Name | No step |
 | Joined | Each pair of records that are one real thing, made one record with both descriptions | Shorten the joined description where you want |
 | Filled | Each value the move set on related records | No step |
 | Spelled | Each reference rewritten to the spelling of the record it names | No step |
 | Folded | Each record that became a value of another, such as a waived control in its waiver | No step |
+
+A value with no attribute of its own in the new type goes into the record's description with a label, such as `Network level: Classified.` So look in a record's description for a value its new type has no line for. A list value the Mapped section names as `no value` is the one kind of value the move does not keep.
 | Kept | Each type, attribute, or list value your model has and the new model lacks, kept as it was | Keep it where you need it. Where the new model has a type or value for the same thing, change the records to it after the move |
 | Left out | Each earlier type whose records the new model does not keep, with the reason | No step. The reason names the record that now states it |
 | Differs | Each value a record states differently from the record it was joined to | Decide which is right, and change that record after the move |
@@ -195,6 +197,7 @@ The check lists what the warehouse lacks, each line starting `lacks:`, `describe
 
 | Message | Cause | Fix |
 | --- | --- | --- |
+| A data file's path, a colon, and why the file cannot be read | A data file is not JSON | Correct the file, then run the move again |
 | `<path> has no move-map.json; name the folder of the new model` | The folder named is not the kit's new model | Name `<cmdb-env>\share\cmdb-kit\schema\uaf` |
 | `<moved-folder> already exists; name a new folder for the moved model` | The folder is there from an earlier move | Name another folder, or delete the earlier one after you have read it |
 | `The map names what the models lack:`, then the names | The workspace's model is not the kit's earlier model with fits, or the kit is older than the map | Install the kit again, and check `model.folder` names the workspace's model |

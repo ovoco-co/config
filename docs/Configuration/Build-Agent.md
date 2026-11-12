@@ -18,7 +18,7 @@ The steps are for a Windows agent, which both domains run.
 | --- | --- |
 | `<agent-pool>` | The pool's name |
 | `<agent-name>` | A name for the agent, such as the computer's name |
-| `<agent-folder>` | The agent's folder, such as `C:\agent`. Keep its path short, since a build makes deep folders under it |
+| `<agent-folder>` | The agent's folder, `C:\cm\agent` in the folder layout of [Computer](../Installation/Computer.md). Keep its path short, since a build makes deep folders under it |
 | `<agent-package>` | The path of the agent's package, `vsts-agent-win-x64-<agent-version>.zip` for Windows |
 | `<service-account>` | The Windows account the agent's service runs as, as `domain\name`. On Alpha, the kits' service account |
 

@@ -69,7 +69,7 @@ py -m venv <kit-env>
 Bash:
 
 ```bash
-python3 -m venv <kit-env>
+py -m venv <kit-env>
 ```
 
 Install the wheel into the environment.
@@ -83,7 +83,7 @@ PowerShell:
 Bash:
 
 ```bash
-<kit-env>/bin/pip install --no-index --find-links dist cm-kit
+<kit-env>/Scripts/pip install --no-index --find-links dist cm-kit
 ```
 
 The output has the line `Successfully installed cm-kit-` followed by the version, at or near its end.
@@ -99,7 +99,7 @@ PowerShell:
 Bash:
 
 ```bash
-source <kit-env>/bin/activate
+source <kit-env>/Scripts/activate
 ```
 
 The prompt gains the environment's name in brackets.

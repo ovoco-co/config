@@ -300,7 +300,7 @@ Where the switch leaves no `atc_config.yaml` in your clone, the pipeline enginee
 
 ### Export Documents
 
-Copy the export documents into the folder `requirements/cr-exports`. The command makes the folder where it is missing.
+Copy the export documents into the folder `requirements/cr-exports`. The command makes the folder where it is missing. Where the export folder has the change requests of several repositories, copy this repository's documents alone, each by its name in place of `*.md`.
 
 PowerShell:
 
