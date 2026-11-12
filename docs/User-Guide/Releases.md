@@ -864,7 +864,7 @@ The verdict line under the findings reads `The release may ship`. A table of the
 
 ### Close
 
-`<name>` is the chief engineer's name, and `<reason>` the reason in a few words. Add `--classification <class>` where findings were accepted at the audit. For a tag of a repository other than the default, add `--repository <repository>`. Without it, the kit records the close on the default repository's branch.
+`<name>` is the chief engineer's name, and `<reason>` the reason in a few words. Add `--classification <class>` where findings were accepted at the audit. The kit records the close on the integration branch of the repository the tag is in, so the command needs no `--repository`. Where you give one, it has to name the tag's repository.
 
 PowerShell:
 
@@ -902,7 +902,7 @@ Bring the decisions file to the integration branch. See Decisions File on [Gover
 
 ### Withdrawn Close
 
-Withdraw a close recorded by mistake. Add `--repository <repository>` where the close had it.
+Withdraw a close recorded by mistake. The kit finds the close by the tag's repository.
 
 PowerShell:
 
@@ -1199,7 +1199,7 @@ The release may ship
 Baseline of Release-Route-Planner-2.4.0-ER-B1 confirmed, by Artist, at commit e53e2ee9
 ```
 
-The lead closed the release on the chief engineer's decision, with `--repository Route-Planner`.
+The lead closed the release on the chief engineer's decision. The kit recorded the close on `Route-Planner-Dev`, the branch of the tag's repository.
 
 ```text
 Release Release-Route-Planner-2.4.0-ER-B1 on Route-Planner-Dev is closed at commit e53e2ee9, by cm-chief

@@ -988,7 +988,7 @@ It prints the components and interfaces a change touched, writes their names to 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 1 when a file fits no pattern.
+- Exit 1 when a file fits no pattern, or the files load has not read a commit of the change.
 - Exit 2 when the id is no change, or a load has not run.
 
 ### `cm excerpt mark <change-id> <component>`
@@ -1153,12 +1153,12 @@ It returns these exit codes.
 
 ### `cm governance close <tag>`
 
-It closes a release whose audit is decided, as the team's internal baseline of its development line, so the gate judges only the commits after it. `--by <name>` and `--reason <reason>` are required. It refuses the close until the release's findings list reads that the release may ship. Where findings were accepted at the audit, `--classification <class>` is required, and the close makes those findings one acceptance, which it records approved, then closed. After the next code load, a commit the release's commit reaches reads `closed` where its own status does not pass. With `--withdraw` and `--by` it withdraws the close and keeps its record. With `--dry-run` it checks the close and leaves the store as it was. Without `--repository <repository>` it works on the default repository's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+It closes a release whose audit is decided, as the team's internal baseline of its development line, so the gate judges only the commits after it. `--by <name>` and `--reason <reason>` are required. It refuses the close until the release's findings list reads that the release may ship. Where findings were accepted at the audit, `--classification <class>` is required, and the close makes those findings one acceptance, which it records approved, then closed. After the next code load, a commit the release's commit reaches reads `closed` where its own status does not pass. With `--withdraw` and `--by` it withdraws the close and keeps its record. With `--dry-run` it checks the close and leaves the store as it was. It works on the integration branch of the repository the tag is in. `--repository <repository>`, where given, has to name that repository.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 2 when the store lacks the tag, a finding is open or overdue, accepted findings have no classification, the release is not closed for `--withdraw`, the name or the reason is absent, or the settings file lacks a `code` line.
+- Exit 2 when the store lacks the tag, a finding is open or overdue, accepted findings have no classification, the release is not closed for `--withdraw`, the name or the reason is absent, `--repository` names another repository than the tag's, or the settings file lacks a `code` line.
 
 ### `cm governance decisions`
 

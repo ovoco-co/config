@@ -259,7 +259,7 @@ The kit prints the table again, with the marked row's `Note` filled in, and the 
 
 Send the newest names file to the systems engineering lead, who extracts those components and interfaces from the architecture model as an excerpt. The file names an interface and not the component on each side, so send the interfaces sheet with it where the systems engineering lead needs the sides. Where the file has to cross to another network, move it. See Transfer on [Transfers](Transfers.md).
 
-`cm excerpt components` exits 0 when each file fits a pattern. It exits 1 when the `Unmapped files` line names a file. Fix the map for that file, and list the components again. See File To Component Map.
+`cm excerpt components` exits 0 when each file fits a pattern. It exits 1 when the `Unmapped files` line names a file. It also exits 1 with a line `Files not read for commit` for a commit of the change whose files the files load has not read. Run `cm record load files`, with `--repository <repository>` for a repository other than the default, and list the components again. Fix the map for that file, and list the components again. See File To Component Map.
 
 Before a release ships, check its changes. `<tag>` is the release's tag.
 

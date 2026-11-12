@@ -204,3 +204,22 @@ def test_check_gives_each_change_of_a_release_its_state(
     ]
     assert components.flagged(rows) and not components.flagged(rows[:1])
     assert [r["Change"] for r in components.check(ready, tmp_path, ER, None)] == [222, 223]
+
+
+def test_a_commit_whose_files_are_not_read_is_named_and_the_command_exits_1(
+    ready: settings_module.Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from cmkit import cli
+
+    assert components.rows(ready, tmp_path, 217).unread == []
+    with store.connect(tmp_path) as db:
+        commit = db.execute(
+            "SELECT commit_id FROM commit_file WHERE path = 'route-summary.txt' LIMIT 1"
+        ).fetchone()[0]
+        db.execute("DELETE FROM commit_scan WHERE commit_id = ?", (commit,))
+        db.execute("DELETE FROM commit_file WHERE commit_id = ?", (commit,))
+    assert components.rows(ready, tmp_path, 217).unread == [commit]
+    capsys.readouterr()
+    assert cli.main(["--workspace", str(tmp_path), "excerpt", "components", "217"]) == 1
+    out = capsys.readouterr().out
+    assert f"Files not read for commit {commit[:8]}; run cm record load files" in out

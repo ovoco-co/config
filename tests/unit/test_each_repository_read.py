@@ -186,3 +186,84 @@ def test_a_repositorys_control_step_names_the_repository_in_its_command(tmp_path
     assert upcoming[1].command == (
         'cm governance control <day> --by "<name>" --reason "<reason>" --repository History'
     )
+
+
+HISTORY_TAG = "Release-History-1.0.0-ER-B1"
+
+
+def history_release(folder: Path) -> None:
+    """Load both repositories, with a control day on each branch and a tag in History."""
+    history = {"commits": SECOND, "pull_requests": []}
+    loaded(folder, workspace=TWO, repositories={"History": history}, tags=True)
+    control(folder, "DevMaster")
+    control(folder, "line-a")
+    newest = str(SECOND[0]["commitId"])
+    sql(
+        folder,
+        "INSERT INTO tag (name, repository, commit_id, annotated, tagged_by, tagged_at)"
+        " VALUES (?, 'History', ?, 1, 'Build', '2026-10-02T10:00:00Z')",
+        (HISTORY_TAG, newest),
+    )
+    for commit in SECOND:
+        sql(
+            folder,
+            "INSERT INTO tag_commit (tag, commit_id) VALUES (?, ?)",
+            (HISTORY_TAG, str(commit["commitId"])),
+        )
+
+
+def closed_on(folder: Path) -> list[tuple[str, str | None]]:
+    with sqlite3.connect(folder / "record.db") as db:
+        return db.execute("SELECT branch, withdrawn_by FROM closed_release").fetchall()
+
+
+def test_a_close_is_recorded_on_the_branch_of_the_tags_repository(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    history_release(tmp_path)
+    code, out = run(
+        tmp_path, capsys, "governance", "close", HISTORY_TAG, "--by", "Chief", "--reason", "Audited"
+    )
+    assert code == 0
+    assert f"Release {HISTORY_TAG} on line-a is closed at commit 22222222, by Chief" in out
+    assert "cm governance decisions --repository History" in out
+    assert closed_on(tmp_path) == [("line-a", None)]
+
+
+def test_a_close_is_refused_where_the_repository_given_is_not_the_tags(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    history_release(tmp_path)
+    code = cli.main(
+        [
+            "--workspace",
+            str(tmp_path),
+            "governance",
+            "close",
+            HISTORY_TAG,
+            "--repository",
+            "Example-Project",
+            "--by",
+            "Chief",
+            "--reason",
+            "Audited",
+        ]
+    )
+    assert code == 2
+    assert f"Tag {HISTORY_TAG} is in History, not Example-Project" in capsys.readouterr().err
+    assert closed_on(tmp_path) == []
+
+
+def test_a_withdrawn_close_is_found_by_the_tags_repository(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    history_release(tmp_path)
+    run(
+        tmp_path, capsys, "governance", "close", HISTORY_TAG, "--by", "Chief", "--reason", "Audited"
+    )
+    code, out = run(
+        tmp_path, capsys, "governance", "close", HISTORY_TAG, "--withdraw", "--by", "Chief"
+    )
+    assert code == 0
+    assert f"The close of {HISTORY_TAG} on line-a is withdrawn by Chief" in out
+    assert closed_on(tmp_path) == [("line-a", "Chief")]

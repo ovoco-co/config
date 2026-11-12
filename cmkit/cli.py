@@ -1609,7 +1609,7 @@ def _governance_measures(args: argparse.Namespace) -> tuple[int, str]:
 
 def _governance_close(args: argparse.Namespace) -> tuple[int, str]:
     return governance_command.closes(
-        _settings_on(args),
+        _settings(args),
         args.tag,
         args.by,
         args.reason,

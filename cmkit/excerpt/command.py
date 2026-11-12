@@ -52,16 +52,20 @@ def loads(
 
 
 def lists(settings: settings_module.Settings, change_id: int, as_json: bool) -> tuple[int, str]:
-    """Print a change's component list and write its names; exit 1 for an unmapped file."""
+    """Print a change's component list and write its names.
+
+    Outcomes: exit 1 for an unmapped file, or for a commit whose files are not read, each named.
+    """
     listed = _guard(settings, lambda: components.rows(settings, settings.folder, change_id))
     path = components.produce(settings, settings.folder, listed, sheets.now())
-    code = 1 if listed.unmapped else 0
+    code = 1 if listed.unmapped or listed.unread else 0
     if as_json:
         body = {
             "change": listed.change,
             "rows": listed.rows,
             "names": listed.names(),
             "unmapped": listed.unmapped,
+            "unread": listed.unread,
             "file": str(path),
         }
         return code, json.dumps(body, indent=2)
@@ -69,6 +73,7 @@ def lists(settings: settings_module.Settings, change_id: int, as_json: bool) -> 
         f"Change {listed.change}",
         table.render(listed.rows),
         f"Unmapped files: {', '.join(listed.unmapped) or 'none'}",
+        *(f"Files not read for commit {c[:8]}; run cm record load files" for c in listed.unread),
         f"File: {path}",
     ]
     return code, "\n".join(lines)

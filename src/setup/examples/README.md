@@ -209,12 +209,12 @@ flowchart TD
 | `cm release audit <tag> --iteration "CM-System\PI 26.4"` | `Artist` | `Result: pass; commits 10, flagged 0, off branch 0` |
 | `cm governance findings <tag>` | `Artist` | `The release may ship` |
 | `cm release confirm <tag> --by Artist --reason "..."` | `Artist` | `Baseline of Release-Route-Planner-2.4.0-ER-B1 confirmed, by Artist, at commit e53e2ee9` |
-| `cm governance close <tag> --repository Route-Planner --by cm-chief --reason "..."` | `Artist` | `Release ... on Route-Planner-Dev is closed at commit e53e2ee9, by cm-chief` |
+| `cm governance close <tag> --by cm-chief --reason "..."` | `Artist` | `Release ... on Route-Planner-Dev is closed at commit e53e2ee9, by cm-chief` |
 | `cm governance decisions --repository Route-Planner`, then a pull request with the file | `Artist`, approved by `cm-chief` | Pull request 1319 |
 
 The audit also showed a `Plan:` line for each Feature made by hand on the server, and exited 1. A Feature counts as planned where `cm intake create` made it for a change request.
 
-Give `--repository` to `cm governance close` for a tag of a repository that is not the default. Without it, the command recorded the close on the default repository's branch.
+`cm governance close` records the close on the branch of the repository the tag is in.
 
 ![The tags of Route-Planner, with the release tag and its tagger](screenshots/release-tag.png)
 
@@ -240,4 +240,4 @@ Each repository has a decisions file at its top, `cm-decisions.json`, which its 
 | An acceptance of commits pushed with no pull request, with a corrective action | Each of the four | `cm governance settle --from <commit> --through <commit>`, then `cm governance settle A-<n> --approve --by <name>` |
 | An acceptance the chief engineer deferred | `Workflow-Control` | `cm governance settle A-<n> --defer --by <name>` |
 | A report period, in which the gate reports and does not stop | `Workflow-Control` | `cm governance settle --report --until <day>`, then the approval |
-| A closed release | `Route-Planner` | `cm governance close <tag> --repository <repository> --by <name> --reason <reason>` |
+| A closed release | `Route-Planner` | `cm governance close <tag> --by <name> --reason <reason>` |

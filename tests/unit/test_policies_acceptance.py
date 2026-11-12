@@ -312,3 +312,45 @@ def test_a_gate_step_that_continues_on_error_fails_the_check(
     FakeClient.prepare = prepare
     code, out = run(tmp_path, POLICIES, capsys)
     assert code == 1 and "continues on error" in row(out, "Gate step")
+
+
+TABLES = (
+    '[workspace]\nname = "Demo"\nnetwork = "north"\n'
+    '[work_tracking]\ncollection = "http://server/DefaultCollection"\n'
+    'project = "Example-Project"\n'
+    '[code]\ndefault = "Example"\n'
+    '[code.repositories."Example"]\nintegration_branch = "DevMaster"\n'
+    'build = "example-project-atc-wheels"\n'
+    '[code.repositories."History"]\nintegration_branch = "main"\n'
+    "[policies]\n"
+)
+
+
+def test_a_table_with_no_build_line_reads_absent_and_takes_no_other_repositorys_pipeline(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "settings.toml").write_text(TABLES)
+    capsys.readouterr()
+    assert cli.main(["--workspace", str(tmp_path), "--json", "pipeline", "policies"]) == 1
+    rows: list[dict[str, Any]] = json.loads(capsys.readouterr().out)["rows"]
+    of_history = {
+        r["Policy"]: (r["Result"], r["Detail"]) for r in rows if r["Repository"] == "History"
+    }
+    assert of_history["Build"] == ("absent", "no build line in the repository's table")
+    assert of_history["Gate step"] == ("absent", "no build line in the repository's table")
+    assert "Build example-project-atc-wheels" not in of_history or of_history[
+        "Build example-project-atc-wheels"
+    ] == ("not stated", of_history["Build example-project-atc-wheels"][1])
+
+
+def test_the_write_adds_no_build_policy_for_a_table_with_no_build_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "settings.toml").write_text(TABLES)
+    capsys.readouterr()
+    cli.main(["--workspace", str(tmp_path), "--json", "pipeline", "policies", "--write"])
+    rows: list[dict[str, Any]] = json.loads(capsys.readouterr().out)["rows"]
+    of_history = {r["Policy"]: r["Result"] for r in rows if r["Repository"] == "History"}
+    assert of_history["Build"] == "absent"
+    made = FakeClient.made[-1].reader.created_policies
+    assert not any("buildDefinitionId" in body.get("settings", {}) for body in made)

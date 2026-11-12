@@ -25,6 +25,7 @@ class Listed:
     change: int
     rows: list[dict[str, Any]] = field(default_factory=list)
     unmapped: list[str] = field(default_factory=list)
+    unread: list[str] = field(default_factory=list)
 
     def names(self) -> list[tuple[str, str]]:
         """Return the kinds and names that go in the written file: the unmarked rows."""
@@ -49,6 +50,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
 
     Outcomes per file: counted for its component, or named as unmapped. A marked component is
     shown with its reason and brings in no interface. A marked interface is shown with its reason.
+    A commit of the change whose files the files load has not read is named as unread.
     """
     with store.connect(folder) as db:
         moment.of(db, "files")
@@ -73,6 +75,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
         commit for pr in change.pull_requests if pr.status == "completed" for commit in pr.commits
     }
     with store.connect(folder) as db:
+        _, unread = show.files_of(db, sorted(commits))
         files = sorted(
             {
                 str(path)
@@ -83,7 +86,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
             }
         )
     counts: dict[str, int] = {}
-    listed = Listed(change_id)
+    listed = Listed(change_id, unread=unread)
     for path in files:
         component = component_of(path, lines)
         if component is None:

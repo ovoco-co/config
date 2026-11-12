@@ -451,6 +451,28 @@ def settled(settings: settings_module.Settings, as_json: bool) -> tuple[int, str
     return 0, "\n".join(lines)
 
 
+def _of_tag(
+    settings: settings_module.Settings, tag: str, repository: str | None
+) -> tuple[settings_module.Settings, str | None]:
+    """Return the settings of the tag's repository, and its name where it is not the default.
+
+    Outcomes: the settings of the repository given, or as they are, for a tag the store lacks;
+    Failure where the repository given is not the tag's.
+    """
+    try:
+        with store.connect(settings.folder) as db:
+            found = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+        own = str(found[0]) if found and found[0] else ""
+        if own and repository and own.casefold() != repository.casefold():
+            raise Failure(f"Tag {tag} is in {own}, not {repository}")
+        named = own or repository
+        default = settings.repository or ""
+        other = named if named and named.casefold() != default.casefold() else None
+        return settings.as_code(named), other
+    except settings_module.SettingMissing as error:
+        raise Failure(str(error)) from error
+
+
 def closes(
     settings: settings_module.Settings,
     tag: str,
@@ -461,7 +483,12 @@ def closes(
     dry_run: bool,
     repository: str | None = None,
 ) -> tuple[int, str]:
-    """Close an audited release, or withdraw its close."""
+    """Close an audited release, or withdraw its close, on the branch of the tag's repository.
+
+    Outcomes: the close or the withdrawal recorded for the repository the store has the tag in;
+    Failure where --repository names another repository than the tag's.
+    """
+    settings, repository = _of_tag(settings, tag, repository)
     branch = _branch(settings)
     folder = settings.folder
     if withdraw:

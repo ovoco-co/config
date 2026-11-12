@@ -309,3 +309,22 @@ def test_the_name_option_makes_and_grants_a_pipeline_of_that_name_from_the_file(
         ("pipeline", "Demo media build", "r-1", "cm", 5, "/cm-media.yml"),
         ("grant", 5, 17),
     ]
+
+
+TABLES_NO_BUILD = (
+    '[workspace]\nname = "Demo"\nnetwork = "north"\n'
+    '[work_tracking]\ncollection = "http://server/DefaultCollection"\nproject = "Demo"\n'
+    '[code]\ndefault = "Example"\n'
+    '[code.repositories."Example"]\nintegration_branch = "DevMaster"\nbuild = "cm-checks"\n'
+    '[code.repositories."History"]\nintegration_branch = "main"\n'
+)
+
+
+def test_a_create_for_a_table_with_no_build_line_is_refused_naming_the_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "settings.toml").write_text(TABLES_NO_BUILD)
+    more = ["pipeline", "create", "--branch", "cm", "--repository", "History"]
+    assert cli.main(["--workspace", str(tmp_path), *more]) == 2
+    assert "Settings file names no code.repositories.History.build" in capsys.readouterr().err
+    assert Server.writes == []

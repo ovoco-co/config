@@ -27,6 +27,7 @@ REQUIRED = "Required reviewers"
 PRESENT, ABSENT, DIFFERENT, NOT_STATED = "present", "absent", "different", "not stated"
 ADDED = "added"
 GATE_STEP, CONTINUES = "Gate step", "continues on error"
+NO_BUILD_LINE = "no build line in the repository's table"
 RUNS_GATE = re.compile(r"\bcm(?:\.exe)?[\"']?\s+pipeline\s+gate\b")
 ITEM = re.compile(r"^(\s*)- ")
 CONTINUE = re.compile(r"^\s*continueOnError:\s*(?:true|True|yes)\s*$")
@@ -83,7 +84,8 @@ def covers(entry: dict[str, Any], repository_id: str, branch: str) -> bool:
 def stated(policies: Policies, repository: str = "") -> list[Stated]:
     """Return the policies to check: the kit's four always, the team's where a line states them.
 
-    Outcomes: the Build policy names the repository's own pipeline, from builds, else build.
+    Outcomes: the Build policy names the repository's own pipeline, from builds, else build; no
+    Build policy is stated for a repository whose table has no build line.
     """
     found = [
         Stated(
@@ -97,8 +99,9 @@ def stated(policies: Policies, repository: str = "") -> list[Stated]:
             },
         ),
         Stated(LINKING, "", {}),
-        Stated(BUILD, policies.build_of(repository), {}),
     ]
+    if policies.build_of(repository):
+        found.append(Stated(BUILD, policies.build_of(repository), {}))
     if policies.merge_strategy:
         found.append(Stated(MERGE, "", dict(policies.merge_strategy)))
     found.extend(
@@ -393,7 +396,11 @@ def check(
         if writer is not None:
             compared = add(project, wanted, compared, repository_id, branch, writer)
         rows.extend(compared)
-        pipeline = next(w.name for w in wanted if w.kind == BUILD)
+        pipeline = next((w.name for w in wanted if w.kind == BUILD), "")
+        if not pipeline:
+            rows.append(Result(repository, BUILD, ABSENT, NO_BUILD_LINE))
+            rows.append(Result(repository, GATE_STEP, ABSENT, NO_BUILD_LINE))
+            continue
         rows.append(_gate_row(reader, project, repository, repository_id, branch, pipeline))
     return Report(now, rows)
 

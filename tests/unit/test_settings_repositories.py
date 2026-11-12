@@ -68,10 +68,12 @@ def test_as_code_twice_gives_back_the_first_repositorys_own_lines(tmp_path: Path
     )
 
 
-def test_each_repositorys_build_line_names_its_pipeline(tmp_path: Path) -> None:
+def test_each_repositorys_build_line_names_its_pipeline_and_a_table_with_none_names_none(
+    tmp_path: Path,
+) -> None:
     p = _load(tmp_path, FOUR).require_policies()
     found = [p.build_of(name) for name in ("Tools", "workspace", "Docs", "History")]
-    assert found == ["Tools build", "Workspace build", "Docs build", "Tools build"]
+    assert found == ["Tools build", "Workspace build", "Docs build", ""]
 
 
 def test_the_build_lines_and_the_policies_section_read_together(tmp_path: Path) -> None:

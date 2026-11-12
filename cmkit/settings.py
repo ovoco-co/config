@@ -66,11 +66,21 @@ class Policies:
     merge_strategy: dict[str, bool] = field(default_factory=dict)
     required_reviewers: list[RequiredReviewer] = field(default_factory=list)
     builds: dict[str, str] = field(default_factory=dict)
+    build_repository: str = ""
 
     def build_of(self, repository: str) -> str:
-        """Return the pipeline a repository's pull requests run: its builds line, else build."""
+        """Return the pipeline a repository's pull requests run.
+
+        Outcomes: its builds line; else build, where the file has no repository tables or the
+        repository is the one whose table gave build; else blank, for a table with no build line.
+        """
         wanted = folded(repository)
-        return next((p for r, p in self.builds.items() if folded(r) == wanted), self.build)
+        own = next((p for r, p in self.builds.items() if folded(r) == wanted), None)
+        if own is not None:
+            return own
+        if self.build_repository and folded(self.build_repository) != wanted:
+            return ""
+        return self.build
 
 
 @dataclass(frozen=True)
@@ -1006,6 +1016,7 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
             policies or Policies(),
             build=builds.get(default, ""),
             builds={n: b for n, b in builds.items() if n != default},
+            build_repository=default,
         )
     first = own[default]
     return CodeForm(

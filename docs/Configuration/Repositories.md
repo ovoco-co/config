@@ -84,7 +84,7 @@ cm pipeline policies
 cm pipeline policies --write
 ```
 
-The Repository permissions table of the setup has rows for each repository. The policy check has a row for each policy of each repository's integration branch. A repository whose pipeline is not made yet reads `absent` on its build row until [Pipelines](Pipelines.md) makes it. Give each repository's table its `build` line before you run the check with `--write`. For a table with no `build` line, the check looks for the default repository's pipeline on that repository's branch. See Project Setup and Policies on [Server Project](Server-Project.md) for each row.
+The Repository permissions table of the setup has rows for each repository. The policy check has a row for each policy of each repository's integration branch. A repository whose pipeline is not made yet reads `absent` on its build row until [Pipelines](Pipelines.md) makes it. A repository whose table has no `build` line reads `absent` on its `Build` row and its `Gate step` row, with `no build line in the repository's table`. The check with `--write` adds no build policy for it. Add the line, then run the check again. See Project Setup and Policies on [Server Project](Server-Project.md) for each row.
 
 ## Filled Copy For Each Repository
 

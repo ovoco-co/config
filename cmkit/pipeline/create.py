@@ -148,6 +148,11 @@ def _setup(
     _, project = found.require_work_tracking()
     repository = found.require_repository()
     name = named or found.require_policies().build_of(repository)
+    if not name:
+        raise Failure(
+            f"Settings file names no code.repositories.{repository}.build; name the pipeline"
+            " that validates the repository's pull requests"
+        )
     repository_id, _ = client.repository(project, repository)
     text = client.file_text(project, repository_id, file, branch)
     if text is None:
