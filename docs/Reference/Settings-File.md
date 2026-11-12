@@ -315,7 +315,7 @@ The section name is `intake.fields`. A line maps one export field to one field o
 
 `cm intake convert` keeps, with each change request, the value of each export field the section names. `cm intake create` then writes each kept value to the server field on the line, when it makes the Feature. So write the section before you convert, and convert again after a change to it.
 
-The person who set up the Feature's fields on the server decides which server field receives an export field. `cm record fields Feature` lists the Feature's fields, each with the name the form shows and its reference name, and the reference name is the value for the line. Change Request Export on [Change Requests](../User-Guide/Change-Requests.md) shows the lookup under Change Request Export on Change Requests.
+The person who set up the Feature's fields on the server decides which server field receives an export field. `cm record fields Feature` lists the Feature's fields, each with the name the form shows and its reference name, and the reference name is the value for the line. Field Reference Names on [Change Requests](../User-Guide/Change-Requests.md) shows the lookup.
 
 `cm intake create` reads the Feature type's fields from the server before it makes a Feature, on a dry run and on a real run. It stops, with exit code 2, where the value on a line is not the reference name of a field on that type. It has then made no Feature, and the store is as it was before the command. Its message starts `Settings file intake.fields` and names the line and the value.
 

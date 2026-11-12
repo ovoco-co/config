@@ -204,7 +204,7 @@ It returns these exit codes.
 
 ### `cm intake create`
 
-It creates a Feature and its branch for a change request that lacks one. It first reads the Feature type's fields from the server and stops where a line of the `intake.fields` section names a server field that is not the reference name of one of them. With `--dry-run` it reads the server, makes the same check, and creates no work item and no branch. It makes the feature branches in the default repository, or with `--repository <repository>` in the one named. A change request that the conversion recorded as work on another repository gets its Feature and no branch there. Its row reads `none` under `Branch`, with the reason `its work is on` and that repository, and `run with --repository` and its name.
+It creates a Feature and its branch for a change request that lacks one. It first reads the Feature type's fields from the server and stops where a line of the `intake.fields` section names a server field that is not the reference name of one of them. With `--dry-run` it reads the server, makes the same check, and creates no work item and no branch. It makes the feature branches in the default repository, or with `--repository <repository>` in the one named. A change request that the conversion recorded as work on another repository gets its Feature and no branch there. Its line has no branch words, and ends with the reason `its work is on` and that repository, then `run with --repository` and its name.
 
 It returns these exit codes.
 

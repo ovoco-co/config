@@ -168,6 +168,7 @@ The command exits 1 when the `Skipped` or `Unresolved references` line lists an 
 | `branch found` | The feature branch was there |
 | `branch refused` | The server refused the feature branch |
 | `branch to create` | A dry run. The real run would make the feature branch |
+| `its work is on`, then a repository, then `run with --repository` and its name | The conversion recorded the change request as work on that repository, so the kit made no branch. Run the command again with `--repository` and that name |
 | `absent fields`, then names | Export fields that the settings file maps and the document lacks |
 | `skipped (no category)` | The settings file has the `intake.categories` section, and the change request has no category, so the kit made no Feature for it. Add the line for its CR Type, and convert the export again |
 
@@ -187,7 +188,7 @@ The command prints no report where a line of the settings file's `intake.fields`
 | `State` | The Feature's latest state in the store |
 | `Approved by` | The person who moved the Feature into the approved state. Blank for a Feature with no approval that stands |
 | `Approved at` | The time of that move |
-| `Requirement file` | `found` or `missing`, for ATC's file `<number>.req.md` in the folder the `atc.requirements` line names. The list has this column where the settings file has that line |
+| `Requirement file` | `found` or `missing`, for ATC's file in the folder the `atc.requirements` line names. The file's name is the document's `Formal Number`, or the key on its title line where it has none, then `.req.md`. The list has this column where the settings file has that line |
 
 ## Branch List
 
