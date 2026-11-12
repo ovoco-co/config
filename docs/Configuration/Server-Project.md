@@ -225,7 +225,7 @@ Bash:
 cm pipeline policies --write
 ```
 
-Each row that read `absent` now reads `added`, on the integration branch alone. A rule that read `different` stays as the server has it. Change it on the branch's policies page, under Project settings, then Repositories, then the repository, then Policies, then the branch, or change the settings file's line where the server's value is the team's choice. The pull request pipeline does not exist yet, so the `Build` row and the `Gate step` row stay `absent`, and the command exits 1. [Pipelines](Pipelines.md) makes the pipeline and runs the command again.
+Each row that read `absent` now reads `added`. The rows of the integration branch are added on that branch alone, and the rows of a protected branch on that branch, or on each branch whose name starts as its item does. A rule that read `different` stays as the server has it. Change it on the branch's policies page, under Project settings, then Repositories, then the repository, then Policies, then the branch, or change the settings file's line where the server's value is the team's choice. The pull request pipeline does not exist yet, so the `Build` row and the `Gate step` row stay `absent`, and the command exits 1. [Pipelines](Pipelines.md) makes the pipeline and runs the command again.
 
 ## Build Authorization
 
