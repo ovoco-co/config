@@ -66,6 +66,8 @@ src/planner/*,Planner
 
 A pattern is the path of a file, with forward slashes and no leading slash. A `*` stands for any run of characters. The kit takes the first row that fits a file, so put a narrow pattern above a wide one.
 
+Where the project has several repositories, one pattern can fit a folder in each of them. Add a `Repository` column, and give such a row the name of its repository. The row then fits that repository's files alone. Map Sheet on [Excerpt Files](../Reference/Excerpt-Files.md) shows such a sheet.
+
 The kit has no value that means no component, and a file that fits no row reads as unmapped on each change that touches it. Give the files outside the product a row whose component names what they are, such as `Pipeline And Kit Files`. Those files are the pipeline definitions, the ATC and kit configuration, and the decisions file. The component is then listed on each change that touches them. The team lead marks it as not affected where the change's product work is elsewhere. The systems engineering lead passes it over, since the model has no such component.
 
 ### Map Load

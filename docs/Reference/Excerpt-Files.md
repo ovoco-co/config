@@ -17,10 +17,20 @@ docs/*,Documentation
 | --- | --- |
 | `Pattern` | The path of a file in the repository, with forward slashes and without a leading slash. A `*` stands for any run of characters, slashes among them |
 | `Component` | The component's name, as the architecture model spells it. Files outside the product, such as the pipeline definitions, take a name the team chooses, such as `Pipeline And Kit Files`. File To Component Map on [Model Excerpts](../User-Guide/Model-Excerpts.md) explains it under File To Component Map on Model Excerpts |
+| `Repository` | The repository whose files the row is for, as the settings file spells it. The column is optional. A row with a repository fits that repository's files alone. A row with an empty cell, and each row of a sheet without the column, fits the files of each repository |
 
 The kit reads the rows from the top and takes the first whose pattern fits a file. Put a narrow pattern above a wide one, as the example does for `src/planner/route/*` and `src/planner/*`. Capital letters matter in a pattern. A `?` stands for one character, and square brackets round characters stand for one of them.
 
-The kit skips a row of the map sheet with an empty cell. A sheet with a skipped row is not loaded. The kit prints `Nothing written: correct the skipped rows and load the sheet again`, or on a dry run `A real run would write nothing: correct the skipped rows first`, names the row, and leaves the store as it was. The interfaces sheet is treated the same way.
+Where two repositories have a folder of the same name, give each one's row its repository, as in this sheet.
+
+```text
+Pattern,Component,Repository
+tests/*,Planner Tests,<repository>
+tests/*,Viewer Tests,<other-repository>
+docs/*,Documentation,
+```
+
+The kit skips a row of the map sheet with an empty `Pattern` or `Component` cell. A sheet with a skipped row is not loaded. The kit prints `Nothing written: correct the skipped rows and load the sheet again`, or on a dry run `A real run would write nothing: correct the skipped rows first`, names the row, and leaves the store as it was. The interfaces sheet is treated the same way.
 
 ## Interfaces Sheet
 
