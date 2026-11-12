@@ -369,7 +369,7 @@ Add the gate's evidence step at the end of the file, after the step named `Publi
       ArtifactName: cm-evidence
 ```
 
-Where the settings file has a `token_variable` line, write its name in place of `CM_TOKEN` in each `env` block. Leave the definition's own steps `Link the pull request to its Feature` and `Convert the change request export` where they are. The kit's step links the pull request first, and the convert step reads `skipped` while the `changeRequestExport` variable is empty.
+Where the settings file has a `token_variable` line, write its name in place of `CM_TOKEN` in each `env` block. Leave the definition's own step `Convert the change request export` where it is. It reads `skipped` while the `changeRequestExport` variable is empty. The definition has no link step of its own, so the kit's step is the one that links the pull request.
 
 ### Test Step
 

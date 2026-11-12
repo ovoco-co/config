@@ -104,31 +104,57 @@ steps:
       set -euo pipefail
       if [ -z "$(atcWheels)" ] || [ ! -d "$(atcWheels)" ]; then
           echo "FAIL: the pipeline variable atcWheels does not name a folder on this agent."
-          echo "      Set it on the definition to the folder holding ATC's wheel at the"
-          echo "      local version, its dependencies, and atc_additions."
+          echo "      Set it on the definition to the folder holding ATC's build wheel,"
+          echo "      its dependencies, and atc_additions."
           exit 1
       fi
       ls "$(atcWheels)"
     displayName: Assert the wheel folder is named
 
-  # ATC first, at the version the additions package names, then ATC again with
-  # --force-reinstall and no dependencies, then the additions package. The
-  # virtual environment persists between builds, and pip skips a version already
-  # installed, so the reinstall puts a rebuilt wheel of the same version in place.
+  # ATC's build and the additions package, each by its filename, in one install
+  # that brings ATC's dependencies from the folder. The additions wheel names the
+  # build in lab/ATC_BUILD, so a folder that also holds the release or another
+  # build installs the one the additions name. The virtual environment persists
+  # between builds. ATC and the additions come out first, under each name the
+  # additions have had, so a wheel built again at the same version goes in.
+  #
+  # installed-wheels.txt in the environment lists the two wheels of the last
+  # install, each with its SHA-256. Where the chosen wheels match it, the step
+  # installs nothing. The additions keep their version when the wheel is built
+  # again, and the hash changes. The list goes before the install and comes back
+  # after the install passes, so a failed install leaves none.
   #
   # --no-index makes a wheel missing from the folder fail here.
   - script: |
       set -euo pipefail
       WHEELS="$(atcWheels)"
       ADDITIONS_WHEEL="$(ls "$WHEELS"/atc_additions-*.whl | sort -V | tail -1)"
-      ATC_VERSION="$(python3 -c 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("lab/ATC_VERSION").decode().strip())' "$ADDITIONS_WHEEL")"
-      echo "additions package: $ADDITIONS_WHEEL, naming ATC $ATC_VERSION"
-      python3 -m venv "$(atcVenv)"
-      "$(atcVenv)/bin/python" -m pip install --no-index --find-links "$WHEELS" "atc==$ATC_VERSION"
-      "$(atcVenv)/bin/python" -m pip install --no-index --find-links "$WHEELS" \
-          --force-reinstall --no-deps "atc==$ATC_VERSION"
-      "$(atcVenv)/bin/python" -m pip install --no-index --find-links "$WHEELS" \
-          --force-reinstall --no-deps "$ADDITIONS_WHEEL"
+      ATC_BUILD="$(python3 -c 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("lab/ATC_BUILD").decode().strip())' "$ADDITIONS_WHEEL")"
+      BUILD_WHEEL="$WHEELS/atc-$ATC_BUILD-py3-none-any.whl"
+      if [ ! -f "$BUILD_WHEEL" ]; then
+          echo "FAIL: $WHEELS has no $(basename "$BUILD_WHEEL")."
+          exit 1
+      fi
+      echo "additions package: $(basename "$ADDITIONS_WHEEL")"
+      echo "ATC build: $(basename "$BUILD_WHEEL")"
+      if [ ! -x "$(atcVenv)/bin/python" ]; then
+          python3 -m venv "$(atcVenv)"
+      fi
+      INSTALLED="$(atcVenv)/installed-wheels.txt"
+      CHOSEN="$(for wheel in "$BUILD_WHEEL" "$ADDITIONS_WHEEL"; do
+          echo "$(basename "$wheel") $(sha256sum "$wheel" | cut -d' ' -f1)"
+      done)"
+      LISTED=""
+      if [ -f "$INSTALLED" ]; then LISTED="$(cat "$INSTALLED")"; fi
+      if [ "$LISTED" = "$CHOSEN" ] && [ -x "$(atcVenv)/bin/atc-lab" ]; then
+          echo "installed already: the wheels match $INSTALLED, so the step installs nothing"
+      else
+          rm -f "$INSTALLED"
+          "$(atcVenv)/bin/python" -m pip uninstall -y atc atc-additions atc_program_additions
+          "$(atcVenv)/bin/python" -m pip install --no-index --find-links "$WHEELS" "$BUILD_WHEEL" "$ADDITIONS_WHEEL"
+          echo "$CHOSEN" > "$INSTALLED"
+          echo "installed, and listed the wheels in $INSTALLED"
+      fi
       "$(atcVenv)/bin/atc-lab" version
       LAB_DIR="$("$(atcVenv)/bin/python" -c 'import lab, os; print(os.path.dirname(lab.__file__))')"
       echo "##vso[task.setvariable variable=labDir]$LAB_DIR"
@@ -287,28 +313,6 @@ steps:
     displayName: Build trace metrics, reports, and quality gates
     workingDirectory: $(Build.SourcesDirectory)
 
-  # Links the pull request to the Feature its source branch is linked to, the
-  # feature branch for a pull request into DevMaster. A pull request that already
-  # links one is left alone, and one whose branches name none is reported. The
-  # build's own token writes the link, so the project's build service needs
-  # "Edit work items in this node" on the area the Features are in.
-  - script: |
-      set -euo pipefail
-      REPO_URI="$(Build.Repository.Uri)"
-      COLLECTION_URI="${REPO_URI%%/_git/*}"
-      export ATC_ADO_COLLECTION_URL="${COLLECTION_URI%/*}"
-      export ATC_PULL_REQUEST_ID="${SYSTEM_PULLREQUEST_PULLREQUESTID:-}"
-      export ATC_SOURCE_BRANCH="${SYSTEM_PULLREQUEST_SOURCEBRANCH:-}"
-      export ATC_TARGET_BRANCH="${SYSTEM_PULLREQUEST_TARGETBRANCH:-}"
-      "$(atcVenv)/bin/python" -m lab.links.link_change_request
-    displayName: Link the pull request to its Feature
-    condition: succeededOrFailed()
-    workingDirectory: $(Build.SourcesDirectory)
-    env:
-      ATC_ADO_PROJECT: $(System.TeamProject)
-      ATC_ADO_REPOSITORY_ID: $(Build.Repository.ID)
-      ATC_ADO_TOKEN: $(System.AccessToken)
-
   # Posts the gate outcome to the pull request as a status. It runs after the
   # gates whether they passed or failed. Outside a pull request build
   # System.PullRequest.PullRequestId is empty and the plugin posts nothing. The
@@ -387,11 +391,16 @@ steps:
   # A report whose images are Git LFS pointers renders and exits zero, so this
   # step reads the published set for them. Where the checkout fetched LFS
   # objects, a pointer fails the run. Where it did not, the step names the
-  # pointers as a warning.
+  # pointers as a warning. Where ATC wrote no output, the step says so and
+  # leaves the build's own failure as the one that stopped it.
   - script: |
       set -uo pipefail
       "$(atcVenv)/bin/python" -m lab.verify.check_lfs_pointers "$(Build.SourcesDirectory)/$(atcOutput)"
       STATUS=$?
+      if [ "$STATUS" -eq 2 ]; then
+          echo "##[warning]The evidence folder does not exist, so the build wrote no evidence to check for LFS pointers."
+          exit 0
+      fi
       if [ "$STATUS" -ne 0 ] && [ "$(fetchLfs)" = "true" ]; then
           echo "##[error]The checkout fetched LFS objects and the evidence still holds pointers."
           exit 1

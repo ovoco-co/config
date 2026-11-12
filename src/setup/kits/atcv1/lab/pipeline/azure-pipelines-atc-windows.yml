@@ -5,7 +5,7 @@
 # sources with the repository's own ATC configuration, so the evidence records
 # that repository's commits and pull requests.
 #
-# ATC's release, the build of it the additions name, their dependencies, and the
+# The build of ATC the additions name, its dependencies, and the
 # additions' package install from a folder of wheels on the agent, which
 # atcWheels names. The folder is made for Windows and for the agent's Python.
 # The pipeline installs from that folder alone and uses no package index.
@@ -117,25 +117,25 @@ steps:
       $ErrorActionPreference = 'Stop'
       if (-not "$(atcWheels)" -or -not (Test-Path "$(atcWheels)")) {
           Write-Host "##[error]The pipeline variable atcWheels does not name a folder on this agent."
-          Write-Host "##[error]Set it on the definition to the folder holding ATC's release and build"
-          Write-Host "##[error]wheels, their dependencies, and atc_additions."
+          Write-Host "##[error]Set it on the definition to the folder holding ATC's build wheel,"
+          Write-Host "##[error]its dependencies, and atc_additions."
           exit 1
       }
       Get-ChildItem "$(atcWheels)" | ForEach-Object { Write-Host $_.Name }
     displayName: Assert the wheel folder is named
 
-  # The release first, then the build over it with no dependencies, then the
-  # additions package, each by its filename. The additions wheel names the
-  # release in lab/ATC_VERSION and the build in lab/ATC_BUILD, so a folder that
-  # also holds another build of the release installs the one the additions name.
-  # The virtual environment persists between builds. The earlier package,
-  # atc_program_additions, installs the same lab folder, so it comes out first.
+  # ATC's build and the additions package, each by its filename, in one install
+  # that brings ATC's dependencies from the folder. The additions wheel names the
+  # build in lab/ATC_BUILD, so a folder that also holds the release or another
+  # build installs the one the additions name. The virtual environment persists
+  # between builds. ATC and the additions come out first, under each name the
+  # additions have had, so a wheel built again at the same version goes in.
   #
-  # installed-wheels.txt in the environment lists the three wheels of the last
+  # installed-wheels.txt in the environment lists the two wheels of the last
   # install, each with its SHA-256. Where the chosen wheels match it, the step
   # installs nothing. The additions keep their version when the wheel is built
   # again, and the hash changes. The list goes before the install and comes back
-  # after the last install command passes, so a failed install leaves none.
+  # after the install passes, so a failed install leaves none.
   #
   # --no-index makes a wheel missing from the folder fail here.
   - powershell: |
@@ -148,21 +148,14 @@ steps:
       Add-Type -AssemblyName System.IO.Compression.FileSystem
       $zip = [System.IO.Compression.ZipFile]::OpenRead($additions.FullName)
       try {
-          $versions = @{}
-          foreach ($name in 'lab/ATC_VERSION', 'lab/ATC_BUILD') {
-              $entry = $zip.GetEntry($name)
-              if (-not $entry) { Write-Host "##[error]$($additions.Name) has no $name."; exit 1 }
-              $reader = New-Object System.IO.StreamReader($entry.Open())
-              try { $versions[$name] = $reader.ReadToEnd().Trim() } finally { $reader.Dispose() }
-          }
+          $entry = $zip.GetEntry('lab/ATC_BUILD')
+          if (-not $entry) { Write-Host "##[error]$($additions.Name) has no lab/ATC_BUILD."; exit 1 }
+          $reader = New-Object System.IO.StreamReader($entry.Open())
+          try { $atcBuild = $reader.ReadToEnd().Trim() } finally { $reader.Dispose() }
       } finally { $zip.Dispose() }
-      $release = Join-Path $wheels "atc-$($versions['lab/ATC_VERSION'])-py3-none-any.whl"
-      $build = Join-Path $wheels "atc-$($versions['lab/ATC_BUILD'])-py3-none-any.whl"
-      foreach ($wheel in $release, $build) {
-          if (-not (Test-Path $wheel)) { Write-Host "##[error]$wheels has no $(Split-Path $wheel -Leaf)."; exit 1 }
-      }
+      $build = Join-Path $wheels "atc-$atcBuild-py3-none-any.whl"
+      if (-not (Test-Path $build)) { Write-Host "##[error]$wheels has no $(Split-Path $build -Leaf)."; exit 1 }
       Write-Host "additions package: $($additions.Name)"
-      Write-Host "ATC release: $(Split-Path $release -Leaf)"
       Write-Host "ATC build: $(Split-Path $build -Leaf)"
       if (-not (Test-Path "$(atcVenv)\Scripts\python.exe")) {
           & py -m venv "$(atcVenv)"
@@ -170,7 +163,7 @@ steps:
       }
       $python = "$(atcVenv)\Scripts\python.exe"
       $installed = "$(atcVenv)\installed-wheels.txt"
-      $chosen = (@($release, $build, $additions.FullName) | ForEach-Object {
+      $chosen = (@($build, $additions.FullName) | ForEach-Object {
           "$(Split-Path $_ -Leaf) $((Get-FileHash $_ -Algorithm SHA256).Hash)"
       }) -join "`n"
       $listed = ''
@@ -179,13 +172,9 @@ steps:
           Write-Host "installed already: the wheels match $installed, so the step installs nothing"
       } else {
           if (Test-Path $installed) { Remove-Item $installed }
-          & $python -m pip uninstall -y atc_program_additions
+          & $python -m pip uninstall -y atc atc-additions atc_program_additions
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -m pip install --no-index --find-links $wheels $release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -m pip install --no-deps --no-index --force-reinstall $build
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -m pip install --no-index --find-links $wheels --force-reinstall --no-deps $additions.FullName
+          & $python -m pip install --no-index --find-links $wheels $build $additions.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Set-Content -Path $installed -Value $chosen -Encoding ASCII
           Write-Host "installed, and listed the wheels in $installed"
@@ -313,27 +302,6 @@ steps:
     displayName: Build trace metrics, reports, and quality gates
     workingDirectory: $(Build.SourcesDirectory)
 
-  # Links the pull request to the Feature its source branch is linked to. A pull
-  # request that already links one is left alone, and one whose branches name
-  # none is reported. The build's own token writes the link, so the project's
-  # build service needs "Edit work items in this node" on the area the Features
-  # are in.
-  - powershell: |
-      $ErrorActionPreference = 'Stop'
-      $env:ATC_ADO_COLLECTION_URL = ("$(Build.Repository.Uri)" -replace '/_git/.*$', '') -replace '/[^/]*$', ''
-      $env:ATC_PULL_REQUEST_ID = "$env:SYSTEM_PULLREQUEST_PULLREQUESTID"
-      $env:ATC_SOURCE_BRANCH = "$env:SYSTEM_PULLREQUEST_SOURCEBRANCH"
-      $env:ATC_TARGET_BRANCH = "$env:SYSTEM_PULLREQUEST_TARGETBRANCH"
-      & "$(atcVenv)\Scripts\python.exe" -m lab.links.link_change_request
-      exit $LASTEXITCODE
-    displayName: Link the pull request to its Feature
-    condition: succeededOrFailed()
-    workingDirectory: $(Build.SourcesDirectory)
-    env:
-      ATC_ADO_PROJECT: $(System.TeamProject)
-      ATC_ADO_REPOSITORY_ID: $(Build.Repository.ID)
-      ATC_ADO_TOKEN: $(System.AccessToken)
-
   # Posts the gate outcome to the pull request as a status. Outside a pull
   # request build the pull request's id is empty and the plugin posts nothing.
   # The build's own token posts it, so the project's build service needs
@@ -404,11 +372,16 @@ steps:
   # A report whose images are Git LFS pointers renders and exits zero, so this
   # step reads the published set for them. Where the checkout fetched LFS
   # objects, a pointer fails the run. Where it did not, the step names the
-  # pointers as a warning.
+  # pointers as a warning. Where ATC wrote no output, the step says so and
+  # leaves the build's own failure as the one that stopped it.
   - powershell: |
       $ErrorActionPreference = 'Stop'
       & "$(atcVenv)\Scripts\python.exe" -m lab.verify.check_lfs_pointers "$(Build.SourcesDirectory)\$(atcOutput)"
       $status = $LASTEXITCODE
+      if ($status -eq 2) {
+          Write-Host "##[warning]The evidence folder does not exist, so the build wrote no evidence to check for LFS pointers."
+          exit 0
+      }
       if ($status -ne 0 -and "$(fetchLfs)" -eq 'true') {
           Write-Host "##[error]The checkout fetched LFS objects and the evidence still holds pointers."
           exit 1

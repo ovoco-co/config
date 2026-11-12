@@ -360,27 +360,6 @@ steps:
     displayName: Build trace metrics, reports, and quality gates
     workingDirectory: $(Build.SourcesDirectory)
 
-  # Links the pull request to the Feature its source branch is linked to. A pull
-  # request that already links one is left alone, and one whose branches name
-  # none is reported. The build's own token writes the link, so the project's
-  # build service needs "Edit work items in this node" on the area the Features
-  # are in.
-  - powershell: |
-      $ErrorActionPreference = 'Stop'
-      $env:ATC_ADO_COLLECTION_URL = ("$(Build.Repository.Uri)" -replace '/_git/.*$', '') -replace '/[^/]*$', ''
-      $env:ATC_PULL_REQUEST_ID = "$env:SYSTEM_PULLREQUEST_PULLREQUESTID"
-      $env:ATC_SOURCE_BRANCH = "$env:SYSTEM_PULLREQUEST_SOURCEBRANCH"
-      $env:ATC_TARGET_BRANCH = "$env:SYSTEM_PULLREQUEST_TARGETBRANCH"
-      & "$(atcVenv)\Scripts\python.exe" -m lab.links.link_change_request
-      exit $LASTEXITCODE
-    displayName: Link the pull request to its Feature
-    condition: succeededOrFailed()
-    workingDirectory: $(Build.SourcesDirectory)
-    env:
-      ATC_ADO_PROJECT: $(System.TeamProject)
-      ATC_ADO_REPOSITORY_ID: $(Build.Repository.ID)
-      ATC_ADO_TOKEN: $(System.AccessToken)
-
   # Posts the gate outcome to the pull request as a status. Outside a pull
   # request build the pull request's id is empty and the plugin posts nothing.
   # The build's own token posts it, so the project's build service needs
