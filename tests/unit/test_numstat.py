@@ -173,3 +173,23 @@ def test_the_diff_of_a_commit_whose_parent_the_clone_cannot_get_is_none(
     )
     git(clone, "remote", "set-url", "origin", str(tmp_path / "gone"))
     assert numstat.shown(clone, third, None, ["notes.txt"]) is None
+
+
+def test_the_script_paths_of_a_folder_give_the_diff_of_its_sql_files_alone(tmp_path: Path) -> None:
+    from cmkit.release import design
+
+    folder = tmp_path / "repo"
+    (folder / "db" / "tables").mkdir(parents=True)
+    git(folder, "init", "-q", "-b", "main")
+    (folder / "db" / "keep.sql").write_text("select 0;\n")
+    first = commit(folder, "start")
+    (folder / "db" / "tables" / "route.SQL").write_text("create table route (id int);\n")
+    (folder / "db" / "notes.txt").write_text("create table note (id int);\n")
+    (folder / "other.sql").write_text("create table other (id int);\n")
+    second = commit(folder, "scripts")
+    assert first != second
+    paths = design.script_paths(["db/"])
+    assert paths == [":(glob,icase)db/**/*.sql"]
+    shown = numstat.shown(folder, second, None, paths)
+    assert shown is not None and "create table route" in shown
+    assert "notes.txt" not in shown and "other.sql" not in shown

@@ -14,11 +14,11 @@ Print an iteration's work metrics from the warehouse and get them as files. The 
 This section needs the following.
 
 - The iteration's first and last days set on the server. A project administrator sets them in the project's settings, under Boards, then Project configuration, then Iterations, and that page shows them. An iteration with no days has no metrics.
-- The rights and the token the loads need, which Work Item Load on [Records](Records.md), Warehouse on [Reports](Reports.md), and Warehouse on [Reports](Reports.md) give.
+- The rights and the token the loads need, which Work Item Load on [Records](Records.md) and Warehouse on [Reports](Reports.md) give.
 
 ### Warehouse Update
 
-Load the work items, export the records, and load the facts into the warehouse, so the metrics read the work items as they stand. Work Item Load on [Records](Records.md) gives the first. Warehouse on [Reports](Reports.md) gives the second, with the `iteration` type it names, since the metrics read the iterations' days from it. Warehouse on [Reports](Reports.md) gives the third. The metrics read only the facts, so the dimension load is not needed for them. Run the three each time, since a work item can change on the server at any time.
+Load the work items, export the records, and load the facts into the warehouse, so the metrics read the work items as they stand. Work Item Load on [Records](Records.md) gives the first. Record Export under Warehouse on [Reports](Reports.md) gives the second, with the `iteration` type it names, since the metrics read the iterations' days from it. Facts under Warehouse on that page gives the third. The metrics read only the facts, so the dimension load is not needed for them. Run the three each time, since a work item can change on the server at any time.
 
 ### Iteration
 
@@ -78,6 +78,8 @@ The first line names the period and the iterations whose days overlap it. The me
 
 Read the work items the data checks name, and correct them on the server where the team agrees. A line `Finished with no points, counted as 0` names a finished work item with no story points. A line `Finished defects with no severity, counted apart` names a finished Bug with no severity. A line `Finished with no move into a started state, timed from the first revision` names a work item that went to a finished state with no step through a started one. After a correction, run the loads again, then the metrics. A line `Added to the scope after the first day` names the work items that joined the iteration on a later day, which is what the team reads in the burndown, and needs no correction. A line `Past the 85th percentile of cycle time` names the work items that took longest, which the team lead reads for waits, and needs no correction either.
 
+### Result
+
 The folder `output/reports` in the workspace folder has a file for each table of the run. Their names start with `status-metrics-`, `status-metrics-days-`, and `status-metrics-items-`, then the time of the run. Open one in a spreadsheet or a reporting tool. Its last column, `As of`, gives the time of the warehouse's facts load the figures read.
 
 The command exits 0 when no data check names a finished work item. It exits 1 when one names a work item with no points, a defect with no severity, or a work item with no start, so a scheduled job can report it. A work item added to the scope leaves the exit as it is. It exits 2 when it cannot count, with the message in the Troubleshooting table. An area path that matches no work item gives `Members: 0` on the second line and exits 0, so check that line when a scheduled job runs the command.
@@ -92,7 +94,7 @@ This section needs the following.
 
 - The iteration's first and last days set on the server. See Work Metrics.
 - The kit set up to read ATC. See ATC Runs on [Change Control](Change-Control.md). Without ATC runs in the store, the build health and the coverage read `none`.
-- The rights and the token the loads need, which Branch List on [Change Control](Change-Control.md), Warehouse on [Reports](Reports.md), and Warehouse on [Reports](Reports.md) give.
+- The rights and the token the loads need, which Branch List on [Change Control](Change-Control.md) and Warehouse on [Reports](Reports.md) give.
 
 ### Warehouse Update
 
@@ -173,6 +175,8 @@ Take the lines the data checks print to their owners.
 
 A line `Failed:` gives a failed build and the hours until the branch passed again, and a line `Past the 85th percentile of review time` names the pull requests that took longest. They are for the owners to read, and call for no correction.
 
+### Result
+
 The folder `output/reports` in the workspace folder has a file whose name starts with `status-engineering-`, then the time of the run. Open it in a spreadsheet or a reporting tool. Its last column, `As of`, gives the time of the warehouse's facts load the figures read.
 
 The command exits 0 when each pull request completed into an integration branch had another person's review and each failed build was restored. It exits 1 when a pull request was completed without another person's review, or a failed build has no later passed build, so a scheduled job can report it. It exits 2 when it cannot count, with the message in the Troubleshooting table.
@@ -195,8 +199,8 @@ Check the warehouse's tables. See Increment Reports. A warehouse built by an ear
 Load the records the metrics read, export them, and load the facts into the warehouse, so the metrics read them as they stand.
 
 - The tag load reads the releases. Release Audit on [Releases](Releases.md) gives it.
-- The install load reads the install reports. Site Comparison on [Sites](Sites.md) gives it under Increment Reports and Site Comparison on Sites.
-- The submissions load reads the submissions sheet with the customer's decisions. Deliverables on [Documents](Documents.md) gives it under Increment Reports.
+- The install load reads the install reports. See Load under Site Comparison on [Sites](Sites.md).
+- The submissions load reads the submissions sheet with the customer's decisions. See Submissions Load under Deliverables on [Documents](Documents.md).
 - The work items load reads the defects and the release each was found in, and the iterations' days. Work Item Load on [Records](Records.md) gives it.
 - The export writes the records, with the `iteration`, `tag`, and `submission` types that Warehouse on [Reports](Reports.md) names among the rest.
 - The facts load reads the export. Warehouse on [Reports](Reports.md) gives it.
@@ -248,6 +252,8 @@ Take the lines the data checks print to their owners.
 
 After a correction, run the loads again, then the metrics. See Work Metrics.
 
+### Result
+
 The folder `output/reports` in the workspace folder has a file whose name starts with `status-delivery-`, then the time of the run. Open it in a spreadsheet or a reporting tool. Its last column, `As of`, gives the time of the warehouse's facts load the figures read.
 
 The command exits 0 when each submission due within the days was made on time and each deliverable's latest decision accepted it. It exits 1 when a submission is late or overdue, or a deliverable's latest decision within the days did not accept it, so a scheduled job can report it. It exits 2 when it cannot count, with the message in the Troubleshooting table.
@@ -265,12 +271,12 @@ This section needs the following.
 
 ### Warehouse Update
 
-Check the warehouse's tables. See Increment Reports. A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`. See that page.
+Check the warehouse's tables. See Increment Reports. A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`. See Tables Built under Warehouse Tables on [CM Database](../Configuration/CM-Database.md).
 
 Load the records the metrics read, export them, and load the facts into the warehouse, so the metrics read them as they stand.
 
 - The tag load reads the releases. Release Audit on [Releases](Releases.md) gives it.
-- The scans load reads each release's scan results. Scans And Promotion on [Releases](Releases.md) gives it under Increment Reports and Scans And Promotion on Releases.
+- The scans load reads each release's scan results. See Scans Sheet and SARIF Files under Scans And Promotion on [Releases](Releases.md).
 - The design load and the design audit read each release's database design and its findings, where the team keeps a design database. Design Comparison on [Database Designs](Database-Designs.md) and Design Audit on [Database Designs](Database-Designs.md) give them.
 - The expected sheet and the install load read what each site system should run and what it runs. Expected Installs on [Sites](Sites.md) and Site Comparison on [Sites](Sites.md) give them.
 - The work items load reads the iterations' days. Work Item Load on [Records](Records.md) gives it.
@@ -324,6 +330,8 @@ Take the lines the data checks print to their owners.
 - A line `Not at the expected release:` names a site system that runs another release, or none. Give it to the field service lead, who reads the site comparison for the updates as well.
 
 After a correction, run the loads again, then the metrics. See Work Metrics.
+
+### Result
 
 The folder `output/reports` in the workspace folder has a file whose name starts with `status-release-quality-`, then the time of the run. Open it in a spreadsheet or a reporting tool. Its last column, `As of`, gives the time of the warehouse's facts load the figures read.
 
@@ -412,18 +420,22 @@ cm status commitment --pi <increment> --area '<area-path>'
 
 Read the Features the data checks name, and correct them on the server where the team agrees. A line `States no increment, out of the totals` names a Feature in the increment's iteration whose increment field is empty. Open the Feature on the server, type the increment the planning agreed in its increment field, such as Planned Program Increment, and select Save. A line `No category, out of the totals` names a Feature whose change request type the `intake.categories` section does not map. Set its type in the Feature's change request type field, such as CR Type, and save it, or add the type to the section. After a correction, run the loads again, with no `--reload`, then the report. See Work Metrics. A line `Taken on after planning` names the Features in the iteration that name another increment, and a line `Increment changed after the first day` names committed Features whose field was changed after planning. Neither needs a correction, and the team lead reads both beside the figures. A committed Feature with no children counts 0 points planned, now, and done, so a row of zeros is a Feature whose work the team has not broken down yet.
 
+### Commitment Result
+
 The folder `output/reports` in the workspace folder has a file for each table of the run. Their names start with `status-commitment-figures-` and `status-commitment-`, then the time of the run. Its last column, `As of`, gives the time of the warehouse's facts load the figures read.
 
 The command exits 0 when every Feature in the increment's iteration names an increment and has a category. It exits 1 when one names no increment, or has no category, so a scheduled job can report it. A Feature moved out, a Feature taken on after planning, and a changed increment field leave the exit as it is. It exits 2 when it cannot count, with the message in the Troubleshooting table.
 
 Run the command again on the same warehouse and the figures are the same. The warehouse keeps each revision of a work item, so an increment that ended reads the same after later changes to its Features.
 
+### PI Predictability
+
 Load the release train's PI objectives into the store, and read each team's predictability, the business value it achieved over the value it planned, from the warehouse. The configuration management lead loads the sheet after each increment's planning, with the planned values, and again at the increment's end, with the values the business owners gave each objective. The release train engineer and each team lead read the predictability at the end, and the lead gives the file to the product owner and the customer. [Work Metrics](../Reference/Work-Metrics.md) gives the rule under PI Predictability, and [Reports](../Reference/Reports.md) explains the lines and columns under PI Predictability Report.
 
 This section needs the following.
 
 - The release train's objectives sheet for the increment, a CSV file whose layout [Status Files](../Reference/Status-Files.md) gives under Objectives Sheet. `<sheet>` on this page is its path.
-- The warehouse's tables built, and the terminal set up for the warehouse. See Work Metrics.
+- The warehouse's tables built, and the terminal set up for the warehouse. See Before You Begin.
 - The increment in the settings file's `work_tracking.increments` section with its iteration path, and its iteration's days set on the server. The predictability names the objectives with no achieved value once that iteration's last day passed.
 
 ### Objectives Sheet
@@ -501,6 +513,8 @@ cm status predictability --pi <increment> --area '<area-path>'
 ```
 
 The table has the team's row, the rows of the teams under it, and the program's row for those teams together.
+
+### Predictability Result
 
 The folder `output/reports` in the workspace folder has a file whose name starts with `status-predictability-`, then the time of the run. Its last column, `As of`, gives the time of the warehouse's facts load.
 
@@ -594,11 +608,15 @@ Read the problems the data checks name, and correct them on the server where the
 
 Open the problem on the server, set the field as the form names it, and select Save. After a correction, run the loads again, with no `--reload`, then the reports.
 
+### Problem Report Result
+
 The folder `output/reports` in the workspace folder has a file for each table of the runs. Their names start with `status-problems-figures-`, `status-problems-`, and `status-pareto-`, then the time of the run. Each file's last column, `As of`, gives the time of the warehouse's facts load the figures read.
 
 `cm status problems` exits 0 when each problem has a Board Priority and a found in release, and 1 when one lacks either. `cm status pareto` exits 0 when each problem it counts has a Cause, and 1 when one has none. Either exits 2 when it cannot read the warehouse, with the message in the Troubleshooting table.
 
 A problem's `Fixed in` column names the earliest release whose tag reaches a commit that a completed pull request linked to the problem, or to one of its children, brought. A problem no release delivers yet has it empty. An open problem with a `Fixed in` release has a fix in that release and is not closed on the server. Have the team verify the fix in that release, and close the problem where the fix works, or reopen the work where it does not.
+
+### Problem Screening
 
 Screen the open problems the way the project plan requires, from the warehouse, and get the screenings as files. One screening names each non-conformance: a problem of Board Priority 1 in a release a site system runs. The other names each problem whose Cause recurs often enough to need a corrective action. Software Quality Assurance or the configuration management lead does this each month, and takes the problems that screen `yes` to the board. [Work Metrics](../Reference/Work-Metrics.md) gives the rules under Problem Screening, and [Reports](../Reference/Reports.md) explains the lines and columns under Problem Screening Report.
 
@@ -658,6 +676,8 @@ Read the screenings. A non-conformance reads `yes` where the problem has Board P
 
 Supply the inputs an `undetermined` screening names, and screen again. A reason names every input the screening lacks, divided by semicolons, so one round of corrections settles it. `No Board Priority`, `No found in release`, and `No Cause` name a field to set on the problem. See Problem Reports. `Its found in release, <release>, names no Version` means the CM database has no Version of that name. Correct the problem's Found In Release field to the Version's name, or have the Version added to the CMDB. `Its fixed in release, <tag>, names no Version` means the release tag that delivers the fix is not a Version's name. Have the Version added under the tag's name, since the screening cannot tell whether the fix shipped. `No install in the warehouse` means the store has no install record, so load the install reports. After a correction, run the loads again, then the screening.
 
+### Screening Result
+
 The folder `output/reports` in the workspace folder has a file for each table of the run. Their names start with `status-screening-figures-` and `status-screening-`, then the time of the run. Each file's last column, `As of`, gives the time of the warehouse's facts load the screenings read.
 
 The command exits 0 when every screening reads `no`, and 1 when one reads `yes` or `undetermined`, so a scheduled job can report it. It exits 2 when it cannot read the warehouse or `--since` is not a day, with the message in the Troubleshooting table.
@@ -667,47 +687,38 @@ The command exits 0 when every screening reads `no`, and 1 when one reads `yes` 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [CM Database](../Configuration/CM-Database.md). |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Work Metrics. |
+| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Facts under Warehouse on [Reports](Reports.md). |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `Iteration <iteration-path> is not in the warehouse's dim_iteration` | The path is misspelled, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |
 | `Iteration <iteration-path> has no start or finish day; set its days on the server, then load the work items, export them, and load the warehouse again` | The iteration has no days on the server | Have a project administrator set its days, then run Warehouse Update again |
 | `--period has to be two days, YYYY-MM-DD:YYYY-MM-DD`, or `--period has to start on or before the day it ends` | The period is written another way, or its days are the wrong way round | Write the first day, a colon, and the last day |
-| `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Check the days, or set the iterations' days on the server and run Warehouse Update again |
+| `No iteration with days overlaps <from> to <to>` | No iteration of the project in the warehouse has days that fall in the period | Check the days. Or have the project administrator set the iterations' days on the server, then run Warehouse Update again |
 | `The warehouse's last facts load, <time>, is before <from>`, where `<from>` is the first day of the iteration or the period | The iteration, or a period that overlaps an iteration with days, starts after the last facts load | Load the facts again on or after the first day |
 | `Members: 0` on the second line | No work item is in the iteration and the area at the end of its last day | Check the area path's spelling against a work item's Area field |
-| `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Check the days, or set the iterations' days on the server and run the loads again |
-| `The warehouse's last facts load, <time>, is before <from>`, where `<from>` is the first day of the iteration or the period | The iteration or the period starts after the last facts load | Load the facts again on or after the first day |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the tables the metrics read | Check and build the tables. See Engineering Metrics. |
-| `Iteration <iteration-path> has no start or finish day; set its days on the server, then load the work items, export them, and load the warehouse again` | The iteration has no days on the server | Have a project administrator set them, then run the loads again |
+| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks tables or columns the metrics read | Check and build the tables. See Warehouse Update under Increment Reports. |
 | `Repository <repository> is not in the settings file's code section` | The name is misspelled, or the repository is not one the settings file names | Type a repository the `code` section names |
 | Every peer review row reads `none` though pull requests were completed | The export had no `pull_request` file, so the warehouse's table was left as it was | Export with the types Warehouse Update names, and load the facts again |
 | Every build health row reads `none` though ATC ran | The runs were not collected, or the export had no `atc_run` file | Collect, export with the types Warehouse Update names, and load the facts again |
 | `Settings file names no release.types; add them as the manual gives` | The settings file has no `release.types` section | Add it. See Release Tag on [Releases](Releases.md). |
-| `No iteration with days overlaps <from> to <to>` | No iteration in the warehouse has days that fall in the period | Set the iterations' days on the server, then run the loads again |
 | Every release row reads `none` though releases were tagged | The export had no `tag` file, or no tag matches a form in `release.types` | Export with the types Warehouse Update names, and load the facts again. Check the forms against the tags `cm release list` lists |
 | Every deliverable row reads `none` though deliverables were due | The export had no `submission` file | Export with the types Warehouse Update names, and load the facts again |
-| `No iteration with days overlaps <from> to <to>` | No iteration of the project has days that fall in the period | Have the project administrator set the iterations' days on the server, then run the loads again |
 | Every scan coverage row reads `0.000` though the releases were scanned | The export had no `release_scan` file, so the warehouse's table was left as it was | Export with the types Warehouse Update names, and load the facts again |
 | Every sites row reads `none` though the expected sheet is loaded | The export had no `site_expected` file | Export with the types Warehouse Update names, and load the facts again |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the columns the commitment reads | Check and build the tables. See Engineering Metrics. |
 | `Iteration <increment-iteration-path> of increment <increment> is not in the warehouse's dim_iteration` | The path in the `work_tracking.increments` section is misspelled, has the extra `Iteration` level the project's settings page shows, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |
 | `Iteration <increment-iteration-path> of increment <increment> has no start or finish day` | The increment's iteration has no days on the server | Have a project administrator set its days, then run Warehouse Update again |
 | `The warehouse's last facts load, <time>, is before`, then the increment's first day | The increment starts after the last facts load | Load the facts again on or after the increment's first day |
 | The first line reads `no iteration` | The `work_tracking.increments` section has no line for the increment, or names it with another spelling | Add the line. See Increment Reports. |
-| Every Feature reads `states no increment` | The load has not read the increment field, or the field's reference name is misspelled | Check the name with `cm record fields Feature`, then load with `--reload`. See Work Metrics. |
+| Every Feature reads `states no increment` | The load has not read the increment field, or the field's reference name is misspelled | Check the name with `cm record fields Feature`, then load with `--reload`. See Warehouse Update under Increment Reports. |
 | `<sheet> has no <column> column` | The sheet's first row lacks a column the load needs | Add the column. See [Status Files](../Reference/Status-Files.md). |
 | `No file: <sheet>` | The path is misspelled | Give the sheet's path |
 | `Give the objectives sheet: cm record load objectives <sheet>` | No sheet was given | Give the sheet's path after `objectives` |
 | `The warehouse has no objectives of <increment>; load the sheet with cm record load objectives, export the records, and load the facts` | The objectives are not in the warehouse, or the name differs from the sheet's | Load and export as the steps give, and type the increment as the sheet gives it |
 | `fact_pi_objective: left as it was, since the export has no pi_objective records`, from the facts load | The export left out the `pi_objective` type | Export again with it, then load the facts |
 | No line names an objective with no achieved value though the increment ended | The settings file names no iteration for the increment, or its iteration has no last day | Add the increment's line to the `work_tracking.increments` section, or set the iteration's days on the server, then load the work items and the warehouse again |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Problem Reports. |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check`, from the facts load | The warehouse lacks the columns or the table the problem reports read | Check and build the tables. See Engineering Metrics. |
 | `fact_work_item_release: left as it was, since the export has no work_item_release records`, from the facts load | The export left out the `work_item_release` type | Export again with the types Warehouse on [Reports](Reports.md) names, then load the facts |
 | Every problem has an empty `Fixed in` column | The tag load has not run since the code load, or the export left out `work_item_release` | Run the tag load after the code load, then export and load the facts again |
 | Every problem reads `No Board Priority` | The load has not read the field, or the field's reference name differs | Check the name with `cm record fields Bug`, then load with `--reload`. See Problem Reports. |
 | `Duplicates of work items absent from the store`, from the work item load | A problem is marked a Duplicate of a work item outside the project, or one the load did not read | Check the link on the server. The problem is still left out of the reports |
-| `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Problem Reports. |
 | `--since has to be a day, YYYY-MM-DD` | The day is written another way | Write the year, the month, and the day, divided by hyphens |
 | The figure `Site systems with an install` reads 0, and each screening at Board Priority 1 names `No install in the warehouse` | The store has no install record, or the export left out the `install` type | Load the install reports, then export with the types Warehouse on [Reports](Reports.md) names, and load the facts |
 | A problem reads `In no release a site system runs` though a site system runs its release | The install report names the release another way than the Version, or the problem's fixed in release names a Version at or before the one installed | Check the release's name in the install record against the Version's name, and the problem's fixed in release |

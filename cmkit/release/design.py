@@ -74,6 +74,15 @@ class Difference:
     delivered: str
 
 
+def script_paths(folders: Sequence[str]) -> list[str]:
+    """Return the Git paths of the script files under the folders.
+
+    Outcomes: for each folder, the files under it at any depth whose names end in .sql,
+    whatever the capitals of the ending; a file with another ending is no script.
+    """
+    return [f":(glob,icase){folder.strip('/')}/**/*.sql" for folder in folders]
+
+
 def _named(schema: str | None, name: str | None) -> str:
     return "" if name is None else name if schema in (None, "dbo") else f"{schema}.{name}"
 

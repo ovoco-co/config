@@ -48,7 +48,7 @@ Load the sheet that says which component a file belongs to, and add a line for a
 This section needs the following.
 
 - The kit installed on your computer, with its environment active in your terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. Record Store on [Records](Records.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - These commands need no token.
 - For Components Of A Change, the record loaded. See Excerpt. Those loads need a token.
 - The names of the product's components and interfaces, as the architecture model spells them.
@@ -70,9 +70,27 @@ Where the project has several repositories, one pattern can fit a folder in each
 
 The kit has no value that means no component, and a file that fits no row reads as unmapped on each change that touches it. Give the files outside the product a row whose component names what they are, such as `Pipeline And Kit Files`. Those files are the pipeline definitions, the ATC and kit configuration, and the decisions file. The component is then listed on each change that touches them. The team lead marks it as not affected where the change's product work is elsewhere. The systems engineering lead passes it over, since the model has no such component.
 
+### Dry Run
+
+Save the sheet as a CSV file. To try the sheet before it replaces the map, load it with `--dry-run`. `<map-file>` is the path of that file.
+
+PowerShell:
+
+```powershell
+cm excerpt map <map-file> --dry-run
+```
+
+Bash:
+
+```bash
+cm excerpt map <map-file> --dry-run
+```
+
+The kit prints the report and leaves the store unchanged.
+
 ### Map Load
 
-Save the sheet as a CSV file, and load it. `<map-file>` is the path of that file.
+Load the sheet.
 
 PowerShell:
 
@@ -132,20 +150,6 @@ cm excerpt components <change-id>
 The `Unmapped files` line reads `none`. This is the command the configuration management lead runs on Excerpt. It records the change's component list as produced and writes the names file, so tell the lead you ran it. The lead takes the list to the team lead, and then to the systems engineering lead. See Excerpt.
 
 The sheet is the whole map. A row you delete from the sheet leaves the store at the next load, and the files it covered then fall to a later row or become unmapped. The interfaces sheet is the whole list of interfaces the same way, so an interface you add by hand to the exchange's sheet leaves the store at the next load of a fresh write. An interface spelled otherwise in the exchange's sheet is a second interface. A sheet with a skipped row, or with no rows, is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was.
-
-To try a sheet before it replaces the map, add `--dry-run` to the load. The kit prints the report and leaves the store unchanged.
-
-PowerShell:
-
-```powershell
-cm excerpt map <map-file> --dry-run
-```
-
-Bash:
-
-```bash
-cm excerpt map <map-file> --dry-run
-```
 
 ## Excerpt
 
@@ -219,7 +223,7 @@ Bash:
 cm excerpt components <change-id>
 ```
 
-The kit prints a table with a row for a component, with the count of files the change touched in it, then a row for an interface that has one of those components on either side. The table's `Note` column is empty until a component is marked, and then reads `not affected:`, the team lead's reason, and the team lead's name in brackets. Under the table, the `Unmapped files` line reads `none`, and the `File` line gives the path of the names file.
+The kit prints a table with a row for a component, with the count of files the change touched in it, then a row for an interface that has one of those components on either side. The table's `Note` column is empty until a component is marked, and then reads `not affected:`, the team lead's reason, and the team lead's name in parentheses. Under the table, the `Unmapped files` line reads `none`, and the `File` line gives the path of the names file.
 
 ### Review
 
@@ -261,7 +265,7 @@ The kit prints the table again, with the marked row's `Note` filled in, and the 
 
 Send the newest names file to the systems engineering lead, who extracts those components and interfaces from the architecture model as an excerpt. The file names an interface and not the component on each side, so send the interfaces sheet with it where the systems engineering lead needs the sides. Where the file has to cross to another network, move it. See Transfer on [Transfers](Transfers.md).
 
-`cm excerpt components` exits 0 when each file fits a pattern. It exits 1 when the `Unmapped files` line names a file. It also exits 1 with a line `Files not read for commit` for a commit of the change whose files the files load has not read. Run `cm record load files`, with `--repository <repository>` for a repository other than the default, and list the components again. Fix the map for that file, and list the components again. See File To Component Map.
+`cm excerpt components` exits 0 when each file fits a pattern. It exits 1 when the `Unmapped files` line names a file. Fix the map for that file, and list the components again. See File To Component Map. It also exits 1 with a line `Files not read for commit <commit>; run cm record load files` for a commit of the change whose files the files load has not read. Run `cm record load files`, with `--repository <repository>` for a repository other than the default, and list the components again.
 
 Before a release ships, check its changes. `<tag>` is the release's tag.
 

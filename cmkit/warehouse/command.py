@@ -304,6 +304,9 @@ FACTS = (
     ("fact_design_reading", ("release", "database", "side")),
     ("fact_site_expected", ("site", "system")),
 )
+# A pull request's review is worked out from its votes, so an export with the pull requests
+# and without the votes would read each review as no approval.
+VOTES = "pull_request_vote"
 OPTIONAL_FACTS = {
     "fact_work_item_release": "work_item_release",
     "fact_pi_objective": "pi_objective",
@@ -397,6 +400,9 @@ def load_facts(
             for table, identity in FACTS:
                 if OPTIONAL_FACTS.get(table) in read.absent:
                     left.append((table, OPTIONAL_FACTS[table]))
+                    continue
+                if table == "fact_pull_request" and VOTES in read.absent:
+                    left.append((table, VOTES))
                     continue
                 found_rows = made[table]
                 held = (

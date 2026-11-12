@@ -707,7 +707,10 @@ def design_audits(
         token = environ.get(settings.token_variable, "")
         header = "Authorization: Basic " + base64.b64encode(f":{token}".encode()).decode()
         asked, data = design.requested(
-            commits, lambda c: numstat.shown(clone, c, header if token else None, folders)
+            commits,
+            lambda c: numstat.shown(
+                clone, c, header if token else None, design.script_paths(folders)
+            ),
         )
         found = design.audited(before, after, asked, data)
         at = _now()

@@ -16,7 +16,7 @@ docs/*,Documentation
 | Column | Contents |
 | --- | --- |
 | `Pattern` | The path of a file in the repository, with forward slashes and without a leading slash. A `*` stands for any run of characters, slashes among them |
-| `Component` | The component's name, as the architecture model spells it. Files outside the product, such as the pipeline definitions, take a name the team chooses, such as `Pipeline And Kit Files`. File To Component Map on [Model Excerpts](../User-Guide/Model-Excerpts.md) explains it under File To Component Map on Model Excerpts |
+| `Component` | The component's name, as the architecture model spells it. Files outside the product, such as the pipeline definitions, take a name the team chooses, such as `Pipeline And Kit Files`. See Map Rows under File To Component Map on [Model Excerpts](../User-Guide/Model-Excerpts.md) |
 | `Repository` | The repository whose files the row is for, as the settings file spells it. The column is optional. A row with a repository fits that repository's files alone. A row with an empty cell, and each row of a sheet without the column, fits the files of each repository |
 
 The kit reads the rows from the top and takes the first whose pattern fits a file. Put a narrow pattern above a wide one, as the example does for `src/planner/route/*` and `src/planner/*`. Capital letters matter in a pattern. A `?` stands for one character, and square brackets round characters stand for one of them.

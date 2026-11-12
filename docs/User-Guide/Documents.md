@@ -6,7 +6,7 @@ Document keeps the register of controlled document revisions, their reviews, and
 
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
 - The kit installed on your computer, with its environment active in your terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. Record Store on [Records](Records.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - These commands need no token.
 
 ## Document Control
@@ -36,7 +36,7 @@ A controlled document has an identifier, and an approved revision of it is regis
 | `cm document cdrls <cdrls-file>` | Loads the CDRL list CMDB-kit's exchange writes |
 | `cm document submissions <submissions-file>` | Loads the sheet of deliverables due and submitted |
 | `cm document deliveries` | Prints the status of each deliverable of a contract, or of every contract |
-| `cm document bundle <tag>` | Builds a Git bundle of a release tag for delivery |
+| `cm document bundle <tag> --repository <clone-folder>` | Builds a Git bundle of a release tag for delivery |
 | `cm document bundles` | Lists the bundles and checks each file |
 
 The steps are under Document Revision, Deliverables, and Delivery Bundle on [Release Delivery](Release-Delivery.md). [Document Files](../Reference/Document-Files.md) shows the layout of the sheets.
@@ -127,6 +127,8 @@ The register keeps the full path of each file. Run `cm document verify` on a com
 
 A revision stays registered once loaded. So a revision you registered from a sheet of your own stays registered when the exchange's sheet is loaded without it. Where the exchange's sheet gives another approval day or approver for that revision, the load keeps the row you registered and names the revision on its `Changed` line with `(approval)`. Give the configuration management lead the approval day and approver you registered, so the CMDB matches the register.
 
+### Reviews
+
 Load the reviews of document revisions, and list the revisions with the state of their reviews. The records owner does this after a review closes in your review tool. Document Control describes the module, and [Document Files](../Reference/Document-Files.md) shows the sheet's layout.
 
 This section needs the following.
@@ -178,7 +180,7 @@ Bash:
 cm document list
 ```
 
-The kit prints one row for a registered revision, with the count of its reviews, the comments still open, and the review state. The `Reviews` column counts each row loaded for the revision, a reviewer's later row included. So a revision with two reviewers reads `3` once one of them has a later row. The `Open comments` and `Review state` columns give the state of the review.
+The kit prints one row for a registered revision, with the count of its reviewers, the comments still open, and the review state. The `Reviewers` column counts the people who reviewed the revision. A reviewer with a later row counts once, so a revision with two reviewers reads `2`. The `Open comments` and `Review state` columns give the state of the review.
 
 A revision whose reviews are complete reads `reviewed` in the `Review state` column. `cm document list` exits 0 when each row reads `reviewed`, and 1 when a row has one of the states in this table.
 
@@ -234,7 +236,7 @@ In the submissions sheet, fill in the `Submitted`, `Letter`, and `Tracking` cell
 
 ```text
 Deliverable,Document,Revision,Due,Submitted,Letter,Tracking,Decision,Decided,Decision Letter,Contract,Delivery Order
-A001,SRS-1,B,2026-10-05,2026-10-04,L-10,T-4471,approved with comments,2026-10-12,<contract>,
+A001,SRS-1,B,2026-10-05,2026-10-04,L-10,T-4471,approved with comments,2026-10-12,G-221,<contract>,
 ```
 
 `<contract>` is the contract number the CDRL sheet's `Contract` column gives. You can fill `Contract` and `Delivery Order` on every row, and the kit checks each against the CDRL list. The kit needs `Contract` where the deliverable's number is on more than one contract in the list, and `Delivery Order` where it is on more than one order of that contract. Where the number is on one CDRL, you can leave both empty, and the kit takes the contract and order from the list.
@@ -306,11 +308,13 @@ The sheet is the whole record of the deliverables. A row you delete from the she
 
 The kit works out `due` and `overdue` against the day the sheet was last loaded, by this computer's own clock, so load the sheet on the day you read the status. The `As of` line shows the load's time in UTC, then the day on this computer's clock that the statuses go by. After an evening load the UTC time can show the next day's date while that day is still today, so a deliverable due today reads `due`.
 
+### Evidence Behind A Deliverable
+
 Gather the facts that show one deliverable is ready. The kit checks whether it was submitted, whether the revision it delivers is registered and its library copy intact, and whether that revision was reviewed. It also checks that the deliverable is a CDRL on the list of its contract. The data manager or the configuration management lead does this before a deliverable is submitted and when a reader asks what stands behind one. Status Reports on [Reports](Reports.md) describes the reports, and Document Control describes the records this one reads.
 
 This section needs the following.
 
-- The revisions sheet, the reviews sheet, and the submissions sheet, loaded. Document Revision, Document Revision, and Deliverables cover them.
+- The revisions sheet, the reviews sheet, and the submissions sheet, loaded. Document Revision and Deliverables cover them.
 - The deliverable's identifier, as the submissions sheet spells it, and its contract where the identifier is on more than one contract. The CDRL sheet's `Contract` column gives the contract number.
 - The CDRL list, loaded. Without it the `CDRL` row reads `not checked`.
 
@@ -330,7 +334,7 @@ Bash:
 cm status evidence <deliverable>
 ```
 
-The kit reads the deliverable on the contract the settings file names under `[document]`, or on any contract where it names none. The first line reads `Deliverable` and the identifier, with its contract and delivery order where the submission has them. It ends with the time of the submissions load, in UTC. The `Submission` row judges a due day against the day of that load on this computer's clock. Where the computer is not on UTC, the date in the first line can be a day off from that day. The table has one row for each piece of the evidence, with its state and a detail. The Check section lists the rows. The last line reads `Evidence:`, then the path of the file the kit wrote.
+The kit reads the deliverable on the contract the settings file names under `[document]`, or on any contract where it names none. The first line reads `Deliverable` and the identifier, with its contract and delivery order where the submission has them. It ends with the time of the submissions load, in UTC. The `Submission` row judges a due day against the day of that load on this computer's clock. Where the computer is not on UTC, the date in the first line can be a day off from that day. The table has one row for each piece of the evidence, with its state and a detail. The table under Evidence File lists the rows. The last line reads `Evidence:`, then the path of the file the kit wrote.
 
 For a deliverable on another contract, add `--contract <contract>`, where `<contract>` is that contract's number.
 
@@ -348,7 +352,7 @@ cm status evidence <deliverable> --contract <contract>
 
 ### Gaps
 
-Where a row shows a gap, close it with the task the table in the Check section names, and assemble the evidence again.
+Where a row shows a gap, close it with the task the table under Evidence File names, and assemble the evidence again.
 
 ### Evidence File
 
@@ -395,6 +399,5 @@ Where a deliverable has more than one due day on the sheet, the kit reports the 
 | `Skipped: line 2 (a Decision Letter with no Decision)` | The government's letter is filled in with no decision | Fill in `Decision` and `Decided` from the letter |
 | `CDRL list: not loaded; deliverables not checked` | The CDRL list has not been loaded | Load it with `cm document cdrls <cdrls-file>` |
 | `Deliverable <deliverable> is not in the submissions` | The identifier is misspelled, the sheet lacks the deliverable, or the deliverable is on another contract than the one the settings file or `--contract` names | Copy the identifier and its contract from `cm document deliveries --contract all` |
-| `No submissions load has run; run cm document submissions <file>` | The submissions sheet has not been loaded | Load the sheet |
 | `Deliverable <deliverable> is on <contract> <order> and <contract> <order>; give --contract` | The identifier is on more than one contract in the submissions, and the settings file names no contract, or `--contract all` was given | Add `--contract <contract>` |
 | `Deliverable <deliverable> is on <contract> <order> and <contract> <order>; give --order` | The identifier is on two delivery orders of the contract | Add `--order <order>`, where `<order>` is the delivery order's number |

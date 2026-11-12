@@ -5,10 +5,7 @@ Produce the trace reports of a release from what ATC found in the release's buil
 ## Before You Begin
 
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
-
-This section needs the following.
-
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads and for the list of fields under Trace Reports. Work Item Load on [Records](Records.md) shows how to set the variable. The collect and the report commands read no server and need no token.
+- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads and for the list of fields under Requirement Field. Work Item Load on [Records](Records.md) shows how to set the variable. The collect and the report commands read no server and need no token.
 - The release's tag on the server. See Release Tag on [Releases](Releases.md).
 - A build of the integration branch, on the commit the tag marks, that ran ATC and stored its run. The build of a pull request does not count, since it examined the merge and not the branch.
 - The work item field your team names a work item's requirements in, by its reference name on the server.
@@ -157,7 +154,7 @@ EOF
 
 The command prints no line, and the file ends with the lines of the block. The empty first line of the block starts the added lines on a line of their own where the file's last line has no line end. In PowerShell the line `'@` has to start at the left edge, with no space before it.
 
-In Windows PowerShell use `Add-Content -Encoding UTF8` and not `>>` or `Out-File -Append`. Those two add the lines in another encoding, and the kit then refuses the file as not valid TOML. [Workspaces](../Installation/Workspaces.md) says the same of the command that writes the file.
+In Windows PowerShell use `Add-Content -Encoding UTF8` and not `>>` or `Out-File -Append`. Those two add the lines in another encoding, and the kit then refuses the file as not valid TOML.
 
 ## Reports
 
@@ -373,7 +370,7 @@ cm status requirement-changes <tag>
 
 The load prints its report, with `commit_scan` and `commit_file` on its `New` line. The second line of the check starts with the tag and counts the requirement files the release changed, the files changed under no change request, the change requests the release installs, and those not in the run. The kit prints the table `Requirement Files Changed`, then the table `Change Requests Of The Release`, each with its file. [Reports](../Reference/Reports.md) explains the columns under Requirement Changes.
 
-The command exits 1 while a file reads `no change request` or a change request reads `not in the run`. Requirement Changes says who gets each row.
+The command exits 1 while a file reads `no change request` or a change request reads `not in the run`. Requirement Change Rows says who gets each row.
 
 ## Report Findings
 

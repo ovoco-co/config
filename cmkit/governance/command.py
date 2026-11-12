@@ -211,7 +211,17 @@ def controls(
         lambda: control.record(settings, settings.folder, day, by, reason, now(), dry_run, plan),
     )
     line = f"{branch} is controlled from {day}, decided by {by}"
-    return 0, "\n".join([line, *([DRY] if dry_run else [])])
+    standing = _guard(settings, lambda: control.current_commit(settings.folder, branch))
+    stays = (
+        [
+            f"{branch} stays controlled from commit {str(standing['Commit'])[:8]}, which"
+            " takes the place of a day; the day is recorded and does not change how the branch"
+            " reads"
+        ]
+        if standing
+        else []
+    )
+    return 0, "\n".join([line, *stays, *([DRY] if dry_run else [])])
 
 
 def _branch(settings: settings_module.Settings) -> str:

@@ -360,7 +360,7 @@ The section name is `service`. `cm service requests` needs the `request_type`, `
 | Line | Value |
 | --- | --- |
 | `request_type` | The work item type you use for a service request. Capital letters do not matter in a type's name |
-| `change_type` | The work item type you use for a change to a service. The kit reads its approval from the state the `approved_state` line names, so the type needs that state. The kit reads each work item of the type as a service change, with or without a service named, so a type of its own keeps the team's other work off the list |
+| `change_type` | The work item type you use for a change to a service. The kit reads its approval from the state the `approved_state` line names, so the type needs that state. The kit reads a work item of the type as a service change where its service field is filled |
 | `service_field` | The reference name of the work item field that names the service, such as `Custom.Service` |
 | `change_field` | The reference name of the field that names the service on a service change, where that type uses another field than the request type does. This line is optional. Without it, the kit reads `service_field` on both types |
 | `board` | The names of the change board's members, as the server shows them. This line is optional. With it, the kit flags a service change that a person off the line moved into the approved state. Where a process rule limits that move to the product owners' group, put the board's members in that group too, so they make the move themselves. See Approved State on [Server Requirements](Server-Requirements.md). |

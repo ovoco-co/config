@@ -1561,3 +1561,25 @@ def test_a_facts_load_of_an_export_without_iteration_records_leaves_the_iteratio
         "dim_iteration: left as it was, since the export has no iteration records"
         in text.splitlines()
     )
+
+
+def test_a_facts_load_leaves_the_pull_requests_as_they_were_where_the_export_lacks_their_votes(
+    found: settings.Settings, server: Server, tmp_path: Path
+) -> None:
+    from cmkit.record import export as record_export
+
+    source = written_export(tmp_path)
+    record_export.write(
+        tmp_path,
+        source,
+        ["work_item", "work_item_state", "install", "pull_request"],
+        "Demo",
+        "south",
+    )
+    text = command.load_facts(found, source, False, SECRET)[1]
+    lines = text.splitlines()
+    assert (
+        "fact_pull_request: left as it was, since the export has no pull_request_vote records"
+        in lines
+    )
+    assert not [line for line in lines if line.startswith("fact_pull_request: ") and "read" in line]

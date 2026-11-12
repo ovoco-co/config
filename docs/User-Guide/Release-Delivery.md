@@ -8,7 +8,7 @@ This chapter delivers a release once its audit lets it go out. The configuration
 
 ## Media
 
-Record the files of a release's media with a hash of each, put the release in the definitive media library, and check each copy against the record before it ships. The configuration management lead does this when the build engineer names the media folder. A hash is a SHA-256 checksum, a short value worked out from a file's contents. Release Kinds on [Releases](Releases.md) describes the module, Release Kinds on [Releases](Releases.md) lays out the folders, and Delivery Bundle covers the bundle of the source, which goes beside the media and not in it.
+Record the files of a release's media with a hash of each, put the release in the definitive media library, and check each copy against the record before it ships. The configuration management lead does this when the build engineer names the media folder. A hash is a SHA-256 checksum, a short value worked out from a file's contents. Release Kinds on [Releases](Releases.md) describes the module, and lays out the folders under Folders. Delivery Bundle covers the bundle of the source, which goes beside the media and not in it.
 
 This section needs the following.
 
@@ -93,7 +93,7 @@ The first line reads `Media of`, then the tag, then `recorded`, and one row for 
 
 ### Verification
 
-Tell the system verification test team where `build` is. The team installs the media on the test suite and verifies it. Make no copy until the team reports the verification. The configuration management lead records the release's Library Items in CMDB-kit, as CMDB-kit's page Record The Library gives under Record A Release. They read `Held` until the verification is reported, and the lead then writes what it found in the media item's known issues and sets the items to `Releasable`.
+Tell the system verification test team where `build` is. The team installs the media on the test suite and verifies it. Make no copy until the team reports the verification.
 
 ### Reports
 
@@ -153,6 +153,8 @@ Run the copy once for each revision. `cm document verify` checks the copy in the
 
 ### Zip
 
+Do this once the release's bill of materials, its description, and its bundle are done, where the release has them. See Software Bill Of Materials, Software Version Description, and Delivery Bundle.
+
 Make the zip of `build` that goes to the receivers, in the release's folder. `<zip-file>` is the zip's name, in the form the team's naming standard gives, ending in `.zip`. The command runs Python's own `zipfile` module, from the kit's environment.
 
 PowerShell:
@@ -187,13 +189,17 @@ Bash:
 (cd <release-folder> && sha256sum <zip-file> $(ls -d *.bundle *-lfs.tar reports/* docs/* 2>/dev/null) > SHA256SUMS.txt)
 ```
 
-The commands write the file and print no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it. See Check.
+The commands write the file and print no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it. See Media Check.
+
+### Library Items
+
+Record the release's Library Items in CMDB-kit, once the zip and `SHA256SUMS.txt` are written. CMDB-kit's command reads both. See CMDB-kit's manual, User Guide, Records, Release. The items read `Held` until the system verification test team reports the verification. Then write what the team found in the media item's known issues, and set the items to `Releasable`.
 
 ### Copies
 
 Make the copies that ship. A copy is the zip with `SHA256SUMS.txt`, the bundle and its large files where there are any, and the `reports` and `docs` folders, which go out together on a CD or by an electronic transfer.
 
-Label a CD with the release's tag and its classification marking. `MIL-HDBK-61B` paragraph 5.6.2.1.3 has the software's identifier marked on the media that contains it. Record the CD in CMDB-kit as a Transfer Media record, with the media type `Optical Disc`, as CMDB-kit's page Record The Library gives under Record A Copy That Goes Out.
+Label a CD with the release's tag and its classification marking. `MIL-HDBK-61B` paragraph 5.6.2.1.3 has the software's identifier marked on the media that contains it. Record the CD in CMDB-kit as a Transfer Media record, with the media type `Optical Disc`. See CMDB-kit's manual, User Guide, Records, Outgoing Copy.
 
 Extract the zip from the copy into a folder of its own, and check the media against the record. `<copy-folder>` is the folder or the drive the copy is on, and `<extract-folder>` is a new folder for the check, which the extract command makes. Run the commands in the workspace folder.
 
@@ -213,9 +219,7 @@ cm release verify <tag> <extract-folder>/build
 
 The extract command prints no line. The kit prints one row for a file, with its recorded hash under `Hash before`, its hash on the copy under `Hash after`, and a result. The last line reads `Result: intact`.
 
-### Files For A Transfer
-
-Where the release moves to the network it ships from, gather its files in one folder the requester can reach, named for the tag. The folder has the copy that Copies gives. Tell the requester where the folder is. Transfer on [Transfers](Transfers.md) moves that folder.
+### Media Check
 
 `cm release verify` exits 0 for `Result: intact` and 1 for `Result: differs`. A copy ships only when it reads intact.
 
@@ -243,6 +247,10 @@ Bash:
 ```bash
 (cd <copy-folder> && sha256sum -c SHA256SUMS.txt)
 ```
+
+### Files For A Transfer
+
+Where the release moves to the network it ships from, gather its files in one folder the requester can reach, named for the tag. The folder has the copy that Copies gives. Tell the requester where the folder is. Transfer on [Transfers](Transfers.md) moves that folder.
 
 ## Software Bill Of Materials
 
@@ -291,7 +299,7 @@ cm release sbom <tag> <sbom-file>
 
 ### Comparison With The Media
 
-Download the run's `media` artifact from the run's page, under Related, then the artifacts, and extract it. The download has a folder named `media` with the media's files in it, and that folder is `<media-folder>`. Record the media from it, then compare the bill of materials' files with the media. See Media.
+Download the run's `media` artifact from the run's page, under Related, then the artifacts, and extract it. The download has a folder named `media` with the media's files in it, and that folder is `<media-folder>`. Record the media from it, then compare the bill of materials' files with the media. See Media. Where the media is recorded already, leave out the first command.
 
 PowerShell:
 
@@ -431,18 +439,18 @@ The kit prints `Software Version Description of` and the tag, then a line for ea
 
 ### Review
 
-Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. See Software Version Description on [Deliverable Evidence](../Reference/Deliverable-Evidence.md). The kit keeps no record of the review, so keep the chief engineer's answer in your own note. See Chief Engineer on [Roles](../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
+Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. See the Software Version Description row on [Deliverable Evidence](../Reference/Deliverable-Evidence.md). The kit keeps no record of the review, so keep the chief engineer's answer in your own note. See Chief Engineer on [Roles](../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
 
 The folder `output/reports` has a file named `svd-`, then the tag and the time, ending in `.md`. Where the release's tag is the newest, `cm record resume` lists Software Version Description done, shown by that file's name, once the steps before it are done too. The command exits 0 when it writes the document, 1 when an input is absent, and 2 when it cannot run, with the message in the Troubleshooting table.
 
 ## Delivery Bundle
 
-Build one file with the source and its history as of a release tag, to deliver with the release. Where a release is delivered with its source, the configuration management lead does this after the release's media is recorded. See Media. The file is a Git bundle, which Git can clone from like a repository. It goes beside the media folder, and `cm document bundles` lists it with its checksum. Document Control on [Documents](Documents.md) describes the module.
+Build one file with the source and its history as of a release tag, to deliver with the release. Where a release is delivered with its source, the configuration management lead does this after the release's media is recorded. See Media. The file is a Git bundle, which Git can clone from like a repository. It goes beside the media folder, and `cm document bundles` lists it, and says whether the file still has the checksum the kit recorded. Document Control on [Documents](Documents.md) describes the module.
 
 This section needs the following.
 
 - Git on the computer.
-- A clone of the repository on the computer. Where you have none, make one with `git clone <collection>/<project>/_git/<repository> <clone-folder>`. Those three values are the `collection`, `project`, and `repository` lines of your settings file, and `<clone-folder>` is a folder that does not exist yet. The branch the clone is on does not matter, since the bundle is made from the tag.
+- A clone of the repository on the computer. Where you have none, make one with `git clone <collection>/<project>/_git/<repository> <clone-folder>`. The first two values are the `collection` and `project` lines of your settings file. The third is the repository's name, which is the `repository` line or the name of its table under `code.repositories`. `<clone-folder>` is a folder that does not exist yet. The branch the clone is on does not matter, since the bundle is made from the tag.
 - A personal access token with the scope Code (Read), for the fetch and the clone, where Git does not sign in with your Windows account, as on a Linux computer. Where Git signs in with your Windows account, you need no token. The token is in the variable the settings file's `token_variable` line names, `CM_TOKEN` unless it names another. [Server Connection](../Troubleshooting/Server-Connection.md) says under Token For Git how Git sends it.
 
 ### Tags
@@ -575,7 +583,7 @@ git -C <new-folder> lfs checkout
 
 Git prints `Checking out LFS objects`, and each large file in the new folder has its full contents. `git -C <new-folder> status` then reports no change.
 
-Without these steps, the clone in the Check section stops with `smudge filter lfs failed` on a computer that has Git Large File Storage, and leaves pointer files on one that lacks it.
+Without these steps, the clone under Result stops with `smudge filter lfs failed` on a computer that has Git Large File Storage, and leaves pointer files on one that lacks it.
 
 The archive has each large file the clone fetched, which includes the files as of the tag. A version of a file that the clone has not fetched is outside it.
 
@@ -625,7 +633,6 @@ Building the bundle of a tag again replaces the file and the record. The kit nam
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Run the tag load |
 | `No folder: <media-folder>`, or `No file in <media-folder>` | The folder path is wrong, or the folder is empty | Correct the path |
 | `No media is recorded for <tag>` | The verify command ran before the media was recorded | Record the media |
 | `No folder:`, then the path of `build` in `<extract-folder>` | The extract went to another folder, or the zip has no `build` folder | Extract the zip into `<extract-folder>`, and make the zip of `build` again where it has none |
@@ -635,7 +642,7 @@ Building the bundle of a tag again replaces the file and the record. The kit nam
 | `The file is a CycloneDX file; the kit reads SPDX 2.2 or 2.3 in JSON`, or another form after `The file is` | The file is not the bill of materials the task writes | Give the `manifest.spdx.json` file the task wrote |
 | `No build of <tag> in <project>` | The tag started no build in the settings file's project | Check that the media build's `trigger` has the tag's form, and that the tag is on the server |
 | `No completed build of <tag> kept _manifest/spdx_2.2/manifest.spdx.json`, then the builds read | The release check stopped the build before the task, or the build has no step that publishes the task's folder | Settle the release and queue the media build again on the tag, or add the publish step. See First Release and Media Build on [Pipelines](../Configuration/Pipelines.md). |
-| `Environment variable CM_TOKEN is not set`, or the variable the settings file names | The terminal has no token | Set the token. See Prerequisites. |
+| `Environment variable CM_TOKEN is not set`, or the variable the settings file names | The terminal has no token | Set the token. See [Tokens](../Installation/Tokens.md). |
 | `No bill of materials is recorded for <tag>; run cm release sbom <tag>` | The comparison reads a recorded bill of materials | Record it first |
 | `No release values are loaded for <tag>; run cm release values` | The check reads the release values sheet | Load the sheet CMDB-kit's exchange wrote |
 | `No media is recorded for <tag>; run cm release media` | The media comparison reads the media record | Record the media first |
@@ -648,7 +655,7 @@ Building the bundle of a tag again replaces the file and the record. The kit nam
 | `absent: the media; record it with cm release media` | The release's media is not recorded | Record it. See Media. |
 | `<tag> has not declared its problems; run cm release problems` | The release has not declared the problems it ships with | Declare them. See Known Problems on [Releases](Releases.md). |
 | `absent: the Proposed Fix of problem 1029`, or the Workaround, or another problem | The problem's work item has no value in the field, or the store was loaded before the value was filled in | Have the responsible engineer fill in the field on the server, load the work items again, then write the description again |
-| `Part table is not field, component, or document` in the `Skipped` line of the values load | The sheet's `Part` column was edited by hand | Load a sheet the exchange wrote, unedited |
+| `Part table is not field, component, document, or supplied` in the `Skipped` line of the values load | The sheet's `Part` column was edited by hand | Load a sheet the exchange wrote, unedited |
 | `No record store: <path>; run cm record create` | The workspace folder has no store | Run `cm record create`, then the loads |
 | `<clone-folder> is not a Git repository` | The path is wrong, or the folder is no clone | Give the folder of a clone |
 | `Tag <tag> is not in the repository at <clone-folder>` | The clone has not fetched the tag, or the tag is misspelled | Fetch the tags into the clone. See Delivery Bundle. |

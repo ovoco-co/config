@@ -1261,6 +1261,7 @@ The server's steps, Release Tag, follow Microsoft's page Use Git tags for Azure 
 | `No tag <tag> in the store; run cm record load tags` | The tag load has not read the tag | Run `cm record load tags` |
 | `Closed release <tag>: its commit <commit> is not on <integration-branch>` | The branch's history no longer has the release's commit | Ask the chief engineer. Withdraw the close, and investigate how the branch was rewritten |
 | `Closed release <tag>: its tag marks <commit> on the server, not <commit>` | The tag was moved after the close | Ask the build engineers why the tag moved. Withdraw the close, or put the tag back |
+| `Closed release <tag>: its tag is not on the server` | The tag was deleted on the server after the close | Ask the build engineers why the tag is gone. Withdraw the close, or put the tag back |
 | `Release <tag> is not closed on <integration-branch>` | `--withdraw` named a release that is not closed | Check the tag against `cm governance control` |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags. See Release Audit. |
 | A problem the team knows was open is missing | The work items were loaded before it was made, or its type or CR Type is not one the declaration reads | Before the declaration, load the work items again and run the dry run. After it, the declaration stands. Record the problem with the customer as the program's process gives |

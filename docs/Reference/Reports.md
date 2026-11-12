@@ -86,7 +86,7 @@ The load exits 1 when it skipped a row.
 | `Dry run: nothing written` | Present on a dry run. The store is unchanged |
 | `Read` | The count of commits on the integration branch in the store |
 | `New` | The count of commits read in this load, and of files written for them |
-| `Counted` | Present where the `code` section has a `clone` line. The count of commits whose line counts the load read from the clone in this load. It counts those it read in this load and those an earlier load read with no counts |
+| `Counted` | Present where the repository's table under `code.repositories` has a `clone` line. The count of commits whose line counts the load read from the clone in this load. It counts those it read in this load and those an earlier load read with no counts |
 | `Not counted` | Present with `Counted`. Each commit the clone did not have and could not fetch from the server, by its id, or `none` |
 
 ## Field List
@@ -304,7 +304,7 @@ The evidence file in `output/evidence` is named `policies-`, then the time. It h
 | `Change` | The change its linked work items lead to |
 | `Completed by` | The person who completed it |
 | `Approvals` | The count of approving votes from people other than the one who opened it |
-| `Approvers` | Each person who approved, by name, with `team lead` or `project lead` in brackets where their vote counted for the group the settings file's `team_lead_group` or `project_lead_group` line names. The author is named where the author approved, and that approval counts for no group in the `Approvals` count or the findings |
+| `Approvers` | Each person who approved, by name, with `team lead` or `project lead` in parentheses where their vote counted for the group the settings file's `team_lead_group` or `project_lead_group` line names. The author is named where the author approved, and that approval counts for no group in the `Approvals` count or the findings |
 | `Finding` | Each finding the pull request has, joined by `; `, in the order the next table gives, or empty |
 | `ATC` | Present where the settings file has the `evidence_store` line of the `atc` section, before `Finding`. The result of the pull request's latest ATC run, `passed`, `passed with issues`, or `failed`, or `none` |
 
@@ -458,7 +458,7 @@ The change status, approved changes, planned changes, and peer review reports sh
 | `Added` | For a `source` row, the lines added. A binary file adds none. A file in Git Large File Storage adds the lines of its pointer file |
 | `Removed` | For a `source` row, the lines removed |
 
-The `source` rows come first, the language with the most lines added first. A line `Lines not counted for commit`, then a commit, names a commit the files load has not read the counts of. Run the files load with the `code` section's `clone` line set, then the report again.
+The `source` rows come first, the language with the most lines added first. A line `Lines not counted for commit`, then a commit, names a commit the files load has not read the counts of. Add the `clone` line to the repository's table under `code.repositories`. Then run the files load and the report again.
 
 ## Work Metrics Report
 
@@ -1331,7 +1331,7 @@ A resolved design finding has an empty `Status` and `Change`.
 
 A column's or a key's object is its table and its name, joined by a period.
 
-The last line reads `The release may ship`, or `The release may not ship`, a colon, and the count, and `open or overdue`.
+The line after the table reads `The release may ship`, or `The release may not ship`, a colon, and the count, and `open or overdue`. Where an approved acceptance has an open corrective action, the line `Corrective actions open:` and a table follow it.
 
 ## Approvals List
 
@@ -1352,6 +1352,7 @@ The last line reads `The release may ship`, or `The release may not ship`, a col
 | `document revision` | The approval of a document revision |
 | `finding accepted` | A person's acceptance of a finding of a release audit |
 | `commit accepted` | A person's acceptance of a flagged commit on the integration branch |
+| `acceptance` | The chief engineer's approval of an acceptance of commits. The item is the branch and the acceptance's identifier, then the count of its commits, or the last day of its period |
 | `baseline confirmed` | The configuration management lead's confirmation of a release's baseline. The item is the release's tag |
 
 ## Control Day

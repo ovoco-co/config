@@ -40,7 +40,7 @@ SRS-1,B,R. Diaz,2026-09-25,3,0
 | `Comments` | The count of comments the reviewer made |
 | `Open` | The count of those comments with no disposition yet |
 
-The kit skips a row with an empty cell, a date written another way, a count that is no whole number, or more open comments than comments. A sheet with a skipped row still has its other rows written, and the load exits 1. The kit knows a review by its document, revision, reviewer, and day. A row for a review the store has, with other counts, replaces the stored counts. A row with a later day is a review of its own, such as the row you add when a reviewer's open comments close, and `cm document list` counts it in the `Reviews` column. The kit matches a reviewer's name exactly, so spell it the same way in each row.
+The kit skips a row with an empty cell, a date written another way, a count that is no whole number, or more open comments than comments. A sheet with a skipped row still has its other rows written, and the load exits 1. The kit knows a review by its document, revision, reviewer, and day. A row for a review the store has, with other counts, replaces the stored counts. A row with a later day is a review of its own, such as the row you add when a reviewer's open comments close. The `Reviewers` column of `cm document list` counts that reviewer once. The kit matches a reviewer's name exactly, so spell it the same way in each row.
 
 ## Submissions Sheet
 

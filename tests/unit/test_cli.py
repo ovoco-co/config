@@ -2665,3 +2665,21 @@ def test_status_release_quality_passes_its_options_and_the_environment(
     assert given[0][3] is os.environ
     _, out, _ = run([], capsys)
     assert "  cm status release-quality --iteration <iteration-path> | --period <from>:<to>" in out
+
+
+def test_a_control_day_recorded_after_a_control_commit_says_the_commit_stays_the_control_point(
+    release_folder: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    FakeClient.prepare = lambda reader: reader.code_history.update({CONVERTED[0]: CONVERTED})
+    workspace = ["--workspace", str(release_folder)]
+    said = ["--by", "Jem", "--reason", "The port's control point"]
+    run([*workspace, "governance", "control", "--commit", "d4208c47", *said], capsys)
+    code, out, _ = run([*workspace, "governance", "control", "2026-10-07", *said], capsys)
+    assert (code, out.strip().splitlines()) == (
+        0,
+        [
+            "DevMaster is controlled from 2026-10-07, decided by Jem",
+            f"DevMaster stays controlled from commit {CONVERTED[0][:8]}, which takes the place"
+            " of a day; the day is recorded and does not change how the branch reads",
+        ],
+    )

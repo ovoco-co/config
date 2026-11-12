@@ -20,7 +20,7 @@ This section needs the following.
 
 ### Tag
 
-Fetch the tag from the server. The first line turns the token in `CM_TOKEN` into the header Git sends. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). Where your token is in a variable of another name, write that name in place of `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
+Fetch the tag from the server. The first line turns your token into the header Git sends. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). `<token-variable>` is the name of the variable your token is in, such as `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
 
 PowerShell:
 
@@ -259,13 +259,13 @@ cm release design-check <tag> --database <database>
 
 Where the two databases have the same design, the kit prints `<database> at <tag>: the design and delivered databases are the same`. Otherwise it prints the count of differences, then one row for each difference. The last line reads `Evidence:` and the path of the evidence file under `output/evidence`.
 
-`cm release design-check` exits 0 when the two databases have the same design, and 1 when they differ. Both commands exit 2 for each message under Troubleshooting. Once both readings print `Kept`, tell the DBA group that the readings at the tag are kept, so the group applies the next scripts.
+`cm release design-check` exits 0 when the two databases have the same design, and 1 when they differ. Both commands exit 2 for each message under Troubleshooting.
 
 | Column | Meaning |
 | --- | --- |
 | `Object type` | `table`, `column`, `key`, `function`, or `stored procedure` |
 | `Table` | The table a column or a key is in |
-| `Object` | The object's name. A name outside the `dbo` schema starts with its schema |
+| `Object` | The object's name. A table, a function, or a stored procedure outside the `dbo` schema starts with its schema. A column or a key has its schema on the `Table` cell |
 | `Designed` | A column's type in the design database, `present` for another kind of object, or empty where the design database lacks it |
 | `Delivered` | The same for the delivered database |
 
@@ -273,16 +273,20 @@ A column whose type differs between the databases fills both columns. A differen
 
 The comparison reads each object's kind, table, and name, and a column's type with its length, precision, and scale. A column whose collation changed and whose type did not reads the same. A stored procedure or function reads the same where only its body changed.
 
+### Notice To The DBA Group
+
+Once both readings print `Kept`, tell the DBA group that the readings at the tag are kept, so the group applies the next scripts.
+
 ## Design Audit
 
-Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference no script asked for means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Roles](../Introduction/Roles.md) says under DBA Group who makes the databases, and a team with none skips this page and the design rows of Release Readiness on Decisions on [Governance](Governance.md). Design Comparison gives the readings, and Release Kinds on [Releases](Releases.md) describes the module.
+Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference no script asked for means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Roles](../Introduction/Roles.md) says under DBA Group who makes the databases, and a team with none skips this chapter and the design rows of Release Readiness on Decisions on [Governance](Governance.md). Design Comparison gives the readings, and Release Kinds on [Releases](Releases.md) describes the module.
 
 This section needs the following.
 
 - The release's tag and the tag of the release before in the store, with the code load run. Release Audit on [Releases](Releases.md) shows both loads, which need a token.
 - A reading of the delivered database at each of the two releases. See Design Comparison. Each reading is taken after the DBA group applies that release's scripts to the delivered database at the tag and tells you, and before the group applies a later script. See Release Scripts. First Audited Release says which release the audits begin at.
-- A `folders` line in the database's `designs` section. It lists the folders of the repository that the database's scripts are in. You name the folders with the DBA group, and the project administrator covers the same folders with the required reviewers policy's path filter. See Database Folders on [Exchanges](../Reference/Exchanges.md), and Designs Section on [Settings File](../Reference/Settings-File.md) for the line.
-- A clone of the repository on this computer, named by the `clone` line of the settings file's `code` section. See Code Section on [Settings File](../Reference/Settings-File.md). The audit reads each commit's scripts from the clone. Where the clone lacks a commit, the audit fetches it from the server with a personal access token with the scope Code (Read), in the `CM_TOKEN` environment variable or the variable the settings file's `token_variable` line names. Set the variable where the clone may be behind the server, or is a shallow clone. Work Item Load on [Records](Records.md) shows how to set it. The audit reads no database, so it needs no SQL password.
+- A `folders` line in the database's `designs` section. It lists the folders of the repository that the database's scripts are in. You name the folders with the DBA group, and the project administrator covers the same folders with the required reviewers policy's path filter. See the Database folders row on [Exchanges](../Reference/Exchanges.md), and Designs Section on [Settings File](../Reference/Settings-File.md) for the line.
+- A clone of the repository on this computer, named by the `clone` line of the repository's table. See Code Repositories Section on [Settings File](../Reference/Settings-File.md). The audit reads each commit's scripts from the clone. Where the clone lacks a commit, the audit fetches it from the server with a personal access token with the scope Code (Read), in the `CM_TOKEN` environment variable or the variable the settings file's `token_variable` line names. Set the variable where the clone may be behind the server, or is a shallow clone. Work Item Load on [Records](Records.md) shows how to set it. The audit reads no database, so it needs no SQL password.
 
 Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds. See Earlier Release under Release Kinds on [Releases](Releases.md). To compare with another release, add `--since <earlier-tag>`, where `<earlier-tag>` is that release's tag.
 
@@ -298,7 +302,7 @@ Bash:
 cm release design-audit <tag> --database <database>
 ```
 
-The first line reads `<database> from <earlier-tag> to <tag>:`, then the counts, as in `2 changes, 0 not requested, 0 not shown`. Where the release changed the design, a table of the changes follows, then the lists Check describes, where they have rows. A release that did not change the design prints `0 changes, 0 not requested, 0 not shown` and no table. The last line reads `Evidence:` and the path of the evidence file, `output/evidence/design-audit-<database>-<tag>-` and the time, ending `.json`.
+The first line reads `<database> from <earlier-tag> to <tag>:`, then the counts, as in `2 changes, 0 not requested, 0 not shown`. Where the release changed the design, a table of the changes follows, then the lists the last table under Result describes, where they have rows. A release that did not change the design prints `0 changes, 0 not requested, 0 not shown` and no table. The last line reads `Evidence:` and the path of the evidence file, `output/evidence/design-audit-<database>-<tag>-` and the time, ending `.json`.
 
 ### First Audited Release
 
@@ -316,8 +320,8 @@ The audit exits 0 when each change of the design was asked for by a script and e
 | `Object type` | `table`, `column`, `key`, `function`, or `stored procedure` |
 | `Table` | The table a column or a key is in |
 | `Object` | The object's name |
-| `Before` | A column's type at the release before, for a retyped column |
-| `After` | A column's type at the release |
+| `Before` | A column's type at the release before, for a retyped or removed column |
+| `After` | A column's type at the release, for a retyped or added column |
 | `Requested by` | The change whose script asked for it, or `not requested` |
 
 The audit reads the commits the release audit judges for the release, which are the commits on the integration branch since the release before. A commit's scripts are the files under the `folders` lines whose names end `.sql`, as the commit changed them against its first parent. The DBA group applies the same files to the delivered database at the tag, in name order. See Release Scripts. A script asks for a table, a column, or a key that it creates, alters, or drops, and for a procedure or function it creates or drops. A rename with `sp_rename` asks for the old name dropped and the new one added. A script that drops an object and creates it again asks for the create alone, and the audit reads no request from a comment or a string. The audit reads a procedure's creation and removal, and not a change to its body, since a design reading has a procedure's name and not its body.
@@ -335,7 +339,7 @@ Each change not requested and each request not shown is a finding of the release
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `fatal: bad revision '<tag>'`, or `fatal: Not a valid object name <tag>` | The clone lacks the tag | Fetch the tags, and check the tag's name with the lead. See Release Scripts. |
-| `fatal: path '<script>' does not exist in '<tag>'` | The path is not a file at the tag | Type the path as the list printed it |
+| `fatal: path '<script>' does not exist in '<tag>'` | The path is not a file at the tag, or the release deleted the file | Type the path as the list printed it. Leave out a file the release deleted |
 | `Msg 2714`, then `There is already an object named` and the object's name | The script was applied to the database before | Read the Feature's comments for the earlier application, and leave the script out |
 | `Msg 208`, then `Invalid object name` and the object's name | The script changes a table that a script later in name order makes | Apply the script that makes the table, then this one, and have the files renamed through a pull request so that name order is the order they run in |
 | `Login failed for user`, then the login's name | The password is wrong, or `SQLCMDPASSWORD` is not set | Set the variable. See Release Scripts. |
@@ -343,7 +347,7 @@ Each change not requested and each request not shown is a finding of the release
 | `Settings file names no designs.<database>` | The settings file has no section for that name | Add the section, or give the name the section has |
 | `Settings file names no designs.<database>.server`, or `designed`, `delivered`, or `user` | The section lacks a line it needs | Add the line |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Run the tag load |
-| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password. See Release Scripts. |
+| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password. See Password under Design Comparison. |
 | `Cannot reach <design-database> on <design-server>:<sql-port>: no answer within 15 seconds` | The server is down or blocked, or listens on another port | Check the server's name and its port in the section |
 | `Cannot reach <design-database> on <design-server>:<sql-port>:`, then the server's reason, such as `Login failed` | The database is absent, or the login cannot open it | Check the database's name in the section, and have the DBA group give the login access |
 | `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, then read it again. See Design Databases on [CM Database](../Configuration/CM-Database.md). |

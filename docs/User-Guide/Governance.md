@@ -12,7 +12,7 @@ Governance records what people decide about the findings of a release audit and 
 
 Some of the commands record a decision in the store, and the others print what the store has or write it to a file.
 
-- The findings command lists a release's findings, each with its disposition, and its last line says whether the release may ship. Findings says what a finding is and how it ends.
+- The findings command lists a release's findings, each with its disposition, and the line after the list says whether the release may ship. Findings says what a finding is and how it ends.
 - The assign command records a finding's owner and due date. See Due Date.
 - The accept command records a named person's acceptance of a finding. See Accepted Finding.
 - The control command records the control point from which the rule governs the integration branch. See Control Point under Rule on [Change Control](Change-Control.md). Run with no control point, it prints the branch's policy in effect, a line for each part. See Control Day on [Reports](../Reference/Reports.md).
@@ -20,12 +20,12 @@ Some of the commands record a decision in the store, and the others print what t
 - The settled command lists the acceptances, with the disposition of each.
 - The close command closes a release whose audit is decided. See Closed Release.
 - The measures command counts how a release's commits arrived, how quickly flagged commits were settled, and whether the same departures recur. See Governance Measures on [Reports](../Reference/Reports.md). With `--trend` it counts the flagged commits and findings across releases. The kit keeps when it first judged each commit flagged, and when it first read it passing after that.
-- The decisions command writes the branch's decisions and each release's findings to a file, whose entries [Reports](../Reference/Reports.md) gives under Decisions File. A build makes a store of its own, so the gate in a build reads those decisions from that file, committed at the top of the repository as `cm-decisions.json`. The gate fails closed. It stops on a file it refuses, and on an accepted commit whose acceptance the file does not give as approved. It stops on a report period that is not approved, and on a closed release whose commit left the branch or whose tag moved.
-- The approvals command lists the approvals the store has from the other modules, newest first. It shows who approved a change or a service change. It shows who approved a transfer or a document revision, who accepted a finding, and who approved each acceptance, by its identifier.
+- The decisions command writes the branch's decisions and each release's findings to a file, whose entries [Reports](../Reference/Reports.md) gives under Decisions File. A build makes a store of its own, so the gate in a build reads those decisions from that file, committed at the top of the repository as `cm-decisions.json`. The gate fails closed. It stops on a file it refuses, and on an accepted commit whose acceptance the file does not give as approved or closed. It stops on a report period that is not approved, and on a closed release whose commit left the branch or whose tag moved.
+- The approvals command lists the approvals the store has from the other modules, newest first. It shows who approved a change or a service change. It shows who approved a transfer or a document revision, who accepted a finding, and who approved each acceptance, by its identifier. It shows who confirmed a release's baseline.
 
 #### Repositories Read
 
-The control, settle, and close commands write records for the default repository's integration branch alone, and the settled, measures, and decisions commands read that branch alone. The findings, assign, and accept commands work out a release's commit findings from the release audit, which judges the release on the integration branch of the repository its tag is in. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges another repository's commits and how the chief engineer accepts them, and lists the repositories each command reads.
+The control and settle commands write records for the default repository's integration branch, or for the repository `--repository` names. The close command writes for the repository its tag is in. With several repositories and no `--repository`, the settled command and the control command with no control point show each repository under its name. The measures and decisions commands read the default repository's branch, or the one `--repository` names. The findings, assign, and accept commands work out a release's commit findings from the release audit, which judges the release on the integration branch of the repository its tag is in. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the kit judges another repository's commits and how the chief engineer accepts them, and lists the repositories each command reads.
 
 ### Baseline
 
@@ -43,7 +43,7 @@ A closed release is tied to the commit its tag marks. The commits that commit re
 
 A finding is a commit that a release audit flags, or a difference that the database design audit or design check of the release found. The kit works out the commit findings from the audit each time. It reads the design findings that the last design audit and design check of each database kept for the release. It stores the owner, the due date, and the acceptance of each finding.
 
-The findings stop a release while one is open. `cm governance findings` says so on its last line and in its exit code.
+The findings stop a release while one is open. `cm governance findings` says so on the line after its table and in its exit code. Where an approved acceptance has an open corrective action, the line `Corrective actions open:` and a table follow that line.
 
 #### Due Date
 
@@ -92,9 +92,9 @@ The kit runs a check at each point where an unapproved item could get through. T
 | Delivery status | `cm document deliveries` | Is a deliverable overdue? |
 | Deliverable evidence | `cm status evidence` | Is one deliverable submitted, registered, intact, and reviewed? |
 | Service requests | `cm service requests` | Does each request name a known service, and did the board approve each service change? |
-| Support report | `cm service support` | Has a shared service's support ended, or does it end within the warning the settings file gives? |
+| Support report | `cm service support` | Has a shared service's support ended, or does it end within 90 days, or the count `--days` gives? |
 
-A check exits 1 when it finds a difference, so a pipeline or a scheduled job can stop on it. A check reads the store, so have such a job run the loads first. A check run without a fresh load gives the answer it gave before, and its count of days stops at the loads it reads. The gate and the release audit each write an evidence file. See Evidence under Rule on [Change Control](Change-Control.md).
+A check exits 1 when it finds a difference, so a pipeline or a scheduled job can stop on it. A check reads the store, so have such a job run the loads first. A check run without a fresh load gives the answer it gave before, and its count of days stops at the loads it reads. The gate and the release audit each write an evidence file. See Evidence under Build Steps on [Change Control](Change-Control.md).
 
 #### Trace Reports In An Audit
 
@@ -118,7 +118,7 @@ A release is ready on the word of several commands together. The kit prints `The
 
 | Question | Command | Ready when | A no | Exit code on a no |
 | --- | --- | --- | --- | --- |
-| Did each commit come from an approved change, or is each finding settled? | `cm governance findings <tag>` | The last line reads `The release may ship` | The last line reads `The release may not ship`, while a finding is `open` or `overdue` | 1 |
+| Did each commit come from an approved change, or is each finding settled? | `cm governance findings <tag>` | The line after the table reads `The release may ship` | The line after the table reads `The release may not ship`, while a finding is `open` or `overdue` | 1 |
 | Does the release deliver what its increment planned? | `cm release audit <tag> --iteration '<iteration-path>'` | No line starts with `Plan:` | A `Plan:` line names a planned change the release does not deliver, or a change it delivers that was not planned | 1 |
 | Do the scans block the release? | `cm release status <tag>` | The `Scans` row reads `clear` or `exception` | The row reads `blocked`, or `not loaded`. With `not loaded` the kit has no scan results to judge | 1 for `blocked`, and 0 for `not loaded` |
 | Is the media recorded? | `cm release status <tag>` | The `Media` row reads `recorded` | The row reads `not recorded`. The kit then has no record to check a copy against | 0 |
@@ -134,7 +134,7 @@ A release is ready on the word of several commands together. The kit prints `The
 
 A build can read `passed` on the `ATC` row while a requirement reads `failing` or `unverified` in the test trace. See Run Result under ATC Runs on [Change Control](Change-Control.md). Where the pipeline runs the kit's gate after ATC's store step, the row also reads `passed` for a build the gate stopped, and the findings row and the release audit show the stop. [ATC](../Configuration/ATC.md) puts the gate before the store step.
 
-The kit records a promotion decision while a finding is open. So the `Promotion` row can read `decided` while the findings row reads `The release may not ship`. When that happens, the configuration management lead tells the chief engineer. See Scans And Promotion on [Releases](Releases.md).
+The kit records a promotion decision only for a confirmed baseline, and it confirms a baseline only while no finding is open. A finding can still open after the confirmation, such as a difference a later design check finds. The `Promotion` row can then read `decided` while the findings row reads `The release may not ship`. When that happens, the configuration management lead tells the chief engineer. See Scans And Promotion on [Releases](Releases.md).
 
 ### Commands
 
@@ -151,11 +151,11 @@ The kit records a promotion decision while a finding is open. So the `Promotion`
 | `cm governance decisions` | Writes the file a build reads the decisions from |
 | `cm governance approvals` | Lists the approvals the record has |
 
-The steps are under Baseline Audit on [Releases](Releases.md), Control Change, Acceptance, Report Period, Status Reports on [Reports](Reports.md) for the measures, Decisions File, and which gives each decision to the builds.
+The steps are under Baseline Audit on [Releases](Releases.md), Control Change, Acceptance, Report Period, Status Reports on [Reports](Reports.md) for the measures, and Decisions File, which gives each decision to the builds.
 
 ### Records
 
-Governance owns the finding, acceptance, and commit acceptance records, the closed release record, and the commit flag record. It owns the control change record and the control commit record too. It reads Release's audit and its design findings, and for the approvals it reads the records of Record, Transfer, and Document. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who accepts a finding.
+Governance owns the finding, acceptance, and commit acceptance records, the closed release record, and the commit flag record. It owns the control change record and the control commit record too. It reads Release's audit and its design findings, and for the approvals it reads Release's baseline confirmations and the records of Record, Transfer, and Document. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who accepts a finding.
 
 ## Control Change
 
@@ -295,7 +295,7 @@ The kit stores the control change and the acceptances under the branch's name. W
 
 `cm governance control` names the control point and its plan reference on its line `Control:`. `before control` and `converted` count as passing. The branch check and the release audit pass those commits, and they are no findings of a release audit. In a build, the commits pass once the decisions file with the control change is on the integration branch.
 
-A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead. See Acceptance. The same goes for the commit that started the repository where its date is the first pull request's day. Recording another control point replaces the one the store has, and the next list follows it. The kit refuses a day after today.
+A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead. See Acceptance. The same goes for the commit that started the repository where its date is the first pull request's day. A control day recorded again replaces the day the store has, and the next list follows it. A control commit and a control release are kept apart from the day, and either takes the day's place while the store has it. So a day recorded after one of them is kept and does not change how the branch reads, and the command says so. The kit has no command that takes a control commit or a control release back. The kit refuses a day after today.
 
 ## Acceptance
 
@@ -447,7 +447,7 @@ Bring each of these to the builds.
 
 ### Each Repository
 
-The commands on this page work on the default repository's integration branch. For a commit on another repository's branch, add `--repository <repository>` to each `cm governance settle` and `cm governance settled` command, and find the commit with `cm change list --repository <repository>`. The repository's filled copy of this page has the option in place. Then bring the acceptance to that repository's builds. See Decisions File.
+The `cm governance settle` command works on the default repository's integration branch. With several repositories and no `--repository`, `cm governance settled` lists each repository's acceptances under its name. For a commit on another repository's branch, add `--repository <repository>` to each `cm governance settle` and `cm governance settled` command, and find the commit with `cm change list --repository <repository>`. The repository's filled copy of this page has the option in place. Then bring the acceptance to that repository's builds. See Decisions File.
 
 ### Withdrawn Acceptance
 
@@ -487,7 +487,7 @@ This section needs the following.
 
 ### Proposal
 
-`<report-end-day>` is the last day of the period, as year-month-day. The other values are the acceptance's fields. See Acceptance.
+`<report-end-day>` is the last day of the period, as year-month-day. The other values are the acceptance's fields. See Acceptance. For another repository's branch, add `--repository <repository>` to each command of this section.
 
 PowerShell:
 
@@ -660,7 +660,7 @@ A decision is for one repository's integration branch. Do the steps in that repo
 
 Have the build engineer queue the pipeline on the integration branch after the pull request with the file is completed. See Stopped Builds on [Change Control](Change-Control.md). The gate step's log prints `Decisions:` with the file's name, then the branch's policy in effect, one line each: `Control`, `Report period`, `Closed release`, and `Acceptances`. They read as `cm governance control` reads them in your workspace. The gate judges the commit being built and the commits beneath it by those decisions.
 
-Where the log prints the decisions on the line `Decisions:` alone, ending with a count of accepted commits, the agent's kit is older than the file: it reads no acceptance's disposition, report period, or closed release. Put the kit's wheel on the agent, as the Prerequisites give, and queue the build again.
+Where the log prints the decisions on the line `Decisions:` alone, ending with a count of accepted commits, the agent's kit is older than the file: it reads no acceptance's disposition, report period, or closed release. Put the kit's wheel on the agent, and queue the build again. The list at the start of Decisions File says how.
 
 The file replaces the decisions in the store of the folder the gate runs in, so a build with the file has the same control point, acceptances, report period, and closed releases as the lead's store.
 
@@ -684,15 +684,15 @@ The file replaces the decisions in the store of the folder the gate runs in, so 
 | `Give eight characters or more of the commit` | The id given is shorter than eight characters | Copy the id from `cm change list` |
 | `Commit <commit> matches <count> commits on <integration-branch>` | The eight or more characters given begin more than one commit's id | Give more of the id |
 | `No commit of these needs an acceptance; each passes` | Each commit given passes already | Leave it as it is |
-| `Give --reason, --classification` and the other fields | The proposal lacks a field | Add each field the message names |
+| `Give --by, the person who proposes the acceptance` | The proposal lacks your name | Add `--by <name>` |
+| `Give`, then the options left out, then `with the commits; each acceptance has them` | The proposal lacks a field | Add each option the message names |
 | `is covered by <acceptance-id>, which is in effect` | An approved acceptance covers the commit already | Leave it as it is, or withdraw that acceptance first |
 | `does not reach commit <from-commit>; give the older first` | The `--through` commit is older than the `--from` commit, or on another line | Give the oldest flagged commit as `--from` and the newest as `--through` |
 | `<acceptance-id>'s commits changed since it was proposed` | A commit was corrected, or flagged otherwise, after the proposal | Propose the acceptance again |
-| `<acceptance-id> is <disposition>; it cannot be approved` | The acceptance was disapproved or closed already | Propose a new acceptance |
+| `<acceptance-id> is <disposition>; it cannot be approved` | The acceptance is approved, disapproved, or closed already | Leave an approved acceptance as it is. Propose a new one for a disapproved or closed one |
 | `Give <acceptance-id> one of --approve` and the others | The identifier was given with no disposition | Add the disposition the chief engineer gave |
 | `has no acceptance to withdraw` | The commit has no acceptance of an earlier kit | Withdraw the acceptance by its identifier |
 | `Environment variable <token-variable> is not set` | Proposing a run reads the server | Set the token. See [Tokens](../Installation/Tokens.md). |
-| `No commits of <repository> on <integration-branch> in the store; run cm record load code` | The list needs the loads | Run the loads |
 | `No work items in the store; run cm record load work-items` | The list needs the loads | Run the loads |
 | `unrecognized arguments`, then part of a value | A value with a space in it has no quotation marks round it | Put quotation marks round the value |
 | `End day <report-end-day> is more than <count> days after <day>` | The end day is further ahead than `report_period_days` allows | Choose an earlier end day. A longer period is a change to the branch's policy |
@@ -700,14 +700,13 @@ The file replaces the decisions in the store of the folder the gate runs in, so 
 | `Give --until, the last day of the report period, with --report` | The command lacks the end day | Add `--until` |
 | `--report takes no commit` | The command names a commit or a run as well | Remove the commit, `--from`, and `--through` |
 | `Report period <acceptance-id> ended <report-end-day>; the gate stops` | The period ended | Settle the flagged commits, or propose a new period with its own justification. See Acceptance. |
-| `gives report period <acceptance-id>, which is proposed` | The decisions file names a period the chief engineer has not approved | Record the approval, write the file again, and bring it in |
 | `is not a decisions file for <integration-branch>` in a build's log | The `cm-decisions.json` in the repository was edited by hand, or was written for another branch | Write the file again with `cm governance decisions` and bring it to the branch |
 | `names no workspace, so an earlier version of the kit wrote it` | The `cm-decisions.json` in the repository was written by an earlier version of the kit | Write the file again with `cm governance decisions` and bring it to the branch |
 | `is a decisions file for workspace <workspace-name>, network <network>; this folder is` another | The `cm-decisions.json` was written in another workspace folder, such as the folder of another project, or on another network | Write the file in the project's own workspace folder and bring it to the branch |
 | ``Executable `atc-lab` not found``, under each check of the commit | Git ran the clone's commit check from a terminal whose path lacks the check's environment. The kit's environment is another one | Go to the top of the clone and set the path, then commit again. See After A Restart under Developer Computers on [ATC](../Configuration/ATC.md). |
 | `no commit brought` in the unit test audit | The branch was pushed before the commit was made, and the pull request was completed. The server completed it with no merge commit and left the integration branch as it was | The row stays in each later audit. Write the pull request's entry in `review-notes.md`, then commit the file and open a pull request again. See Unit Test Audit on [Change Control](Change-Control.md). |
 | `File /<pipeline-file> not found in repository` when a build is queued | The pipeline's file is not on the branch the build runs on, so the pipeline setup is not complete | Complete the pull request that brings the pipeline's file, then queue the build again. See [Pipelines](../Configuration/Pipelines.md). |
-| `accepts commit <commit> under acceptance <acceptance-id>, which is proposed` in a build's log | The file was edited by hand, or written before the approval | Record the approval, write the file again, and bring it to the branch |
+| `accepts commit <commit> under acceptance <acceptance-id>, which is proposed` in a build's log | The file was edited by hand | Record the approval, write the file again, and bring it to the branch |
 | `gives report period <acceptance-id>, which is proposed` in a build's log | The same, for a report period | The same |
-| `Closed release <tag>:` in a build's log | The closed release's commit left the branch, or its tag moved | Follow Baseline Audit on [Releases](Releases.md) under Troubleshooting |
+| `Closed release <tag>:` in a build's log | The closed release's commit left the branch, its tag moved, or its tag is not on the server | See the `Closed release` rows under Troubleshooting on [Releases](Releases.md). |
 | A reviewer sees `VS800075` and cannot vote | The reviewer's account has no access to the project. A member of a group such as `<decision-group>` also needs the project's Contributors group | Add the account to the project's Contributors group. See Groups on [Server Project](../Configuration/Server-Project.md). |

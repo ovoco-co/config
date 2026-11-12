@@ -2,6 +2,14 @@
 
 Transfer records a move of files from one network to another. It lists the files with a hash of each before the move, records the approval, and checks the files on arrival against those hashes. The requester, the data transfer agent, and the person who receives the media run it. A hash here is a SHA-256 checksum, a short value worked out from a file's contents.
 
+## Before You Begin
+
+- A workspace folder on each network, each with its settings file and store. [Workspaces](../Installation/Workspaces.md) covers them. Go to the folder with `cd` and the folder's path before you run a command.
+- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../Installation/Workspaces.md). Where that network has no configuration management lead, the person who receives the media makes the folder.
+- The kit installed for each person who runs a step, with its environment active in that person's terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
+- These commands need no token.
+
 ## Transfer Record
 
 ### Behavior
@@ -38,10 +46,10 @@ A network with no server of your team's, which only receives transfers and recei
 
 | Command | Result |
 | --- | --- |
-| `cm transfer request <items-folder>` | Lists the folder's files with their hashes, records the request, and writes the manifest |
-| `cm transfer approve <reference>` | Records the agent's approval of the transfer |
+| `cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>` | Lists the folder's files with their hashes, records the request, and writes the manifest |
+| `cm transfer approve <reference> --agent <agent>` | Records the agent's approval of the transfer |
 | `cm transfer receive <manifest-file> <arrival-folder> --received-by <name>` | Checks the arrived files against the manifest and records the transfer with the name of the person who checked them |
-| `cm transfer receipt <items-folder>` | Records software received from another organization |
+| `cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement>` | Records software received from another organization |
 | `cm transfer receipts` | Lists the receipts |
 | `cm transfer list` | Lists the transfers this store has, sent and received |
 | `cm transfer show <reference>` | Prints one transfer with the hashes of its items |
@@ -58,9 +66,6 @@ Move a set of files from one network to the other with a record on both. The req
 
 This section needs the following.
 
-- A workspace folder on each network, each with its settings file and store. [Workspaces](../Installation/Workspaces.md) covers them. These commands need no token.
-- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone. See Start cm-kit's Workspace on [Workspaces](../Installation/Workspaces.md). Where that network has no configuration management lead, the person who receives the media makes the folder.
-- The kit installed for each person who runs a step, and that person able to open the workspace folder of the network the step runs on. [Kits](../Installation/Kits.md) shows the install.
 - The files to move, alone in one folder on the sending network. For a release, the configuration management lead gathers the release's copy in that folder, and tells you where it is. See Media on [Release Delivery](Release-Delivery.md). The copy is the zip of the media with its hash file `SHA256SUMS.txt`, the bundle where there is one, and the release's `reports` and `docs` folders.
 - A reviewer who has read the files and found them releasable. The reviewer is another person than the requester. The kit compares the two names and checks no identity. A team of one has the data transfer agent read the files.
 - The media the files move on, and its name or number.
@@ -151,7 +156,9 @@ Copy the files and the manifest file to the media, and move the media to the oth
 
 ### Receiving Network Copy
 
-On the receiving network, copy the files from the media into a folder, and put the manifest file in that folder too, or in another place you can name.
+On the receiving network, copy the files from the media into a folder, which is the arrival folder. The arrival folder has the same paths as the items folder, so each file has the path under it that it had under the items folder. The kit names a file by that path. Where you copy a folder with the items folder inside it, each item reads `missing` and each file reads `not listed`.
+
+Put the manifest file at the top of the arrival folder, or in another place you can name. A manifest in a subfolder of the arrival folder reads `not listed`, and the check exits 1.
 
 ### Manifest Hash Check
 
@@ -189,7 +196,7 @@ The steps are in that order. The sending network's folder can check its own tran
 
 ### First Transfer To A Network
 
-The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, and start the network's workspace folder. See [Kits](../Installation/Kits.md) for the install, and Start cm-kit's Workspace on [Workspaces](../Installation/Workspaces.md) for the folder. Then check the files under Transfer. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
+The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, and start the network's workspace folder. See [Kits](../Installation/Kits.md) for the install, and cm-kit Workspace on [Workspaces](../Installation/Workspaces.md) for the folder. Then check the files under Transfer. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
 
 ### Result
 
@@ -207,11 +214,11 @@ Bash:
 cm transfer list
 ```
 
+The sending network shows the transfer with the state `approved`, unless the files were checked back there. The receiving network shows it with the state `received` and the result `intact`.
+
 A transfer that leaves your networks, to another organization, has no workspace folder on the receiving side. It ends at `approved` in your folder, and that is its last state. Hand over the manifest with the files, so the receiver can check each file's hash by their own means.
 
 Software or files that arrive from outside are the other case. Record them with Receipt, and keep the receive step on this page for files that come from your own other network.
-
-The sending network shows the transfer with the state `approved`, unless the files were checked back there. The receiving network shows it with the state `received` and the result `intact`.
 
 `cm transfer receive` exits 0 for `Result: intact` and 1 for `Result: differs`. A row's result says what differs.
 
@@ -244,9 +251,7 @@ Record software that another organization sent, with a hash of each file, before
 
 This section needs the following.
 
-- The kit installed on your computer, with its environment active in your terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. On a network with no lead, it is the folder the receiver of a transfer made. See Transfer. Go to it with `cd` and the folder's path before you run a command. Record Store on [Records](Records.md) says under One Store why each person works in the same folder, and how far such a folder on a shared drive was tried.
-- These commands need no token.
+- The workspace folder of the network the software arrived on, which the configuration management lead tells you the place of. On a network with no lead, it is the folder the receiver of a transfer made. See Transfer.
 - The received files, alone in one folder.
 - The intake checks you require, made, and their results.
 - The agreement or order the software is accepted against.

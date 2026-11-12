@@ -44,7 +44,7 @@ Load the sheet that says which release and updates each site system should run. 
 
 This section needs the following.
 
-- The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cmdb exchange write` writes the sheet from the configuration items into the folder you give it, as CMDB-kit's manual gives on Write The Exchange. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. CMDB-kit's manual gives the sources of the sheet on Exchange Files. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
+- The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See CMDB-kit's manual, User Guide, Exchange, Exchange Write. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. For the sources of the sheet, see CMDB-kit's manual, Reference, File Layouts, Exchange Files. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
 
 ### Sheet
 
@@ -219,6 +219,7 @@ cm install compare --all
 | `<sheet-file> has no Release column`, or another column | The first row of the sheet lacks that column name | Add the column name. See Expected Installs. |
 | `Skipped: line 4 (no Release)`, or another line and column | That row has an empty cell in that column | Fill in the cell |
 | `Skipped: line 5 (North / Planner 1 is on line 2 already)` | A second row names the same site system | Delete one of the rows |
+| `Skipped: line 1 (the sheet has no rows)` | The sheet has its column names and no site system | Add the rows, or take the sheet from the exchange again |
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |
 | `No file: <table-file>` | The path is wrong | Correct the path in the command |
 | `<table-file> has no Media column`, or another column | The first row of the table lacks that column name | Add the column name |

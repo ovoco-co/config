@@ -12,9 +12,9 @@ A customer's change request arrives as an export from the customer's tracker. Th
 
 The product owner approves a change by moving it into the approved state on the server. That move is the team's approval, which says the change is ready to work, and the server records who made it and when. A customer's change request was approved by the customer's board before it arrived. The team then splits the Feature into Stories, Tasks, and Bugs, and you work one of those. Your work item is under the Feature, so the Feature is its change.
 
-The server tells you of no change. The requirements developer gives you the Feature's id, which is also its branch's name, and the path and the branch of the requirement file and feature branch and under Requirement files. See Feature on [Exchanges](../Reference/Exchanges.md). Your team lead gives you the Story, Task, or Bug under the Feature that you work. A Feature made from a change request has no description, so read the request's text in the requirement file or in the export document.
+The server tells you of no change. The requirements developer gives you the Feature's id, which is also its branch's name. The same person gives you the path and the branch of the requirement file. See the rows Feature and feature branch, and Requirement files, on [Exchanges](../Reference/Exchanges.md). Your team lead gives you the Story, Task, or Bug under the Feature that you work. A Feature made from a change request has no description, so read the request's text in the requirement file or in the export document.
 
-Before you start, check that the Feature above your work item is approved. Branch And Pull Request shows under Branch And Pull Request how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can answer the same question for you with `cm change show <work-item>`, which names the change above a work item. See [Questions](../Reference/Questions.md).
+Before you start, check that the Feature above your work item is approved. Branch And Pull Request shows under Change Above Your Work Item how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can find the change with `cm change show <work-item>`, and read its state with `cm change show <change-id>`. `<work-item>` is your work item's id, and `<change-id>` is the id of the change above it. See [Questions](../Reference/Questions.md).
 
 Work on a change that is still to be approved can be reviewed and merged. Its commits then read `unapproved` in the branch check, and a build of the integration branch stops on them until the product owner approves the change.
 
@@ -138,15 +138,15 @@ A piece of work is done when the rows of this table are true.
 | --- | --- |
 | The change above your work item is approved | The gate, in a build of the integration branch, and the branch check |
 | The code has its trace comments, and the change has its ATC files | ATC, on your workstation and in the pull request's build. ATC Files For A Change on [ATC Files](ATC-Files.md) says which files a change needs |
-| The change's requirement field names the change's requirement and your low level requirements, as ATC spells them | The trace reports of a release, which the configuration management lead produces. ATC Files For A Change on [ATC Files](ATC-Files.md) says under Prerequisites how you fill the field |
-| The definition of done in the pull request's description is filled, with its unit test evidence item | The unit test audit, which the configuration management lead runs. Branch And Pull Request gives the item's form under Branch And Pull Request |
+| The change's requirement field names the change's requirement and your low level requirements, as ATC spells them | The trace reports of a release, which the configuration management lead produces. ATC Files For A Change on [ATC Files](ATC-Files.md) says under Requirement Field how you fill the field |
+| The definition of done in the pull request's description is filled, with its unit test evidence item | The unit test audit, which the configuration management lead runs. Branch And Pull Request gives the item's form under Definition Of Done |
 | The unit tests are in the same pull request as the code they test | The reviewers, on the Files page of the pull request. ATC's quality gates check that the tests pass, and, where the settings file names ATC's evidence store, the unit test audit shows the configuration management lead each pull request's ATC result |
 | The pull request into the integration branch is linked to your work item | The link step in the pull request's build, and the server's policy on linked work items |
 | A person other than you approved the pull request | The server's reviewer policy, and the peer review report |
 | The pull request's build passed | The server's build policy |
 | The pull request is completed | The branch check, which then lists your commits with the change's id and the status `authorized` |
 
-A repository can lack the place or the build step a unit test needs. Write the ATC files of the change all the same, the test procedure among them, and say in the pull request's description what is missing and why. ATC Files For A Change on [ATC Files](ATC-Files.md) says under ATC Files For A Change on ATC Files what the reviewer and the reports then show.
+A repository can lack the place or the build step a unit test needs. Write the ATC files of the change all the same, the test procedure among them, and say in the pull request's description what is missing and why. ATC Files For A Change on [ATC Files](ATC-Files.md) says under Test And Test Procedure what the reviewer and the reports then show.
 
 | What the repository lacks | What you do with the test | Unit test evidence item |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ A repository can lack the place or the build step a unit test needs. Write the A
 | A test project, and your computer has no compiler | Write the test procedure alone | Leave it unchecked, with the reason in it |
 | A build step that runs the tests | Write the test | Leave it unchecked, with the reason in it |
 
-Branch And Pull Request gives the item's form for each case under Branch And Pull Request.
+Branch And Pull Request gives the item's form for each case under Definition Of Done.
 
 The configuration management lead sees your finished work through the kit's reports. Unit Test Audit on [Change Control](Change-Control.md) shows the list the lead reads, which has each completed pull request with its review and, where the settings file names ATC's evidence store, the result of its latest ATC run. ATC Runs on [Change Control](Change-Control.md) lists the kit's other commands that show an ATC run, under ATC Results In The Kit.
 
@@ -181,7 +181,7 @@ Branch And Pull Request shows how to add the link to a pull request that is open
 
 ### Integration Branch Changes
 
-Other people's work reaches the integration branch while you do yours. Bring it into your branch at the start of your work. See Branch Checkout on Start Of Work Merge. Bring it in again before you open the pull request, and again before the pull request is completed, so the build tests your work together with theirs.
+Other people's work reaches the integration branch while you do yours. Bring it into your branch at the start of your work. See Start Of Work Merge under Branch Checkout. Bring it in again before you open the pull request, and again before the pull request is completed, so the build tests your work together with theirs.
 
 Where the repository has large files, do Large File Setting under Branch Checkout before the first merge. Without the setting, a merge can print `Updating files: 100%` and then wait, with no prompt, while Git tries to sign in for a large file. Press Ctrl+C in the window, and do the fix under Stopped Merge on [Server Connection](../Troubleshooting/Server-Connection.md).
 
@@ -221,7 +221,7 @@ Bash:
 git push
 ```
 
-On an open pull request, a push that changes the pull request's merge result starts the build again. A merge of the integration branch into your branch often leaves the merge result as it was. Such a push starts no build, and the server keeps the last build as current. With the reviewer policy that [Server Requirements](../Reference/Server-Requirements.md) gives, a push also resets the approvals already given, and the reviewers approve again. Whether a build starts or not, the unit test audit reads a vote given before the push as `approval before the last push`, so the reviewers vote after your last push. Where the server refuses the push with `TF402455`, a blocking branch policy covers the branch, and Branch And Pull Request lists the message under Troubleshooting with the fix.
+On an open pull request, a push that changes the pull request's merge result starts the build again. A merge of the integration branch into your branch often leaves the merge result as it was. Such a push starts no build, and the server keeps the last build as current. With the reviewer policy that [Server Requirements](../Reference/Server-Requirements.md) gives, a push also resets the approvals already given, and the reviewers approve again. Whether a build starts or not, the unit test audit reads a vote given before the push as `approval before the last push`, so the reviewers vote after your last push. Where the server refuses the push with `TF402455`, a blocking branch policy covers the branch. The Troubleshooting table at the end of this chapter has the message and the fix.
 
 You complete your pull request as a squash once it is approved, and the kit ties the one commit it makes to your pull request.
 
@@ -273,7 +273,7 @@ Open the failed build from the pull request's Overview page and select the step 
 | The build passed and the server still refuses to complete the pull request | A branch policy is unmet, such as the approvals or the linked work item | You for the link, and the reviewers for the approvals |
 | A build of the integration branch fails at `Stop the build when the change is not approved` after your pull request was completed | The gate flagged a commit. The build engineer reads the commit's status in the log and sends it on | The table below says who, by status |
 
-In the rows about the link step, `<name>` is the branch's name, `<id>` is the work item's id, `<type>` is its type, and `<change-id>` is the id of the change above it.
+In the rows about the link step, `<name>` is the branch's name, `<id>` is the work item's id, `<type>` is its type, and `<change-id>` is the id of the change above it. The line reads `its change is none` where the work item has no change above it.
 
 | Status of your commit | Meaning | Who acts |
 | --- | --- | --- |
@@ -282,7 +282,7 @@ In the rows about the link step, `<name>` is the branch's name, `<id>` is the wo
 | `bypassed` | The pull request was completed with the branch policies bypassed, and no approved change is behind it | You for a missing link, then the product owner for the approval |
 | `unauthorized` | The commit was pushed to the integration branch without a pull request | The configuration management lead, who takes it to the chief engineer |
 
-A flagged commit stays on the branch, so the builds of the branch stay stopped until its cause is fixed or the chief engineer accepts the commit. Gate on [Change Control](Change-Control.md) is the build engineer's page for this.
+A flagged commit stays on the branch, so the builds of the branch stay stopped until its cause is fixed or the chief engineer accepts the commit. Stopped Builds on [Change Control](Change-Control.md) is the build engineer's section for this.
 
 The unit test audit reads each completed pull request after the fact, and the configuration management lead brings you the findings you act on.
 
@@ -382,7 +382,7 @@ Bash:
 git fetch origin
 ```
 
-The command prints the branches it fetched, or no line when your clone has them. A repository can keep large files in Git Large File Storage, and the checkout under Branch And Pull Request can then wait with no prompt. Developer Work shows under Large File Setting how to tell, and gives the setting to make first.
+The command prints the branches it fetched, or no line when your clone has them. A repository can keep large files in Git Large File Storage, and the checkout under Your Branch can then wait with no prompt. Developer Work shows under Large File Setting how to tell, and gives the setting to make first.
 
 ### Your Branch
 
@@ -404,11 +404,11 @@ Git prints that the branch is set up to track `origin/<integration-branch>`, and
 
 ### Commit
 
-Do the work and commit it. ATC Files For A Change on [ATC Files](ATC-Files.md) gives the files a change needs and the commit, and says under Prerequisites how you fill the change's requirement field.
+Do the work and commit it. ATC Files For A Change on [ATC Files](ATC-Files.md) gives the files a change needs and the commit, and says under Requirement Field how you fill the change's requirement field.
 
 ### Push
 
-Push the branch. First check that `git log -1` prints your commit. The server accepts a push of a branch with no commit of its own, and a pull request completed from such a branch has no commit for the kit to tie to the change, so each later unit test audit reads it `no change linked`.
+Push the branch. First check that `git log -1` prints your commit. The server accepts a push of a branch with no commit of its own, and a pull request completed from such a branch has no commit for the kit to tie to the change, so each later unit test audit reads it `no commit brought`.
 
 PowerShell:
 
@@ -457,7 +457,7 @@ Where you wrote the test and no run of it exists yet, because the build has no s
 - [ ] Unit test evidence: plan tests/RouteFilterTests.cs, not run, the build has no step that runs the tests
 ```
 
-Where the change has no code to test and no run that proves it, such as a pipeline or configuration file, write `not applicable` and what the change is in place of the plan and the run, and leave the item unchecked in the same way. A change with a proving run and no unit test, such as a requirement file that `pre_build` checked, names the files the run checked as the plan and the run's exit code as the outcome, and checks the item, as its own section gives.
+Where the change has no code to test and no run that proves it, such as a pipeline or configuration file, write `not applicable` and what the change is in place of the plan and the run, and leave the item unchecked in the same way. A change with a proving run and no unit test, such as a requirement file that `pre_build` checked, names the files the run checked as the plan and the run's exit code as the outcome, and checks the item. See Pull Request under Requirement Files on [Change Requests](Change-Requests.md).
 
 The reviewer reads the reason in the item. The unit test audit reads such a pull request as `definition of done items open` and `unit test evidence missing`, since no checked item gives the evidence. When the configuration management lead asks about either, give the same reason.
 
@@ -499,7 +499,7 @@ The pull request's Overview page shows your work item under Work items. The buil
 Pull request <id> is linked to <work-item> by hand; its change is <change-id>
 ```
 
-For a pull request from the feature branch, which Feature Branch below describes, the step adds the link itself. It prints the first of these lines on the build that adds the link, and the second on a later build, where the link is there already.
+For a pull request from the feature branch, which Feature Branch describes, the step adds the link itself. It prints the first of these lines on the build that adds the link, and the second on a later build, where the link is there already.
 
 ```text
 Pull request <id> linked to <work-item> (Feature)
@@ -510,14 +510,14 @@ The second line also shows on the first build where another pipeline on the bran
 
 After the pull request is completed, the branch check lists your commits with the change's id and the status `authorized`, as long as the change is approved.
 
+### Link By Hand
+
 Link a pull request to the work item it was done under, where the pull request build did not add the link. A developer does this for a pull request whose source branch has a name other than a change's id. The kit follows the link to the change, so the link can be to the change itself or to a Story, a Task, or a Bug under it. Branch And Pull Request covers the usual case, where you add the link in the form as you open the pull request.
 
 This section needs the following.
 
 - An open pull request into the integration branch, and `Contribute to pull requests` on the repository, which lets you edit its links. [Server Requirements](../Reference/Server-Requirements.md) lists it under Permissions.
 - The id of the work item the work was done under.
-
-### Link By Hand
 
 Open the pull request on the server and stay on its Overview page.
 
@@ -567,7 +567,7 @@ Read the definition of done in the description. Each item is checked, and the un
 
 Where an item is open, or the evidence item still has a value in angle brackets, ask the developer to fill it before you vote. The unit test audit reads each open item as `definition of done items open`, and an evidence item left unfilled as `unit test evidence missing`.
 
-An evidence item left unchecked, with the plan's file, then `not run` and the reason, is the developer's answer where no run of the test exists yet. The same item with `not applicable` and the reason answers for a change with no code to test, such as a pipeline file. Branch And Pull Request gives both forms under Branch And Pull Request. Read the reason. Where it stands, say so in a comment, with what you read in place of the run, and vote. The audit reads the item as `definition of done items open`, and the developer gives the configuration management lead the same reason.
+An evidence item left unchecked, with the plan's file, then `not run` and the reason, is the developer's answer where no run of the test exists yet. The same item with `not applicable` and the reason answers for a change with no code to test, such as a pipeline file. Branch And Pull Request gives both forms under Definition Of Done. Read the reason. Where it stands, say so in a comment, with what you read in place of the run, and vote. The audit reads the item as `definition of done items open`, and the developer gives the configuration management lead the same reason.
 
 The item on the integration branch merge is true once the developer merged the integration branch into the branch and pushed the merge, and that push comes before your vote. See Integration Branch Changes under Developer Work.
 
@@ -589,13 +589,13 @@ On the Overview page, check that the pull request's build passed. Where it faile
 
 ### Findings
 
-Write each finding as a comment on the pull request. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions, under Review. A push after your vote means a new review.
+Write each finding as a comment on the pull request. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions. See Vote. A push after your vote means a new review.
 
 ### Vote
 
 Vote. Select Approve, or Approve with suggestions where you have comments the developer can act on after the merge. The kit counts those two votes as approvals and no other. Wait for author and Reject are not approvals. Give your vote after the developer's last push, which is the merge of the integration branch into the branch. A vote given before a later push does not cover that push's changes, and the unit test audit reads it as `approval before the last push`.
 
-The pull request's Overview page shows your vote beside your name, and the branch's required reviewer policy reads as met. After the pull request completes and the configuration management lead runs the loads, the unit test audit's `Approvers` column names you, with `team lead` or `project lead` in brackets where your vote counted for the group.
+The pull request's Overview page shows your vote beside your name, and the branch's required reviewer policy reads as met. After the pull request completes and the configuration management lead runs the loads, the unit test audit's `Approvers` column names you, with `team lead` or `project lead` in parentheses where your vote counted for the group.
 
 ## Database Change
 
@@ -606,7 +606,7 @@ This section needs the following.
 - `Edit work items in this node` on the project's area, which lets you create a Feature. [Server Requirements](../Reference/Server-Requirements.md) lists it under Permissions.
 - The change you need, worked out with the DBA group where you are not sure. Description, below, lists what the DBA group needs.
 - The database's name, and the table's name for a change to a table, from the DBA group. The configuration management lead writes the same name after `designs.` in the settings file, and that section's `designed` and `delivered` lines name the two databases made from it. A table's name is in the group's definition scripts under the database's folder in the repository.
-- The id of the change your work is under, which is the Feature or the parentless Bug the code that reads the database change is made for. Branch And Pull Request says under Branch And Pull Request how you find it.
+- The id of the change your work is under, which is the Feature or the parentless Bug the code that reads the database change is made for. Branch And Pull Request says under Change Above Your Work Item how you find it.
 
 ### Feature
 
@@ -622,7 +622,7 @@ Write the description. Give each item of this table on a line of its own, so the
 
 | Item | What to write |
 | --- | --- |
-| Database | The database the change is in, by the name the DBA group gives it. See Prerequisites. |
+| Database | The database the change is in, by the name the DBA group gives it. The list at the start of Database Change says where the name comes from |
 | Kind | Structure, for a table, a column, or a key, or data, for rows the database starts with |
 | New table | For a table the database does not have, its name and what it is for |
 | Columns | Each column to add or change, with the table it is in, its type, and whether it allows an empty value |
@@ -640,7 +640,11 @@ Save the Feature, and ask the product owner to approve it. A database change Fea
 
 Give the DBA group the Feature's id, which is the number beside its title.
 
+### Result Of The Request
+
 The Feature's `State` box reads the approved state, and its Links tab lists the change your work is under, under Related. When the pull request of the DBA group member links it, the Feature's Development group lists the pull request.
+
+### Database Script
 
 Script an approved database change in the repository and bring it to the integration branch through a pull request that another member of the DBA group approves. A member of the DBA group does this for each database change a developer asks for. Keep each database file in the repository, so that the review covers it and the release's design audit reads it. Design Audit on [Database Designs](Database-Designs.md) explains the audit, which ties each change your script made to the Feature.
 
@@ -722,6 +726,8 @@ Have another member of the DBA group review and approve the pull request. See Re
 ### Script On The Design Database
 
 Apply the script to the design database once the pull request completes, with the tool you run SQL in. Where the configuration management lead is reading the databases at a tag, wait for the lead's word that the readings are kept. See Design Comparison on [Database Designs](Database-Designs.md). Then write a comment on the Feature that names the database and the script, and says at which commit you applied it and when. The delivered database takes the script with the release's others at the tag. See Release Scripts on [Database Designs](Database-Designs.md).
+
+### Result Of The Script
 
 The pull request's Reviewers list shows the DBA group's approval, and the pull request completes. The design database has the object the script makes, and the Feature has your comment. At the first release audited after this one, Design Audit on [Database Designs](Database-Designs.md) lists each change your script made with the Feature's id under `Requested by`, since the audit compares the delivered database's readings at two releases.
 

@@ -744,7 +744,7 @@ It returns these exit codes.
 
 ### `cm release design-audit <tag> --database <database> [--since <earlier-tag>]`
 
-It compares the delivered reading of the tag with the delivered reading of the release before, and credits each difference to the change whose database script asked for it. It reads the scripts each commit of the release changed from the clone the `code` section's `clone` line names, under the folders the `designs` section's `folders` line names. It writes the evidence file under `output/evidence`. It keeps each change not requested and each request not shown as a finding of the release, in place of those its last audit of the database and tag kept, and `cm governance findings <tag>` lists them.
+It compares the delivered reading of the tag with the delivered reading of the release before, and credits each difference to the change whose database script asked for it. It reads the scripts each commit of the release changed from the clone the `clone` line of the repository's table names, under the folders the `designs` section's `folders` line names. It writes the evidence file under `output/evidence`. It keeps each change not requested and each request not shown as a finding of the release, in place of those its last audit of the database and tag kept, and `cm governance findings <tag>` lists them.
 
 It returns these exit codes.
 
@@ -1244,7 +1244,7 @@ It returns these exit codes.
 
 ### `cm warehouse facts --from <records-folder>`
 
-It loads the state changes and the installs from the record export in the folder, in one transaction. Each install's site, site system, and release join the dimension row in effect on the install's day. Each row gets the network the export's manifest names. It records the run in `load_control`, under the export's network, with the export's time. With `--dry-run` it prints each row it would add or change, and leaves the warehouse as it was.
+It loads the facts from the record export in the folder, and the iterations and area paths with them, in one transaction. Each install's site, site system, and release join the dimension row in effect on the install's day. Each row gets the network the export's manifest names. It records the run in `load_control`, under the export's network, with the export's time. With `--dry-run` it prints each row it would add or change, and leaves the warehouse as it was.
 
 It returns these exit codes.
 

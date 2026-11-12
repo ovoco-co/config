@@ -250,7 +250,7 @@ Bash:
 cm record load files
 ```
 
-The kit prints the load report. Where the `code` section has a `clone` line, the report has a `Counted` line too, which Status Reports on [Reports](Reports.md) uses to count lines of code.
+The kit prints the load report. Where the repository's table under `code.repositories` has a `clone` line, the report has a `Counted` line too, which Status Reports on [Reports](Reports.md) uses to count lines of code.
 
 ### List
 
