@@ -194,6 +194,8 @@ It returns these exit codes.
 
 It reads the export and records its change requests in the store. With the `intake.categories` section, it also records each change request's category, `ER` or `DR`, from its CR Type. It writes no file. With `--dry-run` it prints the report and writes no row.
 
+It also records the repository each change request is work on. `--repository <repository>` names it. Without the option, it is the repository whose clone the export folder is in, by the `clone` line of that repository's table. A change request converted again with neither keeps the repository it has. One converted with neither from its first conversion has no repository recorded.
+
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
@@ -202,7 +204,7 @@ It returns these exit codes.
 
 ### `cm intake create`
 
-It creates a Feature and its branch for a change request that lacks one. It first reads the Feature type's fields from the server and stops where a line of the `intake.fields` section names a server field that is not the reference name of one of them. With `--dry-run` it reads the server, makes the same check, and creates no work item and no branch. It makes the feature branches in the default repository, or with `--repository <repository>` in the one named.
+It creates a Feature and its branch for a change request that lacks one. It first reads the Feature type's fields from the server and stops where a line of the `intake.fields` section names a server field that is not the reference name of one of them. With `--dry-run` it reads the server, makes the same check, and creates no work item and no branch. It makes the feature branches in the default repository, or with `--repository <repository>` in the one named. A change request that the conversion recorded as work on another repository gets its Feature and no branch there. Its row reads `none` under `Branch`, with the reason `its work is on` and that repository, and `run with --repository` and its name.
 
 It returns these exit codes.
 
@@ -342,7 +344,7 @@ It returns these exit codes.
 
 It reads the process the settings file's project is on, and prints a row for each item the settings file needs on it. The rows are the work item types the `change_types`, `feature_type`, `request_type`, and `change_type` lines name, and Bug. They are the approved state and the withdrawn states on each type a change can be. They are the fields the `intake.fields`, `design_document_field`, `requirement_field`, `service_field`, and `change_field` lines name, each on its type. Last comes the rule that limits the move into the approved state to the group the `approver_group` line names. Each row reads `present`, `absent`, or `different`. The first line names the process and the projects on it, since a change to the process reaches each of them.
 
-A Groups table follows, with a row for each group the settings file names and a row for its membership of the project's Contributors group. The groups are the ones the `approver_group`, `team_lead_group`, `project_lead_group`, and `tag_groups` lines name, and the group of each `policies.required_reviewers` section. Then a Repository permissions table gives, on each repository the settings file names, the permissions the tag groups, the project's build service, and Contributors need. It also reads `different` where Contributors, Build Administrators, Project Administrators, or the build service has `Create tag`, and where a group or person other than the collection's own administrators and service accounts has `Force push`.
+A Groups table follows, with a row for each group the settings file names and a row for its membership of the project's Contributors group. The groups are the ones the `approver_group`, `team_lead_group`, `project_lead_group`, and `tag_groups` lines name, and the group of each `policies.required_reviewers` section. Then a Repository permissions table gives, on each repository the settings file names, the permissions the tag groups, the project's build service, and Contributors need. It also reads `different` where Contributors, Build Administrators, Project Administrators, or the build service has `Create tag`, and where a group or person other than the collection's own administrators and service accounts has `Force push`. It reads `held` for each such group or person with `Bypass policies when pushing` or `Bypass policies when completing pull requests`. A `held` row lists the holder and does not change the exit code.
 
 With `--write` it adds each item that reads `absent` and that it can add, and prints it as `added`. It makes the groups first, each in the project with a description that names its settings line, and adds each to Contributors. It gives each absent permission on the repository and keeps the holder's others. It makes a field named `Custom.<Name>` as a text field, and puts it on the type's form in a group named Configuration management. It leaves each item the server has as it is, and takes no right away. A rule that names another group reads `different`, and stays. A rule whose group the project lacks, and a field whose reference name does not start with `Custom.`, stay `absent`.
 

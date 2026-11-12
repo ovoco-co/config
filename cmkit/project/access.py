@@ -30,6 +30,11 @@ __all__ = [
 
 READ, CONTRIBUTE, FORCE_PUSH, CREATE_BRANCH, CREATE_TAG = 2, 4, 8, 16, 32
 PULL_REQUESTS = 16384
+BYPASS_PUSH, BYPASS_PULL_REQUEST = 128, 32768
+BYPASSES = {
+    BYPASS_PUSH: "Bypass policies when pushing",
+    BYPASS_PULL_REQUEST: "Bypass policies when completing pull requests",
+}
 PERMISSIONS = {
     READ: "Read",
     CONTRIBUTE: "Contribute",
@@ -39,6 +44,7 @@ PERMISSIONS = {
     PULL_REQUESTS: "Contribute to pull requests",
 }
 PRESENT, ABSENT, DIFFERENT, ADDED = "present", "absent", "different", "added"
+HELD = "held"
 GROUP, MEMBERSHIP = "Group", "Member of Contributors"
 CONTRIBUTORS = "Contributors"
 TAGGING_KEPT_FROM = ("Contributors", "Build Administrators", "Project Administrators")
@@ -264,7 +270,9 @@ def compare_permissions(
     Outcomes: a permission in the holder's effective permissions reads present; one the entry
     denies reads different and is kept; one missing reads absent and is given, or not given
     where the group is not made yet; tagging held by a holder the team keeps it from, and force
-    push held by any holder other than the server's own groups, read different.
+    push held by any holder other than the server's own groups, read different; a right that
+    bypasses the branch policies reads held for each holder other than the server's own groups,
+    which lists the holder and does not fail the check.
     """
     rows = []
     for repository in repositories:
@@ -283,6 +291,14 @@ def compare_permissions(
             if entry.effective & FORCE_PUSH and short(name) not in SERVER_OWN:
                 detail = repository.where(descriptor, FORCE_PUSH)
                 rows.append(Row(repository.name, name, PERMISSIONS[FORCE_PUSH], DIFFERENT, detail))
+        for descriptor, entry in repository.entries.items():
+            name = repository.names.get(descriptor, descriptor)
+            if short(name) in SERVER_OWN:
+                continue
+            for bit, right in BYPASSES.items():
+                if entry.effective & bit:
+                    where = repository.where(descriptor, bit)
+                    rows.append(Row(repository.name, name, right, HELD, where))
     return rows
 
 

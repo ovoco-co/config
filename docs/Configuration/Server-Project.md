@@ -120,7 +120,7 @@ The row's Detail column says where to take the right away.
 
 Select the holder the row names, and set the permission to Not set. A right set to Not set on the repository's own page stays in force where All Repositories gives it, so set it where the Detail column says. Leave it at Not set rather than Deny. A build engineer is also in Contributors, and a Deny for Contributors stops the build engineer too.
 
-Give `Bypass policies when completing pull requests` and `Bypass policies when pushing` to as few people as you can, since they skip the branch policies. A Project Collection Administrator keeps these rights whatever this page says. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
+Give `Bypass policies when completing pull requests` and `Bypass policies when pushing` to as few people as you can, since they skip the branch policies. `cm project setup` lists each holder of either right in a row that reads `held`, with the place the right is set. A `held` row does not fail the check, since a team may want a person with the right. Read the rows, and take the right from a holder who should not have it. A Project Collection Administrator keeps these rights whatever this page says. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
 
 Run `cm project setup` again. Each row reads `present`.
 

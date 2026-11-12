@@ -166,6 +166,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "The id ATC's converter gives the change request's requirement: its Formal Number,"
                 " or the tracker's key where it has none.",
             ),
+            Field(
+                "repository",
+                "text",
+                "The repository the change request is work on, from the conversion. Empty where"
+                " none was given.",
+            ),
         ),
     ),
     RecordType(

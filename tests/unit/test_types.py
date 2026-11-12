@@ -188,6 +188,7 @@ def test_change_request_is_a_record_type_written_by_the_intake_loader() -> None:
         "category",
         "description",
         "requirement_id",
+        "repository",
     ]
 
 

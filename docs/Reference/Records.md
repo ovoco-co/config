@@ -57,6 +57,7 @@ Table `change_request`. One customer change request, keyed by its number. Owned 
 | `category` | text | ER or DR, from the CR Type and the settings file's intake.categories section. Empty without the section. |
 | `description` | text | The text of the export's Description section. |
 | `requirement_id` | text | The id ATC's converter gives the change request's requirement: its Formal Number, or the tracker's key where it has none. |
+| `repository` | text | The repository the change request is work on, from the conversion. Empty where none was given. |
 
 ## Commit
 

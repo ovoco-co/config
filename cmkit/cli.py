@@ -395,6 +395,11 @@ def _parser() -> argparse.ArgumentParser:
     convert_parser.add_argument(
         "--dry-run", action="store_true", help="print the report and write nothing"
     )
+    convert_parser.add_argument(
+        "--repository",
+        help="the repository the change requests are work on; default the one whose clone"
+        " the export folder is in",
+    )
     create_parser = intake_verbs.add_parser("create", help="create Features and branches")
     create_parser.add_argument(
         "--dry-run", action="store_true", help="print the plan and send no create"
@@ -1224,7 +1229,7 @@ def _change_show(args: argparse.Namespace) -> tuple[int, str]:
 def _intake_convert(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     try:
-        report = convert.run(s, Path(args.export), s.folder, args.dry_run)
+        report = convert.run(s, Path(args.export), s.folder, args.dry_run, args.repository)
     except (
         export.NoExport,
         settings.SettingMissing,

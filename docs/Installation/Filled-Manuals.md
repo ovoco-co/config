@@ -58,7 +58,7 @@ The kit shows the count of pages and of blocks it filled, then the lines that sa
 
 ### Each Repository's Copy
 
-The filled copy in `output\manual` has the default repository's values. Each other repository has a whole filled copy of its own, in `output\manual\repositories\<repository>`, with that repository's name, integration branch, release branch, clone, and pipeline in place. A page done once for each repository, such as [Pipelines](../Configuration/Pipelines.md), is followed in each repository's copy in turn. The other values are the same in each copy.
+The filled copy in `output\manual` has the default repository's values. Each other repository has a whole filled copy of its own, in `output\manual\repositories\<repository>`, with that repository's name, integration branch, release branch, clone, and pipeline in place. A page done once for each repository, such as [Pipelines](../Configuration/Pipelines.md), is followed in each repository's copy in turn. The other values are the same in each copy. A command that records for one repository reads the default repository unless it is told another. In a repository's own copy, each such command has `--repository` and that repository's name after the command, so a decision recorded from the copy goes to that repository's branch. The commands are `cm change list`, `cm intake create`, `cm pipeline audit`, `cm pipeline create`, `cm status parents`, and the `cm governance` commands that take the option.
 
 ## CMDB-kit Manual
 

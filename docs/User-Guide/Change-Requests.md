@@ -159,7 +159,9 @@ Bash:
 cm intake convert <export-folder>
 ```
 
-The kit records the change requests in the store and prints the report. It writes no file. The command exits 1 when the report lists a skipped document or an unresolved reference, so read those lines before you go on.
+The kit records the change requests in the store and prints the report. It writes no file.
+
+Where the project has several repositories, the kit also records which repository each change request is work on. It takes the repository from the export folder, where that folder is in a repository's clone. For an export kept in another place, add `--repository <repository>` to the command. `cm intake create` then makes each change request's branch in its own repository alone. The command exits 1 when the report lists a skipped document or an unresolved reference, so read those lines before you go on.
 
 ### Features Dry Run
 

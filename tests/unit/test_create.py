@@ -285,3 +285,70 @@ def test_the_requirement_file_column_finds_atcs_file_by_its_formal_number(tmp_pa
     by = {r["Number"]: r for r in listing.rows(s, tmp_path)}
     assert by["TST-0003"]["Requirement file"] == "found"
     assert by["TST-0004"]["Requirement file"] == "found"
+
+
+SEVERAL = WORKSPACE.replace(
+    '[code]\nrepository = "Example-Project"\nintegration_branch = "DevMaster"\n',
+    '[code]\ndefault = "Example-Project"\n'
+    '[code.repositories."Example-Project"]\nintegration_branch = "DevMaster"\n'
+    '[code.repositories.Tools]\nintegration_branch = "trunk"\n',
+)
+
+
+def converted_for(folder: Path, repository: str) -> settings_module.Settings:
+    (folder / "settings.toml").write_text(SEVERAL)
+    store.create(folder)
+    s = settings_module.load(folder)
+    convert.run(s, EXPORT, folder, dry_run=False, repository=repository)
+    return s
+
+
+def test_a_conversion_keeps_the_repository_each_change_request_is_work_on(tmp_path: Path) -> None:
+    converted_for(tmp_path, "tools")
+    with store.connect(tmp_path) as db:
+        kept = {r[0] for r in db.execute("select repository from change_request")}
+    assert kept == {"Tools"}
+
+
+def test_a_later_conversion_with_no_repository_keeps_the_one_recorded(tmp_path: Path) -> None:
+    s = converted_for(tmp_path, "Tools")
+    rep = convert.run(s, EXPORT, tmp_path, dry_run=False)
+    assert rep.converted == []
+    with store.connect(tmp_path) as db:
+        assert {r[0] for r in db.execute("select repository from change_request")} == {"Tools"}
+
+
+def test_a_conversion_for_a_repository_the_settings_file_lacks_is_refused(tmp_path: Path) -> None:
+    import pytest
+
+    (tmp_path / "settings.toml").write_text(SEVERAL)
+    store.create(tmp_path)
+    with pytest.raises(
+        settings_module.SettingMissing, match="^Settings file names no repository Nope; "
+    ):
+        convert.run(settings_module.load(tmp_path), EXPORT, tmp_path, False, repository="Nope")
+
+
+def test_create_makes_no_branch_in_another_repository_than_the_change_requests_own(
+    tmp_path: Path,
+) -> None:
+    s = converted_for(tmp_path, "Tools")
+    reader = FakeReader()
+    rep = create.run(s, reader, tmp_path, dry_run=False)
+    assert [(r.outcome, r.branch, r.reason) for r in rep.rows] == [
+        ("created", "none", "its work is on Tools; run with --repository Tools"),
+        ("created", "none", "its work is on Tools; run with --repository Tools"),
+    ]
+    assert reader.branches == {}
+    reader.repositories["Tools"] = {}
+    rep = create.run(s.as_code("Tools"), reader, tmp_path, dry_run=False)
+    assert [(r.outcome, r.branch) for r in rep.rows] == [("found", "created"), ("found", "created")]
+    assert len(reader.branches) == 2
+
+
+def test_a_change_request_with_no_repository_recorded_is_branched_as_before(
+    tmp_path: Path,
+) -> None:
+    s = workspace(tmp_path)
+    rep = create.run(s, FakeReader(), tmp_path, dry_run=False)
+    assert [r.branch for r in rep.rows] == ["created", "created"]

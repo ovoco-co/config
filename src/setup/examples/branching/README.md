@@ -227,5 +227,4 @@ A team with one release branch needs no section. It gives the branch on the repo
 ## Limits
 
 - A family of release branches is named in one folder, as in `release/2.0`. The server's policy covers the branches whose names start with the folder.
-- `cm project setup` does not list the holders of the two rights that bypass a branch's policies. Read them on the repository's Security page.
 - The demonstrations ran from the kit's source on the development computer, against the server's interface. The pull requests were made through that interface, and not by a developer in Visual Studio.

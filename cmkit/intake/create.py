@@ -192,6 +192,9 @@ def run(
 ) -> Report:
     """Create a Feature and a branch for each change request with no Feature.
 
+    A change request that the conversion recorded as work on another repository gets its
+    Feature and no branch, with the repository to run the command for.
+
     Raises WrongField, before any create, when a field map line names no field of the type.
     """
     _, project = settings.require_work_tracking()
@@ -202,12 +205,29 @@ def run(
     if not number_field:
         raise NoNumberField(f"Settings file maps no server field for {settings.number_field}")
     report = Report(dry_run=dry_run)
+    store.create(folder)
     with store.connect(folder) as db:
         all_rows = db.execute(
             "SELECT number, title, fields, feature_id, COALESCE(category, ''),"
-            " COALESCE(description, ''), COALESCE(requirement_id, '') FROM change_request"
+            " COALESCE(description, ''), COALESCE(requirement_id, ''),"
+            " COALESCE(repository, '') FROM change_request"
             " ORDER BY number"
         ).fetchall()
+        elsewhere = {
+            row[0]: row[7]
+            for row in all_rows
+            if row[7]
+            and settings.repository
+            and settings_module.folded(row[7]) != settings_module.folded(settings.repository)
+        }
+
+        def branched(number: str, feature_id: int) -> tuple[str, str]:
+            """Make the branch in the change request's own repository, or say where that is."""
+            if number in elsewhere:
+                other = elsewhere[number]
+                return "none", f"its work is on {other}; run with --repository {other}"
+            return _branch(settings, creator, feature_id, repo, commit, dry_run)
+
         if settings.categories:
             report.rows += [
                 Row(row[0], "skipped", None, "none", "no category")
@@ -235,7 +255,7 @@ def run(
         )
         for number, _, _, feature_id, *_ in all_rows:
             if feature_id is not None:
-                branch, reason = _branch(settings, creator, feature_id, repo, commit, dry_run)
+                branch, reason = branched(number, feature_id)
                 report.rows.append(Row(number, "found", feature_id, branch, reason))
         for number, title, stored_fields, description, requirement in pending:
             values: dict[str, str] = json.loads(stored_fields or "{}")
@@ -246,7 +266,7 @@ def run(
                         "UPDATE change_request SET feature_id = ? WHERE number = ?",
                         (feature_id, number),
                     )
-                branch, reason = _branch(settings, creator, feature_id, repo, commit, dry_run)
+                branch, reason = branched(number, feature_id)
                 report.rows.append(Row(number, "found", feature_id, branch, reason))
                 continue
             absent = [
@@ -255,9 +275,8 @@ def run(
                 if name != settings.number_field and name not in values
             ]
             if dry_run:
-                report.rows.append(
-                    Row(number, "to create", None, "to create" if repo else "none", "", absent)
-                )
+                planned = "to create" if repo and number not in elsewhere else "none"
+                report.rows.append(Row(number, "to create", None, planned, "", absent))
                 continue
             fields: dict[str, Any] = {"System.Title": f"{number} {title}", number_field: number}
             fields.update(
@@ -279,7 +298,7 @@ def run(
             db.execute(
                 "UPDATE change_request SET feature_id = ? WHERE number = ?", (feature_id, number)
             )
-            branch, reason = _branch(settings, creator, feature_id, repo, commit, dry_run)
+            branch, reason = branched(number, feature_id)
             report.rows.append(Row(number, "created", feature_id, branch, reason, absent))
         db.commit()
     report.rows.sort(key=lambda r: r.number)

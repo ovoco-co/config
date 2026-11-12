@@ -359,3 +359,31 @@ def test_a_right_the_repository_gives_is_set_on_the_repository() -> None:
         ),
         ("Artist", "set it to Not set on the repository, which gives it"),
     ]
+
+
+def test_a_holder_of_a_right_that_bypasses_the_policies_is_listed_as_held() -> None:
+    entries = {
+        "d;a": Entry(128, 0, 130),
+        "d;b": Entry(0, 0, 32768 + 128 + 2),
+        "d;pca": Entry(0, 0, 65535),
+        "d;r": Entry(0, 0, 2),
+    }
+    names = {
+        "d;a": "Artist",
+        "d;b": "[Demo]\\Build Engineers",
+        "d;pca": "[Collection]\\Project Collection Administrators",
+        "d;r": "[Demo]\\Readers",
+    }
+    rows = access.compare_permissions(
+        [], [], [Repository("Demo", TOKEN, entries, names, {"d;a": 128})]
+    )
+    assert [(r.holder, r.item, r.result, r.detail) for r in rows] == [
+        ("Artist", "Bypass policies when pushing", "held", access.ON_REPOSITORY),
+        ("[Demo]\\Build Engineers", "Bypass policies when pushing", "held", access.ON_PROJECT),
+        (
+            "[Demo]\\Build Engineers",
+            "Bypass policies when completing pull requests",
+            "held",
+            access.ON_PROJECT,
+        ),
+    ]

@@ -61,11 +61,43 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _repository(
+    settings: settings_module.Settings, export_folder: Path, repository: str | None
+) -> str:
+    """Return the repository the export's change requests are work on, or an empty text.
+
+    Outcomes: the named repository, as the settings file spells it; else the repository
+    whose clone the export folder is in; else none. SettingMissing for a name the settings
+    file lacks.
+    """
+    if repository:
+        return settings.as_code(repository).repository or ""
+    where = export_folder.resolve()
+    for name, lines in settings.repository_lines.items():
+        if not lines.clone:
+            continue
+        clone = Path(lines.clone)
+        clone = (clone if clone.is_absolute() else settings.folder / clone).resolve()
+        if where == clone or clone in where.parents:
+            return name
+    return ""
+
+
 def run(
-    settings: settings_module.Settings, export_folder: Path, folder: Path, dry_run: bool
+    settings: settings_module.Settings,
+    export_folder: Path,
+    folder: Path,
+    dry_run: bool,
+    repository: str | None = None,
 ) -> Report:
-    """Record the export's change requests as rows."""
+    """Record the export's change requests as rows, each with the repository it is work on.
+
+    The repository is the one named, or the one whose clone the export folder is in. A row
+    converted again with neither keeps the repository it has.
+    """
     settings.require_intake()
+    own = _repository(settings, export_folder, repository)
+    store.create(folder)
     if settings.categories and not settings.category_field:
         raise settings_module.SettingMissing(
             "Settings file names no intake.category_field; the intake.categories section maps"
@@ -80,7 +112,8 @@ def run(
             row[0]: row[1:]
             for row in db.execute(
                 "SELECT number, title, type, reference, source_key, fields, COALESCE(category, ''),"
-                " COALESCE(description, ''), COALESCE(requirement_id, '') FROM change_request"
+                " COALESCE(description, ''), COALESCE(requirement_id, ''),"
+                " COALESCE(repository, '') FROM change_request"
             )
         }
         rows: list[tuple[object, ...]] = []
@@ -141,6 +174,7 @@ def run(
                 category,
                 doc.description,
                 doc.fields.get(FORMAL_NUMBER, "").strip() or doc.key,
+                own or (existing[number][8] if number in existing else ""),
             )
             if existing.get(number) == current:
                 report.unchanged.append(number)
@@ -159,18 +193,19 @@ def run(
                         category,
                         current[6],
                         current[7],
+                        current[8],
                     )
                 )
         if not dry_run:
             db.executemany(
                 "INSERT INTO change_request"
                 " (number, title, type, reference, source_key, converted, fields, category,"
-                " description, requirement_id) VALUES (?,?,?,?,?,?,?,?,?,?)"
+                " description, requirement_id, repository) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
                 " ON CONFLICT(number) DO UPDATE SET title=excluded.title, type=excluded.type,"
                 " reference=excluded.reference, source_key=excluded.source_key,"
                 " converted=excluded.converted, fields=excluded.fields,"
                 " category=excluded.category, description=excluded.description,"
-                " requirement_id=excluded.requirement_id",
+                " requirement_id=excluded.requirement_id, repository=excluded.repository",
                 rows,
             )
             db.execute(
