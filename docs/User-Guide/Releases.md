@@ -294,17 +294,21 @@ A final release on the release branch, and a maintenance release, are tagged on 
 
 ### Tag Made On The Server
 
-On the Tags page, select Create tag. Fill in the form.
+On the Tags page, select New tag, at the top right beside the search box. The server opens a form with the title Create a tag. Fill in the form.
 
 | Box | What to enter |
 | --- | --- |
 | Name | The tag's name, such as `Release-1.0.0-ER-B4` |
-| Tag from | The integration branch, or the release branch for a final or maintenance release |
+| Based on | The integration branch, or the release branch for a final or maintenance release. The box opens on the repository's default branch, which its list marks Default. Select the box to choose another branch |
 | Description | The release in words, such as `Engineering build 4 of 1.0.0`. The box has to be filled |
 
-Select Create. The tag joins the list on the Tags page, with your name as its tagger.
+Create stays greyed out until Name and Description are both filled and the server accepts the name. Under the Name box the form shows `A tag name cannot contain '~'.`, or the same for a colon, and `The specified tag name already exists` for a name the repository has. For a name with a space the form shows no message, and Create stays greyed out.
 
-To tag an older commit, open Repos, then Commits, on the branch. Right-click the commit's row, or open the menu at the end of the row, and choose Create tag. Fill in Name and Description the same way, and select Create.
+Select Create. The form closes, and the tag joins the list on the Tags page, with your name as its tagger. Where the list is long, search for the name to see its row.
+
+To tag an older commit, open Repos, then Commits, and choose the branch at the top of the page. Move the pointer onto the commit's row, select the More options button that shows at the end of the row, and choose `Create tag...`. The same form opens, with the commit's id in Based on. Its Name box has `tag-from-` and the commit's id in it. Type the tag's name in place of that text, fill in Description the same way, and select Create. The server then opens the repository's Files page at the tag, with the tag's name at the top.
+
+The form makes an annotated tag, which records your account as its tagger and its description as its message.
 
 Go on to tell the lead.
 
@@ -330,7 +334,7 @@ git -c http.extraHeader="Authorization: Basic $pair" fetch origin
 
 Git prints the branches it brought up to date, or no line where the clone had them.
 
-Make the tag on the commit. `<tag>` is the tag's name, and `<sha>` is the commit's id, which you chose earlier. For the newest commit of the integration branch, use `origin/<integration-branch>` as the id. The `-a` option makes an annotated tag, which records who made it and when, as the server's Create tag does. The `-m` option gives the tag its message, and this command uses the tag's name as the message.
+Make the tag on the commit. `<tag>` is the tag's name, and `<sha>` is the commit's id, which you chose earlier. For the newest commit of the integration branch, use `origin/<integration-branch>` as the id. The `-a` option makes an annotated tag, which records who made it and when, as the server's form does. The `-m` option gives the tag its message, and this command uses the tag's name as the message.
 
 PowerShell:
 
@@ -397,7 +401,7 @@ The repository's Tags page on the server lists the tag. In your clone, `git ls-r
 | --- | --- |
 | `Tagged by` | Your name: the account you signed in with, for a tag made on the server, or the name from your Git settings, for one made from a clone |
 | `Type` | The release type your tag's name fits. The column is blank until the lead writes the forms in the settings file |
-| `Tagged at` | The time your computer gave the tag, in UTC with `Z`, where the settings file's `code.clone` line names a clone that has the tag. Without such a clone it is your local time as the server gives it, followed by `local` |
+| `Tagged at` | The time your computer gave the tag, in UTC with `Z`, where the settings file's `code.clone` line names a clone that has the tag. Without such a clone it is the time as the server gives it, followed by `local`. For a tag pushed from a clone that is your local time. For a tag made with the server's form it is the time in UTC, since the server makes the tag with no zone of its own |
 
 A tag made without `-a` has no time of its own, so `Tagged at` shows its commit's time in UTC with `Z`. A time followed by `local` does not order with the others, so read the order of the rows from the `Commits` column.
 
@@ -971,9 +975,28 @@ Bash:
 cm release problems <tag> --dry-run
 ```
 
-Where the project has more than one product, add `--area '<area-path>'` to the dry run and to the declaration, with the area path of the release's product. The declaration then has the problems of that area and the areas under it, and its first line names the area. Without the option, the declaration has each open problem of the project.
+The first line reads `Problems of`, the tag, `to declare, as open on`, then the release's day and whether it is the day of the baseline's confirmation or of its tag. The second line gives the count. A table follows with one row for each problem. The last line reads `Dry run: nothing written`.
 
-The first line reads `Problems of`, the tag, `to declare, as open on`, then the release's day and whether it is the day of the baseline's confirmation or of its tag. The second line gives the count. A table follows with one row for each problem. The declaration reads the problems of the whole project. Where the project has several repositories, the table also lists the problems of the other products, so read each row before you declare. [Reports](../Reference/Reports.md) gives its columns under Problem Declaration. A line `Duplicates left out:` names each work item marked a Duplicate of another, which the declaration leaves out. Where a problem is missing, or one is listed that the team closed, correct it on the server, load the work items again, and run the dry run again.
+```text
+Problems of Release-Route-Planner-2.4.0-ER-B1 to declare, as open on 2026-11-13, the day of the baseline's confirmation
+Problems: 3
+Work item  Type  Category  Title                               State at delivery
+2487       Bug             Export drops the last waypoint      Active
+2488       Bug             Summary fails on an empty track     Active
+2489       Bug             History shows moves of other tasks  Approved
+Duplicates left out: 3489
+Dry run: nothing written
+```
+
+The day of a confirmation is its day in UTC, which can be the day after the one your clock showed. The `State at delivery` column shows the state each problem had at the end of that day. [Reports](../Reference/Reports.md) gives the columns under Problem Declaration.
+
+A line `Duplicates left out:` names each work item marked a Duplicate of another, which the declaration leaves out. The line is absent where no open problem is a Duplicate.
+
+The declaration reads the problems of the whole project. Where the project has several repositories, the table also lists the problems of the other products, so read each row before you declare. Where a problem is missing, or one is listed that the team closed, correct it on the server, load the work items again, and run the dry run again.
+
+Where the project has more than one product, add `--area '<area-path>'` to the dry run and to the declaration. `<area-path>` is the area path of the release's product as a work item's Area field shows it, the project's name first and a backslash before each level after it, such as `Program\Route-Planner`. The declaration then has the problems of that area and the areas under it, and its first line names the area after the words `to declare,`.
+
+The kit does not compare the area path with the server's areas. A path no work item has, such as one without the project's name, reads `Problems: none open on`, then the day. Check that the dry run lists the problems you expect before you declare with an area.
 
 ### Declaration
 
@@ -991,11 +1014,13 @@ Bash:
 cm release problems <tag>
 ```
 
-The report is the dry run's, with `declared` in place of `to declare`. A release with no open problem on its day reads `Problems: none open on`, then the day. The declaration is recorded once and kept as it was, since it is what the customer was told.
+The report is the dry run's, with `declared` in place of `to declare` and without the last line. A release with no open problem on its day reads `Problems: none open on`, then the day, and has no table.
+
+The declaration is recorded once and kept as it was, since it is what the customer was told. The kit has no command that records it again, so declare after the dry run reads right.
 
 ### Declaration Read Back
 
-Read the declaration later, beside each problem's state now. Load the work items first, as under Known Problems, so the states now are current.
+Read the declaration later, beside each problem's state now. Load the work items first, as under Work Item Load, so the states now are current. The command is the declaration's, with or without `--dry-run` and `--area`, and it changes no record.
 
 PowerShell:
 
@@ -1009,9 +1034,18 @@ Bash:
 cm release problems <tag>
 ```
 
-The first line reads the tag, `declared its problems on`, the day, and that the store is left as it was. The table gains a `State now` column.
+The first line reads the tag, `declared its problems on`, the day, and that the store is left as it was. The table gains a `State now` column. The report has no `Duplicates left out:` line, and its first line names no area.
 
-`cm release status <tag>` reads `declared` on its `Problems` row, with the count and the day. A release that has not declared its problems reads `not declared`. The command exits 0 when it runs to the end, and 2 when it cannot run, with the message in the Troubleshooting table.
+```text
+Release-Route-Planner-2.4.0-ER-B1 declared its problems on 2026-11-13, the day of the baseline's confirmation; the store is left as it was
+Problems: 3
+Work item  Type  Category  Title                               State at delivery  State now
+2487       Bug             Export drops the last waypoint      Active             Closed
+2488       Bug             Summary fails on an empty track     Active             Resolved
+2489       Bug             History shows moves of other tasks  Approved           Approved
+```
+
+`cm release status <tag>` reads `declared` on its `Problems` row, with the count and the day, such as `3 on 2026-11-13`. A release that has not declared its problems reads `not declared`. The command exits 0 when it runs to the end, and 2 when it cannot run, with the message in the Troubleshooting table.
 
 ## Scans And Promotion
 
@@ -1021,11 +1055,11 @@ This section needs the following.
 
 - The release's tag in the store. Release Audit shows the tag load. That load needs a token.
 - The count of findings each scan tool reported, by category, or the SARIF file a scan tool wrote.
-- The categories of finding that stop a release, which your security manager can tell you. To name them, add a `release` section to `settings.toml` with a line such as `blocking_categories = ["I", "II"]` for the categories of the sheet, and a line such as `blocking_levels = ["error"]` for the levels of a SARIF file's results. Without a line, a finding in any category of the sheet, or at any level of a SARIF file, stops a release, so you can leave them out to start with. [Settings File](../Reference/Settings-File.md) describes the line.
+- The categories of finding that stop a release, which your security manager can tell you. To name them, add a `release` section to `settings.toml` with a line such as `blocking_categories = ["I", "II"]` for the categories of the sheet, and a line such as `blocking_levels = ["error"]` for the levels of a SARIF file's results. Write the section's heading as `[release]`, on a line of its own, also where the file has a `[release.types]` section. Without a line, a finding in any category of the sheet, or at any level of a SARIF file, stops a release, so you can leave them out to start with. [Settings File](../Reference/Settings-File.md) describes the line.
 
 ### Scans Sheet
 
-Make a sheet of the scan results, with these column names in its first row and one row for a tool and a category. Save it as a CSV file. Where each scan tool wrote a SARIF file, skip the sheet and go to the load of the SARIF files. Where some tools wrote SARIF files and others gave you counts, put the counts in the sheet, and load the sheet with the SARIF files under Scans And Promotion.
+Make a sheet of the scan results, with these column names in its first row and one row for a tool and a category. Save it as a CSV file. Where each scan tool wrote a SARIF file, skip the sheet and go to the load of the SARIF files. Where some tools wrote SARIF files and others gave you counts, put the counts in the sheet, and load the sheet with the SARIF files. See SARIF Files.
 
 ```text
 Tool,Category,Findings,Scanned On
@@ -1047,7 +1081,27 @@ Bash:
 cm release scans <tag> <scans-file>
 ```
 
-The first line reads `Scans of`, then the tag, then `loaded`. The `Kept` line counts the rows in the store for this release after the load, and the `Skipped` line reads `none`. On a dry run the `Kept` line counts the rows a real run would keep. For a sheet with a skipped row, the first line ends `to load` in place of `loaded`, the report has no `Kept` line, and it has the line `Nothing written: correct the skipped rows and load the sheet again`. On a dry run that line reads `A real run would write nothing: correct the skipped rows first`.
+The first line reads `Scans of`, then the tag, then `loaded`. The `Read` line counts the sheet's rows. The `Kept` line counts the rows in the store for this release after the load, and the `Skipped` line reads `none`.
+
+```text
+Scans of Release-Route-Planner-2.4.0-ER-B1 loaded
+Read: 2
+Kept: 2
+Skipped: none
+```
+
+On a dry run the first line ends `to load`, and the second line reads `Dry run: nothing written`. The `Kept` line then counts the rows a real run would keep.
+
+For a sheet with a skipped row, the first line ends `to load` in place of `loaded`. The report has no `Kept` line, and its second line reads `Nothing written: correct the skipped rows and load the sheet again`. The `Skipped` line names each skipped row by its line in the sheet, with the reason. The command exits 1.
+
+```text
+Scans of Release-Route-Planner-2.4.0-ER-B1 to load
+Nothing written: correct the skipped rows and load the sheet again
+Read: 4
+Skipped: line 3 (Findings none is not a whole number), line 5 (Static scan category I is on line 2 already)
+```
+
+On a dry run of such a sheet, the line after `Dry run: nothing written` reads `A real run would write nothing: correct the skipped rows first`.
 
 ### SARIF Files
 
@@ -1065,7 +1119,9 @@ Bash:
 cm release scans <tag> <scans-file> --scanned-on <day>
 ```
 
-`<day>` is the day of the scan, written as year, month, and day with hyphens. Leave `--scanned-on` out where each run in the file has an end time, since such a run keeps its own day. The report has the same lines as for a sheet.
+`<day>` is the day of the scan, written as year, month, and day with hyphens. Leave `--scanned-on` out where each run in the file has an end time, since such a run keeps its own day. Where a run has none and the option is absent, the kit shows `names no end time; add --scanned-on <day>` and exits 2.
+
+The report has the same lines as for a sheet. The kit makes a row for each tool at the levels `error`, `warning`, and `note`, with a count of 0 where the tool reported none. So one SARIF file from one tool reads `Read: 3` and `Kept: 3`, whatever its count of findings. Scanner File on [Release Files](../Reference/Release-Files.md) says how the kit counts.
 
 ### Status
 
@@ -1083,7 +1139,22 @@ Bash:
 cm release status <tag>
 ```
 
-The kit prints one row each for the scans, the media, and the promotion. The `Scans` row reads `clear` when no finding is in a blocking category of the sheet or at a blocking level of a SARIF file, and `blocked` when one is.
+The kit shows a table with a row for each check of the release, and the first row is `Scans`. The `Scans` row reads `clear` when no finding is in a blocking category of the sheet or at a blocking level of a SARIF file. It reads `blocked` when one is, with the count of such findings in the `Detail` column. The table under Promotion Decision lists the rows.
+
+```text
+Check              State              Detail
+Scans              blocked            2 findings in a blocking category
+Media              not recorded
+Bill of materials  not recorded
+Baseline           confirmed          by CM Lead at 2026-11-13T00:14:27Z: Findings settled for delivery
+Problems           declared           3 on 2026-11-13
+Promotion          not decided
+Gate               present            Route-Planner ATC build, /azure-pipelines-atc-windows.yml, read 2026-11-12T04:18:17Z
+Branch             Route-Planner-Dev  integration branch
+ATC                not run
+```
+
+The command exits 1 while the `Scans` row reads `blocked`.
 
 ### Exception
 
@@ -1101,7 +1172,13 @@ Bash:
 cm release exception <tag> --by <name> --reference <reference>
 ```
 
-The kit prints `Scan exception for`, the tag, `recorded, by`, and the name.
+The kit prints `Scan exception for`, the tag, `recorded, by`, and the name. The `Scans` row of the status then reads `exception`, and its `Detail` cell has the count of findings, the name, and the reference.
+
+```text
+Scans              exception          5 findings; exception by Security Manager: Exception memo 12
+```
+
+The kit records an exception for any release in the store, also one whose scans read `clear` or `not loaded`. Such a release's `Scans` row stays as it was, and reads `exception` once a load brings a blocking finding. So record an exception only while the row reads `blocked`.
 
 ### Findings
 
@@ -1137,7 +1214,7 @@ Bash:
 cm release promote <tag> --by <name> --decision <decision>
 ```
 
-The kit prints `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it prints `The baseline of`, the tag, `is not confirmed`, leaves the store as it was, and exits 1. Confirm it, then record the decision. See Baseline Audit. Decisions on [Governance](Governance.md) lists under Release Readiness the readings a release needs together.
+The kit prints `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it prints `The baseline of`, the tag, `is not confirmed; confirm it with cm release confirm first`, leaves the store as it was, and exits 1. Confirm it, then record the decision. See Baseline Audit. Decisions on [Governance](Governance.md) lists under Release Readiness the readings a release needs together.
 
 Print the state again.
 
@@ -1160,12 +1237,17 @@ cm release status <tag>
 | `Scans` | `blocked` | A finding is in a blocking category, and no exception is recorded |
 | `Scans` | `exception` | A finding is in a blocking category, and a named person's exception is recorded |
 | `Media` | `recorded` or `not recorded` | Whether the media's files are recorded. See Media on [Release Delivery](Release-Delivery.md). |
+| `Bill of materials` | `recorded` or `not recorded` | Whether the release's software bill of materials is recorded. See Software Bill Of Materials on [Release Delivery](Release-Delivery.md). |
 | `Baseline` | `confirmed`, `not confirmed`, or `withdrawn` | Whether the configuration management lead confirmed the baseline. See Baseline Audit. `withdrawn` where the tag was moved after the confirmation |
 | `Problems` | `declared` or `not declared` | Whether the release declared the problems it ships with. See Known Problems. |
 | `Promotion` | `decided` or `not decided` | Whether the promotion decision is recorded |
-| `ATC` | `passed`, `passed with issues`, `failed`, or `not run` | The ATC run of the commit the release is built from. Shown where you run ATC |
+| `Gate` | `present`, `absent`, `continues on error`, or `not read` | Whether the repository's pipeline has the gate step, as the newest policy check read it |
+| `Branch` | The branch's name, or `not known` | The branch the tag's commit is on. The `Detail` cell reads `integration branch`, `release branch`, or `off branch` |
+| `ATC` | `passed`, `passed with issues`, `failed`, `not run`, or `not used` | The ATC run of the commit the release is built from. Shown where the settings file's `atc` section has the `evidence_store` line. `not used` for a repository that does not run ATC |
 
-`cm release status` exits 1 while the `Scans` row reads `blocked`, the `ATC` row reads `failed`, or the `Baseline` row reads other than `confirmed`, and 0 otherwise. The kit records a promotion with the scans `not loaded`. Decisions on [Governance](Governance.md) lists under Release Readiness what each row reads before a release ships.
+Release Status on [Reports](../Reference/Reports.md) gives each row's `Detail` cell.
+
+`cm release status` exits 1 while the `Scans` row reads `blocked`, the `ATC` row reads `failed`, or the `Baseline` row reads other than `confirmed`, and 0 otherwise. The `Bill of materials`, `Gate`, and `Branch` rows do not change the exit code. The kit records a promotion with the scans `not loaded`. Decisions on [Governance](Governance.md) lists under Release Readiness what each row reads before a release ships.
 
 Loading a later sheet for the same release replaces its scan results. A later exception or promotion decision replaces the earlier one. A sheet with a skipped row is not loaded at all. The kit names the row, exits 1, and leaves the release's earlier scan results as they were. So a finding with a typing fault in its row cannot drop out and let the release read `clear`. A recorded exception stays with the release when a later sheet is loaded, so a later sheet with a new blocking finding reads `exception` at once. Have the security manager look at the new finding, and record the exception again with a new reference where it still stands.
 
@@ -1219,11 +1301,22 @@ Decisions: cm-decisions.json
   Acceptances: A-1, A-2, A-3
 ```
 
-The kit repository's `src/setup/examples` folder has this release with pictures of the server's pages.
+Two tags of the repository `Data-Viewer` were then made on the server's pages. `Release-Data-Viewer-2.1.0-ER-B2` was made with New tag on the Tags page, on the newest commit of the integration branch. `Release-Data-Viewer-2.1.0-ER-B1` was made from the menu of an older commit on the Commits page. After the tag load, `cm release list` showed the first with the signed-in account as its tagger. The time was 18:24 on the computer's clock, six hours behind UTC.
+
+```text
+Tag                              Type         Commit    Tagged by  Tagged at                  Commits  Previous
+Release-Data-Viewer-2.1.0-ER-B2  Engineering  f81dac1f  Artist     2026-11-13T00:24:48 local  44       Release-Data-Viewer-2.0.1-FR-B2
+```
+
+The project lead's account, which lacks `Create tag` on the repository, opened the same Tags page. The page had no New tag button.
+
+The kit repository's `src/setup/examples` folder has these releases with pictures of the server's pages and of the form.
 
 ## Untested
 
-The server's steps, Release Tag, follow Microsoft's page Use Git tags for Azure DevOps Server 2022, and have not been walked on the evaluation server. The run that proves them is a tag made with Create tag on a repository's Tags page, and another from a commit's menu on its Commits page, each then listed by `cm release list` after `cm record load tags`, with the signed-in account as its tagger.
+Scans And Promotion was walked with a sheet and with a SARIF file that the tool Ruff wrote, since this computer has no security scan product. A SARIF file from the program's own scan tools is not tried. The run that proves it is `cm release scans <tag> <scans-file>` with that tool's file, then `cm release status <tag>` with the `Scans` row's count equal to the tool's own count of findings.
+
+The form of Tag Made On The Server was walked in a browser that a script drove, signed in with a personal access token. A person signed in with a Windows account has not walked it. The Tags and Commits tabs of the Based on list were seen and not used. The run that proves both is a tag made by a build engineer in their own browser, with a commit chosen on the Commits tab, then listed by `cm release list` after `cm record load tags`.
 
 ## Troubleshooting
 
@@ -1232,9 +1325,10 @@ The server's steps, Release Tag, follow Microsoft's page Use Git tags for Azure 
 | `fatal: tag '<tag>' already exists` | Your clone has a tag of that name | Use the next build number in the name |
 | `fatal: Failed to resolve '<sha>' as a valid ref` | The clone lacks the commit, or the id is mistyped | Fetch, and check the id |
 | The server refuses the push | Your account lacks permission to create a tag | Ask a project administrator for it |
-| The Tags page has no Create tag | Your account lacks permission to create a tag | Ask a project administrator for it |
-| The server refuses the name | The name has a space, a tilde, or a colon, or the repository has a tag of that name | Name it in your form, with the next build number |
-| Create stays greyed out | The Description box is empty | Describe the release, such as `Engineering build 4 of 1.0.0` |
+| The Tags page has no New tag button | Your account lacks permission to create a tag | Ask a project administrator for it |
+| `A tag name cannot contain '~'.`, or the same for a colon, under the Name box | The name has a tilde or a colon | Name it in your form |
+| `The specified tag name already exists`, under the Name box | The repository has a tag of that name | Name it with the next build number |
+| Create stays greyed out, with no message | The Description box is empty, or the name has a space | Describe the release, such as `Engineering build 4 of 1.0.0`, and take the space out of the name |
 | `No tags load has run; run cm record load tags` | The tag load has not run | Run the tag load |
 | `Settings file names the integration branch <integration-branch> twice; give each repository a branch of its own` | Two repositories have integration branches of the same name. The kit refuses the settings file | Rename the branch of one repository on the server, and correct its line. See [Settings File](../Reference/Settings-File.md). |
 | `Settings file names the repository <repository> twice` | The settings file lists one repository twice, such as under a second name that differs only in capital letters | Take out the line under `code.repositories` that names the repository again |

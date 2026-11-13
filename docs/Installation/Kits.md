@@ -2,6 +2,8 @@
 
 Install cm-kit, CMDB-kit, and ATC with its additions. On Alpha you build each wheel folder from the clones, then install from the folders. A wheel folder is a folder of wheel files, the files Python installs a package from, so the install needs no package index. On Bravo the wheel folders arrive in the first transfer, and you install from them as they are. The configuration management lead or the pipeline engineer does this once on each computer that runs the kits, after [Computer](Computer.md).
 
+Check a wheel folder before you install from it. See [Package Source](Package-Source.md).
+
 The `Bash:` blocks are for Git Bash on Windows, where an environment's programs are in its `Scripts` folder and `py` starts Python.
 
 ## Values

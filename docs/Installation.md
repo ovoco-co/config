@@ -6,6 +6,7 @@ The pages of this part take a new Windows account to both kits, ATC, and their w
 | --- | --- |
 | [Values](Installation/Values.md) | Each value the setup asks for, gathered before you start. |
 | [Computer](Installation/Computer.md) | A Windows computer made ready for the kits. |
+| [Package Source](Installation/Package-Source.md) | The wheel folders the kits install from, and the check that a folder is complete. |
 | [Kits](Installation/Kits.md) | The wheel folders built, and each kit installed from its folder. |
 | [Workspaces](Installation/Workspaces.md) | Each kit's workspace folder and settings file, and the terminal that works in them. |
 | [Filled Manuals](Installation/Filled-Manuals.md) | A copy of each manual with your values in each command. |

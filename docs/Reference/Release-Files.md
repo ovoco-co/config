@@ -23,7 +23,7 @@ The kit skips a row with an empty cell, a count that is no whole number, a date 
 
 ## Scanner File
 
-`cm release scans` also reads a file in the SARIF format, version 2.1.0, which is a JSON file that many scan tools can write. Give the command that file in place of a sheet, and the kit counts the findings itself. The kit tells a SARIF file from a sheet by the file's first character, which is `{` in a SARIF file. One load replaces the release's scan results, so where more than one tool wrote a file, give the command each file's path. One load takes a sheet or SARIF files, and not both. Where one tool wrote a SARIF file and another gave you counts, write both tools' counts in the sheet and load the sheet.
+`cm release scans` also reads a file in the SARIF format, version 2.1.0, which is a JSON file that many scan tools can write. Give the command that file in place of a sheet, and the kit counts the findings itself. The kit tells a SARIF file from a sheet by the file's first character, which is `{` in a SARIF file. One load replaces the release's scan results, so where more than one tool wrote a file, give the command each file's path. One load takes one sheet at most, with any number of SARIF files. Where one tool wrote a SARIF file and another gave you counts, write the counts in a sheet and give the command both paths.
 
 A SARIF file has one or more runs, and a run names its tool and lists its results. The kit makes the same rows a sheet has, from these parts of the file.
 
@@ -38,13 +38,19 @@ The kit leaves out a result whose `kind` is other than `fail`, such as `pass`. I
 
 The kit refuses a file it cannot count, and leaves the release's earlier scan results as they were. That covers a file that is no SARIF file, a run that names no tool, and a run with no `results` list, which the format uses for a scan that did not finish.
 
-The kit read a SARIF file that the tool ruff wrote. A file written by your own scan tools is still to be tried.
+The kit read a SARIF file that the tool Ruff wrote, alone and in one load with a sheet. A file written by your own scan tools is still to be tried.
 
 ## Blocking Categories
 
-The `blocking_categories` line of the settings file names the categories that stop a release. The kit compares a row's `Category` with that line without regard to capital letters. Without the line, a finding in any category stops a release. [Settings File](Settings-File.md) describes the line.
+The `blocking_categories` line of the settings file names the categories of the sheet that stop a release. The kit compares a row's `Category` with that line without regard to capital letters. Without the line, a finding in any category of the sheet stops a release. [Settings File](Settings-File.md) describes the line.
 
-With a SARIF file, the categories are the levels, so the `blocking_categories` line of the settings file names levels, such as `["error"]`. A line that names only a sheet's categories, such as `["I", "II"]`, matches no level. A release whose results came from a SARIF file then reads `clear` whatever the file's findings.
+The `blocking_levels` line names the levels of a SARIF file's results that stop a release, such as `["error"]`. Without the line, a result at any level stops a release. The kit judges a sheet's rows by `blocking_categories` alone and a SARIF file's rows by `blocking_levels` alone.
+
+| Lines in the `release` section | A sheet's finding in `II` | A SARIF file's result at `error` |
+| --- | --- | --- |
+| Neither line | Stops the release | Stops the release |
+| `blocking_categories = ["I", "II"]` and `blocking_levels = ["error"]` | Stops the release | Stops the release |
+| `blocking_categories = ["I"]` and `blocking_levels = ["warning"]` | Does not stop it | Does not stop it |
 
 ## Media Folder
 

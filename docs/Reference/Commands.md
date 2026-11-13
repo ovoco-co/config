@@ -672,7 +672,7 @@ It returns these exit codes.
 
 It records, once, the problems open on the release's day: the day of its baseline's confirmation, or of its tag where it has none. Where the release declared its problems earlier, it leaves the store as it was, and lists the declaration with each problem's state now. `--dry-run` as above.
 
-`--area <area-path>` declares the problems whose area path on that day is the path or one under it. Give it where the project has more than one product, so a release lists its own product's problems. The first line of the report names the area.
+`--area <area-path>` declares the problems whose area path on that day is the path or one under it. Give it where the project has more than one product, so a release lists its own product's problems. The report of the run that declares names the area on its first line. A later read of the declaration names none.
 
 It returns these exit codes.
 

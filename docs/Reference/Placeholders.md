@@ -58,6 +58,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<release>` | A release's name, as a problem's found in release field names it | You, from a problem's found in release on the server |
 | `<increment>` | The name of a program increment, as a Feature's increment field names it and the settings file's `work_tracking.increments` section lists it | The configuration management lead, from the settings file |
 | `<increment-iteration-path>` | The iteration path of a program increment, as the server shows it | The configuration management lead, from the settings file |
+| `<sprint>` | The name of a sprint's iteration under its increment's iteration, such as `Sprint 1` | The project administrator |
 | `<approved-state>` | The name of the work item state that means the product owner approved a change, as the `approved_state` line of the settings file has it. The kit fills it from that line, and with `Approved` where the settings file has no such line | The project administrator, and the lead writes it in the settings file |
 | `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and prints the variable's name alone | The configuration management lead, from the settings file |
 | `<token>` | The text of a personal access token for the server | You |

@@ -237,6 +237,114 @@ Limit each pipeline's build token to the project, so a build cannot reach anothe
 
 Allow each pipeline to read the repositories it checks out, and no others. No kit page has these settings yet. The configuration management lead names them.
 
+## Increment Iterations
+
+Make an iteration for each program increment, with an iteration for each of its sprints under it, and give each its first and last days. The kit reads the days from the server, and an iteration with no days has no metrics. See Increment Reports on [Metrics](../User-Guide/Metrics.md). The project administrator does this before the increment's planning, with the days the release train gives.
+
+### Layout
+
+The increment's iteration is a child of the project's top iteration, and each sprint is a child of the increment's. This example is an increment of six sprints of two weeks each.
+
+| Iteration path | First day | Last day |
+| --- | --- | --- |
+| `<project>\<increment>` | The first day of the first sprint | The last day of the last sprint |
+| `<project>\<increment>\<sprint>` | The sprint's first day | The sprint's last day |
+
+`<increment>` is the increment's name, as a Feature's increment field names it. `<sprint>` is a sprint's name, such as `Sprint 1`. Name the increment's iteration as the increment, so the path and the Feature's field read the same.
+
+### Increment
+
+Make the increment's iteration with the server's own interface for programs. The commands read your token from the token variable. See Before You Begin. `<from>` is the increment's first day and `<to>` its last, each as year-month-day.
+
+PowerShell:
+
+```powershell
+$pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-variable>"))
+$auth = @{ Authorization = "Basic $pair" }
+$body = '{"name": "<increment>", "attributes": {"startDate": "<from>T00:00:00Z", "finishDate": "<to>T00:00:00Z"}}'
+(Invoke-RestMethod -Method Post -Headers $auth -ContentType "application/json" -Body $body "<collection>/<project>/_apis/wit/classificationnodes/iterations?api-version=7.0").path
+```
+
+Bash:
+
+```bash
+curl -s -u ":$<token-variable>" -H "Content-Type: application/json" -d '{"name": "<increment>", "attributes": {"startDate": "<from>T00:00:00Z", "finishDate": "<to>T00:00:00Z"}}' "<collection>/<project>/_apis/wit/classificationnodes/iterations?api-version=7.0"
+```
+
+PowerShell shows the iteration's path, `\<project>\Iteration\<increment>`. Bash shows the iteration as one line of JSON, with the same path after `"path"`. The level `Iteration` after the project's name is the server's own, and a work item's Iteration field leaves it out.
+
+### Sprints
+
+Make each sprint under the increment's iteration. Run the commands once for each sprint, with the sprint's name and its own first and last days in place of `<from>` and `<to>`. In PowerShell, use the window of the increment's commands, which has `$auth`. In Bash, the first line keeps the increment's name, and the address writes each space of it as `%20`.
+
+PowerShell:
+
+```powershell
+$body = '{"name": "<sprint>", "attributes": {"startDate": "<from>T00:00:00Z", "finishDate": "<to>T00:00:00Z"}}'
+(Invoke-RestMethod -Method Post -Headers $auth -ContentType "application/json" -Body $body "<collection>/<project>/_apis/wit/classificationnodes/iterations/<increment>?api-version=7.0").path
+```
+
+Bash:
+
+```bash
+increment='<increment>'
+curl -s -u ":$<token-variable>" -H "Content-Type: application/json" -d '{"name": "<sprint>", "attributes": {"startDate": "<from>T00:00:00Z", "finishDate": "<to>T00:00:00Z"}}' "<collection>/<project>/_apis/wit/classificationnodes/iterations/${increment// /%20}?api-version=7.0"
+```
+
+PowerShell shows the sprint's path, `\<project>\Iteration\<increment>\<sprint>`, and Bash shows the sprint as one line of JSON.
+
+### Days On The Server
+
+Read the increment's sprints with their days.
+
+PowerShell:
+
+```powershell
+(Invoke-RestMethod -Headers $auth '<collection>/<project>/_apis/wit/classificationnodes/iterations/<increment>?$depth=1&api-version=7.0').children | Select-Object name, @{n='start';e={$_.attributes.startDate}}, @{n='finish';e={$_.attributes.finishDate}}
+```
+
+Bash:
+
+```bash
+curl -s -u ":$<token-variable>" "<collection>/<project>/_apis/wit/classificationnodes/iterations/${increment// /%20}?\$depth=1&api-version=7.0"
+```
+
+PowerShell shows a row for each sprint with its first and last days. Bash shows the increment's iteration and its sprints as one line of JSON.
+
+```text
+name     start                finish
+----     -----                ------
+Sprint 1 2027-02-01T00:00:00Z 2027-02-12T00:00:00Z
+Sprint 2 2027-02-15T00:00:00Z 2027-02-26T00:00:00Z
+```
+
+The project's settings show the same iterations, under Boards, then Project configuration, then Iterations.
+
+### Increment In The Kit
+
+Tell the configuration management lead the increment's name and its iteration path. The lead adds the increment's line to the settings file's `work_tracking.increments` section. See Increment In The Settings File on [Metrics](../User-Guide/Metrics.md).
+
+Then load the work items, which reads the iterations with their days.
+
+PowerShell:
+
+```powershell
+cm record load work-items
+```
+
+Bash:
+
+```bash
+cm record load work-items
+```
+
+The report's `New:` line counts the iterations the load added, the increment's and each sprint's.
+
+```text
+Read: Feature 38, User Story 44, Bug 9, iteration 36, work_item_field 2
+New: work_item 6, work_item_state 2, iteration 7, work_item_field 0
+```
+
 ## Wiki
 
 Show cm-kit's manual as a wiki in the project, so the team reads it where it works. Publishing a wiki needs permission to create one in the project, which a member of Project Administrators has.
@@ -322,6 +430,8 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 The runs that proved `cm project setup --write` used a token with full access. A token with the scopes under Prerequisites alone is still to be run, and the run that proves it makes a group and gives a permission with such a token.
 
 - The narrowest token. The runs that proved the command used a token with full access. To prove it, make a token with the scopes Code (Read) and Build (Read) alone and run the command. Where the server refuses it, the scope it lacks is the one that reads the names of the reviewer groups.
+- Increment Iterations with the token of Before You Begin, and on the web page. The commands ran with a token with full access. To prove the scopes, run them with a token that has the scopes of Before You Begin alone. To prove the web page, make an iteration under Boards, then Project configuration, then Iterations.
+- The increment commitment of an increment made this way. The work item load read the iterations with their days, and no report was run from the warehouse for them. To prove it, plan Features into the increment, update the warehouse, and run `cm status commitment --pi <increment>`.
 
 ## Troubleshooting
 

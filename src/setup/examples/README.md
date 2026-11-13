@@ -220,6 +220,14 @@ The audit also showed a `Plan:` line for each Feature made by hand on the server
 
 ![Pull request 1319, with the chief engineer as a required reviewer of the decisions file](screenshots/pull-request-decisions-file.png)
 
+Two tags of `Data-Viewer` were made on the server's pages, with no Git command. New tag on the Tags page opened the form, and it made `Release-Data-Viewer-2.1.0-ER-B2` on the newest commit of `Data-Viewer-Dev`.
+
+![The form New tag opens on the Tags page, before it is filled](screenshots/create-a-tag-form.png)
+
+The menu of an older commit on the Commits page opened the same form, and it made `Release-Data-Viewer-2.1.0-ER-B1` on that commit.
+
+![The menu of a commit on the Commits page, with Create tag](screenshots/create-tag-on-a-commit.png)
+
 After the pull request, the gate of the branch build showed the decisions it read.
 
 ```text

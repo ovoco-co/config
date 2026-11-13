@@ -283,7 +283,23 @@ cm release sbom <tag>
 
 The kit reads the newest completed build of the tag that kept the file, and prints `Bill of materials of`, the tag, and `recorded`, or `to record` with `Dry run: nothing written` on a dry run. Then it prints `Source:` with the build's number and id, the artifact, and the file's path. Then come `SHA-256:`, `Format:` with `SPDX 2.2` or `SPDX 2.3`, `Created:`, `Creators:`, and `Packages:` with the count and a table of the packages. `Files:` gives the count of files, and `Advisories:` the count of advisories, with a table of them where the file has any. The package the document describes, `yes` in the `Described` column, is the release itself.
 
-Where you have the file and not the build, such as one a build engineer sent you, give its path as `<sbom-file>`. The kit records it the same way, with the path as its source.
+```text
+Bill of materials of Release-8.1.0-ER-B10 recorded
+Source: build 20261102.10 (1323), artifact sbom, _manifest/spdx_2.2/manifest.spdx.json
+SHA-256: f1fbc527e2f28b096f40f4de801d8a9cce3e798929a019c59109c63d82e1bc72
+Format: SPDX 2.2
+Created: 2026-11-02T13:15:56Z
+Creators: Organization: The software team; Tool: Microsoft.SBOMTool-4.1.5
+Packages: 1
+Package  Version               Supplier           License  Package URL                 Described
+Proto    Release-8.1.0-ER-B10  The software team           pkg:swid/The%20software...  yes
+Files: 2
+Advisories: 0
+```
+
+The example's `Package URL` cell is cut short to fit the page.
+
+Where you have the file and not the build, such as one a build engineer sent you, give its path as `<sbom-file>`. The file is `manifest.spdx.json`, under `_manifest\spdx_2.2` in the build's `sbom` artifact. The kit records it the same way, and the `Source:` line has the path as you typed it.
 
 PowerShell:
 
@@ -299,7 +315,7 @@ cm release sbom <tag> <sbom-file>
 
 ### Comparison With The Media
 
-Download the run's `media` artifact from the run's page, under Related, then the artifacts, and extract it. The download has a folder named `media` with the media's files in it, and that folder is `<media-folder>`. Record the media from it, then compare the bill of materials' files with the media. See Media. Where the media is recorded already, leave out the first command.
+Download the run's `media` artifact and extract it. On the run's page, select the artifacts link under Related. The Artifacts page lists `cm-evidence`, `media`, and `sbom`, and you download `media` from its row. The download has a folder named `media` with the media's files in it, and that folder is `<media-folder>`. Record the media from it, then compare the bill of materials' files with the media. See Media. Where the media is recorded already, leave out the first command.
 
 PowerShell:
 
@@ -315,7 +331,20 @@ cm release media <tag> <media-folder>
 cm release sbom <tag> --media
 ```
 
-The comparison prints `Bill of materials of`, the tag, and `against the media`, then `No difference` and `Result: matches the media`, and exits 0. A file on one side alone, or with another hash, is a row of the table, and the result reads `Result: differs from the media`, with exit 1.
+The comparison prints `Bill of materials of`, the tag, and `against the media`, then `No difference` and `Result: matches the media`, and exits 0. Where the media is not recorded, the kit shows `No media is recorded for`, the tag, and `run cm release media`, and exits 2.
+
+A file on one side alone, or with another hash, is a row of the table. Its `Finding` cell reads `hash differs`, `only in the bill of materials`, or `only in the media`, and the hashes of the two sides follow. The result then reads `Result: differs from the media`, with exit 1.
+
+```text
+Bill of materials of Release-8.1.0-ER-B8 against the media
+File               Finding                        Bill of materials  Media
+README.md          hash differs                   66b94763cc31cd8e   54aaced8be0b1319
+RangeRingView.dll  only in the bill of materials  3bf9beacf318fc2b
+notes.txt          only in the media                                 65110ea3b8b62b0c
+Result: differs from the media
+```
+
+The example shows the start of each hash. The kit shows each hash whole.
 
 ### Comparison With The Earlier Release
 
@@ -333,7 +362,17 @@ Bash:
 cm release sbom <tag> --compare <earlier-tag>
 ```
 
-The kit prints `Bill of materials of`, the tag, `against`, and the earlier tag, then a row for each package added, removed, or changed in version, or `No difference`. It leaves out the package the document describes, which is the release itself, and exits 0.
+The kit prints `Bill of materials of`, the tag, `against`, and the earlier tag, then a row for each package added, removed, or changed in version, or `No difference`. It leaves out the package the document describes, which is the release itself. The comparison has no result line, and exits 0 with rows or without them.
+
+```text
+Bill of materials of Release-8.1.0-ER-B8 against Release-8.1.0-ER-B7
+Package          Change   Version  Earlier version
+Newtonsoft.Json  changed  13.0.3   13.0.1
+Serilog          added    3.1.1
+SQL Server       removed           15.0
+```
+
+Where the earlier release has no bill of materials in the store, the kit shows `No bill of materials is recorded for` with the earlier tag, and exits 2.
 
 ### Packages Against The CMDB
 
@@ -353,7 +392,15 @@ cm release values <release-values-file>
 cm release sbom <tag> --check
 ```
 
-The check prints `Bill of materials of`, the tag, and `against the CMDB`, then a row for each difference, or `No difference`, and the result.
+The check prints `Bill of materials of`, the tag, and `against the CMDB`, then a row for each difference, or `No difference`, and the result. With no difference the result reads `Result: matches the CMDB`, and the check exits 0.
+
+```text
+Bill of materials of Release-8.1.0-ER-B8 against the CMDB
+Name             Finding          Bill of materials  CMDB
+Newtonsoft.Json  not in the CMDB  13.0.3
+Serilog          not in the CMDB  3.1.1
+Result: differs from the CMDB
+```
 
 | Finding | Meaning |
 | --- | --- |
@@ -435,7 +482,32 @@ Bash:
 cm release svd <tag>
 ```
 
-The kit prints `Software Version Description of` and the tag, then a line for each value with the record it came from, such as `DocNumber: EXT0000599, from Information.documentNumber`. The last line reads `Wrote` and the path of the document under `output/reports`. Where an input of the document is absent, a line names each one, the last line reads `No document written`, and the command exits 1. The Troubleshooting table says how to supply each one. Supply them all, then run the command again.
+The kit prints `Software Version Description of` and the tag, then a line for each value with the record it came from, such as `DocNumber: EXT0000599, from Information.documentNumber`. The last line reads `Wrote` and the full path of the document, which is under `output/reports` in the workspace folder.
+
+```text
+Software Version Description of Release-8.1.0-ER-B10
+CDRL: A00B, from CDRL.cdrlNumber
+Contract: N00000-27G0001, from CDRL.contract
+DeliveryOrder: 27F0001, from CDRL.deliveryOrder
+DiskDate: 2026-11-02, from Release.diskDate
+DocDate: 2026-11-02, from Information.publishDate
+DocNumber: PROTO-SVD-0007, from Information.documentNumber
+SRS Rev: A, from Information.revision
+SVD Rev: A, from Information.revision
+Version: 8.1.0, from Version.versionNumber
+Wrote <workspace-folder>/output/reports/svd-Release-8.1.0-ER-B10-20261113-002200.md
+```
+
+Where an input of the document is absent, a line names each one, the last line reads `No document written`, and the command exits 1. The lines below are from a run before the last section file was written, with a declared problem whose Proposed Fix and Workaround were empty on the server.
+
+```text
+absent: section 4 Notes, from the file 4 Notes.md
+absent: the Proposed Fix of problem 252
+absent: the Workaround of problem 252
+No document written
+```
+
+The Troubleshooting table says how to supply each one. Supply them all, then run the command again. A run that writes the document leaves the earlier documents of the tag in the folder, so the file with the latest time in its name is the one to review.
 
 ### Review
 
@@ -627,6 +699,10 @@ Building the bundle of a tag again replaces the file and the record. The kit nam
 
 ## Untested
 
+- The review of a Software Version Description, under Review. The walk wrote the description of a release on the evaluation server, and no chief engineer reviewed it. A description passed for review, approved, and registered as a document revision would prove the step.
+- The media build of a tag, under Software Bill Of Materials. The section was walked against a media build the evaluation server kept from an earlier day, since its build agent was offline. A tag pushed, its media build passed, then `cm release sbom <tag>` on the same day, would prove the section from its first requirement.
+- The download of the `media` artifact from the run's page. The run's page did not load in the browser the walk used, so the link under Related was not seen. The run's Artifacts page was read, and it lists the artifacts. The artifact was downloaded through the server's REST interface, and the kit's commands ran on that download. The download chosen from the row's menu in a browser, then extracted, would prove the step.
+- The rows of the comparisons under Software Bill Of Materials. The build's own file read `No difference` against its media, the earlier release, and the CMDB. Each example with rows came from a copy of the file changed by hand. A release whose packages changed since the earlier release would prove the rows on a build's own file.
 - The security advisories of a bill of materials written with `fetchSecurityAdvisories` on an agent that reaches GitHub. The kit reads them from a file of the form the task writes. A build on such an agent, then `cm release sbom <tag>`, would prove it.
 
 ## Troubleshooting
