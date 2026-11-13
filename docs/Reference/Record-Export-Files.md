@@ -8,6 +8,8 @@ The command writes into `output/records` under the workspace folder, and creates
 
 ## Record Files
 
+The export writes a file for each record type but `account` and `group_member`, which the people load fills with the accounts in the project's groups. It writes those two only where `--type account` and `--type group_member` name them. The fact load reads neither.
+
 A record type's file is named for the type, such as `install.csv`. Its first line is the type's fields, in the order [Records](Records.md) lists them. Each record after it starts on a new line, in the order of the type's key. A value with a line break in it is quoted, so its record goes on over the next line.
 
 ```text

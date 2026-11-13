@@ -68,6 +68,21 @@ class FakeReader:
         self.code_by_id: dict[str, dict[str, Any]] = fixture("code/pull-request-by-id.json")
         self.code_tags: dict[str, Any] = fixture("code/tags.json")
         self.code_changes: dict[str, list[dict[str, Any]]] = fixture("code/commit-changes.json")
+        self.people_groups: dict[str, list[str]] = {
+            "Build Administrators": [],
+            "Contributors": ["u;ana", "u;lee", "g;Example Team", "s;build"],
+            "Example Team": ["u;ana"],
+            "Readers": ["u;sam"],
+        }
+        self.people_accounts: dict[str, tuple[str, str]] = {
+            "u;ana": ("Ana Diaz", "EXAMPLE\\ana.diaz"),
+            "u;lee": ("Lee Park", "EXAMPLE\\lee.park"),
+            "u;sam": ("Sam Roe", "EXAMPLE\\sam.roe"),
+            "s;build": (
+                "Example-Project Build Service",
+                "Build\\0f0f0f0f-1111-2222-3333-444444444444",
+            ),
+        }
 
     def iterations(self, project: str) -> dict[str, Any]:
         self.calls.append("iterations")
@@ -278,6 +293,19 @@ class FakeReader:
         wanted = f"[{project}]\\{group}".casefold()
         return next((i for i, n in self.identities.items() if n.casefold() == wanted), None)
 
+    def project_scope(self, project: str) -> tuple[str, str]:
+        self.calls.append(f"project_scope {project}")
+        return "scope-id", "S-1-9-1"
+
+    def groups(self, scope: str) -> list[tuple[str, str, str, tuple[str, ...]]]:
+        return [(f"id-{name}", f"g;{name}", name, ()) for name in self.people_groups]
+
+    def group_members(self, ids: list[str]) -> dict[str, tuple[str, ...]]:
+        return {i: tuple(self.people_groups[i.removeprefix("id-")]) for i in ids}
+
+    def accounts(self, descriptors: list[str]) -> dict[str, tuple[str, str]]:
+        return {d: self.people_accounts[d] for d in descriptors if d in self.people_accounts}
+
     def create_policy(self, project: str, body: dict[str, Any]) -> None:
         self.created_policies.append(body)
 
@@ -469,6 +497,20 @@ class FakeClient:
 
     def commit_reach(self, project: str, repository_id: str, commit: str) -> list[str]:
         return self.reader.commit_reach(project, repository_id, commit)
+
+    def project_scope(self, project: str) -> tuple[str, str]:
+        if FakeClient.failure:
+            raise FakeClient.failure
+        return self.reader.project_scope(project)
+
+    def groups(self, scope: str) -> list[tuple[str, str, str, tuple[str, ...]]]:
+        return self.reader.groups(scope)
+
+    def group_members(self, ids: list[str]) -> dict[str, tuple[str, ...]]:
+        return self.reader.group_members(ids)
+
+    def accounts(self, descriptors: list[str]) -> dict[str, tuple[str, str]]:
+        return self.reader.accounts(descriptors)
 
 
 BENEATH = ("d4208c47", "252eb124", "0ad769a7")

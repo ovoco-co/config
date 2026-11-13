@@ -31,12 +31,16 @@ class Written:
 
 
 def chosen(names: list[str]) -> list[types.RecordType]:
-    """Return the record types named, in the kit's order, or every one when none is named."""
+    """Return the record types named, in the kit's order.
+
+    Outcomes: with a name, the types named, whatever their kind; with none, each type but those
+    an export writes only when asked; an unknown name is refused.
+    """
     known = {t.name for t in types.RECORD_TYPES}
     unknown = [name for name in names if name not in known]
     if unknown:
         raise Refused(f"Not a record type: {', '.join(unknown)}")
-    return [t for t in types.RECORD_TYPES if not names or t.name in names]
+    return [t for t in types.RECORD_TYPES if (t.name in names if names else t.exported)]
 
 
 def earlier(out: Path) -> set[str]:

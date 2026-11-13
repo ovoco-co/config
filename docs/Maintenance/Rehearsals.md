@@ -105,7 +105,7 @@ The command prints the backup's path, the count of statements it dropped and bui
 
 ## Untested
 
-The restart's question in Windows PowerShell has not been answered by hand on a Windows computer. The run that proves it is `cm record restart` without `--yes` in a Windows PowerShell window, answered `yes`, then the check.
+The restart's question in Windows PowerShell has not been answered by hand on a Windows computer. A script cannot answer it. With `yes` sent from a pipe, the kit showed `No terminal to ask; give --yes to empty without the question` and exited 2. The run that proves it is `cm record restart` without `--yes` in a Windows PowerShell window, answered `yes`, then the check.
 
 ## Troubleshooting
 

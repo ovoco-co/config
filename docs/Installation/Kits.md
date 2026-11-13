@@ -452,8 +452,6 @@ atc-lab version
 
 ## Untested
 
-The Bash line that deletes `lab/build` and `lab/atc_additions.egg-info` under Additions Wheel. The PowerShell line ran on Windows before a build of the additions wheel, and that wheel had no module the source lacks. To prove the Bash line, build the additions wheel in Git Bash in a clone an earlier version was built from, and list the wheel's files.
-
 The install of cm-kit with the internet connection turned off. On Windows the kit installed from a folder made as cm-kit Wheel Folder gives, with `pip` told to read that folder alone, and `cm --version` printed the kit's version, on a computer that could reach the internet. To prove it, turn the connection off, install from the same folder, and run `cm --version`.
 
 ## Troubleshooting

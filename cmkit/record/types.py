@@ -17,13 +17,14 @@ class Field:
 
 @dataclass(frozen=True)
 class RecordType:
-    """One record type: its fields, its key, and the loader that writes it."""
+    """One record type: its fields, its key, its loader, and whether an export writes it unasked."""
 
     name: str
     description: str
     loader: str
     key: tuple[str, ...]
     fields: tuple[Field, ...]
+    exported: bool = True
 
     @property
     def module(self) -> str:
@@ -39,6 +40,7 @@ OWNERS = {
     "tags": "Record",
     "files": "Record",
     "objectives": "Record",
+    "people": "Record",
     "intake": "Intake",
     "pipeline": "Pipeline",
     "collect": "Pipeline",
@@ -1400,6 +1402,42 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("summary", "text", "Its summary."),
         ),
     ),
+    RecordType(
+        name="account",
+        description=(
+            "One account that is a direct member of a group of the project on the work tracking"
+            " server, as the latest people load read it. A build service's account is one too."
+        ),
+        loader="people",
+        key=("unique_name",),
+        exported=False,
+        fields=(
+            Field(
+                "unique_name",
+                "text",
+                "The account's domain and sign-in name, joined by a backslash. The key.",
+            ),
+            Field(
+                "display_name",
+                "text",
+                "The name the server shows for the account, the person's own where they set one.",
+            ),
+        ),
+    ),
+    RecordType(
+        name="group_member",
+        description=(
+            "One account's direct membership of one group of the project, as the latest people"
+            " load read it. A team's group is one of the project's groups."
+        ),
+        loader="people",
+        key=("group_name", "unique_name"),
+        exported=False,
+        fields=(
+            Field("group_name", "text", "The group's name. With `unique_name`, the key."),
+            Field("unique_name", "text", "The account's unique name."),
+        ),
+    ),
 )
 
 
@@ -1414,7 +1452,12 @@ def by_name(name: str) -> RecordType:
 def _writer(record_type: RecordType) -> str:
     if record_type.loader == "every":
         return "Owned by Record and written by every loader."
-    return f"Owned by {record_type.module} and written by the {record_type.loader} loader."
+    asked = (
+        ""
+        if record_type.exported
+        else (f" `cm record export` writes it only where `--type {record_type.name}` names it.")
+    )
+    return f"Owned by {record_type.module} and written by the {record_type.loader} loader.{asked}"
 
 
 def _title(name: str) -> str:

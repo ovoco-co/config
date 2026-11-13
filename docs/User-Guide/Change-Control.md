@@ -923,10 +923,6 @@ The run list's `Result` column and the release status's `ATC` row read the job's
 
 A run that reads `passed` met the quality gates as they are configured. The test trace of the same build can still show a requirement as `failing` or `unverified`. See Run Result.
 
-## Untested
-
-- `cm change list --repository` in PowerShell on Windows. To prove it, run `cm change list --repository <repository>` in PowerShell on a workspace folder whose settings file lists two repositories.
-
 ## Troubleshooting
 
 | Message | Cause | Fix |

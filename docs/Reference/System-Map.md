@@ -258,6 +258,8 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 | `design_object` | Release | `cm release design` |
 | `design_finding` | Release | `cm release design-check` and `cm release design-audit` |
 | `pi_objective` | Release | `cm record load objectives` |
+| `account` | Each stage | `cm record load people` |
+| `group_member` | Each stage | `cm record load people` |
 | `site_expected` | Configuration Items | `cm install expect` |
 | `install` | Configuration Items | `cm install report` |
 | `service` | Configuration Items | `cm service register` |

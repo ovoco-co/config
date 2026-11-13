@@ -126,13 +126,13 @@ The command shows no line.
 
 ### Test Project's ATC Pipeline
 
-Do this where the additions changed, before a test build runs. Bring the later definition into each repository whose ATC pipeline installs from `<test-atc-wheel-folder>`. That is the test project's repository, and each repository of another project that names the test area's folders. See ATC Pipeline below. Its install command reads `<test-atc-wheel-folder>`, since the later wheel is in that folder alone.
+Do this where the additions changed, before a test build runs. First do Definition Comparison under ATC Pipeline, below. It installs the later additions in your ATC environment, and shows whether their pipeline definition changed. Where it did not, go on to Test Builds. Where it did, bring the later definition into each repository whose ATC pipeline installs from `<test-atc-wheel-folder>`. That is the test project's repository, and each repository of another project that names the test area's folders. See ATC Pipeline below. Its install command reads `<test-atc-wheel-folder>`, since the later wheel is in that folder alone.
 
 The pull request's build is the trial of the later wheels with the later definition. Read its log under Test Builds before you complete the pull request. Until the pull request completes, a build of that repository on the earlier definition can fail at a step the later additions lack. That is a fault of the definition, which the pull request corrects.
 
 ### Test Builds
 
-Run each other pipeline of the test project on its integration branch. Open the test project, then Pipelines, a pipeline, Run pipeline, and Run. After the ATC pipeline's pull request completes, the server starts a build of the integration branch by itself.
+Run each other pipeline of the test project that builds its integration branch, such as a second repository's pull request pipeline. Open the test project, then Pipelines, a pipeline, Run pipeline, and Run. Leave a pipeline that runs on a release tag, such as a media build, and leave a deployment gate. Neither builds the integration branch, so a run of it here tries no wheel. Read the wheel folder its file names instead, which in the test project is `<test-wheel-folder>`. See the `Looking in links:` row under Troubleshooting. After the ATC pipeline's pull request completes, the server starts a build of the integration branch by itself.
 
 Open each run's step `Install the kit from the wheel folder`, and for ATC also `Install ATC and the additions package`. Its log starts `Looking in links:` with the test area's folder, and names the later wheel. The ATC step's log also has a line that ends with `ATC Version:` and your build's version. A build makes a new environment each time, so it installs the kit with each package the kit needs from that folder, and a folder that lacks one stops the build at this step. Each run passes.
 
@@ -144,13 +144,13 @@ Where a run fails, the step it failed at says whose fault it is.
 | A step the later definition lacks, such as `Link the pull request to its Feature` | The repository's pipeline file is the earlier definition | Bring the later definition into the repository. See ATC Pipeline. The wheels are not at fault |
 | An install step, or a step of ATC that the later definition has, in a repository on the later definition | The later wheels | Keep them out of the system's folders, and take the log to the pipeline engineer |
 
-To tell the second row from the third, look for the failed step's name in the later definition, the file `pipeline\azure-pipelines-atc-windows.yml` of the installed additions. Definition under ATC Pipeline prints its folder.
+To tell the second row from the third, look for the failed step's name in the later definition, the file `pipeline\azure-pipelines-atc-windows.yml` of the installed additions. Definition Comparison under ATC Pipeline sets `$lab` to its folder.
 
 ## System Install
 
 Do this on Alpha.
 
-Where the additions changed, first bring the later definition into each of the system's repositories that Alpha's agent builds with ATC. See Repositories To Move under ATC Pipeline, below. Those pull requests build with the earlier additions, which the system's folder still has, and each passes on the later definition. Copy the wheels only after each such repository's integration branch has the later definition.
+Where the additions' definition changed, which Definition Comparison under ATC Pipeline shows, first bring the later definition into each of the system's repositories that Alpha's agent builds with ATC. See Repositories To Move under ATC Pipeline, below. Those pull requests build with the earlier additions, which the system's folder still has, and each passes on the later definition. Copy the wheels only after each such repository's integration branch has the later definition.
 
 After the test builds pass, copy the tried wheels to the system's wheel folders, which the agent installs from, and install the kits over the earlier ones in your environments. The first line copies the kit's wheel and the packages' wheels together. CMDB-kit's folder gets the same packages by a download. For each kit, the first install command puts the new wheel in place of the earlier one and leaves the other packages alone. The second reads what the new kit needs and installs each package the environment lacks, from the same folder.
 
@@ -180,7 +180,7 @@ cp -f <test-atc-wheel-folder>/*.whl <atc-wheel-folder>/
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
 ```
 
-Each first install ends with `Successfully installed` and the kit's name with its version. Each second install ends with `Successfully installed` and the packages it added, or prints `Requirement already satisfied` for each one where the environment lacked none. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). Where only the additions changed, `<atc-env>` has the later additions since Definition under ATC Pipeline.
+Each first install ends with `Successfully installed` and the kit's name with its version. Each second install ends with `Successfully installed` and the packages it added, or prints `Requirement already satisfied` for each one where the environment lacked none. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). Where only the additions changed, `<atc-env>` has the later additions since Definition Comparison under ATC Pipeline.
 
 The system's folders keep the earlier wheels beside the later ones. Leave them there. An install by the kit's name takes the wheel with the highest version, and a build's install step does the same for the kit and for the additions.
 
@@ -196,7 +196,7 @@ Fill the manuals again, so your filled copies have the later pages. See cm-kit M
 
 ### Transfer
 
-Move the tried wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) for how to lay the folder out. See Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, wait for `cm transfer receive` to read `Result: intact`. Where the additions changed, bring the later definition into each of Bravo's repositories with ATC before the wheels go into the agent's folders. See ATC Pipeline below. In its install command, type the `atc-wheels` folder of the arrival folder in place of `<test-atc-wheel-folder>`. Where that folder has more than one additions wheel, type the name of the later wheel's file in place of `atc_additions-*.whl`.
+Move the tried wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) for how to lay the folder out. See Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, wait for `cm transfer receive` to read `Result: intact`. Where the additions changed, do Definition Comparison under ATC Pipeline, below. Where their definition changed, bring the later definition into each of Bravo's repositories with ATC before the wheels go into the agent's folders. In the comparison's install command, type the `atc-wheels` folder of the arrival folder in place of `<test-atc-wheel-folder>`. Where that folder has more than one additions wheel, type the name of the later wheel's file in place of `atc_additions-*.whl`.
 
 Then copy the folders into place, and fill the manuals again. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). See [Filled Manuals](../Installation/Filled-Manuals.md).
 
@@ -304,9 +304,41 @@ The check prints the database's name and `ready`. Then check the warehouse's tab
 
 ## ATC Pipeline
 
-Do this where the additions changed. Do it on Alpha for each repository Alpha's agent builds with ATC, the test project's first, and on Bravo for Bravo's repositories.
+Do this where the additions changed. Do it on Alpha before the test project's builds, and on Bravo after the transfer arrives.
 
-Put the later definition in the repository by a pull request. The pipeline on the server, its variables, and its branch policy stay as they are.
+### Definition Comparison
+
+See first whether the later additions have another pipeline definition than the earlier ones. Install the later additions in your ATC environment, and read the hash of each definition file before the install and after it. The additions have two definitions for a repository's builds. `azure-pipelines-atc-windows.yml` is for a Windows agent, and `azure-pipelines-atc.yml` is for a Linux agent.
+
+The install reads `<test-atc-wheel-folder>`, the one folder on Alpha that has the later additions wheel before System Install, and has it alone. On Bravo, type the folder Transfer above names in its place. Name the environment's own Python in the first line. With the kits' path line, `python` alone is cm-kit's, which has no additions.
+
+PowerShell:
+
+```powershell
+$lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"
+(Get-FileHash "$lab\pipeline\azure-pipelines-atc*.yml").Hash
+<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <test-atc-wheel-folder>\atc_additions-*.whl).FullName
+(Get-FileHash "$lab\pipeline\azure-pipelines-atc*.yml").Hash
+```
+
+Bash:
+
+```bash
+lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
+sha256sum "$lab"/pipeline/azure-pipelines-atc*.yml
+<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <test-atc-wheel-folder>/atc_additions-*.whl
+sha256sum "$lab"/pipeline/azure-pipelines-atc*.yml
+```
+
+Each hash command shows a line for the Windows definition's hash, then a line for the Linux definition's. In Bash a line has the hash and then the file's path, and starts with `\` where the path has backslashes. The install ends with `Successfully installed` and the additions' name with the later version.
+
+Where the two hashes read the same after the install as before, the definition did not change. No repository needs a later definition, so leave the rest of ATC Pipeline and go on with the page. The install was still needed, since System Install counts on `<atc-env>` having the later additions.
+
+Where a hash changed, that definition changed. Each repository whose pipeline file came from it needs the later one, by the sections below.
+
+The comparison is with the additions your ATC environment had. Where that environment was not on the version the repositories' files came from, compare a repository's file itself. `git diff` under Definition shows the difference after the copy.
+
+Put the later definition in a repository by a pull request. The pipeline on the server, its variables, and its branch policy stay as they are.
 
 ### Order
 
@@ -322,7 +354,7 @@ The test area's folder is the exception. Its later wheel is built into it first,
 
 ### Repositories To Move
 
-Find each repository whose ATC pipeline file is the earlier definition. The kit has no command that reads a pipeline file for the additions' steps. `cm pipeline policies` lists each repository of the settings file with its pipeline and the pipeline's file, so run it to see which repositories have an ATC pipeline. Run it in the system's workspace, and again in the test workspace.
+Find each repository whose ATC pipeline file is the earlier definition. The kit has no command that reads a pipeline file for the additions' steps. `cm pipeline policies` lists each repository of the settings file with its pipeline and the pipeline's file, so run it to see which repositories have an ATC pipeline. Run it in the system's workspace, and again in the test workspace. The command reads the server, so set the token in the terminal first. See Scopes on [Tokens](../Installation/Tokens.md) for the scopes it needs.
 
 PowerShell:
 
@@ -344,23 +376,19 @@ Repository    Policy     Result   Detail
 <repository>  Gate step  present  <repository> pull request build, /cm-pipeline.yml
 ```
 
-A repository whose file is `cm-pipeline.yml` runs the kit alone and has no step of the additions, so leave it. For each repository with an ATC pipeline file, open the file on the server. Open the project, then Repos, Files, the repository, the integration branch in the branch box, and the file. Look for a step the later definition lacks. The definition of additions before 0.2.7 has the step `Link the pull request to its Feature`, which runs `lab.links`, and the later definitions lack it. A file with that step is one to move.
+A repository whose file is `cm-pipeline.yml` runs the kit alone and has no step of the additions, so leave it. For each repository with an ATC pipeline file, open the file on the server. Open the project, then Repos, then Files. Select the repository's name at the top of the page, and choose the repository from the list. Choose the integration branch in the branch box above the list of files, and select the file. The file's text shows under Contents. Look through it for a step the later definition lacks. The definition of additions before 0.2.7 has the step `Link the pull request to its Feature`, which runs `lab.links`, and the later definitions lack it. A file with that step is one to move.
 
-The command reads the repositories its settings file names. For a project no workspace names, open the project's Pipelines page, and read the file of each pipeline that runs ATC the same way.
+The command finds a pipeline through the Build policy of a repository's integration branch, in the repositories its settings file names. A pipeline with no Build policy is in no row, and neither is a pipeline of a project no workspace names. So also open each project's Pipelines page, and select All, which lists each pipeline. Open a pipeline that runs ATC, and select Edit. The page shows the repository and the file's name above the file's text. A file named `azure-pipelines-atc.yml` came from the definition for a Linux agent. Read the file for the step the same way.
 
 A branch made before the move keeps the earlier file until it takes the integration branch in. So tell the developers to merge the integration branch into a branch they build by itself.
 
 ### Definition
 
-Make a Feature and a branch named by its id. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). Install the later additions in your ATC environment, so the definition you copy is the later one. Then copy it over the pipeline's file, keeping the file's name. `<pipeline-file>` is that file, such as `azure-pipelines-atc-windows.yml`.
-
-The install reads `<test-atc-wheel-folder>`, the one folder on Alpha that has the later additions wheel before System Install, and has it alone. On Bravo, type the folder Transfer above names in its place. Name the environment's own Python in the second line. With the kits' path line, `python` alone is cm-kit's, which has no additions.
+Make a Feature and a branch named by its id. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). Then copy the later definition over the pipeline's file, keeping the file's name. `<pipeline-file>` is that file, such as `azure-pipelines-atc-windows.yml`. The copy reads `$lab` from Definition Comparison. In a terminal opened since, run that section's first line again.
 
 PowerShell:
 
 ```powershell
-<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <test-atc-wheel-folder>\atc_additions-*.whl).FullName
-$lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"
 Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" <pipeline-file> -Force
 git diff <pipeline-file>
 ```
@@ -368,13 +396,11 @@ git diff <pipeline-file>
 Bash:
 
 ```bash
-<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <test-atc-wheel-folder>/atc_additions-*.whl
-lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
 cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
 git diff <pipeline-file>
 ```
 
-The install ends with `Successfully installed` and the additions' name with the later version. The copy shows no line. Do the install once, and the copy in each repository's clone.
+The copy shows no line. Do the copy in each repository's clone. For a repository whose file came from the Linux definition, type `azure-pipelines-atc.yml` in place of `azure-pipelines-atc-windows.yml` in the copy.
 
 `git diff` then compares the copy with the file the branch had. A line that starts with `-` is in the repository's file and not in the copy. Each such line is a change of yours to make again, or part of a step the later additions lack. A line that starts with `+` is the later definition's. `git show HEAD:<pipeline-file>` shows the file the branch had, whole.
 
@@ -439,7 +465,7 @@ In a later run the same computer went from cm-kit 0.1.0 to 0.2.0, took CMDB-kit 
 | Clones | The three pulls, the fetch of ATC's tags, and the two prints | 11 seconds |
 | Kit Wheels | Both builds and the download | 18 seconds |
 | ATC And Additions | The build of the additions wheel | 6 seconds |
-| Definition, under ATC Pipeline | The additions into `C:\cm\env\atc-env` | 2 seconds |
+| Definition Comparison, under ATC Pipeline | The additions into `C:\cm\env\atc-env`, without the two hash lines | 2 seconds |
 | Test Project's ATC Pipeline | From the pull request opened to the integration branch's build done, with a build that failed at the gate and its repeat | 338 seconds |
 | Test Project's ATC Pipeline | The same for a repository of a second project that installs from the test area's folders | 179 seconds |
 | ATC Pipeline, before System Install | The Features, the pull requests, and builds 1907 to 1910 of the system's two repositories with ATC | 330 seconds |
@@ -459,6 +485,10 @@ The system's two repositories with ATC got the later definition while their fold
 
 A push of the definition's branch in the test project printed no line for about 4 minutes, until it was stopped. The push with the header went through.
 
+Definition Comparison ran in an environment made for it, in PowerShell and in Git Bash. From additions 0.2.6 to 0.2.9 both hashes changed. From 0.2.8 to 0.2.9 both stayed the same, so that upgrade moved no repository.
+
+The path to a pipeline file under Repositories To Move was followed in a browser that a script drove, signed in with a personal access token. The test project's Pipelines page listed six pipelines under All. One of them has no Build policy, and its Edit page named the file `azure-pipelines-atc.yml`.
+
 ## Check
 
 The newest run of each test pipeline passed with the later wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints a line for each kit wheel. The later wheel's line has the same hash in both folders. A folder that keeps an earlier wheel prints a line for that one too.
@@ -469,10 +499,11 @@ The newest run of each test pipeline passed with the later wheels. `Get-FileHash
 
 The run of the Examples section was in PowerShell on Alpha. These parts were not run.
 
-- The Bash blocks of this page. To prove them, do the upgrade once in Git Bash.
+- The Bash blocks of this page, but for Definition Comparison's, which ran in Git Bash. To prove them, do the upgrade once in Git Bash.
 - The Bravo section, and ATC Pipeline on Bravo from the arrival folder. To prove it, receive a transfer with later additions, move a repository's definition, then copy the folders and queue a build.
 - A build of the earlier definition with the later additions wheel in its folder, which the page says fails at `Link the pull request to its Feature`. To prove it, queue a build of a branch that keeps the earlier file, after System Install.
-- The search for the step in the server's pages under Repositories To Move. The run read each pipeline's file with the server's REST API. To prove it, open a repository's ATC pipeline file on the server as the section says.
+- A repository moved to the later Linux definition. The copy of `azure-pipelines-atc.yml` ran, and no build of it did, since the server has no Linux agent. To prove it, move such a repository on a server with a Linux agent, and read its pull request's build.
+- A media build and a deployment gate of the test project with the later wheels. Neither was run. To prove them, tag a release in the test project after Test Area Trial, and read the `Looking in links:` line of each run.
 - The advice to merge the integration branch into a branch made before the move. To prove it, merge it into such a branch and queue the branch's build.
 - The fill of the manuals after this run's install. To prove it, fill both manuals and open this page in the filled copy.
 
@@ -488,7 +519,7 @@ The run of the Examples section was in PowerShell on Alpha. These parts were not
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
 | `No record store`, from `cm record status` | The workspace folder has no store yet | Run `cm record create`, which makes one |
 | `No module named lab.links`, from the step `Link the pull request to its Feature` | The repository's pipeline file is from additions before 0.2.7, which had a link step of their own | Put the later definition in the repository. See ATC Pipeline above. The wheels are not at fault |
-| `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab`, and the copy then looks for `\pipeline\azure-pipelines-atc-windows.yml` at the top of the drive | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Definition under ATC Pipeline |
+| `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab`, and the copy then looks for `\pipeline\azure-pipelines-atc-windows.yml` at the top of the drive | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Definition Comparison under ATC Pipeline |
 | `git push` prints no line and does not end | The repository's Git Large File Storage hook asks the credential manager to sign in, and the terminal shows no prompt | Press Ctrl+C, and push with the token in a header. See Pull Request under ATC Pipeline |
 | The integration branch's build fails at `Stop the build when the change is not approved`, after the definition's pull request completed | The Feature's approval did not take, and its State box reads another state | Have an account the project lets approve a Feature set the state, then queue the build again. See Feature Approval |
 | `CMDB_PASSWORD is not set`, from `cmdb tables script` or `cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal has no password | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md). `cmdb tables plan` needs none |

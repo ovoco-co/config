@@ -14,6 +14,8 @@ API = "api-version=7.0"
 BATCH = 200
 PAGE = 200
 COMMITS = 1000
+GROUPS = 50
+ACCOUNTS = 20
 TIMEOUT = 60.0
 GIT_SECURITY = "2e9eb7ed-3c0a-47d4-87c1-0ffdd275fd87"
 
@@ -702,6 +704,38 @@ class Client:
             for g in found
         ]
 
+    def group_members(self, ids: list[str]) -> dict[str, tuple[str, ...]]:
+        """Return each group's direct members' descriptors by the group's id."""
+        members: dict[str, tuple[str, ...]] = {}
+        for start in range(0, len(ids), GROUPS):
+            chunk = ",".join(ids[start : start + GROUPS])
+            url = f"{self.collection}/_apis/identities?identityIds={chunk}"
+            for found in self._call(f"{url}&queryMembership=Direct&{API}").get("value", []):
+                if found:
+                    members[str(found["id"])] = tuple(str(m) for m in found.get("members") or [])
+        return members
+
+    def accounts(self, descriptors: list[str]) -> dict[str, tuple[str, str]]:
+        """Return each account's display name and unique name by its descriptor, a group left out.
+
+        The display name is the person's own where they set one. The unique name is the domain
+        and the account joined by a backslash, or the account alone where there is no domain.
+        """
+        accounts: dict[str, tuple[str, str]] = {}
+        for start in range(0, len(descriptors), ACCOUNTS):
+            chunk = ",".join(quote(d, safe="") for d in descriptors[start : start + ACCOUNTS])
+            url = f"{self.collection}/_apis/identities?descriptors={chunk}&{API}"
+            for found in self._call(url).get("value", []):
+                if not found or found.get("isContainer"):
+                    continue
+                properties = found.get("properties") or {}
+                domain = str((properties.get("Domain") or {}).get("$value") or "")
+                account = str((properties.get("Account") or {}).get("$value") or "")
+                shown = found.get("customDisplayName") or found["providerDisplayName"]
+                unique = f"{domain}\\{account}" if domain else account
+                accounts[str(found["descriptor"])] = (str(shown), unique)
+        return accounts
+
     def make_group(self, scope: str, descriptor: str, name: str, description: str) -> str:
         """Make a group in the scope under the descriptor given; return its id."""
 
@@ -735,8 +769,8 @@ class Client:
     def descriptor_names(self, descriptors: list[str]) -> dict[str, str]:
         """Return each identity's display name by its descriptor, a user's own where it has one."""
         names: dict[str, str] = {}
-        for start in range(0, len(descriptors), PAGE // 4):
-            chunk = ",".join(quote(d, safe="") for d in descriptors[start : start + PAGE // 4])
+        for start in range(0, len(descriptors), ACCOUNTS):
+            chunk = ",".join(quote(d, safe="") for d in descriptors[start : start + ACCOUNTS])
             url = f"{self.collection}/_apis/identities?descriptors={chunk}&{API}"
             for found in self._call(url).get("value", []):
                 if found:

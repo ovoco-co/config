@@ -288,7 +288,7 @@ A finding of `approved outside the board` means the person in the `Decided by` c
 
 ## Untested
 
-The two long text fields have not been typed into in the browser from this page. To prove the form, fill them in the browser and save the request.
+The two long text fields have not been typed into in the browser from this page. The work item form did not load in a browser that a script drove, so a person has to do it. To prove the form, fill the fields in the browser and save the request.
 
 ## Troubleshooting
 

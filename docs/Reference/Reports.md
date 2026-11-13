@@ -62,6 +62,23 @@ The work item load exits 1 when the `Parents absent from the store` line or the 
 
 The load exits 1 when the `Moved tags` line or the `Absent from the server` line names a tag.
 
+## People Load Report
+
+`cm record load people` prints this report and writes it to `output/reports/people-<time>.json`. [People Sync](../Maintenance/People-Sync.md) says what to do with each line.
+
+| Line | Meaning |
+| --- | --- |
+| `Load people, <start> to <end>` | The times the load started and ended |
+| `Dry run: nothing written` | Present on a dry run. The store is unchanged |
+| `Read` | The count of the project's groups, as `group`. The count of accounts that are a direct member of one, as `account`. The count of pairs of an account and a group, as `membership` |
+| `Added`, then a count | The accounts the store did not have. A line for each follows, with the account's unique name, its display name in brackets, and its groups. The first load lists each account here |
+| `Changed`, then a count | The accounts whose groups or display name differ from the store's. A line for each follows, with `joined` and the groups it is in and was not, `left` and the groups it was in and is not, and `display name was` with the earlier name |
+| `No longer on the server`, then a count | The accounts the store had that are in no group of the project. A line for each follows, with `was in` and the groups the store had. The kit deletes such an account from the store, so the next load does not list it again |
+
+With `--json` the report has the lists `added`, `changed`, and `absent`. An item of `added` or `absent` has `unique_name`, `display_name`, and `groups`. An item of `changed` has `unique_name`, `display_name`, `was_display_name`, `joined`, and `left`.
+
+The load exits 0 whatever the report names.
+
 ## Objectives Load Report
 
 `cm record load objectives` prints this report.

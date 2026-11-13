@@ -80,7 +80,7 @@ Bash:
 cm project setup --write
 ```
 
-Each row that read `absent` reads `added`. The kit takes no right away and changes no item the server has. A row that reads `different` is yours to settle on the server's page. See Permissions on [Server Project](../Configuration/Server-Project.md). Add the members of a group the kit made. See Members on the same page.
+Each row that read `absent` reads `added`. The permission rows of a group the kit made in this run read `present`. The kit takes no right away and changes no item the server has. A row that reads `different` is yours to settle on the server's page. See Permissions on [Server Project](../Configuration/Server-Project.md). Add the members of a group the kit made. See Members on the same page.
 
 Run `cm project setup` again. Each row reads `present`, and the command exits 0.
 
@@ -137,7 +137,7 @@ The kit adds a policy and changes none. Where a person changed a policy on the s
 <repository>  Minimum number of reviewers on <branch>   different  minimumApproverCount 2 on the server, 1 in the settings file
 ```
 
-`cm pipeline policies --write` leaves the row as it is. Decide which value the team wants. Where the settings file is right, set the policy back on the server. Open Project settings, then Repositories, the repository, Policies, and the branch. Where the server is right, change the line in the settings file. Then run `cm pipeline policies` again, and the row reads `present`.
+`cm pipeline policies --write` leaves the row as it is. Decide which value the team wants. Where the settings file is right, set the policy back on the server. Open Project settings, then Repositories, select the repository, then Policies, then the branch under Branch Policies. Type the value in its box. The page saves it when you leave the box, and has no Save button. Where the server is right, change the line in the settings file. Then run `cm pipeline policies` again, and the row reads `present`.
 
 A policy the team takes away is deleted on the same page, and its line is deleted from the settings file. The kit deletes no policy.
 
@@ -213,8 +213,6 @@ The kit and the server each keep a part of the record.
 
 ## Untested
 
-- The page in PowerShell. Each command ran in Bash, from the kit's source, against a project on a server. To prove it, follow the page in PowerShell on Windows with the kit installed from its wheel folder.
-- `cm project setup --write` for a field and a group added after the setup. The reading above ran, and the write did not. To prove it, add a field's line and a group's line, run the write, and read each row `added`.
 - A reviewer group renamed, then read by `cm pipeline audit`. The audit ran against pull requests completed before any change. To prove it, rename a group, complete a pull request, and run the audit.
 
 ## Troubleshooting

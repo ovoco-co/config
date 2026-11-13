@@ -972,3 +972,21 @@ Table `release_advisory`. One security advisory a release's bill of materials gi
 | `severity` | text | Its severity, or unknown where the file states none. |
 | `summary` | text | Its summary. |
 
+## Account
+
+Table `account`. One account that is a direct member of a group of the project on the work tracking server, as the latest people load read it. A build service's account is one too. Owned by Record and written by the people loader. `cm record export` writes it only where `--type account` names it. Its key is `unique_name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `unique_name` | text | The account's domain and sign-in name, joined by a backslash. The key. |
+| `display_name` | text | The name the server shows for the account, the person's own where they set one. |
+
+## Group Member
+
+Table `group_member`. One account's direct membership of one group of the project, as the latest people load read it. A team's group is one of the project's groups. Owned by Record and written by the people loader. `cm record export` writes it only where `--type group_member` names it. Its key is `group_name` with `unique_name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `group_name` | text | The group's name. With `unique_name`, the key. |
+| `unique_name` | text | The account's unique name. |
+

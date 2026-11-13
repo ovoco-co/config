@@ -132,7 +132,7 @@ It returns these exit codes.
 
 ### `cm record export`
 
-It writes one CSV file for a record type, and `manifest.json` with the count of rows, the size, and the SHA-256 hash of each file, into `output/records` under the workspace folder. `--type <record-type>`, given once or more, writes those types alone.
+It writes one CSV file for a record type, and `manifest.json` with the count of rows, the size, and the SHA-256 hash of each file, into `output/records` under the workspace folder. `--type <record-type>`, given once or more, writes those types alone. With no `--type` it leaves out `account` and `group_member`, the accounts the people load read, so account names leave the computer only where you name those types.
 
 It returns these exit codes.
 
@@ -178,6 +178,15 @@ It returns these exit codes.
 - Exit 0 when it reads every row.
 - Exit 1 when it skips a row.
 - Exit 2 when the sheet is missing or lacks a required column, no sheet is given, or it could not run.
+
+### `cm record load people`
+
+It loads the accounts that are direct members of the project's groups on the server, each with its display name, its unique name, and those groups. A team's group is one of the project's groups. It reports the accounts added, changed, and no longer on the server since the load before it, and deletes from the store an account the server no longer has in a group. It only reads the server. With `--dry-run` it prints the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads no repository, so it refuses `--repository`, which is for the files load.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end, whatever the report names.
+- Exit 2 when it could not run.
 
 ### `cm record load code`
 
@@ -1281,6 +1290,7 @@ These commands send requests to the server, so they need a personal access token
 | `cm record load work-items` | Work Items (Read) |
 | `cm record fields` | Work Items (Read) |
 | `cm record load code`, `cm record load tags`, `cm record load files` | Code (Read) |
+| `cm record load people` | Identity (Read). The run that proved it used a token with full access |
 | `cm intake create` | Work Items (Read and write) and Code (Read and write). It makes a Feature and a branch |
 | `cm pipeline link` | Work Items (Read and write) and Code (Read). It writes the link on the work item |
 | `cm pipeline gate` | Work Items (Read) and Code (Read), for the two loads it runs. With `--no-load` it needs no token |

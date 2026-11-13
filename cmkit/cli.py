@@ -37,6 +37,7 @@ from cmkit.record import (
     load_code,
     load_files,
     load_objectives,
+    load_people,
     load_tags,
     load_work_items,
     manual,
@@ -371,7 +372,7 @@ def _parser() -> argparse.ArgumentParser:
     load = verbs.add_parser("load", help="load records from a system the team uses")
     load.add_argument(
         "loader",
-        choices=["work-items", "code", "tags", "files", "objectives"],
+        choices=["work-items", "code", "tags", "files", "objectives", "people"],
         help="which loader to run",
     )
     load.add_argument("sheet", nargs="?", help="objectives only: the release train's sheet")
@@ -1152,6 +1153,8 @@ def _record_load(args: argparse.Namespace) -> tuple[int, str]:
         return load_files.command(_settings_on(args), args.dry_run, args.json)
     if args.loader == "tags":
         return load_tags.command(_settings(args), args.dry_run, args.json)
+    if args.loader == "people":
+        return load_people.command(_settings(args), args.dry_run, args.json)
     return load_work_items.command(_settings(args), args.dry_run, args.json, args.reload)
 
 

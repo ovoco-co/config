@@ -401,6 +401,79 @@ def test_the_settings_file_page_gives_every_section_and_line_the_kit_knows() -> 
     assert missing == []
 
 
+def test_two_pointers_name_the_heading_their_page_has() -> None:
+    server = section_of(DOCS / "Configuration" / "Server-Project.md", "Troubleshooting")
+    assert "Prerequisites" not in server and "scopes under Before You Begin" in server
+    name = (DOCS / "User-Guide" / "Releases.md").read_text()
+    assert "on Release under Tag Forms" not in name
+    assert "Tag Forms under Release Kinds" in name
+
+
+SETTINGS_LINE = re.compile(r"`([a-z_]+(?:\.[a-z_]+|\.<repository>)+)`")
+
+
+def conventions_lines() -> list[str]:
+    """Return each settings line the Conventions page names in a Stated in column."""
+    named: list[str] = []
+    column: int | None = None
+    for line in (DOCS / "Reference" / "Conventions.md").read_text().splitlines():
+        cells = [cell.strip() for cell in line.split("|")]
+        if "Stated in" in cells:
+            column = cells.index("Stated in")
+        elif not line.startswith("|"):
+            column = None
+        elif column is not None:
+            named += SETTINGS_LINE.findall(cells[column])
+    return named
+
+
+def known_line(name: str) -> bool:
+    """Say whether the settings read a line written with its section, as the page writes it."""
+    reviewer = "policies.required_reviewers."
+    table = "code.repositories.<repository>."
+    if name.startswith(table):
+        return name.removeprefix(table) in settings.REPOSITORY_LINES
+    if name.startswith(reviewer):
+        fields = settings.RequiredReviewer.__dataclass_fields__
+        return name.removeprefix(reviewer) in fields
+    section, _, line = name.partition(".")
+    return line in (settings.KNOWN.get(section) or ())
+
+
+def test_each_settings_line_the_conventions_page_names_is_one_the_settings_read() -> None:
+    named = conventions_lines()
+    assert len(named) > 20
+    assert sorted({name for name in named if not known_line(name)}) == []
+
+
+def test_a_line_the_settings_do_not_read_is_not_a_known_line() -> None:
+    assert not known_line("code.branch_prefix")
+    assert not known_line("code.repositories.<repository>.pipeline")
+    assert not known_line("policies.required_reviewers.people")
+    assert known_line("code.repositories.<repository>.build")
+
+
+def test_each_group_default_the_conventions_page_gives_is_the_settings_default(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "north"\n')
+    found = settings.load(tmp_path)
+    page = (DOCS / "Reference" / "Conventions.md").read_text()
+    defaults = {
+        "work_tracking.approver_group": found.approver_group,
+        "code.team_lead_group": found.team_lead_group,
+        "code.project_lead_group": found.project_lead_group,
+        "work_tracking.approved_state": found.approved_state,
+        "code.unit_test_evidence": found.unit_test_evidence,
+    }
+    rows = [line for line in page.splitlines() if line.startswith("|")]
+    for line, default in defaults.items():
+        row = next(r for r in rows if f"`{line}`" in r)
+        assert f"`{default}`" in row, line
+    tags = next(r for r in rows if r.startswith("| Tag groups"))
+    assert [g for g in found.tag_groups if f"`{g}`" not in tags] == []
+
+
 def test_the_gate_page_installs_and_runs_the_kit_as_the_template_does() -> None:
     # The pages show the Windows agent alone, since the system runs on Windows.
     from cmkit.pipeline import template

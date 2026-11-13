@@ -270,7 +270,7 @@ The configuration management lead can list them in the workspace instead, with `
 
 ### Name
 
-Name the tag in one of your team's forms. The forms are on Release under Tag Forms, and the configuration management lead writes them in the settings file. A name has no spaces, tildes, or colons.
+Name the tag in one of your team's forms. The forms are in Tag Forms under Release Kinds, and the configuration management lead writes them in the settings file. A name has no spaces, tildes, or colons.
 
 | The release | The tag before it | The new tag |
 | --- | --- | --- |

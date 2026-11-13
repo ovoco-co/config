@@ -942,3 +942,94 @@ def test_grant_merges_the_permissions_into_the_holders_entry(
         "merge": True,
         "accessControlEntries": [{"descriptor": "d;1", "allow": 34, "deny": 0}],
     }
+
+
+def test_group_members_gives_each_groups_direct_members_by_the_groups_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    found = [{"id": "g-1", "members": ["u;ana", "g;team"]}, {"id": "g-2", "members": []}]
+    c, rec = client([{"value": found}], monkeypatch)
+    assert c.group_members(["g-1", "g-2"]) == {"g-1": ("u;ana", "g;team"), "g-2": ()}
+    assert rec.requests[0].get_method() == "GET"
+    assert rec.requests[0].full_url.endswith(
+        "/_apis/identities?identityIds=g-1,g-2&queryMembership=Direct&api-version=7.0"
+    )
+
+
+def test_group_members_asks_for_fifty_groups_in_a_request_and_nothing_for_no_group(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ids = [f"g-{n}" for n in range(51)]
+    answers = [
+        {"value": [{"id": i, "members": []} for i in ids[:50]]},
+        {"value": [{"id": ids[50], "members": ["u;ana"]}]},
+    ]
+    c, rec = client(answers, monkeypatch)
+    assert c.group_members(ids)["g-50"] == ("u;ana",)
+    assert len(rec.requests) == 2
+    assert c.group_members([]) == {} and len(rec.requests) == 2
+
+
+def _identity(descriptor: str, shown: str, **properties: str) -> dict[str, Any]:
+    return {
+        "descriptor": descriptor,
+        "providerDisplayName": shown,
+        "properties": {
+            name: {"$type": "System.String", "$value": value} for name, value in properties.items()
+        },
+    }
+
+
+def test_accounts_gives_each_members_display_name_and_unique_name_and_leaves_out_a_group(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ana = _identity("u;ana", "Ana Diaz", Domain="EXAMPLE", Account="ana.diaz", Mail="a@example.com")
+    team = {**_identity("g;team", "[Demo]\\Team", Account="Team"), "isContainer": True}
+    c, rec = client([{"value": [ana, team, None]}], monkeypatch)
+    assert c.accounts(["u;ana", "g;team", "u;gone"]) == {"u;ana": ("Ana Diaz", "EXAMPLE\\ana.diaz")}
+    assert rec.requests[0].get_method() == "GET"
+    assert rec.requests[0].full_url.endswith(
+        "/_apis/identities?descriptors=u%3Bana,g%3Bteam,u%3Bgone&api-version=7.0"
+    )
+
+
+def test_an_accounts_display_name_is_the_one_the_person_set_where_there_is_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lee = {**_identity("u;lee", "Park, Lee", Domain="EXAMPLE", Account="lee.park")}
+    lee["customDisplayName"] = "Lee Park"
+    c, _ = client([{"value": [lee]}], monkeypatch)
+    assert c.accounts(["u;lee"]) == {"u;lee": ("Lee Park", "EXAMPLE\\lee.park")}
+
+
+def test_an_account_with_no_domain_has_its_account_alone_as_its_unique_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, _ = client([{"value": [_identity("u;sam", "Sam Roe", Account="sam.roe")]}], monkeypatch)
+    assert c.accounts(["u;sam"]) == {"u;sam": ("Sam Roe", "sam.roe")}
+
+
+def test_accounts_asks_for_twenty_descriptors_in_a_request_and_nothing_for_none(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    descriptors = [f"u;{n}" for n in range(21)]
+    answers = [{"value": []}, {"value": [_identity("u;20", "Kim Vale", Account="kim.vale")]}]
+    c, rec = client(answers, monkeypatch)
+    assert c.accounts(descriptors) == {"u;20": ("Kim Vale", "kim.vale")}
+    assert len(rec.requests) == 2
+    assert c.accounts([]) == {} and len(rec.requests) == 2
+
+
+def test_descriptor_names_ask_for_twenty_holders_in_a_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    holders = [f"d;{n}" for n in range(45)]
+    answers = [
+        {"value": [{"descriptor": d, "providerDisplayName": f"Holder {d}"} for d in chunk]}
+        for chunk in (holders[:20], holders[20:40], holders[40:])
+    ]
+    c, rec = client(answers, monkeypatch)
+    names = c.descriptor_names(holders)
+    assert len(names) == 45 and names["d;44"] == "Holder d;44"
+    asked = [r.full_url.split("descriptors=")[1].split("&")[0].count(",") + 1 for r in rec.requests]
+    assert asked == [20, 20, 5]

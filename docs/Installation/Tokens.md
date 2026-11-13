@@ -12,6 +12,7 @@ The server's page labels the second level of a scope with an ampersand, as `Read
 | --- | --- | --- |
 | Load the work items, or list a type's fields | `cm record load work-items`, `cm record fields` | Work Items (Read) |
 | Load from the repository | `cm record load code`, `cm record load tags`, `cm record load files` | Code (Read) |
+| Load the accounts in the project's groups | `cm record load people` | Identity (Read) |
 | Run the gate | `cm pipeline gate`, which runs both loads | Work Items (Read) and Code (Read) |
 | Turn change requests into Features and branches | `cm intake create` | Work Items (Read and write) and Code (Read and write) |
 | Link a pull request to its change, in a build or by hand | `cm pipeline link` | Work Items (Read and write) and Code (Read) |
@@ -28,11 +29,21 @@ A dry run of one of these commands reads the server, so it needs the token too. 
 
 ### Tokens Page
 
-In a browser, open `<collection>/_usersSettings/tokens`, where `<collection>` is the address of the domain's collection. From a page of the project, the same page is under the User settings icon at the top right, then Personal access tokens.
+In a browser, open `<collection>/_usersSettings/tokens`, where `<collection>` is the address of the domain's collection. From a page of the project, select your picture at the top right, then Security.
+
+The page's heading is Personal Access Tokens. It lists your tokens. A row shows a token's name with its scopes under it, and the day the token expires.
 
 ### New Token
 
-Select New Token. Under Name, type what the token is for, such as `kit setup` or `kit loads`, so you know later which one to renew. Under Expiration, choose the day the token ends, and note that day where you will see it, since the server sends the kit no warning. Under Scopes, select Custom defined, then Show all scopes, and select the levels the Scopes table gives for the work. Leave the other scopes clear. Select Create.
+Select New Token. The server opens a form with the title Create a new personal access token.
+
+Under Name, type what the token is for, such as `kit setup` or `kit loads`, so you know later which one to renew. Leave Organization on the collection's name.
+
+Under Expiration (UTC), choose how long the token lasts. The list offers 30 days, 60 days, 90 days, and Custom defined, and the box beside it shows the day the token ends. For another day, select Custom defined, then select the box and pick the day from the calendar. The calendar offers no day before today. Note the day where you will see it, since the server sends the kit no warning.
+
+Under Scopes, leave Custom defined selected. The form shows the scopes used most, with Work Items, Code, and Build among them. For Identity, Project and Team, or Security, select Show all scopes at the foot of the form. Select the levels the Scopes table gives for the work, and leave the other scopes clear.
+
+Select Create. The button is gray until the token has a name and a scope.
 
 The server shows the token's text once. Copy it, and keep it where only you can read it. Close the dialog after you have set the variable.
 
@@ -158,11 +169,13 @@ The token check prints the Feature type's fields, and each variable check prints
 
 ## Untested
 
+Tokens Page and the form of New Token were followed in a browser that a script drove, signed in with a personal access token. The server refused to make a token for that browser, and showed `Failed to add session token`. So no token was made from this page, and the text the server shows after Create was not seen. Making a token under New Token in a browser signed in with a Windows account, then Token Check with it, proves the rest.
+
 No command has run with a token of one scope alone, and none with an expired token. Making a token for each row of the Scopes table, and running that row's commands with it, proves the scopes. Running a command with a token past its day proves the `refused the credential (401)` row for an expired token under Troubleshooting. A value that is no token did show that message.
 
-Tokens Page, New Token, and Token For Your Account have not been followed from this page, since each is done by a person in a browser or in Windows' own dialog. Making a token under New Token, then Token Check with it, proves the first two. Setting the variable for an account, then the check in a window opened afterward, proves the third.
+Token For Your Account has not been followed from this page, since it is done in Windows' own dialog. Setting the variable for an account, then the check in a window opened afterward, proves it.
 
-The PowerShell blocks of CMDB-kit Password have not run from this page, since `Read-Host` waits for a person at the keyboard. The Bash blocks ran. To prove the PowerShell blocks, type the password at the prompt on a computer whose CMDB-kit signs in with a SQL login, then run `cmdb --workspace <cmdb-workspace-folder> tables check`.
+The PowerShell blocks of CMDB-kit Password have not run from this page. `Read-Host -AsSecureString` reads the keyboard alone, so a script cannot answer it. The Bash blocks ran, with a made-up value in a variable of another name, and the variable had the value. To prove the PowerShell blocks, type the password at the prompt on a computer whose CMDB-kit signs in with a SQL login, then run `cmdb --workspace <cmdb-workspace-folder> tables check`.
 
 ## Troubleshooting
 
@@ -173,5 +186,6 @@ The PowerShell blocks of CMDB-kit Password have not run from this page, since `R
 | `<collection> refused the credential (403)` | The token lacks a scope, or your account lacks the permission for what the command does | Compare the token's scopes with the table, then ask the project administrator for the permission |
 | `refused the credential (401)` from a command that worked before | The token expired | Renew it. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | New Token is absent from the page, or the page does not open | Your account cannot make tokens on this server | Ask the server's administrator |
+| `Failed to add session token`, after you select Create | The browser is signed in to the server with a token. The server makes a token for a browser signed in with an account alone | Sign in to the server with your Windows account, and make the token again |
 | The token's text is gone and you did not copy it | The server shows the text once | Revoke that token and make another |
 | `CMDB_PASSWORD is not set`, from `cmdb` | CMDB-kit's password was not set in this terminal | Set the password. See CMDB-kit Password. |

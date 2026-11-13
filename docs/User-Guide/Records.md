@@ -173,11 +173,12 @@ A decision a person records with a command, such as the acceptance of a finding 
 | `cm record load code` | Loads the commits and pull requests of each repository's integration branch |
 | `cm record load tags` | Loads each repository's tags and the commits each reaches |
 | `cm record load files` | Loads the files each commit on the default repository's integration branch changed |
+| `cm record load people` | Loads the accounts in the project's groups, and names the accounts added, changed, and no longer on the server |
 | `cm record model` | Writes the kit's modules and record types for a modeling tool |
 | `cm record manual <docs-folder>` | Writes a copy of the manual with your values beside each command |
 | `cm record types` | Prints the record types with their fields |
 
-The steps are under [Workspaces](../Installation/Workspaces.md), Next Step, [Rehearsals](../Maintenance/Rehearsals.md), Work Item Load, [Upgrades](../Maintenance/Upgrades.md), Model Export, and [Filled Manuals](../Installation/Filled-Manuals.md).
+The steps are under [Workspaces](../Installation/Workspaces.md), Next Step, [Rehearsals](../Maintenance/Rehearsals.md), Work Item Load, [Upgrades](../Maintenance/Upgrades.md), [People Sync](../Maintenance/People-Sync.md), Model Export, and [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ### Records
 

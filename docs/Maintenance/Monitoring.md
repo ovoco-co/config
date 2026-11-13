@@ -181,7 +181,6 @@ The task's last result reads `0`, and the reports folder has this morning's load
 - The agent's service. The agent of that computer runs in a window, not as a service. To prove it, run the service check on a computer whose agent is a service.
 - A stopped job agent. The service read `Running`, and no run stopped it. To prove what the team sees, stop the service on a test server and complete a pull request.
 - A full drive. No build ran against a full store. To prove the message, point a test build's store at a full drive.
-- `cm pipeline collect`, `cm pipeline runs --verify`, and `cm pipeline policies` in PowerShell. They ran in Bash, from the kit's source. To prove them, run each in PowerShell with the kit installed from its wheel folder.
 
 ## Troubleshooting
 

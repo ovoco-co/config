@@ -32,7 +32,7 @@ def test_a_file_per_type_with_its_fields_and_its_rows_by_key(tmp_path: Path) -> 
     out = tmp_path / "out"
     export.write(stocked(tmp_path), out, [], "Demo", "high")
     assert sorted(p.name for p in out.glob("*.csv")) == sorted(
-        f"{t.name}.csv" for t in types.RECORD_TYPES
+        f"{t.name}.csv" for t in types.RECORD_TYPES if t.exported
     )
     rows = read(out / "work_item.csv")
     fields = next(t for t in types.RECORD_TYPES if t.name == "work_item").fields
@@ -195,3 +195,43 @@ def test_the_export_carries_each_revisions_values_the_states_and_the_iterations(
     assert second["state_category"] == "Proposed"
     assert read(out / "work_item_state_category.csv")[1] == ["Bug", "Resolved", "Resolved"]
     assert read(out / "iteration.csv")[1] == ["P\\Iteration 1", "2026-10-05", "2026-10-16"]
+
+
+def test_an_export_with_no_type_named_leaves_out_the_accounts_and_their_groups(
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "out"
+    written = export.write(stocked(tmp_path), out, [], "Demo", "high")
+    assert not (out / "account.csv").exists() and not (out / "group_member.csv").exists()
+    assert {"account", "group_member"}.isdisjoint(w.type for w in written)
+    listed = {e["type"] for e in json.loads((out / "manifest.json").read_text())["files"]}
+    assert {"account", "group_member"}.isdisjoint(listed)
+
+
+def test_the_accounts_and_their_groups_are_written_where_a_type_names_them(
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "out"
+    folder = stocked(tmp_path)
+    with store.connect(folder) as db:
+        db.execute("insert into account values ('EXAMPLE\\ana.diaz', 'Ana Diaz')")
+        db.execute("insert into group_member values ('Readers', 'EXAMPLE\\ana.diaz')")
+        db.commit()
+    export.write(folder, out, ["account", "group_member", "work_item"], "Demo", "high")
+    assert sorted(p.name for p in out.glob("*.csv")) == [
+        "account.csv",
+        "group_member.csv",
+        "work_item.csv",
+    ]
+    assert read(out / "account.csv")[1] == ["EXAMPLE\\ana.diaz", "Ana Diaz"]
+
+
+def test_the_account_types_alone_are_kept_out_of_an_export_that_names_no_type() -> None:
+    assert [t.name for t in types.RECORD_TYPES if not t.exported] == ["account", "group_member"]
+
+
+def test_the_warehouse_load_reads_no_file_of_a_type_the_export_leaves_out() -> None:
+    from cmkit.warehouse import export as warehouse_export
+
+    read_types = {*warehouse_export.WANTED, *warehouse_export.OPTIONAL}
+    assert [t.name for t in types.RECORD_TYPES if not t.exported and t.name in read_types] == []

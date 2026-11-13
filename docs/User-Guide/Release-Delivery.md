@@ -315,7 +315,7 @@ cm release sbom <tag> <sbom-file>
 
 ### Comparison With The Media
 
-Download the run's `media` artifact and extract it. On the run's page, select the artifacts link under Related. The Artifacts page lists `cm-evidence`, `media`, and `sbom`, and you download `media` from its row. The download has a folder named `media` with the media's files in it, and that folder is `<media-folder>`. Record the media from it, then compare the bill of materials' files with the media. See Media. Where the media is recorded already, leave out the first command.
+Download the run's `media` artifact and extract it. On the run's page, under Related, select the link that reads `published` after a count. The Artifacts page lists `cm-evidence`, `media`, and `sbom`, each with its size. Select More actions at the end of the `media` row, then Download artifacts. The browser saves `media.zip`. Extract it. It has a folder named `media` with the media's files in it, and that folder is `<media-folder>`. Record the media from it, then compare the bill of materials' files with the media. See Media. Where the media is recorded already, leave out the first command.
 
 PowerShell:
 
@@ -701,7 +701,6 @@ Building the bundle of a tag again replaces the file and the record. The kit nam
 
 - The review of a Software Version Description, under Review. The walk wrote the description of a release on the evaluation server, and no chief engineer reviewed it. A description passed for review, approved, and registered as a document revision would prove the step.
 - The media build of a tag, under Software Bill Of Materials. The section was walked against a media build the evaluation server kept from an earlier day, since its build agent was offline. A tag pushed, its media build passed, then `cm release sbom <tag>` on the same day, would prove the section from its first requirement.
-- The download of the `media` artifact from the run's page. The run's page did not load in the browser the walk used, so the link under Related was not seen. The run's Artifacts page was read, and it lists the artifacts. The artifact was downloaded through the server's REST interface, and the kit's commands ran on that download. The download chosen from the row's menu in a browser, then extracted, would prove the step.
 - The rows of the comparisons under Software Bill Of Materials. The build's own file read `No difference` against its media, the earlier release, and the CMDB. Each example with rows came from a copy of the file changed by hand. A release whose packages changed since the earlier release would prove the rows on a build's own file.
 - The security advisories of a bill of materials written with `fetchSecurityAdvisories` on an agent that reaches GitHub. The kit reads them from a file of the form the task writes. A build on such an agent, then `cm release sbom <tag>`, would prove it.
 

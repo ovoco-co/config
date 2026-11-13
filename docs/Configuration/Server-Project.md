@@ -118,9 +118,19 @@ The row's Detail column says where to take the right away.
 - On the repository, which gives it. Open Project settings, then Repositories, select the repository, then Security.
 - On All Repositories, where the project's level gives it. Open Project settings, then Repositories, select All Repositories at the top of the list, then Security.
 
-Select the holder the row names, and set the permission to Not set. A right set to Not set on the repository's own page stays in force where All Repositories gives it, so set it where the Detail column says. Leave it at Not set rather than Deny. A build engineer is also in Contributors, and a Deny for Contributors stops the build engineer too.
+The page lists the groups and the people on the left. Select the holder the row names. The holder's permissions show on the right, each with a list beside it that reads Allow, Deny, or Not set. Choose Not set in the list beside the permission. The page saves the choice at once, and has no Save button.
 
-Give `Bypass policies when completing pull requests` and `Bypass policies when pushing` to as few people as you can, since they skip the branch policies. `cm project setup` lists each holder of either right in a row that reads `held`, with the place the right is set. A `held` row does not fail the check, since a team may want a person with the right. Read the rows, and take the right from a holder who should not have it. A Project Collection Administrator keeps these rights whatever this page says. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
+Leave the bin icon beside the holder's name alone. It takes away each permission the holder has on that page, `Read` among them. Where you selected it by mistake, run `cm project setup --write`, which gives back the permissions the kit checks.
+
+A right set to Not set on the repository's own page stays in force where All Repositories gives it, so set it where the Detail column says. Leave it at Not set rather than Deny. A build engineer is also in Contributors, and a Deny for Contributors stops the build engineer too.
+
+Give `Bypass policies when completing pull requests` and `Bypass policies when pushing` to as few people as you can, since they skip the branch policies. `cm project setup` lists each holder of either right in a row that reads `held`, with the place the right is set, as in this example. A `held` row does not fail the check, since a team may want a person with the right.
+
+```text
+Repository    Holder                            Permission                    Result  Detail
+<repository>  [<project>]\Build Administrators  Bypass policies when pushing  held    set it to Not set on the repository, which gives it
+```
+ Read the rows, and take the right from a holder who should not have it. A Project Collection Administrator keeps these rights whatever this page says. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
 
 Run `cm project setup` again. Each row reads `present`.
 
@@ -225,7 +235,7 @@ Bash:
 cm pipeline policies --write
 ```
 
-Each row that read `absent` now reads `added`. The rows of the integration branch are added on that branch alone, and the rows of a protected branch on that branch, or on each branch whose name starts as its item does. A rule that read `different` stays as the server has it. Change it on the branch's policies page, under Project settings, then Repositories, then the repository, then Policies, then the branch, or change the settings file's line where the server's value is the team's choice. The pull request pipeline does not exist yet, so the `Build` row and the `Gate step` row stay `absent`, and the command exits 1. [Pipelines](Pipelines.md) makes the pipeline and runs the command again.
+Each row that read `absent` now reads `added`. The rows of the integration branch are added on that branch alone, and the rows of a protected branch on that branch, or on each branch whose name starts as its item does. A rule that read `different` stays as the server has it. Change it on the branch's policies page, or change the settings file's line where the server's value is the team's choice. For the page, open Project settings, then Repositories, select the repository, then Policies, then the branch under Branch Policies. The page saves a value when you leave its box, and has no Save button. The pull request pipeline does not exist yet, so the `Build` row and the `Gate step` row stay `absent`, and the command exits 1. [Pipelines](Pipelines.md) makes the pipeline and runs the command again.
 
 ## Build Authorization
 
@@ -430,7 +440,7 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 The runs that proved `cm project setup --write` used a token with full access. A token with the scopes under Prerequisites alone is still to be run, and the run that proves it makes a group and gives a permission with such a token.
 
 - The narrowest token. The runs that proved the command used a token with full access. To prove it, make a token with the scopes Code (Read) and Build (Read) alone and run the command. Where the server refuses it, the scope it lacks is the one that reads the names of the reviewer groups.
-- Increment Iterations with the token of Before You Begin, and on the web page. The commands ran with a token with full access. To prove the scopes, run them with a token that has the scopes of Before You Begin alone. To prove the web page, make an iteration under Boards, then Project configuration, then Iterations.
+- Increment Iterations with the token of Before You Begin, and on the web page. The commands ran with a token with full access. To prove the scopes, run them with a token that has the scopes of Before You Begin alone. The web page stayed empty in a browser that a script drove, so the iterations were not read there. To prove the web page, make an iteration under Boards, then Project configuration, then Iterations.
 - The increment commitment of an increment made this way. The work item load read the iterations with their days, and no report was run from the warehouse for them. To prove it, plan Features into the increment, update the warehouse, and run `cm status commitment --pi <increment>`.
 
 ## Troubleshooting
@@ -450,7 +460,7 @@ The runs that proved `cm project setup --write` used a token with full access. A
 | A policy row reads `absent` with `make the group [<project>]\<group> first` | The project has no group of a `required_reviewers` section's name | Run `cm project setup --write`, which makes it, and run `cm pipeline policies --write` again |
 | `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone | Correct the line to the branch's name on the server's Branches page |
 | `refused the credential (403)` on a run with `--write` | Your account lacks the right. A process change needs Project Collection Administrators, and a group, a member, or a permission needs Project Administrators | Have the right added, and run the command again. What the run added before the refusal stays |
-| `refused the credential (401)` | The token expired, or lacks a scope | Make a token with the scopes under Prerequisites, and set the variable again |
+| `refused the credential (401)` | The token expired, or lacks a scope | Make a token with the scopes under Before You Begin, and set the variable again |
 | A person cannot vote, push, or tag | The person is in no group with the permission | Add the person to the group. See Groups. |
 | `The field 'State' contains the value 'Approved' that is not in the list of supported values` | The person who saved the change is outside the product owners' group | Add the person to the group, or have a product owner make the move |
 | A new pull request's `Require a merge strategy` row reads rejected | The settings file requires a squash merge, and no merge type is chosen until completion | Choose Squash commit as the merge type when you complete the pull request |
