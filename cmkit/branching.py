@@ -52,6 +52,43 @@ class Scheme:
             found += [b for b in fitting if b not in found and b != self.integration]
         return found
 
+    def is_gated(self, branch: str) -> bool:
+        """Say whether a release item or a protected item names the branch, integration aside."""
+        return branch != self.integration and any(fits(item, branch) for item in self.protected)
+
+    def gated_branches(self, known: Iterable[str]) -> list[str]:
+        """Return the known branches a release item or a protected item names, by name."""
+        return [branch for branch in sorted(set(known)) if self.is_gated(branch)]
+
+    def protected_alone(self, known: Iterable[str]) -> list[str]:
+        """Return the branches the protected items name that no release item names, each once.
+
+        Outcomes: the known branches under an item that ends in a star, and an item with no
+        star as its own branch, known or not; no release branch and no integration branch.
+        """
+        listed = sorted(set(known))
+        found: list[str] = []
+        for item in self.protected:
+            fitting = [b for b in listed if fits(item, b)] if item.endswith("*") else [item]
+            found += [
+                b
+                for b in fitting
+                if b not in found and b != self.integration and not self.is_release(b)
+            ]
+        return found
+
+    def kind_of(self, branch: str) -> str:
+        """Return what the scheme reads a branch as.
+
+        Outcomes: integration branch; release branch; protected branch, for one a protected
+        item names that no release item does; blank for another branch.
+        """
+        if branch == self.integration:
+            return "integration branch"
+        if self.is_release(branch):
+            return "release branch"
+        return "protected branch" if self.is_gated(branch) else ""
+
     def unfitted(self, known: Iterable[str]) -> list[str]:
         """Return the release items that end in a star and fit no known release branch."""
         listed = set(known) - {self.integration}

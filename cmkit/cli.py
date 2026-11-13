@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from cmkit import __version__, output, settings, table
+from cmkit import __version__, branching, output, settings, table
 from cmkit.ado import CredentialRefused, NoWorkItemType, ServerError, Unreachable
 from cmkit.change import listing as change_listing
 from cmkit.change import show
@@ -48,6 +48,7 @@ from cmkit.record import (
     types,
     walk,
 )
+from cmkit.release import baseline as release_baseline
 from cmkit.release import command as release_command
 from cmkit.service import command as service_command
 from cmkit.status import changes as status_changes
@@ -207,7 +208,7 @@ COMMANDS = [
     ("release exception <tag>", "record an exception to a release's scan findings"),
     ("release confirm <tag>", "confirm a release's baseline, once its findings let it ship"),
     (
-        "release problems <tag> [--area <area-path>]",
+        "release problems <tag> [--area <area-path>] [--again --by <name> --reason <reason>]",
         "declare the problems a release ships with, once, and read them",
     ),
     ("release values <release-values-file>", "load the CMDB's values of each release's SVD"),
@@ -475,6 +476,10 @@ def _parser() -> argparse.ArgumentParser:
     templated.add_argument(
         "--media", action="store_true", help="the media build a release tag starts"
     )
+    templated.add_argument(
+        "--repository",
+        help="the repository whose release and protected branches start the build too",
+    )
     release = nouns.add_parser("release", help="the releases, read from the tags in the store")
     release_verbs = release.add_subparsers(dest="verb", metavar="<verb>", required=True)
     release_verbs.add_parser("list", help="list the tags as releases")
@@ -632,8 +637,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     ruled.add_argument("--audit", help="where the record of that release's audit is kept")
     ruled.add_argument("--plan", help="the part of the CM plan that names the control milestone")
-    ruled.add_argument("--by", help="who decided the day")
-    ruled.add_argument("--reason", help="why the day was chosen")
+    ruled.add_argument("--by", help="who decided the day, or who withdraws")
+    ruled.add_argument("--reason", help="why the day was chosen, or why it is withdrawn")
+    ruled.add_argument(
+        "--withdraw",
+        action="store_true",
+        help="withdraw the control commit or the control release, keeping its record",
+    )
     ruled.add_argument("--dry-run", action="store_true", help="check, write nothing")
     settled = governance_verbs.add_parser(
         "settle", help="accept a commit on a repository's integration branch"
@@ -741,6 +751,11 @@ def _parser() -> argparse.ArgumentParser:
     declared = release_verbs.add_parser("problems", help="declare the problems it ships with")
     declared.add_argument("tag", help="the release's tag")
     declared.add_argument("--area", help="the area path of the release's product")
+    declared.add_argument(
+        "--again", action="store_true", help="declare anew, keeping the earlier declaration"
+    )
+    declared.add_argument("--by", help="who declares again")
+    declared.add_argument("--reason", help="why the problems are declared again")
     declared.add_argument("--dry-run", action="store_true", help="check, write nothing")
     promoted = release_verbs.add_parser("promote", help="record the promotion decision")
     promoted.add_argument("tag", help="the release's tag")
@@ -1033,7 +1048,11 @@ def _record_create(args: argparse.Namespace) -> tuple[int, str]:
         return 0, f"Created {store.STORE_FILE} with {result.types} record types"
     added = [
         f"{n} {word if n == 1 else word + 's'}"
-        for n, word in ((result.added, "record type"), (result.columns, "column"))
+        for n, word in (
+            (result.added, "record type"),
+            (result.columns, "column"),
+            (result.keys, "key"),
+        )
         if n
     ]
     if added:
@@ -1352,7 +1371,24 @@ def _pipeline_runs(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _pipeline_template(args: argparse.Namespace) -> tuple[int, str]:
-    return 0, template.render(args.agent, args.media)
+    return 0, template.render(args.agent, args.media, _gated_items(args))
+
+
+def _gated_items(args: argparse.Namespace) -> tuple[str, ...]:
+    """Return the release and protected branch items of the repository's branching scheme.
+
+    Outcomes: the items of the repository --repository names, else the default's, its
+    integration branch aside; none where the workspace has no settings file or the file
+    names no repository.
+    """
+    folder = settings.workspace_folder(args.workspace)
+    if not (folder / settings.SETTINGS_FILE).is_file():
+        return ()
+    found = _settings_on(args)
+    if not found.repository:
+        return ()
+    scheme = branching.of(found, found.repository)
+    return tuple(item for item in scheme.protected if item != found.integration_branch)
 
 
 def _pipeline_release_check(args: argparse.Namespace) -> tuple[int, str]:
@@ -1572,7 +1608,8 @@ def _governance_accept(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _governance_control(args: argparse.Namespace) -> tuple[int, str]:
-    printing = args.day is None and args.commit is None and args.tag is None
+    recording = args.day is not None or args.commit is not None or args.tag is not None
+    printing = not recording and not args.withdraw
     if printing and _each(args):
         return governance_command.each_repository(
             _settings(args),
@@ -1592,6 +1629,8 @@ def _governance_control(args: argparse.Namespace) -> tuple[int, str]:
         args.tag,
         args.audit or "",
         args.plan or "",
+        args.withdraw,
+        args.repository,
     )
 
 
@@ -1703,7 +1742,14 @@ def _release_svd(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _release_problems(args: argparse.Namespace) -> tuple[int, str]:
-    return release_command.declares(_settings(args), args.tag, args.dry_run, args.json, args.area)
+    if args.again and not (args.by and args.reason):
+        raise Failure("Give --by and --reason with --again: who declares again, and why")
+    if not args.again and (args.by or args.reason):
+        raise Failure("--by and --reason go with --again")
+    again = release_baseline.Again(args.by, args.reason) if args.again else None
+    return release_command.declares(
+        _settings(args), args.tag, args.dry_run, args.json, args.area, again
+    )
 
 
 def _release_promote(args: argparse.Namespace) -> tuple[int, str]:

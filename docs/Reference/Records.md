@@ -550,11 +550,11 @@ Table `control_change`. The day from which the rule governs a branch, and who de
 
 ## Control Commit
 
-Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. Owned by Governance and written by the governance loader. Its key is `branch`.
+Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. A branch has one that stands, and a withdrawn one stays as a row of its own. Owned by Governance and written by the governance loader. Its key is `branch` with `recorded_at`.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `branch` | text | The integration branch. The key. |
+| `branch` | text | The integration branch. With `recorded_at`, the key. |
 | `commit_id` | text | The control commit's whole id. |
 | `decided_by` | text | Who decided the commit. |
 | `reason` | text | Why the commit was chosen. |
@@ -563,6 +563,9 @@ Table `control_commit`. The commit from which the rule governs the branch, and w
 | `tag` | text | The audited release's tag, for that kind. |
 | `audit` | text | Where the record of the earlier audit is kept. |
 | `plan` | text | The part of the program's CM plan that names the milestone. |
+| `withdrawn_by` | text | Who withdrew the control commit. |
+| `withdrawn_at` | text | When it was withdrawn. |
+| `withdrawn_reason` | text | Why it was withdrawn. |
 
 ## Converted Commit
 
@@ -883,28 +886,34 @@ Table `atc_measure`. One measure of one ATC run: a numeric field of a summary ex
 
 ## Problem Declaration
 
-Table `problem_declaration`. The problems a release declared it ships with: its day and the count. Owned by Release and written by the release loader. Its key is `tag`.
+Table `problem_declaration`. The problems a release declared it ships with: its day and the count. A declaration made again is a row of its own, and the earlier row stays, marked withdrawn. Owned by Release and written by the release loader. Its key is `tag` with `number`.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `tag` | text | The release's tag. The key. |
+| `tag` | text | The release's tag. With `number`, the key. |
 | `declared_on` | text | The release's day, in UTC. |
 | `source` | text | baseline confirmed or tagged: where the day came from. |
 | `recorded_at` | text | When the declaration was recorded. |
 | `problems` | integer | The count of problems declared. |
+| `number` | integer | The declaration's number for the release, from 1. |
+| `area` | text | The area path the declaration was made for, or empty. |
+| `withdrawn_by` | text | Who declared the release's problems again. |
+| `withdrawn_at` | text | When the declaration made again took its place. |
+| `withdrawn_reason` | text | Why the problems were declared again. |
 
 ## Declared Problem
 
-Table `declared_problem`. One problem a release declared, with its state on the release's day. Owned by Release and written by the release loader. Its key is `tag` with `work_item_id`.
+Table `declared_problem`. One problem a release declared, with its state on the release's day. Owned by Release and written by the release loader. Its key is `tag` with `declaration` with `work_item_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `tag` | text | The release's tag. With `work_item_id`, the key. |
+| `tag` | text | The release's tag. With `declaration` and `work_item_id`, the key. |
 | `work_item_id` | integer | The problem's work item. |
 | `type` | text | The work item's type. |
 | `title` | text | Its title on the release's day. |
 | `state` | text | Its state on the release's day. |
 | `category` | text | DR for a discrepancy report, empty for a defect. |
+| `declaration` | integer | The number of the declaration that lists it. |
 
 ## Release Value
 

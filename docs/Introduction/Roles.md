@@ -361,6 +361,7 @@ You run no kit command, and the lead records each decision. Give the lead each d
 | Owner of a finding | The release's tag and the finding's value in the `Commit` column of the findings list. The owner's name and the due date | `cm governance assign <tag> <commit> --owner <owner> --due <day>`. See Baseline Audit on [Releases](../User-Guide/Releases.md) |
 | Acceptance of a finding | The release's tag and the finding's value in the `Commit` column. Your name and the reason | `cm governance accept <tag> <commit> --by <name> --reason <reason>`. See Baseline Audit on [Releases](../User-Guide/Releases.md) |
 | Withdrawal of an acceptance or a close | The acceptance's identifier, or the release's tag and the finding, or the closed release's tag, and the word that it is withdrawn | The same command with `--withdraw` |
+| Withdrawal of a control commit or a control release | The branch, your name, and the reason | `cm governance control --withdraw --by <name> --reason <reason>`. See Control Change on [Governance](../User-Guide/Governance.md) |
 | Review of the Software Version Description | That the description may go with the release, or what stops it | In the lead's note. The kit keeps no record of the review |
 
 ## DBA Group
@@ -455,7 +456,7 @@ You name the categories of finding that stop a release, and you grant an excepti
 
 You give the lead the categories, and the lead writes them on the settings file's `blocking_categories` line. See Release Section on [Settings File](../Reference/Settings-File.md).
 
-For an exception, you give the lead, in writing, your name as the server shows it and a reference that says where the exception is written down, such as a memo's number. The lead records it with `cm release exception`. See Scans And Promotion on [Releases](../User-Guide/Releases.md). An exception stays with the release when a later scans sheet is loaded. So where a later sheet adds a blocking finding, the lead brings it to you, and where the exception still stands, you give a new reference for it.
+For an exception, you give the lead, in writing, your name as the server shows it and a reference that says where the exception is written down, such as a memo's number. The lead records it with `cm release exception`. See Scans And Promotion on [Releases](../User-Guide/Releases.md). The lead can record it only while the release's scans read `blocked`. An exception stays with the release when a later scans sheet is loaded. So where a later sheet adds a blocking finding, the lead brings it to you, and where the exception still stands, you give a new reference for it, which the lead records in place of the earlier one.
 
 ### Read By The Kit
 

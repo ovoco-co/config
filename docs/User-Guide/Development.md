@@ -255,7 +255,7 @@ The server starts a build when you open the pull request and again on each push.
 
 The server's branch policies then decide whether the pull request can be completed. They ask for a passed build, a linked work item, and the approvals.
 
-The kit's gate is a separate step. It runs in a build of the integration branch, after your pull request is completed, and stops that build when a commit on the branch has no approved change behind it.
+The kit's gate is a separate step. It runs in a build of the integration branch, after your pull request is completed, and stops that build when a commit on the branch has no approved change behind it. Where the team's branching scheme names release branches or protected branches, it runs the same way after a pull request into one of them.
 
 ATC also checks a commit on your workstation before the commit is made. Developer Computers on [ATC](../Configuration/ATC.md) gives the setup.
 

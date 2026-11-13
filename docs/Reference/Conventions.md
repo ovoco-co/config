@@ -82,6 +82,7 @@ A tag marks a release alone. A sprint or an increment is an iteration path, and 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
 | Team | An area path, as a work item's Area field shows it. A report for a team counts the work items at that path or under it | The server's areas. A report takes the path with `--area`, and the objectives sheet has it in its `Area path` column | Work Metrics on [Metrics](../User-Guide/Metrics.md) |
+| Work of a repository | An area path of the same form. The planned changes the release audit names as not delivered, and a release's declared problems, are the work items at that path or under it | `code.repositories.<repository>.area` | Plan Of One Repository under Release Audit on [Releases](../User-Guide/Releases.md) |
 
 ## Pipelines
 
@@ -119,7 +120,7 @@ The kit, the server, or ATC reads each of these files from a repository by its n
 | --- | --- | --- | --- |
 | `cm-pipeline.yml`, or `azure-pipelines-atc-windows.yml` | The top of the repository | The server, as the pull request pipeline | Pipeline File on [Pipelines](../Configuration/Pipelines.md) |
 | `settings.toml` | The top of the repository, a copy of the workspace's file | The kit's steps in a build | Settings File Copy under Pipeline File on [Pipelines](../Configuration/Pipelines.md) |
-| `cm-decisions.json` | The top of the repository, on the integration branch | The gate in a build, which reads the governance decisions from it | Decisions File on [Governance](../User-Guide/Governance.md) |
+| `cm-decisions.json` | The top of the repository, on the integration branch, and on a release branch or a protected branch by the promotion that brings it | The gate in a build, which reads the governance decisions from it | Decisions File on [Governance](../User-Guide/Governance.md) |
 | `pull_request_template.md` | The folder `.azuredevops`, on the repository's default branch | The server, for a pull request into a feature branch | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |
 | `<integration-branch>.md` | The folder `.azuredevops/pull_request_template/branches` | The server, for a pull request into the integration branch | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |
 | `atc_config.yaml` | The top of the repository | ATC | ATC Configuration on [ATC](../Configuration/ATC.md) |

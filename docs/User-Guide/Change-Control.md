@@ -113,7 +113,7 @@ Pipeline is the part of the kit that a build runs. The pipeline engineer puts it
 A build runs the link step and the gate, and the other commands run from your terminal.
 
 - The link step runs in the build of a pull request. It reads the name of the pull request's source branch. Where the branch is named by the id of a Feature or a parentless Bug, the step links the pull request to that work item on the server. A developer who works on the feature branch gets the link without adding it, and Change's rule reads it later. Where a developer linked the pull request to work under a change, the step finds that link and passes. Where the pull request has no such link and its branch name is no such id, the step exits 1 and the build fails, and the developer adds the link by hand.
-- The gate runs in a build of the integration branch. It runs Record's work item load and code load, applies Change's rule to the commit being built and to each commit of the branch beneath it, and prints the built commit's row and the rows it flags. It exits 0 when each of those commits has a status that passes, 1 when one has another status, and 2 when it could not judge. [Reports](../Reference/Reports.md) lists the statuses under Branch List. A pipeline that runs the gate before its deploy step stops on a build with a commit that has no approved change behind it. The gate writes an evidence file and a gate run record. See Evidence.
+- The gate runs in a build of the integration branch, and in a build of a release branch or a protected branch where the settings file's branching scheme names one. It runs Record's work item load and code load, applies Change's rule to the commit being built and to each commit of the branch beneath it, and prints the built commit's row and the rows it flags. It exits 0 when each of those commits has a status that passes, 1 when one has another status, and 2 when it could not judge. [Reports](../Reference/Reports.md) lists the statuses under Branch List. A pipeline that runs the gate before its deploy step stops on a build with a commit that has no approved change behind it. The gate writes an evidence file and a gate run record. See Evidence.
 - The audit command lists each completed pull request with its approvals. It flags a pull request that was bypassed, links no change, or lacks an approval from another person. Whether a change is tested is ATC's to say. With the `evidence_store` line in the settings file, the audit has an `ATC` column, which shows the result of each pull request's latest ATC run once the runs are collected.
 - The template command prints a pipeline definition for a Windows agent. The definition has the link step, the gate, and a step that keeps the evidence with the build.
 - The collect command reads the run records ATC's store step leaves in the evidence store, and with each run the evidence ATC wrote for it. That evidence is what ATC found in the run, such as the trace from a requirement to its code and to its test.
@@ -467,7 +467,7 @@ The `Approvers` column names the author too, where the author approved, with the
 
 ## Gate
 
-Judge one commit of the integration branch, and the commits beneath it, the way a build does, from your own terminal. The configuration management lead does this to see what a build of that commit would do, before a release or when a build stopped. Build Steps describes the gate.
+Judge one commit, and the commits of its branch beneath it, the way a build does, from your own terminal. The commit is on the integration branch, or on a release branch or a protected branch of the repository's branching scheme. The configuration management lead does this to see what a build of that commit would do, before a release or when a build stopped. Build Steps describes the gate.
 
 This section needs the following.
 
@@ -503,11 +503,26 @@ Bash:
 cm pipeline gate --commit <sha>
 ```
 
-The gate loads the work items and the branch, then prints the commit's row. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and those rows. Where the folder has a `cm-decisions.json`, it prints `Decisions:` with what it read from the file. The last line starts with `Evidence:` and gives the path of the file the gate wrote.
+The gate loads the work items and the branch, then prints the commit's row. For a commit on a release branch or a protected branch, a line `Branch:` names the branch. See Release And Protected Branches. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and those rows. Where the folder has a `cm-decisions.json`, it prints `Decisions:` with what it read from the file. The last line starts with `Evidence:` and gives the path of the file the gate wrote.
 
 The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, or `converted`. A build of that commit would go on. It exits 1 when one of them has another status, and a build would stop. Branch List says what each status means and who acts on it.
 
 In PowerShell, `$LASTEXITCODE` has the exit code after the command. In Bash, `echo $?` prints it.
+
+### Release And Protected Branches
+
+Where the settings file's branching scheme names release branches or protected branches, the gate covers a commit on one of them too. So a fix merged into a release branch is judged as a merge into the integration branch is. See Branching Scheme on [Repositories](../Configuration/Repositories.md).
+
+| Commit on such a branch | Status |
+| --- | --- |
+| Brought by a completed pull request that links work under an approved change | `authorized` |
+| The merge commit of a promotion, which is a pull request from the integration branch or from another release branch | `promotion`, which passes |
+| Pushed with no pull request | `unauthorized` |
+| Brought by a pull request with no link, or with a change that is not approved | `unlinked` or `unapproved`, as on the integration branch |
+
+The gate reads the integration branch's control point and acceptances for such a commit, since the store keeps a repository's decisions under its integration branch. The commits beneath it are those of its own branch and those of the integration branch it reaches. The gate does not read a hotfix as `not merged back`. The release audit reports that. See Release Audit on [Releases](Releases.md).
+
+The code load of `cm record load code` reads the integration branch and the release branches. The gate's own load also reads the protected branches that are no release branches, so run the gate with its loads for a commit on one of those. A repository with no branching lines is judged on its integration branch alone.
 
 ## Stopped Builds
 
@@ -555,7 +570,7 @@ For `unapproved`, `bypassed`, and `unlinked`, the step passes in the new build o
 | `unlinked` | The commit's pull request links no work item under a change | The developer who opened the pull request | Adds the link. See Branch And Pull Request on [Development](Development.md). Where the pull request's work items have no Feature above them, there is no change to link yet. Send the row to the configuration management lead, who has the requirements developer make a Feature. See Work Items on [Server Requirements](../Reference/Server-Requirements.md). |
 | `unauthorized` | The commit was pushed to the integration branch without a pull request | The configuration management lead | Finds who pushed it and takes it to the chief engineer. Where the engineer accepts it, the lead records that. See Acceptance on [Governance](Governance.md). For a commit older than the rule, the lead records the control day in its place, and brings the decisions file to the branch. See Control Change on [Governance](Governance.md). |
 
-The gate judges the commit a build is made from and each commit of the integration branch beneath it. After a direct push, the pushed commit stays on the branch, so each later build stops on it, and the branch check and the release audit flag it, until it is accepted.
+The gate judges the commit a build is made from and each commit of its branch beneath it. After a direct push, the pushed commit stays on the branch, so each later build stops on it, and the branch check and the release audit flag it, until it is accepted.
 
 The gate reads the decisions file in the repository in each build. Under the table its log has the line `Decisions:` with the file, then a line for each part of the branch's policy in effect. See Control Day on [Reports](../Reference/Reports.md). The evidence file kept with the build records the decisions too. Where the configuration management lead's branch check flags a commit the gate passed, compare those lines with `cm governance control` in the lead's workspace: the file in the repository and the lead's store disagree. The last row of the Troubleshooting table says what to do.
 
@@ -923,6 +938,10 @@ The run list's `Result` column and the release status's `ATC` row read the job's
 
 A run that reads `passed` met the quality gates as they are configured. The test trace of the same build can still show a requirement as `failing` or `unverified`. See Run Result.
 
+## Untested
+
+Release And Protected Branches was run in tests with a store and a server the tests made, and not in a build on the evaluation server. The run that proves it has three steps. In a test repository whose table has a `release_branches` line, write the pipeline file again with `cm pipeline template`, and bring it to the integration branch and to a release branch. Complete a pull request into the release branch that links a Feature the product owner has not approved. The build of the release branch then starts by its trigger, and its gate step stops it with the row `unapproved` and the line `Branch:`.
+
 ## Troubleshooting
 
 | Message | Cause | Fix |
@@ -940,12 +959,13 @@ A run that reads `passed` met the quality gates as they are configured. The test
 | The table has no `ATC` column | The settings file lacks the `evidence_store` line of the `atc` section | Add the section. See ATC Runs. |
 | `No commit: pass --commit or set BUILD_SOURCEVERSION` | The command has no `--commit` | Add `--commit <sha>` |
 | `Commit <sha> is not on <integration-branch> in the store` | The id is mistyped, or names a commit on another branch | Copy the id from `cm change list` |
+| `Commit <sha> is not on <integration-branch>, or on a release branch or a protected branch of <repository>, in the store` | The id is mistyped, or the commit is on a branch the branching scheme names neither as a release branch nor as protected | Copy the id from the branch's history on the server. For a branch the gate is to cover, add it to the scheme. See Branching Scheme on [Repositories](../Configuration/Repositories.md). |
 | `Give eight characters or more of the commit` | The id given is shorter than eight characters | Copy the id from `cm change list` |
 | `Commit <sha> matches <count> commits on <integration-branch>` | The eight or more characters given begin more than one commit's id | Give more of the id |
 | `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | The terminal has no token in that variable | Set the variable, as the prerequisites say |
 | `refused the credential (401)` | The token expired or is mistyped | Make a new token on the server and set the variable again |
 | `refused the credential (401)` | The pipeline's token expired | Ask the pipeline engineer to put a new token in the pipeline's `cm-token` variable |
-| `Commit <sha> is not on <integration-branch> in the store` | The build was made from another branch | Run the pipeline on the integration branch |
+| `Commit <sha> is not on <integration-branch> in the store`, or the same with `or on a release branch or a protected branch` | The build was made from a branch the gate does not cover | Run the pipeline on the integration branch, or on a release branch or a protected branch of the branching scheme |
 | `Could not reach`, then the address | The agent cannot reach the server | Ask the pipeline engineer to check the agent |
 | `is not a decisions file for <integration-branch>` | The `cm-decisions.json` in the repository was edited by hand, or was written for another branch | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |
 | `names no workspace, so an earlier version of the kit wrote it` | The `cm-decisions.json` in the repository was written by an earlier version of the kit | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |

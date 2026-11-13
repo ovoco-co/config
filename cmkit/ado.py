@@ -129,6 +129,11 @@ class Client:
         url = f"{self.collection}/{quote(project)}/_apis/wit/classificationnodes/Iterations"
         return self._call(f"{url}?$depth=10&{API}")
 
+    def areas(self, project: str) -> dict[str, Any]:
+        """Return the project's area tree, each node with its name and the nodes under it."""
+        url = f"{self.collection}/{quote(project)}/_apis/wit/classificationnodes/Areas"
+        return self._call(f"{url}?$depth=100&{API}")
+
     def work_item_type_states(self, project: str, kind: str) -> list[dict[str, Any]]:
         """Return the type's states in the project, each with its category."""
         url = (

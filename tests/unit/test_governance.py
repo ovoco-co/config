@@ -279,7 +279,7 @@ def test_the_store_keeps_a_control_commit_and_the_converted_commits_of_a_branch(
     found = {t.name: t for t in types.RECORD_TYPES}
     commit, converted = found["control_commit"], found["converted_commit"]
     assert (commit.key, [f.name for f in commit.fields], commit.module) == (
-        ("branch",),
+        ("branch", "recorded_at"),
         [
             "branch",
             "commit_id",
@@ -290,6 +290,9 @@ def test_the_store_keeps_a_control_commit_and_the_converted_commits_of_a_branch(
             "tag",
             "audit",
             "plan",
+            "withdrawn_by",
+            "withdrawn_at",
+            "withdrawn_reason",
         ],
         "Governance",
     )

@@ -1,5 +1,11 @@
 """The pipeline definition that runs the link step and the gate."""
 
+from collections.abc import Sequence
+
+TRIGGER = """trigger:
+  - <integration-branch>
+"""
+
 TEMPLATE = """trigger:
   - <integration-branch>
 
@@ -93,12 +99,26 @@ WINDOWS = (
 )
 
 
-def render(agent: str = "linux", media: bool = False) -> str:
+def trigger(branches: Sequence[str]) -> str:
+    """Return the trigger of the pull request pipeline's definition.
+
+    Outcomes: the integration branch alone, with no branch given; else the integration branch
+    and each branch item given, in the form that takes an item that ends in a star.
+    """
+    if not branches:
+        return TRIGGER
+    listed = "".join(f"      - {item}\n" for item in ("<integration-branch>", *branches))
+    return f"trigger:\n  branches:\n    include:\n{listed}"
+
+
+def render(agent: str = "linux", media: bool = False, branches: Sequence[str] = ()) -> str:
     """Return the YAML pipeline definition for a Linux or a Windows agent.
 
-    Outcomes: the media build's definition, started by a release tag, with media.
+    Outcomes: the media build's definition, started by a release tag, with media; else the
+    definition started by the integration branch and by each release and protected branch
+    item given.
     """
-    text = MEDIA if media else TEMPLATE
+    text = MEDIA if media else TEMPLATE.replace(TRIGGER, trigger(branches), 1)
     if agent == "windows":
         for linux, windows in WINDOWS:
             text = text.replace(linux, windows)

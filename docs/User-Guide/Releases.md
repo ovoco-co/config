@@ -143,7 +143,7 @@ A release needs these things as well, and you keep them by other means.
 | Need | State in the kit |
 | --- | --- |
 | The document that describes the release | `cm release svd` writes it from the records, the CMDB's values, and the section files you write. The commercial products with their versions are in the CMDB's records and the text of the section files |
-| The list of problems open on the day of delivery | `cm release problems <tag>` records it once, and the Software Version Description lists it. The customer's own copy of the list is the description that went |
+| The list of problems open on the day of delivery | `cm release problems <tag>` records it, and the Software Version Description lists it. The customer's own copy of the list is the description that went |
 | The list of organizations that receive each kind of release | You keep the list. A transfer record names the people who asked for, read, and approved a move, and not the organization that received it |
 | The team lead's approval of an engineering release or a patch | The kit records the promotion decision and the scan exception, and no other approval of a release |
 | The marking that says which partner may receive a release | Your release authority keeps it |
@@ -610,9 +610,7 @@ The increment's planned changes are the changes whose iteration path is the one 
 | A Feature `cm intake create` made, still in the project's own iteration | The command gives the Feature the project's iteration. The person who plans the increment moves it into the increment's iteration on the server |
 | A Feature or a Bug in another iteration, or in none | The plan has the changes of the iteration you gave. The person who plans the increment gives the change the increment's iteration on the server |
 
-A `Plan:` line names a planned change that no release up to this one delivers, or a change this release delivers for the first time that the increment did not plan. A `Plan:` line leaves the result as the commits make it, and makes the command exit 1. `cm governance findings` does not list the `Plan:` lines, so give them to the chief engineer with the findings. See Baseline Audit. `cm status planned --iteration '<iteration-path>'` lists the planned changes themselves.
-
-The plan is the whole iteration's. Where the project has several repositories, a Feature planned for another repository's release reads `planned, not delivered` in this audit.
+A `Plan:` line names a planned change that no release up to this one delivers, or a change this release delivers for the first time that the increment did not plan. A `Plan:` line leaves the result as the commits make it, and makes the command exit 1. `cm governance findings` does not list the `Plan:` lines, so give them to the chief engineer with the findings. See Baseline Audit. `cm status planned --iteration '<iteration-path>'` lists the planned changes of the whole iteration, in each area. Where the project has several repositories, see Plan Of One Repository.
 
 A release with no finding reads `Result: pass`, and `cm release audit` exits 0. A release with a finding reads `fail`, also after the chief engineer accepts the finding with `cm governance accept`. Whether such a release may ship is what `cm governance findings` says. See Baseline Audit. A commit accepted on the branch with `cm governance settle` reads `accepted`, and the audit passes it. The command exits 1 when a commit has one of the statuses in this table, and with `--iteration` when a `Plan:` line is present.
 
@@ -629,6 +627,28 @@ Release Kinds says under Off Branch Commits which commits the audit judges, and 
 The first release of a repository is compared with the start of the repository, so its audit includes the commit that started it. In the default repository that commit reads `unauthorized` until the control day is recorded, and `before control` after, as the Prerequisites say. In another repository the chief engineer accepts it. See Baseline Audit.
 
 The folder `output/evidence` has a file named `release-audit-`, then the tag, the time, and the run's number. The folder `output/reports` has the contents file, named `release-contents-`, then the tag and the time. With `--files`, the file is named `release-contents-files-`, then the tag and the time.
+
+### Plan Of One Repository
+
+Where the project has several repositories, give each one its area in the settings file. Add an `area` line to the repository's table, with the area path of its work as a work item's Area field shows it. See Code Repositories Section on [Settings File](../Reference/Settings-File.md).
+
+```toml
+[code.repositories."<repository>"]
+integration_branch = "<integration-branch>"
+area = '<area-path>'
+```
+
+The audit then names a planned change `planned, not delivered` only where its area path is that area or one under it. A Feature planned for another repository's release is in another area, so this audit leaves it out. A change the release delivers counts as planned where the iteration plans it, whatever its area. So a setup Feature in the project's own area that the release delivers has no `Plan:` line. A line `Plan scope:` names the iteration and the area.
+
+```text
+Plan scope: iteration <iteration-path>; planned, not delivered for area <area-path> alone
+```
+
+Without the `area` line, the plan is the whole iteration's, and the line says so. A Feature planned for another repository's release then reads `planned, not delivered` in this audit.
+
+```text
+Plan scope: the whole iteration <iteration-path>; <repository> has no area line
+```
 
 ## Baseline Audit
 
@@ -954,6 +974,7 @@ This section needs the following.
 
 - The release's baseline confirmed. See Baseline Audit. Without a confirmation, the declaration is on the day the release was tagged.
 - The `intake.categories` section of the settings file, where the program's discrepancy reports are Features. See Intake Categories Section on [Settings File](../Reference/Settings-File.md).
+- Your token set, where the declaration has an area. See [Tokens](../Installation/Tokens.md). The kit reads the project's areas from the server.
 
 ### Work Item Load
 
@@ -992,11 +1013,15 @@ The day of a confirmation is its day in UTC, which can be the day after the one 
 
 A line `Duplicates left out:` names each work item marked a Duplicate of another, which the declaration leaves out. The line is absent where no open problem is a Duplicate.
 
-The declaration reads the problems of the whole project. Where the project has several repositories, the table also lists the problems of the other products, so read each row before you declare. Where a problem is missing, or one is listed that the team closed, correct it on the server, load the work items again, and run the dry run again.
+Where the settings file gives the release's repository an `area` line, the declaration has the problems of that area and the areas under it, and its first line names the area. See Plan Of One Repository under Release Audit. Without the line, the declaration reads the problems of the whole project. Where the project has several repositories, the table then also lists the problems of the other products, so read each row before you declare. Where a problem is missing, or one is listed that the team closed, correct it on the server, load the work items again, and run the dry run again.
 
-Where the project has more than one product, add `--area '<area-path>'` to the dry run and to the declaration. `<area-path>` is the area path of the release's product as a work item's Area field shows it, the project's name first and a backslash before each level after it, such as `Program\Route-Planner`. The declaration then has the problems of that area and the areas under it, and its first line names the area after the words `to declare,`.
+Where the project has more than one product and the repository's table has no `area` line, add `--area '<area-path>'` to the dry run and to the declaration. An area you give takes the place of the settings file's. `<area-path>` is the area path of the release's product as a work item's Area field shows it, the project's name first and a backslash before each level after it, such as `Program\Route-Planner`. The declaration then has the problems of that area and the areas under it, and its first line names the area after the words `to declare,`.
 
-The kit does not compare the area path with the server's areas. A path no work item has, such as one without the project's name, reads `Problems: none open on`, then the day. Check that the dry run lists the problems you expect before you declare with an area.
+The kit checks the area path against the project's areas on the server before it declares, on a dry run too. Capital letters do not matter. Where the project has no such area, such as a path without the project's name, the command exits 2, names the path, and leaves the store as it was.
+
+```text
+The project <project> has no area <area-path>; give the path as a work item's Area field shows it, the project's name then each level after a backslash
+```
 
 ### Declaration
 
@@ -1016,11 +1041,37 @@ cm release problems <tag>
 
 The report is the dry run's, with `declared` in place of `to declare` and without the last line. A release with no open problem on its day reads `Problems: none open on`, then the day, and has no table.
 
-The declaration is recorded once and kept as it was, since it is what the customer was told. The kit has no command that records it again, so declare after the dry run reads right.
+The declaration is kept as it was, since it is what the customer was told. A second run of the command leaves the store as it was and reads the declaration back. See Declaration Read Back.
+
+### Declaration Made Again
+
+Declare a release's problems again where the declaration was wrong, such as one made for the wrong area or before a work item load. Give `--again`, with who declares again after `--by` and why after `--reason`. `<name>` is that person's name, and `<reason>` is the reason in a few words. Try it first with `--dry-run`.
+
+PowerShell:
+
+```powershell
+cm release problems <tag> --again --by "<name>" --reason "<reason>"
+```
+
+Bash:
+
+```bash
+cm release problems <tag> --again --by "<name>" --reason "<reason>"
+```
+
+The first line reads `declared again`, and the report lists the problems open on the release's day as the store has them. A line `Declaration`, with a number, names the earlier declaration, its day, its count of problems, who withdrew it, and why. The earlier declaration and its problems stay in the store, marked withdrawn, and the Software Version Description lists the one made again.
+
+```text
+Problems of Release-Route-Planner-2.4.0-ER-B1 declared again, area CM-System\Route-Planner, as open on 2026-11-11, the day of its tag
+Problems: none open on 2026-11-11
+Declaration 1 of 2026-11-11, 3 problems, withdrawn by CM Lead: The first declaration listed each product's problems
+```
+
+Where the customer has the earlier list, tell the customer of the change as the program's process gives. A release with no declaration takes no `--again`, and the command exits 2.
 
 ### Declaration Read Back
 
-Read the declaration later, beside each problem's state now. Load the work items first, as under Work Item Load, so the states now are current. The command is the declaration's, with or without `--dry-run` and `--area`, and it changes no record.
+Read the declaration later, beside each problem's state now. Load the work items first, as under Work Item Load, so the states now are current. The command is the declaration's, with or without `--dry-run` and `--area`, and it changes no record. It reads the store alone, so it needs no token.
 
 PowerShell:
 
@@ -1034,7 +1085,7 @@ Bash:
 cm release problems <tag>
 ```
 
-The first line reads the tag, `declared its problems on`, the day, and that the store is left as it was. The table gains a `State now` column. The report has no `Duplicates left out:` line, and its first line names no area.
+The first line reads the tag, `declared its problems on`, the day, and that the store is left as it was. Where the declaration has an area, the line reads `declared its problems of area`, then the path. The table gains a `State now` column. The report has no `Duplicates left out:` line. A line `Declaration`, with a number, follows the table for each earlier declaration that one made again withdrew.
 
 ```text
 Release-Route-Planner-2.4.0-ER-B1 declared its problems on 2026-11-13, the day of the baseline's confirmation; the store is left as it was
@@ -1178,7 +1229,13 @@ The kit prints `Scan exception for`, the tag, `recorded, by`, and the name. The 
 Scans              exception          5 findings; exception by Security Manager: Exception memo 12
 ```
 
-The kit records an exception for any release in the store, also one whose scans read `clear` or `not loaded`. Such a release's `Scans` row stays as it was, and reads `exception` once a load brings a blocking finding. So record an exception only while the row reads `blocked`.
+The kit records an exception while the release's findings block it, which is while the `Scans` row reads `blocked`. For a release whose row reads `clear` or `not loaded`, the command exits 2, says what the row reads, and leaves the store as it was. So an exception cannot cover findings that a later load brings.
+
+```text
+The Scans row of <tag> reads not loaded; an exception is for a release whose scans read blocked; load the scans with cm release scans
+```
+
+Where the row reads `exception`, the same command records an exception in place of the earlier one. Use it where a later sheet adds a blocking finding and the security manager gives a new reference.
 
 ### Findings
 
@@ -1269,11 +1326,20 @@ Tag                                Type         Commit    Tagged by  Tagged at  
 Release-Route-Planner-2.4.0-ER-B1  Engineering  e53e2ee9  cm-build   2026-11-11T15:58:54Z  47       Release-2.3.0-FR-B1
 ```
 
-`cm release audit Release-Route-Planner-2.4.0-ER-B1 --iteration 'CM-System\PI 26.4'` showed a row for each of the release's ten commits, each `authorized`. Its Features were made by hand on the server, and the audit counted each as planned. Eleven other Features of the increment were in no release of `Route-Planner`, so the audit showed a `Plan:` line for each and exited 1.
+`cm release audit Release-Route-Planner-2.4.0-ER-B1 --iteration 'CM-System\PI 26.4'` showed a row for each of the release's ten commits, each `authorized`. Its Features were made by hand on the server, and the audit counted each as planned. The table of `Route-Planner` had no `area` line then. Eleven other Features of the increment were in no release of `Route-Planner`, so the audit showed a `Plan:` line for each and exited 1.
 
 ```text
 Release Release-Route-Planner-2.4.0-ER-B1 in Route-Planner since Release-2.3.0-FR-B1, as of 2026-11-11T15:59:25Z
 Plan: planned, not delivered: 2929
+Result: pass; commits 10, flagged 0, off branch 0
+```
+
+The same audit was run later on a copy of the workspace, with the line `area = 'CM-System\Route-Planner'` in the table of `Route-Planner`. The Features of the other repositories were gone from the plan. Two Features of the area that no release had yet read `planned, not delivered`. Four Features the release delivered were in the project's own area and in the iteration, so each counted as planned.
+
+```text
+Plan scope: iteration CM-System\PI 26.4; planned, not delivered for area CM-System\Route-Planner alone
+Plan: planned, not delivered: 2944
+Plan: planned, not delivered: 2950
 Result: pass; commits 10, flagged 0, off branch 0
 ```
 
@@ -1360,8 +1426,15 @@ The form of Tag Made On The Server was walked in a browser that a script drove, 
 | `Closed release <tag>: its tag is not on the server` | The tag was deleted on the server after the close | Ask the build engineers why the tag is gone. Withdraw the close, or put the tag back |
 | `Release <tag> is not closed on <integration-branch>` | `--withdraw` named a release that is not closed | Check the tag against `cm governance control` |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags. See Release Audit. |
-| A problem the team knows was open is missing | The work items were loaded before it was made, or its type or CR Type is not one the declaration reads | Before the declaration, load the work items again and run the dry run. After it, the declaration stands. Record the problem with the customer as the program's process gives |
+| A problem the team knows was open is missing | The work items were loaded before it was made, or its type or CR Type is not one the declaration reads | Before the declaration, load the work items again and run the dry run. After it, load the work items and declare again. See Declaration Made Again under Known Problems. |
+| `The project <project> has no area <area-path>; give the path as a work item's Area field shows it, the project's name then each level after a backslash` | The path after `--area`, or on the repository's `area` line of the settings file, is no area of the project | Copy the path from a work item's Area field on the server, and put it in single quotes |
+| `Environment variable CM_TOKEN is not set`, from `cm release problems` | The declaration has an area, and the kit reads the project's areas from the server | Set the token. See [Tokens](../Installation/Tokens.md). |
+| `<tag> has no declaration to make again; leave --again out` | `--again` was given for a release that has not declared its problems | Run the command without `--again`, `--by`, and `--reason` |
+| `Give --by and --reason with --again: who declares again, and why` | `--again` was given without one of the two | Add both |
+| `--by and --reason go with --again` | One of the two was given without `--again` | Add `--again`, or leave both out |
 | `No record store: <path>; run cm record create` | The workspace folder has no store | Run `cm record create`, then the loads |
+| `The Scans row of <tag> reads not loaded; an exception is for a release whose scans read blocked; load the scans with cm release scans` | The release's scans are not loaded, so no finding needs an exception | Load the scans, and read the `Scans` row of `cm release status <tag>` |
+| `The Scans row of <tag> reads clear; an exception is for a release whose scans read blocked; no finding of <tag> blocks it` | No finding of the release is in a blocking category or at a blocking level | None needed. The release's scans do not stop it |
 | `<scans-file> has no Category column`, or another column | The first row of the sheet lacks that column name | Add the column name |
 | `Skipped: line 3 (Findings none is not a whole number)` | A count is written in words | Write the count as a number, with 0 for none |
 | `Skipped: line 5 (Static scan category I is on line 2 already)` | A second row names the same tool and category | Delete one of the rows |

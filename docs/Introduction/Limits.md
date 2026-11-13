@@ -6,7 +6,7 @@ The kit's claim is that a build has only approved changes in it. Each check cove
 
 | Check | Covers | Leaves out |
 | --- | --- | --- |
-| The gate, `cm pipeline gate` | The commit a build is made from, and each commit of the integration branch beneath it | Commits on other branches. With `--no-load` it covers the one commit |
+| The gate, `cm pipeline gate` | The commit a build is made from, and each commit of its branch beneath it. The branch is the integration branch, or a release branch or a protected branch of the repository's branching scheme | Commits on a branch the scheme names neither as a release branch nor as protected. With `--no-load` it covers the one commit |
 | The branch check, `cm change list` | Each commit on the integration branch. It passes the ones made before the control day | Commits on other branches |
 | The release audit, `cm release audit` | Each commit a release adds since the earlier release | Commits the release reaches from a branch other than the integration branch and the release branch, which it lists as `off branch` and leaves out of its result |
 

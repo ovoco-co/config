@@ -210,7 +210,8 @@ def export(settings: settings_module.Settings, folder: Path, at: str, repository
     """Write the control day, the accepted commits, and the releases' decisions to the file.
 
     Outcomes: the file under output/decisions, or for another code repository under a folder of
-    its name there; each release's finding records and baseline confirmation under releases.
+    its name there; each release's finding records and baseline confirmation under releases;
+    no control commit where the branch's one is withdrawn.
     """
     branch = settings.integration_branch
     store.create(folder)
@@ -230,11 +231,8 @@ def export(settings: settings_module.Settings, folder: Path, at: str, repository
             " AND a.withdrawn_at IS NULL)) ORDER BY c.commit_id",
             (branch,),
         ).fetchall()
-        commit = db.execute(
-            "SELECT commit_id, decided_by, reason, recorded_at, COALESCE(kind, 'converted'),"
-            " tag, audit, plan FROM control_commit WHERE branch = ?",
-            (branch,),
-        ).fetchone()
+        standing = listing.control_commit(db, branch)
+        commit = tuple(standing[k] for k in listing.CONTROL) if standing else None
         releases = _releases(db)
         closes = [
             {k: v for k, v in r.items() if k != "branch"} | {"commit": r["commit_id"]}

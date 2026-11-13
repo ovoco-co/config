@@ -11,7 +11,7 @@ The accounts stay in the store on this computer. `cm record export` leaves the r
 - A terminal in cm-kit's workspace folder. See [Workspaces](../Installation/Workspaces.md).
 - A token with the scope Identity (Read), set in the terminal. See Token on [Tokens](../Installation/Tokens.md).
 - Membership of Project Administrators, for a change to a group's members.
-- CMDB-kit's workspace and the CM Lead's workbook, where the team keeps person records in the CMDB.
+- CMDB-kit installed, with its workspace, where the team keeps person records in the CMDB. See [Workspaces](../Installation/Workspaces.md).
 
 ## Load
 
@@ -109,23 +109,76 @@ Run the load again. The report names the account with the change you made.
 
 ## CMDB Workbook
 
-Copy each difference into the CM Lead's workbook by hand, and take the workbook in with CMDB-kit. CMDB-kit has no command that reads the load's report. See CMDB-kit's manual, User Guide, Workbooks, Workbook Round.
+Bring the load's differences to the CMDB with two commands. cm-kit writes its two account files, and CMDB-kit proposes the person records from them in a workbook. CMDB-kit's manual has the steps in full. See its User Guide, Exchange, cm-kit Accounts.
 
-| Line | Sheet | Entry |
+### Account Files
+
+Write the two account files, in cm-kit's workspace folder. The export writes them only where `--type` names them.
+
+PowerShell:
+
+```powershell
+cm record export --type account --type group_member
+```
+
+Bash:
+
+```bash
+cm record export --type account --type group_member
+```
+
+The export shows a row for `account.csv` and a row for `group_member.csv`, each with its count of records. It writes them in `output/records` under the workspace folder. That folder is `<records-folder>` in the next command, written in full.
+
+```text
+Record type   File              Rows
+account       account.csv       26
+group_member  group_member.csv  42
+```
+
+### Proposed Records
+
+Have CMDB-kit propose the person records, in CMDB-kit's workspace folder, `<cmdb-workspace-folder>`. `<workbook-file>` is the workbook to write, a file that is not there yet, such as `people.xlsx`.
+
+PowerShell:
+
+```powershell
+Set-Location <cmdb-workspace-folder>
+cmdb exchange people <records-folder> --out <workbook-file>
+```
+
+Bash:
+
+```bash
+cd <cmdb-workspace-folder>
+cmdb exchange people <records-folder> --out <workbook-file>
+```
+
+The command shows what it read, the records it proposes, and the records it lists for you to end. It writes the workbook and changes no record. Its last line names the workbook. This example leaves out the lines that name each record.
+
+```text
+Read account.csv: 26 accounts. Read group_member.csv: 42 memberships
+Actual Person proposed: 26
+Account Access proposed: 26
+Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read
+```
+
+Review the workbook, then take it in with `cmdb workbooks read`. CMDB-kit's manual has both under cm-kit Accounts, as Review and Workbook Read.
+
+### Lines In The Workbook
+
+| Line of the load | CMDB-kit's command | Your part |
 | --- | --- | --- |
-| `Added` | Actual Person | A row for the person, where the sheet lacks one. See CMDB-kit's manual, Introduction, Everyday Records, Team Member |
-| `Added` | Account Access | A row with the person in `accountFor` and the unique name in `accountName` |
-| `Changed`, with `display name was` | Actual Person | The person's Name, where the team keeps it as the server shows it |
-| `No longer on the server` | Account Access | The day the account ended, in `expirationDate`, and the account's status |
-| `No longer on the server` | Fills Post | The person's `endDate`, where the person left the team |
+| `Added` | It proposes an `Actual Person` row where no person has the display name as Name. It proposes an `Account Access` row with the person in `accountFor` and the sign-in name in `accountName` | Review each proposed row, and fill the person's other values |
+| `No longer on the server` | It lists the account's record under `In the records and not in the export`, for you to end | Write the day the account ended in the row's `expirationDate`, and choose its status. Where the person left the team, give the person's Fills Post its `endDate` |
+| `Changed`, with `display name was` | It proposes a person of the later name, since it compares by Name | By hand: change the person's Name on the `Actual Person` sheet, and delete the proposed row of the later name |
 
-A group is not a record of the CMDB, so a `joined` or `left` line needs no entry.
+CMDB-kit records one Account Access for an account, and no group. So a `joined` or `left` line needs no entry, and the groups the command shows after `in` are for you to read.
 
 ## Untested
 
 - The load ran from Bash, against the evaluation server, with a token with full access. The PowerShell commands were not run on Windows. Run both blocks of Load in a workspace on Windows.
 - No run used a token with the scope Identity (Read) alone. Make such a token, and run the dry run with it.
-- The CMDB Workbook table was written from CMDB-kit's record types, and no workbook was filled from a report. Fill the two sheets for one person, and take the workbook in.
+- The two commands of CMDB Workbook were run together on Linux, from the kits' source, on the accounts of the evaluation project, and not on Windows. No person reviewed the workbook, and it was not taken in. Run both blocks on Windows, review the workbook, and take it in with `cmdb workbooks read`.
 - Server Groups was not walked on the server's page for a person taken out of a group. Take one account out of a group there, and run the load.
 - The `Changed` and `No longer on the server` lines of the example came from the kit's tests. On the server, no account was moved between two loads. Move one account, and run the load.
 

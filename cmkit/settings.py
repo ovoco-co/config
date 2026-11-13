@@ -51,6 +51,7 @@ REPOSITORY_LINES = (
     "build",
     "approvers",
     "atc",
+    "area",
 )
 
 
@@ -74,6 +75,7 @@ class RepositoryLines:
     atc: bool = True
     release_branches: tuple[str, ...] = ()
     protected_branches: tuple[str, ...] = ()
+    area: str = ""
 
 
 @dataclass(frozen=True)
@@ -277,6 +279,17 @@ class Settings:
                 for r, lines in self.repository_lines.items()
                 if folded(r) == wanted
             ),
+            "",
+        )
+
+    def area_of(self, repository: str) -> str:
+        """Return the area path of a repository's work, its name matched as the store matches it.
+
+        Outcomes: the area its own lines name; an empty text where it has none.
+        """
+        wanted = folded(repository)
+        return next(
+            (lines.area for r, lines in self.repository_lines.items() if folded(r) == wanted),
             "",
         )
 
@@ -1042,6 +1055,7 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
             bool(lines.get("atc", True)),
             _branches(section, "release_branches", lines),
             _branches(section, "protected_branches", lines),
+            text(section, lines, "area").rstrip("\\"),
         )
         if text(section, lines, "build"):
             builds[str(name)] = text(section, lines, "build")

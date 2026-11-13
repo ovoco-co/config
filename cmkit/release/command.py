@@ -57,6 +57,8 @@ def _build[Built](build: Callable[[], Built]) -> Built:
         settings_module.SettingMissing,
         sarif.Refused,
         sbom.Refused,
+        baseline.NoArea,
+        baseline.NoDeclaration,
         CredentialRefused,
         ServerError,
         Unreachable,
@@ -188,6 +190,7 @@ def audits(
             "evidence": str(path),
             "rows": report.rows,
             "iteration": report.iteration,
+            "area": report.area,
             "plan": report.plan,
         }
         return report.exit, json.dumps(body, indent=2)
@@ -198,6 +201,7 @@ def audits(
     lines = [
         _span(named, report.since, report.as_of),
         table.render(report.rows, limits=LIMITS),
+        *([f"Plan scope: {report.scope}"] if report.scope else []),
         *(f"Plan: {finding}" for finding in report.plan),
         f"Result: {report.result}; {counts}",
         f"Evidence: {path}",
@@ -283,12 +287,18 @@ def scanned(
 def decides(
     settings: settings_module.Settings, tag: str, kind: str, by: str, text: str, dry_run: bool
 ) -> tuple[int, str]:
-    """Record a named person's promotion decision or scan exception for a release."""
+    """Record a named person's promotion decision or scan exception for a release.
+
+    Outcomes: exit 1, recording nothing, for a promotion of a release whose baseline is not
+    confirmed; Failure for an exception to scans that do not read blocked.
+    """
 
     def build() -> None:
         _ready(settings)
         if kind == "promotion":
             baseline.require_confirmed(settings.folder, tag)
+        else:
+            shipping.require_blocked(settings, settings.folder, tag)
         shipping.decide(settings, settings.folder, tag, kind, by, text, _now(), dry_run)
 
     try:
@@ -320,23 +330,49 @@ def confirms(
 PROBLEM_COLUMNS = ["Work item", "Type", "Category", "Title", "State at delivery"]
 
 
+def _require_area(settings: settings_module.Settings, area: str) -> None:
+    """Raise NoArea where the server's area tree of the project has no such area path."""
+    collection, project = settings.require_work_tracking()
+    token = os.environ.get(settings.token_variable)
+    if not token:
+        raise Failure(f"Environment variable {settings.token_variable} is not set")
+    if not baseline.known_area(baseline.area_paths(Client(collection, token).areas(project)), area):
+        raise baseline.NoArea(
+            f"The project {project} has no area {area}; give the path as a work item's Area"
+            " field shows it, the project's name then each level after a backslash"
+        )
+
+
 def declares(
     settings: settings_module.Settings,
     tag: str,
     dry_run: bool,
     as_json: bool,
     area: str | None = None,
+    again: baseline.Again | None = None,
 ) -> tuple[int, str]:
-    """Declare, once, the problems a release ships with; list the declaration with states now.
+    """Declare the problems a release ships with; list the declaration with states now.
 
     With an area, the declaration has the problems of that area path and the paths under it.
+    With none, the area is the one the settings file gives the tag's repository, if any. An
+    area is checked against the server's area tree before a declaration is made. With again,
+    a release that has a declaration declares anew, and the earlier one stays, withdrawn.
     """
 
     def build() -> baseline.Declaration:
         _ready(settings)
-        return baseline.declare(settings, settings.folder, tag, _now(), dry_run, area)
+        folder = settings.folder
+        named = area or baseline.area_of(settings, folder, tag)
+        if named and (again is not None or baseline.declaration(folder, tag) is None):
+            _require_area(settings, named)
+        return baseline.declare(settings, folder, tag, _now(), dry_run, named, again)
 
     made = _build(build)
+    area = made.area or None
+    earlier = [
+        f"Declaration {w.number} of {w.day}, {w.problems} problems, withdrawn by {w.by}: {w.reason}"
+        for w in made.withdrawn
+    ]
     rows = [
         {
             "Work item": p.number,
@@ -354,26 +390,29 @@ def declares(
             "declared_on": made.day,
             "source": made.source,
             "recorded": made.recorded and not dry_run,
-            **({"area": area} if area and made.recorded else {}),
+            "declaration": made.number,
+            **({"area": area} if area else {}),
             "problems": rows,
             "duplicates": made.duplicates,
+            "withdrawn": [asdict(w) | {"withdrawn_by": w.by} for w in made.withdrawn],
         }
         return 0, json.dumps(body, indent=2)
     source = "the baseline's confirmation" if made.source == baseline.CONFIRMED else "its tag"
     if made.recorded:
         head = [
-            f"Problems of {tag} {'to declare' if dry_run else 'declared'},"
+            f"Problems of {tag} {'to declare' if dry_run else 'declared'}"
+            f"{' again' if again else ''},"
             f"{' area ' + area + ',' if area else ''} as open on {made.day},"
             f" the day of {source}",
             f"Problems: {len(rows) or 'none open on ' + made.day}",
         ]
     else:
         head = [
-            f"{tag} declared its problems on {made.day}, the day of {source};"
-            " the store is left as it was",
+            f"{tag} declared its problems{' of area ' + area if area else ''} on {made.day},"
+            f" the day of {source}; the store is left as it was",
             f"Problems: {len(rows) or 'none open on ' + made.day}",
         ]
-    lines = [*head, *([table.render(rows)] if rows else [])]
+    lines = [*head, *([table.render(rows)] if rows else []), *earlier]
     if made.duplicates:
         lines.append("Duplicates left out: " + ", ".join(str(n) for n in made.duplicates))
     return 0, "\n".join([*lines, *([DRY] if dry_run and made.recorded else [])])

@@ -51,6 +51,8 @@ class FakeReader:
             14: fixture("policies/build-definition-14.json")["name"]
         }
         self.pipeline_file = PIPELINE_FILE
+        self.branch_files: dict[str, str | None] = {}
+        self.reach: dict[str, list[str]] = {}
         self.code_history: dict[str, list[str]] = {}
         self.created_policies: list[dict[str, Any]] = []
         self.repositories: dict[str, dict[str, Any]] = {}
@@ -217,6 +219,8 @@ class FakeReader:
         return self.code_added.get((before, after), [])
 
     def commit_reach(self, project: str, repository_id: str, commit: str) -> list[str]:
+        if commit in self.reach:
+            return list(self.reach[commit])
         ids = [str(c["commitId"]) for c in self.code_commits]
         return ids[ids.index(commit) :] if commit in ids else []
 
@@ -287,6 +291,8 @@ class FakeReader:
         return {"id": found, "name": name, "process": {"yamlFilename": "cm-pipeline.yml"}}
 
     def file_text(self, project: str, repository_id: str, path: str, branch: str) -> str | None:
+        if branch in self.branch_files:
+            return self.branch_files[branch]
         return self.pipeline_file if path == "cm-pipeline.yml" else None
 
     def group_id(self, project: str, group: str) -> str | None:
@@ -409,6 +415,9 @@ class FakeClient:
 
     def ref(self, project: str, repository_id: str, branch: str) -> str | None:
         return self.reader.ref(project, repository_id, branch)
+
+    def branch_names(self, project: str, repository_id: str) -> list[str]:
+        return self.reader.branch_names(project, repository_id)
 
     def policy_configurations(self, project: str) -> list[dict[str, Any]]:
         if FakeClient.failure:

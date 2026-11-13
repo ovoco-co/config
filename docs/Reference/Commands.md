@@ -67,7 +67,7 @@ It returns these exit codes.
 
 ### `cm record create`
 
-It creates `record.db` in the workspace folder, or adds the table of a record type the store lacks.
+It creates `record.db` in the workspace folder, or adds the table of a record type the store lacks. On a store of an earlier version it also adds each column the store lacks, and gives a record type whose key changed its later key, with its rows kept.
 
 It returns these exit codes.
 
@@ -258,7 +258,7 @@ It returns these exit codes.
 
 ### `cm pipeline gate`
 
-It judges the integration branch of one repository. `--repository <repository>` names it, from the settings file's `code` section or its `code.repositories` section. Without it, in a build, the gate judges the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. It makes the store where the folder has none. It reads the decisions from `cm-decisions.json` where the folder has that file. It runs the work item load, and the code load for that repository alone. It then judges the commit and each commit beneath it, and writes the evidence file and a gate run record. `--commit <sha>` names the commit. Without it the gate reads the commit from the `BUILD_SOURCEVERSION` environment variable, which a build sets. With `--no-load` the gate skips the loads and judges the one commit from that repository's rows in the store.
+It judges a commit of one repository, on its integration branch, or on a release branch or a protected branch of its branching scheme. See Branching Section on [Settings File](Settings-File.md). `--repository <repository>` names the repository, from the settings file's `code` section or its `code.repositories` section. Without it, in a build, the gate judges the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. It makes the store where the folder has none. It reads the decisions from `cm-decisions.json` where the folder has that file. It runs the work item load, and the code load for that repository alone, which for the gate also reads each protected branch. It then judges the commit and each commit beneath it, and writes the evidence file and a gate run record. A commit on a release branch or a protected branch is judged by the same rule, with the integration branch's control point and acceptances, and the report names its branch on a line `Branch:`. The merge commit of a promotion into a release branch reads `promotion`, which passes. A repository with no branching lines is judged on its integration branch alone. `--commit <sha>` names the commit. Without it the gate reads the commit from the `BUILD_SOURCEVERSION` environment variable, which a build sets. With `--no-load` the gate skips the loads and judges the one commit from that repository's rows in the store.
 
 Through the end day of an approved report period, a gate that would exit 1 exits 0. It prints `Reported, not stopped:` with the period's acceptance and end day, and its evidence file names the mode `report`. From the day after the end day it stops as before, and prints that the period ended. With `--stop` it stops on a flagged commit inside a period too, which the deployment gate uses.
 
@@ -266,7 +266,7 @@ It returns these exit codes.
 
 - Exit 0 when the commit and each commit beneath it have a status that passes, or inside an approved report period without `--stop`.
 - Exit 1 when one of them has another status.
-- Exit 2 when it could not judge, or the decisions file is not one the kit wrote.
+- Exit 2 when it could not judge, such as for a commit on no branch the gate covers, or the decisions file is not one the kit wrote.
 
 ### `cm pipeline release-check`
 
@@ -300,14 +300,14 @@ It returns these exit codes.
 
 ### `cm pipeline policies`
 
-It reads the branch policies of the settings file's project and, for each repository the settings file names, compares those that cover its integration branch with the `policies` section. See [Settings File](Settings-File.md). Each repository's Build row names its own pipeline, the one the `build` line of its table names. It prints a row for each stated policy and for each other policy on the branch, and writes the rows to an evidence file. Without `--write` it changes no policy on the server.
+It reads the branch policies of the settings file's project and, for each repository the settings file names, compares those that cover its integration branch with the `policies` section. See [Settings File](Settings-File.md). Each repository's Build row names its own pipeline, the one the `build` line of its table names. It prints a row for each stated policy and for each other policy on the branch, and writes the rows to an evidence file. It also reads the gate step of the repository's pipeline file. One row, `Gate step`, is for the integration branch. A row `Gate step on <branch>` follows for each branch of the server that the repository's branching scheme names as a release branch or as protected. Without `--write` it changes no policy on the server.
 
 With `--write` it adds each stated policy that reads `absent`, on and required, on the integration branch alone, and prints it as `added`. It changes or deletes no policy the branch has, so a policy that reads `different` stays as it is on the server. A build whose pipeline the project lacks, and a required reviewer whose group it lacks, stay `absent`, and the row names what to make first.
 
 It returns these exit codes.
 
 - Exit 0 when each stated policy is present or added.
-- Exit 1 when a stated policy is absent or different.
+- Exit 1 when a stated policy is absent or different, or a gate step row reads `absent` or `continues on error`.
 - Exit 2 when the settings file has no `policies` section or no `build` line in it, or a line of the section has a value of the wrong kind. Exit 2 also when the server cannot be read, has no project or repository of the name the settings file gives, or the repository has no branch of the integration branch's name. It then writes no evidence file.
 
 ### `cm pipeline collect`
@@ -334,9 +334,12 @@ It returns these exit codes.
 
 It prints the pipeline definition for a Linux agent. With `--agent windows` it prints the form for a Windows agent. With `--media` it prints the media build's definition, which a release tag starts, with the release check before the place of the media steps.
 
+The definition's `trigger` names the integration branch. Where the workspace has a settings file whose branching scheme names release branches or protected branches for the repository, the `trigger` names each of those items too, so a merge into such a branch starts a build that runs the gate. `--repository <repository>` names the repository whose scheme is read. Without it the default repository's is.
+
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
+- Exit 2 when the settings file cannot be read, or names no repository of the name `--repository` gives.
 
 ### `cm pipeline create --branch <branch>`
 
@@ -387,7 +390,7 @@ It returns these exit codes.
 
 ### `cm status planned --iteration <iteration-path>`
 
-It prints the changes planned for an iteration and writes them as a CSV file: each Feature, and each Bug with no parent, whose iteration path is the one given or below it, with its state and its iteration path.
+It prints the changes planned for an iteration and writes them as a CSV file: each Feature, and each Bug with no parent, whose iteration path is the one given or below it, with its state and its iteration path. It takes no repository, so it lists the changes of each area.
 
 It returns these exit codes.
 
@@ -619,7 +622,7 @@ It returns these exit codes.
 
 It judges the commits a release adds on the integration branch of the repository its tag is in. See Code Repositories Section on [Settings File](Settings-File.md). A commit not on that branch reads `off branch`. Writes an evidence file and a release audit record. [Reports](Reports.md) says under Release Audit where the audit names the repository. `--since <earlier-tag>` names the release to compare with.
 
-With `--iteration <iteration-path>`, it also compares the release with the changes planned for that iteration: each Feature, and each Bug with no parent, whose iteration path is the one given or below it. A `Plan:` line names each planned change that no release up to the tag delivers, and each change this release is the first to deliver that the iteration did not plan. The result stays the `pass` or `fail` of the commits. A `Plan:` line makes the command exit 1 and goes to the evidence file. `cm governance findings` does not list the `Plan:` lines, so the chief engineer reads them at the baseline audit.
+With `--iteration <iteration-path>`, it also compares the release with the changes planned for that iteration: each Feature, and each Bug with no parent, whose iteration path is the one given or below it. Where the table of the tag's repository has an `area` line in the settings file, a planned change that no release delivers is named only where its area path is that area or one under it. Without the line it is named whatever its area. A change the release delivers counts as planned where the iteration plans it, in any area. A `Plan scope:` line says which. A `Plan:` line names each planned change that no release up to the tag delivers, and each change this release is the first to deliver that the iteration did not plan. The result stays the `pass` or `fail` of the commits. A `Plan:` line makes the command exit 1 and goes to the evidence file. `cm governance findings` does not list the `Plan:` lines, so the chief engineer reads them at the baseline audit.
 
 It returns these exit codes.
 
@@ -660,12 +663,13 @@ It returns these exit codes.
 
 ### `cm release exception <tag>`
 
-It records an exception to the release's scan findings. `--by <name>` and `--reference <reference>` are required. With `--dry-run` it checks the tag and writes no record.
+It records an exception to the release's scan findings, in place of an earlier one. `--by <name>` and `--reference <reference>` are required. It records one only while the `Scans` row of `cm release status <tag>` reads `blocked` or `exception`. With `--dry-run` it checks the tag and the row and writes no record.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 2 when the tag is missing from the store.
+- Exit 2 when the `Scans` row reads `clear` or `not loaded`. The message says what the row reads, and the store is left as it was.
 
 ### `cm release confirm <tag>`
 
@@ -679,14 +683,19 @@ It returns these exit codes.
 
 ### `cm release problems <tag>`
 
-It records, once, the problems open on the release's day: the day of its baseline's confirmation, or of its tag where it has none. Where the release declared its problems earlier, it leaves the store as it was, and lists the declaration with each problem's state now. `--dry-run` as above.
+It records the problems open on the release's day: the day of its baseline's confirmation, or of its tag where it has none. Where the release declared its problems earlier, it leaves the store as it was, and lists the declaration with each problem's state now. `--dry-run` as above.
 
-`--area <area-path>` declares the problems whose area path on that day is the path or one under it. Give it where the project has more than one product, so a release lists its own product's problems. The report of the run that declares names the area on its first line. A later read of the declaration names none.
+`--area <area-path>` declares the problems whose area path on that day is the path or one under it. Without the option, the area is the `area` line of the table of the tag's repository in the settings file, and the whole project where the table has none. Give the option where the project has more than one product and the table has no such line, so a release lists its own product's problems. The report names the area on its first line. Before it declares, on a dry run too, the command reads the project's areas from the server, which needs the token, and refuses a path the project does not have. A read of an earlier declaration reads the store alone.
+
+`--again` declares anew for a release that has a declaration, with who declares again after `--by <name>` and why after `--reason <reason>`. The earlier declaration and its problems stay in the store, marked withdrawn with the name, the time, and the reason, and each report after it has a line for it.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 2 when the tag is missing from the store.
+- Exit 2 when the project has no area of the path given or of the settings file's `area` line. The message names the path, and the store is left as it was.
+- Exit 2 with an area when the token is not set or the server cannot be read.
+- Exit 2 with `--again` for a release that has no declaration, or without `--by` and `--reason`.
 
 ### `cm release values <release-values-file>`
 
@@ -1110,12 +1119,13 @@ It returns these exit codes.
 
 ### `cm governance control`
 
-It prints the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--dry-run` it checks the day or the commit and writes no record. Without `--repository <repository>`, it prints each repository's control change, each under a line with the repository's name and its branch, and it records on the default repository's integration branch. With `--repository`, it works on the integration branch of that repository, which a `code` section names.
+It prints the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--withdraw`, `--by`, and `--reason`, and no day, commit, or tag, it withdraws the branch's control commit or control release. The record stays, marked with who withdrew it, when, and why, and the branch's commits read as they did before that control point. With `--dry-run` it checks the day, the commit, or the withdrawal and writes no record. Without `--repository <repository>`, it prints each repository's control change, each under a line with the repository's name and its branch, and it records on the default repository's integration branch. With `--repository`, it works on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 2 when a day, a commit, or a tag lacks its name or reason, a tag lacks its audit reference or is not in the store, a day is written another way or is after today, a commit is shorter than seven characters, names none the store lists on the branch, or names more than one, and when the settings file lacks a `code` line.
+- Exit 2 with `--withdraw` when the name or the reason is absent, when a day, a commit, or a tag is given, and when the branch has no control commit or control release that stands.
 
 ### `cm governance settle <commit>`
 

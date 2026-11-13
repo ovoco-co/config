@@ -158,12 +158,13 @@ def _converted(
     """Keep the history of the branch's control commit as its converted commits.
 
     Outcomes: the count kept; 0, with no history read, where the control commit is not among
-    the commits the server listed on the branch; None where no control commit is recorded and
-    none is kept.
+    the commits the server listed on the branch; None where no control commit stands, one
+    withdrawn included, and none is kept.
     """
     try:
         held = db.execute(
-            "SELECT commit_id FROM control_commit WHERE branch = ?", (branch,)
+            "SELECT commit_id FROM control_commit WHERE branch = ? AND withdrawn_at IS NULL",
+            (branch,),
         ).fetchone()
     except sqlite3.OperationalError:
         return None
@@ -215,6 +216,7 @@ def load(
     folder: Path,
     dry_run: bool,
     completed_only: bool = False,
+    protected: bool = False,
 ) -> report.Report:
     """Read each repository's commits and the pull requests into its integration branch.
 
@@ -228,7 +230,9 @@ def load(
     vote its time and the groups it counted for, a group's own reviewer row left out; a
     release branch named outright that the server answers 404 for is counted as fitting no
     branch, and the load goes on; with completed_only, an active or abandoned pull request is
-    written from the list with no detail read; a fault on a read leaves the store as it was.
+    written from the list with no detail read; with protected, each protected branch that is
+    no release branch is read as a release branch is, and one the server lacks is passed over;
+    a fault on a read leaves the store as it was.
     """
     _, project = settings.require_work_tracking()
     settings.require_repository()
@@ -243,15 +247,17 @@ def load(
     unfitted: list[tuple[str, str]] = []
     for repository, repository_id in [(r, i) for r, _, i, _, _ in read]:
         fitting_none: list[str] = []
-        for release_branch in _release_branches(
-            branching.of(settings, repository), reader, project, repository_id, fitting_none
-        ):
+        scheme = branching.of(settings, repository)
+        named = _release_branches(scheme, reader, project, repository_id, fitting_none)
+        alone = _protected_alone(scheme, reader, project, repository_id) if protected else []
+        for release_branch in [*named, *alone]:
             try:
                 on_release = reader.commits(project, repository_id, release_branch)
             except ServerError as error:
                 if " 404 " not in str(error):
                     raise
-                fitting_none.append(release_branch)
+                if release_branch in named:
+                    fitting_none.append(release_branch)
                 continue
             releases.append(
                 (
@@ -334,6 +340,22 @@ def _release_branches(
     listed = reader.branch_names(project, repository_id)
     unfitted += scheme.unfitted(listed)
     return scheme.release_branches(listed)
+
+
+def _protected_alone(
+    scheme: branching.Scheme, reader: CodeReader, project: str, repository_id: str
+) -> list[str]:
+    """Return the protected branches the scheme names that are no release branches.
+
+    Outcomes: none, with no server read, where each protected item is a release item; the
+    items themselves where none ends in a star; else each branch of the server an item fits.
+    """
+    items = [item for item in scheme.protected if item not in scheme.release]
+    if not items:
+        return []
+    if not any(item.endswith("*") for item in items):
+        return scheme.protected_alone(())
+    return scheme.protected_alone(reader.branch_names(project, repository_id))
 
 
 def _claim(db: Any, repository: str, branch: str, ids: list[str]) -> None:

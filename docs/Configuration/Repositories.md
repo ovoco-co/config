@@ -42,7 +42,7 @@ clone = "<clone-folder>"
 build = "<pipeline>"
 ```
 
-Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Give each repository an integration branch with a name of its own, since the store keeps a branch's decisions under the branch's name. Where a repository's changes have their own approvers, such as the product owner of one version line, add an `approvers` line to its table, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, add `atc = false` to its table, and the unit test audit asks no ATC run of its pull requests. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line, and the repositories each command reads.
+Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Give each repository an integration branch with a name of its own, since the store keeps a branch's decisions under the branch's name. Where a repository's changes have their own approvers, such as the product owner of one version line, add an `approvers` line to its table, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, add `atc = false` to its table, and the unit test audit asks no ATC run of its pull requests. Where the project's areas name the repositories' products, add an `area` line to each table, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line, and the repositories each command reads.
 
 Then load the code and the tags, which read each repository.
 
@@ -106,7 +106,9 @@ Name the branches of a version in a folder, as in `release/<version>`. The serve
 
 Where the team's branch names have the work item's number inside them, add the `work_item_in_branch` line with a pattern that finds the number. The link step then links a pull request from such a branch. Without the line, a feature branch is named by the work item's number alone.
 
-After a change to the section, run the code load, then check the policies. See Record Store on [Records](../User-Guide/Records.md) and Policy Check on [Server Project](Server-Project.md).
+The gate covers each release branch and each protected branch the scheme names, as it covers the integration branch. So a repository with a scheme needs its pipeline file to start a build on those branches. Print the file again with `cm pipeline template`, and bring it to the integration branch and, by a promotion, to each such branch. See Placeholders under Pipeline File on [Pipelines](Pipelines.md), and Release And Protected Branches on [Change Control](../User-Guide/Change-Control.md).
+
+After a change to the section, run the code load, then check the policies. See Record Store on [Records](../User-Guide/Records.md) and Policy Check on [Server Project](Server-Project.md). The policy check has a row `Gate step on`, then a branch, for each release branch and protected branch the server has, and the row reads `absent` until the pipeline file with the gate step is on that branch.
 
 ## Server Setup
 

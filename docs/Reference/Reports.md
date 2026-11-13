@@ -25,7 +25,7 @@ With `--run`, it prints `Running:` and the command, then what that command print
 
 `cm record restart` prints `Rows to empty:` with a line for each record type that has rows, its name and its count. A record type that keeps a person's decision, which no load brings back, has `(a person's decision; no load brings it back)` after its count. `Output to empty:` names the output folder, with a line for each entry in it, and a folder's count of files. `Kept:` lists `settings.toml` and the other entries the command keeps, with `cm-decisions.json` marked `(the gate reads it into the store)`. Then it asks. After `yes` it prints `Emptied`, the count of record types, and the output folder, then `Next:` and `Page:` with the first page to do again. A file it could not remove is on a line of its own that starts `Could not remove`. On a folder with no row and no output it prints `Nothing to empty in` and the folder. With `--dry-run` the last line is `Dry run: nothing emptied`.
 
-`cm record create` prints `Created record.db with`, then the count of record types. Run on a store that exists, it prints `record.db exists; nothing changed`, or `record.db exists; added` with the count of record types and of columns it added.
+`cm record create` prints `Created record.db with`, then the count of record types. Run on a store that exists, it prints `record.db exists; nothing changed`, or `record.db exists; added` with the count of record types and of columns it added, and of keys where a record type's key changed.
 
 `cm record status` prints one row for a record type, with the columns `Record type` and `Rows`. `cm record types` prints one row for a field of a record type, with the columns `Record type`, `Field`, `Type`, and `Description`. [Records](Records.md) is the same list as a page.
 
@@ -266,7 +266,7 @@ The server records a vote as a number.
 
 ## Gate Verdict
 
-`cm pipeline gate` prints the commit's row in the layout of the branch list. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it prints the commit's row with two more entries, `Flagged` with the flagged rows and `Evidence` with the path. Rule on [Change Control](../User-Guide/Change-Control.md) describes the file.
+`cm pipeline gate` prints the commit's row in the layout of the branch list. For a commit on a release branch or a protected branch, a line `Branch:` follows with the branch and `release branch` or `protected branch`. Where a commit of the branch beneath it is flagged, it prints `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it prints the commit's row with more entries: `Flagged` with the flagged rows, `Branch` with the commit's branch, and `Evidence` with the path. Rule on [Change Control](../User-Guide/Change-Control.md) describes the file.
 
 ## Release Check
 
@@ -287,7 +287,7 @@ The server records a vote as a number.
 
 ## Policy Check
 
-`cm pipeline policies` prints a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. With `--write`, a policy it added reads `added`.
+`cm pipeline policies` prints a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`.
 
 `cm pipeline create` prints a row for the pipeline, a row for its trigger, named `Trigger from the file`, and a row for its right to use the agent pool, each with its result and, where it differs, what differs.
 
@@ -417,7 +417,7 @@ The command exits 1 when a row's `Evidence` reads `altered` or `missing`.
 
 ## Pipeline Definition
 
-`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. [Pipelines](../Configuration/Pipelines.md) says where the file goes.
+`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. Its `trigger` names the integration branch, and each release branch and protected branch item of the repository's branching scheme where the settings file has one. [Pipelines](../Configuration/Pipelines.md) says where the file goes.
 
 ## Status Report Lines
 
@@ -452,7 +452,7 @@ The change status, approved changes, planned changes, and peer review reports sh
 
 ## Planned Changes Report
 
-`cm status planned --iteration <iteration-path>` prints one row for each change planned for the iteration, in order of id. A planned change is a Feature, or a Bug with no parent, whose iteration path is the one given or below it. `Change request` is empty for a change with no change request. Its columns are `Change`, `Type`, `Title`, `Change request`, and `State`, with the meanings above, and `Iteration`, the change's iteration path.
+`cm status planned --iteration <iteration-path>` prints one row for each change planned for the iteration, in order of id. A planned change is a Feature, or a Bug with no parent, whose iteration path is the one given or below it. The report lists the changes of each area. `Change request` is empty for a change with no change request. Its columns are `Change`, `Type`, `Title`, `Change request`, and `State`, with the meanings above, and `Iteration`, the change's iteration path.
 
 ## Design Documents Report
 
@@ -971,9 +971,10 @@ With `--files`, the rows and the CSV file have these columns instead, one row fo
 
 | Line | Contents |
 | --- | --- |
+| `Plan scope:` | Present with `--iteration`. `iteration`, the path, then `planned, not delivered for area`, the area path the settings file gives the tag's repository, and `alone`. The audit then names a planned change no release delivers only where it is of that area. `the whole iteration`, the path, and that the repository has no area line, where it names such a change of any area |
 | `Plan:` | Present with `--iteration`. `planned, not delivered:` and a change planned for the iteration that no release up to the tag delivers, or `delivered, not planned:` and a change this release is the first to deliver that the iteration did not plan |
 | `Result:` | `pass` or `fail`, then the count of commits the release adds, the count whose status does not pass, as the Branch List section lists them, and the count that are off branch. A `Plan:` line does not change it |
-| `Evidence:` | The path of the evidence file. The file has the rows and the result, and with `--iteration` it also has the `Plan:` lines |
+| `Evidence:` | The path of the evidence file. The file has the rows and the result, and with `--iteration` it also has the `Plan:` lines and the area |
 
 The command exits 1 when the result reads `fail` or a `Plan:` line is present.
 
@@ -1016,10 +1017,11 @@ The `ATC` row reads the newest run of the release's commit on the integration br
 
 | Line | Contents |
 | --- | --- |
-| `Problems of`, the tag, `declared, as open on`, then a day | The declaration this run recorded, with the release's day and whether it is the day of the baseline's confirmation or of the tag. With `--dry-run`, `to declare` in place of `declared`, and a last line `Dry run: nothing written` |
-| The tag, `declared its problems on`, then a day | The declaration recorded earlier. This run left the store as it was |
+| `Problems of`, the tag, `declared, as open on`, then a day | The declaration this run recorded, with the release's day and whether it is the day of the baseline's confirmation or of the tag. Where the declaration has an area, `area` and the path follow `declared,`. With `--again`, the line reads `declared again`. With `--dry-run`, `to declare` in place of `declared`, and a last line `Dry run: nothing written` |
+| The tag, `declared its problems on`, then a day | The declaration recorded earlier. This run left the store as it was. Where the declaration has an area, the line reads `declared its problems of area`, then the path |
 | `Problems:`, then a count | The count of problems, or `none open on`, then the day |
 | `Duplicates left out:`, then work item ids | The work items open on the day that are marked a Duplicate of another |
+| `Declaration`, a number, `of`, then a day | An earlier declaration of the release, which one made with `--again` withdrew. The line gives its count of problems, who withdrew it, and why |
 
 | Column | Contents |
 | --- | --- |
@@ -1377,6 +1379,8 @@ The line after the table reads `The release may ship`, or `The release may not s
 
 `cm governance control` with a day prints the branch's name, `is controlled from`, the day, and the person who decided it. With `--commit` or `--tag` it prints the commit, or the release and its commit, in place of the day. A dry run prints the same line, then `Dry run: nothing written`.
 
+With `--withdraw` it prints `The control commit`, or `The control release` with its tag, the commit, the branch, `is withdrawn by`, the name, and the reason. A second line reads that the branch is controlled from its control day again, or that it has no control point. The last line names `cm governance decisions`, or reads `Dry run: nothing written`.
+
 Without a day, a commit, or a tag, it prints `Policy in effect on` and the branch's name, then one line for each part of the branch's policy. The gate prints the same lines under `Decisions:` in the build's log, after the name of the decisions file it read. With `--json` the parts are the entries of one object.
 
 | Line | Contents |
@@ -1385,6 +1389,7 @@ Without a day, a commit, or a tag, it prints `Policy in effect on` and the branc
 | `Report period` | The approved report period with the latest end day, by its acceptance, `until` its end day, or `ended` after it. `none` where none is approved |
 | `Closed release` | The newest closed release and the commit its tag marked. `none` where none is closed |
 | `Acceptances` | The acceptances of commits in effect, by identifier, and the count of commits an earlier kit accepted. `none` where there are none |
+| `Withdrawn control` | Present where the branch has a withdrawn control commit or control release. Each one's commit and kind, and its tag for a release. Then the person who withdrew it, with the day and the reason |
 
 ## Acceptances
 
@@ -1441,7 +1446,7 @@ The branch list reads a commit the newest closed release reaches as `closed` whe
 | `branch` | The integration branch |
 | `written_at` | The time the file was written |
 | `controlled_from` | The control day, with who decided it, the reason, and when it was recorded. It is `null` where the store has no control day |
-| `controlled_from_commit` | The control commit of a branch converted from Subversion, with who decided it, the reason, and when it was recorded. It is `null` where the store has none |
+| `controlled_from_commit` | The control commit of a branch converted from Subversion, or of a release audited before the kit, with who decided it, the reason, and when it was recorded. It is `null` where the store has none that stands, also after a withdrawal |
 | `accepted` | One entry for each commit an acceptance in effect covers. Its `commit` is the commit's whole id. Its `by` is the person who approved the acceptance, and `reason` the justification. Its `at` is the time of the approval, and `acceptance` the identifier, blank for an earlier kit's acceptance |
 | `acceptances` | Each acceptance of the branch whole, by `id`, with its disposition and its commits, withdrawn ones too |
 | `report_until` | The approved report period with the latest end day: its `acceptance` and its `until`. It is `null` where none is approved |

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from cmkit import output, table
+from cmkit import branching, output, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing
@@ -22,7 +22,7 @@ VARIABLE = "BUILD_SOURCEVERSION"
 
 
 class NotOnBranch(Exception):
-    """The commit is not on the integration branch in the store."""
+    """The commit is on no branch of the repository that the gate covers, in the store."""
 
 
 class Reader(load_work_items.Reader, load_code.CodeReader, Protocol):
@@ -51,6 +51,8 @@ class Result:
     reported: str = ""
     ended: str = ""
     closed_fault: str = ""
+    branch: str = ""
+    kind: str = ""
 
 
 def _now() -> str:
@@ -76,7 +78,10 @@ def run(
     it reaches passes too; exit 1 otherwise. Without the loads it judges the one commit. Through
     the end day of an approved report period, a gate that would exit 1 exits 0 in the mode
     report, unless stop is given; after the end day it stops and names the period ended. In a
-    build, the code load reads the details of completed pull requests alone.
+    build, the code load reads the details of completed pull requests alone. A commit kept on a
+    release branch or a protected branch of the repository's branching scheme is judged by the
+    same rule, with the integration branch's decisions, and the load reads those branches too;
+    NotOnBranch for a commit on no such branch.
     """
     store.create(folder)
     applied = settle.apply(settings, folder)
@@ -85,13 +90,31 @@ def run(
         loads["work-items"] = asdict(load_work_items.load(settings, reader, folder, dry_run=False))
         alone = replace(settings, more_repositories={})
         loads["code"] = asdict(
-            load_code.load(alone, reader, folder, dry_run=False, completed_only=in_build)
+            load_code.load(
+                alone, reader, folder, dry_run=False, completed_only=in_build, protected=True
+            )
         )
-    rows = {r["Commit"]: r for r in listing.rows(settings, folder)}
+    own_rows = listing.rows(settings, folder)
+    rows = {r["Commit"]: r for r in own_rows}
     branch = settings.integration_branch
+    repository = settings.require_repository()
+    scheme = branching.of(settings, repository)
+    on = branch
     with store.connect(folder) as db:
-        whole = settle.matching(db, settings.require_repository(), branch, commit)
-    problem = settle.unfound(commit, whole, branch)
+        whole = settle.matching(db, repository, branch, commit)
+        for other in [] if whole else scheme.gated_branches(listing.branches_kept(db, repository)):
+            whole = settle.matching(db, repository, other, commit)
+            if whole:
+                on = other
+                break
+    if on != branch:
+        rows |= {r["Commit"]: r for r in listing.rows_on(settings, folder, on)}
+    problem = settle.unfound(commit, whole, on)
+    if not whole and len(commit) >= 8 and scheme.protected:
+        problem = (
+            f"Commit {commit} is not on {branch}, or on a release branch or a protected branch"
+            f" of {repository}, in the store"
+        )
     row = None if problem else rows.get(whole[0][:8])
     if row is None:
         raise NotOnBranch(problem or f"Commit {commit} is not on {branch} in the store")
@@ -128,7 +151,7 @@ def run(
     beside = listing.beside(settings, folder, [row, *flagged])
     ran_at = _now()
     with store.connect(folder) as db:
-        measures.note(db, branch, list(rows.values()), ran_at)
+        measures.note(db, branch, own_rows, ran_at)
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
@@ -157,6 +180,8 @@ def run(
                     "project": settings.project,
                     "repository": settings.repository,
                     "commit": commit,
+                    "branch": on,
+                    "branch_kind": scheme.kind_of(on) or "integration branch",
                     "decisions": None
                     if applied is None
                     else {
@@ -205,6 +230,8 @@ def run(
         reported,
         ended,
         closed_fault,
+        on,
+        scheme.kind_of(on) or "integration branch",
     )
 
 
@@ -269,6 +296,8 @@ def command(
     ) as error:
         raise Failure(str(error)) from error
     lines = [table.render([result.row], limits={"Title": 32})]
+    if result.branch != settings.integration_branch:
+        lines.append(f"Branch: {result.branch}, {result.kind}")
     if result.flagged:
         lines.append("Flagged commits beneath it:")
         lines.append(table.render(result.flagged, limits={"Title": 32}))
@@ -290,6 +319,7 @@ def command(
             "Flagged": result.flagged,
             "Decisions": result.decisions,
             "Reported": result.reported,
+            "Branch": result.branch,
             "Evidence": str(result.evidence),
         }
         return result.exit, json.dumps(body, indent=2)

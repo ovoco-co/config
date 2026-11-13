@@ -299,9 +299,23 @@ def test_a_declaration_with_an_area_lists_the_problems_of_that_area_and_under_it
 
 
 def test_release_problems_takes_an_area_and_names_it(
-    stocked: settings_module.Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    stocked: settings_module.Settings,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from cmkit import cli
+    from cmkit.release import command
+
+    class Server:
+        def __init__(self, collection: str, token: str) -> None:
+            self.collection = collection
+
+        def areas(self, project: str) -> dict[str, object]:
+            return {"name": "Demo", "children": [{"name": "Nowhere"}]}
+
+    monkeypatch.setattr(command, "Client", Server)
+    monkeypatch.setenv("CM_TOKEN", "t")
 
     code = cli.main(
         [

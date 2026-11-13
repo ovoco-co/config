@@ -38,10 +38,17 @@ class Created:
 
 @dataclass(frozen=True)
 class Existed:
-    """The store existed; added counts the record types made tables, columns the columns added."""
+    """The store existed; it counts the tables made, the columns added, and the keys changed."""
 
     added: int = 0
     columns: int = 0
+    keys: int = 0
+
+
+# The record types whose key an earlier kit's store has otherwise, and the number an earlier
+# kit's row takes in a key field it lacked.
+REKEYED = ("problem_declaration", "declared_problem", "control_commit")
+FIRST = (("problem_declaration", "number"), ("declared_problem", "declaration"))
 
 
 def _ddl(record_type: types.RecordType) -> str:
@@ -62,7 +69,8 @@ def _ddl(record_type: types.RecordType) -> str:
 def create(folder: Path) -> Created | Existed:
     """Create record.db in the folder with one table per record type, or report it exists.
 
-    On an existing store, adds each table and column it lacks, its rows kept.
+    On an existing store, adds each table and column it lacks, and gives a record type whose
+    key changed its later key, its rows kept.
     """
     path = folder / STORE_FILE
     if path.exists():
@@ -85,8 +93,12 @@ def create(folder: Path) -> Created | Existed:
                             f'ALTER TABLE "{record_type.name}"'
                             f" ADD COLUMN {field.name} {_SQL_TYPES[field.type]}"
                         )
+            keys = sum(1 for name in REKEYED if rekey(db, name, keep=True))
+            if keys:
+                for name, column in FIRST:
+                    db.execute(f'UPDATE "{name}" SET {column} = 1 WHERE {column} IS NULL')
             db.commit()
-        return Existed(len(missing), columns)
+        return Existed(len(missing), columns, keys)
     with sqlite3.connect(path) as db:
         for record_type in types.RECORD_TYPES:
             db.execute(_ddl(record_type))

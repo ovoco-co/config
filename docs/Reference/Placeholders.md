@@ -164,6 +164,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<cmdb-kit-address>` | The address of CMDB-kit's repository, or the folder of a copy of it | The configuration management lead |
 | `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead |
 | `<cmdb-workspace-folder>` | CMDB-kit's workspace folder, with its settings file and its `model` folder | The CMDB's owner |
+| `<workbook-file>` | The workbook CMDB-kit's `cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
 | `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |
 | `<restore-folder>` | The folder a backup is put back in, where that is another folder than the first workspace folder | You |

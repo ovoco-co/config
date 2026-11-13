@@ -255,13 +255,34 @@ def _reads(before: bool, status: str, accepted: bool, closed: bool = False) -> s
     return CLOSED if closed else status
 
 
+CONTROL = ("commit_id", "decided_by", "reason", "recorded_at", "kind", "tag", "audit", "plan")
+
+
+def control_commit(db: Any, branch: str) -> dict[str, Any] | None:
+    """Return the branch's control commit that stands, or None.
+
+    Outcomes: the control commit not withdrawn, its kind converted where the row has none;
+    None with no such row, with each row withdrawn, and for a store with no such table; the
+    one row of a store made before a control commit could be withdrawn.
+    """
+    select = f"SELECT {', '.join(CONTROL)} FROM control_commit WHERE branch = ?"
+    try:
+        found = db.execute(select + " AND withdrawn_at IS NULL", (branch,)).fetchone()
+    except sqlite3.OperationalError:
+        try:
+            found = db.execute(select, (branch,)).fetchone()
+        except sqlite3.OperationalError:
+            return None
+    if not found:
+        return None
+    held = dict(zip(CONTROL, found, strict=True))
+    return {**held, "kind": held["kind"] or CONVERTED}
+
+
 def converted_reads(db: Any, branch: str) -> str:
     """Return what a commit the control commit reaches reads: before control for an audit."""
-    try:
-        found = db.execute("SELECT kind FROM control_commit WHERE branch = ?", (branch,)).fetchone()
-    except sqlite3.OperationalError:
-        return CONVERTED
-    return BEFORE_CONTROL if found and found[0] == "audited release" else CONVERTED
+    held = control_commit(db, branch)
+    return BEFORE_CONTROL if held and held["kind"] == "audited release" else CONVERTED
 
 
 def converted_commits(db: Any, branch: str) -> set[str]:
@@ -358,6 +379,60 @@ def rows_of(
         reached_reads = converted_reads(db, branch)
         if own:
             accepted = set()
+    return judge(
+        commits,
+        items,
+        titles,
+        approvals,
+        prs,
+        brought,
+        control,
+        accepted,
+        converted,
+        kinds=settings.change_types,
+        promoted=promoted,
+        closed=closed,
+        converted_reads=reached_reads,
+    )
+
+
+def branches_kept(db: Any, repository: str) -> list[str]:
+    """Return the branches the store has a commit of the repository on."""
+    return [
+        str(b)
+        for (b,) in db.execute(
+            'SELECT DISTINCT branch FROM "commit" WHERE repository = ? COLLATE NOCASE',
+            (repository,),
+        )
+        if b
+    ]
+
+
+def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> list[dict[str, Any]]:
+    """Return one row per commit kept on a release or protected branch, newest first.
+
+    Outcomes: each commit of the settings' repository that the store keeps on the branch,
+    judged by the rule as a commit of the integration branch is, with that branch's control
+    day, accepted commits, converted commits, and closed commits; the merge commit of a
+    promotion reads promotion; no row where the store keeps no commit on the branch.
+    """
+    repository = settings.require_repository()
+    integration = settings.integration_branch
+    with store.connect(folder) as db:
+        commits = db.execute(
+            'SELECT id, author, author_date FROM "commit"'
+            " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC",
+            (branch, repository),
+        ).fetchall()
+        items, titles, _ = facts(db)
+        approvals = approved(db, settings)
+        prs, brought = pull_requests(db, repository, settings)
+        promoted = promotion_merges(db, settings)
+        control = controlled_from(db, integration)
+        accepted = accepted_commits(db, integration)
+        converted = converted_commits(db, integration)
+        closed = closed_commits(db, integration)
+        reached_reads = converted_reads(db, integration)
     return judge(
         commits,
         items,

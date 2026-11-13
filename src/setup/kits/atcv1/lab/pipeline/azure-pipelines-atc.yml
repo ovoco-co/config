@@ -67,7 +67,12 @@ steps:
   # fetchDepth: 0 fetches the full history, since a shallow checkout gives an
   # authorship export with too few authors and no warning. fetchLfs controls
   # the LFS objects.
+  #
+  # clean removes the files Git does not track before the fetch. The output
+  # folder is ignored by Git, so without it the folder would keep the output of
+  # an earlier build on this agent, and the store step would copy that too.
   - checkout: self
+    clean: true
     fetchDepth: 0
     lfs: $(fetchLfs)
     displayName: Check out with full history and LFS objects
@@ -336,7 +341,10 @@ steps:
           --branch "$(atcBranch)" --build_id "$(Build.BuildId)" --pipeline_id "$(System.DefinitionId)" \
           generic_plugins -t custom -n "ADO gate status"
     displayName: Post the gate outcome to the pull request
-    condition: succeededOrFailed()
+    # The step reads the additions the install step put in place and the branch a
+    # step above set. Where a step before those failed, labDir or atcBranch is
+    # empty and the step is skipped, so the build shows the failure that stopped it.
+    condition: and(succeededOrFailed(), ne(variables['labDir'], ''), ne(variables['atcBranch'], ''))
     workingDirectory: $(Build.SourcesDirectory)
     env:
       ATC_GATE_OUTCOME: $(Agent.JobStatus)
@@ -385,7 +393,11 @@ steps:
           --branch-protection measured \
           --atc-version "$ATC_VERSION"
     displayName: Store the evidence in a directory
-    condition: succeededOrFailed()
+    # The step reads labDir, atcBranch, and atcProtectedBool, which the install,
+    # branch, and protection steps set. Where one of those steps did not run or
+    # failed, its value is empty and the step is skipped, so the build shows the
+    # failure that stopped it.
+    condition: and(succeededOrFailed(), ne(variables['labDir'], ''), ne(variables['atcBranch'], ''), ne(variables['atcProtectedBool'], ''))
     workingDirectory: $(Build.SourcesDirectory)
 
   # A report whose images are Git LFS pointers renders and exits zero, so this
@@ -410,7 +422,9 @@ steps:
       fi
       exit 0
     displayName: Check the evidence for LFS pointers
-    condition: succeededOrFailed()
+    # The step runs the additions' check, which the install step put in place.
+    # Where the install did not pass, labDir is empty and the step is skipped.
+    condition: and(succeededOrFailed(), ne(variables['labDir'], ''))
     workingDirectory: $(Build.SourcesDirectory)
 
   # Published on failure as well, since the evidence from a failed quality gate

@@ -143,7 +143,7 @@ The kit records a promotion decision only for a confirmed baseline, and it confi
 | `cm governance findings <tag>` | Lists a release's findings, and exits 1 when one is open or overdue |
 | `cm governance assign <tag> <commit>` | Records a finding's owner and due date |
 | `cm governance accept <tag> <commit>` | Records a person's acceptance of a finding |
-| `cm governance control` | Records the day, the audited release, or the converted commit the rule governs the integration branch from, or prints the branch's policy in effect |
+| `cm governance control` | Records the day, the audited release, or the converted commit the rule governs the integration branch from, withdraws an audited release or a converted commit, or prints the branch's policy in effect |
 | `cm governance settle <commit>` | Proposes an acceptance of a flagged commit or a run, or of a report period, and records its disposition, new due day, or withdrawal |
 | `cm governance settled` | Lists the acceptances |
 | `cm governance close <tag>` | Closes an audited release |
@@ -279,6 +279,34 @@ cm change list
 
 Each earlier commit reads as the table at the start of Control Change gives for the form you recorded.
 
+### Withdrawn Control Commit
+
+To take a converted commit or an audited release back, record its withdrawal with the name of the person who decided it and the reason. `<name>` is that person's name, and `<reason>` is the reason in a few words. Run it with `--dry-run` first to check it.
+
+PowerShell:
+
+```powershell
+cm governance control --withdraw --by <name> --reason <reason>
+```
+
+Bash:
+
+```bash
+cm governance control --withdraw --by <name> --reason <reason>
+```
+
+The kit prints what it withdrew, then the control point the branch has after it. That is the control day where one is recorded, and no control point otherwise. Its last line names the command that writes the decisions file.
+
+```text
+The control commit <commit> of <integration-branch> is withdrawn by <name>: <reason>
+<integration-branch> has no control point
+Write the decisions file and bring it to the integration branch: cm governance decisions
+```
+
+The record stays, with who withdrew it, when, and why. `cm governance control` reads `none`, or the day, on its line `Control:`, and names the withdrawn record on a line `Withdrawn control:`. The commits it reached read their own status again in the next list, and the release audit judges them by the rule. A control day is not withdrawn. Record another day in its place. See Control Day.
+
+Give the withdrawal to the builds. See Decisions File. The decisions file written after it has no control commit, so a build judges the branch as it did before that control point. Until that file is on the integration branch, each build still passes the commits the withdrawn control point reached.
+
 ### Control Change For The Builds
 
 Give the control change to the builds. See Decisions File. A build makes a store of its own, so the gate in a build has the control point only from the decisions file on the integration branch. Until the file is there, each build stops on each commit before the control change that the rule flags.
@@ -295,7 +323,7 @@ The kit stores the control change and the acceptances under the branch's name. W
 
 `cm governance control` names the control point and its plan reference on its line `Control:`. `before control` and `converted` count as passing. The branch check and the release audit pass those commits, and they are no findings of a release audit. In a build, the commits pass once the decisions file with the control change is on the integration branch.
 
-A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead. See Acceptance. The same goes for the commit that started the repository where its date is the first pull request's day. A control day recorded again replaces the day the store has, and the next list follows it. A control commit and a control release are kept apart from the day, and either takes the day's place while the store has it. So a day recorded after one of them is kept and does not change how the branch reads, and the command says so. The kit has no command that takes a control commit or a control release back. The kit refuses a day after today.
+A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead. See Acceptance. The same goes for the commit that started the repository where its date is the first pull request's day. A control day recorded again replaces the day the store has, and the next list follows it. A control commit and a control release are kept apart from the day, and either takes the day's place while it stands. So a day recorded after one of them is kept and does not change how the branch reads, and the command says so. To take a control commit or a control release back, withdraw it. See Withdrawn Control Commit. A control commit recorded while another stands takes its place. The kit refuses a day after today.
 
 ## Acceptance
 
@@ -547,7 +575,7 @@ Write the governance decisions of the integration branch, and each release's fin
 
 | Decision | Recorded as |
 | --- | --- |
-| A control day, an audited release, or a converted commit | Control Change |
+| A control day, an audited release, or a converted commit, and the withdrawal of either of the last two | Control Change |
 | An acceptance approved, closed, or withdrawn, and a new due day of its corrective action | Acceptance |
 | A report period approved or withdrawn | Report Period |
 | A release closed or its close withdrawn | Baseline Audit on [Releases](Releases.md) |
@@ -664,6 +692,10 @@ Where the log prints the decisions on the line `Decisions:` alone, ending with a
 
 The file replaces the decisions in the store of the folder the gate runs in, so a build with the file has the same control point, acceptances, report period, and closed releases as the lead's store.
 
+## Untested
+
+Withdrawn Control Commit was run in a test with a store and a server the test made, and not on the evaluation server. The run that proves it has four steps. Record a converted commit on a branch of a test repository, and bring the decisions file to that branch. Queue a build, and read the gate step pass a commit the control commit reaches. Withdraw the control commit, bring the decisions file to the branch again, and queue the build again. The gate step's log then reads `Control: none`, and the build stops on that commit.
+
 ## Troubleshooting
 
 | Message | Cause | Fix |
@@ -675,6 +707,9 @@ The file replaces the decisions in the store of the folder the gate runs in, so 
 | `is after today` | The day is in the future | Give a day on or before today |
 | `Give the day before --by and --reason` | The command has a name or a reason and no day, commit, or tag | Put the day after `control` |
 | `Give --audit, where the record of the earlier audit is kept` | The tag form lacks the audit reference | Add `--audit` |
+| `<integration-branch> has no control commit or control release to withdraw` | The branch has a control day alone, or no control point, or its control commit is withdrawn already | Read the branch's control point with `cm governance control`. For a day, record another day in its place |
+| `Give --by and --reason with --withdraw: who withdraws it, and why` | The withdrawal lacks the name or the reason | Add both |
+| `--withdraw takes no day, commit, or tag` | The withdrawal was given a day, `--commit`, or `--tag` | Leave them out. The command withdraws the control commit or the control release the branch has |
 | `No tag <control-tag> in the store; run cm record load tags` | The tag load has not read the tag | Run the tag load |
 | `No commits of <repository> on <integration-branch> in the store; run cm record load code` | Listing the branch needs the loads | Run the loads |
 | `<commit> is shorter than seven characters` | The commit is given by too few characters | Give its first seven characters or more |

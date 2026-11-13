@@ -123,6 +123,7 @@ build = "<pipeline>"
 | `build` | The name of the pipeline that validates the repository's pull requests, which the policy check looks for on its integration branch and `cm pipeline create` makes | None. The default repository needs it for the policy check |
 | `approvers` | The names of the people who may approve a change for this repository, as the server shows them, as a list of names in quotation marks. A change's approval counts on this repository's integration branch where one of them moved it into the approved state. The approval group stays the `work_tracking` section's `approver_group` line, since the server's rule is one for the project | The `work_tracking` section's `approvers` line |
 | `atc` | `false` for a repository that runs no ATC. Its pull requests then read `none` in the unit test audit's `ATC` column with no finding, and its release status reads `not used` | `true` |
+| `area` | The area path of the repository's work, as a work item's Area field shows it, the project's name then each level after a backslash. Write it in single quotation marks, as in `area = '<area-path>'`. With `--iteration`, `cm release audit` names a planned change that no release of the repository delivers only where it is of that area or an area under it. `cm release problems` declares the problems of that area where `--area` is left out | None. Without the line, the audit names such a change of any area, and the declaration has the whole project's problems |
 
 Give each repository an integration branch with a name of its own, and name each repository once. The kit treats two names that differ only in capital letters as one repository, where the letters that differ are A to Z. So `History` and `history` are one repository, and `ärger` and `Ärger` are two. The kit refuses a settings file that names a branch or a repository twice, and the message names it.
 
@@ -156,13 +157,15 @@ The table lists the commands that read commits, pull requests, or tags, with the
 | `cm pipeline link` | One repository: the one `--repository` names, else in a build the one the build checked out, else the default repository's |
 | `cm pipeline audit` | The default repository. With `--repository <repository>`, the one named |
 | `cm pipeline create` | The default repository. With `--repository <repository>`, the one named, whose pipeline its table's `build` line names |
-| `cm pipeline policies` | Each repository, each on its own integration branch, with its own pipeline |
-| `cm pipeline gate` | One repository, chosen as `cm pipeline link` chooses it. Its code load reads that repository's commits and pull requests alone. With `--no-load`, it judges the one commit from that repository's rows in the store |
+| `cm pipeline policies` | Each repository, each on its own integration branch, with its own pipeline. The gate step is also read on each release branch and protected branch of its branching scheme |
+| `cm pipeline template` | The default repository's branching scheme, for the branches under `trigger`. With `--repository <repository>`, the one named |
+| `cm pipeline gate` | One repository, chosen as `cm pipeline link` chooses it. Its code load reads that repository's commits and pull requests alone, on its integration branch, its release branches, and its protected branches. With `--no-load`, it judges the one commit from that repository's rows in the store |
 | `cm governance settled`, and `cm governance control` with no day | Each repository, each under a line with its name and its integration branch. With `--repository <repository>`, the one named |
-| `cm governance control` with a day, a commit, or a tag, `cm governance settle`, `cm governance decisions` | The default repository. With `--repository <repository>`, the one named, and its integration branch. A command that records a control change, an acceptance, or a decisions file reads one repository, so give `--repository` for each repository after the default |
+| `cm governance control` with a day, a commit, a tag, or `--withdraw`, `cm governance settle`, `cm governance decisions` | The default repository. With `--repository <repository>`, the one named, and its integration branch. A command that records a control change, an acceptance, or a decisions file reads one repository, so give `--repository` for each repository after the default |
 | `cm release status` | The ATC result of the release's commit on the integration branch of the repository the release's tag is in |
 | `cm release media` and `cm release scans` | The tag in the store, from whichever repository the tag load read it. They refuse a tag the store lacks |
 | `cm release exception` and `cm release promote` | The tag in the store, as `cm release media` reads it |
+| `cm release problems` | The tag in the store, and the `area` line of the tag's repository where `--area` is left out |
 | `cm release verify` | It reads no tag from the store. It compares the copy with the media recorded under the tag's name |
 | `cm document bundle` | The tag in the clone you give it, and the commit the tag marks in the store. It refuses a tag that marks another commit in the clone |
 
@@ -188,7 +191,7 @@ work_item_in_branch = "-(?:fix|change)-([0-9]+)-"
 | Line | Value | Default |
 | --- | --- | --- |
 | `release_branches` | The release branches of each repository, as a list. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. Capital letters matter, as they do in Git. An item that names or fits a repository's integration branch does not make that branch a release branch | None |
-| `protected_branches` | The branches that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected without being listed | The release branches |
+| `protected_branches` | The branches that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected without being listed. The gate covers a protected branch as it covers the integration branch | The release branches |
 | `work_item_in_branch` | A pattern that finds a work item's number inside a branch's name, with one pair of round brackets around the number. The example finds `8103` in a branch named `2.4-fix-8103-jdoe` | None. A branch names a work item where its whole name is the number |
 
 A repository's own table can state `release_branches` and `protected_branches` of its own, and those take the place of this section's lines for that repository. The pattern is one for the project.

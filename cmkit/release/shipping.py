@@ -206,6 +206,35 @@ def scan_state(
     return ("exception" if exception_by else "blocked"), count
 
 
+AFTER = {
+    "not loaded": "load the scans with cm release scans",
+    "clear": "no finding of {tag} blocks it",
+}
+
+
+def refusal(tag: str, reading: str) -> str:
+    """Return why a release takes no scan exception, or blank where its findings block it.
+
+    Outcomes: blank for blocked, and for exception, where the exception takes the place of the
+    earlier one; for not loaded and clear, a message that says what the Scans row reads and
+    what follows from it.
+    """
+    if reading not in AFTER:
+        return ""
+    return (
+        f"The Scans row of {tag} reads {reading}; an exception is for a release whose scans"
+        f" read blocked; {AFTER[reading].format(tag=tag)}"
+    )
+
+
+def require_blocked(settings: settings_module.Settings, folder: Path, tag: str) -> None:
+    """Raise Refused, saying what the Scans row reads, unless the release's findings block it."""
+    reading = str(status(settings, folder, tag)[0]["State"])
+    why = refusal(tag, reading)
+    if why:
+        raise Refused(why)
+
+
 def decide(
     settings: settings_module.Settings,
     folder: Path,

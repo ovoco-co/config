@@ -306,7 +306,7 @@ Open `azure-pipelines-atc-windows.yml` and change these lines. A variable the fi
 
 | Line | Change |
 | --- | --- |
-| The branch names under `trigger` | Replace them with this repository's integration branch alone. The copied file names the branches of the repository it came from. A merge into the integration branch then starts a build of it, which runs the kit's gate |
+| The branch names under `trigger` | Replace them with this repository's integration branch, and with each release branch and protected branch item of its branching scheme where it has one. The copied file names the branches of the repository it came from. A merge into one of those branches then starts a build of it, which runs the kit's gate |
 | `agentPool` under `variables` | The agent pool's name |
 | `evidenceRoot` under `variables` | `<evidence-store>`, as a full path, so each agent stores the runs in one place |
 | `atcVenv` under `variables` | `$(Agent.HomeDirectory)\<repository>-atc-venv`, a folder of its own for the repository, so two pipelines on one agent do not install over each other |

@@ -163,13 +163,24 @@ def controls(
     tag: str | None = None,
     audit: str = "",
     plan: str = "",
+    withdraw: bool = False,
+    repository: str | None = None,
 ) -> tuple[int, str]:
-    """Record the day, commit, or audited release the branch is governed from, or print them."""
+    """Record the day, commit, or audited release the branch is governed from, or print them.
+
+    With withdraw, mark the branch's control commit or control release withdrawn and keep it.
+    """
     try:
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
     branch = settings.integration_branch
+    if withdraw:
+        if day is not None or commit is not None or tag is not None:
+            raise Failure("--withdraw takes no day, commit, or tag")
+        if not by or not reason:
+            raise Failure("Give --by and --reason with --withdraw: who withdraws it, and why")
+        return _withdrawn_control(settings, by, reason, dry_run, repository)
     if tag is not None:
         if not by or not reason:
             raise Failure("Give --by and --reason with the tag")
@@ -222,6 +233,36 @@ def controls(
         else []
     )
     return 0, "\n".join([line, *stays, *([DRY] if dry_run else [])])
+
+
+def _withdrawn_control(
+    settings: settings_module.Settings,
+    by: str,
+    reason: str,
+    dry_run: bool,
+    repository: str | None,
+) -> tuple[int, str]:
+    branch = settings.integration_branch
+    gone = _guard(
+        settings, lambda: control.withdraw(settings, settings.folder, by, reason, now(), dry_run)
+    )
+    day = _guard(settings, lambda: control.current(settings.folder, branch))
+    short = str(gone["Commit"])[:8]
+    what = (
+        f"control release {gone['Tag']}, commit {short},"
+        if gone["Kind"] == control.AUDITED
+        else f"control commit {short}"
+    )
+    lines = [
+        f"The {what} of {branch} is withdrawn by {by}: {reason}",
+        f"{branch} is controlled from {day['Controlled from']} again"
+        if day
+        else f"{branch} has no control point",
+    ]
+    after = "Write the decisions file and bring it to the integration branch: " + hint(
+        "cm governance decisions", repository
+    )
+    return 0, "\n".join([*lines, DRY if dry_run else after])
 
 
 def _branch(settings: settings_module.Settings) -> str:

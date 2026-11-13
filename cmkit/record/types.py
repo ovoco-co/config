@@ -832,12 +832,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         description=(
             "The commit from which the rule governs the branch, and who decided it: a converted"
             " branch's, or the commit of a release audited before the kit. The commits it reaches"
-            " are kept as the branch's converted commits."
+            " are kept as the branch's converted commits. A branch has one that stands, and a"
+            " withdrawn one stays as a row of its own."
         ),
         loader="governance",
-        key=("branch",),
+        key=("branch", "recorded_at"),
         fields=(
-            Field("branch", "text", "The integration branch. The key."),
+            Field("branch", "text", "The integration branch. With `recorded_at`, the key."),
             Field("commit_id", "text", "The control commit's whole id."),
             Field("decided_by", "text", "Who decided the commit."),
             Field("reason", "text", "Why the commit was chosen."),
@@ -851,6 +852,9 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("tag", "text", "The audited release's tag, for that kind."),
             Field("audit", "text", "Where the record of the earlier audit is kept."),
             Field("plan", "text", "The part of the program's CM plan that names the milestone."),
+            Field("withdrawn_by", "text", "Who withdrew the control commit."),
+            Field("withdrawn_at", "text", "When it was withdrawn."),
+            Field("withdrawn_reason", "text", "Why it was withdrawn."),
         ),
     ),
     RecordType(
@@ -1298,29 +1302,40 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="problem_declaration",
-        description="The problems a release declared it ships with: its day and the count.",
+        description=(
+            "The problems a release declared it ships with: its day and the count. A declaration"
+            " made again is a row of its own, and the earlier row stays, marked withdrawn."
+        ),
         loader="release",
-        key=("tag",),
+        key=("tag", "number"),
         fields=(
-            Field("tag", "text", "The release's tag. The key."),
+            Field("tag", "text", "The release's tag. With `number`, the key."),
             Field("declared_on", "text", "The release's day, in UTC."),
             Field("source", "text", "baseline confirmed or tagged: where the day came from."),
             Field("recorded_at", "text", "When the declaration was recorded."),
             Field("problems", "integer", "The count of problems declared."),
+            Field("number", "integer", "The declaration's number for the release, from 1."),
+            Field("area", "text", "The area path the declaration was made for, or empty."),
+            Field("withdrawn_by", "text", "Who declared the release's problems again."),
+            Field("withdrawn_at", "text", "When the declaration made again took its place."),
+            Field("withdrawn_reason", "text", "Why the problems were declared again."),
         ),
     ),
     RecordType(
         name="declared_problem",
         description="One problem a release declared, with its state on the release's day.",
         loader="release",
-        key=("tag", "work_item_id"),
+        key=("tag", "declaration", "work_item_id"),
         fields=(
-            Field("tag", "text", "The release's tag. With `work_item_id`, the key."),
+            Field(
+                "tag", "text", "The release's tag. With `declaration` and `work_item_id`, the key."
+            ),
             Field("work_item_id", "integer", "The problem's work item."),
             Field("type", "text", "The work item's type."),
             Field("title", "text", "Its title on the release's day."),
             Field("state", "text", "Its state on the release's day."),
             Field("category", "text", "DR for a discrepancy report, empty for a defect."),
+            Field("declaration", "integer", "The number of the declaration that lists it."),
         ),
     ),
     RecordType(

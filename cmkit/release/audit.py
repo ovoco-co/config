@@ -48,6 +48,20 @@ class Report:
     repository: str = ""
     iteration: str | None = None
     plan: list[str] = field(default_factory=list)
+    area: str | None = None
+
+    @property
+    def scope(self) -> str:
+        """Return what the plan was read from, or blank where no iteration was given.
+
+        Outcomes: the iteration and the area of the tag's repository; the whole iteration, for
+        a repository whose table has no area line.
+        """
+        if not self.iteration:
+            return ""
+        if self.area:
+            return f"iteration {self.iteration}; planned, not delivered for area {self.area} alone"
+        return f"the whole iteration {self.iteration}; {self.repository} has no area line"
 
     @property
     def commits(self) -> int:
@@ -85,7 +99,9 @@ def rows(
     """Return one row per commit the release adds, newest first, off branch commits last.
 
     With an iteration, the report's plan names each planned change no release up to the tag
-    delivers, and each change the tag delivers that the iteration did not plan.
+    delivers, and each change the tag delivers that the iteration did not plan. A planned
+    change no release delivers is named where it is of the area of the tag's repository, where
+    its table names one.
 
     Outcomes: the Change rule's status for a commit on the integration branch of the tag's
     repository, the code section's for a tag stored with no repository, with that branch's
@@ -139,8 +155,11 @@ def rows(
         accepted = listing.accepted_commits(db, branch)
         converted = listing.converted_commits(db, branch)
         reached_reads = listing.converted_reads(db, branch)
+        area = settings.area_of(repository) or None
         plan = (
-            against(db, tag, items, iteration, settings.change_types, settings) if iteration else []
+            against(db, tag, items, iteration, settings.change_types, settings, area)
+            if iteration
+            else []
         )
     judged = listing.judge(
         known,
@@ -174,6 +193,7 @@ def rows(
         repository,
         iteration,
         plan,
+        area if iteration else None,
     )
     for commit_id in sorted(added - {row[0] for row in known}):
         blank: dict[str, Any] = dict.fromkeys(COLUMNS, "")
@@ -207,12 +227,15 @@ def against(
     iteration: str,
     kinds: Sequence[str],
     settings: settings_module.Settings | None = None,
+    area: str | None = None,
 ) -> list[str]:
     """Return the findings of a release against the changes planned for the iteration.
 
     Outcomes: a planned change no release up to the tag delivers reads planned, not delivered;
     a change the tag delivers, being the earliest release to hold it, that the iteration did
-    not plan reads delivered, not planned; a change an earlier release delivered reads neither.
+    not plan reads delivered, not planned; a change an earlier release delivered reads neither;
+    with an area, a planned change whose area path is neither the area nor a path under it
+    does not read planned, not delivered, and still counts as planned where the tag delivers it.
     """
     reach, _ = history.read(db)
     prs, brought = listing.pull_requests(db, settings=settings)
@@ -224,7 +247,11 @@ def against(
     paths = changes.iterations(db)
     changes.known(paths, iteration)
     planned = changes.planned_changes(items, paths, iteration, kinds)
-    late = [c for c in planned if not commits.get(c, set()) & reach[tag]]
+    own = planned
+    if area:
+        areas = changes.areas(db)
+        own = [c for c in planned if changes.under(areas.get(c), area)]
+    late = [c for c in own if not commits.get(c, set()) & reach[tag]]
     unplanned = sorted(
         c
         for c, held in commits.items()
@@ -282,6 +309,7 @@ def record(settings: settings_module.Settings, folder: Path, report: Report, ran
                     "result": report.result,
                     "exit": report.exit,
                     "iteration": report.iteration,
+                    "area": report.area,
                     "plan": report.plan,
                     "gate_step": dict(zip(("reading", "detail", "read_at"), stepped, strict=True))
                     if stepped

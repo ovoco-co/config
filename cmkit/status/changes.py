@@ -167,6 +167,17 @@ def iterations(db: Any) -> dict[int, str | None]:
     }
 
 
+def areas(db: Any) -> dict[int, str | None]:
+    """Return each work item's area path as of its latest revision."""
+    return {
+        int(item_id): path
+        for item_id, path in db.execute(
+            "SELECT w.id, w.area_path FROM work_item w"
+            " WHERE w.rev = (SELECT MAX(rev) FROM work_item WHERE id = w.id)"
+        )
+    }
+
+
 def planned(settings: settings_module.Settings, folder: Path, iteration: str) -> Report:
     """Return the changes planned for the iteration, in id order.
 

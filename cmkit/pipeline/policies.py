@@ -367,6 +367,8 @@ class Reader(Protocol):
 
     def file_text(self, project: str, repository_id: str, path: str, branch: str) -> str | None: ...
 
+    def branch_names(self, project: str, repository_id: str) -> list[str]: ...
+
 
 class NoBranch(Exception):
     """The repository has no branch of the integration branch's name."""
@@ -398,8 +400,9 @@ def check(
 
     Outcomes: the rows of each repository in the settings file's order, with each absent policy
     added where a writer is given; a required reviewer whose branches line names a protected
-    integration branch is among that branch's rows; NoBranch where a repository has no branch
-    of its integration branch's name.
+    integration branch is among that branch's rows; a gate step row for each branch of the
+    server that a release item or a protected item names; NoBranch where a repository has no
+    branch of its integration branch's name.
     """
     stated_policies = settings.require_policies()
     _, project = settings.require_work_tracking()
@@ -416,6 +419,7 @@ def check(
     groups = reader.identity_names(reviewers)
     builds: dict[int, str] = {}
     rows: list[Result] = []
+    pipelines: dict[str, str] = {}
     for repository, branch in settings.repositories():
         repository_id, _ = reader.repository(project, repository)
         if reader.ref(project, repository_id, branch) is None:
@@ -453,9 +457,11 @@ def check(
             rows.append(Result(repository, GATE_STEP, ABSENT, NO_BUILD_LINE))
             continue
         rows.append(_gate_row(reader, project, repository, repository_id, branch, pipeline))
+        pipelines[repository] = pipeline
     for repository, branch in settings.repositories():
         repository_id, _ = reader.repository(project, repository)
-        for item in branching.of(settings, repository).protected:
+        scheme = branching.of(settings, repository)
+        for item in scheme.protected:
             if item == branch:
                 continue
             found = [
@@ -476,6 +482,12 @@ def check(
                 Result(row.repository, f"{row.policy} on {item}", row.result, row.detail)
                 for row in compared
             )
+        if scheme.protected and repository in pipelines:
+            for gated in scheme.gated_branches(reader.branch_names(project, repository_id)):
+                read = _gate_row(
+                    reader, project, repository, repository_id, gated, pipelines[repository]
+                )
+                rows.append(Result(repository, f"{GATE_STEP} on {gated}", read.result, read.detail))
     return Report(now, rows)
 
 

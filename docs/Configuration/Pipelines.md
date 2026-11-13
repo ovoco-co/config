@@ -107,6 +107,8 @@ The command prints no line. Where the clone has a `cm-decisions.json` file at it
 
 Open `cm-pipeline.yml` in a text editor and replace its placeholders, then save it. The file's first lines name the integration branch under `trigger`. So the server builds the branch after each completed pull request, with the reason `individualCI`, and the build's gate step judges the merge. The file also runs for a pull request, through the branch's build policy.
 
+Where the settings file's branching scheme names release branches or protected branches for the repository, the `trigger` has a `branches` section, and its `include` list names the integration branch and then each of those items, as the settings file writes them, such as `main` and `release/*`. A merge into such a branch then starts a build too, and its gate step judges that merge. For a repository other than the default one, add `--repository <repository>` to `cm pipeline template`. The server reads the `trigger` from the pipeline file on the branch that changed, so the file has to be on each such branch. A promotion from the integration branch brings it.
+
 | Text in the file | Replace it with |
 | --- | --- |
 | `<integration-branch>` | The repository's integration branch |
@@ -344,11 +346,11 @@ The section also needs these.
 
 ### Gate Runs
 
-The repository's pull request build runs the gate in a build of the integration branch, without `--stop`. Inside an approved report period it reports a flagged commit and the build goes on. See Report Period on [Governance](../User-Guide/Governance.md). The pipeline from [ATC](ATC.md) runs the gate the same way on each merge.
+The repository's pull request build runs the gate in a build of the integration branch, and of each release branch and protected branch its `trigger` names, without `--stop`. Inside an approved report period it reports a flagged commit and the build goes on. See Report Period on [Governance](../User-Guide/Governance.md). The pipeline from [ATC](ATC.md) runs the gate the same way on each merge.
 
 A pipeline that deploys stops on a flagged commit in any period. So its gate step has `--stop`, and this page adds it.
 
-The gate judges the commit a build is made from and each commit of the integration branch beneath it. A build has a store of its own, so it reads the governance decisions from `cm-decisions.json` at the top of the repository. [Limits](../Introduction/Limits.md) says which commits each check covers.
+The gate judges the commit a build is made from and each commit of its branch beneath it. A build has a store of its own, so it reads the governance decisions from `cm-decisions.json` at the top of the repository. [Limits](../Introduction/Limits.md) says which commits each check covers.
 
 ### Trial In A Terminal
 
@@ -632,6 +634,10 @@ The first build of a release stops at the release check while the release's base
 
 Queue the media build again on the tag. On the server, open Pipelines, select the media build, then Run pipeline. Under Branch/tag, select the Tags tab and the release's tag, then Run. The build reads the decisions file from the integration branch and runs the release check again.
 
+## Untested
+
+The `trigger` with release branches and protected branches was printed by `cm pipeline template` and read. No build was started by it on the evaluation server. The run that proves it is a merge into a release branch of a test repository whose pipeline file has that `trigger`, then a build of that branch in the pipeline's list with the reason `individualCI` and the gate step in its log.
+
 ## Check
 
 On the pull request build, the step `Link the pull request to its change` passes, and a build of the integration branch runs the step `Stop the build when the change is not approved`, whose log has the commit's row with `authorized`, then `Decisions:` with the file's name, then the branch's policy in effect. `cm pipeline policies` reads each row `present`, and exits 0.
@@ -704,7 +710,7 @@ The step `Write the software bill of materials` ends with no warning. A warning 
 | The pull request build reads the templates' pull request as `unapproved` | The product owner has not approved the Feature yet | Ask the product owner to approve it, then queue the build again |
 | `cm pipeline audit` reads `unit test evidence missing` on a pull request whose evidence item is checked | The item does not contain the settings file's `unit_test_evidence` words, or it still has text in angle brackets with no space in it, such as `<person>` | Have the developer fill in the item. Keep the words of the template's first item, or set the line to the words your template uses |
 | `No commit: pass --commit or set BUILD_SOURCEVERSION` | The command ran outside a build without `--commit` | Add `--commit <sha>` |
-| `Commit <sha> is not on <integration-branch> in the store` | The commit is on another branch, or the id is mistyped. The build of a pull request is on no branch, since its commit is a merge the server makes only to try the pull request | Run the gate in builds of the integration branch |
+| `Commit <sha> is not on <integration-branch> in the store`, or the same with `or on a release branch or a protected branch` | The commit is on a branch the gate does not cover, or the id is mistyped. The build of a pull request is on no branch, since its commit is a merge the server makes only to try the pull request | Run the gate in builds of the integration branch, and of the release branches and protected branches the branching scheme names |
 | `Environment variable CM_TOKEN is not set` | The step has no `env` lines that set `CM_TOKEN` | Add them. See Deployment Gate. |
 | `refused the credential (401)` straight after setup | The pipeline has no `cm-token` variable, so the step sent the variable's name in place of a token | Add the variable. See Deployment Gate. |
 | `Pipeline Artifact Task is not supported in on-premises` | The definition uses `publish:` in place of the build artifact task | Use the `PublishBuildArtifacts@1` task. See Deployment Gate. |

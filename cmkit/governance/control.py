@@ -1,11 +1,13 @@
 """The control change: the day from which the rule governs the integration branch."""
 
+import sqlite3
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.change import listing
 from cmkit.governance.findings import Refused
 from cmkit.record import store
 
@@ -65,9 +67,10 @@ def record_commit(
 ) -> str:
     """Record the commit from which the rule governs the converted integration branch.
 
-    Outcomes: the commit's whole id, recorded unless a dry run; Refused for a prefix shorter
-    than seven characters, a commit the store does not list on the branch, or a prefix that
-    names more than one.
+    Outcomes: the commit's whole id, recorded unless a dry run, in place of the control commit
+    that stands, with each withdrawn one kept; Refused for a prefix shorter than seven
+    characters, a commit the store does not list on the branch, or a prefix that names more
+    than one.
     """
     branch = settings.integration_branch
     if len(commit) < 7:
@@ -88,11 +91,59 @@ def record_commit(
     if not dry_run:
         with store.connect(folder) as db:
             db.execute(
+                "DELETE FROM control_commit WHERE branch = ? AND withdrawn_at IS NULL", (branch,)
+            )
+            db.execute(
                 "INSERT OR REPLACE INTO control_commit (branch, commit_id, decided_by, reason,"
                 " recorded_at, kind, tag, audit, plan) VALUES (?,?,?,?,?,?,?,?,?)",
                 (branch, found[0], by, reason, at, kind, tag or None, audit or None, plan or None),
             )
     return found[0]
+
+
+def withdraw(
+    settings: settings_module.Settings,
+    folder: Path,
+    by: str,
+    reason: str,
+    at: str,
+    dry_run: bool,
+) -> dict[str, Any]:
+    """Mark the branch's control commit withdrawn, keep it, and return it as it stood.
+
+    Outcomes: the control commit or control release with who withdrew it, when, and why, and
+    the branch's converted commits deleted, so each commit reads as before that control,
+    unless a dry run; Refused where the branch has none that stands.
+    """
+    branch = settings.integration_branch
+    held = current_commit(folder, branch)
+    if held is None:
+        raise Refused(f"{branch} has no control commit or control release to withdraw")
+    if not dry_run:
+        with store.connect(folder) as db:
+            db.execute(
+                "UPDATE control_commit SET withdrawn_by = ?, withdrawn_at = ?,"
+                " withdrawn_reason = ? WHERE branch = ? AND withdrawn_at IS NULL",
+                (by, at, reason, branch),
+            )
+            db.execute("DELETE FROM converted_commit WHERE branch = ?", (branch,))
+    return held
+
+
+def withdrawn(folder: Path, branch: str) -> list[dict[str, Any]]:
+    """Return the branch's withdrawn control commits, oldest withdrawal first."""
+    with store.connect(folder) as db:
+        try:
+            rows = db.execute(
+                "SELECT commit_id, COALESCE(kind, 'converted'), COALESCE(tag, ''), withdrawn_by,"
+                " withdrawn_at, withdrawn_reason FROM control_commit WHERE branch = ?"
+                " AND withdrawn_at IS NOT NULL ORDER BY withdrawn_at, recorded_at",
+                (branch,),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
+    names = ("Commit", "Kind", "Tag", "Withdrawn by", "Withdrawn at", "Reason")
+    return [dict(zip(names, (str(v or "") for v in row), strict=True)) for row in rows]
 
 
 def record_tag(
@@ -124,23 +175,19 @@ def record_tag(
 
 
 def current_commit(folder: Path, branch: str) -> dict[str, Any] | None:
-    """Return the control commit recorded for the branch, or None."""
+    """Return the control commit that stands for the branch, or None."""
     with store.connect(folder) as db:
-        row = db.execute(
-            "SELECT branch, commit_id, decided_by, reason, recorded_at,"
-            " COALESCE(kind, 'converted'), COALESCE(tag, ''), COALESCE(audit, ''),"
-            " COALESCE(plan, 'not stated') FROM control_commit WHERE branch = ?",
-            (branch,),
-        ).fetchone()
-    names = [
-        "Branch",
-        "Commit",
-        "Decided by",
-        "Reason",
-        "Recorded at",
-        "Kind",
-        "Tag",
-        "Audit",
-        "Plan",
-    ]
-    return dict(zip(names, row, strict=True)) if row else None
+        held = listing.control_commit(db, branch)
+    if held is None:
+        return None
+    return {
+        "Branch": branch,
+        "Commit": held["commit_id"],
+        "Decided by": held["decided_by"],
+        "Reason": held["reason"],
+        "Recorded at": held["recorded_at"],
+        "Kind": held["kind"],
+        "Tag": held["tag"] or "",
+        "Audit": held["audit"] or "",
+        "Plan": held["plan"] or "not stated",
+    }

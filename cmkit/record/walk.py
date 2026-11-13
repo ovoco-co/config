@@ -299,12 +299,13 @@ def _policy_check(found: Folder) -> State:
 
 def _control(found: Folder) -> State:
     branch = found.settings.integration_branch
-    for table_name, column, form in (
-        ("control_commit", "commit_id", "commit {}"),
-        ("control_change", "controlled_from", "{}"),
+    for table_name, column, form, standing in (
+        ("control_commit", "commit_id", "commit {}", " AND withdrawn_at IS NULL"),
+        ("control_change", "controlled_from", "{}", ""),
     ):
         row = found.rows(
-            f"SELECT {column}, decided_by FROM {table_name} WHERE branch = ?", (branch,)
+            f"SELECT {column}, decided_by FROM {table_name} WHERE branch = ?{standing}",
+            (branch,),
         )
         if row:
             value = str(row[0][0])
