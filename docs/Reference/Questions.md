@@ -64,7 +64,7 @@ Type your own value in place of a name in angle brackets.
 | Question | Command | Page | Reading the answer |
 | --- | --- | --- | --- |
 | Which changes are in the approved state? | `cm status approved` | Status Reports on [Reports](../User-Guide/Reports.md) | One row for a change, oldest approval first. `Approved by` is the person who approved it, and `Days` counts the days since |
-| Which changes are planned for an increment? | `cm status planned --iteration '<iteration-path>'` | Release Audit on [Releases](../User-Guide/Releases.md) | One row for each Bug with no parent, and each Feature with a change request, in the increment or below it, with its state. The command exits 1 when the increment plans no change |
+| Which changes are planned for an increment? | `cm status planned --iteration '<iteration-path>'` | Release Audit on [Releases](../User-Guide/Releases.md) | One row for each Feature, and each Bug with no parent, in the increment or below it, with its state. The command exits 1 when the increment plans no change |
 | Which changes of an increment are in the approved state? | `cm status approved --iteration '<iteration-path>'` | Status Reports on [Reports](../User-Guide/Reports.md) | One row for an approved change in the increment or below it, oldest approval first |
 | Which state is each change in, and for how long? | `cm status changes` | Status Reports on [Reports](../User-Guide/Reports.md) | The `State` and `Days` columns. A blank `Approved by` column means the change has no approval that stands |
 | Which changes wait on approval? | `cm status changes --state <state>` | Status Reports on [Reports](../User-Guide/Reports.md) | Give the state a change starts in. A row is a change in that state |

@@ -25,7 +25,7 @@ def test_no_arguments_and_help_list_the_commands_and_version_prints(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     code, out, _ = run([], capsys)
-    assert code == 0
+    assert code == 2
     assert "record" in out and "create" in out and "status" in out
     with pytest.raises(SystemExit) as stop:
         cli.main(["--help"])

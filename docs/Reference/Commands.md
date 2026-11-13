@@ -27,8 +27,9 @@ A command exits 2 with a message when the settings file is missing or has a faul
 | `could not be read as a CSV file` | A sheet has a quotation mark with no partner in a long file | Find the cell and correct it |
 | `has a cell that runs over a line end` | A sheet has a quotation mark with no partner, so the reader took the lines after it as one cell | Find the cell and correct it |
 | `The load is done, but its report file could not be written` | The load wrote the store, and the copy of its report under `output/reports` could not be made | Read the report on the screen, and correct the folder's permissions |
+| `The report file could not be written, so the load wrote nothing` | `cm install expect` could not save its report under `output/reports`, and left the store as it was | Correct the folder's permissions, and load the sheet again |
 
-`cm` alone prints the help and exits 0. A module with no verb after it, such as `cm record`, is a usage fault and exits 2.
+`cm` alone prints the help, then `cm needs a command, such as cm record status` on standard error, and exits 2. A module with no verb after it, such as `cm record`, is a usage fault and exits 2 too. `cm --help` prints the help and exits 0.
 
 ## Record
 
@@ -377,7 +378,7 @@ It returns these exit codes.
 
 ### `cm status planned --iteration <iteration-path>`
 
-It prints the changes planned for an iteration and writes them as a CSV file: each Bug with no parent, and each Feature with a change request, whose iteration path is the one given or below it, with its state and its iteration path.
+It prints the changes planned for an iteration and writes them as a CSV file: each Feature, and each Bug with no parent, whose iteration path is the one given or below it, with its state and its iteration path.
 
 It returns these exit codes.
 
@@ -609,7 +610,7 @@ It returns these exit codes.
 
 It judges the commits a release adds on the integration branch of the repository its tag is in. See Code Repositories Section on [Settings File](Settings-File.md). A commit not on that branch reads `off branch`. Writes an evidence file and a release audit record. [Reports](Reports.md) says under Release Audit where the audit names the repository. `--since <earlier-tag>` names the release to compare with.
 
-With `--iteration <iteration-path>`, it also compares the release with the changes planned for that iteration: each Bug with no parent, and each Feature with a change request, whose iteration path is the one given or below it. A `Plan:` line names each planned change that no release up to the tag delivers, and each change this release is the first to deliver that the iteration did not plan. The result stays the `pass` or `fail` of the commits. A `Plan:` line makes the command exit 1 and goes to the evidence file. `cm governance findings` does not list the `Plan:` lines, so the chief engineer reads them at the baseline audit.
+With `--iteration <iteration-path>`, it also compares the release with the changes planned for that iteration: each Feature, and each Bug with no parent, whose iteration path is the one given or below it. A `Plan:` line names each planned change that no release up to the tag delivers, and each change this release is the first to deliver that the iteration did not plan. The result stays the `pass` or `fail` of the commits. A `Plan:` line makes the command exit 1 and goes to the evidence file. `cm governance findings` does not list the `Plan:` lines, so the chief engineer reads them at the baseline audit.
 
 It returns these exit codes.
 
@@ -777,7 +778,7 @@ It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 1 when the report names a skipped row.
-- Exit 2 for a missing file or column.
+- Exit 2 for a missing file or column, or when the report file under `output/reports` cannot be written. The store is then unchanged.
 
 ### `cm install report <table-file>`
 

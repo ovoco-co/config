@@ -22,18 +22,35 @@ def _ready(settings: settings_module.Settings) -> None:
 def expect(
     settings: settings_module.Settings, file: str, dry_run: bool, as_json: bool
 ) -> tuple[int, str]:
-    """Load the sheet of what each site system should run; exit 1 when a row was skipped."""
+    """Load the sheet of what each site system should run, with its report file.
+
+    Outcomes: exit 0 with the store and the report file written; exit 1 when a row was skipped,
+    with neither written; Failure where the report file cannot be written, with the store as
+    it was.
+    """
+    kept: list[Path] = []
+
+    def keep(report: expected.Report) -> None:
+        """Write the load's report file, or raise Failure where it cannot be written."""
+        try:
+            kept.append(output.report_path(settings.output_folder, report.loader, report.started))
+            kept[-1].write_text(json.dumps(asdict(report), indent=2))
+        except OSError as error:
+            raise Failure(
+                f"The report file could not be written, so the load wrote nothing: {error}"
+            ) from error
+
     try:
         _ready(settings)
         output.ready(settings.output_folder, dry_run)
-        report = expected.load(settings, Path(file), settings.folder, dry_run)
-    except FAULTS as error:
-        raise Failure(str(error)) from error
-    body = json.dumps(asdict(report), indent=2)
-    note = ""
-    if not dry_run and not report.skipped:
-        note = output.keep(settings.output_folder, report.loader, report.started, body)
-    shown = body if as_json else output.with_note(expected.text(report), note)
+        report = expected.load(settings, Path(file), settings.folder, dry_run, keep)
+    except BaseException as error:
+        for path in kept:
+            path.unlink(missing_ok=True)
+        if isinstance(error, FAULTS):
+            raise Failure(str(error)) from error
+        raise
+    shown = json.dumps(asdict(report), indent=2) if as_json else expected.text(report)
     return (1 if report.flagged() else 0), shown
 
 

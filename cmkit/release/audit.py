@@ -219,15 +219,9 @@ def against(
         for pr in (prs[i] for i in tied if prs[i].status == "completed"):
             for change in rule.changes_of(pr, items, kinds):
                 commits.setdefault(change, set()).add(commit_id)
-    numbers = {
-        int(feature)
-        for (feature,) in db.execute(
-            "SELECT feature_id FROM change_request WHERE feature_id IS NOT NULL"
-        )
-    }
     paths = changes.iterations(db)
     changes.known(paths, iteration)
-    planned = changes.planned_changes(items, dict.fromkeys(numbers, ""), paths, iteration, kinds)
+    planned = changes.planned_changes(items, paths, iteration, kinds)
     late = [c for c in planned if not commits.get(c, set()) & reach[tag]]
     unplanned = sorted(
         c

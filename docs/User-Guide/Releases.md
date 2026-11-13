@@ -599,14 +599,16 @@ Bash:
 cm release audit <tag> --iteration '<iteration-path>'
 ```
 
-The increment's planned changes are the changes whose iteration path is the one given, or one below it. A Bug with no parent counts by its path alone. A Feature counts where `cm intake create` made it for a change request. See Change Request Export on [Change Requests](Change-Requests.md). The audit names a delivered change `delivered, not planned` in two cases.
+The increment's planned changes are the changes whose iteration path is the one given, or one below it. A Feature and a Bug with no parent each count by their path alone. A Feature made by hand on the server, with no change request, counts like one `cm intake create` made. See Change Request Export on [Change Requests](Change-Requests.md). The audit names a delivered change `delivered, not planned` in two cases.
 
 | Case | Cause |
 | --- | --- |
 | A Feature `cm intake create` made, still in the project's own iteration | The command gives the Feature the project's iteration. The person who plans the increment moves it into the increment's iteration on the server |
-| A Feature made by hand on the server, in any iteration | It has no change request, so the audit does not count it as planned |
+| A Feature or a Bug in another iteration, or in none | The plan has the changes of the iteration you gave. The person who plans the increment gives the change the increment's iteration on the server |
 
 A `Plan:` line names a planned change that no release up to this one delivers, or a change this release delivers for the first time that the increment did not plan. A `Plan:` line leaves the result as the commits make it, and makes the command exit 1. `cm governance findings` does not list the `Plan:` lines, so give them to the chief engineer with the findings. See Baseline Audit. `cm status planned --iteration '<iteration-path>'` lists the planned changes themselves.
+
+The plan is the whole iteration's. Where the project has several repositories, a Feature planned for another repository's release reads `planned, not delivered` in this audit.
 
 A release with no finding reads `Result: pass`, and `cm release audit` exits 0. A release with a finding reads `fail`, also after the chief engineer accepts the finding with `cm governance accept`. Whether such a release may ship is what `cm governance findings` says. See Baseline Audit. A commit accepted on the branch with `cm governance settle` reads `accepted`, and the audit passes it. The command exits 1 when a commit has one of the statuses in this table, and with `--iteration` when a `Plan:` line is present.
 
@@ -1185,11 +1187,11 @@ Tag                                Type         Commit    Tagged by  Tagged at  
 Release-Route-Planner-2.4.0-ER-B1  Engineering  e53e2ee9  cm-build   2026-11-11T15:58:54Z  47       Release-2.3.0-FR-B1
 ```
 
-`cm release audit Release-Route-Planner-2.4.0-ER-B1 --iteration 'CM-System\PI 26.4'` showed a row for each of the release's ten commits, each `authorized`. Seven of its Features were made by hand on the server, so the audit showed a `Plan:` line for each and exited 1.
+`cm release audit Release-Route-Planner-2.4.0-ER-B1 --iteration 'CM-System\PI 26.4'` showed a row for each of the release's ten commits, each `authorized`. Its Features were made by hand on the server, and the audit counted each as planned. Eleven other Features of the increment were in no release of `Route-Planner`, so the audit showed a `Plan:` line for each and exited 1.
 
 ```text
-Release Release-Route-Planner-2.4.0-ER-B1 in Route-Planner since Release-2.3.0-FR-B1, as of 2026-11-11T15:59:09Z
-Plan: delivered, not planned: 2927
+Release Release-Route-Planner-2.4.0-ER-B1 in Route-Planner since Release-2.3.0-FR-B1, as of 2026-11-11T15:59:25Z
+Plan: planned, not delivered: 2929
 Result: pass; commits 10, flagged 0, off branch 0
 ```
 

@@ -40,7 +40,7 @@ def json_of(
     return code, json.loads(capsys.readouterr().out)
 
 
-def test_the_planned_changes_are_each_feature_with_a_change_request_and_each_bug_with_its_state(
+def test_the_planned_changes_are_each_feature_and_each_parentless_bug_with_its_state(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     loaded(tmp_path, tags=True)

@@ -220,6 +220,7 @@ cm install compare --all
 | `Skipped: line 4 (no Release)`, or another line and column | That row has an empty cell in that column | Fill in the cell |
 | `Skipped: line 5 (North / Planner 1 is on line 2 already)` | A second row names the same site system | Delete one of the rows |
 | `Skipped: line 1 (the sheet has no rows)` | The sheet has its column names and no site system | Add the rows, or take the sheet from the exchange again |
+| `The report file could not be written, so the load wrote nothing` | The kit could not save the load's report under `output/reports`, so it left the store as it was | Correct the folder's permissions, and load the sheet again |
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |
 | `No file: <table-file>` | The path is wrong | Correct the path in the command |
 | `<table-file> has no Media column`, or another column | The first row of the table lacks that column name | Add the column name |

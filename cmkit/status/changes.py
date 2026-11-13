@@ -170,10 +170,10 @@ def iterations(db: Any) -> dict[int, str | None]:
 def planned(settings: settings_module.Settings, folder: Path, iteration: str) -> Report:
     """Return the changes planned for the iteration, in id order.
 
-    Outcomes: a change under the iteration that is a Bug, or a Feature with a change request,
-    has a row; a Feature with no change request, a change under another iteration, and a work
-    item with no iteration path have none; UnknownIteration where no work item is in the
-    iteration; NoLoad with no work-items load.
+    Outcomes: a change under the iteration has a row, with its change request's number where
+    it has one; a change under another iteration, work under a change, and a work item with no
+    iteration path have none; UnknownIteration where no work item is in the iteration; NoLoad
+    with no work-items load.
     """
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
@@ -187,7 +187,7 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
             )
         }
     report = Report(as_of, LOAD)
-    for change in planned_changes(items, numbers, paths, iteration, settings.change_types):
+    for change in planned_changes(items, paths, iteration, settings.change_types):
         kind, _, state = items[change]
         report.rows.append(
             {
@@ -203,19 +203,13 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
 
 
 def planned_changes(
-    items: rule.Items,
-    numbers: dict[int, str],
-    paths: dict[int, str | None],
-    iteration: str,
-    kinds: Sequence[str],
+    items: rule.Items, paths: dict[int, str | None], iteration: str, kinds: Sequence[str]
 ) -> list[int]:
     """Return the ids of the changes planned for the iteration, in id order."""
     return [
         change
         for change in sorted(items)
-        if rule.walk(change, items, kinds) == change
-        and under(paths.get(change), iteration)
-        and (items[change][0] == rule.BUG or change in numbers)
+        if rule.walk(change, items, kinds) == change and under(paths.get(change), iteration)
     ]
 
 

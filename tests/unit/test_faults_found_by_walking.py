@@ -693,7 +693,7 @@ def test_a_module_with_no_verb_is_a_usage_error(capsys: pytest.CaptureFixture[st
     with pytest.raises(SystemExit) as stop:
         cli.main(["record"])
     assert stop.value.code == 2
-    assert cli.main([]) == 0
+    assert cli.main([]) == 2
 
 
 def test_a_load_checks_it_can_write_its_report_before_it_writes_the_store(
@@ -980,15 +980,17 @@ def test_a_load_that_cannot_keep_its_report_file_still_reports_and_says_so(
     import os
 
     base = folder(tmp_path)
-    (tmp_path / "s.csv").write_text("Site,System,Release,Updates\nNorth,P1,R1,\n")
+    (tmp_path / "t.csv").write_text(
+        "Date,Site,System,Release,Updates,Media,Installed By,Case\n2026-10-01,North,P1,R1,,M,Rue,\n"
+    )
     reports = tmp_path / "output" / "reports"
     reports.mkdir(parents=True)
     os.chmod(reports, 0o555)
     try:
-        code, out, _ = run([*base, "install", "expect", str(tmp_path / "s.csv")], capsys)
+        code, out, _ = run([*base, "install", "report", str(tmp_path / "t.csv")], capsys)
     finally:
         os.chmod(reports, 0o755)
-    assert code == 0 and "Added: North / P1" in out
+    assert code == 0 and "Read: 1" in out
     assert "its report file could not be written" in out
 
 

@@ -220,13 +220,13 @@ def test_a_path_is_not_under_a_sibling_that_starts_with_the_same_letters() -> No
     assert not changes.under(None, INCREMENT)
 
 
-def test_the_planned_changes_are_the_features_with_a_change_request_and_the_bugs_under_it(
+def test_the_planned_changes_are_the_features_and_the_parentless_bugs_under_the_iteration(
     tmp_path: Path,
 ) -> None:
     s = loaded(tmp_path)
     planned_store(tmp_path)
     report = changes.planned(s, tmp_path, INCREMENT)
-    assert [r["Change"] for r in report.rows] == [217, 222, 223]
+    assert [r["Change"] for r in report.rows] == [217, 218, 222, 223]
     assert (
         list(report.rows[0])
         == changes.PLANNED_COLUMNS
@@ -239,7 +239,7 @@ def test_the_planned_changes_are_the_features_with_a_change_request_and_the_bugs
             "Iteration",
         ]
     )
-    assert report.rows[0]["Change request"] == "CR-1"
+    assert [r["Change request"] for r in report.rows] == ["CR-1", "", "", "CR-2"]
 
 
 def test_a_work_item_with_no_iteration_path_is_planned_for_no_iteration(tmp_path: Path) -> None:
@@ -258,7 +258,7 @@ def test_status_planned_lists_the_iterations_planned_changes_and_writes_its_file
     argv = ["--workspace", str(tmp_path), "--json", "status", "planned", "--iteration", INCREMENT]
     assert cli.main(argv) == 0
     data = json.loads(capsys.readouterr().out)
-    assert [r["Change"] for r in data["rows"]] == [217, 222, 223]
+    assert [r["Change"] for r in data["rows"]] == [217, 218, 222, 223]
     assert Path(data["file"]).name.startswith("status-planned-")
 
 
@@ -269,11 +269,10 @@ def test_status_planned_for_an_iteration_with_no_planned_change_exits_1(
 
     loaded(tmp_path)
     planned_store(tmp_path)
-    argv = ["--workspace", str(tmp_path), "status", "planned", "--iteration", "Example-Project"]
+    sprint = "Example-Project\\Sprint 9"
+    argv = ["--workspace", str(tmp_path), "status", "planned", "--iteration", sprint]
     with store.connect(tmp_path) as db:
-        db.execute("DELETE FROM change_request")
-        db.execute("UPDATE work_item SET iteration_path = 'Example-Project' WHERE id = 218")
-        db.execute("UPDATE work_item SET iteration_path = NULL WHERE id = 222")
+        db.execute("UPDATE work_item SET iteration_path = ? WHERE id = 220", (sprint,))
         db.commit()
     assert cli.main(argv) == 1
 

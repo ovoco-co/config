@@ -435,7 +435,7 @@ The change status, approved changes, planned changes, and peer review reports sh
 
 ## Planned Changes Report
 
-`cm status planned --iteration <iteration-path>` prints one row for each change planned for the iteration, in order of id. A planned change is a Bug with no parent, or a Feature with a change request, whose iteration path is the one given or below it. Its columns are `Change`, `Type`, `Title`, `Change request`, and `State`, with the meanings above, and `Iteration`, the change's iteration path.
+`cm status planned --iteration <iteration-path>` prints one row for each change planned for the iteration, in order of id. A planned change is a Feature, or a Bug with no parent, whose iteration path is the one given or below it. `Change request` is empty for a change with no change request. Its columns are `Change`, `Type`, `Title`, `Change request`, and `State`, with the meanings above, and `Iteration`, the change's iteration path.
 
 ## Design Documents Report
 
@@ -1068,7 +1068,7 @@ With `--json` the record prints the tag, the source, and what the file states, a
 
 ## Expected Load Report
 
-`cm install expect` prints this report.
+`cm install expect` prints this report, and saves it under `output/reports` before it writes the store. Where it cannot save the file, it leaves the store as it was and exits 2.
 
 | Line | Meaning |
 | --- | --- |

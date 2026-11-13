@@ -1,6 +1,7 @@
 """Load the sheet of what each site system should run."""
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -70,11 +71,18 @@ def text(report: Report) -> str:
     return "\n".join(lines)
 
 
-def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Report:
+def load(
+    settings: settings_module.Settings,
+    path: Path,
+    folder: Path,
+    dry_run: bool,
+    keep: Callable[[Report], None] | None = None,
+) -> Report:
     """Make the site_expected rows equal to the sheet's valid rows.
 
     Outcomes per row: added, changed, unchanged, or skipped with a reason; a stored site system
-    the sheet lacks is removed.
+    the sheet lacks is removed. A load that writes the store calls keep with its report first,
+    and writes nothing where keep raises.
     """
     started = now()
     rows = sheet.read(path, COLUMNS)
@@ -138,5 +146,11 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
             "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
             (LOADER, started, report.finished, json.dumps(counts)),
         )
+        if keep is not None:
+            try:
+                keep(report)
+            except BaseException:
+                db.rollback()
+                raise
         db.commit()
     return report

@@ -2036,7 +2036,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.noun or not args.verb:
         parser.print_help()
-        return 0
+        print("cm needs a command, such as cm record status", file=sys.stderr)
+        return 2
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
