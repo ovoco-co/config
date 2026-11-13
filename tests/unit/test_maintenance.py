@@ -225,3 +225,20 @@ def test_the_release_status_names_the_branch_the_tags_commit_is_on(tmp_path: Pat
     by = {r["Check"]: r for r in shipping.status(settings, tmp_path, MAINTENANCE)}
     assert (by["Branch"]["State"], by["Branch"]["Detail"]) == ("side", "off branch")
     assert not shipping.blocked([by["Branch"]])
+
+
+def test_a_release_item_that_fits_the_integration_branch_leaves_it_the_integration_branch(
+    tmp_path: Path,
+) -> None:
+    reader = FakeReader()
+    lines = '[branching]\nrelease_branches = ["test", "release/*", "Dev*"]\n'
+    settings = released(tmp_path, reader, lines, "release/1.0")
+    final = audit.rows(settings, tmp_path, FINAL, None)
+    assert final.commits == len(reader.code_commits)
+    assert audit.NOT_MERGED_BACK not in [r["Status"] for r in final.rows]
+    reader.code_pull_requests.append(pull(reader, 802, "release/1.0", "DevMaster"))
+    reader.code_links["802"] = ["216"]
+    read = load_code.load(settings, reader, tmp_path, dry_run=False).read
+    assert "commit on DevMaster" not in read
+    [row] = audit.rows(settings, tmp_path, MAINTENANCE, None).rows
+    assert row["Status"] == "authorized"

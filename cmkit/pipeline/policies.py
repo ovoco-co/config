@@ -397,8 +397,9 @@ def check(
     """Read the project's policies once and compare each repository's branch with the statement.
 
     Outcomes: the rows of each repository in the settings file's order, with each absent policy
-    added where a writer is given; NoBranch where a repository has no branch of its integration
-    branch's name.
+    added where a writer is given; a required reviewer whose branches line names a protected
+    integration branch is among that branch's rows; NoBranch where a repository has no branch
+    of its integration branch's name.
     """
     stated_policies = settings.require_policies()
     _, project = settings.require_work_tracking()
@@ -440,6 +441,8 @@ def check(
             )
             found.append(_branch(policy, names))
         wanted = stated(stated_policies, repository)
+        if branch in branching.of(settings, repository).protected:
+            wanted += protecting(stated_policies, branch)[2:]
         compared = compare(repository, wanted, found)
         if writer is not None:
             compared = add(project, wanted, compared, repository_id, branch, writer)

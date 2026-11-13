@@ -456,3 +456,29 @@ def test_a_reviewers_branch_that_is_not_protected_is_refused_naming_it(
         "Settings file policies.required_reviewers names the branch test for Build Engineers,"
         " which no repository's branching scheme protects" in out
     )
+
+
+def test_a_reviewer_whose_branches_line_names_the_integration_branch_is_checked_on_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def prepare(reader: FakeReader) -> None:
+        reviewers_as_stated(reader)
+        for policy in reader.policies:
+            if policy["type"]["displayName"] == "Required reviewers":
+                policy["settings"]["scope"][0]["refName"] = "refs/heads/other"
+
+    FakeClient.prepare = prepare
+    reviewer = '[[policies.required_reviewers]]\ngroup = "Example-Project Team"\n'
+    lines = (
+        POLICIES
+        + '[branching]\nprotected_branches = ["DevMaster"]\n\n'
+        + reviewer
+        + 'branches = ["DevMaster"]\n'
+    )
+    code, out = run(tmp_path, lines, capsys)
+    assert code == 1
+    assert "absent" in row(out, "Required reviewers Example-Project Team")
+    code, out = write(tmp_path, lines, capsys)
+    assert "added" in row(out, "Required reviewers Example-Project Team")
+    [made] = created()
+    assert made["settings"]["scope"][0]["refName"] == "refs/heads/DevMaster"

@@ -89,8 +89,9 @@ def rows(
 
     Outcomes: the Change rule's status for a commit on the integration branch of the tag's
     repository, the code section's for a tag stored with no repository, with that branch's
-    control and acceptances; off branch for a commit not on that branch; UnknownRepository for
-    a repository the settings file does not name; NoCommits for a branch with no commit stored.
+    control and acceptances and that repository's approvers; off branch for a commit not on
+    that branch; UnknownRepository for a repository the settings file does not name; NoCommits
+    for a branch with no commit stored.
     """
     settings.require_repository()
     with store.connect(folder) as db:
@@ -104,6 +105,7 @@ def rows(
                 f"The tag {tag} is in {repository}, which the settings file does not name;"
                 " name it under code.repositories"
             )
+        settings = settings.as_code(repository)
         on_branch = db.execute(
             'SELECT id, author, author_date FROM "commit"'
             " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC, id",

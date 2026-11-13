@@ -4,10 +4,13 @@ Bring the kits and ATC up to a later version. On Alpha you build the new wheels 
 
 A later version of a kit has a later number, so `cm --version` and `cmdb --version` tell an earlier install from a later one. A wheel built again at the same number keeps that number, so each install forces the wheel in the folder in place of the one installed. A later kit can also need a package the earlier one did not, as cm-kit and CMDB-kit came to need `pyOpenSSL` for the encrypted connection to SQL Server. So each wheel folder gets the packages downloaded again, and each install is two commands: the first puts the new kit in, and the second adds each package the environment lacks.
 
+Later additions can also have a pipeline definition with other steps. A build installs the newest additions wheel its folder has, and runs the steps of the pipeline file in its repository. A file with a step the later additions lack fails each build from the moment the later wheel is in the agent's folder. So a repository gets the later definition first, and its wheel folder gets the later wheel after. ATC Pipeline, at the end of this page, has the steps, and Test Area Trial, System Install, and Bravo each say when to do them.
+
 ## Before You Begin
 
 - The clones from [Computer](../Installation/Computer.md), the test area from [Test Area](../Installation/Test-Area.md), and a terminal set up for the kits. See [Workspaces](../Installation/Workspaces.md).
 - `<test-wheel-folder>` and `<test-atc-wheel-folder>` are the test area's wheel folders, and `<wheel-folder>`, `<cmdb-wheel-folder>`, and `<atc-wheel-folder>` the system's. Read this page in the system's filled copy, since the test area's copy names the test folders under the system's names.
+- A product owner to approve a Feature for each repository with ATC, and a second person to approve its pull request, where the additions changed. See [Pipelines](../Configuration/Pipelines.md).
 
 ## Clones
 
@@ -77,12 +80,15 @@ Each build ends with `Successfully built`, and the kit's name. The download ends
 
 ### ATC And Additions
 
-Where ATC's build changed, which Clones shows, make ATC's wheel folder again, into `<test-atc-wheel-folder>`. See [Kits](../Installation/Kits.md), under ATC Wheel Folder. Where only the additions changed, build the new additions wheel into the test folder, in place of the earlier one, since a build installs the newest additions wheel its folder has.
+Where ATC's build changed, which Clones shows, make ATC's wheel folder again, into `<test-atc-wheel-folder>`. See [Kits](../Installation/Kits.md), under ATC Wheel Folder. Where only the additions changed, build the later additions wheel into the test folder, in place of the earlier one.
+
+The first delete takes out what an earlier build left in the clone, the folders `lab\build` and `lab\atc_additions.egg-info`. Git ignores both, so a pull leaves them as they were. A build that finds them puts their files into the wheel, a module the later source no longer has among them. The second delete takes the earlier additions wheel out of the test folder.
 
 PowerShell:
 
 ```powershell
 cd <additions-clone>
+Remove-Item -Recurse -Force lab\build, lab\atc_additions.egg-info -ErrorAction SilentlyContinue
 Remove-Item <test-atc-wheel-folder>\atc_additions-*.whl
 py -m pip wheel --no-deps -w <test-atc-wheel-folder> ./lab
 ```
@@ -91,19 +97,18 @@ Bash:
 
 ```bash
 cd <additions-clone>
+rm -rf lab/build lab/atc_additions.egg-info
 rm <test-atc-wheel-folder>/atc_additions-*.whl
 py -m pip wheel --no-deps -w <test-atc-wheel-folder> ./lab
 ```
 
-The last line starts with `Successfully built`.
+The deletes show no line. The last line starts with `Successfully built`, then the additions' name. The test folder then has one additions wheel, the later one.
 
 ## Test Area Trial
 
-### Test Builds
-
 Do this on Alpha.
 
-Put the new kit wheel in the test area's folder, then run each of the test project's pipelines on its integration branch: open the test project, then Pipelines, a pipeline, Run pipeline, and Run.
+Put the later kit wheel in the test area's folder. The later additions wheel is there since ATC And Additions.
 
 PowerShell:
 
@@ -117,15 +122,35 @@ Bash:
 cp -f <kit-repository>/dist/cm_kit-*.whl <test-wheel-folder>/
 ```
 
-Open each run's step `Install the kit from the wheel folder`, or for ATC `Install ATC and the additions package`. Its log starts `Looking in links:` with the test area's folder, and names the new wheel. A build makes a new environment each time, so it installs the kit with each package the kit needs from that folder, and a folder that lacks one stops the build at this step. Each run passes. A run stopped at `Stop the build when the change is not approved` is the gate's verdict on a commit, after the new wheel installed. A run that fails at the install step, or at a step of ATC, is a fault of the new wheels: keep them out of the system's folders, and take the log to the pipeline engineer.
+The command shows no line.
 
 ### Test Project's ATC Pipeline
 
-Where the additions changed, the definition's steps can change too, so move the test project's ATC pipeline to the new definition in the test project's clone. See ATC Pipeline below. The system's ATC pipeline is on Bravo, which moves after its wheels arrive.
+Do this where the additions changed, before a test build runs. Bring the later definition into each repository whose ATC pipeline installs from `<test-atc-wheel-folder>`. That is the test project's repository, and each repository of another project that names the test area's folders. See ATC Pipeline below. Its install command reads `<test-atc-wheel-folder>`, since the later wheel is in that folder alone.
+
+The pull request's build is the trial of the later wheels with the later definition. Read its log under Test Builds before you complete the pull request. Until the pull request completes, a build of that repository on the earlier definition can fail at a step the later additions lack. That is a fault of the definition, which the pull request corrects.
+
+### Test Builds
+
+Run each other pipeline of the test project on its integration branch. Open the test project, then Pipelines, a pipeline, Run pipeline, and Run. After the ATC pipeline's pull request completes, the server starts a build of the integration branch by itself.
+
+Open each run's step `Install the kit from the wheel folder`, and for ATC also `Install ATC and the additions package`. Its log starts `Looking in links:` with the test area's folder, and names the later wheel. The ATC step's log also has a line that ends with `ATC Version:` and your build's version. A build makes a new environment each time, so it installs the kit with each package the kit needs from that folder, and a folder that lacks one stops the build at this step. Each run passes.
+
+Where a run fails, the step it failed at says whose fault it is.
+
+| The run failed at | Fault | What to do |
+| --- | --- | --- |
+| `Stop the build when the change is not approved` | None of the wheels. The gate judged the commit, after the later wheel installed | Read the gate's log. For the build after the definition's pull request, see Feature Approval under ATC Pipeline |
+| A step the later definition lacks, such as `Link the pull request to its Feature` | The repository's pipeline file is the earlier definition | Bring the later definition into the repository. See ATC Pipeline. The wheels are not at fault |
+| An install step, or a step of ATC that the later definition has, in a repository on the later definition | The later wheels | Keep them out of the system's folders, and take the log to the pipeline engineer |
+
+To tell the second row from the third, look for the failed step's name in the later definition, the file `pipeline\azure-pipelines-atc-windows.yml` of the installed additions. Definition under ATC Pipeline prints its folder.
 
 ## System Install
 
 Do this on Alpha.
+
+Where the additions changed, first bring the later definition into each of the system's repositories that Alpha's agent builds with ATC. See Repositories To Move under ATC Pipeline, below. Those pull requests build with the earlier additions, which the system's folder still has, and each passes on the later definition. Copy the wheels only after each such repository's integration branch has the later definition.
 
 After the test builds pass, copy the tried wheels to the system's wheel folders, which the agent installs from, and install the kits over the earlier ones in your environments. The first line copies the kit's wheel and the packages' wheels together. CMDB-kit's folder gets the same packages by a download. For each kit, the first install command puts the new wheel in place of the earlier one and leaves the other packages alone. The second reads what the new kit needs and installs each package the environment lacks, from the same folder.
 
@@ -155,13 +180,25 @@ cp -f <test-atc-wheel-folder>/*.whl <atc-wheel-folder>/
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
 ```
 
-Each first install ends with `Successfully installed` and the kit's name with its version. Each second install ends with `Successfully installed` and the packages it added, or prints `Requirement already satisfied` for each one where the environment lacked none. Where ATC changed, install it again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). The system's next build installs the new kit from `<wheel-folder>`.
+Each first install ends with `Successfully installed` and the kit's name with its version. Each second install ends with `Successfully installed` and the packages it added, or prints `Requirement already satisfied` for each one where the environment lacked none. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). Where only the additions changed, `<atc-env>` has the later additions since Definition under ATC Pipeline.
+
+The system's folders keep the earlier wheels beside the later ones. Leave them there. An install by the kit's name takes the wheel with the highest version, and a build's install step does the same for the kit and for the additions.
+
+### System Builds
+
+Queue one build of each of the system's repositories on its integration branch. Open the project, then Pipelines, the repository's pipeline, Run pipeline, and Run. Each build's step `Install the kit from the wheel folder` reads `Looking in links:` with `<wheel-folder>` and names the later kit wheel. For a repository with ATC, the step `Install ATC and the additions package` names the later additions wheel. Each build passes.
+
+### Filled Manual
+
+Fill the manuals again, so your filled copies have the later pages. See cm-kit Manual and CMDB-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). The kit shows the count of pages and of blocks it filled.
 
 ## Bravo
 
 ### Transfer
 
-Move the tried wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) for how to lay the folder out. See Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, after `cm transfer receive` reads `Result: intact`, copy the folders into place, then fill the manuals again. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). See [Filled Manuals](../Installation/Filled-Manuals.md).
+Move the tried wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) for how to lay the folder out. See Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, wait for `cm transfer receive` to read `Result: intact`. Where the additions changed, bring the later definition into each of Bravo's repositories with ATC before the wheels go into the agent's folders. See ATC Pipeline below. In its install command, type the `atc-wheels` folder of the arrival folder in place of `<test-atc-wheel-folder>`. Where that folder has more than one additions wheel, type the name of the later wheel's file in place of `atc_additions-*.whl`.
+
+Then copy the folders into place, and fill the manuals again. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ### Install
 
@@ -187,7 +224,7 @@ Bash:
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
 ```
 
-Each first install ends with `Successfully installed` and the kit's name with its version. Where ATC's build or the additions changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). The agent's next build installs them for the pipeline, since its install step finds wheels it has not installed.
+Each first install ends with `Successfully installed` and the kit's name with its version. Where ATC's build or the additions changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). The agent's next build installs them for the pipeline, since its install step finds wheels it has not installed. Queue one build of each repository on its integration branch, as System Builds above does on Alpha.
 
 ## Store And Tables
 
@@ -211,9 +248,9 @@ cm record create
 cm record status
 ```
 
-The first shows `record.db exists; added`, then the count of record types it added, and of columns where it added any. It shows `record.db exists; nothing changed` when the store has each table and column already. Most commands add a missing table as they start, so the store may have the tables before this step.
+The first shows `record.db exists; added`, then what it added. That is the count of record types where it added any, the count of columns where it added any, or both with `and` between them. Where it added columns alone, the line reads like `record.db exists; added 2 columns`, with no count of record types. It shows `record.db exists; nothing changed` when the store has each table and column already. Most commands add a missing table as they start, so the store may have the tables before this step.
 
-The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables and changes no row.
+The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables and columns and changes no row.
 
 To see the record types and their fields, list them. [Records](../Reference/Records.md) is the same list as a page.
 
@@ -233,6 +270,8 @@ cm record types
 
 A later CMDB-kit can have a model that adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones.
 
+The plan reads the model alone. The script and the check sign in to the database. Where CMDB-kit's workspace signs in with a SQL login, set its password in this terminal first, in `CMDB_PASSWORD`. See CMDB-kit Password on [Tokens](../Installation/Tokens.md).
+
 PowerShell:
 
 ```powershell
@@ -247,7 +286,7 @@ cmdb tables plan
 cmdb tables script
 ```
 
-The plan prints the database with the count of its tables. The script command prints `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. Give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Database](../Configuration/CM-Database.md). Then check the tables.
+The plan prints the database with the count of its tables. The script command prints `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the later model, and the file has no statement to run. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Database](../Configuration/CM-Database.md). Then check the tables.
 
 PowerShell:
 
@@ -261,50 +300,181 @@ Bash:
 cmdb tables check
 ```
 
-The check prints the database's name and `ready`. Then check the warehouse's tables against the plan, and create what they lack. See Warehouse Tables on CM Database.
+The check prints the database's name and `ready`. Then check the warehouse's tables against the plan, and create what they lack. See Warehouse Tables on CM Database. Where the warehouse signs in with a SQL login, its commands read the password from `CM_WAREHOUSE_PASSWORD`. See Warehouse Settings on CM Database.
 
 ## ATC Pipeline
 
-Do this on Bravo.
+Do this where the additions changed. Do it on Alpha for each repository Alpha's agent builds with ATC, the test project's first, and on Bravo for Bravo's repositories.
 
-Where the additions changed, put the new definition in the repository by a pull request. The pipeline on the server, its variables, and its branch policy stay as they are. Each build installs the newest additions wheel its folder has, so from the moment the new wheel is in the agent's folder, a pull request on the earlier definition builds with the new additions too.
+Put the later definition in the repository by a pull request. The pipeline on the server, its variables, and its branch policy stay as they are.
 
-Make a Feature and a branch named by its id. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). Install the new additions in your ATC environment, so the definition you copy is the new one, then copy it over the pipeline's file, keeping the file's name.
+### Order
+
+Do the work in this order for the repositories of one wheel folder.
+
+| Order | Work | Reason |
+| --- | --- | --- |
+| First | The later definition, in each repository whose builds install from the folder | A definition that only lacks a step runs with the earlier additions too. The pull request's build shows that it does, before the merge |
+| Second | The later wheels, into the folder | No repository's file has a step the later additions lack |
+| Third | One build of each repository on its integration branch | The build installs the later wheels and shows they run |
+
+The test area's folder is the exception. Its later wheel is built into it first, since the pull request's build of the later definition is the trial of that wheel. See Test Area Trial.
+
+### Repositories To Move
+
+Find each repository whose ATC pipeline file is the earlier definition. The kit has no command that reads a pipeline file for the additions' steps. `cm pipeline policies` lists each repository of the settings file with its pipeline and the pipeline's file, so run it to see which repositories have an ATC pipeline. Run it in the system's workspace, and again in the test workspace.
 
 PowerShell:
 
 ```powershell
-<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <atc-wheel-folder>\atc_additions-*.whl).FullName
-$lab = python -c "import lab, os; print(os.path.dirname(lab.__file__))"
-Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" <pipeline-file> -Force
+cm pipeline policies
 ```
 
 Bash:
 
 ```bash
-<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <atc-wheel-folder>/atc_additions-*.whl
-lab=$(python -c "import lab, os; print(os.path.dirname(lab.__file__))")
-cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
+cm pipeline policies
 ```
 
-The install ends with `Successfully installed` and the additions' name. Then make your changes to the copy again, as [ATC](../Configuration/ATC.md) gives under ATC Pipeline on ATC: the `trigger` branch, `agentPool`, `evidenceRoot`, `atcVenv`, `clean: true`, and the kit's steps. Commit it with a message that says what moved, such as `Move the pipeline to additions 0.2.1 (<id>)`, push, and bring it in by a pull request. The pull request's build log of `Install ATC and the additions package` names the new additions wheel and ends a line with `ATC Version:` and your build's version.
+Read the rows named `Gate step`. The `Detail` column names the pipeline of the repository's build policy, then the pipeline's file.
+
+```text
+Repository    Policy     Result   Detail
+<repository>  Gate step  present  <repository> ATC build, /azure-pipelines-atc-windows.yml
+<repository>  Gate step  present  <repository> pull request build, /cm-pipeline.yml
+```
+
+A repository whose file is `cm-pipeline.yml` runs the kit alone and has no step of the additions, so leave it. For each repository with an ATC pipeline file, open the file on the server. Open the project, then Repos, Files, the repository, the integration branch in the branch box, and the file. Look for a step the later definition lacks. The definition of additions before 0.2.7 has the step `Link the pull request to its Feature`, which runs `lab.links`, and the later definitions lack it. A file with that step is one to move.
+
+The command reads the repositories its settings file names. For a project no workspace names, open the project's Pipelines page, and read the file of each pipeline that runs ATC the same way.
+
+A branch made before the move keeps the earlier file until it takes the integration branch in. So tell the developers to merge the integration branch into a branch they build by itself.
+
+### Definition
+
+Make a Feature and a branch named by its id. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). Install the later additions in your ATC environment, so the definition you copy is the later one. Then copy it over the pipeline's file, keeping the file's name. `<pipeline-file>` is that file, such as `azure-pipelines-atc-windows.yml`.
+
+The install reads `<test-atc-wheel-folder>`, the one folder on Alpha that has the later additions wheel before System Install, and has it alone. On Bravo, type the folder Transfer above names in its place. Name the environment's own Python in the second line. With the kits' path line, `python` alone is cm-kit's, which has no additions.
+
+PowerShell:
+
+```powershell
+<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <test-atc-wheel-folder>\atc_additions-*.whl).FullName
+$lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"
+Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" <pipeline-file> -Force
+git diff <pipeline-file>
+```
+
+Bash:
+
+```bash
+<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <test-atc-wheel-folder>/atc_additions-*.whl
+lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
+cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
+git diff <pipeline-file>
+```
+
+The install ends with `Successfully installed` and the additions' name with the later version. The copy shows no line. Do the install once, and the copy in each repository's clone.
+
+`git diff` then compares the copy with the file the branch had. A line that starts with `-` is in the repository's file and not in the copy. Each such line is a change of yours to make again, or part of a step the later additions lack. A line that starts with `+` is the later definition's. `git show HEAD:<pipeline-file>` shows the file the branch had, whole.
+
+### Changes Made Again
+
+Make your changes to the copy again, from the lines `git diff` marks with `-`. Pipeline Values and Test Step under ATC Pipeline on [ATC](../Configuration/ATC.md) give each change. Keep the repository's own value for each.
+
+| Part of the file | Change to make again |
+| --- | --- |
+| The branch names under `trigger` | The repository's integration branch alone, and the comment above them where it names the branch |
+| `agentPool` | The agent pool's name |
+| `evidenceRoot` | The evidence store's path |
+| `atcVenv` | The repository's own folder on the agent |
+| `fetchLfs` | `true` where the repository keeps files with Git Large File Storage |
+| `changeRequestExport` | The repository's folder of change request exports, where its file names one |
+| `CM_WORKSPACE` | The line `CM_WORKSPACE: $(Build.SourcesDirectory)` under `variables` |
+| The `checkout` step | `clean: true` |
+| The kit's install step and link step | Both, before `Validate the configuration`, with the repository's own wheel folder |
+| The gate | Before `Store the evidence in a directory` |
+| The gate's evidence step | At the end of the file |
+| The token variable's name | In each `env` block, where the repository's file names another than `CM_TOKEN` |
+| The test step | The repository's own, before `Build trace metrics, reports, and quality gates` |
+
+Leave out a step the later definition lacks, such as `Link the pull request to its Feature`. Run `git diff <pipeline-file>` again. Each line it now marks is a change of the additions, or part of a step you left out.
+
+### Pull Request
+
+Commit the file with a message that says what moved, such as `Move the pipeline to additions 0.2.8 (<id>)`. Push the branch, and open a pull request into the integration branch. See Pushed Branch and Pull Request on Pipelines.
+
+Where the push prints no line and does not end, press Ctrl+C. The repository's Git Large File Storage hook is waiting to sign in, and the terminal shows no prompt. Push with the token in a header, and with no credential helper. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md) for the line that makes `$pair`.
+
+PowerShell:
+
+```powershell
+git -c http.extraHeader="Authorization: Basic $pair" -c credential.helper= push origin <id>
+```
+
+Bash:
+
+```bash
+git -c http.extraHeader="Authorization: Basic $pair" -c credential.helper= push origin <id>
+```
+
+Git prints the branch it pushed.
+
+The pull request's build log of `Install ATC and the additions package` names the additions wheel it installed, and ends a line with `ATC Version:` and your build's version. In the test area the wheel is the later one. In a system repository moved before its folder has the later wheel, it is the earlier one.
+
+### Feature Approval
+
+Before you complete the pull request, open the Feature and read its State box. It reads the approved state once the approval took. Where it reads another state, such as `New`, the approval did not take, as when the server refuses that state from the account that set it. Have an account the project lets approve a Feature set the state, and read the box again.
+
+A pull request completed before the approval took still merges. The build of the integration branch that follows then fails at `Stop the build when the change is not approved`. Approve the Feature, then queue that build again, and it passes.
 
 ## Examples
 
-On the development computer, cm-kit went from a build that needed `python-tds` alone to one that also needs `pyOpenSSL`, on Python 3.14, with the clones under the lead's own folder and an internet connection.
+On the development computer, cm-kit went from a build that needed `python-tds` alone to one that also needs `pyOpenSSL`, on Python 3.14, with the clones under the lead's own folder and an internet connection. The build of cm-kit's wheel and the download took 13 seconds. The first install command printed `Successfully installed cm-kit` and the kit's version. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`.
+
+In a later run the same computer went from cm-kit 0.1.0 to 0.2.0, took CMDB-kit 0.2.0, and went from additions 0.2.6 to 0.2.8. ATC's build stayed `6.13.0+local.2`, so no ATC wheel was made. The definition of additions 0.2.8 lacks the step `Link the pull request to its Feature`, so each repository with ATC got the later definition. The run was in PowerShell.
 
 | Section | What ran | Time |
 | --- | --- | --- |
-| Kit Wheels | The build of cm-kit's wheel, and the download of the packages into the test area's folder | 13 seconds |
-| System Install | The copy to the system's folder, the two install commands in `C:\cm\env\kit-env`, and the fill of the manual | 16 seconds |
+| Clones | The three pulls, the fetch of ATC's tags, and the two prints | 11 seconds |
+| Kit Wheels | Both builds and the download | 18 seconds |
+| ATC And Additions | The build of the additions wheel | 6 seconds |
+| Definition, under ATC Pipeline | The additions into `C:\cm\env\atc-env` | 2 seconds |
+| Test Project's ATC Pipeline | From the pull request opened to the integration branch's build done, with a build that failed at the gate and its repeat | 338 seconds |
+| Test Project's ATC Pipeline | The same for a repository of a second project that installs from the test area's folders | 179 seconds |
+| ATC Pipeline, before System Install | The Features, the pull requests, and builds 1907 to 1910 of the system's two repositories with ATC | 330 seconds |
+| System Install | The three copies, the download, and the four install commands | 9 seconds |
+| Store And Tables | Both store commands, the record types, the CM tables' plan, script, and check, and the warehouse's plan and script | 8 seconds |
+| System Builds | Builds 1911 to 1914 of the system's four repositories, on one agent | 214 seconds |
 
-The first install command printed `Successfully installed cm-kit` and the kit's version. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`, and `cm record resume` named the next step with its page in the filled copy. The test project's pull request build then ran on its integration branch and passed. Its step `Install the kit from the wheel folder` read `Looking in links: c:\cm-test\kits\cm-wheels` and installed `pyOpenSSL` and the packages it brings from that folder. The ATC wheels were not part of this run, and CMDB-kit was not installed again.
+The commands and the builds took about 19 minutes together, without the reading and the typing.
 
-In a later run, an environment with cm-kit 0.1.0 took the 0.2.0 wheel from its wheel folder, which had both wheels. `cm --version` printed `cm 0.1.0` before. The first install command printed `Successfully installed cm-kit-0.2.0`, and the second printed `Requirement already satisfied` for each package. `cm --version` then printed `cm 0.2.0`.
+The first build of the additions wheel ran without the two deletes of `lab\build` and `lab\atc_additions.egg-info`. Its wheel had `lab/links/__init__.py` and `lab/links/link_change_request.py`, which the source of 0.2.8 lacks. The build after the deletes took 7 seconds, and its wheel has no `lab/links`.
+
+The test project's pull request build, 1902, ran 91 seconds. It installed additions 0.2.8 from `c:\cm-test\kits\atc-wheels` and cm-kit 0.2.0 from `c:\cm-test\kits\cm-wheels`, and printed `ATC Version: 6.13.0+local.2`. The build of the integration branch after the merge, 1903, failed at `Stop the build when the change is not approved`, since the Feature's state was still `New`. The server refused the approved state from the account that set it. Another account approved the Feature, and the build queued again, 1904, passed.
+
+The system's two repositories with ATC got the later definition while their folder had additions 0.2.6. Their pull request builds, 1907 and 1908, and the builds after the merges, 1909 and 1910, passed with 0.2.6. After System Install, builds 1911 and 1912 installed additions 0.2.8 from `c:\cm\kits\atc-wheels` and cm-kit 0.2.0 from `c:\cm\kits\cm-wheels`, and passed. That folder still had the additions wheels 0.2.2 to 0.2.6. Builds 1913 and 1914, of the two repositories that run the kit alone, installed cm-kit 0.2.0 and passed. So no system build ran the earlier definition with the later wheel.
+
+`cm --version` printed `cm 0.1.0` before the install and `cm 0.2.0` after, from a folder with both kit wheels, and `cmdb --version` printed `cmdb 0.2.0`. `cm record create` printed `record.db exists; added 2 columns`, and the rows kept their counts. `cmdb tables plan` printed `CM: 250 tables and 40 link tables in cm`. `cmdb tables script` wrote a file with `0 statements`, and `cmdb tables check` printed `CM: ready`. The workspace signs in with a SQL login, so the script and the check ran with `CMDB_PASSWORD` set.
+
+A push of the definition's branch in the test project printed no line for about 4 minutes, until it was stopped. The push with the header went through.
 
 ## Check
 
-The newest run of each test pipeline passed with the new wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints the same hash twice. `cm --version` and `cmdb --version` each print the kit's new version, and the system's next build installs the new wheel and passes. On Bravo, the transfer reads `intact`, and its next build passes.
+The newest run of each test pipeline passed with the later wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints a line for each kit wheel. The later wheel's line has the same hash in both folders. A folder that keeps an earlier wheel prints a line for that one too.
+
+`cm --version` and `cmdb --version` each print the kit's later version. Where the additions changed, each repository with ATC has the later definition on its integration branch. One build of each of the system's repositories installed the later wheels and passed. On Bravo, the transfer reads `intact`, and one build of each repository passed after the install.
+
+## Untested
+
+The run of the Examples section was in PowerShell on Alpha. These parts were not run.
+
+- The Bash blocks of this page. To prove them, do the upgrade once in Git Bash.
+- The Bravo section, and ATC Pipeline on Bravo from the arrival folder. To prove it, receive a transfer with later additions, move a repository's definition, then copy the folders and queue a build.
+- A build of the earlier definition with the later additions wheel in its folder, which the page says fails at `Link the pull request to its Feature`. To prove it, queue a build of a branch that keeps the earlier file, after System Install.
+- The search for the step in the server's pages under Repositories To Move. The run read each pipeline's file with the server's REST API. To prove it, open a repository's ATC pipeline file on the server as the section says.
+- The advice to merge the integration branch into a branch made before the move. To prove it, merge it into such a branch and queue the branch's build.
+- The fill of the manuals after this run's install. To prove it, fill both manuals and open this page in the filled copy.
 
 ## Troubleshooting
 
@@ -317,7 +487,13 @@ The newest run of each test pipeline passed with the new wheels. `Get-FileHash <
 | `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | See Troubleshooting on [CM Database](../Configuration/CM-Database.md) |
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
 | `No record store`, from `cm record status` | The workspace folder has no store yet | Run `cm record create`, which makes one |
-| `No module named lab.links`, from the step `Link the pull request to its Feature` | The repository's pipeline file is from additions before 0.2.7, which had a link step of their own | Put the later definition in the repository. See ATC Pipeline above |
+| `No module named lab.links`, from the step `Link the pull request to its Feature` | The repository's pipeline file is from additions before 0.2.7, which had a link step of their own | Put the later definition in the repository. See ATC Pipeline above. The wheels are not at fault |
+| `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab`, and the copy then looks for `\pipeline\azure-pipelines-atc-windows.yml` at the top of the drive | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Definition under ATC Pipeline |
+| `git push` prints no line and does not end | The repository's Git Large File Storage hook asks the credential manager to sign in, and the terminal shows no prompt | Press Ctrl+C, and push with the token in a header. See Pull Request under ATC Pipeline |
+| The integration branch's build fails at `Stop the build when the change is not approved`, after the definition's pull request completed | The Feature's approval did not take, and its State box reads another state | Have an account the project lets approve a Feature set the state, then queue the build again. See Feature Approval |
+| `CMDB_PASSWORD is not set`, from `cmdb tables script` or `cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal has no password | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md). `cmdb tables plan` needs none |
+| `CM_WAREHOUSE_PASSWORD is not set`, from a `cm warehouse tables` command | The warehouse signs in with a SQL login, and the terminal has no password | Set it. See Warehouse Settings on [CM Database](../Configuration/CM-Database.md) |
+| `couldn't find remote ref HEAD`, from the fetch of ATC's tags | `<atc-mirror>` is a bundle file or a repository with no `HEAD` | Run `git -C <atc-source> fetch <atc-mirror> "refs/tags/*:refs/tags/*"` |
 | `Could not find a version that satisfies the requirement cm-kit` | The later wheel is missing from the wheel folder | Copy the wheel there, and run the install again |
 | `No matching distribution found for pyOpenSSL`, or for `cryptography` or `cffi`, in a build's install step or in the second install command | The wheel folder lacks that package's wheel, or has it for another Python version | Download the packages into the folder on a computer with the agent's Python version, and run the build or the install again. See Kit Wheels. |
 | `You are trying to use encryption but pyOpenSSL does not work`, from a command that reaches SQL Server with the settings file's `certificate` line | The kit was installed with the first install command alone, so the environment lacks `pyOpenSSL` | Run the second install command of System Install |

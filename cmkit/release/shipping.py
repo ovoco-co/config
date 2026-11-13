@@ -264,8 +264,10 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         ).fetchone()
         tagged = db.execute(
             'SELECT c.branch, t.repository FROM tag t LEFT JOIN "commit" c'
-            " ON c.id = t.commit_id WHERE t.name = ?",
-            (tag,),
+            " ON c.id = t.commit_id"
+            " AND c.repository = COALESCE(NULLIF(t.repository, ''), ?) COLLATE NOCASE"
+            " WHERE t.name = ?",
+            (settings.repository or "", tag),
         ).fetchone()
         on = str((tagged or [""])[0] or "")
         owner = str((tagged or ["", ""])[1] or settings.repository or "")

@@ -225,9 +225,10 @@ def load(
     on a branch, stored there under another repository's name, is written under the repository
     the settings file names for that branch; with more than one repository the counts read are
     named for each; each pull request keeps its last push and its definition of done, and each
-    vote its time and the groups it counted for, a group's own reviewer row left out; with
-    completed_only, an active or abandoned pull request is written from the list with no detail
-    read; a fault on a read leaves the store as it was.
+    vote its time and the groups it counted for, a group's own reviewer row left out; a
+    release branch named outright that the server answers 404 for is counted as fitting no
+    branch, and the load goes on; with completed_only, an active or abandoned pull request is
+    written from the list with no detail read; a fault on a read leaves the store as it was.
     """
     _, project = settings.require_work_tracking()
     settings.require_repository()
@@ -239,20 +240,29 @@ def load(
         pulls = reader.pull_requests(project, repository_id, branch)
         read.append((repository, branch, repository_id, commits, pulls))
     releases = []
-    unfitted: list[str] = []
+    unfitted: list[tuple[str, str]] = []
     for repository, repository_id in [(r, i) for r, _, i, _, _ in read]:
+        fitting_none: list[str] = []
         for release_branch in _release_branches(
-            branching.of(settings, repository), reader, project, repository_id, unfitted
+            branching.of(settings, repository), reader, project, repository_id, fitting_none
         ):
+            try:
+                on_release = reader.commits(project, repository_id, release_branch)
+            except ServerError as error:
+                if " 404 " not in str(error):
+                    raise
+                fitting_none.append(release_branch)
+                continue
             releases.append(
                 (
                     repository,
                     release_branch,
                     repository_id,
-                    reader.commits(project, repository_id, release_branch),
+                    on_release,
                     reader.pull_requests(project, repository_id, release_branch),
                 )
             )
+        unfitted += [(repository, item) for item in fitting_none]
     with store.connect(folder) as db:
         db.execute("BEGIN IMMEDIATE")
         store.rekey(db, "commit", keep=True)
@@ -291,12 +301,7 @@ def load(
             dry_run=dry_run,
             read={
                 **_read_counts(read, reached_each),
-                **{
-                    f"{kind} on {released[1]}": len(released[index])
-                    for released in releases
-                    for kind, index in (("commit", 3), ("pull_request", 4))
-                },
-                **{f"release branch fitting {item}": 0 for item in unfitted},
+                **_release_counts(releases, unfitted),
             },
             new=new,
         )
@@ -320,12 +325,12 @@ def _release_branches(
 ) -> list[str]:
     """Return the release branches the scheme names, each once, in its items' order.
 
-    Outcomes: where no item ends in a star, the items themselves, and the server's branch
-    list is not read; else each branch of the server an item fits, with each item that fits
-    none added to the unfitted list.
+    Outcomes: where no item ends in a star, the items themselves, the integration branch
+    aside, and the server's branch list is not read; else each branch of the server an item
+    fits, with each item that fits none added to the unfitted list.
     """
     if not any(item.endswith("*") for item in scheme.release):
-        return list(scheme.release)
+        return scheme.release_branches(())
     listed = reader.branch_names(project, repository_id)
     unfitted += scheme.unfitted(listed)
     return scheme.release_branches(listed)
@@ -363,6 +368,28 @@ def _read_counts(
         counts[f"pull_request{suffix}"] = len(pulls)
         if reached is not None:
             counts[f"converted_commit{suffix}"] = reached
+    return counts
+
+
+def _release_counts(
+    releases: list[tuple[str, str, str, list[dict[str, Any]], list[dict[str, Any]]]],
+    unfitted: list[tuple[str, str]],
+) -> dict[str, int]:
+    """Return the counts read on each release branch, and 0 for each item that fits no branch.
+
+    Outcomes: a count named for its branch, or for its item; one named for its repository too
+    where two repositories have a branch, or an item, of that name.
+    """
+    branches = [branch for _, branch, _, _, _ in releases]
+    items = [item for _, item in unfitted]
+    counts: dict[str, int] = {}
+    for repository, branch, _, commits, pulls in releases:
+        suffix = f" in {repository}" if branches.count(branch) > 1 else ""
+        counts[f"commit on {branch}{suffix}"] = len(commits)
+        counts[f"pull_request on {branch}{suffix}"] = len(pulls)
+    for repository, item in unfitted:
+        suffix = f" in {repository}" if items.count(item) > 1 else ""
+        counts[f"release branch fitting {item}{suffix}"] = 0
     return counts
 
 

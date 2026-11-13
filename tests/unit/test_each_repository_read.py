@@ -267,3 +267,15 @@ def test_a_withdrawn_close_is_found_by_the_tags_repository(
     assert code == 0
     assert f"The close of {HISTORY_TAG} on line-a is withdrawn by Chief" in out
     assert closed_on(tmp_path) == [("line-a", "Chief")]
+
+
+def test_a_control_step_quotes_a_repository_whose_name_has_a_space(tmp_path: Path) -> None:
+    history = {"commits": SECOND, "pull_requests": []}
+    spaced = TWO.replace('"History"', '"Route History"')
+    loaded(tmp_path, workspace=spaced, repositories={"Route History": history})
+    (tmp_path / "output" / "manual").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "output" / "manual" / "Manual.md").write_text("# Manual\n")
+    control(tmp_path, "DevMaster")
+    upcoming = walk.walk(tmp_path, TOKEN).next
+    assert upcoming is not None
+    assert upcoming[1].command.endswith(' --repository "Route History"')

@@ -187,7 +187,7 @@ work_item_in_branch = "-(?:fix|change)-([0-9]+)-"
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `release_branches` | The release branches of each repository, as a list. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. Capital letters matter, as they do in Git | None |
+| `release_branches` | The release branches of each repository, as a list. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. Capital letters matter, as they do in Git. An item that names or fits a repository's integration branch does not make that branch a release branch | None |
 | `protected_branches` | The branches that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected without being listed | The release branches |
 | `work_item_in_branch` | A pattern that finds a work item's number inside a branch's name, with one pair of round brackets around the number. The example finds `8103` in a branch named `2.4-fix-8103-jdoe` | None. A branch names a work item where its whole name is the number |
 
@@ -197,7 +197,7 @@ The kit reads the scheme in these places.
 
 | Command | What the scheme changes |
 | --- | --- |
-| `cm record load code` | It reads the commits and the pull requests of each release branch. For an item that ends in `*` it reads each branch of the server the item fits, and its report has the line `release branch fitting`, the item, and `0` for an item that fits none |
+| `cm record load code` | It reads the commits and the pull requests of each release branch. For an item that ends in `*` it reads each branch of the server the item fits, and its report has the line `release branch fitting`, the item, and `0` for an item that fits none. A branch named outright that a repository lacks gets the same line, and the load goes on |
 | `cm release audit` | It judges a release on the integration branch and on each release branch. A commit on another branch reads `off branch` |
 | `cm release status` | The `Branch` row names the branch the tag's commit is on, and whether the scheme has it as a release branch |
 | `cm pipeline policies` | It checks each protected branch for the reviewer count and the work item link, and `--write` adds them |
@@ -273,7 +273,7 @@ group = "<group>"
 filename_patterns = ["<reviewed-path>"]
 ```
 
-A required reviewer can have a `branches` line, a list of protected branches as the branching scheme names them. The group is then a required reviewer on those branches, and not on the integration branch. This is how the build engineers are made the ones who approve a pull request into a release branch.
+A required reviewer can have a `branches` line, a list of protected branches as the branching scheme names them. The group is then a required reviewer on those branches alone. To keep the group on the integration branch too, name that branch on the line and on the `protected_branches` line. This is how the build engineers are made the ones who approve a pull request into a release branch.
 
 ```toml
 [[policies.required_reviewers]]

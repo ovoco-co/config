@@ -32,27 +32,29 @@ class Scheme:
     release: tuple[str, ...]
     protected: tuple[str, ...]
     work_item: str
+    integration: str = ""
 
     def is_release(self, branch: str) -> bool:
-        """Say whether the branch is one a release item names."""
-        return any(fits(item, branch) for item in self.release)
+        """Say whether the branch is one a release item names, the integration branch aside."""
+        return branch != self.integration and any(fits(item, branch) for item in self.release)
 
     def release_branches(self, known: Iterable[str]) -> list[str]:
         """Return the known branches the release items name, each once.
 
         Outcomes: the branches in the items' order, and by name under an item that ends in a
-        star; an item with no star is its own branch, known or not.
+        star; an item with no star is its own branch, known or not; the integration branch is
+        no release branch, also where an item names it or fits it.
         """
         listed = sorted(set(known))
         found: list[str] = []
         for item in self.release:
             fitting = [b for b in listed if fits(item, b)] if item.endswith("*") else [item]
-            found += [b for b in fitting if b not in found]
+            found += [b for b in fitting if b not in found and b != self.integration]
         return found
 
     def unfitted(self, known: Iterable[str]) -> list[str]:
-        """Return the release items that end in a star and fit no known branch."""
-        listed = set(known)
+        """Return the release items that end in a star and fit no known release branch."""
+        listed = set(known) - {self.integration}
         return [
             item
             for item in self.release
@@ -70,7 +72,8 @@ class Scheme:
         if not self.work_item:
             return None
         found = re.search(self.work_item, branch)
-        return int(found.group(1)) if found and found.group(1).isdigit() else None
+        digits = (found.group(1) if found else "") or ""
+        return int(digits) if digits.isdigit() else None
 
 
 def of(settings: settings_module.Settings, repository: str) -> Scheme:
@@ -79,7 +82,8 @@ def of(settings: settings_module.Settings, repository: str) -> Scheme:
     Outcomes: the release branches its own table names, as a list or as the one
     release_branch line, else the branching section's; the protected branches its own table
     names, else the branching section's, then each release branch item they lack; the
-    branching section's pattern for a work item; no branch for a name the file lacks.
+    branching section's pattern for a work item; its integration branch, which is no release
+    branch; no branch for a name the file lacks.
     """
     wanted = settings_module.folded(repository)
     own = next(
@@ -100,4 +104,4 @@ def of(settings: settings_module.Settings, repository: str) -> Scheme:
     )
     listed = own.protected_branches or shared.protected_branches
     protected = (*listed, *(b for b in release if b not in listed))
-    return Scheme(release, protected, shared.work_item_in_branch)
+    return Scheme(release, protected, shared.work_item_in_branch, own.integration_branch)

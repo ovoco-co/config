@@ -48,13 +48,17 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
     """Return one row per change the added commits were made for, in id order.
 
     Outcomes: a promotion's pull request left out, and a merge back's tied to its own merge
-    commit, so a change counts by the pull request that brought it.
+    commit, so a change counts by the pull request that brought it; an approval counted by the
+    approvers of the tag's repository, the code section's where the settings file lacks it.
     """
     settings.require_repository()
     with store.connect(folder) as db:
         as_of = history.as_of(db, LOADS)
         earlier, added = span(db, tag, since)
         items, titles, _ = listing.facts(db)
+        (stored,) = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+        if stored and settings.branch_of(stored) is not None:
+            settings = settings.as_code(stored)
         approvals = listing.approved(db, settings)
         prs, brought = listing.pull_requests(db, settings=settings)
         numbers = {

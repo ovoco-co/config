@@ -172,12 +172,15 @@ The commands print no line. Where ATC is installed in `.venv`, delete `.venv` to
 
 ### Additions Wheel
 
-Build the wheel of your additions into ATC's wheel folder. Run the command in the additions' clone, since `./lab` is a folder of the clone.
+Build the wheel of your additions into ATC's wheel folder. Run the commands in the additions' clone, since `./lab` is a folder of the clone.
+
+The first line deletes what an earlier build left in the clone, the folders `lab\build` and `lab\atc_additions.egg-info`. Git ignores both, so a pull leaves them as they were. A build that finds them puts their files into the wheel, a module the source no longer has among them. In a clone with no earlier build, the line deletes no folder.
 
 PowerShell:
 
 ```powershell
 cd <additions-clone>
+Remove-Item -Recurse -Force lab\build, lab\atc_additions.egg-info -ErrorAction SilentlyContinue
 py -m pip wheel --no-deps -w <atc-wheel-folder> ./lab
 ```
 
@@ -185,10 +188,11 @@ Bash:
 
 ```bash
 cd <additions-clone>
+rm -rf lab/build lab/atc_additions.egg-info
 py -m pip wheel --no-deps -w <atc-wheel-folder> ./lab
 ```
 
-The build ends with `Successfully built`, then the name of your additions' package.
+The delete shows no line. The build ends with `Successfully built`, then the name of your additions' package.
 
 ### Packages
 
@@ -447,6 +451,8 @@ atc-lab version
 `cm --version` prints `cm` and the kit's version. `cmdb --version` prints `cmdb` and the kit's version. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
 
 ## Untested
+
+The Bash line that deletes `lab/build` and `lab/atc_additions.egg-info` under Additions Wheel. The PowerShell line ran on Windows before a build of the additions wheel, and that wheel had no module the source lacks. To prove the Bash line, build the additions wheel in Git Bash in a clone an earlier version was built from, and list the wheel's files.
 
 The install of cm-kit with the internet connection turned off. On Windows the kit installed from a folder made as cm-kit Wheel Folder gives, with `pip` told to read that folder alone, and `cm --version` printed the kit's version, on a computer that could reach the internet. To prove it, turn the connection off, install from the same folder, and run `cm --version`.
 

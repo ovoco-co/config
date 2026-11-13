@@ -61,7 +61,7 @@ def _counts(db: Any, items: rule.Items, settings: settings_module.Settings) -> t
                 pull_requests[change] = pull_requests.get(change, 0) + 1
     commits: dict[int, int] = {}
     for repository, branch in settings.repositories():
-        own, own_brought = listing.pull_requests(db, repository)
+        own, own_brought = listing.pull_requests(db, repository, settings)
         ties = rule.tie(own, own_brought)
         for (commit_id,) in db.execute(
             'SELECT id FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE',

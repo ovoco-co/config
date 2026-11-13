@@ -282,23 +282,23 @@ The kit reads a path with no drive from the workspace folder, so a store in the 
 
 Do this on Bravo.
 
-Make a Feature and a branch for the ATC pipeline once the configuration's pull request completed, as above. Then print the folder the additions are installed in, and copy the Windows pipeline definition from its `pipeline` folder to the top of the clone.
+Make a Feature and a branch for the ATC pipeline once the configuration's pull request completed, as above. Then read the folder the additions are installed in, and copy the Windows pipeline definition from its `pipeline` folder to the top of the clone. Name the Python of ATC's environment, `<atc-env>`. With the kits' path line, `python` alone is cm-kit's, which has no additions.
 
 PowerShell:
 
 ```powershell
-$lab = python -c "import lab, os; print(os.path.dirname(lab.__file__))"
+$lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"
 Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" .
 ```
 
 Bash:
 
 ```bash
-lab=$(python -c "import lab, os; print(os.path.dirname(lab.__file__))")
+lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
 cp "$lab/pipeline/azure-pipelines-atc-windows.yml" .
 ```
 
-The commands print no line.
+The commands print no line. Where the first prints `ModuleNotFoundError: No module named 'lab'`, the Python it ran is not ATC's environment's.
 
 ### Pipeline Values
 
@@ -311,6 +311,7 @@ Open `azure-pipelines-atc-windows.yml` and change these lines. A variable the fi
 | `evidenceRoot` under `variables` | `<evidence-store>`, as a full path, so each agent stores the runs in one place |
 | `atcVenv` under `variables` | `$(Agent.HomeDirectory)\<repository>-atc-venv`, a folder of its own for the repository, so two pipelines on one agent do not install over each other |
 | `fetchLfs` under `variables` | `true` for a repository that keeps files with Git Large File Storage |
+| `changeRequestExport` under `variables` | The repository's folder of change request exports, such as `requirements/cr-exports`, where it has one. Leave it empty otherwise. See Pipeline Variables |
 | The `checkout` step | Add `clean: true` under `- checkout: self`, so a build starts with an empty `atc_output` folder |
 
 Add `CM_WORKSPACE: $(Build.SourcesDirectory)` under `variables`. Then add the kit's install step and link step after the step named `Determine branch protection` and before the step named `Validate the configuration`. `<wheel-folder>` is cm-kit's wheel folder on the agent. The install step puts the kit into ATC's environment, writes the wheel's name and hash to `installed-kit.txt` there, and installs again only when the wheel changes.
@@ -756,7 +757,7 @@ To try the store before a pipeline exists, run the store script on the output of
 
 | Placeholder | Value |
 | --- | --- |
-| `<atc-package-folder>` | The folder your additions are installed in, which `python -c "import lab, os; print(os.path.dirname(lab.__file__))"` shows under ATC Pipeline |
+| `<atc-package-folder>` | The folder your additions are installed in, which `<atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"` prints. See Pipeline File under ATC Pipeline |
 | `<pipeline-name>` | A name you make up for the pipeline |
 | `<branch>` | The branch you are on |
 

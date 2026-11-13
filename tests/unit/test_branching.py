@@ -122,3 +122,18 @@ def test_a_branching_line_of_the_wrong_kind_is_refused_naming_it(
 ) -> None:
     with pytest.raises(settings.BadSettingsFile, match=message):
         _load(tmp_path, BASE + lines)
+
+
+def test_a_release_item_that_fits_the_integration_branch_does_not_make_it_a_release_branch(
+    tmp_path: Path,
+) -> None:
+    body = SCHEME.replace('release_branches = ["test", "main"]', 'release_branches = ["line-*"]')
+    scheme = branching.of(_load(tmp_path, body), "History")
+    known = ["line-a", "line-b", "trunk"]
+    assert scheme.release_branches(known) == ["line-b"]
+    assert not scheme.is_release("line-a") and scheme.is_release("line-b")
+    assert scheme.unfitted(["line-a"]) == ["line-*"]
+    named = branching.of(
+        _load(tmp_path, body.replace('["line-*"]', '["line-a", "lts"]')), "History"
+    )
+    assert named.release_branches(known) == ["lts"]

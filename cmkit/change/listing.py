@@ -95,7 +95,7 @@ def pull_requests(
         "SELECT pull_request_id, commit_id FROM pull_request_commit"
     ):
         brought.setdefault(int(pr_id), []).append(commit_id)
-    if settings is not None and release_branches(db, settings):
+    if settings is not None:
         promotions, merge_backs = _crossings(db, settings)
         for promotion in promotions:
             prs.pop(promotion, None)
@@ -132,25 +132,30 @@ def _crossings(db: Any, settings: settings_module.Settings) -> tuple[set[int], s
 
     Outcomes: a promotion is a pull request into a release branch from the integration branch
     or from another release branch; a merge back is one from a release branch into the
-    integration branch.
+    integration branch; each pull request is judged by the branches of its own repository,
+    and one kept with no repository by those of the settings' own.
     """
-    released, integration = release_branches(db, settings), settings.integration_branch
     promotions: set[int] = set()
     merge_backs: set[int] = set()
-    for pr, target, source in db.execute(
-        "SELECT id, target_branch, source_branch FROM pull_request"
-    ):
-        if target in released and (source == integration or source in released):
-            promotions.add(int(pr))
-        if target == integration and source in released:
-            merge_backs.add(int(pr))
+    default = settings_module.folded(settings.repository or "")
+    pulls = db.execute(
+        "SELECT id, target_branch, source_branch, repository FROM pull_request"
+    ).fetchall()
+    for name, integration in settings.repositories():
+        released = release_branches(db, settings, name)
+        for pr, target, source, repository in pulls if released else []:
+            kept_in = settings_module.folded(str(repository)) if repository else default
+            if kept_in != settings_module.folded(name):
+                continue
+            if target in released and (source == integration or source in released):
+                promotions.add(int(pr))
+            if target == integration and source in released:
+                merge_backs.add(int(pr))
     return promotions, merge_backs
 
 
 def promotion_merges(db: Any, settings: settings_module.Settings) -> set[str]:
     """Return the merge commits of the completed promotions into the release branch."""
-    if not release_branches(db, settings):
-        return set()
     promotions, _ = _crossings(db, settings)
     return {
         str(commit)
@@ -313,10 +318,10 @@ def rows_of(
     """Return one row per commit on a repository's integration branch, newest first.
 
     Outcomes: with no repository given, the code section's branch; with one, that repository's
-    branch; either branch judged with its own control day, accepted commits, converted commits,
-    and closed commits, or with own, with no acceptance and no close; a repository the settings
-    file lacks raises UnknownRepository; no commits raises NoCommits; no work items raises
-    NoWorkItems.
+    branch and its approvers; either branch judged with its own control day, accepted commits,
+    converted commits, and closed commits, or with own, with no acceptance and no close; a
+    repository the settings file lacks raises UnknownRepository; no commits raises NoCommits;
+    no work items raises NoWorkItems.
     """
     settings.require_repository()
     branch = settings.integration_branch
@@ -328,6 +333,7 @@ def rows_of(
                 f"Settings file names no repository {repository}; list it under code.repositories"
             )
         branch = named
+        settings = settings.as_code(repository)
     with store.connect(folder) as db:
         commits = db.execute(
             'SELECT id, author, author_date FROM "commit"'

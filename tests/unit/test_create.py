@@ -352,3 +352,27 @@ def test_a_change_request_with_no_repository_recorded_is_branched_as_before(
     s = workspace(tmp_path)
     rep = create.run(s, FakeReader(), tmp_path, dry_run=False)
     assert [r.branch for r in rep.rows] == ["created", "created"]
+
+
+def test_a_conversion_from_inside_a_repositorys_clone_records_that_repository(
+    tmp_path: Path,
+) -> None:
+    import shutil
+
+    (tmp_path / "settings.toml").write_text(SEVERAL + 'clone = "clones/Tools"\n')
+    store.create(tmp_path)
+    s = settings_module.load(tmp_path)
+    inside = tmp_path / "clones" / "Tools" / "docs" / "export"
+    shutil.copytree(EXPORT, inside)
+    convert.run(s, inside, tmp_path, dry_run=False)
+    with store.connect(tmp_path) as db:
+        assert {r[0] for r in db.execute("select repository from change_request")} == {"Tools"}
+
+
+def test_a_conversion_from_outside_each_clone_records_no_repository(tmp_path: Path) -> None:
+    (tmp_path / "settings.toml").write_text(SEVERAL + 'clone = "clones/Tools"\n')
+    store.create(tmp_path)
+    (tmp_path / "clones" / "Tools-old").mkdir(parents=True)
+    convert.run(settings_module.load(tmp_path), EXPORT, tmp_path, dry_run=False)
+    with store.connect(tmp_path) as db:
+        assert {r[0] for r in db.execute("select repository from change_request")} == {""}

@@ -874,7 +874,8 @@ def walk(folder: Path, environ: Mapping[str, str]) -> Walk:
                     state = State(NOT_DONE, findings=str(error), kind=each.kind)
                 state.kind = state.kind or each.kind
                 if each.repository and state.command.startswith(NAMES_REPOSITORY):
-                    state.command += f" --repository {each.repository}"
+                    name = each.repository
+                    state.command += f" --repository {f'"{name}"' if ' ' in name else name}"
                 found.states[each.key] = state
                 walked.steps.append((each, state))
         walked.other_work = _other_work(found)

@@ -1191,7 +1191,7 @@ def _change_list_each(s: settings.Settings, as_json: bool) -> tuple[int, str]:
         body = [
             {"Repository": name, "Branch": branch, **row}
             for name, branch, rows in listed
-            for row in change_listing.beside(s, s.folder, rows, name)
+            for row in (change_listing.beside(s, s.folder, rows, name) if rows else [])
         ]
         return code, json.dumps(body, indent=2)
     shown = [
