@@ -187,7 +187,7 @@ The command prints no line, and `Get-ExecutionPolicy` then prints `RemoteSigned`
 
 ## Folders
 
-Make the folders of the layout. `<dml-folder>` is the folder of the definitive media library, `C:\cm\dml` in the default layout. On Bravo, the folders under `C:\cm\kits` take the wheel folders that [Closed Network](Closed-Network.md) brings in, and no clone.
+Make the folders of the layout. `<dml-folder>` is the folder of the definitive media library, `C:\cm\dml` in the default layout. Where you keep another layout, type your own folders in place of the four under `C:\cm`. On Bravo, the folders under `C:\cm\kits` take the wheel folders that [Closed Network](Closed-Network.md) brings in, and no clone.
 
 PowerShell:
 
@@ -249,6 +249,28 @@ git -C <atc-source> tag -l "v<atc-release>*"
 
 Git prints `Cloning into` and the folder, then the tag list names `v<atc-release>` and `v<atc-build>`. Where `v<atc-build>` is missing from the list, the address is not the one the README of your additions gives.
 
+ATC keeps its pictures in Git Large File Storage, and a mirror can lack one. The clone then ends with `smudge filter lfs failed` and `Clone succeeded, but checkout failed`, and the folder has no files. The build needs no picture. Keep the pointer files and check the files out again.
+
+PowerShell:
+
+```powershell
+git -C <atc-source> config lfs.fetchexclude "*"
+git -C <atc-source> lfs install --skip-smudge --local
+git -C <atc-source> checkout -f HEAD
+git -C <atc-source> status
+```
+
+Bash:
+
+```bash
+git -C <atc-source> config lfs.fetchexclude "*"
+git -C <atc-source> lfs install --skip-smudge --local
+git -C <atc-source> checkout -f HEAD
+git -C <atc-source> status
+```
+
+The second command prints `Updated Git hooks.` and `Git LFS initialized.` The last prints `nothing to commit, working tree clean`.
+
 Where you have a copy of ATC's source already, fetch the tags into it in place of the clone, then list them.
 
 PowerShell:
@@ -271,21 +293,21 @@ The fetch prints `[new tag]` and the tag for each tag your copy lacked, and the 
 
 Do this on both networks.
 
-Clone each of the team's repositories, once for each, with its name in place of `<repository>`. The kit reads each, and the builds check each out. A clone is for the tasks that work in the repository's files on this computer: the delivery bundle is made from it, the decisions file is committed in it, and the developer's and the pipeline engineer's work is committed in it. The loads and the reports read the server and the workspace folder, and no clone.
+Clone each of the team's repositories, once for each, with its name in place of `<repository>`. `<projects-folder>` is the folder of the clones and the workspaces, `C:\cm\projects` in the default layout. The kit reads each, and the builds check each out. A clone is for the tasks that work in the repository's files on this computer: the delivery bundle is made from it, the decisions file is committed in it, and the developer's and the pipeline engineer's work is committed in it. The loads and the reports read the server and the workspace folder, and no clone.
 
 PowerShell:
 
 ```powershell
-git clone <collection>/<project>/_git/<repository> C:\cm\projects\<repository>
+git clone <collection>/<project>/_git/<repository> <projects-folder>\<repository>
 ```
 
 Bash:
 
 ```bash
-git clone <collection>/<project>/_git/<repository> /c/cm/projects/<repository>
+git clone <collection>/<project>/_git/<repository> <projects-folder>/<repository>
 ```
 
-Git prints `Cloning into '<repository>'...`, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, and the clone keeps no token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+Git prints `Cloning into`, then the clone's folder, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, and the clone keeps no token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
 Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout under Developer Work on [Development](../User-Guide/Development.md).
 
@@ -318,13 +340,13 @@ Open a PowerShell window you have not used, and a Git Bash window. In each, `py 
 PowerShell:
 
 ```powershell
-git -C C:\cm\projects\<repository> status
+git -C <projects-folder>\<repository> status
 ```
 
 Bash:
 
 ```bash
-git -C /c/cm/projects/<repository> status
+git -C <projects-folder>/<repository> status
 ```
 
 Git prints `On branch`, then the branch's name, then whether the clone is up to date with the server.
@@ -345,5 +367,6 @@ The installs of Python and Git, and the command that sets the policy for your ac
 | `Activate.ps1 cannot be loaded because running scripts is disabled on this system` | The execution policy is `Restricted` | Set the policy for your account under Execution Policy, or use a way under Execution Policy By Window |
 | `Set-ExecutionPolicy` answers that the setting is overridden by a policy defined at a more specific scope, or that access is denied | A policy for the whole computer is set | Use a way under Execution Policy By Window |
 | The Bash blocks of a page fail in a window that `bash` opened from PowerShell | That `bash` is the Windows Subsystem for Linux, which is another computer as far as paths and programs go | Open Git Bash from the Start menu |
+| `smudge filter lfs failed`, then `Clone succeeded, but checkout failed` | The server you cloned from lacks a file that Git Large File Storage keeps | For ATC's source, run the commands under ATC Source. For another repository, see Large Files on [Server Connection](../Troubleshooting/Server-Connection.md) |
 | The clone stops with a message, or asks for a password | The sign-in, a certificate, or a proxy | Find the message on [Server Connection](../Troubleshooting/Server-Connection.md) |
 | `destination path ... already exists and is not an empty directory` | The clone was made before | Pull in the clone, or remove the folder and clone again |

@@ -29,6 +29,8 @@ atc-source = "<atc-source>"
 docs-folder = "<kit-repository>\\docs"
 ```
 
+A wheel folder, an environment, or a workspace you keep outside the layout takes a line the same way. Its name is the folder's placeholder, such as `wheel-folder` or `cmdb-env`. Folder Layout on [Computer](Computer.md) has each one.
+
 Give a line too to each value [Kits](Kits.md) and [Upgrades](../Maintenance/Upgrades.md) take that is the same on each install, so their filled commands need no typing: the Python version ATC runs on, ATC's release and your build, and the additions' package name, as ATC's wheel folder names them.
 
 ```toml

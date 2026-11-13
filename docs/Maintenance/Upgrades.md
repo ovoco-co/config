@@ -2,7 +2,7 @@
 
 Bring the kits and ATC up to a later version. On Alpha you build the new wheels from the clones, try them in the test project's builds, and then give them to the system's wheel folders, which the agent installs from, and to your own environments. Bravo takes the wheels once Alpha's test builds pass with them, in a transfer. The configuration management lead does this when a kit or the additions have a later version, such as one with a command your copy lacks, with the pipeline engineer for ATC.
 
-The version number can stay the same between two builds of a kit, so each install forces the new wheel in place of the earlier one. A later kit can also need a package the earlier one did not, as cm-kit and CMDB-kit came to need `pyOpenSSL` for the encrypted connection to SQL Server. So each wheel folder gets the packages downloaded again, and each install is two commands: the first puts the new kit in, and the second adds each package the environment lacks.
+A later version of a kit has a later number, so `cm --version` and `cmdb --version` tell an earlier install from a later one. A wheel built again at the same number keeps that number, so each install forces the wheel in the folder in place of the one installed. A later kit can also need a package the earlier one did not, as cm-kit and CMDB-kit came to need `pyOpenSSL` for the encrypted connection to SQL Server. So each wheel folder gets the packages downloaded again, and each install is two commands: the first puts the new kit in, and the second adds each package the environment lacks.
 
 ## Before You Begin
 
@@ -298,11 +298,13 @@ On the development computer, cm-kit went from a build that needed `python-tds` a
 | Kit Wheels | The build of cm-kit's wheel, and the download of the packages into the test area's folder | 13 seconds |
 | System Install | The copy to the system's folder, the two install commands in `C:\cm\env\kit-env`, and the fill of the manual | 16 seconds |
 
-The first install command printed `Successfully installed cm-kit-0.1.0`. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`, and `cm record resume` named the next step with its page in the filled copy. The test project's pull request build then ran on its integration branch and passed. Its step `Install the kit from the wheel folder` read `Looking in links: c:\cm-test\kits\cm-wheels` and installed `pyOpenSSL` and the packages it brings from that folder. The ATC wheels were not part of this run, and CMDB-kit was not installed again.
+The first install command printed `Successfully installed cm-kit` and the kit's version. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`, and `cm record resume` named the next step with its page in the filled copy. The test project's pull request build then ran on its integration branch and passed. Its step `Install the kit from the wheel folder` read `Looking in links: c:\cm-test\kits\cm-wheels` and installed `pyOpenSSL` and the packages it brings from that folder. The ATC wheels were not part of this run, and CMDB-kit was not installed again.
+
+In a later run, an environment with cm-kit 0.1.0 took the 0.2.0 wheel from its wheel folder, which had both wheels. `cm --version` printed `cm 0.1.0` before. The first install command printed `Successfully installed cm-kit-0.2.0`, and the second printed `Requirement already satisfied` for each package. `cm --version` then printed `cm 0.2.0`.
 
 ## Check
 
-The newest run of each test pipeline passed with the new wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints the same hash twice. `cm --version` prints the new version, and the system's next build installs the new wheel and passes. On Bravo, the transfer reads `intact`, and its next build passes.
+The newest run of each test pipeline passed with the new wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints the same hash twice. `cm --version` and `cmdb --version` each print the kit's new version, and the system's next build installs the new wheel and passes. On Bravo, the transfer reads `intact`, and its next build passes.
 
 ## Troubleshooting
 

@@ -92,7 +92,7 @@ cd <workspace-folder>
 cm record fields Feature
 ```
 
-The kit prints a table with the heading `Field` and `Reference name`, and a row for each field of the type. A token with only the Code scope is checked with `cm record load code --dry-run`, whose second line reads `Dry run: nothing written`.
+The kit prints a table with the headings `Field`, `Reference name`, and `Allowed values`, and a row for each field of the type. A token with only the Code scope is checked with `cm record load code --dry-run`, whose second line reads `Dry run: nothing written`.
 
 ## CMDB-kit Password
 
@@ -158,7 +158,11 @@ The token check prints the Feature type's fields, and each variable check prints
 
 ## Untested
 
-No command has run with a token of one scope alone, and none with an expired token. Making a token for each row of the Scopes table, and running that row's commands with it, proves the scopes. Running a command with a token past its day proves the `refused the credential (401)` row under Troubleshooting.
+No command has run with a token of one scope alone, and none with an expired token. Making a token for each row of the Scopes table, and running that row's commands with it, proves the scopes. Running a command with a token past its day proves the `refused the credential (401)` row for an expired token under Troubleshooting. A value that is no token did show that message.
+
+Tokens Page, New Token, and Token For Your Account have not been followed from this page, since each is done by a person in a browser or in Windows' own dialog. Making a token under New Token, then Token Check with it, proves the first two. Setting the variable for an account, then the check in a window opened afterward, proves the third.
+
+The PowerShell blocks of CMDB-kit Password have not run from this page, since `Read-Host` waits for a person at the keyboard. The Bash blocks ran. To prove the PowerShell blocks, type the password at the prompt on a computer whose CMDB-kit signs in with a SQL login, then run `cmdb --workspace <cmdb-workspace-folder> tables check`.
 
 ## Troubleshooting
 

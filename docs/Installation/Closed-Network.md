@@ -50,7 +50,7 @@ In a browser, download the Python installer for Windows at Bravo's Python versio
 
 ### Kit Wheel Folders And Manuals
 
-Copy cm-kit's and CMDB-kit's wheel folders, which [Kits](Kits.md) built, and each kit's `docs` folder, which is its manual. Bravo installs the kits from the wheel folders, and fills the manuals from the `docs` folders. Then download into each copy the packages the kits install with, at Bravo's Python version. The kits' own wheels end in `none-any.whl` and install at any Python version. One of the packages, `cffi`, has a wheel for each Python version. Where Bravo's version is Alpha's, the copies have the wheels already, and the download prints that each is saved already.
+Copy cm-kit's and CMDB-kit's wheel folders, which [Kits](Kits.md) built, and each kit's `docs` folder, which is its manual. Bravo installs the kits from the wheel folders, and fills the manuals from the `docs` folders. Then download into each copy the packages the kits install with, at Bravo's Python version. The kits' own wheels end in `none-any.whl` and install at any Python version. One of the packages, `cffi`, has a wheel for each Python version. Where Bravo's version is Alpha's, the copies have the wheels already, and the download prints `File was already downloaded` for each.
 
 PowerShell:
 
@@ -78,7 +78,7 @@ The copies print no line. Each download ends with a line that starts `Successful
 
 ### ATC Wheel Folder
 
-Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The download and the try name your ATC build's wheel, whose version has a `+`, which lists the same packages as ATC's release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download prints that each is saved already. Then try the copy with no package index, at Bravo's version.
+Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The download and the try name your ATC build's wheel, whose version has a `+`, which lists the same packages as ATC's release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download prints `File was already downloaded` for each. Then try the copy with no package index, at Bravo's version.
 
 PowerShell:
 
@@ -261,6 +261,12 @@ The kit prints `Transfer <reference> received`, then one row for a file with its
 ## Check
 
 On Alpha, `cm transfer list` shows the transfer with the state `approved`. On Bravo, it shows the transfer with the state `received` and the result `intact`. `cm transfer receive` exits 0 for `Result: intact` and 1 for `Result: differs`.
+
+## Untested
+
+The downloads of Installers, Agent Package, SBOM Tool, and SBOM Extension have not been followed from this page, since each is done in a browser. To prove them, download each file into its folder of `<items-folder>`, and install from them on Bravo.
+
+Media Copy, Bravo Copy, and Bravo Setup have not run with media or on a computer with no network. The files were copied to a second folder of the computer that gathered them. There the manifest's hash matched, the wheel folders and the manuals went to their places, cm-kit installed from the copied folder with `--no-index`, and `cm transfer receive` ended with `Result: intact`. To prove the rest, move the files on media to a computer with no network, and follow this page from Bravo Copy.
 
 ## Troubleshooting
 

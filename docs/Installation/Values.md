@@ -13,11 +13,11 @@ The table has each value that stays the same from one run to the next, in the or
 | `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead | [Computer](Computer.md) |
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC | [Computer](Computer.md) |
 | `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` | The pipeline engineer | [Computer](Computer.md) |
+| `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` | The pipeline engineer | [Computer](Computer.md) |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file | [Computer](Computer.md) |
 | `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file | [Computer](Computer.md) |
 | `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository, and each repository's filled copy with that repository | The configuration management lead, from the settings file | [Computer](Computer.md) |
 | `<python-version>` | A version of Python, such as `3.14` | You | [Kits](Kits.md) |
-| `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` | The pipeline engineer | [Kits](Kits.md) |
 | `<additions-package>` | The name of the package of your additions to ATC, as the name of its wheel in the wheel folder starts | The pipeline engineer | [Kits](Kits.md) |
 | `<workspace-folder>` | The folder with the settings file, the store, and the output folder | You, and the lead's is the folder the settings file is in | [Kits](Kits.md) |
 | `<network>` | A short name for the network a workspace folder is on, such as `office`. The kit writes it in its evidence files and starts a transfer's reference with it | The configuration management lead, from the settings file | [Workspaces](Workspaces.md) |

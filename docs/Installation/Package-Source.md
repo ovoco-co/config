@@ -1,6 +1,6 @@
 # Package Source
 
-Learn where the Python packages of the kits come from, and check that a wheel folder has what an install needs. A wheel folder is a folder of wheel files, the files Python installs a package from. The configuration management lead or the pipeline engineer reads this page before [Kits](Kits.md), and comes back to it when a folder lacks a package.
+Learn where the Python packages of the kits come from, and check that a wheel folder has what an install needs. A wheel folder is a folder of wheel files, the files Python installs a package from. The configuration management lead or the pipeline engineer reads this page before [Kits](Kits.md), and comes back to it when a folder lacks a package. Before Kits, read Wheel Folders and do Package Index. A wheel folder is absent until Kits builds it. Run the list, Dependencies, and Folder Check on a folder after its build.
 
 The `Bash:` blocks are for Git Bash on Windows, where `py` starts Python.
 
@@ -16,7 +16,7 @@ The wheel folders are the one source of packages for the kits. An install reads 
 
 A package gets into a folder on Alpha alone, by a build or a download. See [Kits](Kits.md). Bravo has no package index, so its folders arrive by a recorded transfer. See [Closed Network](Closed-Network.md). The test area has wheel folders of its own. See [Test Area](Test-Area.md).
 
-List a folder to see its wheels.
+List a folder to see its wheels, once [Kits](Kits.md) has built it.
 
 PowerShell:
 
@@ -30,7 +30,7 @@ Bash:
 ls <wheel-folder>
 ```
 
-The list has the kit's own wheel, such as `cm_kit-0.1.0-py3-none-any.whl`, and one wheel for each package the kit needs. A name that ends in `none-any.whl` installs on any computer. A name with `win_amd64` in it installs on 64-bit Windows alone. A name with a tag such as `cp314` in it installs with that Python version alone, here Python 3.14.
+The list has the kit's own wheel, such as `cm_kit-0.2.0-py3-none-any.whl`, and one wheel for each package the kit needs. A name that ends in `none-any.whl` installs on any computer. A name with `win_amd64` in it installs on 64-bit Windows alone. A name with a tag such as `cp314` in it installs with that Python version alone, here Python 3.14.
 
 ## Package Index
 
@@ -97,7 +97,7 @@ py -m pip install --dry-run --ignore-installed --no-index --find-links <cmdb-whe
 Each command's last line starts `Would install` and names the kit with each package it needs.
 
 ```text
-Would install cffi-2.1.1 cm-kit-0.1.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Would install cffi-2.1.1 cm-kit-0.2.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
 
 A folder that lacks a package ends with `No matching distribution found for` and the package's name. Download the package under Dependencies, and check again.
@@ -137,4 +137,5 @@ The folder check on a computer with no network. The checks ran with `--no-index`
 | `No matching distribution found for cm-kit`, from the folder check | The folder lacks the kit's own wheel, or the folder's name is mistyped | List the folder. Build the wheel into it. See [Kits](Kits.md). |
 | `No matching distribution found for cffi`, or for another package | The folder lacks that package's wheel, or has it for another Python version | Download the packages under Dependencies, at the version of the computer that installs |
 | `Could not find a version that satisfies the requirement`, from a download | The computer reaches no package index, or the index lacks the package | Add `--index-url <index-address>`, or ask the person who runs the index for the package |
-| `WARNING: Location`, then the folder, then `is ignored` | The folder after `--find-links` is mistyped | Correct the folder in the command |
+| `WARNING: Location`, then the folder, then `is ignored` | The folder after `--find-links` is mistyped, or Kits has not built it yet | Correct the folder in the command, or build the folder. See [Kits](Kits.md). |
+| `Cannot find path`, or `No such file or directory`, from the list | The folder is mistyped, or Kits has not built it yet | Correct the folder, or build it. See [Kits](Kits.md). |

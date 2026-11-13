@@ -47,7 +47,7 @@ cp -f dist/cm_kit-*.whl <wheel-folder>/
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
-The build ends with `Successfully built cm-kit`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. The folder then has `cm_kit-<version>-py3-none-any.whl` and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them. A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. So a computer that installs from the folder has this computer's Python version, or the folder gets the download again for the other version. The files gathered for Bravo get that download. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
+The build ends with `Successfully built cm-kit`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. Where a later `pip` is out, `pip` adds lines that start `[notice]` after its result, on this page's other commands too. Leave `pip` as it is. The folder then has `cm_kit-<version>-py3-none-any.whl` and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them. A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. So a computer that installs from the folder has this computer's Python version, or the folder gets the download again for the other version. The files gathered for Bravo get that download. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
 
 ## CMDB-kit Wheel Folder
 
@@ -172,21 +172,23 @@ The commands print no line. Where ATC is installed in `.venv`, delete `.venv` to
 
 ### Additions Wheel
 
-Build the wheel of your additions into ATC's wheel folder.
+Build the wheel of your additions into ATC's wheel folder. Run the command in the additions' clone, since `./lab` is a folder of the clone.
 
 PowerShell:
 
 ```powershell
+cd <additions-clone>
 py -m pip wheel --no-deps -w <atc-wheel-folder> ./lab
 ```
 
 Bash:
 
 ```bash
+cd <additions-clone>
 py -m pip wheel --no-deps -w <atc-wheel-folder> ./lab
 ```
 
-The last line starts with `Successfully built`.
+The build ends with `Successfully built`, then the name of your additions' package.
 
 ### Packages
 
@@ -228,7 +230,7 @@ The last line starts with `Would install`, and names ATC, your additions, and `p
 
 Do this on Bravo.
 
-Copy the wheel folders and the two manuals from the arrival folder of the first transfer to the folders of the layout. The receiver checked the manifest's hash already. See Media on [Closed Network](Closed-Network.md). Each manual goes where its clone would be on Alpha, so the folder placeholders fill the same on both domains.
+Copy the wheel folders and the two manuals from the arrival folder of the first transfer to the folders of the layout. The receiver checked the manifest's hash already. See Media on [Closed Network](Closed-Network.md). Each manual goes where its clone would be on Alpha, so the folder placeholders fill the same on both domains. Where Bravo keeps another layout, type your own folder in place of `C:\cm\kits`.
 
 PowerShell:
 
@@ -276,7 +278,7 @@ The install ends with a line that starts `Successfully installed` and names `cm-
 
 ### First Filled Manual
 
-Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder has no settings file yet. The kit fills each folder from the default folder layout, and the environment from its own. See Folder Layout on [Computer](Computer.md).
+Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder has no settings file yet. The kit fills each folder from the default folder layout, and the environment from its own. See Folder Layout on [Computer](Computer.md). Where your folders are not the default ones, this first copy names the default ones. The copy names yours once the settings file's `manual` section has them. See Missing Values on [Filled Manuals](Filled-Manuals.md).
 
 `<workspace-folder>` is the folder you plan for cm-kit's workspace. The kit makes the folder where it is absent. Give the command by its full path, since the commands are not on the path yet.
 
@@ -305,7 +307,7 @@ PowerShell:
 ```powershell
 py -m venv <cmdb-env>
 <cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
-<cmdb-env>\Scripts\cmdb --help
+<cmdb-env>\Scripts\cmdb --version
 ```
 
 Bash:
@@ -313,10 +315,10 @@ Bash:
 ```bash
 py -m venv <cmdb-env>
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
-<cmdb-env>/Scripts/cmdb --help
+<cmdb-env>/Scripts/cmdb --version
 ```
 
-The install ends with a line that starts `Successfully installed` and names `cmdb-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The help lists CMDB-kit's modules, `start` and `tables` among them.
+The install ends with a line that starts `Successfully installed` and names `cmdb-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command prints `cmdb` and the kit's version.
 
 ## ATC
 
@@ -386,7 +388,7 @@ Bash:
 cd <workspace-folder>
 ```
 
-In the second window, go to CMDB-kit's workspace.
+In the second window, go to CMDB-kit's workspace. The folder is absent until [Workspaces](Workspaces.md) makes it, so open this window after that page.
 
 PowerShell:
 
@@ -430,7 +432,7 @@ PowerShell:
 
 ```powershell
 cm --version
-cmdb --help
+cmdb --version
 atc-lab version
 ```
 
@@ -438,11 +440,11 @@ Bash:
 
 ```bash
 cm --version
-cmdb --help
+cmdb --version
 atc-lab version
 ```
 
-`cm --version` prints `cm` and the kit's version. `cmdb --help` lists CMDB-kit's modules. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
+`cm --version` prints `cm` and the kit's version. `cmdb --version` prints `cmdb` and the kit's version. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
 
 ## Untested
 
@@ -454,6 +456,7 @@ The install of cm-kit with the internet connection turned off. On Windows the ki
 | --- | --- | --- |
 | `No matching distribution found for setuptools` | The computer reaches no package index | Add `--index-url <index-address>` to the build command |
 | `Directory '.' is not installable` | The terminal is in another folder than the clone | Go to the clone and build again |
+| `Invalid requirement: './lab'` | The terminal is in another folder than the additions' clone | Go to `<additions-clone>` and build again |
 | `either --no-deps must be set, or --only-binary=:all: must be set` | A download command lacks `--only-binary=:all:` | Run the download again as the step gives it |
 | `[WinError 5] Access is denied`, naming `cm_kit.egg-info` | An earlier build left the folder, and Windows refuses a write over a file in it | Run the step from its first line, which deletes the folder. Where the delete says a file is in use, close the terminal or editor that has the clone open |
 | `FAIL:` from `build_atc_wheel.sh`, naming a tag | `<atc-source>` lacks the tag of that version | Fetch the tags with `git -C <atc-source> fetch <atc-mirror> --tags`, then build again |

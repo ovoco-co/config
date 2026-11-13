@@ -95,7 +95,7 @@ The kits read approvals and votes from groups of the server's project, such as t
 
 ## Check
 
-Run each kit's check of its tables, once [Workspaces](Workspaces.md) and [CM Database](../Configuration/CM-Database.md) have written the two sections. Each check signs in to the database first, so it proves the sign-in.
+Run each kit's check of its tables. Each check signs in to the database first, so it proves the sign-in. CMDB-kit's check runs once [Workspaces](Workspaces.md) has written the `database` section. cm-kit's check runs once [CM Database](../Configuration/CM-Database.md) has written the `warehouse` section. Until then it shows `Settings file names no warehouse.server`, so come back to it from that page.
 
 PowerShell:
 
@@ -111,7 +111,7 @@ cmdb --workspace <cmdb-workspace-folder> tables check
 cm warehouse tables check
 ```
 
-Each command prints the database's name. It then prints `ready`, or the statements the database lacks where the tables are not built yet. Either answer shows the kit signed in. A sign-in that fails prints `Cannot reach`, the database, and the server.
+Each command prints the database's name. It then prints `ready`, or the statements the database lacks where the tables are not built yet. The statements start with `lacks:` or `describes otherwise:`. Either answer shows the kit signed in. A sign-in that fails prints `Cannot reach`, the database, and the server.
 
 ## Examples
 
@@ -132,6 +132,7 @@ certificate = "C:/cm-test/test-authority.cer"
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Cannot reach <cm-database> on <sql-server>:<sql-port>` | The server did not answer, refused the sign-in, or has no such database | Check the `server` line and the port. Ask the DBA group whether the account or the login has a user in the database |
+| `Settings file names no warehouse.server` | cm-kit's settings file has no `warehouse` section yet | Do Warehouse Settings on [CM Database](../Configuration/CM-Database.md), then run the check again |
 | `CM_WAREHOUSE_PASSWORD is not set`, or `CMDB_PASSWORD is not set` | The section names a SQL login, and the terminal has no password for it | Set the variable. See SQL Login. |
 | `Settings file warehouse.authentication has to be sql or windows` | The `authentication` line has another value | Write `sql` or `windows` |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate, then check that the line names that file. See Company Certificate. |

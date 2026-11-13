@@ -37,7 +37,7 @@ Add `--clone <projects-folder>\<repository>` to the line for each other reposito
 cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
 ```
 
-The kit shows `Made` and the folder, then `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md).
+Where the kit made the workspace folder, it shows `Made` and the folder. The folder is there already where First Filled Manual on [Kits](Kits.md) wrote your copy into it. The kit then shows `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md).
 
 ### Repositories In The Settings File
 
@@ -126,7 +126,7 @@ Bash:
 cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
 ```
 
-The command prints `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. The lines it wrote into the `manual` section follow, then each list it kept with its count of values, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists and no other record, and `AGENTS.md`, the rules Codex reads.
+The command prints `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. Where it wrote lines into the `manual` section, they follow. Then comes each list it kept with its count of values, then a line that starts `Kept`, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists and no other record, and `AGENTS.md`, the rules Codex reads.
 
 Then turn on Windows sign-in. Open `<cmdb-workspace-folder>\settings.toml` and add `authentication = "windows"` under `[database]`, with no `user` line. The section then reads like this.
 
@@ -336,7 +336,7 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `No model in <path>`, from `cmdb start` | `--model` names a folder with no model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
 | `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a number with no quotation marks |
 | `No settings file: <path>` | A later command runs in another folder | Go to the workspace folder, or name it with `--workspace` |
-| `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run Put The Commands On The Path |
+| `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
 | `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each new terminal | In PowerShell, `$env:CMDB_WORKSPACE` prints the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
 | `Environment variable CM_TOKEN is not set` | The terminal has no token | Set the token. See Tokens. |
 | `CMDB_PASSWORD is not set`, from `cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See CMDB-kit Password on Tokens. |

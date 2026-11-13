@@ -1,17 +1,20 @@
 import json
 import re
 import sqlite3
+import tomllib
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+import cmkit
 from cmkit import cli
 from cmkit import settings as settings_module
 from cmkit.record import store, types
 from tests.fakes import FakeClient, FakeReader
 from tests.unit.status_store import SECOND
 
+ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n'
 
 
@@ -33,7 +36,15 @@ def test_no_arguments_and_help_list_the_commands_and_version_prints(
     assert "record" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         cli.main(["--version"])
-    assert capsys.readouterr().out.strip() == "cm 0.1.0"
+    assert capsys.readouterr().out == f"cm {cmkit.__version__}\n"
+
+
+def test_the_package_states_the_version_once_and_the_build_reads_it() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    assert "version" not in project["project"]
+    assert project["project"]["dynamic"] == ["version"]
+    assert project["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "cmkit.__version__"}
+    assert cmkit.__version__ == "0.2.0"
 
 
 def test_record_create_makes_the_store_and_exits_0(

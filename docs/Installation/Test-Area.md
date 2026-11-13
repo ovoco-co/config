@@ -181,6 +181,12 @@ Set up the test project as the system's, from the test workspace's filled copy, 
 
 `C:\cm-test` has the folders `kits`, `clones`, `cm-workspace`, `cmdb-workspace`, `evidence`, and `dml`. `cmdb --workspace C:\cm-test\cmdb-workspace tables check` prints the test database's name and `ready`. In a build of the test project, the log of the step `Install the kit from the wheel folder` starts `Looking in links:` with the test area's folder, which pip prints in small letters, `c:\cm-test\kits\cm-wheels`.
 
+## Untested
+
+The load of the sample records has not run in a walk of this page from its first line. The walk used a test database that was loaded already, so it ran the load as a dry run alone. To prove it, follow Test Database on a database the DBA group made empty, and read the load's last line.
+
+Test Project has not been followed from this page in that walk. To prove it, follow the pages it names in the test workspace's filled copy, and read the `Looking in links:` line of a test build.
+
 ## Troubleshooting
 
 | Message | Cause | Fix |
@@ -189,6 +195,7 @@ Set up the test project as the system's, from the test workspace's filled copy, 
 | `<clone-folder> is no clone with an origin`, from `record start` | The clone is not in `C:\cm-test\clones\<test-repository>` | Give the clone's folder after `--clone` |
 | `settings.toml differs from the values given; nothing changed` | The test workspace was started before, with other values | Where the file's values are the test project's, go on. Otherwise correct each line it names |
 | `Cannot reach <test-cm-database> on <sql-server>:<sql-port>` | The DBA group has not made the database, or the sign-in has no access to it | Ask the DBA group for the database and the access |
+| `lacks`, a count, and `statements of the table plan; run cmdb tables check`, from the load | The database lacks tables or descriptions the model has | Write the script again, give it to the DBA, and load after the check prints `ready` |
 | `cmdb tables check` names statements the database lacks | The DBA has not run the script yet | Give the DBA the script, and check again after it is run |
 | The test workspace's filled copy names `C:\cm\kits\cm-wheels` | The test workspace's settings file lacks the `manual` lines | Add them, and fill the manual again. See Test Workspaces. |
 | The step `Install the kit from the wheel folder` of a test build reads `c:\cm\kits\cm-wheels` | The build ran before the test project's pipeline files named the test area's folder | Run the pipeline again, and read the newest run |
