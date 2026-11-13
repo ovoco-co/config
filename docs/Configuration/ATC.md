@@ -312,7 +312,7 @@ Open `azure-pipelines-atc-windows.yml` and change these lines. A variable the fi
 | `atcVenv` under `variables` | `$(Agent.HomeDirectory)\<repository>-atc-venv`, a folder of its own for the repository, so two pipelines on one agent do not install over each other |
 | `fetchLfs` under `variables` | `true` for a repository that keeps files with Git Large File Storage |
 | `changeRequestExport` under `variables` | The repository's folder of change request exports, such as `requirements/cr-exports`, where it has one. Leave it empty otherwise. See Pipeline Variables |
-| The `checkout` step | Add `clean: true` under `- checkout: self`, so a build starts with an empty `atc_output` folder |
+| The `checkout` step | Where the file lacks it, add `clean: true` under `- checkout: self`, so a build starts with an empty `atc_output` folder. The definition of additions 0.2.10 and later has the line |
 
 Add `CM_WORKSPACE: $(Build.SourcesDirectory)` under `variables`. Then add the kit's install step and link step after the step named `Determine branch protection` and before the step named `Validate the configuration`. `<wheel-folder>` is cm-kit's wheel folder on the agent. The install step puts the kit into ATC's environment, writes the wheel's name and hash to `installed-kit.txt` there, and installs again only when the wheel changes.
 

@@ -190,7 +190,42 @@ Queue one build of each of the system's repositories on its integration branch. 
 
 ### Filled Manual
 
-Fill the manuals again, so your filled copies have the later pages. See cm-kit Manual and CMDB-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). The kit shows the count of pages and of blocks it filled.
+Fill the manuals again, so your filled copies have the later pages. See cm-kit Manual and CMDB-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). Each fill shows a line that starts `Manual filled:`, with the count of pages and the count of blocks it filled with your values. It then shows what it did not fill, and the folder it wrote.
+
+### Later Settings Lines
+
+A later kit can read settings lines the earlier one did not. Until your settings file has such a line, the kit does what it did before, and no command reports the line as missing. So read [Settings File](../Reference/Settings-File.md) in the later manual against your `settings.toml`, and add each line your work needs.
+
+cm-kit 0.4.0 has two such sets of lines.
+
+| Lines | What the kit does with them | Without them |
+| --- | --- | --- |
+| The `branching` section, or a repository's `release_branches` and `protected_branches` lines | The gate covers each release branch and protected branch they name. See Branching Scheme on [Repositories](../Configuration/Repositories.md) | The gate covers the integration branch alone |
+| A repository's `area` line | With `--iteration`, the release audit names a planned change no release delivers only where it is of that area or an area under it | The audit names such a change of any area |
+
+After a change to the branching lines, check the policies. Set the token in the terminal first.
+
+PowerShell:
+
+```powershell
+cm pipeline policies
+```
+
+Bash:
+
+```bash
+cm pipeline policies
+```
+
+The command then shows a row named `Gate step on` and a branch, for each release branch and protected branch the server has. `<branch>` is that branch's name.
+
+```text
+Repository    Policy                 Result   Detail
+<repository>  Gate step on <branch>  present  <repository> pull request build, /cm-pipeline.yml
+<repository>  Gate step on <branch>  absent   no /cm-pipeline.yml on <branch>
+```
+
+A row reads `absent` where the branch lacks the pipeline file, and the command then exits 1. Bring the pipeline file to that branch. See Branching Scheme on Repositories. With no branching line in the settings file, the command shows no such row, and exits as it did before the upgrade.
 
 ## Bravo
 
@@ -224,7 +259,7 @@ Bash:
 <cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
 ```
 
-Each first install ends with `Successfully installed` and the kit's name with its version. Where ATC's build or the additions changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). The agent's next build installs them for the pipeline, since its install step finds wheels it has not installed. Queue one build of each repository on its integration branch, as System Builds above does on Alpha.
+Each first install ends with `Successfully installed` and the kit's name with its version. Where ATC's build or the additions changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). The agent's next build installs them for the pipeline, since its install step finds wheels it has not installed. Queue one build of each repository on its integration branch, as System Builds above does on Alpha. Then read the later kit's settings lines against Bravo's settings file. See Later Settings Lines above.
 
 ## Store And Tables
 
@@ -248,7 +283,7 @@ cm record create
 cm record status
 ```
 
-The first shows `record.db exists; added`, then what it added. That is the count of record types where it added any, the count of columns where it added any, and the count of keys where a record type's key changed, with `and` between them. Where it added columns alone, the line reads like `record.db exists; added 2 columns`, with no count of record types. A line such as `record.db exists; added 9 columns and 3 keys` means some record types have another key in this version, and their rows are kept. It shows `record.db exists; nothing changed` when the store has each table, column, and key already. Most commands add a missing table as they start, so the store may have the tables before this step. Run this step before a command that only reads, such as `cm record resume`, since such a command then leaves the store's file as it is.
+The first shows `record.db exists; added`, then what it added. That is the count of record types where it added any, the count of columns where it added any, and the count of keys where a record type's key changed, with `and` between them. Where it added columns alone, the line reads like `record.db exists; added 2 columns`, with no count of record types. A line such as `record.db exists; added 9 columns and 3 keys` means some record types have another key in this version, and their rows are kept. Where it added each kind, the line reads like `record.db exists; added 2 record types and 9 columns and 3 keys`. It shows `record.db exists; nothing changed` when the store has each table, column, and key already. Most commands add a missing table as they start, so the store may have the tables before this step. Run this step before a command that only reads, such as `cm record resume`, since such a command then leaves the store's file as it is.
 
 The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables, columns, and keys and changes no row.
 
@@ -400,7 +435,7 @@ cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
 git diff <pipeline-file>
 ```
 
-The copy shows no line. Do the copy in each repository's clone. For a repository whose file came from the Linux definition, type `azure-pipelines-atc.yml` in place of `azure-pipelines-atc-windows.yml` in the copy.
+The copy shows no line. On Windows, in a clone where Git turns line ends into CRLF, `git diff` first prints `warning: in the working copy of`, the file's name, and `LF will be replaced by CRLF the next time Git touches it`. The warning changes no line of the comparison, and it comes with each `git diff` of the file. Do the copy in each repository's clone. For a repository whose file came from the Linux definition, type `azure-pipelines-atc.yml` in place of `azure-pipelines-atc-windows.yml` in the copy.
 
 `git diff` then compares the copy with the file the branch had. A line that starts with `-` is in the repository's file and not in the copy. Each such line is a change of yours to make again, or part of a step the later additions lack. A line that starts with `+` is the later definition's. `git show HEAD:<pipeline-file>` shows the file the branch had, whole.
 
@@ -417,7 +452,7 @@ Make your changes to the copy again, from the lines `git diff` marks with `-`. P
 | `fetchLfs` | `true` where the repository keeps files with Git Large File Storage |
 | `changeRequestExport` | The repository's folder of change request exports, where its file names one |
 | `CM_WORKSPACE` | The line `CM_WORKSPACE: $(Build.SourcesDirectory)` under `variables` |
-| The `checkout` step | `clean: true` |
+| The `checkout` step | `clean: true`, only where the copy lacks it. The definition of additions 0.2.10 and later has the line |
 | The kit's install step and link step | Both, before `Validate the configuration`, with the repository's own wheel folder |
 | The gate | Before `Store the evidence in a directory` |
 | The gate's evidence step | At the end of the file |
@@ -454,34 +489,21 @@ Before you complete the pull request, open the Feature and read its State box. I
 
 A pull request completed before the approval took still merges. The build of the integration branch that follows then fails at `Stop the build when the change is not approved`. Approve the Feature, then queue that build again, and it passes.
 
+### Pull Request Policies
+
+Before you complete the pull request, also read its policies. Open the pull request. Its Overview page lists the integration branch's policies, such as the build, the linked work item, and the reviewers, each with its state. Complete the pull request once each policy is met.
+
+A reviewer's approval can go back to no vote before you complete. Where the branch's policy resets votes on a push, a commit you push after the approval takes the vote away. The policy for the minimum number of reviewers then waits again, though the reviewer approved. Have the reviewer approve again, and read the policies once more.
+
 ## Examples
 
 On the development computer, cm-kit went from a build that needed `python-tds` alone to one that also needs `pyOpenSSL`, on Python 3.14, with the clones under the lead's own folder and an internet connection. The build of cm-kit's wheel and the download took 13 seconds. The first install command printed `Successfully installed cm-kit` and the kit's version. The second printed `Successfully installed cffi-2.1.1 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12`, the packages the earlier environment lacked. The fill then printed `Manual filled: 80 pages`.
 
-In a later run the same computer went from cm-kit 0.1.0 to 0.2.0, took CMDB-kit 0.2.0, and went from additions 0.2.6 to 0.2.8. ATC's build stayed `6.13.0+local.2`, so no ATC wheel was made. The definition of additions 0.2.8 lacks the step `Link the pull request to its Feature`, so each repository with ATC got the later definition. The run was in PowerShell.
+In a later run the same computer went from cm-kit 0.1.0 to 0.2.0 and from additions 0.2.6 to 0.2.8. The definition of additions 0.2.8 lacks the step `Link the pull request to its Feature`, so each repository with ATC got the later definition.
 
-| Section | What ran | Time |
-| --- | --- | --- |
-| Clones | The three pulls, the fetch of ATC's tags, and the two prints | 11 seconds |
-| Kit Wheels | Both builds and the download | 18 seconds |
-| ATC And Additions | The build of the additions wheel | 6 seconds |
-| Definition Comparison, under ATC Pipeline | The additions into `C:\cm\env\atc-env`, without the two hash lines | 2 seconds |
-| Test Project's ATC Pipeline | From the pull request opened to the integration branch's build done, with a build that failed at the gate and its repeat | 338 seconds |
-| Test Project's ATC Pipeline | The same for a repository of a second project that installs from the test area's folders | 179 seconds |
-| ATC Pipeline, before System Install | The Features, the pull requests, and builds 1907 to 1910 of the system's two repositories with ATC | 330 seconds |
-| System Install | The three copies, the download, and the four install commands | 9 seconds |
-| Store And Tables | Both store commands, the record types, the CM tables' plan, script, and check, and the warehouse's plan and script | 8 seconds |
-| System Builds | Builds 1911 to 1914 of the system's four repositories, on one agent | 214 seconds |
+The first build of the additions wheel in that run was without the two deletes of `lab\build` and `lab\atc_additions.egg-info`. Its wheel had `lab/links/__init__.py` and `lab/links/link_change_request.py`, which the source of 0.2.8 lacks. The wheel built after the deletes has no `lab/links`.
 
-The commands and the builds took about 19 minutes together, without the reading and the typing.
-
-The first build of the additions wheel ran without the two deletes of `lab\build` and `lab\atc_additions.egg-info`. Its wheel had `lab/links/__init__.py` and `lab/links/link_change_request.py`, which the source of 0.2.8 lacks. The build after the deletes took 7 seconds, and its wheel has no `lab/links`.
-
-The test project's pull request build, 1902, ran 91 seconds. It installed additions 0.2.8 from `c:\cm-test\kits\atc-wheels` and cm-kit 0.2.0 from `c:\cm-test\kits\cm-wheels`, and printed `ATC Version: 6.13.0+local.2`. The build of the integration branch after the merge, 1903, failed at `Stop the build when the change is not approved`, since the Feature's state was still `New`. The server refused the approved state from the account that set it. Another account approved the Feature, and the build queued again, 1904, passed.
-
-The system's two repositories with ATC got the later definition while their folder had additions 0.2.6. Their pull request builds, 1907 and 1908, and the builds after the merges, 1909 and 1910, passed with 0.2.6. After System Install, builds 1911 and 1912 installed additions 0.2.8 from `c:\cm\kits\atc-wheels` and cm-kit 0.2.0 from `c:\cm\kits\cm-wheels`, and passed. That folder still had the additions wheels 0.2.2 to 0.2.6. Builds 1913 and 1914, of the two repositories that run the kit alone, installed cm-kit 0.2.0 and passed. So no system build ran the earlier definition with the later wheel.
-
-`cm --version` printed `cm 0.1.0` before the install and `cm 0.2.0` after, from a folder with both kit wheels, and `cmdb --version` printed `cmdb 0.2.0`. `cm record create` printed `record.db exists; added 2 columns`, and the rows kept their counts. `cmdb tables plan` printed `CM: 250 tables and 40 link tables in cm`. `cmdb tables script` wrote a file with `0 statements`, and `cmdb tables check` printed `CM: ready`. The workspace signs in with a SQL login, so the script and the check ran with `CMDB_PASSWORD` set.
+The build of the test project's integration branch after the merge, 1903, failed at `Stop the build when the change is not approved`, since the Feature's state was still `New`. The server refused the approved state from the account that set it. Another account approved the Feature, and the build queued again, 1904, passed.
 
 A push of the definition's branch in the test project printed no line for about 4 minutes, until it was stopped. The push with the header went through.
 
@@ -489,15 +511,48 @@ Definition Comparison ran in an environment made for it, in PowerShell and in Gi
 
 The path to a pipeline file under Repositories To Move was followed in a browser that a script drove, signed in with a personal access token. The test project's Pipelines page listed six pipelines under All. One of them has no Build policy, and its Edit page named the file `azure-pipelines-atc.yml`.
 
+In a third run the computer went from cm-kit 0.2.1 to 0.4.0, from CMDB-kit 0.2.2 to 0.3.0, and from additions 0.2.9 to 0.2.10. ATC's build stayed `6.13.0+local.2`, so no ATC wheel was made. Both hashes of Definition Comparison changed, so the four repositories whose file came from the Windows definition got the later one. The run was in PowerShell, in the page's order.
+
+| Section | What ran | Time |
+| --- | --- | --- |
+| Clones | The three pulls, the fetch of ATC's tags, and the two prints | 14 seconds |
+| Kit Wheels | Both builds and the download | 19 seconds |
+| ATC And Additions | The two deletes and the build of the additions wheel | 6 seconds |
+| Definition Comparison | The two hash lines and the install into `C:\cm\env\atc-env` | 2 seconds |
+| Test Project's ATC Pipeline | From the pull request opened to the integration branch's build done | 153 seconds |
+| Test Project's ATC Pipeline | The same for a repository of a second project that installs from the test area's folders | 147 seconds |
+| Test Builds | One build of a second repository's pull request pipeline | 29 seconds |
+| Repositories To Move | `cm pipeline policies` in the system's workspace | 1 second |
+| ATC Pipeline, before System Install | The pull requests of the system's two repositories with ATC, to the builds after their merges, 1949 to 1952 | 280 seconds |
+| System Install | The three copies, the download, and the four install commands | 9 seconds |
+| Store Tables | `cm record create` twice in each of three workspaces | 3 seconds |
+| Filled Manual | Both fills | 3 seconds |
+| Store And Tables, Later Settings Lines, Check | The record types, the CM tables' plan, script, and check, the warehouse's plan and script, `cm pipeline policies`, and the hash and version lines | 7 seconds |
+| System Builds | Builds 1953 to 1956 of the system's four repositories, on one agent | 238 seconds |
+
+The commands and the builds took a little over 15 minutes together, without the reading and the typing. The run made 13 builds, 1944 to 1956, and each passed.
+
+In each of the four repositories, `git diff` after the copy printed the CRLF warning, then marked the repository's own values and steps with `-`. After the changes were made again, the lines it still marked were the additions' own change: a comment, and the conditions of three steps. The copy had `clean: true` already.
+
+The test project's pull request build, 1944, installed additions 0.2.10 from `c:\cm-test\kits\atc-wheels` and cm-kit 0.4.0 from `c:\cm-test\kits\cm-wheels`, and printed `ATC Version: 6.13.0+local.2`. In the second project's repository the reviewer approved seconds after the pull request opened. The vote read as no vote later, and the policy for the minimum number of reviewers waited. The reviewer approved again, and the vote stayed.
+
+The system's two repositories with ATC got the later definition while their folder had additions 0.2.9. Builds 1949 to 1952 passed with 0.2.9, and their install step printed `installed already`. After System Install, builds 1953 and 1954 installed additions 0.2.10 from `c:\cm\kits\atc-wheels` and cm-kit 0.4.0 from `c:\cm\kits\cm-wheels`. That folder still had the additions wheels 0.2.2 to 0.2.9. Builds 1955 and 1956, of the two repositories that run the kit alone, installed cm-kit 0.4.0.
+
+`cm --version` printed `cm 0.2.1` before the install and `cm 0.4.0` after, and `cmdb --version` printed `cmdb 0.3.0`. In the system's workspace, the first `cm record create` printed `record.db exists; added 2 record types and 9 columns and 3 keys`, and the second `record.db exists; nothing changed`. Each table's row count was read from the store's file before the install and after the second command, and none changed. The record types the store gained had no row. A second workspace's store gained the same record types and keys, and no table's count changed there either. The test workspace's store had the later tables already, printed `nothing changed` both times, and kept each table's count.
+
+`cmdb tables plan` printed `CM: 250 tables and 40 link tables in cm`. `cmdb tables script` wrote a file with `0 statements`, and `cmdb tables check` printed `CM: ready`. The fill of cm-kit's manual printed `Manual filled: 85 pages, 394 blocks with your values`, and CMDB-kit's `Manual filled: 22 pages, 29 blocks with your values`.
+
+The system's settings file named no release branch and no protected branch. `cm pipeline policies` printed the same rows after the install as before, each `present`, with no `Gate step on` row, and exited 0. In a copy of that workspace whose settings file gives one repository `release_branches` and `protected_branches` lines, the command of cm-kit 0.4.0 printed six `Gate step on` rows for that repository. Two read `absent`, for release branches with no pipeline file, and the command exited 1.
+
 ## Check
 
 The newest run of each test pipeline passed with the later wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints a line for each kit wheel. The later wheel's line has the same hash in both folders. A folder that keeps an earlier wheel prints a line for that one too.
 
-`cm --version` and `cmdb --version` each print the kit's later version. Where the additions changed, each repository with ATC has the later definition on its integration branch. One build of each of the system's repositories installed the later wheels and passed. On Bravo, the transfer reads `intact`, and one build of each repository passed after the install.
+`cm --version` and `cmdb --version` each print the kit's later version. Your settings file has each line of the later kit that your work needs. Where the additions changed, each repository with ATC has the later definition on its integration branch. One build of each of the system's repositories installed the later wheels and passed. On Bravo, the transfer reads `intact`, and one build of each repository passed after the install.
 
 ## Untested
 
-The run of the Examples section was in PowerShell on Alpha. These parts were not run.
+The runs of the Examples section were in PowerShell on Alpha. These parts were not run.
 
 - The Bash blocks of this page, but for Definition Comparison's, which ran in Git Bash. To prove them, do the upgrade once in Git Bash.
 - The Bravo section, and ATC Pipeline on Bravo from the arrival folder. To prove it, receive a transfer with later additions, move a repository's definition, then copy the folders and queue a build.
@@ -505,7 +560,7 @@ The run of the Examples section was in PowerShell on Alpha. These parts were not
 - A repository moved to the later Linux definition. The copy of `azure-pipelines-atc.yml` ran, and no build of it did, since the server has no Linux agent. To prove it, move such a repository on a server with a Linux agent, and read its pull request's build.
 - A media build and a deployment gate of the test project with the later wheels. Neither was run. To prove them, tag a release in the test project after Test Area Trial, and read the `Looking in links:` line of each run.
 - The advice to merge the integration branch into a branch made before the move. To prove it, merge it into such a branch and queue the branch's build.
-- The fill of the manuals after this run's install. To prove it, fill both manuals and open this page in the filled copy.
+- The reading of a pull request's policies on its Overview page. The runs read each policy's state with the server's REST API, where a met policy reads `approved`. To prove it, open a pull request whose reviewer's vote a push reset, and read the list.
 
 ## Troubleshooting
 
@@ -522,6 +577,8 @@ The run of the Examples section was in PowerShell on Alpha. These parts were not
 | `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab`, and the copy then looks for `\pipeline\azure-pipelines-atc-windows.yml` at the top of the drive | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Definition Comparison under ATC Pipeline |
 | `git push` prints no line and does not end | The repository's Git Large File Storage hook asks the credential manager to sign in, and the terminal shows no prompt | Press Ctrl+C, and push with the token in a header. See Pull Request under ATC Pipeline |
 | The integration branch's build fails at `Stop the build when the change is not approved`, after the definition's pull request completed | The Feature's approval did not take, and its State box reads another state | Have an account the project lets approve a Feature set the state, then queue the build again. See Feature Approval |
+| The pull request does not complete, and the policy for the minimum number of reviewers waits though a reviewer approved | A push to the branch after the approval reset the vote | Have the reviewer approve again. See Pull Request Policies |
+| `cm pipeline policies` exits 1 after the upgrade, with a row `Gate step on` and a branch that reads `absent` | The settings file names a release branch or a protected branch, and that branch lacks the pipeline file | Bring the pipeline file to the branch. See Later Settings Lines |
 | `CMDB_PASSWORD is not set`, from `cmdb tables script` or `cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal has no password | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md). `cmdb tables plan` needs none |
 | `CM_WAREHOUSE_PASSWORD is not set`, from a `cm warehouse tables` command | The warehouse signs in with a SQL login, and the terminal has no password | Set it. See Warehouse Settings on [CM Database](../Configuration/CM-Database.md) |
 | `couldn't find remote ref HEAD`, from the fetch of ATC's tags | `<atc-mirror>` is a bundle file or a repository with no `HEAD` | Run `git -C <atc-source> fetch <atc-mirror> "refs/tags/*:refs/tags/*"` |
