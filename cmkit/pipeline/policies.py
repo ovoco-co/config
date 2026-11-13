@@ -81,6 +81,14 @@ def covers(entry: dict[str, Any], repository_id: str, branch: str) -> bool:
     return bool(ref == wanted)
 
 
+def _reviewer_settings(policies: Policies, patterns: tuple[str, ...]) -> dict[str, Any]:
+    """Return a required reviewer group's paths, and whether the author's vote counts."""
+    return {
+        "filenamePatterns": list(patterns),
+        "creatorVoteCounts": policies.creator_vote_counts,
+    }
+
+
 def stated(policies: Policies, repository: str = "") -> list[Stated]:
     """Return the policies to check: the kit's four always, the team's where a line states them.
 
@@ -105,7 +113,7 @@ def stated(policies: Policies, repository: str = "") -> list[Stated]:
     if policies.merge_strategy:
         found.append(Stated(MERGE, "", dict(policies.merge_strategy)))
     found.extend(
-        Stated(REQUIRED, r.group, {"filenamePatterns": list(r.filename_patterns)})
+        Stated(REQUIRED, r.group, _reviewer_settings(policies, r.filename_patterns))
         for r in policies.required_reviewers
         if not r.branches
     )
@@ -120,7 +128,7 @@ def protecting(policies: Policies, item: str) -> list[Stated]:
     """
     found = stated(policies)[:2]
     found.extend(
-        Stated(REQUIRED, r.group, {"filenamePatterns": list(r.filename_patterns)})
+        Stated(REQUIRED, r.group, _reviewer_settings(policies, r.filename_patterns))
         for r in policies.required_reviewers
         if item in r.branches
     )

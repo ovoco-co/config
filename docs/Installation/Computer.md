@@ -59,7 +59,11 @@ The manuals take these folders as the default. A folder placeholder that no line
 
 ### Installers
 
-Run the Python installer, then the Git for Windows installer. On Bravo, the installers are in the arrival folder of the first transfer. Installing for the whole computer needs an administrator, and both installers also offer an install for your account alone. Close the terminals that were open and open a PowerShell window or a Git Bash window. A terminal that was open during an install does not find the programs.
+Run the Python installer, then the Git for Windows installer. On Bravo, the installers are in the arrival folder of the first transfer. Close the terminals that were open and open a PowerShell window or a Git Bash window. A terminal that was open during an install does not find the programs.
+
+The Python installer installs for your account alone unless you choose Install for all users, and it needs no administrator for that. Its install shows in the list `py -0p` prints, with the folder it went to.
+
+The Git for Windows installer installs for the whole computer, so Windows asks for an administrator's approval. Where Git for Windows is on the computer already, the installer takes the earlier install away and installs in the folder you choose. It keeps the options the earlier install was given, such as the editor and the line endings. It refuses a version earlier than the one installed, and a silent run then ends with no change. To go back to an earlier version, uninstall the later one from Settings, then Apps, first.
 
 ### Python
 
@@ -167,6 +171,8 @@ powershell.exe -NoProfile -Command "Get-ExecutionPolicy"
 
 The command prints the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to Folders. With `Restricted` or `AllSigned` it refuses the script, and you allow your own scripts, as the rest of this section gives.
 
+The policy in force comes from the first of five scopes that sets one. `Get-ExecutionPolicy -List` prints each scope with its policy. `MachinePolicy` and `UserPolicy` come from the company's group policy, `Process` lasts for one window, `CurrentUser` is your account's, and `LocalMachine` is the computer's. A scope higher in the list wins over a lower one.
+
 ### Your Own Scripts
 
 Where the policy refuses scripts, allow them for your own account. `RemoteSigned` runs a script made on this computer and asks for a signature on a script downloaded from elsewhere.
@@ -183,7 +189,7 @@ Bash:
 powershell.exe -NoProfile -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned"
 ```
 
-The command prints no line, and `Get-ExecutionPolicy` then prints `RemoteSigned`. Where a policy for the whole computer is set, the command is refused, and you work in one of the ways under Execution Policy By Window.
+The command prints no line, and `Get-ExecutionPolicy` then prints `RemoteSigned`. Where a scope above `CurrentUser` sets a policy, Windows saves your account's policy and still keeps the one above. It answers that your shell keeps its current effective execution policy, and names it. Then work in one of the ways under Execution Policy By Window.
 
 ## Folders
 
@@ -331,7 +337,52 @@ source <kit-env>/Scripts/activate
 
 The PowerShell command prints no line, and `<kit-env>\Scripts\Activate.ps1` then runs in that window. In Git Bash the prompt gains the environment's name in brackets.
 
-The other way needs no script. Run a kit by its full path, such as `<kit-env>\Scripts\cm` in place of `cm`, or `<cmdb-env>\Scripts\cmdb` in place of `cmdb`. That file is a program, and the policy governs scripts alone.
+The other way needs no script. Run a kit by its full path, such as `<kit-env>\Scripts\cm` in place of `cm`, or `<cmdb-env>\Scripts\cmdb` in place of `cmdb`. That file is a program, and the policy governs scripts alone. `<kit-env>\Scripts\cm --version` prints the kit's version in a window whose policy is `Restricted`.
+
+## Examples
+
+On the development computer, Python and Git for Windows were already installed, and the account's policy was `RemoteSigned`. The installers were downloaded into `C:\cm-test\walk-116\installers` and run quietly, so that the run left the computer as it found it.
+
+Python 3.13 was installed for the account alone, into the walk folder, without the launcher, since the account had a `py` command already. No administrator was asked for. The install showed in the launcher's list at once.
+
+```text
+PS> Start-Process -Wait python-3.13.13-amd64.exe -ArgumentList '/quiet','InstallAllUsers=0','TargetDir=C:\cm-test\walk-116\python313','Include_launcher=0','PrependPath=0'
+PS> py -0p
+ -V:3.14 *        ...\AppData\Local\Python\pythoncore-3.14-64\python.exe
+ -V:3.13          C:\cm-test\walk-116\python313\python.exe
+PS> py -V:3.13 --version
+Python 3.13.13
+```
+
+The installer's own `/uninstall` took it away again, and `py -0p` listed 3.14 alone.
+
+The Git for Windows installer was then run with the folder `C:\cm-test\walk-116\git` and the option for the account alone. Windows approved the administrator's rights without a question, since the account is an administrator of that computer. The installer took away the Git in `C:\Program Files\Git`, installed for the whole computer in the walk folder, and moved the computer's path to it. It kept the options of the install it replaced. The new install worked.
+
+```text
+git version 2.56.1.windows.1
+git-lfs/3.8.1 (GitHub; windows amd64; go 1.27.3; git a662a6db)
+file:C:/cm-test/walk-116/git/etc/gitconfig	manager
+```
+
+The installer of the earlier version, 2.53.0, then refused to run over 2.56.1. Its log read `Do you really want to downgrade to Git for Windows 2.53.0?`, and the quiet run answered no. The walk folder's Git was uninstalled with its `unins000.exe`, and 2.53.0 was installed in `C:\Program Files\Git` again. A new window printed the version of Git and of Git Large File Storage, and the credential helper.
+
+```text
+git version 2.53.0.windows.1
+git-lfs/3.7.1 (GitHub; windows amd64; go 1.25.1; git b84b3384)
+manager
+```
+
+The policy steps ran in a window started with `powershell.exe -ExecutionPolicy Restricted`, which sets the `Process` scope.
+
+```text
+Get-ExecutionPolicy: Restricted
+File C:\cm\env\kit-env\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system.
+Set-ExecutionPolicy : Windows PowerShell updated your execution policy successfully, but the setting is overridden by
+a policy defined at a more specific scope.  Due to the override, your shell will retain its current effective
+execution policy of Restricted.
+```
+
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` in the same window printed no line. `Get-ExecutionPolicy` then printed `RemoteSigned`, and `Activate.ps1` ran and set the environment. In another window with the `Restricted` policy, `C:\cm\env\kit-env\Scripts\cm --version` printed `cm 0.4.0`. In Git Bash, `source /c/cm/env/kit-env/Scripts/activate` set the environment.
 
 ## Check
 
@@ -353,7 +404,9 @@ Git prints `On branch`, then the branch's name, then whether the clone is up to 
 
 ## Untested
 
-The installs of Python and Git, and the command that sets the policy for your account, have not run from this page. An install of both programs, then this page from Program Install on an account whose policy is `Restricted`, proves them.
+The Python installer's `py` launcher was not installed. The computer it ran on had a `py` command from Python's install manager, and the launcher would have replaced it. An install of Python with the launcher selected, on a computer with no `py` command, then `py --version` in a new window, proves it.
+
+`Set-ExecutionPolicy -Scope CurrentUser` has not changed a policy of `Restricted`. The session that walked the page was refused a change to the account's own policy. The command ran with the value the account had, in a window whose `Process` policy was `Restricted`. An account whose `CurrentUser` policy is `Restricted`, the command of Your Own Scripts, then `Get-ExecutionPolicy` in a new window, proves it.
 
 ## Troubleshooting
 
@@ -362,6 +415,7 @@ The installs of Python and Git, and the command that sets the policy for your ac
 | `py is not recognized`, or `py: command not found` in Git Bash | Python is absent, was installed without the launcher, or the terminal was open during the install | Open a terminal after the install. Run the installer again and select the `py` launcher |
 | `py --version` prints a version before 3.12 | An earlier Python is the one the launcher starts | Install Python 3.12 or later. `py -0p` lists the versions the launcher finds |
 | `git is not recognized` | Git is absent, or the terminal was open during the install | Open a terminal after the install |
+| The Git for Windows installer asks `Do you really want to downgrade`, or a silent run leaves the installed Git as it was | A later Git for Windows is installed | Keep the later version, or uninstall it from Settings, then Apps, and run the earlier installer |
 | `git: 'lfs' is not a git command` | Git Large File Storage is absent | Run the Git for Windows installer again with Git LFS selected |
 | `git config --get credential.helper` prints no line | Git has no credential helper, so it asks for a user name and password | Run `git config --global credential.helper manager` |
 | `Activate.ps1 cannot be loaded because running scripts is disabled on this system` | The execution policy is `Restricted` | Set the policy for your account under Execution Policy, or use a way under Execution Policy By Window |

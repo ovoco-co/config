@@ -46,7 +46,7 @@ PowerShell lists the folders. Bash prints no line.
 
 ### Installers
 
-In a browser, download the Python installer for Windows at Bravo's Python version, a file with a name like `python-3.14.0-amd64.exe`, from the Python project. Download the Git for Windows installer, a file with a name like `Git-2.53.0-64-bit.exe`, which brings Git Bash, Git Large File Storage, and Git Credential Manager. Save both in `<items-folder>\installers`. ATC's wheel folder fits only the Python version its packages were downloaded for, so the Python installer and the downloads of this section take the same version.
+In a browser, download the Python installer for Windows at Bravo's Python version, a file with a name like `python-3.14.0-amd64.exe`, from the Python project. Download the Git for Windows installer, a file with a name like `Git-2.53.0-64-bit.exe`, which brings Git Bash, Git Large File Storage, and Git Credential Manager. Save both in `<items-folder>\installers`. ATC's wheel folder fits only the Python version its packages were downloaded for, so the Python installer and the downloads of this section take the same version. The Python project's download page for a release lists the Windows installer (64-bit) with its size and a `.sigstore` file, and no hash. The Git for Windows release page lists each file with its SHA-256 hash. Check both under File Hashes.
 
 ### Kit Wheel Folders And Manuals
 
@@ -104,15 +104,37 @@ The download's last line starts with `Successfully downloaded`. The try's last l
 
 Do this on Alpha.
 
-Download the build agent's package for Windows, at the version Bravo's server names. Read the version on Bravo's server first: in a browser on Bravo, open the collection, select Collection settings, then Agent pools, then a pool, then New agent, and read the version on the Windows tab. The task that writes the bill of materials needs version 3.232.1 or later. On Alpha, open the same page of Alpha's server, select the Windows tab, then Download, and save the file, `vsts-agent-win-x64-<agent-version>.zip`, in `<items-folder>\agent`. Where Alpha's server names another version, download that version from the releases of the azure-pipelines-agent project on GitHub.
+Download the build agent's package for Windows, at the version Bravo's server names. Read the version on Bravo's server first: in a browser on Bravo, open the collection, select Collection settings, then Agent pools, then a pool, then New agent, and read the version on the Windows tab. The task that writes the bill of materials needs version 3.232.1 or later. On Alpha, open the same page of Alpha's server, select the Windows tab, then Download, and save the file, `vsts-agent-win-x64-<agent-version>.zip`, in `<items-folder>\agent`. Where Alpha's server names another version, download that version from the releases of the azure-pipelines-agent project on GitHub. Download it there too where the server names a version before 3.232.1, or where its Download fails. A server can name an agent its maker no longer serves from the address it gives. Each release's notes have a table with the Windows x64 file, its address under `download.agent.dev.azure.com`, and its SHA-256 hash. Note the hash for File Hashes.
 
 ### SBOM Tool
 
-The media build runs Microsoft's `sbom-tool` program to write the bill of materials. On Bravo the agent cannot download it, so it has to be in the agent's tools folder, `<agent-folder>\_work\_tool\sbom-tool.exe`. See [Build Agent](../Configuration/Build-Agent.md). Where Bravo's agent has the file there already, skip this step. Otherwise download `sbom-tool-win-x64.exe` for a Windows agent from the releases of the sbom-tool project on GitHub, and save it in `<items-folder>\sbom`.
+The media build runs Microsoft's `sbom-tool` program to write the bill of materials. On Bravo the agent cannot download it, so it has to be in the agent's tools folder, `<agent-folder>\_work\_tool\sbom-tool.exe`. See [Build Agent](../Configuration/Build-Agent.md). Where Bravo's agent has the file there already, skip this step. Otherwise download `sbom-tool-win-x64.exe` for a Windows agent from the releases of the sbom-tool project on GitHub, and save it in `<items-folder>\sbom`. The release page shows the SHA-256 hash beside each file. `sbom-tool-win-x64.exe version` prints the tool's version, such as `4.1.5`.
 
 ### SBOM Extension
 
-The media build's `sbom-tool@1` step comes from the SBOM Tool extension, published by `rhyskoedijk`. Bravo's server cannot reach the Marketplace. On Bravo, open Collection settings, then Extensions. Where the SBOM Tool is listed there, skip this step. Otherwise download the extension's `.vsix` file from its page on the Visual Studio Marketplace, and save it in `<items-folder>\sbom`. A collection administrator uploads it on Bravo. See Media Build on [Pipelines](../Configuration/Pipelines.md).
+The media build's `sbom-tool@1` step comes from the SBOM Tool extension, published by `rhyskoedijk`. Bravo's server cannot reach the Marketplace. On Bravo, open Collection settings, then Extensions. Where the SBOM Tool is listed there, skip this step. Otherwise download the extension's `.vsix` file from its page on the Visual Studio Marketplace, and save it in `<items-folder>\sbom`. The file's name is `rhyskoedijk.sbom-tool-` and the version, such as `rhyskoedijk.sbom-tool-1.6.3.278.vsix`. Take the version that Alpha's Extensions page lists, so both networks run the same task. A collection administrator uploads it on Bravo. See Media Build on [Pipelines](../Configuration/Pipelines.md).
+
+![The collection's Extensions page, Installed tab, with the SBOM Tool extension in the list](../../src/setup/examples/screenshots/collection-extensions-with-the-sbom-tool.png)
+
+### File Hashes
+
+Check each downloaded file before it goes into the request. Compare each hash with the one its publisher lists. The Python installer has no published hash, so check its signature, and the signature of the other programs.
+
+PowerShell:
+
+```powershell
+Get-FileHash -Algorithm SHA256 <items-folder>\installers\*, <items-folder>\agent\*, <items-folder>\sbom\* | Format-Table Hash, Path -AutoSize
+Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, SignerCertificate, Path -AutoSize
+```
+
+Bash:
+
+```bash
+sha256sum <items-folder>/installers/* <items-folder>/agent/* <items-folder>/sbom/*
+powershell.exe -NoProfile -Command "Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, SignerCertificate, Path -AutoSize"
+```
+
+The first command prints each file's hash. PowerShell prints the hash in capitals and Bash in lower case, so compare the characters and not their case. Each hash matches the publisher's. The second command prints `Valid` for each program. The signer of the Python installer is the Python Software Foundation, and of the SBOM tool Microsoft Corporation. The signer of Git for Windows is the person who publishes its releases. Delete a file whose hash differs or whose signature is not `Valid`, and download it again.
 
 ## Transfer Request
 
@@ -190,7 +212,7 @@ Bash:
 sha256sum <manifest-file>
 ```
 
-The command prints the manifest's hash, and the Bash command prints the file's name after it.
+The command prints the manifest's hash, and the Bash command prints an asterisk and the file's name after it.
 
 ## Media
 
@@ -258,15 +280,54 @@ cm transfer receive <arrival-folder>/<manifest-file-name> <arrival-folder> --rec
 
 The kit prints `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`.
 
+## Examples
+
+On the development computer, two folders stood for the two networks, `C:\cm-test\walk-116\alpha` and `C:\cm-test\walk-116\bravo`, and a third, `C:\cm-test\walk-116\media`, for the media. Bravo's Python version was 3.13 and Alpha's 3.14, so the downloads took Python 3.13's wheels. The files were downloaded with `curl.exe` from the addresses the pages give.
+
+The server's own list of agent packages named version 2.213.2 at an address that no longer answers. The agent on that computer was 4.275.0, so the package came from that release's address under `download.agent.dev.azure.com`. The SBOM Tool extension was installed on the server already, at version 1.6.3.278. Its `.vsix` was downloaded anyway, and its manifest named that version. File Hashes printed the hashes, and each that a publisher lists matched it.
+
+```text
+Hash                                                             File
+3b4e1b127dbebea2931f2ae9dfafa0c2343a488a1222009debfe78d5d335e6a9 Git-2.53.0-64-bit.exe
+3c9c81d80f91c002ced86d645422d81432c68c7d9b6b0e974768ca2e449a4d00 python-3.13.13-amd64.exe
+04c26557490bb05dac013cce5cb7d3d75f9e4ef8e1a871c84dbddd7604607767 vsts-agent-win-x64-4.275.0.zip
+22075dac127ed9f17a3c158e6e97dbaf336f56a3891207951a972975f37a5803 rhyskoedijk.sbom-tool-1.6.3.278.vsix
+625767b371b7fdd58f40f618b8a86da0247a33c89e419039c86b4edba1dad4b5 sbom-tool-win-x64.exe
+
+Status Signer                        File
+ Valid CN=<the publisher>            Git-2.53.0-64-bit.exe
+ Valid CN=Python Software Foundation python-3.13.13-amd64.exe
+ Valid CN=Microsoft Corporation      sbom-tool-win-x64.exe
+```
+
+The downloads of Kit Wheel Folders And Manuals added `cffi-2.1.1-cp313-cp313-win_amd64.whl` beside the 3.14 wheel. ATC's download for 3.13 added the compiled packages at that version, and the try ended with `Would install` and named `atc-6.13.0+local.2`, `atc-additions-0.2.10`, and `pre-commit`. In Git Bash the try was run once before the download, and it ended with `No matching distribution found for lxml<7.0.0,>=6.0.2`.
+
+```text
+Transfer alpha-1 requested
+Item                                                            Size       Hash
+agent/vsts-agent-win-x64-4.275.0.zip                            283094083  04c26557490bb05dac013cce5cb7d3d75f9e4ef8e1a871c84dbddd7604607767
+...
+Transfer alpha-1 approved by Agent Three
+Manifest: C:\cm-test\walk-116\alpha\cm-workspace\output\transfers\transfer-alpha-1.json
+```
+
+The manifest's hash was `78c2cece24ee3b245d73c07e26aae7a08e51f1c3831d5b23f003d2db724cb689` in PowerShell and in Git Bash. The files and the manifest went to the media folder, then from there to `C:\cm-test\walk-116\bravo\arrival\first`.
+
+From Bravo Copy on, `HTTP_PROXY` and `HTTPS_PROXY` named `http://127.0.0.1:9`, where no proxy answers, so Bravo reached no server. The manifest's hash on Bravo was the one sent. Python 3.13 was installed from the arrival folder for the account alone. The three kits were installed with it from the folders under `C:\cm-test\walk-116\bravo\kits`, and printed `cm 0.4.0`, `cmdb 0.3.0`, and `ATC Version: 6.13.0+local.2`. The workspace was started with `--network bravo`.
+
+```text
+Transfer alpha-1 received
+Item                                    Size       Hash before   Hash after   Result
+agent/vsts-agent-win-x64-4.275.0.zip    283094083  04c26557...   04c26557...  intact
+...
+Result: intact
+```
+
+`cm transfer list` showed `alpha-1` with the state `approved` on Alpha, and `received` and `intact` on Bravo.
+
 ## Check
 
 On Alpha, `cm transfer list` shows the transfer with the state `approved`. On Bravo, it shows the transfer with the state `received` and the result `intact`. `cm transfer receive` exits 0 for `Result: intact` and 1 for `Result: differs`.
-
-## Untested
-
-The downloads of Installers, Agent Package, SBOM Tool, and SBOM Extension have not been followed from this page, since each is done in a browser. To prove them, download each file into its folder of `<items-folder>`, and install from them on Bravo.
-
-Media Copy, Bravo Copy, and Bravo Setup have not run with media or on a computer with no network. The files were copied to a second folder of the computer that gathered them. There the manifest's hash matched, the wheel folders and the manuals went to their places, cm-kit installed from the copied folder with `--no-index`, and `cm transfer receive` ended with `Result: intact`. To prove the rest, move the files on media to a computer with no network, and follow this page from Bravo Copy.
 
 ## Troubleshooting
 
@@ -282,4 +343,6 @@ Media Copy, Bravo Copy, and Bravo Setup have not run with media or on a computer
 | `Transfer <reference> has no approval` | The manifest was copied to the media before the agent approved the batch | Have the agent approve it, and copy the manifest again |
 | `The reviewer cannot be the requester` | The request names one person as both | Have another person read the files, and name that person as the reviewer |
 | `No folder: <arrival-folder>` | The path of the arrival folder is wrong | Correct the path. The kit checks no file and leaves the record as it was |
+| A hash from File Hashes differs from the publisher's, or a signature is not `Valid` | The download was cut short or changed, or the file is another version | Delete the file and download it again. Check that the version in its name is the one the publisher's hash is for |
+| The server's Download of the agent fails, or names a version before 3.232.1 | The server names an agent package its maker no longer serves from that address | Download the version from the azure-pipelines-agent releases on GitHub. See Agent Package |
 | `No settings file` | The terminal is not in the cm-kit workspace | Go to `<workspace-folder>`, or give `--workspace` |

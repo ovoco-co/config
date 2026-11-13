@@ -88,12 +88,14 @@ def test_no_policies_section_is_refused_with_exit_2(
     assert "Settings file names no policies section" in out
 
 
-def test_a_required_reviewer_group_the_branchs_policy_names_reads_present(
+def test_a_required_reviewer_group_the_branchs_policy_names_is_found_and_its_author_vote_read(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     lines = POLICIES + '[[policies.required_reviewers]]\ngroup = "Project Administrators"\n'
     _, out = run(tmp_path, lines, capsys)
-    assert "present" in row(out, "Required reviewers Project Administrators")
+    line = row(out, "Required reviewers Project Administrators")
+    assert "different" in line
+    assert "creatorVoteCounts true on the server, false in the settings file" in line
 
 
 def test_each_repository_the_settings_file_names_is_checked_on_its_own_branch(

@@ -44,7 +44,7 @@ The server shows a group's name two ways, `Team Leads` on the group's page and `
 
 ### Members
 
-The kit makes the groups empty. Open the project, select Project settings at the bottom left, then Permissions. Open each group the kit made, select its Members tab, then Add, and add each person the lead names. Where the lead has not named the members yet, add them later.
+The kit makes the groups empty. Open the project, select Project settings at the bottom left, then Permissions. Some versions of the server name that page Security, under General. Open each group the kit made, select its Members tab, then Add, and add each person the lead names. Where the lead has not named the members yet, add them later.
 
 A person's own vote on their pull request does not count, so a group that approves pull requests needs a member besides the author. A person in a group the kit made is a member of Contributors through it. Add each other person who works in the repositories, such as a developer or a reviewer, to Contributors itself, under Project settings, then Permissions, then Contributors, then Members, then Add. A person outside the project's groups cannot open a Feature or vote on a pull request.
 
@@ -118,7 +118,11 @@ The row's Detail column says where to take the right away.
 - On the repository, which gives it. Open Project settings, then Repositories, select the repository, then Security.
 - On All Repositories, where the project's level gives it. Open Project settings, then Repositories, select All Repositories at the top of the list, then Security.
 
+A new project's Contributors, Build Administrators, Project Administrators, and build service each have `Create tag` on All Repositories. The person who made a repository has `Force push` on that repository.
+
 The page lists the groups and the people on the left. Select the holder the row names. The holder's permissions show on the right, each with a list beside it that reads Allow, Deny, or Not set. Choose Not set in the list beside the permission. The page saves the choice at once, and has no Save button.
+
+![The All Repositories Security page, with Contributors selected on the left and Create tag set to Not set on the right, a green mark beside it once saved](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
 
 Leave the bin icon beside the holder's name alone. It takes away each permission the holder has on that page, `Read` among them. Where you selected it by mistake, run `cm project setup --write`, which gives back the permissions the kit checks.
 
@@ -132,7 +136,7 @@ Repository    Holder                            Permission                    Re
 ```
  Read the rows, and take the right from a holder who should not have it. A Project Collection Administrator keeps these rights whatever this page says. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
 
-Run `cm project setup` again. Each row reads `present`.
+Run `cm project setup` again. A tag group took `Create tag` through Contributors until you took it from Contributors, so its row now reads `absent`. Run `cm project setup --write`, which gives it to the tag group itself, and the row reads `added`. Run `cm project setup` again. Each row reads `present`.
 
 ## Policies
 
@@ -332,6 +336,8 @@ The project's settings show the same iterations, under Boards, then Project conf
 
 ### Increment In The Kit
 
+The Feature type needs the field that names a Feature's increment, such as Planned Program Increment, `Custom.PlannedProgramIncrement`. `cm project setup` adds the fields the `intake.fields` section names, such as CR Type, and not this one. Where `cm record fields Feature` lacks it, add it to the Feature type of the project's process, under Collection Settings, then Process. See Increment Reports on [Metrics](../User-Guide/Metrics.md).
+
 Tell the configuration management lead the increment's name and its iteration path. The lead adds the increment's line to the settings file's `work_tracking.increments` section. See Increment In The Settings File on [Metrics](../User-Guide/Metrics.md).
 
 Then load the work items, which reads the iterations with their days.
@@ -414,6 +420,52 @@ Each stated policy and each gate step reads `present`, and the command exits 0. 
 
 The folder `output/evidence` has a file named `policies-`, then the time. It names the workspace, the network, and the project, and has the rows, the time the server was read, and the exit code. Keep it with the audit it was run for.
 
+## Examples
+
+On the development computer, the project `Walk-116` was made on an inherited process of its own, `Walk-116 process`, with one repository and the integration branch `DevMaster`. The settings file was the test workspace's. The first `cm project setup` named the process and its one project, and read the rights a new project has.
+
+```text
+Process Walk-116 process, on the projects Walk-116
+Feature  State Approved    absent
+Feature  Rule on Approved  absent   make the group [Walk-116]\Product Owners first
+Product Owners            Group                   absent  the kit makes it
+Walk-116    Contributors                                Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
+Walk-116    Build Administrators                        Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
+Walk-116    Project Administrators                      Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
+Walk-116    Walk-116 Build Service (DefaultCollection)  Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
+Walk-116    Artist                                      Force push                   different  set it to Not set on the repository, which gives it
+```
+
+`cm project setup --write` read `added` on each row that read `absent`. The groups came first, then the rules that name the product owners' group. The four `Create tag` rights were set to Not set on All Repositories, and `Force push` on the repository's own Security tab. The next reading showed both tag groups' `Create tag` as `absent`, and a second `--write` added them. The reading after it exited 0.
+
+The settings file then named the pipeline `Walk-116 pull request build`, which did not exist yet, and a `required_reviewers` section for each of the two lead groups. `cm pipeline policies --write` added the reviewer and linking policies on `DevMaster`, and left the build's row `absent`.
+
+```text
+Walk-116    Minimum number of reviewers        added
+Walk-116    Work item linking                  added
+Walk-116    Build Walk-116 pull request build  absent  make the pipeline Walk-116 pull request build first
+Walk-116    Required reviewers Team Leads      added
+Walk-116    Required reviewers Project Leads   added
+Walk-116    Gate step                          absent  no pipeline Walk-116 pull request build
+```
+
+The branch's policies page then showed the policies the kit added.
+
+![The Branch Policies of DevMaster, with Require a minimum number of reviewers on at 1 and Check for linked work items on and required](../../src/setup/examples/screenshots/integration-branch-policies-added-by-the-kit.png)
+
+The increment `PI 26.6` was made with the PowerShell commands of Increment and Sprints. It runs 2026-11-09 to 2026-12-04, with two sprints of two weeks. Sprint 2 of another increment was made with the Bash command. Two Features were planned into `PI 26.6` with three stories under them. The first warehouse facts load was then read by `cm status commitment --pi "PI 26.6"`.
+
+```text
+Increment commitment for PI 26.6, iteration Walk-116\PI 26.6, 2026-11-09 to 2026-11-13, all areas, from the facts load of 2026-11-13T14:29:59Z
+Committed: 2 Features of category ER or DR that name PI 26.6 at the end of 2026-11-13
+Points planned                0       The story points of the committed Features' children, not Removed, at the end of 2026-11-09
+Points now                    10      The story points of the committed Features' children, not Removed, at the end of 2026-11-13
+Points done                   3       The points of those children in a Completed state at the end of 2026-11-13
+Increment changed after the first day: 3688, 3689
+```
+
+The Features were planned after the increment's first day, so the points planned read 0 and both Features show on the last line. For an increment whose first day is after the last facts load, the command exits 2 with `The warehouse's last facts load`, the time, `is before`, and the first day.
+
 ## Check
 
 Run `cm project setup` again. Each row reads `present`, and the command exits 0.
@@ -437,11 +489,9 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 
 ## Untested
 
-The runs that proved `cm project setup --write` used a token with full access. A token with the scopes under Prerequisites alone is still to be run, and the run that proves it makes a group and gives a permission with such a token.
+The scopes of a token narrower than full access have not run from this page. Each run used a token with full access, and making a token is the CM Lead's alone. The runs that prove them are `cm project setup --write` with a token that has the scopes of Before You Begin alone, and `cm pipeline policies` and the iteration commands with a token of Code (Read) and Build (Read). Where the server refuses one, the scope it lacks is the one the refused call needs.
 
-- The narrowest token. The runs that proved the command used a token with full access. To prove it, make a token with the scopes Code (Read) and Build (Read) alone and run the command. Where the server refuses it, the scope it lacks is the one that reads the names of the reviewer groups.
-- Increment Iterations with the token of Before You Begin, and on the web page. The commands ran with a token with full access. To prove the scopes, run them with a token that has the scopes of Before You Begin alone. The web page stayed empty in a browser that a script drove, so the iterations were not read there. To prove the web page, make an iteration under Boards, then Project configuration, then Iterations.
-- The increment commitment of an increment made this way. The work item load read the iterations with their days, and no report was run from the warehouse for them. To prove it, plan Features into the increment, update the warehouse, and run `cm status commitment --pi <increment>`.
+The Iterations page under Boards, then Project configuration, has not shown the iterations. It stayed empty in a browser that a script drove, with no error, and so did the project's Security page. The run that proves it is a person's browser on that page after Increment and Sprints, with the increment and its sprints and their days in the list.
 
 ## Troubleshooting
 
@@ -461,6 +511,8 @@ The runs that proved `cm project setup --write` used a token with full access. A
 | `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone | Correct the line to the branch's name on the server's Branches page |
 | `refused the credential (403)` on a run with `--write` | Your account lacks the right. A process change needs Project Collection Administrators, and a group, a member, or a permission needs Project Administrators | Have the right added, and run the command again. What the run added before the refusal stays |
 | `refused the credential (401)` | The token expired, or lacks a scope | Make a token with the scopes under Before You Begin, and set the variable again |
+| A tag group's `Create tag` row reads `absent` after you set Contributors to Not set | The tag group had the right through Contributors | Run `cm project setup --write`, which gives it to the tag group |
+| `The warehouse's last facts load`, a time, then `is before` a day | The increment starts after the last facts load | Run the loads again on or after the increment's first day. See Increment Reports on [Metrics](../User-Guide/Metrics.md) |
 | A person cannot vote, push, or tag | The person is in no group with the permission | Add the person to the group. See Groups. |
 | `The field 'State' contains the value 'Approved' that is not in the list of supported values` | The person who saved the change is outside the product owners' group | Add the person to the group, or have a product owner make the move |
 | A new pull request's `Require a merge strategy` row reads rejected | The settings file requires a squash merge, and no merge type is chosen until completion | Choose Squash commit as the merge type when you complete the pull request |

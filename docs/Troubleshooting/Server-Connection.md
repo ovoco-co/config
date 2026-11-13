@@ -11,11 +11,13 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 | `Environment variable CM_TOKEN is not set` | The terminal has no personal access token | Set the variable. See [Tokens](../Installation/Tokens.md). |
 | `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs. The server answers the three the same way | Do the check under Token Check. Then look at the token's expiration and scopes on the server, and make a token where one is short |
 | `<collection> refused the credential (403)` | The token lacks a scope, or its account lacks the permission for what the command does | Compare the token's scopes with the table on [Commands](../Reference/Commands.md), then ask the project administrator for the permission |
-| `Could not reach <collection>`, then `certificate verify failed` | The server's certificate comes from an authority this computer does not trust | Do the fix under Trusted Certificate |
-| `Could not reach <collection>: timed out`, after a minute | No server answers at that address, or a firewall drops the request | Open the address in a browser on the same computer. Correct the `collection` line, or ask the server's administrator |
+| `Could not reach <collection>`, then `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed` | The server's certificate comes from an authority this computer does not trust | Do the fix under Trusted Certificate |
+| `Could not reach <collection>`, then `[WinError 10060] A connection attempt failed` on Windows after about 20 seconds, or `timed out` | No server answers at that address, or a firewall drops the request | Open the address in a browser on the same computer. Correct the `collection` line, or ask the server's administrator |
 | `Could not reach <collection>`, then `getaddrinfo failed` on Windows or `Name or service not known` on Linux | The computer cannot find the server's name | Correct the name on the `collection` line. Where the name is right, the computer is off the server's network |
 | `Could not reach <collection>`, then `No connection could be made because the target machine actively refused it` on Windows or `Connection refused` on Linux | The port in the address is wrong, or a proxy setting sends the request to a proxy that does not answer | Correct the address, or do the fix under Proxy |
-| `<collection> answered 404`, then an address | The collection name or the project name in the settings file is wrong | Correct the `collection` line or the `project` line |
+| `<collection> answered 404`, then an address and `TF200016: The following project does not exist` | The project name in the settings file is wrong | Correct the `project` line |
+| `Project <project> has no work item type Feature`, from `cm record fields` | The project name is wrong, or the project has no such type | Correct the `project` line, or name a type the project has |
+| `<collection> refused the credential (401)`, with a token that works elsewhere | The collection's name on the `collection` line is wrong, and the server answers a collection it does not have as it answers a refused token | Correct the `collection` line, such as to end in `/DefaultCollection` |
 
 ## Git
 
@@ -25,12 +27,12 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 | `fatal: could not read Username for`, then the address, then `terminal prompts disabled` | The same cause, in a script or a build, where Git cannot ask a person | The same fix |
 | `fatal: Authentication failed for`, then the address | You typed a user name and a token or password, and the server refused them. A token typed as the password fails on a server that offers Windows sign-in, since Git tries that sign-in with what you typed | Do the fix under Token For Git |
 | `warning: use of unencrypted HTTP remote URLs is not recommended`, on each clone, fetch, pull, and push | The server's address starts with `http`, and Git Credential Manager warns about it. The command still does its work | Do the fix under Plain HTTP Warning |
-| `SSL certificate`, then `self-signed certificate` or `unable to get local issuer certificate`. On Linux, `server certificate verification failed` | Git does not trust the authority that signed the server's certificate | Do the fix under Trusted Certificate |
-| `Failed to connect to`, then an address that is not the server's | A proxy setting sends Git to a proxy that does not answer, or that cannot reach the server | Do the fix under Proxy |
+| `SSL certificate`, then `self-signed certificate` or `unable to get local issuer certificate`, such as `SSL certificate OpenSSL verify result: self-signed certificate (18)`. On Linux, `server certificate verification failed` | Git does not trust the authority that signed the server's certificate | Do the fix under Trusted Certificate |
+| `Failed to connect to`, then the server's address and port, `via`, and another address | A proxy setting sends Git to a proxy that does not answer, or that cannot reach the server | Do the fix under Proxy |
 | `HTTP_1_1_REQUIRED` on a clone, a push, or a Git Large File Storage call | The server refuses the later version of the protocol that Git tries first | In the clone, run `git config http.version HTTP/1.1`. For a clone, add `-c http.version=HTTP/1.1` after `git clone` |
 | `TF200016: The following project does not exist` | The project's name in the clone's address is wrong, as it is after a project is renamed | Run `git remote set-url origin <collection>/<project>/_git/<repository>` in the clone |
 | A clone or a pull stops at `Filtering content` and does not end, or fails with a message about `smudge` | The repository keeps large files in Git Large File Storage, and the server does not have them | Do the fix under Large Files. A switch of branches that stopped on the filter leaves the clone half switched. `git checkout -- .` and then `git clean -fd` put it back, and `GIT_LFS_SKIP_SMUDGE=1` before the switch command lets it through |
-| A merge, a checkout, or a pull prints `Updating files: 100%` and does not end, with no prompt | The repository keeps large files in Git Large File Storage, which is waiting to sign in to the server for them, and the terminal shows no prompt | Press Ctrl+C in the terminal, then do the fix under Stopped Merge |
+| A clone, a merge, a checkout, or a pull prints `Updating files: 100%` and does not end, with no prompt | The repository keeps large files in Git Large File Storage, which is waiting to sign in to the server for them, and the terminal shows no prompt | Press Ctrl+C in the terminal, then do the fix under Stopped Merge |
 | A switch of branches or a checkout prints `warning: use of unencrypted HTTP remote URLs is not recommended` again and again, and does not end | Git Large File Storage asks Git Credential Manager to sign in for each large file over plain HTTP, and the manager has no way to show its sign-in window, as in a terminal a script started | Press Ctrl+C in the terminal, and put the clone back. See Stopped Merge. Then run the command again with the token, with `-c http.extraHeader` after `git`. See Token For Git. |
 | `error: The following untracked working tree files would be overwritten by merge:`, then a file's name, such as `.gitattributes` | A merge you stopped had written that file to your folder before it stopped | Delete the file and merge again. See Stopped Merge under Large Files. |
 | `Unable to create`, then a path that ends in `index.lock`, then `File exists` | A Git command in the clone was stopped before it ended, such as a merge that waited on a large file, and its lock file is still there | See that no Git command is running in the clone, then delete the file `index.lock` in the clone's `.git` folder. Stopped Merge has the command |
@@ -47,7 +49,7 @@ The pipeline engineer does these fixes. [Pipelines](../Configuration/Pipelines.m
 | The build stays queued and names no agent | The pool has no agent that is online | Start the agent. See [Build Agent](../Configuration/Build-Agent.md). |
 | `refused the credential (401)` from a step of the kit | The pipeline's `cm-token` variable is absent, or its token expired or lacks a scope | Make a token and put it in the variable |
 | `certificate verify failed` from a step of the kit | The agent's account does not trust the authority that signed the server's certificate | Do the fix under Trusted Certificate, for the account the agent runs as, and start the agent again |
-| The checkout step fails on the server's certificate | The agent's own Git does not trust that authority | On Windows, configure the agent with `--gitUseSChannel`. On Linux, configure it with `--sslcacert` and the certificate file. See [Build Agent](../Configuration/Build-Agent.md). |
+| The checkout step fails on the server's certificate | The agent's own Git does not trust that authority | On Windows, configure the agent with `--gitUseSChannel`. On Linux, configure it with `--sslcacert` and the certificate file, and set `SSL_CERT_FILE` to a file of the system's certificates with that one added, when you configure the agent and each time it starts. `--sslcacert` alone leaves the agent refusing the certificate. See [Build Agent](../Configuration/Build-Agent.md). |
 | A step that runs Git by itself fails on the certificate, after the checkout step passed | Git in a step does not read the agent's certificate setting | Set `GIT_SSL_CAINFO` to the certificate file in that step's `env` lines |
 
 ## Token Check
@@ -127,7 +129,7 @@ The command prints no line, and a fetch in that clone then prints no warning. Wi
 
 A server with an `https` address proves who it is with a certificate, and an authority signs that certificate. An organization often runs an authority of its own, which a computer does not trust until it has that authority's certificate. Ask the server's administrator for the certificate as a file in PEM form, which is text that starts with `-----BEGIN CERTIFICATE-----`. `<certificate-file>` is that file's path.
 
-On Windows, the lasting fix is to have the certificate added to the computer's trusted root certificates, which an administrator does. Git for Windows reads those once you tell it to. On Linux, name the file to Git.
+On Windows, the lasting fix is to have the certificate added to the computer's trusted root certificates, which an administrator does. The kit on Windows reads those, and needs no file. Git for Windows reads them once you tell it to. On Linux, name the file to Git.
 
 PowerShell:
 
@@ -157,11 +159,13 @@ Bash:
 export SSL_CERT_FILE=<certificate-file>
 ```
 
-The command prints no line, and the kit's command then reaches the server. The variable lasts until you close the terminal. Git does not read `SSL_CERT_FILE`, so Git needs its own setting above. In a build step, Git reads the file from the `GIT_SSL_CAINFO` environment variable.
+The command prints no line, and the kit's command then reaches the server. The variable lasts until you close the terminal. Use it on Windows where the authority is not among the trusted roots yet. Git does not read `SSL_CERT_FILE`, so Git needs its own setting above. In a build step, Git reads the file from the `GIT_SSL_CAINFO` environment variable.
+
+To try the file with Git on Windows before the authority is among the trusted roots, name the file and Git's other way of checking certificates in the one command. `git -c http.sslBackend=openssl -c http.sslCAInfo=<certificate-file> ls-remote <collection>/<project>/_git/<repository>` lists the repository's branches.
 
 ## Proxy
 
-A proxy is a computer that passes requests on to the internet. A server inside your network is reached without it. The kit and Git both send a request through the proxy that the `HTTP_PROXY` or `HTTPS_PROXY` environment variable names, and both leave the proxy out for a server that the `NO_PROXY` variable names. On Windows the kit also follows the proxy in the Windows settings where those variables are unset. `<server>` is the name of the computer that runs the server, as the collection's address has it.
+A proxy is a computer that passes requests on to the internet. A server inside your network is reached without it. The kit and Git both send a request through the proxy that the `HTTP_PROXY` or `HTTPS_PROXY` environment variable names, and both leave the proxy out for a server that the `NO_PROXY` variable names. On Windows the kit also follows the proxy in the Windows settings where those variables are unset, the one under Settings, then Network and internet, then Proxy. `<server>` is the name of the computer that runs the server, as the collection's address has it.
 
 PowerShell:
 
@@ -296,6 +300,33 @@ git merge origin/<integration-branch>
 
 The merge prints the files it changed and exits 0. A large file it brought in is a pointer file in your folder, which is a few lines of text that start with `version https://git-lfs.github.com/spec/v1`.
 
+## Examples
+
+On the development computer, the messages of the Kit table were produced on purpose with `cm record fields Feature` in a copy of a workspace, each with another `collection` line.
+
+| Collection line | Message |
+| --- | --- |
+| The server's address with port 9, where no program listens | `Could not reach ...: [WinError 10061] No connection could be made because the target machine actively refused it` |
+| A name no server has | `Could not reach ...: [Errno 11001] getaddrinfo failed` |
+| An address where no computer answers | `Could not reach ...: [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time`, after 23 seconds |
+| A collection the server does not have | `... refused the credential (401)` |
+
+With a wrong `project` line, `cm record fields Feature` printed `Project NoProject has no work item type Feature`, and `cm record load work-items --dry-run` printed `answered 404` with `TF200016: The following project does not exist: NoProject`.
+
+A proxy ran on that computer at `127.0.0.1:8899`. With `HTTP_PROXY` naming it, the kit's command worked, and the proxy's log had the request to the server. With `HTTP_PROXY` naming `127.0.0.1:9`, where no program listens, the command printed `actively refused it`. With `NO_PROXY` naming the server, it worked again without the proxy. Git through the dead proxy printed `Failed to connect to <server> port 80 via 127.0.0.1 after 2095 ms: Could not connect to server`. With the variables unset and the proxy named in the Windows settings, the kit went through it, and failed the same way when the settings named the dead one. The Windows settings were then set back.
+
+The server also answers at an `https` address, with a certificate it signed itself. That certificate was among the computer's trusted roots, so the kit and Git with `schannel` both reached the server with no file. Git with its other way of checking printed `SSL certificate OpenSSL verify result: self-signed certificate (18)`, and reached it once `http.sslCAInfo` named the certificate. A server on that computer with a certificate from an authority Windows lacked gave the kit `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate`, and the kit reached it once `SSL_CERT_FILE` named that authority's file.
+
+A repository was made whose large file the server lacked. Its clone printed `Updating files: 100% (3/3), done.` and did not end. The clone with `GIT_LFS_SKIP_SMUDGE` set ended, and left the pointer file in place of the file.
+
+```text
+version https://git-lfs.github.com/spec/v1
+oid sha256:a48742653620d8aeee06f9aef53889980ead41a44aeb11c5b0996dfc4fbc127b
+size 200
+```
+
+After the two commands of Large Files, a pull printed `Already up to date.`, and `git lfs ls-files` printed `a487426536 - map.bin`.
+
 ## Untested
 
-No token with one scope alone or past its day was tried, so the page cannot say which cause the server reports as `(401)` and which as `(403)`. No certificate was added to the Windows trusted roots, so `schannel` has not been seen to accept a server. `HTTP_1_1_REQUIRED`, the clone that stops at `Filtering content`, and the locking line have not been reproduced, and their fixes come from work on another server. The sign-in that Git Large File Storage waits for in a stopped merge has not been completed, so the page fetches the large files with a token and gives no way to fetch them with a Windows account. A stopped checkout and a stopped pull have not been run. They fetch the large files the same way a merge does. The pipeline rows have not been reproduced, and the agent's `--sslcacert` option is from the settings of an agent configured with it. The kit has not run on Windows behind a proxy named in the Windows settings. A clone of a repository whose large files are absent, on a server with an `https` address signed by an organization's own authority, proves those rows.
+No token with one scope alone or past its day was tried, since making a token is the CM Lead's alone. So the page cannot say which cause the server reports as `(401)` and which as `(403)`. `HTTP_1_1_REQUIRED` has not been reproduced, since the server answered the later protocol, and making it refuse needs its administrator. The clone that stops at `Filtering content` has not been seen. The clone of a repository whose large file was absent stopped at `Updating files: 100%` in its place. The locking line has not been reproduced. The sign-in that Git Large File Storage waits for has not been completed, so the page fetches the large files with a token and gives no way to fetch them with a Windows account. A stopped checkout and a stopped pull have not been run. The pipeline rows have not been reproduced. The run that proves them is a pipeline of a test project for each row, set up to fail that way.

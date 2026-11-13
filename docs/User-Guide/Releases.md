@@ -306,7 +306,11 @@ Create stays greyed out until Name and Description are both filled and the serve
 
 Select Create. The form closes, and the tag joins the list on the Tags page, with your name as its tagger. Where the list is long, search for the name to see its row.
 
-To tag an older commit, open Repos, then Commits, and choose the branch at the top of the page. Move the pointer onto the commit's row, select the More options button that shows at the end of the row, and choose `Create tag...`. The same form opens, with the commit's id in Based on. Its Name box has `tag-from-` and the commit's id in it. Type the tag's name in place of that text, fill in Description the same way, and select Create. The server then opens the repository's Files page at the tag, with the tag's name at the top.
+To tag an older commit from the same form, select the Based on box, then the Commits tab of the list that opens. The tab lists no commit until you type. Type the commit's id, or its first eight characters, in the Search commits box, and the commit shows under the tab. Select it, and Based on shows the commit's id.
+
+![The Create a tag form with the Based on list open on its Commits tab, and a commit found by its id in the Search commits box](../../src/setup/examples/screenshots/create-a-tag-from-the-commits-tab.png)
+
+To tag an older commit another way, open Repos, then Commits, and choose the branch at the top of the page. Move the pointer onto the commit's row, select the More options button that shows at the end of the row, and choose `Create tag...`. The same form opens, with the commit's id in Based on. Its Name box has `tag-from-` and the commit's id in it. Type the tag's name in place of that text, fill in Description the same way, and select Create. The server then opens the repository's Files page at the tag, with the tag's name at the top.
 
 The form makes an annotated tag, which records your account as its tagger and its description as its message.
 
@@ -1174,6 +1178,8 @@ cm release scans <tag> <scans-file> --scanned-on <day>
 
 The report has the same lines as for a sheet. The kit makes a row for each tool at the levels `error`, `warning`, and `note`, with a count of 0 where the tool reported none. So one SARIF file from one tool reads `Read: 3` and `Kept: 3`, whatever its count of findings. Scanner File on [Release Files](../Reference/Release-Files.md) says how the kit counts.
 
+A scan tool writes each finding's level by its own rule, such as its severity. Before you name the blocking levels, read which level the tool gives the findings your security manager counts as blocking. Open the SARIF file in a text editor and find the `level` of a result, or ask the product security engineer.
+
 ### Status
 
 Print the state of the release.
@@ -1205,7 +1211,7 @@ Branch             Route-Planner-Dev  integration branch
 ATC                not run
 ```
 
-The command exits 1 while the `Scans` row reads `blocked`.
+The command exits 1 while the `Scans` row reads `blocked`. For a SARIF file the count in the `Detail` column is the count of findings at the blocking levels. Compare it with the scan tool's own count of the findings it rates at those levels. Where they differ, read the `blocking_levels` line again.
 
 ### Exception
 
@@ -1376,13 +1382,53 @@ Release-Data-Viewer-2.1.0-ER-B2  Engineering  f81dac1f  Artist     2026-11-13T00
 
 The project lead's account, which lacks `Create tag` on the repository, opened the same Tags page. The page had no New tag button.
 
+A third tag, `Release-Data-Viewer-2.1.0-ER-B3`, was made with New tag on an older commit, `52abaa9d`, chosen on the Commits tab of the Based on list. After the tag load, `cm release list` showed it with the release before it.
+
+```text
+Tag                              Type         Commit    Tagged by  Tagged at                  Commits  Previous
+Release-Data-Viewer-2.1.0-ER-B3  Engineering  52abaa9d  Artist     2026-11-13T14:16:21 local  47       Release-Data-Viewer-2.1.0-ER-B2
+```
+
+![The Create a tag form filled in, with the tag's name, the commit 52abaa9d in Based on, and a description](../../src/setup/examples/screenshots/create-a-tag-form-filled-from-a-commit.png)
+
+The release `Release-Data-Viewer-2.1.0-ER-B2` was then scanned with Bandit 1.9.4, a free scanner of Python code, with its SARIF formatter. The scan of the tag's code found findings Bandit rates low alone, and the SARIF file gave each the level `note`. The settings file had `blocking_levels = ["error"]` under `[release]`.
+
+```text
+PS C:\cm-test\walk-117\cms> cm release scans Release-Data-Viewer-2.1.0-ER-B2 C:\cm-test\walk-117\scans\bandit-tag.sarif
+Scans of Release-Data-Viewer-2.1.0-ER-B2 loaded
+Read: 3
+Kept: 3
+Skipped: none
+```
+
+`cm release status` read `clear` on its `Scans` row. A file that calls the shell with text from the user was added on a walk branch, and the scan run again. Bandit counted one high finding, and the SARIF file gave it the level `error`.
+
+```text
+	Total issues (by severity):
+		Undefined: 0
+		Low: 14
+		Medium: 0
+		High: 1
+```
+
+The load of that file read `Read: 3` again, one row for each level, and the status read the one high finding.
+
+```text
+Check              State            Detail
+Scans              blocked          1 findings in a blocking category
+```
+
+With the `blocking_levels` line taken out, the same load read `15 findings in a blocking category`, since a finding at any level then blocks. The security manager's exception was recorded, and the row read `exception`.
+
+```text
+Scans              exception        1 findings; exception by Security Manager: Walk exception memo 117
+```
+
 The kit repository's `src/setup/examples` folder has these releases with pictures of the server's pages and of the form.
 
 ## Untested
 
-Scans And Promotion was walked with a sheet and with a SARIF file that the tool Ruff wrote, since this computer has no security scan product. A SARIF file from the program's own scan tools is not tried. The run that proves it is `cm release scans <tag> <scans-file>` with that tool's file, then `cm release status <tag>` with the `Scans` row's count equal to the tool's own count of findings.
-
-The form of Tag Made On The Server was walked in a browser that a script drove, signed in with a personal access token. A person signed in with a Windows account has not walked it. The Tags and Commits tabs of the Based on list were seen and not used. The run that proves both is a tag made by a build engineer in their own browser, with a commit chosen on the Commits tab, then listed by `cm release list` after `cm record load tags`.
+The form of Tag Made On The Server was walked in a browser that a script drove, signed in with a personal access token. A person's own browser, signed in with their Windows account, has not walked it, since that needs the configuration management lead's Windows sign-in on this computer. The run that proves it is a tag made by a build engineer in their own browser, then listed by `cm release list` after `cm record load tags`.
 
 ## Troubleshooting
 

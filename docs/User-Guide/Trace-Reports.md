@@ -262,6 +262,8 @@ cm status unimplemented <tag>
 
 The first line reads `As of`, then a time. The second names the builds the report read and counts the requirements. Under it is the table, then a line that reads `File:` with the path of the CSV file.
 
+A requirement whose trace comment gives a justification in place of a function is not listed. ATC writes such a trace with the source file it is in, so the kit counts the requirement as having code. The `Reason` column stays empty for the runs of ATC 6.13.0. A requirement the release leaves with no trace comment at all has no reason in ATC's files.
+
 ### Test Trace
 
 PowerShell:
@@ -459,9 +461,30 @@ Each command exits 2, with a message, when it cannot report. The Troubleshooting
 
 A test with no result reads `UNSPECIFIED` or blank in the `Result` column, as ATC wrote it, and makes its requirement `failing`. That is a build that ran ATC and gave it no test results. ATC Runs on [Change Control](Change-Control.md) says under Run Result who corrects that build and how.
 
-## Untested
+## Examples
 
-- The `Reason` column of the unimplemented report was shown by the kit's tests. No stored run had a requirement with a stated reason.
+On the development computer, ATC 6.13.0 ran by hand on a copy of the repository `Proto`, with `pre_build` and `post_build`. Its implementation export gave each requirement a status. A requirement with a trace comment read `POPULATED` with its file, and the high level requirements and the specification paragraphs read `UNPOPULATED` with no file.
+
+A trace for the paragraph `pss-3-2-1` was then added above the first function of `RangeRingView.cs`, with a justification line. The plugin's settings in `atc_config.yaml` gained the line that reads it.
+
+```text
+missing_function_justification_regex: ".*/// @MissingFunctionJustification (.*).*"
+```
+
+```text
+    /// @RequirementSourceStart pss-3-2-1
+    /// @MissingFunctionJustification The constant table meets it, and no function computes it.
+    /// @RequirementSourceEnd pss-3-2-1
+```
+
+ATC accepted the trace, and its export wrote the paragraph's record with the file and the justification, and no function.
+
+```text
+pss-3-2-1  POPULATED  source_code\RangeRingView.cs  function ''  justification 'The constant table meets it, and no function computes it.'
+pss-3-2-2  UNPOPULATED
+```
+
+The record has a file, so the kit reads `pss-3-2-1` as implemented, and the unimplemented report leaves it out.
 
 ## Troubleshooting
 

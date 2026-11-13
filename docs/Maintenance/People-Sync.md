@@ -101,7 +101,7 @@ The kit counts an approval by the name the server shows. So a display name on an
 
 ## Server Groups
 
-Change a group's members on the server, where the load shows an account in a wrong group or a person the project lacks. Open the project, select Project settings at the bottom left, then Permissions. Open the group, select its Members tab, then Add, and add the person. To take a person out, remove them on the same tab.
+Change a group's members on the server, where the load shows an account in a wrong group or a person the project lacks. Open the project, select Project settings at the bottom left, then Permissions. Some versions of the server name that page Security, under General. Open the group, select its Members tab, then Add, and add the person. To take a person out, remove them on the same tab.
 
 A person who leaves the team comes out of each group the report names for them. Members on [Server Project](../Configuration/Server-Project.md) says which groups a person needs.
 
@@ -159,10 +159,10 @@ The command shows what it read, the records it proposes, and the records it list
 Read account.csv: 26 accounts. Read group_member.csv: 42 memberships
 Actual Person proposed: 26
 Account Access proposed: 26
-Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read
+Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read people.xlsx
 ```
 
-Review the workbook, then take it in with `cmdb workbooks read`. CMDB-kit's manual has both under cm-kit Accounts, as Review and Workbook Read.
+Review the workbook, then take it in with `cmdb workbooks read <workbook-file>`. CMDB-kit's manual has both under cm-kit Accounts, as Review and Workbook Read. A proposed `Account Access` row has the person, the domain, and the sign-in name. Choose its `accountType` and `accountStatus` from the lists the workbook offers in those columns, and fill `grantedDate` where you know it. The read writes CMDB-kit's data files, and the records reach the CM database with its next load.
 
 ### Lines In The Workbook
 
@@ -174,13 +174,61 @@ Review the workbook, then take it in with `cmdb workbooks read`. CMDB-kit's manu
 
 CMDB-kit records one Account Access for an account, and no group. So a `joined` or `left` line needs no entry, and the groups the command shows after `in` are for you to read.
 
+## Examples
+
+On the development computer, the load ran in the test workspace of the project `Walk-116`, in Windows PowerShell and in Git Bash. The project had two accounts. The computer's name, which the server gives as the accounts' domain, is written here as `EXAMPLE`.
+
+```text
+Load people, 2026-11-13T15:11:44Z to 2026-11-13T15:11:44Z
+Read: group 11, account 2, membership 7
+Added: 2
+  EXAMPLE\Artist (Artist): Build Engineers, Configuration Management, Project Administrators, Walk-116 Team
+  EXAMPLE\ProjectLead (ProjectLead): Product Owners, Project Leads, Route Leads
+Changed: 0
+No longer on the server: 0
+```
+
+The dry run after it, in both shells, read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`. The project lead's account was then taken out of `Route Leads` on the server, and the next load named it.
+
+```text
+Changed: 1
+  EXAMPLE\ProjectLead (ProjectLead): left Route Leads
+```
+
+The account was then taken out of its two other groups, and the load after that named it under `No longer on the server`.
+
+```text
+Read: group 11, account 1, membership 4
+No longer on the server: 1
+  EXAMPLE\ProjectLead (ProjectLead): was in Product Owners, Project Leads
+```
+
+Put back in its three groups, the account read `Added` again. The groups were changed with the call the server's Security page makes, since that page stayed empty in a browser that a script drove.
+
+`cm record export --type account --type group_member` wrote `account.csv` and `group_member.csv`, a row for each account and each membership the load read. `cmdb exchange people` proposed both people and both accounts.
+
+```text
+Read account.csv: 2 accounts. Read group_member.csv: 7 memberships
+Actual Person proposed: 2
+Account Access proposed: 2
+  EXAMPLE\Artist for Artist, proposed, in Build Engineers, Configuration Management, Project Administrators, Walk-116 Team
+  EXAMPLE\ProjectLead for ProjectLead, proposed, in Product Owners, Project Leads, Route Leads
+Groups not recorded: Account Access has no attribute for a group
+Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read people.xlsx
+```
+
+The review gave each account the type `Development Network`, the status `Granted`, and the day granted. `cmdb workbooks read people.xlsx` then took the workbook in.
+
+```text
+Actual Person: added 2, filled 0 blanks
+Account Access: added 2, filled 0 blanks
+Wrote 2 data files in C:\cm-test\walk-116\test\cmdb-workspace\model\data
+```
+
 ## Untested
 
-- The load ran from Bash, against the evaluation server, with a token with full access. The PowerShell commands were not run on Windows. Run both blocks of Load in a workspace on Windows.
-- No run used a token with the scope Identity (Read) alone. Make such a token, and run the dry run with it.
-- The two commands of CMDB Workbook were run together on Linux, from the kits' source, on the accounts of the evaluation project, and not on Windows. No person reviewed the workbook, and it was not taken in. Run both blocks on Windows, review the workbook, and take it in with `cmdb workbooks read`.
-- Server Groups was not walked on the server's page for a person taken out of a group. Take one account out of a group there, and run the load.
-- The `Changed` and `No longer on the server` lines of the example came from the kit's tests. On the server, no account was moved between two loads. Move one account, and run the load.
+- No run used a token with the scope Identity (Read) alone. Making a token is the CM Lead's alone. Make such a token, and run the dry run with it.
+- Server Groups was not walked on the server's page, which stayed empty in a browser that a script drove. Take one account out of a group on that page in a person's browser, and run the load.
 
 ## Check
 

@@ -37,6 +37,8 @@ The page's heading is Personal Access Tokens. It lists your tokens. A row shows 
 
 Select New Token. The server opens a form with the title Create a new personal access token.
 
+![The form Create a new personal access token, with Name, Organization, Expiration (UTC), and the scopes Work Items, Code, Build, and Release, and Show all scopes at its foot](../../src/setup/examples/screenshots/create-a-new-personal-access-token-form.png)
+
 Under Name, type what the token is for, such as `kit setup` or `kit loads`, so you know later which one to renew. Leave Organization on the collection's name.
 
 Under Expiration (UTC), choose how long the token lasts. The list offers 30 days, 60 days, 90 days, and Custom defined, and the box beside it shows the day the token ends. For another day, select Custom defined, then select the box and pick the day from the calendar. The calendar offers no day before today. Note the day where you will see it, since the server sends the kit no warning.
@@ -109,7 +111,7 @@ The kit prints a table with the headings `Field`, `Reference name`, and `Allowed
 
 Do this on Bravo.
 
-Where CMDB-kit signs in to Bravo's SQL Server with a SQL login, put the login's password in the variable CMDB-kit reads, `CMDB_PASSWORD` unless its settings file's `password_variable` line names another. The commands that reach the database read it from the terminal. Type the password and press Enter. The terminal shows no characters. On Alpha, CMDB-kit signs in with Windows, and needs no password.
+Where CMDB-kit signs in to Bravo's SQL Server with a SQL login, put the login's password in the variable CMDB-kit reads, `CMDB_PASSWORD` unless its settings file's `password_variable` line names another. The commands that reach the database read it from the terminal. Type the password and press Enter. PowerShell shows `Password:` and an asterisk for each character you type. Git Bash shows no prompt and no characters. On Alpha, CMDB-kit signs in with Windows, and needs no password.
 
 PowerShell:
 
@@ -124,7 +126,7 @@ Bash:
 read -rs CMDB_PASSWORD && export CMDB_PASSWORD
 ```
 
-The command prints no line after the prompt. In PowerShell the first line reads the password without showing it, and the second puts its text in the variable.
+The command prints no line after the prompt. In PowerShell the first line reads the password without showing it, and the second puts its text in the variable. A mistyped password shows when a command signs in. `cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Set the variable again.
 
 Where CMDB-kit's settings file has a `rebuild_user` line, a backup and a rebuild sign in as that login, so set its password too, in `CMDB_REBUILD_PASSWORD` unless a `rebuild_password_variable` line names another.
 
@@ -147,7 +149,7 @@ The command prints no line after the prompt.
 
 A variable set in a terminal ends with the terminal. A token for the loads and the reports, with read scopes alone, can be set for your account, so each terminal you open has it. Keep a token with write or manage scopes, such as the one for Server Project, in the terminal alone, and revoke it when its work is done.
 
-On Windows, open the Start menu, type `environment`, and select Edit environment variables for your account. Under User variables select New, type the variable's name, paste the token as the value, and select OK twice. A window you open afterward has the variable. A window that was open does not.
+On Windows, open the Start menu, type `environment`, and select Edit environment variables for your account. `rundll32 sysdm.cpl,EditEnvironmentVariables` in the Run box opens the same dialog. The title of the dialog is Environment Variables, and its upper list is User variables for your account. Select the New button under that list, not the one under System variables. The New User Variable dialog has Variable name and Variable value. Type the variable's name, paste the token as the value, and select OK in both dialogs. A window you open afterward has the variable. A window that was open does not, and neither does a program it starts.
 
 PowerShell:
 
@@ -163,19 +165,35 @@ Bash:
 
 In a window opened after you set the variable, PowerShell prints `True`, and Bash prints `set`.
 
+## Examples
+
+On the development computer, the server's Personal Access Tokens page listed the account's tokens. Each row shows a token's name with its scopes under it, and the day it expires. New Token is above the list.
+
+![The Personal Access Tokens page under User settings, with New Token above a list of tokens and their scopes, status, organization, and expiry](../../src/setup/examples/screenshots/personal-access-tokens-page.png)
+
+The PowerShell blocks of CMDB-kit Password were typed in a Windows PowerShell window that a pseudo-terminal drove, with a made-up value in place of the password. The workspace was a Bravo workspace started with `--user`. PowerShell showed an asterisk for each character. The variable then had the typed value, and `cmdb tables check` read it and tried to sign in.
+
+```text
+PS C:\> $secure = Read-Host -AsSecureString "Password"
+Password: <an asterisk for each character typed>
+PS C:\> $env:CMDB_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
+PS C:\> 'typed value matches: ' + ($env:CMDB_PASSWORD -eq '<the made-up value>')
+typed value matches: True
+PS C:\> cmdb --workspace C:\cm-test\walk-116\bravo\cmdb-workspace tables check
+Cannot reach CM_TEST on <sql-server>:1433: ("Login failed for user 'cmdbkit'.", None)
+```
+
+The rebuild password's blocks set `CMDB_REBUILD_PASSWORD` the same way.
+
+Token For Your Account was done in the dialog, with the made-up variable `WALK116_TOKEN` and a made-up value. The PowerShell window that ran the dialog printed `False` for `Test-Path Env:WALK116_TOKEN`, since it was open before. A scheduled task then started a PowerShell window and a Git Bash window with the account's environment. They printed `True` and `set`. The variable was then deleted.
+
 ## Check
 
 The token check prints the Feature type's fields, and each variable check prints `True` or `set`. On Bravo, `cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and prints the database's name and whether its tables are ready.
 
 ## Untested
 
-Tokens Page and the form of New Token were followed in a browser that a script drove, signed in with a personal access token. The server refused to make a token for that browser, and showed `Failed to add session token`. So no token was made from this page, and the text the server shows after Create was not seen. Making a token under New Token in a browser signed in with a Windows account, then Token Check with it, proves the rest.
-
-No command has run with a token of one scope alone, and none with an expired token. Making a token for each row of the Scopes table, and running that row's commands with it, proves the scopes. Running a command with a token past its day proves the `refused the credential (401)` row for an expired token under Troubleshooting. A value that is no token did show that message.
-
-Token For Your Account has not been followed from this page, since it is done in Windows' own dialog. Setting the variable for an account, then the check in a window opened afterward, proves it.
-
-The PowerShell blocks of CMDB-kit Password have not run from this page. `Read-Host -AsSecureString` reads the keyboard alone, so a script cannot answer it. The Bash blocks ran, with a made-up value in a variable of another name, and the variable had the value. To prove the PowerShell blocks, type the password at the prompt on a computer whose CMDB-kit signs in with a SQL login, then run `cmdb --workspace <cmdb-workspace-folder> tables check`.
+New Token after Create, the Scopes table, and a token past its day have not run from this page. Each needs a personal access token made for the run. Making a token is the CM Lead's alone, signed in to the server with her Windows account, since the server makes no token for a browser signed in with a token. The run that proves them is a token made under New Token for each row of the Scopes table, with that row's commands run with it. A token made with a day already past then proves the `refused the credential (401)` row for an expired token.
 
 ## Troubleshooting
 
@@ -188,4 +206,6 @@ The PowerShell blocks of CMDB-kit Password have not run from this page. `Read-Ho
 | New Token is absent from the page, or the page does not open | Your account cannot make tokens on this server | Ask the server's administrator |
 | `Failed to add session token`, after you select Create | The browser is signed in to the server with a token. The server makes a token for a browser signed in with an account alone | Sign in to the server with your Windows account, and make the token again |
 | The token's text is gone and you did not copy it | The server shows the text once | Revoke that token and make another |
+| `Login failed for user`, then the login's name, from `cmdb` | The password in the variable is not the login's, or was mistyped at the prompt | Set the password again. See CMDB-kit Password. |
+| A window opened afterward lacks the variable you set for your account | The window was started by a program that was open before you set it, such as a terminal or an editor | Close that program, and open the window from the Start menu |
 | `CMDB_PASSWORD is not set`, from `cmdb` | CMDB-kit's password was not set in this terminal | Set the password. See CMDB-kit Password. |

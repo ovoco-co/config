@@ -286,9 +286,52 @@ The change's row has an empty `Finding` column. `cm service requests` exits 1 wh
 
 A finding of `approved outside the board` means the person in the `Decided by` column is absent from the `board` line of the settings file. Either that person is a board member the line lacks, and the lead adds the name, or the change skipped the board, and the lead takes it to the board for review. Where the product owner made the move for the board, the board's decision is in the work item's comments. The kit reads the person who made the latest move into the approved state, so that change keeps its finding while its approval stands. Adding the board's members to the group later changes no move already made. Once they are in the group, they make the move themselves, and their changes read no finding.
 
+## Examples
+
+On the development computer, the register came from CMDB-kit's exchange, written in the test area. The walk project's settings file had these lines, with `Issue` for a request and `Bug` for a change, and the work item tags as the field that names the service.
+
+```toml
+[service]
+request_type = "Issue"
+change_type = "Bug"
+service_field = "System.Tags"
+board = ["ProjectLead"]
+```
+
+The dry run of the register read the sheet's services, each as added.
+
+```text
+Load services, 2026-11-13T15:00:59Z to 2026-11-13T15:00:59Z
+Dry run: nothing written
+Read: 11
+Added: Build Service, CM Database, Change and work item record, Configuration Status Accounting Service, ...
+Changed: none
+Removed: none
+Unchanged: 0
+Skipped: none
+Unknown dependencies: none
+```
+
+The sheet's row for the build service names `Source Control` under `Depends On`. So the impact of a change to `Source Control` read the build service, and the impact of a change to `Build Service` read `(no rows)`.
+
+```text
+Service        Criticality  Through
+Build Service  High         Build Service > Source Control
+```
+
+A request was made as an `Issue` with the tag `Build Service`, and a change as a `Bug` with the same tag under an Epic named `Shared services`. Both were made through the server's REST interface, since the work item form did not load in the browser a script drove. A board member moved the change to `Approved`, and after the work item load the lead listed both. The list below leaves out a second request of the same title, made by mistake.
+
+```text
+Id    Kind     Title                                     Service        State     Decided by   Decided at                Finding
+3699  request  A second build agent for the nightly ...  Build Service  Active
+3700  change   Move the build service to agent 3.249.0   Build Service  Approved  ProjectLead  2026-11-13T15:00:47.643Z
+```
+
+The command exited 0, since no row had a finding.
+
 ## Untested
 
-The two long text fields have not been typed into in the browser from this page. The work item form did not load in a browser that a script drove, so a person has to do it. To prove the form, fill the fields in the browser and save the request.
+The two long text fields have not been typed into in the browser from this page. The work item form stayed blank for 60 seconds in each browser a script drove: Chrome on the computer's Linux side, Chrome on Windows, and Playwright's own Chromium on Windows, each with a window of 1600 by 1200. A person fills the fields in the browser and saves the request, which proves the form.
 
 ## Troubleshooting
 

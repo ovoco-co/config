@@ -299,6 +299,10 @@ Advisories: 0
 
 The example's `Package URL` cell is cut short to fit the page.
 
+The tag's first media build stops at its step `Stop the build when the release may not ship` where the baseline's confirmation is not yet in the decisions file on the integration branch. The kit then reads no file from it. Confirm the baseline, bring the decisions file to the integration branch, and have the build engineer queue the media build on the tag again. See Baseline Audit on [Releases](Releases.md) and Decisions File on [Governance](Governance.md). The kit reads the newest completed build that kept the file, so the stopped build does not count.
+
+The packages come from the files that name them in the repository, such as `requirements.txt`. The task lists each package such a file names, and each package those packages need, at the versions it found in the package index the build agent reaches. So a file that names one package can give a bill of materials with several.
+
 Where you have the file and not the build, such as one a build engineer sent you, give its path as `<sbom-file>`. The file is `manifest.spdx.json`, under `_manifest\spdx_2.2` in the build's `sbom` artifact. The kit records it the same way, and the `Source:` line has the path as you typed it.
 
 PowerShell:
@@ -332,6 +336,8 @@ cm release sbom <tag> --media
 ```
 
 The comparison prints `Bill of materials of`, the tag, and `against the media`, then `No difference` and `Result: matches the media`, and exits 0. Where the media is not recorded, the kit shows `No media is recorded for`, the tag, and `run cm release media`, and exits 2.
+
+The bill of materials and the media artifact come from one build, so a media record made from that build's `media` artifact reads `No difference`. A row shows where the recorded folder is not that build's output, such as a folder with the bundle copied into it, a copy that lacks a file, or a file from another build.
 
 A file on one side alone, or with another hash, is a row of the table. Its `Finding` cell reads `hash differs`, `only in the bill of materials`, or `only in the media`, and the hashes of the two sides follow. The result then reads `Result: differs from the media`, with exit 1.
 
@@ -511,7 +517,7 @@ The Troubleshooting table says how to supply each one. Supply them all, then run
 
 ### Review
 
-Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. See the Software Version Description row on [Deliverable Evidence](../Reference/Deliverable-Evidence.md). The kit keeps no record of the review, so keep the chief engineer's answer in your own note. See Chief Engineer on [Roles](../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
+Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. The evidence is the output of `cm release problems <tag>`, `cm release contents <tag>`, `cm release audit <tag>`, and `cm governance findings <tag>`, with the contents file and the audit's evidence file each names. See the Software Version Description row on [Deliverable Evidence](../Reference/Deliverable-Evidence.md). The kit keeps no record of the review, so keep the chief engineer's answer in your own note. See Chief Engineer on [Roles](../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
 
 The folder `output/reports` has a file named `svd-`, then the tag and the time, ending in `.md`. Where the release's tag is the newest, `cm record resume` lists Software Version Description done, shown by that file's name, once the steps before it are done too. The command exits 0 when it writes the document, 1 when an input is absent, and 2 when it cannot run, with the message in the Troubleshooting table.
 
@@ -697,12 +703,93 @@ Git prints `Cloning into`, then a note that the folder is at the tag and on no b
 
 Building the bundle of a tag again replaces the file and the record. The kit names the file by the tag, with a dash in place of a slash. Where that gives the filename of another tag's bundle, the kit refuses and names the other tag.
 
+## Examples
+
+On the development computer, three releases of the repository `Proto` went through the media build on one day, each after a change to the packages it pins. Each step ran in PowerShell with the installed kit, in a workspace with a copy of the lead's store.
+
+| Tag | `requirements.txt` | Media build |
+| --- | --- | --- |
+| `Release-8.1.0-ER-B11` | `requests==2.31.0` | 1992 |
+| `Release-8.1.0-ER-B12` | `requests==2.32.3` and `packaging==24.1` | 2002 |
+| `Release-8.1.0-ER-B13` | `requests==2.32.3` | 2012 |
+
+The build started by each tag's push stopped at the release check, since the baseline was not yet confirmed. The lead confirmed the baseline, brought the decisions file to `DevMaster` by a pull request, and the build engineer queued the media build on the tag again. That build passed and kept its artifacts.
+
+![The Artifacts page of build 2002, with its three artifacts and their sizes](../../src/setup/examples/screenshots/media-build-artifacts.png)
+
+The bill of materials of B11 listed `requests` and the four packages it needs, at the versions the package index gave.
+
+```text
+PS C:\cm-test\walk-117\proto> cm release sbom Release-8.1.0-ER-B11
+Bill of materials of Release-8.1.0-ER-B11 recorded
+Source: build 20261113.2 (1992), artifact sbom, _manifest/spdx_2.2/manifest.spdx.json
+Format: SPDX 2.2
+Packages: 6
+Package             Version               Supplier           License  Package URL                        Described
+idna                3.20                                              pkg:pypi/idna@3.20
+requests            2.31.0                                            pkg:pypi/requests@2.31.0
+certifi             2026.10.23                                        pkg:pypi/certifi@2026.10.23
+urllib3             2.8.0                                             pkg:pypi/urllib3@2.8.0
+charset-normalizer  3.5.2                                             pkg:pypi/charset-normalizer@3.5.2
+Proto               Release-8.1.0-ER-B11  The software team           pkg:swid/The%20software%20team/...  yes
+Files: 2
+Advisories: 0
+```
+
+Each comparison with the release before read the change of the pins.
+
+```text
+Bill of materials of Release-8.1.0-ER-B12 against Release-8.1.0-ER-B11
+Package    Change   Version  Earlier version
+packaging  added    24.1
+requests   changed  2.32.3   2.31.0
+Bill of materials of Release-8.1.0-ER-B13 against Release-8.1.0-ER-B12
+Package    Change   Version  Earlier version
+packaging  removed           24.1
+```
+
+For the check against the CMDB, the CMDB's release record named B12, and two supplied products were recorded for its product version: `requests` 2.31.0 and SQL Server 15.0. CMDB-kit's exchange wrote the release values sheet, and the lead loaded it.
+
+```text
+Bill of materials of Release-8.1.0-ER-B12 against the CMDB
+Name                Finding                       Bill of materials  CMDB
+certifi             not in the CMDB               2026.10.23
+charset-normalizer  not in the CMDB               3.5.2
+idna                not in the CMDB               3.20
+packaging           not in the CMDB               24.1
+requests            version differs               2.32.3             2.31.0, COTS
+SQL Server          not in the bill of materials                     15.0, COTS
+urllib3             not in the CMDB               2.8.0
+Result: differs from the CMDB
+```
+
+The media of B13 was put in a folder of the DML with the bundle copied into `build` by mistake. The comparison with the media named it.
+
+```text
+Bill of materials of Release-8.1.0-ER-B13 against the media
+File                         Finding            Bill of materials  Media
+Release-8.1.0-ER-B13.bundle  only in the media                     5ca62bf3b6c6...
+Result: differs from the media
+```
+
+With the bundle moved beside `build` and the media recorded again, the first line read `in place of the record of`, and the comparison read `No difference`. A folder with the library from B12's download and no `README.md` read `hash differs` and `only in the bill of materials`. Each build compiles the library again, so its hash changes from one build to the next.
+
+The lead declared the problems of B12 and wrote its description. The values came from the release values sheet, which gave B12 the values of the CMDB's release record.
+
+```text
+PS C:\cm-test\walk-117\proto> cm release svd Release-8.1.0-ER-B12
+Software Version Description of Release-8.1.0-ER-B12
+DocNumber: PROTO-SVD-0007, from Information.documentNumber
+Version: 8.1.0, from Version.versionNumber
+Wrote C:\cm-test\walk-117\proto\output\reports\svd-Release-8.1.0-ER-B12-20261113-144457.md
+```
+
+The lines between are shortened here. Section 3.1 of the document listed the bill of materials with its SHA-256. Section 3.3 listed the two changes the release installs, and section 3.7 the two problems with their Proposed Fix and Workaround. The evidence for the review was the output of the four commands that Review names. The findings read `The release may ship`.
+
 ## Untested
 
-- The review of a Software Version Description, under Review. The walk wrote the description of a release on the evaluation server, and no chief engineer reviewed it. A description passed for review, approved, and registered as a document revision would prove the step.
-- The media build of a tag, under Software Bill Of Materials. The section was walked against a media build the evaluation server kept from an earlier day, since its build agent was offline. A tag pushed, its media build passed, then `cm release sbom <tag>` on the same day, would prove the section from its first requirement.
-- The rows of the comparisons under Software Bill Of Materials. The build's own file read `No difference` against its media, the earlier release, and the CMDB. Each example with rows came from a copy of the file changed by hand. A release whose packages changed since the earlier release would prove the rows on a build's own file.
-- The security advisories of a bill of materials written with `fetchSecurityAdvisories` on an agent that reaches GitHub. The kit reads them from a file of the form the task writes. A build on such an agent, then `cm release sbom <tag>`, would prove it.
+- The review of a Software Version Description, under Review. The description of B12 was written, with its evidence, and given to no reviewer, since the chief engineer's review is a person's decision. A chief engineer who reads the description, approves it, and has its revision registered proves the step.
+- The security advisories of a bill of materials written with `fetchSecurityAdvisories`. The task's input needs `gitHubConnection`, a service connection that keeps a GitHub credential, or `gitHubAccessToken`, a GitHub token. Both are a stored secret of the configuration management lead's GitHub account. A media build with one of them, then `cm release sbom <tag>`, proves it.
 
 ## Troubleshooting
 

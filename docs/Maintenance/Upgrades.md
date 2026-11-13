@@ -491,9 +491,11 @@ A pull request completed before the approval took still merges. The build of the
 
 ### Pull Request Policies
 
-Before you complete the pull request, also read its policies. Open the pull request. Its Overview page lists the integration branch's policies, such as the build, the linked work item, and the reviewers, each with its state. Complete the pull request once each policy is met.
+Before you complete the pull request, also read its policies. Open the pull request. Its Overview page has a box at the top with a line for each kind of policy. A line `All required checks succeeded` covers the build and the linked work item, and View checks lists each one with its state. A line such as `2 required reviewers must approve` names the reviewers the branch still waits for, and the Reviewers list on the right shows each with `No review yet` or its vote. Complete the pull request once each line has a green mark.
 
-A reviewer's approval can go back to no vote before you complete. Where the branch's policy resets votes on a push, a commit you push after the approval takes the vote away. The policy for the minimum number of reviewers then waits again, though the reviewer approved. Have the reviewer approve again, and read the policies once more.
+A reviewer's approval can go back to no vote before you complete. Where the branch's policy resets votes on a push, a commit you push after the approval takes the vote away. The page's timeline then has the line `Vote of`, the reviewer, and `was reset: Changes pushed to source branch`. The reviewers' line waits again, though the reviewer approved. Have the reviewer approve again, and read the policies once more.
+
+![The Overview page of a pull request after a push, with All required checks succeeded, 2 required reviewers must approve, each reviewer at No review yet, and the line that the reviewer's vote was reset](../../src/setup/examples/screenshots/pull-request-overview-after-a-vote-reset.png)
 
 ## Examples
 
@@ -544,6 +546,20 @@ The system's two repositories with ATC got the later definition while their fold
 
 The system's settings file named no release branch and no protected branch. `cm pipeline policies` printed the same rows after the install as before, each `present`, with no `Gate step on` row, and exited 0. In a copy of that workspace whose settings file gives one repository `release_branches` and `protected_branches` lines, the command of cm-kit 0.4.0 printed six `Gate step on` rows for that repository. Two read `absent`, for release branches with no pipeline file, and the command exited 1.
 
+In a fourth run, on the project `Walk-116`, a repository with ATC got the definition of additions 0.2.6 while its wheel folder, the test area's, had additions 0.2.2 to 0.2.10. The agent ran by hand in a pool of its own. The build of its integration branch, 2027, installed the highest wheel and failed at the step the later additions lack.
+
+```text
+additions package: atc_additions-0.2.10-py3-none-any.whl
+...ATC Version: 6.13.0+local.2
+python.exe: Error while finding module specification for 'lab.links.link_change_request' (ModuleNotFoundError: No module named 'lab.links')
+```
+
+![The steps of build 2027, each passed but Link the pull request to its Feature, which failed](../../src/setup/examples/screenshots/earlier-definition-failed-at-the-link-step.png)
+
+A branch, 3703, was made before the move. The definition of additions 0.2.10 was copied over the file on another branch, and the changes were made again from Changes Made Again, with the repository's own steps taken from a moved repository's file. `git diff` marked the added kit steps with `+`, and the earlier post build step with `-`. The pull request's build, 2028, installed the same wheels and ran each step of ATC, with no step named `Link the pull request to its Feature`. After the merge, a build of 3703, 2030, still failed at that step, since the branch kept the earlier file. Once the integration branch was merged into 3703, its build, 2031, had no such step. Builds 2028 and 2031 stopped at the gate with `Settings file names no repository Walk-116-ATC`, since the repository's copy of the settings file came from another project, which the first row of Test Builds names as no fault of the wheels.
+
+The policies of a pull request were read on its Overview page in the project `Walk-116`. The project lead approved, then a commit was pushed to the branch, and the vote was reset.
+
 ## Check
 
 The newest run of each test pipeline passed with the later wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints a line for each kit wheel. The later wheel's line has the same hash in both folders. A folder that keeps an earlier wheel prints a line for that one too.
@@ -552,15 +568,12 @@ The newest run of each test pipeline passed with the later wheels. `Get-FileHash
 
 ## Untested
 
-The runs of the Examples section were in PowerShell on Alpha. These parts were not run.
+The runs of the Examples section were in PowerShell on Alpha, but for the fourth, which ran on a project of its own. These parts were not run. Each was within reach of the walk that proved the others, and was not reached.
 
 - The Bash blocks of this page, but for Definition Comparison's, which ran in Git Bash. To prove them, do the upgrade once in Git Bash.
 - The Bravo section, and ATC Pipeline on Bravo from the arrival folder. To prove it, receive a transfer with later additions, move a repository's definition, then copy the folders and queue a build.
-- A build of the earlier definition with the later additions wheel in its folder, which the page says fails at `Link the pull request to its Feature`. To prove it, queue a build of a branch that keeps the earlier file, after System Install.
-- A repository moved to the later Linux definition. The copy of `azure-pipelines-atc.yml` ran, and no build of it did, since the server has no Linux agent. To prove it, move such a repository on a server with a Linux agent, and read its pull request's build.
+- A repository moved to the later Linux definition. The copy of `azure-pipelines-atc.yml` ran, and no build of it did. To prove it, move such a repository on a server with a Linux agent, and read its pull request's build.
 - A media build and a deployment gate of the test project with the later wheels. Neither was run. To prove them, tag a release in the test project after Test Area Trial, and read the `Looking in links:` line of each run.
-- The advice to merge the integration branch into a branch made before the move. To prove it, merge it into such a branch and queue the branch's build.
-- The reading of a pull request's policies on its Overview page. The runs read each policy's state with the server's REST API, where a met policy reads `approved`. To prove it, open a pull request whose reviewer's vote a push reset, and read the list.
 
 ## Troubleshooting
 

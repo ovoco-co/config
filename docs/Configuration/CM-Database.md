@@ -9,7 +9,7 @@ A kit creates tables only where its sign-in may. On Alpha, the kits' service acc
 - The CM database on the server, empty or with part of the tables, which the DBA group makes. The name is `<cm-database>`, as you gave it to CMDB-kit under CMDB-kit Workspace on [Workspaces](../Installation/Workspaces.md).
 - A terminal set up for the kits, in cm-kit's workspace with CMDB-kit's workspace in `CMDB_WORKSPACE`, and on Bravo CMDB-kit's password set. See [Workspaces](../Installation/Workspaces.md). These commands need no token.
 - A sign-in to SQL Server for the warehouse commands. With Windows sign-in it is the account you run the kit as. With a SQL login, the kit reads the password from an environment variable.
-- The rights to create a schema and tables in the CM database, and to alter the schema `wh`, which setting a description needs, for the sign-in that creates the tables. Without them, write the scripts, and a DBA runs them.
+- The rights of the sign-in that creates the tables and runs the loads. A sign-in that may create a schema and tables makes the schema `wh`, so it owns it and needs no other right there. Where another sign-in owns `wh`, the sign-in needs the rights under Rights On Another Owner's Schema. Without them, write the scripts, and a DBA runs them.
 
 ## Values
 
@@ -224,6 +224,30 @@ cm warehouse tables script --empty
 
 The kit prints `Wrote` and the path of the script, `output/scripts/<warehouse-database>-wh.sql` in cm-kit's workspace, with the count of its statements. A DBA runs the file in SQL Server Management Studio, signed in with the rights to create a schema and tables.
 
+### Rights On Another Owner's Schema
+
+Where a DBA made the schema `wh`, or another sign-in owns it, a member of the DBA group gives the warehouse's sign-in these rights before the build. Run them in `<cm-database>`, with SQL Server Management Studio or `sqlcmd`, signed in as the schema's owner or a member of `db_owner`. `<sql-user>` is the warehouse's sign-in, the SQL login on the `user` line or the Windows account it runs as. Where the settings file's `schema` line names another schema than `wh`, write that name in place of `wh`.
+
+```sql
+GRANT VIEW DEFINITION ON SCHEMA::cm TO [<sql-user>];
+GRANT SELECT ON SCHEMA::cm TO [<sql-user>];
+GRANT CREATE TABLE TO [<sql-user>];
+GRANT ALTER ON SCHEMA::wh TO [<sql-user>];
+GRANT REFERENCES ON SCHEMA::wh TO [<sql-user>];
+GRANT SELECT, INSERT, UPDATE ON SCHEMA::wh TO [<sql-user>];
+```
+
+The tool reports no error. Each right is for one part of the work.
+
+| Right | What needs it |
+| --- | --- |
+| `VIEW DEFINITION` on `cm` | The plan, which reads the columns of the CM tables. Without it the plan reports each CM table as absent |
+| `SELECT` on `cm` | The dimension load, which reads the CM tables |
+| `CREATE TABLE` | The build. SQL Server grants it for the whole database, and the table still goes into the schema the sign-in may alter |
+| `ALTER` on `wh` | The build, which creates the tables in the schema and sets their descriptions |
+| `REFERENCES` on `wh` | The build's foreign keys from each fact to its dimensions |
+| `SELECT`, `INSERT`, and `UPDATE` on `wh` | Both loads. The tables belong to the schema's owner, so the sign-in that built them still needs these |
+
 ### Dry Run
 
 Where the kit's sign-in can create tables, print the script first. The dry run runs no statement.
@@ -321,13 +345,28 @@ It prints `1` where the login has the permission in that database, and `0` where
 
 Build the warehouse tables again, from Plan The Warehouse Tables, after CMDB-kit adds or changes a CM table a dimension reads. See also Store And Tables on [Upgrades](../Maintenance/Upgrades.md).
 
+## Examples
+
+On the development computer, the warehouse of the test workspace signed in with Windows to `CM_TEST`, which has the schema `wh` already. `cm warehouse settings` printed `Added to`, the settings file, and the section. `cm warehouse tables plan` printed `CM_TEST: 10 dimensions, 14 facts, and the load control table in wh`. The check listed `describes otherwise:` lines, and `cm warehouse tables apply` printed `CM_TEST: ran 2 statements`. The check then printed `CM_TEST: ready`.
+
+The rights on another owner's schema were found one at a time. A DBA, signed in with Windows, made a SQL login for the walk and its user in `CM_TEST`, and a schema `wh116` owned by `dbo`. A copy of the workspace named that login on its `user` line and `wh116` on its `schema` line. Each command was run after each grant, and the table gives the first message each right took away.
+
+| Granted so far | Message |
+| --- | --- |
+| None | `dim_site_system: the CM tables have no fielded_capability`, and a line for each other table |
+| `VIEW DEFINITION` on `cm` | `CREATE TABLE permission denied in database 'CM_TEST'.` |
+| `CREATE TABLE` | `The specified schema name "wh116" either does not exist or you do not have permission to use it.` |
+| `ALTER` on `wh116` | `The REFERENCES permission was denied on the object 'dim_site'` |
+| `REFERENCES` on `wh116` | None from the build, `CM_TEST: ran 409 statements`. The dimension load then gave `The SELECT permission was denied on the object 'system', database 'CM_TEST', schema 'cm'.` |
+| `SELECT` on `cm` and on `wh116` | `The INSERT permission was denied on the object 'dim_system'` |
+| `INSERT` on `wh116` | `The UPDATE permission was denied`, on `load_control` |
+| `UPDATE` on `wh116` | None. Both loads ran, and ran again with each row `unchanged` |
+
+The DBA then dropped what the walk made, from the tables to the login.
+
 ## Check
 
 `cmdb tables check` prints the CM database's name and `ready`, and `cm warehouse tables check` prints `<warehouse-database>: ready`. Each exits 0. A second apply of either runs no statement.
-
-## Untested
-
-- The rights a sign-in needs where another sign-in made the schema `wh`. A sign-in with the rights to create a schema and tables alone built the tables and ran both loads, since it made the schema and so owns it. Granting the listed rights one by one on a schema another sign-in owns, then building the tables as that sign-in, would prove them.
 
 ## Troubleshooting
 
@@ -342,6 +381,8 @@ Build the warehouse tables again, from Plan The Warehouse Tables, after CMDB-kit
 | `Cannot reach <warehouse-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set` | The terminal has no password for a SQL login | Set it. See Warehouse Settings. |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate. See Server Certificate. Then check the line names that file |
 | `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is not the certificate of the authority that signed the server's certificate, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name. Save the certificate again, and write the full name on the `server` line |
+| The plan reports `the CM tables have no` and a CM table for each dimension | The sign-in lacks `VIEW DEFINITION` on the schema `cm`, so it sees no CM table | Have the DBA group give the rights. See Rights On Another Owner's Schema |
+| `permission denied`, or `The`, a right, and `permission was denied on the object`, from the build or a load | The sign-in lacks a right on a schema another sign-in owns | Have the DBA group give the rights. See Rights On Another Owner's Schema |
 | A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table a dimension reads | Build the CM tables, then plan again |
 | `wh.<table>.<column> is` a type, `and the plan states` another | A column has another type than the plan | Change the column, then check again |
 | `Cannot find the login '<sql-user>'` | The server has no login of that name | Have the server's administrator make the login, then make the user |

@@ -38,6 +38,18 @@ A line that is no function can match the pattern too. Where `function_regex` mat
 
 A trace above the first function of a file has no name to record. ATC refuses it with `ATCVR-SRT-0003: Missing Function or Missing Function Justification`.
 
+ATC accepts such a trace where the comments give a justification in place of the function and the entry in `atc_config.yaml` has a line that reads it. Write the justification on a line of its own between the start comment and the end comment. ATC records the trace with its file, no function, and the justification, and the requirement counts as having code.
+
+```text
+missing_function_justification_regex: ".*/// @MissingFunctionJustification (.*).*"
+```
+
+```csharp
+    /// @RequirementSourceStart CR1001-LLR-2
+    /// @MissingFunctionJustification The constant table meets it, and no function computes it.
+    /// @RequirementSourceEnd CR1001-LLR-2
+```
+
 ## Other Languages
 
 The same comments work in other languages, with the comment mark of the language. Each language has its own entry under `adaption`, `source_code` in `atc_config.yaml`, with these lines. The person who keeps that file adds the entry.
@@ -62,7 +74,7 @@ Public Class RouteFilter
 End Class
 ```
 
-The patterns match capital and small letters as written, and read the forms of declaration in the table. A declaration a pattern misses is recorded under the function before it, or with no name, which ATC refuses. Widen a pattern before you use it on code with these forms.
+The patterns match capital and small letters as written, and read the forms of declaration in the table. A declaration a pattern misses is recorded under the function before it. Where it is the first function of its file, the trace has no name, and ATC refuses it with `ATCVR-SRT-0003`. A file whose name the `filename_regex` line misses is not read, and its traces are in no list. Widen a pattern before you use it on code with these forms.
 
 | Language | Forms the pattern misses |
 | --- | --- |
@@ -188,6 +200,19 @@ A row with no identifier and the status `UNPOPULATED` is a design element, which
 
 Read `source_function` on each `POPULATED` row. Where it is the name of a call inside the block and not the function's, the pattern matched the call. See Function Name. Where the trace is yours, move the call out of the block or close the block above it, and build the trace again. Where it is another change's, tell the team lead, who has that change's developer correct it.
 
-## Untested
+## Missed Forms Run
 
-The forms the patterns miss, which Reviewer Checks lists, have not been run through ATC. To prove them, write each form in a repository that runs ATC and read what the trace lists.
+On the development computer, ATC 6.13.0 read a copy of a repository whose `atc_config.yaml` had an entry for each language of the table under Other Languages, with the patterns the table gives. Each file had a function the pattern reads, then a trace in each form the pattern misses. Each trace read the name of the function above it.
+
+| Language | Form | Function the trace recorded |
+| --- | --- | --- |
+| VB.NET | `Public Overloads Function OverloadsForm()` | `GoodVb` |
+| VB.NET | `Public ReadOnly Property PropertyForm()` | `GoodVb` |
+| VB.NET | `public function lowerForm()` | `GoodVb` |
+| Ada | `overriding function Overriding_Form` | `Good_Ada` |
+| Ada | `FUNCTION Upper_Form` | `Good_Ada` |
+| FORTRAN | `integer function typed_form()` | `good_f` |
+| FORTRAN | `recursive subroutine recursive_form(n)` | `good_f` |
+| FORTRAN | `FUNCTION UPPER_FORM()` | `good_f` |
+
+The Ada file named `forms.ads` was not read, and its trace was in no list. A VB.NET file whose one function was `Public Overloads Function` was refused with `ATCVR-SRT-0003: Missing Function or Missing Function Justification`, and the check exited 1.

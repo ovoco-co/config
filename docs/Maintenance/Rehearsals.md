@@ -47,7 +47,7 @@ Bash:
 cm --workspace <rehearsal-folder> record restart
 ```
 
-The kit prints the same list, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit prints `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer leaves the folder as it was.
+The kit prints the same list, then `Copy the store first to keep the decisions. See Backups And Restores.` where a record type keeps a person's decision, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit prints `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer prints `Nothing emptied`, leaves the folder as it was, and exits 0.
 
 ### CMDB-kit Dry Run
 
@@ -99,13 +99,43 @@ cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
 
 The command prints the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too, where the rehearsal goes on to the reports. See [Warehouse Rebuild](Warehouse-Rebuild.md).
 
+## Examples
+
+On the development computer, the restarts ran on copies of the test area's workspaces, `C:\cm-test\walk-116\rehearsal` and `C:\cm-test\walk-116\rehearsal-cmdb`. Each ran in a Windows PowerShell window that a pseudo-terminal drove, so the kit asked its question as in a window a person types in. The first answer was `no`.
+
+```text
+Rows to empty:
+  work_item: 10
+  work_item_state: 6
+  ...
+  control_change: 1 (a person's decision; no load brings it back)
+  acceptance: 1 (a person's decision; no load brings it back)
+Output to empty: C:\cm-test\walk-116\rehearsal\output
+  decisions: 1 files
+  evidence: 5 files
+  records: 17 files
+  reports: 6 files
+Kept:
+  settings.toml
+Copy the store first to keep the decisions. See Backups And Restores.
+Empty these? Type yes to go on: no
+Nothing emptied
+```
+
+The answer `yes` then emptied the store and the output folder but `manual`.
+
+```text
+Empty these? Type yes to go on: yes
+Emptied 15 record types and C:\cm-test\walk-116\rehearsal2\output
+Next: Filled Manuals
+Page: Filled Manuals
+```
+
+`cm record status` then read `0` in each row. `cmdb restart` was answered `yes` the same way, and its dry run afterward printed that the folder had `no step's results to empty`.
+
 ## Check
 
 `cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cmdb --workspace <rehearsal-cmdb-folder> tables check` prints the database's name and `ready`.
-
-## Untested
-
-The restart's question in Windows PowerShell has not been answered by hand on a Windows computer. A script cannot answer it. With `yes` sent from a pipe, the kit showed `No terminal to ask; give --yes to empty without the question` and exited 2. The run that proves it is `cm record restart` without `--yes` in a Windows PowerShell window, answered `yes`, then the check.
 
 ## Troubleshooting
 

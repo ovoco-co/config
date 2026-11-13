@@ -784,11 +784,55 @@ It prints `pre-commit uninstalled`. `pre-commit install` puts the check back.
 
 The checks pass on some mistakes, which the last table under Troubleshooting lists. Read the two lists under Trace Lists to find those before you push. See ATC Files For A Change.
 
+## Examples
+
+On the development computer, a change was written in the repository `Proto` by this page's steps, on the branch of Feature 3687. `Proto` keeps its procedures in `.tpw.json` files, names its files for the component, and lists the tag `llr`. So the change followed those forms.
+
+| File | What was added |
+| --- | --- |
+| `low_level_requirements/range-ring-view-ring-count.req.md` | `DLN-1042-LLR-117`, with the parent written as a link to `DLN-1042` |
+| `source_code/RangeRingView.cs` | The function `LimitedRingCount`, with its trace comment and `@Tag llr` |
+| `test_cases/range-ring-view-ring-count.tc.md` | `DLN-1042-TC-117`, with two sub-cases written under headings of their own |
+| `test_procedures/range-ring-view-ring-count.tpw.json` | The procedure `RingCountStopsAtTen`, named for its test method |
+| `test_procedures/RangeRingViewRingCount.cs` | The test, as a program of its own |
+
+Each check passed, and the commit check ran at the commit.
+
+```text
+$ atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
+INFO: Extracted 8 test procedures from 8 .tpw.json files.
+INFO: All Test Procedures were validated successfully!!
+$ git commit -m "DLN-1042: draw no more than 10 range rings"
+validate requirements....................................................Passed
+validate test cases......................................................Passed
+validate test procedures.................................................Passed
+validate source code traces..............................................Passed
+validate design elements.................................................Passed
+[3687 2091288] DLN-1042: draw no more than 10 range rings
+ 5 files changed, 127 insertions(+)
+```
+
+The push and pull request 1471 started build 2017. Its step `Adapt artifacts` ran `pre_build`, which read each type of file and ended `Finished adapting pre-build artifacts.` Its step `Run the tests` built and ran each procedure's test program and printed `RingCountStopsAtTen: pass` and `tests: 8, failed: 0`. Its step `Build trace metrics, reports, and quality gates` ran `post_build`.
+
+```text
+INFO: There are no quality gates defined, so this check passes by default.
+Added the commit to 0 CSV reports.
+```
+
+The pull request was completed, build 2018 of `DevMaster` stored its run, and the lead tagged the merge `Release-8.1.0-ER-B14`. After the collect, the test trace showed the requirement with the test's result.
+
+```text
+Release-8.1.0-ER-B14, builds read: 2018. 8 requirements verified, 0 failing, 6 unverified, and 0 tests ran with no requirement.
+Requirement       Type    State       By hand  Test case        Procedure            Sub-case             Result  Build
+DLN-1042-LLR-117  LLR     verified             DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2018
+DLN-1042-LLR-117  LLR     verified             DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC2  PASS    2018
+```
+
+The commands and the commit ran in Bash, since Git for Windows was not on this computer that day.
+
 ## Untested
 
-The push and the pull request build have not been run from this page. A commit from Visual Studio has not been run. To prove it, make the commit of these steps from Visual Studio's Git Changes window and see that the check's lines show. The test trace has not been run on a stored run of these files, and what it shows for a procedure with no result is from [Reports](../Reference/Reports.md).
-
-The build's own log has not been read on a build server. The `pre_build` and `post_build` commands are the ones the build runs, and they ran by hand with the gates `UNIQUE_ID_COUNT` and `ORPHAN_ARTIFACT_COUNT` in the configuration file. A refused commit in Visual Studio has not been run. To prove it, commit a requirement with its `Verification Method` line deleted from Visual Studio's Git Changes window and see where the `ERROR` lines show.
+A commit from Visual Studio has not been run, and nor has a commit Visual Studio's check refuses. This computer has Visual Studio's Build Tools and not the Visual Studio program, and its installer needs administrator rights this account lacks. To prove it, make the commit of these steps from Visual Studio's Git Changes window and see that the check's lines show. Then commit a requirement with its `Verification Method` line deleted and see where the `ERROR` lines show.
 
 ## Troubleshooting
 
@@ -882,7 +926,7 @@ The rows name the lines of a test source file. A test procedure file has the sam
 | --- | --- | --- |
 | `Requirement`, an identifier, then `from line`, a number, and `not closed` | A start comment has no end comment with the same identifier. The message names no file | Find the file with the search under Correction. Add the end comment, or correct its identifier |
 | `Requirement`, an identifier, then `not found for closing statement on line`, and a number | An end comment has no start comment with the same identifier above it | Add the start comment, or correct the identifier |
-| `ATCVR-SRT-0003: Missing Function or Missing Function Justification` | The comments are above the first function of the file, so ATC has no function to record | Put the comments inside the function |
+| `ATCVR-SRT-0003: Missing Function or Missing Function Justification` | The comments are above the first function of the file, so ATC has no function to record | Put the comments inside the function. Where no function implements the requirement, give a justification line. See Function Name on [Trace Comments](../Reference/Trace-Comments.md). |
 | `ATCVR-TAG-VAL: Has invalid tags`, then `Valid tags are` and a list | The `@Tag` line has a tag outside the repository's list | Use a tag from the list |
 
 ### Other Files

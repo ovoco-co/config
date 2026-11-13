@@ -27,6 +27,8 @@ Write the change in `<workspace-folder>\settings.toml` first. The table gives th
 
 A setting with no line in the settings file is one the kit does not check. Change it on the server's page, and write what you changed on the Feature.
 
+A group renamed on the server keeps its members and the policies that name it, since the server keeps the group's identity. The kit reads groups by name. So after a rename, `cm project setup` reads the old name `absent` and would make a new group of that name, and `cm pipeline policies` reads the old name's policy `absent` and the new name's `not stated`. Change the group's line in the settings file to the new name before you run either with `--write`.
+
 ## Project Settings
 
 ### Reading
@@ -207,19 +209,36 @@ The kit and the server each keep a part of the record.
 
 `cm project setup` writes no file. Copy what it shows, before and after the change, into a comment on the Feature. Keep the `policies-` file of the reading before the change and of the reading after it.
 
+## Examples
+
+On the development computer, the group `Team Leads` of the project `Walk-116` was renamed `Route Leads` on the server, with the call the project's Security page makes, since that page stayed empty in a browser that a script drove. Its member and its Required reviewers policy stayed. With the settings file unchanged, the readings showed the old name.
+
+```text
+Team Leads                Group                   absent   the kit makes it
+Walk-116    Required reviewers Team Leads              absent
+Walk-116    Required reviewers [Walk-116]\Route Leads  not stated  policy 920
+```
+
+The settings file then named `Route Leads` on the `team_lead_group` line of the `code` section and in the `required_reviewers` section. Both readings showed each row `present` and exited 0. The same lines went to the repository's copy by a pull request, 1470, which the project lead approved. `cm pipeline audit` then read the project lead's vote as a team lead's on that pull request and on the two completed before the rename.
+
+```text
+Pull request  Title                                  Change  Completed by  Approvals  Approvers                              Finding
+1470          Name the team lead group Route Leads           Artist        1          ProjectLead (team lead, project lead)  no change linked; unit test evidence missing
+1466          Bring the decisions to the builds              Artist        1          ProjectLead (team lead, project lead)  no change linked; unit test evidence missing
+```
+
+The other findings came from the walk's own pull requests, which had no work item load and no template's definition of done.
+
 ## Check
 
 `cm project setup` reads each row `present` and exits 0. `cm pipeline policies` reads each stated policy and each `Gate step` row `present` and exits 0. The folder `output/evidence` has a `policies-` file with the time of that last reading, and its `exit` line is 0.
-
-## Untested
-
-- A reviewer group renamed, then read by `cm pipeline audit`. The audit ran against pull requests completed before any change. To prove it, rename a group, complete a pull request, and run the audit.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | A policy row reads `different` after `--write` | The kit changes no policy the server has | Set the policy on the server's page, or change the settings file's line. See Policy Changed On The Server. |
+| A group's rows read `absent` and a policy row names `[<project>]\` and another name, `not stated`, after a rename | The group was renamed on the server, and the settings file has the old name | Change the group's line to the new name, and read again. Run no `--write` before, which would make a group of the old name |
 | A policy row reads `not stated` | The server has a policy no line states | Add its line where the kit is to check it. The row does not change the exit code |
 | A policy row reads `absent` with `make the group` and the group's name | The project lacks a reviewer group the settings file names | Run `cm project setup --write`, then `cm pipeline policies --write` again |
 | `refused the credential (403)` on a run with `--write` | Your account lacks the right for that change | Have the right added. See Before You Begin on [Server Project](../Configuration/Server-Project.md). |

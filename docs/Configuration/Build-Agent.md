@@ -42,13 +42,16 @@ Where the pool has agents already, you may need no new one. Open Collection sett
 
 ### New Pool
 
-Where the agent is to join a new pool, open the project, then Project settings, then Agent pools, and select Add pool. Choose New, then Self-hosted as the pool type, type the pool's name, leave Grant access permission to all pipelines clear, and select Create. The pool is then on the collection's list and the project's both. A pipeline gets its permission for the pool. See Pool Permission For A Pipeline.
+Where the agent is to join a new pool, open the project, then Project settings, then Agent pools, and select Add pool. The form's title is Add agent pool. Under Pool to link, choose New. Where the form also asks for the pool type, choose Self-hosted. Type the pool's name, leave Grant access permission to all pipelines clear, and select Create.
+
+![The Add agent pool form, with New chosen under Pool to link, a pool's name typed, and Grant access permission to all pipelines clear](../../src/setup/examples/screenshots/add-agent-pool-form.png)
+ The pool is then on the collection's list and the project's both. A pipeline gets its permission for the pool. See Pool Permission For A Pipeline.
 
 ## Agent Package
 
 ### Download
 
-On Alpha, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the Windows tab, and select Download. The Download button fetches the package from the internet. The task that writes the bill of materials needs version 3.232.1 or later. On Bravo, the package is in `<arrival-folder>\agent`, from [Closed Network](../Installation/Closed-Network.md), downloaded on Alpha for the version Bravo's server names.
+On Alpha, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the Windows tab, and select Download. The Download button fetches the package from the internet. The task that writes the bill of materials needs version 3.232.1 or later. Where the dialog Get the agent does not finish loading, or the version it offers is earlier, download the package from the releases of the azure-pipelines-agent project on GitHub. Each release's notes give the Windows x64 package's address and its SHA-256 hash. Check the hash. See Agent Package on [Closed Network](../Installation/Closed-Network.md). On Bravo, the package is in `<arrival-folder>\agent`, from [Closed Network](../Installation/Closed-Network.md), downloaded on Alpha for the version Bravo's server names.
 
 ### Extraction
 
@@ -69,7 +72,7 @@ mkdir -p <agent-folder> && cd <agent-folder>
 powershell.exe -NoProfile -Command "Expand-Archive -Path '<agent-package>' -DestinationPath '<agent-folder>'"
 ```
 
-The folder then has the configuration script, `config.cmd`, the run script, `run.cmd`, and the folders `bin` and `externals`.
+The folder then has the configuration script, `config.cmd`, the run script, `run.cmd`, the script `reauth.cmd`, and the folders `bin` and `externals`.
 
 ## Agent Service
 
@@ -176,6 +179,39 @@ The pipeline names the pool on its `pool` line. See [Pipelines](Pipelines.md). A
 | The token used to register the agent expires | No action. The agent registered once and signs in afterward with a key of its own in its folder |
 | The kit has a later version | Put its wheel in the agent's wheel folder. See [Upgrades](../Maintenance/Upgrades.md). |
 
+## Examples
+
+On the development computer, a second agent was set up beside the system's, in a pool of its own, `Walk-116 agents`, made with Add pool in the project `Walk-116`. The server's dialog Get the agent did not finish loading. The server's own list of agent packages named version 2.213.2, at an address that no longer answers. The package was version 4.275.0 from that release's address, the one the system's agent runs, and its hash matched the release notes.
+
+The package was extracted into `C:\cm-test\walk-116\agent` with the PowerShell block of Extraction, and the agent was configured to run by hand.
+
+```text
+>> Register Agent:
+Scanning for tool capabilities.
+Connecting to the server.
+Successfully added the agent
+Testing agent connection.
+2026-11-13 14:34:37Z: Settings Saved.
+Error reported in diagnostic logs. Please examine the log for more details.
+```
+
+The newest file under `_diag` named `CustomerIntelligence/Events is not authorized`, and ended `Agent configuration completed successfully - AgentId: 10, AgentName: 'WALK116', Pool: 'Walk-116 agents'`. `run.cmd` printed `Listening for Jobs`. Check's PowerShell commands then listed the pool and the agent.
+
+```text
+id name
+-- ----
+ 1 Default
+ 3 Windows
+ 4 Linux
+ 5 Walk-116 agents
+
+name    status enabled version
+----    ------ ------- -------
+WALK116 online    True 4.275.0
+```
+
+`sbom-tool-win-x64.exe` from the arrival folder went into the agent's `_work\_tool` folder as `sbom-tool.exe`, and `sbom-tool.exe version` printed `4.1.5`.
+
 ## Check
 
 Open Collection settings, then Agent pools, then the pool, then Agents. The agent's row reads Online while the agent runs, and Offline when it is stopped.
@@ -202,7 +238,7 @@ PowerShell prints a row for each agent, with `status` reading `online`, `enabled
 
 ## Untested
 
-The agent was configured with `--auth integrated --unattended --work _work` and run by hand with `run.cmd`, and pull request builds and branch builds ran on it. See Agent Run By Hand. Retire An Agent It Replaces has run. Configure The Agent As A Service, with `--runAsService` and `--windowsLogonAccount`, has not been run, and neither has the download from the browser. A run on a computer with no agent proves them, ending with a load that signs in to the CM database from a build.
+Service Setup and Service Check have not run from this page. The agents of the walk ran by hand. A service needs a PowerShell window run as administrator and the service account's password at the prompt, and the walk used neither. The run that proves them is Service Setup in a window run as administrator on a computer with no agent, then Service Check, then a build whose load signs in to the CM database as the service account.
 
 ## Troubleshooting
 
@@ -215,6 +251,7 @@ The agent was configured with `--auth integrated --unattended --work _work` and 
 | `Must not run with sudo` from `config.sh` | The script was started as the administrator account | Run it as the account the agent is to run as |
 | `Must run as sudo` from `svc.sh` | The service script needs the administrator account | Put `sudo` before it |
 | `Error reported in diagnostic logs` after `Settings Saved.`, with the newest file under `_diag` naming `CustomerIntelligence/Events is not authorized` | The server refused the agent's usage report, sent after the settings were saved | None. The same file ends `Agent configuration completed successfully`, and the agent runs |
+| The dialog Get the agent keeps loading, or Download names a version before 3.232.1 | The server offers an agent package its maker no longer serves from that address | Download the package from the azure-pipelines-agent releases on GitHub. See Download |
 | The agent's row reads Offline | The service or the agent's window is stopped, or the computer cannot reach the server | Start the service, or run the agent again. Where it runs and stays offline, read the newest file under `_diag` in the agent's folder |
 | A build fails with `'py' is not recognized`, or `python3: command not found` | The agent's account has no Python on its path, or the agent started before Python was installed | Install Python for the whole computer and start the agent again. See Agent on [Agent And Pipeline Changes](../Maintenance/Agent-And-Pipeline-Changes.md). |
 | A build cannot find a program your own terminal finds | The program is on your account's path and not on the agent's | Install it for the whole computer, and start the agent again |

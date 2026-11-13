@@ -303,6 +303,8 @@ The control commit <commit> of <integration-branch> is withdrawn by <name>: <rea
 Write the decisions file and bring it to the integration branch: cm governance decisions
 ```
 
+Where the branch has a control day, the second line reads `<integration-branch> is controlled from`, then the day, and `again`. With `--repository`, the last line ends with `--repository` and the repository's name.
+
 The record stays, with who withdrew it, when, and why. `cm governance control` reads `none`, or the day, on its line `Control:`, and names the withdrawn record on a line `Withdrawn control:`. The commits it reached read their own status again in the next list, and the release audit judges them by the rule. A control day is not withdrawn. Record another day in its place. See Control Day.
 
 Give the withdrawal to the builds. See Decisions File. The decisions file written after it has no control commit, so a build judges the branch as it did before that control point. Until that file is on the integration branch, each build still passes the commits the withdrawn control point reached.
@@ -594,23 +596,23 @@ This section needs the following.
 
 Make the Feature and the branch for the kit's own files, with a title such as `Keep the kit's own files in <repository>`. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). The product owner approves the Feature once, and each later decisions file uses it again, on a new branch named by its id. Make the branch from the integration branch as the server has it now, so the next steps compare your file with the file the builds read.
 
-For a later decisions file, the branch of an earlier one may still be on the server and in your clone. Delete it on the server first, under Repos, then Branches, then the three dots beside it. Then fetch, and make your clone's branch of that name again from the integration branch. `<work-item>` is the Feature's id.
+For a later decisions file, the branch of an earlier one may still be on the server and in your clone. Delete it on the server first, under Repos, then Branches, then the three dots beside it. A pull request completed with Delete source branch selected deletes it for you. Then fetch with `--prune`, so the clone forgets the deleted branch, and make your clone's branch of that name again from the integration branch. `<work-item>` is the Feature's id.
 
 PowerShell:
 
 ```powershell
-git fetch origin
+git fetch --prune origin
 git switch -C <work-item> origin/<integration-branch>
 ```
 
 Bash:
 
 ```bash
-git fetch origin
+git fetch --prune origin
 git switch -C <work-item> origin/<integration-branch>
 ```
 
-Git prints `Switched to and reset branch` and the name, or `Switched to a new branch` the first time. Where Git cannot sign in to fetch, give it the token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+Git prints `Switched to and reset branch` and the name, or `Switched to a new branch` the first time. Where it also prints `Your branch and 'origin/<work-item>' have diverged`, the clone still has the deleted branch. The push then makes the branch again on the server, so go on to the next step. Where Git cannot sign in to fetch, give it the token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
 ### File
 
@@ -692,9 +694,58 @@ Where the log prints the decisions on the line `Decisions:` alone, ending with a
 
 The file replaces the decisions in the store of the folder the gate runs in, so a build with the file has the same control point, acceptances, report period, and closed releases as the lead's store.
 
-## Untested
+## Examples
 
-Withdrawn Control Commit was run in a test with a store and a server the test made, and not on the evaluation server. The run that proves it has four steps. Record a converted commit on a branch of a test repository, and bring the decisions file to that branch. Queue a build, and read the gate step pass a commit the control commit reaches. Withdraw the control commit, bring the decisions file to the branch again, and queue the build again. The gate step's log then reads `Control: none`, and the build stops on that commit.
+On the development computer, the control commit of the repository `Data-Viewer` was recorded, brought to the builds, withdrawn, and brought to the builds again. The workspace was a copy of the lead's own, so its store had the branch's control day and its acceptances. The kit's commands ran in PowerShell, and Git ran in Bash.
+
+The branch's policy in effect before the record had the day.
+
+```text
+Policy in effect on Data-Viewer-Dev
+Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
+Report period: none
+Closed release: none
+Acceptances: A-4, A-5
+```
+
+Pull request 1457 brought commit `52abaa9d` to `Data-Viewer-Dev`, linked to Feature 3686, which the product owner had not approved. Build 1978 of the branch stopped on it as `unapproved`. The commit was recorded as the control commit, with `--dry-run` first.
+
+```text
+PS C:\cm-test\walk-117\sys> cm governance control --commit 52abaa9d --by cm-chief --reason 'Walk: the last converted commit' --plan 'CM plan, branch control' --repository Data-Viewer
+Data-Viewer-Dev is controlled from commit 52abaa9d582e3a23e59049b5289dd977272c9270, decided by cm-chief
+```
+
+After the code load, `cm change list --repository Data-Viewer` read `52abaa9d` and each commit before it `converted`, the promotion's merge commit apart. `cm governance decisions --repository Data-Viewer` wrote the file. The new file had the control commit in its `controlled_from_commit` entry, where the clone's `cm-decisions.json` had none. It also listed a release the clone's file lacked. The clone's file had no decision the store lacked.
+
+Pull request 1458 brought the file, with the chief engineers' group, the team leads, and the project leads under Required. Build 1980 then passed.
+
+```text
+9d523f6e  Artist  2026-11-13T14:05:46Z  1458          3684    Feature  Data-Viewer: build each relea...  Approved  ProjectLead  2026-11-13T13:49:51.193Z  authorized
+Decisions: cm-decisions.json
+  Control: from commit 52abaa9d, converted, decided by cm-chief; plan CM plan, branch control
+```
+
+The control commit was withdrawn.
+
+```text
+PS C:\cm-test\walk-117\sys> cm governance control --withdraw --by cm-chief --reason 'Walk: the branch was not converted' --repository Data-Viewer
+The control commit 52abaa9d of Data-Viewer-Dev is withdrawn by cm-chief: Walk: the branch was not converted
+Data-Viewer-Dev is controlled from 2026-03-22 again
+Write the decisions file and bring it to the integration branch: cm governance decisions --repository Data-Viewer
+PS C:\cm-test\walk-117\sys> cm governance control --repository Data-Viewer
+Policy in effect on Data-Viewer-Dev
+Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
+Report period: none
+Closed release: none
+Acceptances: A-4, A-5
+Withdrawn control: commit 52abaa9d, converted, withdrawn by cm-chief on 2026-11-13: Walk: the branch was not converted
+```
+
+The branch list then read `52abaa9d` as `unapproved`, and the commits before it by their own status. Pull request 1459 brought the file written after the withdrawal, and build 1983 stopped on `52abaa9d`.
+
+![The log of the gate's step in build 1983 of Data-Viewer-Dev, with the control day on the Control line and commit 52abaa9d unapproved beneath the built commit](../../src/setup/examples/screenshots/gate-stopped-after-a-withdrawn-control-commit.png)
+
+The product owner approved Feature 3686, and build 1984 of the branch passed.
 
 ## Troubleshooting
 

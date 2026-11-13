@@ -32,7 +32,7 @@ Bash:
 ls -lt <workspace-folder>/output/reports | head -4
 ```
 
-The list has a file named `work-items-` and a file named `code-`, each with this morning's time in its name. A newest file from an earlier day means the task did not run, or stopped before the loads.
+The list has a file named `work-items-` and a file named `code-`, each with this morning's time in its name. A newest file from an earlier day means the task did not run, or stopped before the loads. A load that could not start, such as with no token in the task's environment, writes no report, and the task's last result reads `2`.
 
 ## Record Store
 
@@ -171,21 +171,44 @@ C                 429.23        523.66 FileSystem    C:\
 
 A full drive leaves a build no room to store its run. Ask your site for the free space it wants kept, and have the drive made larger before the store reaches it.
 
+## Examples
+
+On the development computer, the task `cm checks` was made for the signed-in account in place of the service account, so `schtasks` asked for no password. Its script named the test workspace of the project `Walk-116`. The account's own variables had no token, so the task stood for one whose token expired or is not set. The task ran once with `schtasks /Run`.
+
+```text
+Last Run Time:                        11/13/2026 9:14:55 AM
+Last Result:                          2
+```
+
+The reports folder's newest files were from the people loads run earlier, with no `work-items-` file of that run. The script's first load, run by hand with no token, printed `Environment variable CM_TOKEN is not set` and exited 2. Git Bash's `schtasks` line gave the same time and result. The task was then deleted.
+
+The other signs were read on the same computer. `cm pipeline policies` exited 0 with each row `present`. `Get-Service TFSJobAgent` read `Running`, since the server runs on that computer. `Get-Service vstsagent*` listed no service, since its agents ran by hand, and the walk's agent read Online on the server. The store's drive showed its free space in both shells.
+
+```text
+Name           Used (GB)     Free (GB) Provider      Root
+----           ---------     --------- --------      ----
+C                 433.33        519.56 FileSystem    C:\
+
+Filesystem      Size  Used Avail Use% Mounted on
+C:              953G  434G  520G  46% /c
+```
+
 ## Check
 
 The task's last result reads `0`, and the reports folder has this morning's load reports. `cm record status` exits 0, and `cm pipeline policies` exits 0 with each row `present`. The agent's row reads Online, and `TFSJobAgent` reads `Running`. `cm pipeline runs --verify` reads each run `intact`, and the store's drive has the free space your site asks for.
 
 ## Untested
 
-- The scheduled check's reading. The computer this page was written on has no task named `cm checks`. To prove it, set the task up under [Scheduled Checks](../Configuration/Scheduled-Checks.md), and read its result and the reports folder the next morning.
-- The agent's service. The agent of that computer runs in a window, not as a service. To prove it, run the service check on a computer whose agent is a service.
-- A stopped job agent. The service read `Running`, and no run stopped it. To prove what the team sees, stop the service on a test server and complete a pull request.
-- A full drive. No build ran against a full store. To prove the message, point a test build's store at a full drive.
+- The scheduled check's result `0`. The task ran as the signed-in account with no token, and read `2`. A result of `0` needs the token set for the schedule's account, which is the CM Lead's to set. To prove it, set the token under Token For The Schedule's Account on [Scheduled Checks](../Configuration/Scheduled-Checks.md), run the task, and read the result and the reports folder.
+- The agent's service. The agents of that computer run in a window. Installing a service needs a window run as administrator and the service account's password. To prove it, run the service check on a computer whose agent is a service.
+- A stopped job agent. Stopping `TFSJobAgent` needs the server's administrator, and stops the server's background jobs for each project on it. To prove what the team sees, stop the service on a test server and complete a pull request.
+- A full drive. No build ran against a full store. A drive small enough to fill, such as a mounted virtual disk, needs an administrator to make. To prove the message, point a test build's store at a full drive.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
+| The task's last result reads `2`, and the reports folder has no report of that morning | A load could not start, such as with no token in the account's variables | Set the token for the task's account. See Token For The Schedule's Account on [Scheduled Checks](../Configuration/Scheduled-Checks.md) |
 | The task's last result reads `2` | A load could not run, such as with an expired token | Read the load's report. See Failed Run on [Scheduled Checks](../Configuration/Scheduled-Checks.md). |
 | `refused the credential (401)` | The token expired, or lacks a scope | Renew it in each place it is set. See [Token Renewal](Token-Renewal.md). |
 | `Could not reach`, then the collection's address | The server is not reachable from this computer | See Kit on [Server Connection](../Troubleshooting/Server-Connection.md). |

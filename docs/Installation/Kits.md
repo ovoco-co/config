@@ -278,7 +278,7 @@ py -m venv <kit-env>
 <kit-env>/Scripts/cm --version
 ```
 
-The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command prints `cm` and the kit's version.
+The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command prints `cm` and the kit's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask.
 
 ### First Filled Manual
 
@@ -352,7 +352,7 @@ py -<python-version> -m venv <atc-env>
 <atc-env>/Scripts/python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
 ```
 
-The first install ends with `Successfully installed` and names `atc-<atc-build>` among the packages ATC needs. The second ends with `Successfully installed` and names your additions and `pre-commit`.
+The first install ends with `Successfully installed` and names `atc-<atc-build>` among the packages ATC needs. The second ends with `Successfully installed` and names your additions and `pre-commit`. Where the folder keeps several versions of your additions, `pip` installs the highest.
 
 ## Command Path
 
@@ -428,6 +428,33 @@ The commands print no line. Where the build agent runs by hand, not as a service
 
 A team with no build of its own makes ATC's wheel folder with the release's wheel alone. Leave out the build of `<atc-build>` under ATC Wheel Folder, and install the release's wheel, `atc-<atc-release>-py3-none-any.whl`, in its place under ATC. `atc-lab version` then reads `ATC Version:` and `<atc-release>`. ATC's defects that a build fixes are still there, which the README of your additions lists.
 
+## Examples
+
+On the development computer, the three kits were installed into new environments under `C:\cm-test\walk-116\env`, with no network to reach. `HTTP_PROXY` and `HTTPS_PROXY` named `http://127.0.0.1:9`, where no proxy answers, so any try to reach a server would have failed. cm-kit's folder was the one Package Source made, and CMDB-kit's and ATC's were the system's own.
+
+```text
+Looking in links: c:\cm-test\walk-116\alpha\kits\cm-wheels
+Processing c:\cm-test\walk-116\alpha\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+Processing c:\cm-test\walk-116\alpha\kits\cm-wheels\python_tds-1.17.1-py3-none-any.whl (from cm-kit)
+...
+Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+cm 0.4.0
+```
+
+CMDB-kit's install printed `Successfully installed cffi-2.1.1 cmdb-kit-0.3.0 ...` and `cmdb 0.3.0`. ATC's folder listed three ATC wheels, eight additions wheels from 0.2.2 to 0.2.10, and `pre-commit`.
+
+```text
+atc-6.13.0+local.1-py3-none-any.whl
+atc-6.13.0+local.2-py3-none-any.whl
+atc-6.13.0-py3-none-any.whl
+atc_additions-0.2.10-py3-none-any.whl
+atc_additions-0.2.2-py3-none-any.whl
+...
+pre_commit-4.7.0-py2.py3-none-any.whl
+```
+
+So `<atc-build>` was `6.13.0+local.2` and `<additions-package>` was `atc_additions`. The second install took the highest additions wheel, `atc_additions-0.2.10`. With the three `Scripts` folders on the path, Check printed `cm 0.4.0`, `cmdb 0.3.0`, and a line that ends `ATC Version: 6.13.0+local.2`. cm-kit's install in Git Bash ended with the same `Successfully installed` line and `cm 0.4.0`.
+
 ## Check
 
 In each window, check its kit.
@@ -449,10 +476,6 @@ atc-lab version
 ```
 
 `cm --version` prints `cm` and the kit's version. `cmdb --version` prints `cmdb` and the kit's version. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
-
-## Untested
-
-The install of cm-kit with the internet connection turned off. On Windows the kit installed from a folder made as cm-kit Wheel Folder gives, with `pip` told to read that folder alone, and `cm --version` printed the kit's version, on a computer that could reach the internet. To prove it, turn the connection off, install from the same folder, and run `cm --version`.
 
 ## Troubleshooting
 

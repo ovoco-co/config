@@ -454,9 +454,32 @@ Give the files to the modeler. `model.xmi` is the whole model as one UML file in
 
 Run the command again after an upgrade of the kit. It writes the files again from the kit's own definitions, in place of the earlier ones.
 
+## Examples
+
+On the development computer, `cm record model` wrote its files under `output\cameo`, in PowerShell with the installed kit and in Bash from the kit's source. The two `model.xmi` files were the same, byte for byte.
+
+```text
+PS C:\cm-test\walk-117\cms> cm record model
+C:\cm-test\walk-117\cms\output\cameo\elements.csv
+C:\cm-test\walk-117\cms\output\cameo\relations.csv
+C:\cm-test\walk-117\cms\output\cameo\model.xmi
+```
+
+The file's first lines name the UML 2.5 namespace, `http://www.omg.org/spec/UML/20131001`. Eclipse UML2 5.0, the open implementation of UML 2.5 that the Papyrus modeling tool is built on, loaded the file with its UML XMI reader, with no error and no warning. It found the model and its four packages.
+
+```text
+Model: Configuration Management Kit
+Package Capabilities: classes 12, components 0, dependencies 0, attributes 0
+Package Modules: classes 0, components 13, dependencies 0, attributes 0
+Package Record Types: classes 70, components 0, dependencies 0, attributes 507
+Package Relations: classes 0, components 0, dependencies 83, attributes 0
+```
+
+Its check of the model gave one warning: the members of the package `Relations` are not distinguishable within it. The dependencies there share the names `serves` and `owns`. A tool can show the same warning on import. The dependencies stay as they are, each from its module to its capability or record type.
+
 ## Untested
 
-The import of these files into a modeling tool has not been run. The kit's own tests check that `model.xmi` is well formed and that each reference in it leads to an element in the file. The run that proves it is the modeler opening `model.xmi` with the tool's UML XMI import and finding the four packages.
+The import of these files into Cameo, the modeling tool the files are written for, has not been run. Cameo is a licensed product that is not on this computer. Eclipse UML2 read `model.xmi` in its place. See Examples. The run that proves it is the modeler opening `model.xmi` with Cameo's UML XMI import and finding the four packages.
 
 ## Troubleshooting
 

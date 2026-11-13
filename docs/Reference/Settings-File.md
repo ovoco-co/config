@@ -251,7 +251,7 @@ The kit relies on a minimum number of reviewers, on linked work items, on the bu
 | Line | Value | Default |
 | --- | --- | --- |
 | `minimum_approver_count` | The least count of reviewers who approve, a whole number | `1` |
-| `creator_vote_counts` | Whether the vote of the person who opened the pull request counts, `true` or `false` | `false` |
+| `creator_vote_counts` | Whether the vote of the person who opened the pull request counts, `true` or `false`, for the minimum number of reviewers and for each required reviewer group | `false` |
 | `reset_on_source_push` | Whether a push to the pull request clears the votes, `true` or `false` | `true` |
 | `block_last_pusher_vote` | Whether the person who pushed last is kept from approving, `true` or `false` | `true` |
 | `allow_squash` | Whether a squash merge is allowed, `true` or `false` | Not checked |

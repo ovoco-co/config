@@ -33,6 +33,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<integration-branch>` | The name of the branch pull requests complete into | The configuration management lead, from the settings file |
 | `<default-repository>` | The repository a command reads when `--repository` is left out, which the settings file's `code` section names on its `default` line | The configuration management lead, from the settings file |
 | `<release-branch>` | The branch a repository's final and maintenance releases are tagged on, from the `release_branch` line of its table | The configuration management lead, from the settings file |
+| `<gated-branch>` | A release branch or a protected branch the settings file's branching lines name, by its name on the server, such as `release/2.0` | The configuration management lead |
 | `<folder>` | A folder the settings file names, where a message of the kit names it | The command's output, or a message of the kit |
 | `<source-folder>` | A folder of the repository with the product's source in it, from the repository's top, such as `src` | The configuration management lead, from the settings file |
 | `<generated-pattern>` | The name pattern of a file a tool generates, such as `*.designer.cs` | The configuration management lead, from the settings file |
@@ -111,6 +112,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<reviewer>` | The name of the person who read a transfer's files | The requester, who names the person who read the files |
 | `<agent>` | The name of the data transfer agent | The data transfer agent |
 | `<media>` | The name or number of the media a transfer moves on | The requester |
+| `<media-drive>` | The drive or the folder of the media a transfer moves on, as the computer in front of you shows it | The requester, and the person who receives the media |
+| `<manifest-hash>` | The hash of a transfer's manifest file, which the requester works out and sends apart from the media | The requester |
 | `<classification>` | The classification of a transfer's batch | The requester |
 | `<map-file>` | The path of the CSV file with the file to component map | The database designer |
 | `<interfaces-file>` | The path of the CSV file with the interfaces | CMDB-kit's exchange, through the database designer |

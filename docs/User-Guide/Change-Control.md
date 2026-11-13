@@ -524,6 +524,30 @@ The gate reads the integration branch's control point and acceptances for such a
 
 The code load of `cm record load code` reads the integration branch and the release branches. The gate's own load also reads the protected branches that are no release branches, so run the gate with its loads for a commit on one of those. A repository with no branching lines is judged on its integration branch alone.
 
+#### Settings File In The Repository
+
+A build's gate reads the copy of the settings file at the top of the repository, as the branch being built has it, and not your workspace's file. So the copy needs the same `release_branches`, `protected_branches`, and `branching` lines as your file, on the integration branch and on each release branch. Without them the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`, and the build fails at the gate's step. The pipeline file's `trigger` starts that build all the same.
+
+Read the copy a branch has, in a clone that fetched the branches. `<gated-branch>` is a release branch or a protected branch, by its name on the server, such as `release/2.0`.
+
+PowerShell:
+
+```powershell
+git fetch origin
+git show origin/<gated-branch>:settings.toml
+```
+
+Bash:
+
+```bash
+git fetch origin
+git show origin/<gated-branch>:settings.toml
+```
+
+The second command prints the copy. Look for the `release_branches` line in the repository's table under `code.repositories`. Where it is missing, add the lines to the copy on the integration branch by a pull request, as for any change to the copy. See Settings File Copy on [Pipelines](../Configuration/Pipelines.md). Then bring the copy to each release branch by a promotion, which is a pull request from the integration branch into the release branch. A release branch made from the integration branch after that has the lines already.
+
+A fix merged into a release branch before the copy had the lines stays as it is. The build of the promotion that brings the lines judges it, among the commits beneath the promotion.
+
 ## Stopped Builds
 
 Learn why the gate stopped a build, send the problem to the person who can fix it, and run the build again. The build engineer does this when a build fails at the step named `Stop the build when the change is not approved`. You run no kit command. Build Steps explains what the gate checks.
@@ -938,9 +962,36 @@ The run list's `Result` column and the release status's `ATC` row read the job's
 
 A run that reads `passed` met the quality gates as they are configured. The test trace of the same build can still show a requirement as `failing` or `unverified`. See Run Result.
 
-## Untested
+## Examples
 
-Release And Protected Branches was run in tests with a store and a server the tests made, and not in a build on the evaluation server. The run that proves it has three steps. In a test repository whose table has a `release_branches` line, write the pipeline file again with `cm pipeline template`, and bring it to the integration branch and to a release branch. Complete a pull request into the release branch that links a Feature the product owner has not approved. The build of the release branch then starts by its trigger, and its gate step stops it with the row `unapproved` and the line `Branch:`.
+On the development computer, the repository `Data-Viewer` of the project `CM-System` had the line `release_branches = ["test", "release/*"]` in the workspace's settings file. Its pipeline file's `trigger` named the integration branch `Data-Viewer-Dev` alone.
+
+`cm pipeline template --agent windows --repository Data-Viewer` printed the same file in PowerShell and in Bash. Its `trigger` had a `branches` section. The `include` list under it named `<integration-branch>` first, then the items of the scheme, `main`, `test`, and `release/*`.
+
+The placeholders were replaced, and the file reached `Data-Viewer-Dev` by pull request 1453, linked to the approved Feature 3684. Build 1970 of `Data-Viewer-Dev` then started with the reason `individualCI` and passed. A branch `release/9.117` was made from `Data-Viewer-Dev`, and build 1971 started on it by the same trigger and passed.
+
+A fix went into `release/9.117` by pull request 1454, linked to Feature 3685, which the product owner had not approved. The project lead approved the pull request, and it was completed. Build 1972 of `release/9.117` started by the trigger and failed at the gate's step with exit 2.
+
+```text
+Commit 8fcc6878a87eaac43e0b4c99a85db37cba77f912 is not on Data-Viewer-Dev in the store
+```
+
+The repository's copy of the settings file had no `release_branches` line. Pull request 1455 added the lines to the copy on `Data-Viewer-Dev`, and pull request 1456 promoted `Data-Viewer-Dev` into `release/9.117` as a basic merge. Build 1975 of `release/9.117` started by the trigger, and its gate stopped it on the fix.
+
+```text
+bf899ffb  Artist  2026-11-13T13:55:54Z                                                                      promotion
+Branch: release/9.117, release branch
+Flagged commits beneath it:
+8fcc6878  Artist  2026-11-13T13:52:50Z  1454          3685    Feature  Data-Viewer 9.117: the hour c...  New                              unapproved
+Decisions: cm-decisions.json
+  Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
+```
+
+![The log of the gate's step in build 1975 of release/9.117, with the promotion row, the line Branch: release/9.117, release branch, and the fix's row unapproved beneath it](../../src/setup/examples/screenshots/gate-stopped-on-a-fix-in-a-release-branch.png)
+
+The same gate run from a terminal in the lead's workspace printed the same `Branch:` line and the fix's row. It also flagged seven older commits `unauthorized`, since the workspace's store lacked the control day and the acceptances the repository's decisions file had. The last row of the Troubleshooting table covers that case.
+
+The product owner approved Feature 3685. The build engineer queued the pipeline on `release/9.117` again, and build 1976 passed, with the promotion row and no flagged commit.
 
 ## Troubleshooting
 
@@ -966,6 +1017,7 @@ Release And Protected Branches was run in tests with a store and a server the te
 | `refused the credential (401)` | The token expired or is mistyped | Make a new token on the server and set the variable again |
 | `refused the credential (401)` | The pipeline's token expired | Ask the pipeline engineer to put a new token in the pipeline's `cm-token` variable |
 | `Commit <sha> is not on <integration-branch> in the store`, or the same with `or on a release branch or a protected branch` | The build was made from a branch the gate does not cover | Run the pipeline on the integration branch, or on a release branch or a protected branch of the branching scheme |
+| `Commit <sha> is not on <integration-branch> in the store`, with exit 2, in a build of a release branch the trigger started | The repository's copy of the settings file on that branch has no `release_branches` line | Add the branching lines to the copy on the integration branch, and promote it into the release branch. See Settings File In The Repository under Release And Protected Branches |
 | `Could not reach`, then the address | The agent cannot reach the server | Ask the pipeline engineer to check the agent |
 | `is not a decisions file for <integration-branch>` | The `cm-decisions.json` in the repository was edited by hand, or was written for another branch | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |
 | `names no workspace, so an earlier version of the kit wrote it` | The `cm-decisions.json` in the repository was written by an earlier version of the kit | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |

@@ -721,7 +721,15 @@ Under the change, name the Feature's items the script answers, such as its `Colu
 
 ### Pull Request Approval
 
-Have another member of the DBA group review and approve the pull request. See Review. The pull request's Reviewers list names the DBA group as required, since the pull request changes a file under the database's folder. The approving member votes from an account other than yours, since the server does not count the author's vote. The pull request completes once that member, the team lead, and a project lead approve it, as for every pull request into the integration branch, and the branch's other policies pass, such as its build and the linked Feature.
+Have another member of the DBA group review and approve the pull request. See Review. The pull request's Reviewers list names the DBA group under Required, since the pull request changes a file under the database's folder. The approving member votes from an account other than yours. The pull request completes once that member, the team lead, and a project lead approve it, as for every pull request into the integration branch, and the branch's other policies pass, such as its build and the linked Feature.
+
+Your own approval shows under Optional, beside your name, and counts for no group. Until another member approves, the DBA group's line under Required reads `0 of 1 approvals (creator excluded)`, and the Overview page reads `required reviewers must approve`. A Complete then fails with `Required reviewers policy needs 1 approvals but it only has 0.`
+
+![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
+
+One person can be in the DBA group and in the team lead group or the project lead group. That person's one approval counts for each group they are in.
+
+Where the DBA group's line reads approved after your own vote, the policy counts the author's vote. The Troubleshooting table has the row.
 
 ### Script On The Design Database
 
@@ -731,9 +739,52 @@ Apply the script to the design database once the pull request completes, with th
 
 The pull request's Reviewers list shows the DBA group's approval, and the pull request completes. The design database has the object the script makes, and the Feature has your comment. At the first release audited after this one, Design Audit on [Database Designs](Database-Designs.md) lists each change your script made with the Feature's id under `Requested by`, since the audit compares the delivered database's readings at two releases.
 
-## Untested
+## Examples
 
-The DBA group's policy on your server is untested. To prove it, with two accounts, open a pull request that changes a file under a database folder from one, and check that it does not complete before a member of the DBA group approves it from the other.
+On the development computer, a walk project on the evaluation server had one repository, `Walk-117`, with the integration branch `DevMaster`. Its settings file named the DBA group with the folder `db`, and `cm pipeline policies --write` made the policies.
+
+```toml
+[[policies.required_reviewers]]
+group = "DBA"
+filename_patterns = ["/db/*"]
+```
+
+Two accounts did the work. `Artist` was a member of the DBA group. `ProjectLead` was a member of the DBA group too. `ProjectLead` was also the team lead, the project lead, and the product owner, through each role's group.
+
+`Artist` created Feature 3683, `Record each order's region`, with the description's items, and `ProjectLead` moved it to `Approved`. `Artist` then made the branch, wrote the script, and pushed it.
+
+```text
+$ git checkout -b dba-3683-region origin/DevMaster
+Switched to a new branch 'dba-3683-region'
+branch 'dba-3683-region' set up to track 'origin/DevMaster'.
+$ git commit -m "Add the Region column to Orders"
+[dba-3683-region 3efcda2] Add the Region column to Orders
+ 1 file changed, 1 insertion(+)
+ create mode 100644 db/001-add-region.sql
+$ git push -u origin dba-3683-region
+ * [new branch]      dba-3683-region -> dba-3683-region
+branch 'dba-3683-region' set up to track 'origin/dba-3683-region'.
+```
+
+The script's file had the one line `ALTER TABLE dbo.Orders ADD Region varchar(8) NULL;`. The walk project had no design database, so the proving run under Proof Of The Script was not part of the walk.
+
+`Artist` opened pull request 1452 into `DevMaster`, linked to Feature 3683, with the definition of done filled. The server added the DBA group, the team lead group, and the project lead group under Required. `Artist` approved the pull request, and the DBA group's policy still waited. A Complete was refused.
+
+```text
+Required reviewers policy needs 1 approvals but it only has 0.
+```
+
+`ProjectLead` approved. Each policy then read approved, and `Artist` completed the pull request as a squash. The one vote counted for the three groups.
+
+The first try of the walk made the policies with an earlier kit, which left the server's option `Allow requestors to approve their own changes` selected on each required reviewer policy. There the DBA group's policy read approved after `Artist`'s own vote. With the kit on this page, `cm pipeline policies` read each such policy `different`.
+
+```text
+Walk-117    Required reviewers DBA                    different  creatorVoteCounts true on the server, false in the settings file
+```
+
+The option was cleared on the policy's page, and the check read each `present`. The Troubleshooting table has the steps.
+
+![The Edit reviewer policy panel of the DBA group, with the folder /db/* and Allow requestors to approve their own changes cleared](../../src/setup/examples/screenshots/reviewer-policy-with-the-authors-vote-not-counted.png)
 
 ## Troubleshooting
 
@@ -758,6 +809,8 @@ The DBA group's policy on your server is untested. To prove it, with two account
 | The product owner or the DBA group asks which change the database change serves | The Feature names the change in its description and not under Links | Add the related link. See Database Change. |
 | The DBA group reads another name for the database than the description gives | The description's `Database` item has a name taken from a folder or a component, and not the name the DBA group gave | Ask the DBA group for the name and correct the item before the group scripts the change |
 | `The pull request needs to be approved by all required reviewers before it can be completed.` | No member of the DBA group approved it | Have a member of the DBA group approve it |
+| `Required reviewers policy needs 1 approvals but it only has 0.`, at Complete | No member of the group other than the author approved it. The Reviewers list reads `0 of 1 approvals (creator excluded)` beside the group | Have another member of the group approve it |
+| The DBA group's line reads approved after the author's own vote, and `cm pipeline policies` reads `different` with `creatorVoteCounts true on the server` | The required reviewer policy has `Allow requestors to approve their own changes` selected, so the author's vote counts for the group | Have a project administrator open the repository's Policies page for the integration branch, select the group under Automatically included reviewers, clear `Allow requestors to approve their own changes`, and select Save. The check then reads `present` |
 | The DBA group is not among the reviewers | The branch policy does not cover the folder, or the file is outside it | Have a project administrator add the folder to the policy, or move the script into the database's folder |
 | The pull request's build fails before its first step, since the branch has no pipeline definition file | The pull request that brings the pipeline's definition file to the integration branch is open, so a branch cut from the integration branch has no pipeline file and the reviewer may not vote. See [Pipelines](../Configuration/Pipelines.md). | Merge that pull request's branch into yours, name its commit in your pull request's description, and push again. Merge the integration branch into your branch once more before your pull request completes |
 | The audit reads your change `not requested` | The pull request does not link the Feature, or the script is outside the folders the audit reads | Link the Feature, or move the script, and audit again. See Branch And Pull Request. |

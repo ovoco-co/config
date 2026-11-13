@@ -448,6 +448,13 @@ To see whether results reach your procedures, look in these places.
 
 Ask the pipeline engineer where the build keeps its results file, and the configuration management lead for the test trace.
 
+In a stored run on the development computer, a procedure in a `.tpw.json` file named `RingCountStopsAtTen`, for the test method of that name, had its result tied. The build wrote the results file in the JUnit format, and the test trace of the release read the requirement `verified`, with `PASS` and the build's number on each sub-case's row.
+
+```text
+Requirement       Type  State     By hand  Test case        Procedure            Sub-case             Result  Build
+DLN-1042-LLR-117  LLR   verified           DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2018
+```
+
 ## Test Procedure Files
 
 A repository can also have its test procedures in files of their own, whose names end in `.tpw.json`. ATC reads them where `atc_config.yaml` has an entry whose `plugin_id` is `test_procedures_json`, from the folder that entry's `directory_paths` line names. The file has the same values as the annotations. This file has one procedure that covers two sub-cases.
@@ -620,4 +627,4 @@ The command checks one type alone. It accepts a test case that names a requireme
 
 ## Untested
 
-The test trace has not been run on a stored run of these files. What Result Tie says the trace shows is from [Reports](Reports.md). To prove it, store a build's run that has a procedure with a result and run the test trace on its release.
+A procedure with no result tied has not been seen in the test trace of a stored run. The run of the release's build that was traced had a result for each procedure. What Result Tie says such a procedure reads is from [Reports](Reports.md). To prove it, store the run of a build in which a procedure in a `.tpw.json` file has an identifier other than its test's name, and print the test trace of its release.

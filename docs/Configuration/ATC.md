@@ -570,7 +570,7 @@ Bash:
 grep -qs '<atc-env>/Scripts' ~/.bashrc || echo 'export PATH="<atc-env>/Scripts:$PATH"' >> ~/.bashrc
 ```
 
-The commands show no line. Each terminal and program you open after it has the folder on its path, and the terminal you are in stays as it was. Restart Visual Studio where you commit from it.
+The commands show no line. Each terminal and program you open after it has the folder on its path, and the terminal you are in stays as it was. Restart Visual Studio where you commit from it. Run the command again and the path still has the folder once. A program started by another that was open before the command, such as a terminal inside an editor, keeps the earlier path until you restart the editor.
 
 ### ATC Output Kept Out Of Git
 
@@ -882,6 +882,41 @@ atc-lab version
 
 The last line ends with `ATC Version:` and your `<atc-build>`. Where `atc-lab` is not found, or the version is the release's, install ATC again. See Developer Computers, under ATC Install.
 
+## Examples
+
+On the development computer, Developer Computers was followed in a clone of the repository `Route-Planner`, in `C:\cm-test\walk-116\atc-clone`, on a branch that stayed on that computer. `<atc-env>` was an environment of the walk, `C:\cm-test\walk-116\env\atc-env`. Its `atc_config.yaml` names `requirements`, `design_elements`, `source_code`, `test_cases`, `test_procedures`, and `test_results` under `adaption`, so the hook file had an entry for each but `test_results`.
+
+```text
+pre-commit installed at .git\hooks\pre-commit
+validate requirements....................................................Passed
+validate test cases......................................................Passed
+validate test procedures.................................................Passed
+validate source code traces..............................................Passed
+validate design elements.................................................Passed
+```
+
+A low level requirement with `Maybe` for `Safety Relevant` was then committed from the terminal, and the check refused the commit.
+
+```text
+validate requirements....................................................Failed
+- hook id: atc-validate-requirements
+- exit code: 1
+...
+ERROR:   - Requirement RPB-0001-LLR-9 => ATCVR-REQ-0006: Missing or Invalid Safety Relevant Value.
+CRITICAL: One or more plugins had validation failures that were not skipped. Exiting.
+```
+
+The same commit was made by a program that a scheduled task started with the account's own environment, as Visual Studio would be. Before Account Path, each check failed the same way.
+
+```text
+validate requirements....................................................Failed
+- hook id: atc-validate-requirements
+- exit code: 1
+Executable `atc-lab` not found
+```
+
+Account Path's PowerShell command ran twice, and the account's path had the folder once after each run. A program the task then started printed `ATC Version: 6.13.0+local.2` for `atc-lab version`, and the commit was refused with the requirement's error line, as from the terminal. The account's path was then set back as it was. The Bash line ran twice in a home folder made for the walk, and `.bashrc` had the line once. A new Git Bash with that home folder found `atc-lab` in the environment's `Scripts` folder.
+
 ## Check
 
 `validate` ends with `Issues to address: 0`, each `discovered` line counts the files of its folder, and `post_build` passes each gate with exit code 0.
@@ -962,9 +997,7 @@ git restore --staged --worktree <requirement-file>
 
 ## Untested
 
-A commit from Visual Studio has not been run. To prove it, commit the same bad requirement from Visual Studio's Git Changes window and see where it shows the check's lines.
-
-The Account Path command has not been run. To prove it, run it on a computer whose account path lacks the folder, open a new terminal, and run `atc-lab version`. Then run it again, and see that the path has the folder once.
+A commit from Visual Studio has not been run, since the computer the page was walked on has no Visual Studio. A commit from a program started with the account's own path ran, and the check ran in it. To prove the rest, commit the same wrong requirement from Visual Studio's Git Changes window and see where it shows the check's lines.
 
 ## Troubleshooting
 
@@ -1003,6 +1036,7 @@ The Account Path command has not been run. To prove it, run it on a computer who
 | A message of the install, from `pip` or `py` | The install did not finish | [Kits](../Installation/Kits.md) lists its messages under Troubleshooting |
 | `ModuleNotFoundError: No module named 'atc'`, under the `atc` program of another folder | Another environment's `atc` is ahead on the path | Put the environment's folder at the front of the path. See After A Restart. |
 | `atc-lab: command not found`, or `The term 'atc-lab' is not recognized` | The environment's folder is not on the path of this terminal | Run the commands under After A Restart |
+| `WARNING: GitCommandError: Unable to extract author information`, then `has only` and a count of lines, during a check | The requirement's lines are not committed yet, so Git has no author for them | None. The check goes on and reports the file's own faults |
 | ``Executable `atc-lab` not found``, under each check of a commit | Git ran the hook in a terminal or a program whose path lacks the environment's folder | In a terminal, run the commands under After A Restart. For Visual Studio, run the command under Developer Computers and restart Visual Studio |
 | `git is not installed or not on the path` | `atc-lab` found no Git | Install Git, or open a terminal that has it |
 | `.pre-commit-config.yaml is not a file` | You ran `pre-commit` outside the top of the clone, or the repository has no hook configuration | Go to the top of the clone, or make the file. See Developer Computers. |

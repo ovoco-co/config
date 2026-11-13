@@ -84,7 +84,11 @@ def test_the_teams_policies_are_stated_only_where_a_line_states_them() -> None:
     )
     assert stated[3:] == [
         policies.Stated("Require a merge strategy", "", {"allowSquash": True}),
-        policies.Stated("Required reviewers", "Leads", {"filenamePatterns": ["/db/*"]}),
+        policies.Stated(
+            "Required reviewers",
+            "Leads",
+            {"filenamePatterns": ["/db/*"], "creatorVoteCounts": False},
+        ),
     ]
 
 
@@ -343,3 +347,30 @@ def test_a_gate_step_that_continues_on_error_reads_so() -> None:
 def test_a_later_steps_continue_on_error_leaves_the_gate_step_present() -> None:
     text = "steps:\n" + GATE + "  - script: echo next\n    continueOnError: true\n"
     assert policies.gate_step(text)[0] == "present"
+
+
+def test_a_required_reviewer_group_does_not_count_the_authors_own_vote() -> None:
+    from cmkit.settings import Policies, RequiredReviewer
+
+    stated = policies.stated(Policies(required_reviewers=[RequiredReviewer("DBA", ("/db/*",))]))
+    assert stated[-1] == policies.Stated(
+        "Required reviewers", "DBA", {"filenamePatterns": ["/db/*"], "creatorVoteCounts": False}
+    )
+
+
+def test_a_required_reviewer_policy_that_counts_the_authors_vote_reads_different() -> None:
+    server = found(
+        "Required reviewers",
+        {"filenamePatterns": ["/db/*"], "creatorVoteCounts": True},
+        names=("[P]\\DBA",),
+    )
+    want = policies.Stated(
+        "Required reviewers", "DBA", {"filenamePatterns": ["/db/*"], "creatorVoteCounts": False}
+    )
+    assert results([want], [server]) == [
+        (
+            "Required reviewers DBA",
+            "different",
+            "creatorVoteCounts true on the server, false in the settings file",
+        )
+    ]

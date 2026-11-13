@@ -107,7 +107,9 @@ The command prints no line. Where the clone has a `cm-decisions.json` file at it
 
 Open `cm-pipeline.yml` in a text editor and replace its placeholders, then save it. The file's first lines name the integration branch under `trigger`. So the server builds the branch after each completed pull request, with the reason `individualCI`, and the build's gate step judges the merge. The file also runs for a pull request, through the branch's build policy.
 
-Where the settings file's branching scheme names release branches or protected branches for the repository, the `trigger` has a `branches` section, and its `include` list names the integration branch and then each of those items, as the settings file writes them, such as `main` and `release/*`. A merge into such a branch then starts a build too, and its gate step judges that merge. For a repository other than the default one, add `--repository <repository>` to `cm pipeline template`. The server reads the `trigger` from the pipeline file on the branch that changed, so the file has to be on each such branch. A promotion from the integration branch brings it.
+Where the settings file's branching scheme names release branches or protected branches for the repository, the `trigger` has a `branches` section, and its `include` list names the integration branch and then each of those items, as the settings file writes them, such as `main` and `release/*`. A merge into such a branch then starts a build too, and its gate step judges that merge. For a repository other than the default one, add `--repository <repository>` to `cm pipeline template`. The server reads the `trigger` from the pipeline file on the branch that changed, so the file has to be on each such branch. A promotion from the integration branch brings it. A release branch made from the integration branch has the file from its first commit, and making it starts a build of it with the reason `individualCI`.
+
+A pull request into a release branch has no pull request build, since the Build policy is on the integration branch alone. So the link step does not run for it, and the `Work item linking` policy of the release branch waits. Link the Feature by hand on the pull request's page, under Work items. After the merge, the build of the release branch runs the gate, and its log has the line `Branch:`, the branch's name, and `release branch`.
 
 | Text in the file | Replace it with |
 | --- | --- |
@@ -634,9 +636,53 @@ The first build of a release stops at the release check while the release's base
 
 Queue the media build again on the tag. On the server, open Pipelines, select the media build, then Run pipeline. Under Branch/tag, select the Tags tab and the release's tag, then Run. The build reads the decisions file from the integration branch and runs the release check again.
 
-## Untested
+## Examples
 
-The `trigger` with release branches and protected branches was printed by `cm pipeline template` and read. No build was started by it on the evaluation server. The run that proves it is a merge into a release branch of a test repository whose pipeline file has that `trigger`, then a build of that branch in the pipeline's list with the reason `individualCI` and the gate step in its log.
+On the development computer, the pull request build was set up in the project `Walk-116`, whose settings file names the integration branch `DevMaster` and the release branches `release/*`. The Feature was 3693, approved by the product owner's account. The account that made it could not approve it.
+
+```text
+The field 'State' contains the value 'Approved' that is not in the list of supported values
+```
+
+`cm pipeline template --agent windows` printed a `trigger` with the integration branch and `release/*`. The pool was `Walk-116 agents` and the wheel folder the test area's. The walk did not set the `cm-token` variable, since a secret on the server is the lead's to set. Its file named the build service's own token, `$(System.AccessToken)`, in place of `$(cm-token)`.
+
+`cm pipeline create` read each row `absent`, then `added`. `cm pipeline policies --write` added the Build policy and the two policies of `release/*`. The pull request build, 1998, installed the kit and linked the pull request.
+
+```text
+Looking in links: c:\cm-test\walk-116\test\kits\cm-wheels
+Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Pull request 1465 linked to 3693 (Feature)
+```
+
+The build of `DevMaster` after the merge, 1999, failed at the gate. The commit that started the repository came by a push, with no pull request.
+
+```text
+b0ad5f40  Artist  2026-11-13T14:39:36Z  1465  3693  Feature  Run the kit in the pull reque...  Closed  ProjectLead  2026-11-13T14:37:41.507Z  authorized
+Flagged commits beneath it:
+e68143a9  Walk Lead  2026-11-13T14:11:52Z                                                     unauthorized
+```
+
+The lead recorded the control day and an acceptance of that commit, which the chief engineer approved, and brought the decisions file in by a pull request. The next build of `DevMaster`, 2004, passed.
+
+```text
+71ee9f8f  Artist  2026-11-13T14:42:44Z  1466  3694  Feature  Bring the decisions to the bu...  Closed  ProjectLead  2026-11-13T14:41:25.403Z  authorized
+Decisions: cm-decisions.json
+  Control: from 2026-11-13, decided by Walk Lead; plan not stated
+  Acceptances: A-1
+```
+
+The branch `release/1.0` was made from `DevMaster` by a push, and the server built it, 2005. A fix then came into `release/1.0` by a pull request, with its Feature linked by hand. The server built the branch after the merge, 2006, with the reason `individualCI`, and the gate judged the merge.
+
+```text
+a15bab2a  Artist  2026-11-13T14:44:52Z  1467  3695  Feature  Route distance of a single po...  Closed  ProjectLead  2026-11-13T14:44:22.53Z  authorized
+Branch: release/1.0, release branch
+```
+
+The pipeline's Runs page listed each build with its reason, Individual CI or PR automated, and its branch.
+
+![The Runs page of the pull request build, with Individual CI builds of release/1.0 and DevMaster and PR automated builds of two pull requests](../../src/setup/examples/screenshots/pipeline-runs-with-a-release-branch-build.png)
+
+`cm pipeline policies` then read each row `present`, a `Gate step on release/1.0` row among them, and exited 0.
 
 ## Check
 

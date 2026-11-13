@@ -152,17 +152,67 @@ The command prints the manifest's hash, and the Bash command prints the file's n
 
 ### Media Copy
 
-Copy the files and the manifest file to the media, and move the media to the other network.
+Copy the files and the manifest file to the media, and move the media to the other network. `<media-drive>` is the drive or the folder of the media. Copy what is inside the items folder, and not the folder itself, so each file keeps the path the manifest gives it.
+
+PowerShell:
+
+```powershell
+Copy-Item -Recurse <items-folder>\* <media-drive>
+Copy-Item <manifest-file> <media-drive>
+```
+
+Bash:
+
+```bash
+cp -r <items-folder>/. <media-drive>/
+cp <manifest-file> <media-drive>/
+```
+
+When the commands work, the prompt comes back with no line. The media then has the files at its top, a subfolder of the items folder as a subfolder of the media, and the manifest beside them.
 
 ### Receiving Network Copy
 
 On the receiving network, copy the files from the media into a folder, which is the arrival folder. The arrival folder has the same paths as the items folder, so each file has the path under it that it had under the items folder. The kit names a file by that path. Where you copy a folder with the items folder inside it, each item reads `missing` and each file reads `not listed`.
 
-Put the manifest file at the top of the arrival folder, or in another place you can name. A manifest in a subfolder of the arrival folder reads `not listed`, and the check exits 1.
+Put the manifest file at the top of the arrival folder, or in another place you can name. A manifest in a subfolder of the arrival folder reads `not listed`, and the check exits 1. The manifest at the top of the arrival folder is not read as a file that arrived.
+
+Make the arrival folder, and copy what is on the media into it. The manifest comes with the files and stays at the top.
+
+PowerShell:
+
+```powershell
+New-Item -ItemType Directory <arrival-folder>
+Copy-Item -Recurse <media-drive>\* <arrival-folder>
+```
+
+Bash:
+
+```bash
+mkdir -p <arrival-folder>
+cp -r <media-drive>/. <arrival-folder>/
+```
+
+PowerShell shows the new folder. When the copy works, the prompt comes back with no line.
 
 ### Manifest Hash Check
 
-Work out the hash of the manifest file that arrived, with the command the requester used for it, and compare it with the hash the requester sent. Stop where the two differ, and report it to the data transfer agent before you check the files.
+Work out the hash of the manifest file that arrived, and compare it with the hash the requester sent. `<manifest-file>` is now the manifest in the arrival folder, and `<manifest-hash>` is the hash the requester sent. Paste the hash as it came, in lower case.
+
+PowerShell:
+
+```powershell
+(Get-FileHash -Algorithm SHA256 <manifest-file>).Hash.ToLower() -eq '<manifest-hash>'
+```
+
+Bash:
+
+```bash
+echo "<manifest-hash>  <manifest-file>" | sha256sum -c
+```
+
+PowerShell prints `True` where the two are the same and `False` where they differ. Bash prints the file's name and `OK`, or `FAILED` and a warning, and exits 1. The Bash line has two spaces between the hash and the path. `Get-FileHash` alone prints the hash in capitals, so keep `.ToLower()` when you compare by eye with a hash from Bash.
+
+Stop where the two differ, and report it to the data transfer agent before you check the files.
 
 ### Files Check
 
@@ -370,9 +420,73 @@ Bash:
 cm transfer receipts --reference <reference>
 ```
 
-## Untested
+## Examples
 
-Manifest Hash and Transfer have not been run end to end. The run that proves them requests and approves a transfer, works out the manifest's hash on the sending network, sends it by another channel, and compares it with the hash of the manifest that arrived on the receiving network, in PowerShell and in Bash.
+On the development computer, two folders under one walk folder played the two networks. `alpha` was the sending network's workspace folder and `bravo` the receiving network's. A third folder, `media`, played the media. Each workspace was made with `cm record start` and its `--name` and `--network` alone, in PowerShell.
+
+```text
+Wrote settings.toml
+  name: Walk Alpha, given
+  network: alpha, given
+  manual.kit-env: C:\cm\env\kit-env
+```
+
+The command then printed the line that made the store, and the next steps.
+
+The items folder had a release's zip, its hash file, and a `reports` folder with one file. In `alpha`, the request listed each file with its path under the items folder.
+
+```text
+PS C:\cm-test\walk-117\alpha> cm transfer request C:\cm-test\walk-117\alpha-items --direction "alpha to bravo" --requester "Requester One" --reviewer "Reviewer Two" --media "DVD-117" --classification "unclassified"
+Transfer alpha-1 requested
+Item                           Size  Hash
+Release-Proto-1.0.0-ER-B1.zip  20    0abc870a4a4f106cc0624b4e0a07e5d6482dc316f452dc06cb3b21e09edb8a50
+reports/audit.csv              10    2029a223f703ab9705ef0d2a497cfd151ca808bcfac21f237910a8de38f8d981
+SHA256SUMS.txt                 9     b9e46b208b176e93c7e4998b64e77b115f952f7ece68b35d8f5cb08f4fa5a98f
+Manifest: C:\cm-test\walk-117\alpha\output\transfers\transfer-alpha-1.json
+```
+
+Before the approval, `cm transfer show alpha-1` printed empty `Agent` and `Approved at` lines and `State: requested`. The agent approved, and the requester worked out the manifest's hash.
+
+```text
+PS C:\cm-test\walk-117\alpha> cm transfer approve alpha-1 --agent "Agent Three"
+Transfer alpha-1 approved by Agent Three
+Manifest: C:\cm-test\walk-117\alpha\output\transfers\transfer-alpha-1.json
+PS C:\cm-test\walk-117\alpha> (Get-FileHash -Algorithm SHA256 C:\cm-test\walk-117\alpha\output\transfers\transfer-alpha-1.json).Hash.ToLower()
+360092d346603d2101e19dcf9a401518aa96ca090a52149552cf0248f1c22fc1
+```
+
+The files and the manifest went to `media`, and from there to the arrival folder beside `bravo`. In `bravo`, the hash of the manifest that arrived was the one sent, and each file read `intact`.
+
+```text
+PS C:\cm-test\walk-117\bravo> (Get-FileHash -Algorithm SHA256 C:\cm-test\walk-117\bravo-arrival\transfer-alpha-1.json).Hash.ToLower() -eq '360092d346603d2101e19dcf9a401518aa96ca090a52149552cf0248f1c22fc1'
+True
+PS C:\cm-test\walk-117\bravo> cm transfer receive C:\cm-test\walk-117\bravo-arrival\transfer-alpha-1.json C:\cm-test\walk-117\bravo-arrival --received-by "Receiver Four"
+Transfer alpha-1 received
+Item                           Size  Hash before       Hash after        Result
+Release-Proto-1.0.0-ER-B1.zip  20    0abc870a4a4f...   0abc870a4a4f...   intact
+reports/audit.csv              10    2029a223f703...   2029a223f703...   intact
+SHA256SUMS.txt                 9     b9e46b208b17...   b9e46b208b17...   intact
+Result: intact
+```
+
+The hashes are shortened here. The kit prints each in full. `cm transfer list` then showed the transfer as `approved` in `alpha` and as `received` with `intact` in `bravo`.
+
+A second transfer, `alpha-2`, ran the same steps in Bash. One file was changed in the arrival folder before the check, to see a file altered on the way.
+
+```text
+$ sha256sum output/transfers/transfer-alpha-2.json
+cc03130c287ae286cefca2a2a72bd2b5ebd273fbc46dc0c97e377650ec647d3f  output/transfers/transfer-alpha-2.json
+$ echo "cc03130c287ae286cefca2a2a72bd2b5ebd273fbc46dc0c97e377650ec647d3f  ../bash-arrival/transfer-alpha-2.json" | sha256sum -c
+../bash-arrival/transfer-alpha-2.json: OK
+$ cm transfer receive ../bash-arrival/transfer-alpha-2.json ../bash-arrival --received-by "Receiver Four"
+Transfer alpha-2 received
+Item            Size  Hash before       Hash after        Result
+build.log       9     de9d25363e6e...   d41750d0fd35...   altered
+sbom.spdx.json  4     98f3ae1ef671...   98f3ae1ef671...   intact
+Result: differs
+```
+
+The command exited 1. The file was copied again from the items folder, and the check run again read `Result: intact` and exited 0. The record kept the later check.
 
 ## Troubleshooting
 

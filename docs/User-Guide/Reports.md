@@ -494,11 +494,51 @@ Load the dimensions and the facts a second time, with the same export. Each dime
 
 Read the load control table with `cm warehouse control`. See Load Control on [Warehouse Tables](../Reference/Warehouse-Tables.md). It has a row for `dimensions` in the settings file's workspace and network and a row for `facts` in the export's, each with the time the load last ran to its end. The `facts` row's watermark is the time of the export it loaded. Where the warehouse also has the other network's facts, that network has its own `facts` row.
 
+## Examples
+
+On the development computer, two folders played the two networks. The sending network's workspace was a copy of the lead's, with the network name `north`. The receiving network's folder, `bravo`, had the `warehouse` section of the test area, which names the test database `CM_TEST`. Each step ran in PowerShell with the installed kit.
+
+The record export in the sending folder wrote the files with their rows.
+
+```text
+Record type        File                   Rows
+work_item          work_item.csv          483
+work_item_state    work_item_state.csv    314
+pull_request       pull_request.csv       92
+pull_request_vote  pull_request_vote.csv  108
+tag                tag.csv                59
+release_scan       release_scan.csv       3
+iteration          iteration.csv          36
+work_item_release  work_item_release.csv  56
+Wrote C:\cm-test\walk-117\cms\output\records\manifest.json
+```
+
+The table above leaves out the types with 0 rows. The folder `output\records` moved by transfer `north-1`. The transfer's manifest went to a folder of its own beside the arrival folder, and the receive read `Result: intact`. In `bravo`, the dimension load read the CM tables, and the dry run of the fact load read the arrived folder.
+
+```text
+PS C:\cm-test\walk-117\bravo> cm warehouse facts --from C:\cm-test\walk-117\bravo-records --dry-run
+fact_work_item_transition: 314 read, 314 added, 0 changed, 0 unchanged
+fact_work_item_revision: 483 read, 483 added, 0 changed, 0 unchanged
+fact_work_item_release: 56 read, 56 added, 0 changed, 0 unchanged
+fact_pull_request: 92 read, 92 added, 0 changed, 0 unchanged
+fact_release: 59 read, 59 added, 0 changed, 0 unchanged
+fact_release_scan: 3 read, 3 added, 0 changed, 0 unchanged
+dim_iteration: 36 opened, 0 closed, 0 retired, 0 unchanged
+dim_area_path: 4 opened, 0 closed, 0 retired, 0 unchanged
+Dry run: nothing written
+```
+
+The lines with 0 read are left out here. The load wrote the same counts, and a second load read `0 added, 0 changed` on each line. `cm warehouse control` then had the `dimensions` row under the network and workspace of `bravo`, and the `facts` row under those of the export.
+
+```text
+Loader      Network  Workspace   Last run              Watermark
+dimensions  bravo    Walk Bravo  2026-11-13T15:03:07Z
+facts       north    CM System   2026-11-13T15:03:11Z  2026-11-13T15:03:00Z
+```
+
 ## Untested
 
-- The warehouse load of an export that crossed between networks. A transfer of an export folder was requested, approved, and received with the result `intact`, on one computer. The kit then loaded the arrived folder into a warehouse, with the same rows as the folder before the transfer, on the same computer. To prove it across networks, move an export to a workspace folder on another network and load it there with Warehouse.
-
-- The dashboards themselves. The counts each dashboard shows were run as queries on the warehouse, and equal what the kit's reports print for the same store. The site comparison's installs equal what `cm install list` prints. The change status counts equal what `cm status changes` prints. Both count a Feature, with or without a parent, and a Bug with no parent, by the state of its latest move. To prove the dashboards, point the change status and site comparison workbooks at the warehouse after a load, and compare their counts with the two reports.
+The dashboards themselves. The counts each dashboard shows were run as queries on the warehouse, and equal what the kit's reports print for the same store. The site comparison's installs equal what `cm install list` prints. The change status counts equal what `cm status changes` prints. Both count a Feature, with or without a parent, and a Bug with no parent, by the state of its latest move. The change status and site comparison workbooks are the team's own, and no repository of the kits has them. To prove the dashboards, set each workbook's data source to the warehouse after a load, refresh it, and compare its counts with the two reports.
 
 ## Troubleshooting
 
