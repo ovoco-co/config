@@ -179,54 +179,17 @@ The kit prints the count of pages and of blocks it filled, then what it left, an
 
 Set up the test project as the system's, from the test workspace's filled copy, whose commands name the test area's folders and database. Follow [Server Project](../Configuration/Server-Project.md), [Pipelines](../Configuration/Pipelines.md) for the pull request build, [ATC](../Configuration/ATC.md) for the ATC pipeline, and [CM Database](../Configuration/CM-Database.md) from Warehouse Settings, each in that copy, with a terminal in the test workspace. The agent is the system's, so skip [Build Agent](../Configuration/Build-Agent.md). The test project's pipeline files name `C:\cm-test\kits\cm-wheels`, and its ATC pipeline's `atcWheels` variable names `C:\cm-test\kits\atc-wheels`.
 
-## Examples
-
-On the development computer, the test area was made under `C:\cm-test\walk-116\test` in place of `C:\cm-test`, beside the test area the system already had. Its project on the server was `Walk-116`, made on a process of its own inherited from Agile. Its repository, also `Walk-116`, had the branches `main` and `DevMaster`, and `DevMaster` was the integration branch. The test database was `CM_TEST`, which the system's test area uses too.
-
-`cm record start` named where each value came from. The collection, the project, and the repository came from the clone's remote.
-
-```text
-Made C:\cm-test\walk-116\test\cm-workspace
-Wrote settings.toml
-  name: Walk-116, given
-  network: alpha, given
-  collection: <collection>, the clone's remote
-  project: Walk-116, the clone's remote
-  repository: Walk-116, the clone's remote
-  integration_branch: DevMaster, given
-```
-
-`cmdb start` printed a line for each list type it filled, then `Kept 121 list types; left empty 129 types to fill`. The script with `--empty` had 4485 statements. `CM_TEST` had the tables already and lacked the descriptions of tables the later model added, so `tables check` listed a `lacks:` statement for each, and the load's dry run stopped.
-
-```text
-CM_TEST lacks 4 statements of the table plan; run cmdb tables check
-```
-
-`cmdb tables script` without `--empty` wrote those statements alone. `sqlcmd` ran them with Windows sign-in, as a DBA would, and exited 0. The check then printed `CM_TEST: ready`, and the load ran.
-
-```text
-record_edit_action: added 2, changed 0, links 0
-capability capability taxonomy: not in the files
-...
-CM_TEST: added 2, changed 0, links 0
-```
-
-The fill of the test manual printed `Manual filled: 85 pages, 335 blocks with your values`. Its Kits page named `C:\cm-test\walk-116\test\kits\cm-wheels` in the blocks of cm-kit Wheel Folder. The test project was then set up from [Server Project](../Configuration/Server-Project.md) and [Pipelines](../Configuration/Pipelines.md), whose Examples sections show the runs. Its pull request build installed the kit from the test area's folder.
-
-```text
-Looking in links: c:\cm-test\walk-116\test\kits\cm-wheels
-Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
-```
-
 ## Check
 
 `C:\cm-test` has the folders `kits`, `clones`, `cm-workspace`, `cmdb-workspace`, `evidence`, and `dml`. `cmdb --workspace C:\cm-test\cmdb-workspace tables check` prints the test database's name and `ready`. In a build of the test project, the log of the step `Install the kit from the wheel folder` starts `Looking in links:` with the test area's folder, which pip prints in small letters, `c:\cm-test\kits\cm-wheels`.
 
 ## Untested
 
-The load into a database the DBA group made empty has not run. The load ran into `CM_TEST`, which had the sample records already. The constitution names `CM_TEST` the test area's one database and allows no walk copy, and emptying it would delete the records other test runs read. The run that proves it is Test Database on an empty `<test-cm-database>`, with the load's last line read.
+This page has not been walked on the system's install. The walk made no folder under `C:\cm-test` and changed none there, and it started no test workspace. Each section stands as written, with no run of its commands behind it. A new computer with the system set up, the test project and `<test-cm-database>` made, then each section in order, proves the page. The run reads Check last.
 
-The ATC pipeline of Test Project has not been set up in a walk of this page. The walk followed Server Project, Pipelines, and CM Database from Warehouse Settings in the test workspace, and the test project's pull request build read `Looking in links: c:\cm-test\walk-116\test\kits\cm-wheels`. To prove the rest, follow the ATC Pipeline section of [ATC](../Configuration/ATC.md) in the test workspace's filled copy, and read the ATC pipeline's install step.
+The paragraph on a test database with the tables from an earlier setup, the script without `--empty`, has not run either. A `<test-cm-database>` built from an earlier model, the script written without `--empty`, the DBA's run of it, then `tables check` printing `ready`, proves it.
+
+The ATC pipeline of Test Project has not been set up. Following the ATC Pipeline section of [ATC](../Configuration/ATC.md) in the test workspace's filled copy, then reading the ATC pipeline's install step, proves it.
 
 ## Troubleshooting
 

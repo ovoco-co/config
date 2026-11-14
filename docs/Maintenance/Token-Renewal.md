@@ -54,9 +54,24 @@ The kit prints the Feature type's fields, and each build's kit steps pass.
 
 On the Personal access tokens page, select the old token and select Revoke, so a copy of it left in a file or a window is of no use.
 
+## Examples
+
+On the development computer, the token in use was not renewed, since making and revoking a token is the CM Lead's alone. The check of New Token ran with it in the system's workspace, `C:\cm\projects\cm-workspace`. `cm record fields Feature` printed the Feature type's fields and exited 0.
+
+```text
+Field                      Reference name                         Allowed values
+Activated By               Microsoft.VSTS.Common.ActivatedBy
+Activated Date             Microsoft.VSTS.Common.ActivatedDate
+...
+```
+
 ## Check
 
 The new token's row shows its new day. A load, `cm record fields Feature`, and each build run with it, and the old token's row is gone from the page.
+
+## Untested
+
+Making a token, setting it in each place, and revoking the old one are the CM Lead's alone, so New Token and Old Token were not run. The pipelines' `cm-token` variable is a secret she sets. A renewal of her token would prove the page: the check passes with the new token, a build of each pipeline passes, and the old token's row is gone.
 
 ## Troubleshooting
 

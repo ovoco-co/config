@@ -47,7 +47,7 @@ Bash:
 cm --workspace <rehearsal-folder> record restart
 ```
 
-The kit prints the same list, then `Copy the store first to keep the decisions. See Backups And Restores.` where a record type keeps a person's decision, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit prints `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer prints `Nothing emptied`, leaves the folder as it was, and exits 0.
+The kit prints the same list, then `Copy the store first to keep the decisions. See Backups And Restores.` where a record type keeps a person's decision, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit prints `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer prints `Nothing emptied`, leaves the folder as it was, and exits 1.
 
 ### CMDB-kit Dry Run
 
@@ -101,41 +101,73 @@ The command prints the backup's path, the count of statements it dropped and bui
 
 ## Examples
 
-On the development computer, the restarts ran on copies of the test area's workspaces, `C:\cm-test\walk-116\rehearsal` and `C:\cm-test\walk-116\rehearsal-cmdb`. Each ran in a Windows PowerShell window that a pseudo-terminal drove, so the kit asked its question as in a window a person types in. The first answer was `no`.
+On the development computer, the system's own workspaces stood in for the rehearsal workspaces, since the dry runs and the answer `no` leave each workspace as it was. No restart was answered `yes`, and no database was rebuilt. cm-kit's dry run in `C:\cm\projects\cm-workspace` listed each record type with rows, and marked the decisions no load brings back.
 
 ```text
+PS C:\cm\projects\cm-workspace> cm record restart --dry-run
 Rows to empty:
-  work_item: 10
-  work_item_state: 6
+  work_item: 435
+  work_item_state: 291
+  change_request: 2
   ...
-  control_change: 1 (a person's decision; no load brings it back)
-  acceptance: 1 (a person's decision; no load brings it back)
-Output to empty: C:\cm-test\walk-116\rehearsal\output
-  decisions: 1 files
-  evidence: 5 files
+  control_change: 4 (a person's decision; no load brings it back)
+  commit_acceptance: 21 (a person's decision; no load brings it back)
+  ...
+Output to empty: C:\cm\projects\cm-workspace\output
+  bundles: 1 files
+  cameo: 3 files
+  decisions: 4 files
+  evidence: 30 files
   records: 17 files
-  reports: 6 files
+  reports: 79 files
+  scripts: 1 files
+  transfers: 1 files
 Kept:
+  cm-checks.ps1
+  inputs
   settings.toml
+  svd
 Copy the store first to keep the decisions. See Backups And Restores.
-Empty these? Type yes to go on: no
-Nothing emptied
+Dry run: nothing emptied
 ```
 
-The answer `yes` then emptied the store and the output folder but `manual`.
+The restart without `--dry-run`, started from a script with no window to type in, stopped before it asked.
 
 ```text
-Empty these? Type yes to go on: yes
-Emptied 15 record types and C:\cm-test\walk-116\rehearsal2\output
-Next: Filled Manuals
-Page: Filled Manuals
+PS C:\cm\projects\proto-workspace> cm record restart
+No terminal to ask; give --yes to empty without the question
 ```
 
-`cm record status` then read `0` in each row. `cmdb restart` was answered `yes` the same way, and its dry run afterward printed that the folder had `no step's results to empty`.
+The command exited 2, and the store kept its rows. In `C:\cm\projects\cmdb-workspace`, CMDB-kit's dry run listed `output/scripts` and the data file of each type `cmdb start` did not keep, and exited 0. The restart was then answered `no`.
+
+```text
+PS C:\cm\projects\cmdb-workspace> cmdb restart --dry-run
+Would empty:
+  output/scripts
+  model/data/account-access.json
+  model/data/actual-enclave.json
+  ...
+  model/data/whole-life-configuration.json
+PS C:\cm\projects\cmdb-workspace> "no" | cmdb restart
+Would empty:
+  output/scripts
+  ...
+Type yes to empty these: Not emptied: the answer was not yes
+```
+
+The command exited 2, and a dry run after it listed the same files. `cmdb resume` named Record Collection as next, and `cmdb tables check` printed `CM: ready`.
 
 ## Check
 
 `cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cmdb --workspace <rehearsal-cmdb-folder> tables check` prints the database's name and `ready`.
+
+## Untested
+
+These steps were not run on the development computer, since they would replace the real store and the real database. The runs that would prove them use a rehearsal workspace and a rehearsal database of their own.
+
+- The cm-kit restart answered `yes`. A run in a rehearsal workspace, in a window a person types in, would prove what it prints and that `cm record status` reads `0` after it.
+- The cm-kit restart answered `no` in a window a person types in. This development computer's shell gives the kit no window to ask in. A run in a PowerShell window would prove `Nothing emptied` and the exit code 1.
+- The CMDB-kit restart answered `yes`, and `cmdb rebuild --confirm` on a rehearsal database marked rebuildable.
 
 ## Troubleshooting
 

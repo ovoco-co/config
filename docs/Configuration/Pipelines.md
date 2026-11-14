@@ -638,68 +638,99 @@ Queue the media build again on the tag. On the server, open Pipelines, select th
 
 ## Examples
 
-On the development computer, the pull request build was set up in the project `Walk-116`, whose settings file names the integration branch `DevMaster` and the release branches `release/*`. The Feature was 3693, approved by the product owner's account. The account that made it could not approve it.
+On the development computer, the system's project has four repositories, each with its pull request build on the pool `Windows`. Two of them, Route-Planner and the system's own repository, run the ATC pipeline in its place. The settings file names the default repository's integration branch `DevMaster`.
+
+Repository's Own Files listed the top of Workflow-Control's integration branch.
 
 ```text
-The field 'State' contains the value 'Approved' that is not in the list of supported values
+.azuredevops
+README.md
+cm-decisions.json
+cm-pipeline.yml
+pyproject.toml
+settings.toml
+tests
+workflow_control
 ```
 
-`cm pipeline template --agent windows` printed a `trigger` with the integration branch and `release/*`. The pool was `Walk-116 agents` and the wheel folder the test area's. The walk did not set the `cm-token` variable, since a secret on the server is the lead's to set. Its file named the build service's own token, `$(System.AccessToken)`, in place of `$(cm-token)`.
+`cm pipeline template --agent windows --repository Workflow-Control` printed the file the repository has, apart from the three placeholders. The repository's file names `Workflow-Control-Dev` under `trigger`, the pool `Windows`, and the wheel folder `C:\cm\kits\cm-wheels`. The repository's `settings.toml` was the same as the workspace's, apart from the lines of Settings File Copy.
 
-`cm pipeline create` read each row `absent`, then `added`. `cm pipeline policies --write` added the Build policy and the two policies of `release/*`. The pull request build, 1998, installed the kit and linked the pull request.
+`cm pipeline create` read each row `present`, and exited 0. With `--write` it read the same rows, made no change on the server, and exited 0.
 
 ```text
-Looking in links: c:\cm-test\walk-116\test\kits\cm-wheels
-Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
-Pull request 1465 linked to 3693 (Feature)
+Part                                          Result   Detail
+Pipeline Workflow-Control pull request build  present
+Trigger from the file                         present
+Agent pool Windows                            present
 ```
 
-The build of `DevMaster` after the merge, 1999, failed at the gate. The commit that started the repository came by a push, with no pull request.
+Data-Viewer's settings file names its release branches `release/*`, so its `trigger` names `Data-Viewer-Dev`, `main`, `test`, and `release/*`. Its release branch `release/9.117` was made from `Data-Viewer-Dev`, and the server built it, 1971, with the reason `individualCI`. A fix came into `release/9.117` by pull request 1454. A later pull request brought `Data-Viewer-Dev` in, and the server built the branch after that merge, 1975, with the reason `individualCI`. The gate judged the merge commit `promotion`, and stopped the build on the fix beneath it, whose Feature 3685 was not approved yet.
 
 ```text
-b0ad5f40  Artist  2026-11-13T14:39:36Z  1465  3693  Feature  Run the kit in the pull reque...  Closed  ProjectLead  2026-11-13T14:37:41.507Z  authorized
+Commit    Author  Date                  Pull request  Change  Type  Title  State  Approved by  Approved at  Status
+bf899ffb  Artist  2026-11-13T13:55:54Z                                                                      promotion
+Branch: release/9.117, release branch
 Flagged commits beneath it:
-e68143a9  Walk Lead  2026-11-13T14:11:52Z                                                     unauthorized
-```
-
-The lead recorded the control day and an acceptance of that commit, which the chief engineer approved, and brought the decisions file in by a pull request. The next build of `DevMaster`, 2004, passed.
-
-```text
-71ee9f8f  Artist  2026-11-13T14:42:44Z  1466  3694  Feature  Bring the decisions to the bu...  Closed  ProjectLead  2026-11-13T14:41:25.403Z  authorized
+Commit    Author  Date                  Pull request  Change  Type     Title                             State  Approved by  Approved at  Status
+8fcc6878  Artist  2026-11-13T13:52:50Z  1454          3685    Feature  Data-Viewer 9.117: the hour c...  New                              unapproved
 Decisions: cm-decisions.json
-  Control: from 2026-11-13, decided by Walk Lead; plan not stated
-  Acceptances: A-1
 ```
 
-The branch `release/1.0` was made from `DevMaster` by a push, and the server built it, 2005. A fix then came into `release/1.0` by a pull request, with its Feature linked by hand. The server built the branch after the merge, 2006, with the reason `individualCI`, and the gate judged the merge.
+Once the Feature was approved, the build queued again by hand, 1976, passed. The pipeline's Runs page listed each build with its reason, Individual CI, PR automated, or Manually triggered, and its branch.
+
+![The Runs page of Data-Viewer pull request build, with Individual CI builds of release/9.117 and Data-Viewer-Dev, and PR automated builds of pull requests](../../src/setup/examples/screenshots/pipeline-runs-with-a-release-branch-build.png)
+
+The pull request build of Data-Viewer, 1974, installed the kit from the wheel folder and judged its merge.
 
 ```text
-a15bab2a  Artist  2026-11-13T14:44:52Z  1467  3695  Feature  Route distance of a single po...  Closed  ProjectLead  2026-11-13T14:44:22.53Z  authorized
-Branch: release/1.0, release branch
+Looking in links: c:\cm\kits\cm-wheels
+Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+a7530b8e  Artist  2026-11-13T13:54:49Z  1455          3684    Feature  Data-Viewer: build each relea...  Approved  ProjectLead  2026-11-13T13:49:51.193Z  authorized
+Decisions: cm-decisions.json
+  Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
 ```
 
-The pipeline's Runs page listed each build with its reason, Individual CI or PR automated, and its branch.
+Trial In A Terminal of the gate ran in the system workspace on the last commit of `DevMaster`, and exited 0.
 
-![The Runs page of the pull request build, with Individual CI builds of release/1.0 and DevMaster and PR automated builds of two pull requests](../../src/setup/examples/screenshots/pipeline-runs-with-a-release-branch-build.png)
+```text
+Commit    Author  Date                  Pull request  Change  Type     Title                             State     Approved by  Approved at              Status
+d0b5c187  Artist  2026-11-13T03:22:23Z  1407          3560    Feature  CM-System: the ATC pipeline m...  Approved  ProjectLead  2026-11-13T03:19:26.67Z  authorized
+Evidence: C:\cm\projects\cm-workspace\output\evidence\gate-d0b5c187-20261114-161806-1.json
+```
 
-`cm pipeline policies` then read each row `present`, a `Gate step on release/1.0` row among them, and exited 0.
+The link step's dry run read pull request 1407 of the default repository, and 1459 of Data-Viewer with `--repository Data-Viewer`. Without the option, the kit looked for 1459 in the default repository, and stopped with `TF401180: The requested pull request was not found.` and exit code 2.
+
+```text
+Pull request 1407 is linked to 3560 already
+Pull request 1459 is linked to 3684 already
+```
+
+Media Build's trial in a terminal ran in the workspace of the project `Proto`, on its last engineering release, whose baseline is not confirmed. The check exited 1.
+
+```text
+Release check of Release-8.1.0-ER-B14, since Release-8.1.0-ER-B13
+No finding
+Baseline: not confirmed
+The baseline is not confirmed; the release may not ship
+Evidence: C:\cm\projects\proto-workspace\output\evidence\release-check-Release-8.1.0-ER-B14-20261114-162503-4.json
+```
 
 ## Check
 
 On the pull request build, the step `Link the pull request to its change` passes, and a build of the integration branch runs the step `Stop the build when the change is not approved`, whose log has the commit's row with `authorized`, then `Decisions:` with the file's name, then the branch's policy in effect. `cm pipeline policies` reads each row `present`, and exits 0.
 
-To see what the link step would do for another open pull request, run this in your workspace folder, where `<id>` is the pull request's id.
+To see what the link step would do for another open pull request, run this in your workspace folder, where `<id>` is the pull request's id. For a pull request of a repository other than the default one, add `--repository <repository>`.
 
 PowerShell:
 
 ```powershell
-cm pipeline link --pull-request <id> --dry-run
+cm pipeline link --pull-request <id> --repository <repository> --dry-run
 ```
 
 Bash:
 
 ```bash
-cm pipeline link --pull-request <id> --dry-run
+cm pipeline link --pull-request <id> --repository <repository> --dry-run
 ```
 
 The kit prints `Would link pull request <id> to <work-item>` for a pull request with no link yet, and `Pull request <id> is linked to <work-item> already` for one the build linked. For a pull request a person linked to work under a change, it prints `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`.
@@ -722,6 +753,14 @@ The run that passes has the artifacts `media`, `sbom`, and `cm-evidence`. `cm-ev
 
 The step `Write the software bill of materials` ends with no warning. A warning on it means the task wrote no file, and its log gives the reason.
 
+## Untested
+
+The steps that bring a pipeline in for the first time have not run on the system again. Its repositories have their pull request builds, pull request templates, decisions files, and media build already. A run of Feature And Branch, Pushed Branch, and the Pull Request steps for them makes no change. The run that proves them is the page on a repository that has no pipeline, through Default Branch, with each `cm pipeline create` row reading `added`.
+
+Build Token has not run, since a secret on the server is the CM Lead's to set. The run that proves it is the `cm-token` variable set on a pipeline, then a pull request build whose link step prints `linked to`.
+
+Deployment Gate has not run in a pipeline, since the system has no pipeline that deploys. Its trial in a terminal ran. The run that proves it is the gate steps in a deploying pipeline, then a build on an approved commit that deploys, and one on an unapproved commit that stops.
+
 ## Troubleshooting
 
 | Message | Cause | Fix |
@@ -733,6 +772,7 @@ The step `Write the software bill of materials` ends with no warning. A warning 
 | `Environment variable CM_TOKEN is not set`, in a build | The step has no `env` lines that set `CM_TOKEN` | Print the definition again, which has them |
 | `refused the credential (401)` straight after setup | The pipeline has no `cm-token` variable, so the step sent the variable's name in place of a token | Add the variable. See Pull Request Pipeline. |
 | `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by the id of work under a change, and the pull request has no link | The developer links the pull request. See Branch And Pull Request on [Development](../User-Guide/Development.md). |
+| `answered 404 for`, then an address with `pullrequests` and `TF401180`, from `cm pipeline link` | The pull request is in another repository than the default one | Add `--repository <repository>` |
 | `Branch <name> names no work item` | The pull request's source branch is not named by a change's id | Link the pull request by hand, and queue the build again from the pull request's page. See Branch And Pull Request on [Development](../User-Guide/Development.md). |
 | `Branch <id> of repository <repository> has no <pipeline-file>` | The push did not run, or the file is not at the top of the clone | Push again, and check that `git ls-files <pipeline-file>` prints the name |
 | The pool row reads `different` with `the file names no agent pool` | The file still has its placeholder for the pool | Replace it, commit, push, and run the create again |

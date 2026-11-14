@@ -197,9 +197,26 @@ TF402455: Pushes to this branch are not permitted; you must use a pull request t
 
 The demonstrations under `src/setup/examples/branching` have each step, a release and a hotfix on a version's branch, and the server's pages as screenshots.
 
+The system workspace names four repositories, CM-System as the default, with Route-Planner, Data-Viewer, and Workflow-Control. Server Setup's two commands read each row of each repository `present`, with and without `--write`, and exited 0. See the Examples on [Server Project](Server-Project.md). `cm record resume` showed the branch steps once for each repository.
+
+```text
+Branch List (CM-System)                     done      code load finished 2026-11-14T16:35:21Z, 13 commits
+Branch List (Data-Viewer)                   findings  code load finished 2026-11-14T16:35:21Z, 51 commits; 1 commits: unapproved 1; see Branch List (Data-Viewer)
+Control Change (CM-System)                  done      controlled from 2026-10-29, by ProjectLead
+Control Change (Data-Viewer)                done      controlled from 2026-03-22, by cm-chief
+```
+
+The example has two repositories' rows. `cm change list` printed each repository's list under a line with its name and its integration branch, such as `Data-Viewer (Data-Viewer-Dev)`, and exited 1 for the commits that need a person.
+
+The code load read each repository, as in `Read: commit in CM-System 13, pull_request in CM-System 12, commit in Route-Planner 52`, and so on for the other two. The tag load read `tag in CM-System 1, tag in Route-Planner 19, tag in Data-Viewer 22, tag in Workflow-Control 17`, refused no tag, and exited 0.
+
 ## Check
 
 `cm record resume` shows each branch step once for each repository, with the repository's name after the step, such as `Control Change (<repository>)`. `cm change list` prints each repository's list under a line with its name and its integration branch. `cm pipeline policies` exits 0 once each row of each repository reads `present`.
+
+## Untested
+
+Settings File Tables, Branching Scheme, and Filled Copy For Each Repository have not run on the system again, since its settings file had a table for each repository already. The run that proves them is a table added for a new repository, the code and tag loads, and `cm record manual` ending with `Each repository's copy:`.
 
 ## Troubleshooting
 

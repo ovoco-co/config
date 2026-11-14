@@ -123,6 +123,35 @@ kit-env = "/c/work/kit-env"
 wheel-folder = "/c/work/wheels"
 ```
 
+## Examples
+
+On the development computer, the `manual` section of the system's settings file had the lines of Missing Values for the clones, which are outside the default layout, and for ATC's versions and the additions' package. The SQL Server and the CM database came from the `warehouse` section. The fill of cm-kit's manual in `C:\cm\projects\cm-workspace` showed this report, and wrote a copy for each repository after the default.
+
+```text
+Manual filled: 85 pages, 396 blocks with your values
+Values unused: none
+A settings line would fill: database (designs.<database>), database-certificate (warehouse.certificate or designs.<database>.certificate), ...
+Lines with several entries: policies.required_reviewers.group, which has Team Leads and Project Leads and Chief Engineers
+For the PowerShell blocks: none
+The reader's: acceptance-id, action, additions-address, agent, ...
+Folder: C:\cm\projects\cm-workspace\output\manual
+Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manual\repositories\Route-Planner, Data-Viewer in C:\cm\projects\cm-workspace\output\manual\repositories\Data-Viewer, Workflow-Control in C:\cm\projects\cm-workspace\output\manual\repositories\Workflow-Control
+```
+
+The fill of CMDB-kit's manual in `C:\cm\projects\cmdb-workspace` showed this report. Both fills exited 0, and Git Bash showed the same counts.
+
+```text
+Manual filled: 22 pages, 29 blocks with your values
+Values unused: none
+A settings line would fill: none
+Lines with several entries: none
+For the PowerShell blocks: none
+The reader's: authority-name, count, database-certificate, exchange-folder, file, ...
+Folder: C:\cm\projects\cmdb-workspace\output\manual
+```
+
+In cm-kit's filled Kits page, the block under `PowerShell, with your values:` read `py -m venv C:\cm\env\cmdb-env`, and the one under `Bash, with your values:` read `py -m venv /c/cm/env/cmdb-env`. `cm record resume` then showed `Filled Manuals` as `done`, shown by `output/manual/Manual.md`.
+
 ## Check
 
 Read each fill's report. The `A settings line would fill` line names no placeholder of a section your team uses. Where it names one, add the line beside it and fill again. The `The reader's` line names the placeholders no file fills. Most stand for a value that differs each time, such as `<tag>` or `<change-id>`, and they stay. Give a line in the `manual` section to one that is the same each time, and fill again. A placeholder of a section your team has no use for, such as a `designs` section where the team keeps no design database, stays.

@@ -288,7 +288,7 @@ A finding of `approved outside the board` means the person in the `Decided by` c
 
 ## Examples
 
-On the development computer, the register came from CMDB-kit's exchange, written in the test area. The walk project's settings file had these lines, with `Issue` for a request and `Bug` for a change, and the work item tags as the field that names the service.
+On the development computer, the register came from CMDB-kit's exchange, written in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`. The lead's workspace `C:\cm\projects\cm-workspace` had these lines added for the run, with `Issue` for a request and `Bug` for a change, and the work item tags as the field that names the service.
 
 ```toml
 [service]
@@ -301,10 +301,11 @@ board = ["ProjectLead"]
 The dry run of the register read the sheet's services, each as added.
 
 ```text
-Load services, 2026-11-13T15:00:59Z to 2026-11-13T15:00:59Z
+PS C:\cm\projects\cm-workspace> cm service register C:\cm\projects\cmdb-workspace\output\exchange\services.csv --dry-run
+Load services, 2026-11-14T16:36:03Z to 2026-11-14T16:36:03Z
 Dry run: nothing written
-Read: 11
-Added: Build Service, CM Database, Change and work item record, Configuration Status Accounting Service, ...
+Read: 8
+Added: Change and work item record, Configuration Status Accounting Service, Configuration record store, ...
 Changed: none
 Removed: none
 Unchanged: 0
@@ -312,26 +313,29 @@ Skipped: none
 Unknown dependencies: none
 ```
 
-The sheet's row for the build service names `Source Control` under `Depends On`. So the impact of a change to `Source Control` read the build service, and the impact of a change to `Build Service` read `(no rows)`.
+The sheet's row for the change and work item record names `Configuration record store` under `Depends On`, and the record store's row names the change and work item record. The reporting service depends on the record store. So the impact of a change to the record store read both services, and `cm service support` read `(no rows)`, since no row had a support end.
 
 ```text
-Service        Criticality  Through
-Build Service  High         Build Service > Source Control
+PS C:\cm\projects\cm-workspace> cm service impact 'Configuration record store'
+Service                      Criticality  Through
+Change and work item record  High         Change and work item record > Configuration record store
+Unclassified reporting       Medium       Unclassified reporting > Configuration record store
 ```
 
-A request was made as an `Issue` with the tag `Build Service`, and a change as a `Bug` with the same tag under an Epic named `Shared services`. Both were made through the server's REST interface, since the work item form did not load in the browser a script drove. A board member moved the change to `Approved`, and after the work item load the lead listed both. The list below leaves out a second request of the same title, made by mistake.
+A request was made as an `Issue` with the tag `Configuration record store`, and a change as a `Bug` with the same tag under an Epic named `Shared services`. Both were made through the server's REST interface, since the work item form did not load in the browser a script drove. A board member moved the change to `Approved`, and after the work item load the lead listed both.
 
 ```text
-Id    Kind     Title                                     Service        State     Decided by   Decided at                Finding
-3699  request  A second build agent for the nightly ...  Build Service  Active
-3700  change   Move the build service to agent 3.249.0   Build Service  Approved  ProjectLead  2026-11-13T15:00:47.643Z
+Id    Kind     Title                                     Service                     State     Decided by   Decided at                Finding
+2489  change   History shows moves of other tasks        demo                        Approved  Grace Holt   2026-10-29T14:00:00Z      unknown service
+3755  request  A second copy of the record store for...  Configuration record store  Active
+3757  change   Move the record store to the larger d...  Configuration record store  Approved  ProjectLead  2026-11-14T16:36:28.553Z
 ```
 
-The command exited 0, since no row had a finding.
+The list also had each of the project's own Bugs with a tag, such as `demo`, as a change with `unknown service`, and the command exited 1. The list above shows one row of that kind. The Troubleshooting table has the row. The `service` section was taken out of the settings file after the run.
 
 ## Untested
 
-The two long text fields have not been typed into in the browser from this page. The work item form stayed blank for 60 seconds in each browser a script drove: Chrome on the computer's Linux side, Chrome on Windows, and Playwright's own Chromium on Windows, each with a window of 1600 by 1200. A person fills the fields in the browser and saves the request, which proves the form.
+The two long text fields have not been typed into in the browser from this page. The work item form stayed blank for 60 seconds in each browser a script drove: Chrome on the computer's Linux side, Chrome on Windows, and Playwright's own Chromium on Windows, each with a window of 1600 by 1200. The form of request 3755 in the project `CM-System` stayed blank too. A person fills the fields in the browser and saves the request, which proves the form.
 
 ## Troubleshooting
 
@@ -341,6 +345,7 @@ The two long text fields have not been typed into in the browser from this page.
 | `Skipped: line 4 (date next year is not year-month-day)` | A support end is written another way | Write it as `2027-01-10`, or leave it empty |
 | `Skipped: line 6 (Database is on line 3 already)` | A later row names a service again, and the kit skips the later row, whether or not the first row was skipped for another fault | Delete one of the rows |
 | `Unknown dependencies: Wiki needs Mail` | A row depends on a service with no row of its own | Add a row for that service, or correct the spelling |
+| Rows of work items that are no service work, each `unknown service` | The settings file names a request or change type the team also uses for other work, such as `Bug`, and those work items have a value in the service field, such as a tag | Name a type the team keeps for service work alone, or a field that service work alone fills |
 | `No services load has run; run cm service register <file>` | The register has not been loaded | Load the sheet |
 | `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section. See [Settings File](../Reference/Settings-File.md). |
 | `No work-items load has run; run cm record load work-items` | The work item load has not run | Run the load |

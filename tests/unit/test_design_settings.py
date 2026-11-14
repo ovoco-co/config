@@ -81,10 +81,10 @@ def test_the_warehouse_place_is_its_own_lines(tmp_path: Path) -> None:
 
 
 def test_a_designs_section_names_its_script_folders_as_a_list(tmp_path: Path) -> None:
-    lines = PLANNER + BOTH + 'folders = ["TPS/database", "TED/database"]\n'
+    lines = PLANNER + BOTH + 'folders = ["Planner/database", "Viewer/database"]\n'
     found = load(tmp_path, lines)
-    assert found.require_design("Planner").folders == ("TPS/database", "TED/database")
-    assert found.require_folders("Planner") == ("TPS/database", "TED/database")
+    assert found.require_design("Planner").folders == ("Planner/database", "Viewer/database")
+    assert found.require_folders("Planner") == ("Planner/database", "Viewer/database")
 
 
 def test_the_audit_needs_the_folders_and_names_the_line(tmp_path: Path) -> None:
@@ -98,15 +98,15 @@ def test_folders_that_are_not_a_list_are_refused(tmp_path: Path) -> None:
     with pytest.raises(
         settings.BadSettingsFile, match=r"designs\.Planner\.folders has to be a list"
     ):
-        load(tmp_path, PLANNER + BOTH + 'folders = "TPS/database"\n')
+        load(tmp_path, PLANNER + BOTH + 'folders = "Planner/database"\n')
 
 
 def test_a_folder_is_read_from_the_top_of_the_repository_whatever_its_slashes(
     tmp_path: Path,
 ) -> None:
-    lines = PLANNER + BOTH + 'folders = ["/TPS/database", "TED\\\\database", "./X/"]\n'
+    lines = PLANNER + BOTH + 'folders = ["/Planner/database", "Viewer\\\\database", "./X/"]\n'
     found = load(tmp_path, lines).require_folders("Planner")
-    assert found == ("TPS/database", "TED/database", "X")
+    assert found == ("Planner/database", "Viewer/database", "X")
 
 
 def test_an_empty_folder_is_refused_naming_the_line(tmp_path: Path) -> None:
@@ -115,4 +115,4 @@ def test_an_empty_folder_is_refused_naming_the_line(tmp_path: Path) -> None:
         match=r"^Settings file designs\.Planner\.folders has an empty folder; name each folder"
         r" from the top of the repository$",
     ):
-        load(tmp_path, PLANNER + BOTH + 'folders = ["TPS/database", ""]\n')
+        load(tmp_path, PLANNER + BOTH + 'folders = ["Planner/database", ""]\n')

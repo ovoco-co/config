@@ -341,48 +341,38 @@ The other way needs no script. Run a kit by its full path, such as `<kit-env>\Sc
 
 ## Examples
 
-On the development computer, Python and Git for Windows were already installed, and the account's policy was `RemoteSigned`. The installers were downloaded into `C:\cm-test\walk-116\installers` and run quietly, so that the run left the computer as it found it.
-
-Python 3.13 was installed for the account alone, into the walk folder, without the launcher, since the account had a `py` command already. No administrator was asked for. The install showed in the launcher's list at once.
+On the development computer, Python, Git for Windows, the folders, and the clones were there already, so the walk ran the checks of each section in a PowerShell window and in Git Bash. The two windows printed the same lines.
 
 ```text
-PS> Start-Process -Wait python-3.13.13-amd64.exe -ArgumentList '/quiet','InstallAllUsers=0','TargetDir=C:\cm-test\walk-116\python313','Include_launcher=0','PrependPath=0'
-PS> py -0p
- -V:3.14 *        ...\AppData\Local\Python\pythoncore-3.14-64\python.exe
- -V:3.13          C:\cm-test\walk-116\python313\python.exe
-PS> py -V:3.13 --version
-Python 3.13.13
-```
-
-The installer's own `/uninstall` took it away again, and `py -0p` listed 3.14 alone.
-
-The Git for Windows installer was then run with the folder `C:\cm-test\walk-116\git` and the option for the account alone. Windows approved the administrator's rights without a question, since the account is an administrator of that computer. The installer took away the Git in `C:\Program Files\Git`, installed for the whole computer in the walk folder, and moved the computer's path to it. It kept the options of the install it replaced. The new install worked.
-
-```text
-git version 2.56.1.windows.1
-git-lfs/3.8.1 (GitHub; windows amd64; go 1.27.3; git a662a6db)
-file:C:/cm-test/walk-116/git/etc/gitconfig	manager
-```
-
-The installer of the earlier version, 2.53.0, then refused to run over 2.56.1. Its log read `Do you really want to downgrade to Git for Windows 2.53.0?`, and the quiet run answered no. The walk folder's Git was uninstalled with its `unins000.exe`, and 2.53.0 was installed in `C:\Program Files\Git` again. A new window printed the version of Git and of Git Large File Storage, and the credential helper.
-
-```text
+PS C:\cm> py --version
+Python 3.14.3
+PS C:\cm> git --version
 git version 2.53.0.windows.1
+PS C:\cm> git lfs version
 git-lfs/3.7.1 (GitHub; windows amd64; go 1.25.1; git b84b3384)
+PS C:\cm> git config --get credential.helper
 manager
+PS C:\cm> Get-ExecutionPolicy
+RemoteSigned
 ```
 
-The policy steps ran in a window started with `powershell.exe -ExecutionPolicy Restricted`, which sets the `Process` scope.
+`Get-ExecutionPolicy -List` showed `RemoteSigned` for `CurrentUser` and `Undefined` for the four other scopes. The command of Folders listed the five folders, which were there already, and changed none. Bash's `mkdir -p` printed no line. `git -C <atc-source> tag -l "v6.13.0*"` listed `v6.13.0`, `v6.13.0+local.1`, and `v6.13.0+local.2`.
+
+The steps of Execution Policy By Window ran in a window started with `powershell.exe -ExecutionPolicy Restricted`, which sets the `Process` scope.
 
 ```text
 Get-ExecutionPolicy: Restricted
 File C:\cm\env\kit-env\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system.
-Set-ExecutionPolicy : Windows PowerShell updated your execution policy successfully, but the setting is overridden by
-a policy defined at a more specific scope.  Due to the override, your shell will retain its current effective
-execution policy of Restricted.
+PS> C:\cm\env\kit-env\Scripts\cm --version
+cm 0.4.0
+PS> Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+PS> Get-ExecutionPolicy
+RemoteSigned
 ```
 
-`Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` in the same window printed no line. `Get-ExecutionPolicy` then printed `RemoteSigned`, and `Activate.ps1` ran and set the environment. In another window with the `Restricted` policy, `C:\cm\env\kit-env\Scripts\cm --version` printed `cm 0.4.0`. In Git Bash, `source /c/cm/env/kit-env/Scripts/activate` set the environment.
+`Activate.ps1` then ran, and `Get-Command cm` named `C:\cm\env\kit-env\Scripts\cm.exe`. In Git Bash, `source /c/cm/env/kit-env/Scripts/activate` set `VIRTUAL_ENV` to `/c/cm/env/kit-env`.
+
+The check of the repository's clone, in `C:\cm\projects\CM-System`, printed `On branch DevMaster` and `Your branch is behind 'origin/DevMaster' by 1 commit, and can be fast-forwarded.` In `C:\cm\projects\Route-Planner`, whose branch `Route-Planner-Dev` was checked out without a branch on the server to follow, it printed the branch and `nothing to commit, working tree clean`, with no line about the server. `git branch -u origin/Route-Planner-Dev` printed `branch 'Route-Planner-Dev' set up to track 'origin/Route-Planner-Dev'.`, and the check then printed `Your branch is behind 'origin/Route-Planner-Dev' by 1 commit, and can be fast-forwarded.`
 
 ## Check
 
@@ -400,13 +390,17 @@ Bash:
 git -C <projects-folder>/<repository> status
 ```
 
-Git prints `On branch`, then the branch's name, then whether the clone is up to date with the server.
+Git prints `On branch`, then the branch's name, then whether the clone is up to date with the server. A branch that follows no branch on the server gets no line about the server. Run `git branch -u origin/<branch>` in the clone, with the branch's name in place of `<branch>`, to make it follow the server's branch. Git prints `set up to track` and the server's branch.
 
 ## Untested
 
-The Python installer's `py` launcher was not installed. The computer it ran on had a `py` command from Python's install manager, and the launcher would have replaced it. An install of Python with the launcher selected, on a computer with no `py` command, then `py --version` in a new window, proves it.
+The installers have not run on the computer of the walk. Each installs for the whole computer, or can, and the account that walked the page is raised to administrator without a question. Python's installer installing for the account alone, Git's installer replacing an earlier Git and keeping its options, and its refusal of an earlier version are from an earlier run on that computer. The Python installer with the `py` launcher selected, then `py --version` in a new window, on a computer with no `py` command, proves Installers and Python. The Git for Windows installer on a computer with no Git, then the checks of Git, Git Large File Storage, and Sign-In in a new window, proves the rest.
 
-`Set-ExecutionPolicy -Scope CurrentUser` has not changed a policy of `Restricted`. The session that walked the page was refused a change to the account's own policy. The command ran with the value the account had, in a window whose `Process` policy was `Restricted`. An account whose `CurrentUser` policy is `Restricted`, the command of Your Own Scripts, then `Get-ExecutionPolicy` in a new window, proves it.
+`Set-ExecutionPolicy -Scope CurrentUser` has not run. The session that walked the page was refused a change to the account's own policy. An account whose `CurrentUser` policy is `Restricted`, the command of Your Own Scripts, then `Get-ExecutionPolicy` in a new window, proves Your Own Scripts.
+
+Git Identity has not run, since the account's name and address were set already, and Git writes them on each commit of that account. On a new account, the two commands, then `git config --global --get user.name` and `git config --global --get user.email`, prove it.
+
+The clone commands of Clones have not run. Each clone of the layout was there already, and a second clone would be a folder outside the system's. On a new computer, each clone, then the Check of this page, proves them, with the ATC source's tag list.
 
 ## Troubleshooting
 

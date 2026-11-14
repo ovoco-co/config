@@ -85,9 +85,21 @@ These placeholders stand for a value that differs each time, so they stay placeh
 
 The commands `cm`, `cmdb`, `atc`, and `atc-lab` are on the path of a terminal once Command Path on [Kits](Kits.md) is done. Until then, a page gives each command by its full path.
 
+## Examples
+
+On the development computer, the system's settings file had a `manual` section with the ATC versions, the additions' package, and the clones outside the default layout. The fill of cm-kit's manual in the system's workspace named two values of the first table on its `A settings line would fill` line. The system's settings file has no `certificate` line and no `designs` section, so the system uses neither value.
+
+```text
+Manual filled: 85 pages, 396 blocks with your values
+Values unused: none
+A settings line would fill: database (designs.<database>), database-certificate (warehouse.certificate or designs.<database>.certificate), ..., scripts-folder (designs.<database>.folders), source-folder (tracked_files.folders), sources-folder (atc.sources_folders)
+```
+
+The `The reader's` line named the values of Values For Each Run, with `cm-kit-address`, `additions-address`, `atc-mirror`, and `default-branch` among them, since the settings file had no line for those four.
+
 ## Check
 
-Each row of the first table has an answer, or the name of the person you asked. After [Filled Manuals](Filled-Manuals.md), the report of `cm record manual` names no value of that table on its `A settings line would fill` line.
+Each row of the first table has an answer, or the name of the person you asked. After [Filled Manuals](Filled-Manuals.md), the report of `cm record manual` names no value of that table on its `A settings line would fill` line, apart from a value your system does not use. `<database-certificate>` is used only where Windows does not trust the SQL Server's certificate, and `<scripts-folder>` only where the settings file has a `designs` section.
 
 ## Troubleshooting
 

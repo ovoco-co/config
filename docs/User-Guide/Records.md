@@ -456,13 +456,13 @@ Run the command again after an upgrade of the kit. It writes the files again fro
 
 ## Examples
 
-On the development computer, `cm record model` wrote its files under `output\cameo`, in PowerShell with the installed kit and in Bash from the kit's source. The two `model.xmi` files were the same, byte for byte.
+On the development computer, `cm record model` wrote its files under `output\cameo` of the lead's workspace, `C:\cm\projects\cm-workspace`. It ran in PowerShell with the kit installed in `C:\cm\env\kit-env`, then in Bash with the same wheel installed in WSL. The two `model.xmi` files were the same, byte for byte.
 
 ```text
-PS C:\cm-test\walk-117\cms> cm record model
-C:\cm-test\walk-117\cms\output\cameo\elements.csv
-C:\cm-test\walk-117\cms\output\cameo\relations.csv
-C:\cm-test\walk-117\cms\output\cameo\model.xmi
+PS C:\cm\projects\cm-workspace> cm record model
+C:\cm\projects\cm-workspace\output\cameo\elements.csv
+C:\cm\projects\cm-workspace\output\cameo\relations.csv
+C:\cm\projects\cm-workspace\output\cameo\model.xmi
 ```
 
 The file's first lines name the UML 2.5 namespace, `http://www.omg.org/spec/UML/20131001`. Eclipse UML2 5.0, the open implementation of UML 2.5 that the Papyrus modeling tool is built on, loaded the file with its UML XMI reader, with no error and no warning. It found the model and its four packages.

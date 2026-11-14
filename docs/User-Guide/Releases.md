@@ -1321,7 +1321,7 @@ On the development computer, a release of the repository `Route-Planner` was tag
 A developer pushed the tag first, and the server refused it. The build engineer then pushed the same tag.
 
 ```text
- ! [remote rejected] Release-Route-Planner-2.4.0-ER-B1 -> Release-Route-Planner-2.4.0-ER-B1 (TF401027: You need the Git 'CreateTag' permission to perform this action. Details: identity 'ARTIST\dev1-rp', scope 'repository'.)
+ ! [remote rejected] Release-Route-Planner-2.4.0-ER-B1 -> Release-Route-Planner-2.4.0-ER-B1 (TF401027: You need the Git 'CreateTag' permission to perform this action. Details: identity 'EXAMPLE\dev1-rp', scope 'repository'.)
  * [new tag]         Release-Route-Planner-2.4.0-ER-B1 -> Release-Route-Planner-2.4.0-ER-B1
 ```
 
@@ -1340,7 +1340,7 @@ Plan: planned, not delivered: 2929
 Result: pass; commits 10, flagged 0, off branch 0
 ```
 
-The same audit was run later on a copy of the workspace, with the line `area = 'CM-System\Route-Planner'` in the table of `Route-Planner`. The Features of the other repositories were gone from the plan. Two Features of the area that no release had yet read `planned, not delivered`. Four Features the release delivered were in the project's own area and in the iteration, so each counted as planned.
+The same audit was run again later in the lead's workspace, after a load of the work items, with the line `area = 'CM-System\Route-Planner'` added to the table of `Route-Planner` for the run. The Features of the other repositories were gone from the plan. Two Features of the area that no release had yet read `planned, not delivered`. Four Features the release delivered were in the project's own area and in the iteration, so each counted as planned.
 
 ```text
 Plan scope: iteration CM-System\PI 26.4; planned, not delivered for area CM-System\Route-Planner alone
@@ -1391,17 +1391,19 @@ Release-Data-Viewer-2.1.0-ER-B3  Engineering  52abaa9d  Artist     2026-11-13T14
 
 ![The Create a tag form filled in, with the tag's name, the commit 52abaa9d in Based on, and a description](../../src/setup/examples/screenshots/create-a-tag-form-filled-from-a-commit.png)
 
-The release `Release-Data-Viewer-2.1.0-ER-B2` was then scanned with Bandit 1.9.4, a free scanner of Python code, with its SARIF formatter. The scan of the tag's code found findings Bandit rates low alone, and the SARIF file gave each the level `note`. The settings file had `blocking_levels = ["error"]` under `[release]`.
+The release `Release-Data-Viewer-2.1.0-ER-B2` was then scanned with Bandit 1.9.4, a free scanner of Python code, with its SARIF formatter. Bandit read the tag's code, checked out in the clone `C:\cm\projects\Data-Viewer`, and wrote its file to the workspace's `inputs\scans` folder. Bandit rated each finding it found low, and the SARIF file gave each the level `note`. For the run, the lead's settings file had `blocking_levels = ["error"]` under `[release]`.
+
+The tag was not in the store yet, and `cm release status` exited 2 with `Tag Release-Data-Viewer-2.1.0-ER-B2 is not in the store; run cm record load tags`. After `cm record load tags`, the status read `off branch` on its `Branch` row until `cm record load code` ran.
 
 ```text
-PS C:\cm-test\walk-117\cms> cm release scans Release-Data-Viewer-2.1.0-ER-B2 C:\cm-test\walk-117\scans\bandit-tag.sarif
+PS C:\cm\projects\cm-workspace> cm release scans Release-Data-Viewer-2.1.0-ER-B2 C:\cm\projects\cm-workspace\inputs\scans\bandit-Release-Data-Viewer-2.1.0-ER-B2.sarif
 Scans of Release-Data-Viewer-2.1.0-ER-B2 loaded
 Read: 3
 Kept: 3
 Skipped: none
 ```
 
-`cm release status` read `clear` on its `Scans` row. A file that calls the shell with text from the user was added on a walk branch, and the scan run again. Bandit counted one high finding, and the SARIF file gave it the level `error`.
+`cm release status` read `clear` on its `Scans` row. A file that calls the shell with text from the user was committed on a branch of the clone that stayed on the computer, and the code scanned again. Bandit counted one high finding, and the SARIF file gave it the level `error`.
 
 ```text
 	Total issues (by severity):
@@ -1411,18 +1413,25 @@ Skipped: none
 		High: 1
 ```
 
-The load of that file read `Read: 3` again, one row for each level, and the status read the one high finding.
+The load of that file, in Bash with the kit installed in WSL, read `Read: 3` again, one row for each level. The status read the one high finding.
 
 ```text
+$ cm release status Release-Data-Viewer-2.1.0-ER-B2
 Check              State            Detail
 Scans              blocked          1 findings in a blocking category
 ```
 
-With the `blocking_levels` line taken out, the same load read `15 findings in a blocking category`, since a finding at any level then blocks. The security manager's exception was recorded, and the row read `exception`.
+With the `blocking_levels` line taken out, the same load read `15 findings in a blocking category`, since a finding at any level then blocks. With the line back, the security manager's exception was recorded, and the row read `exception`.
 
 ```text
-Scans              exception        1 findings; exception by Security Manager: Walk exception memo 117
+$ cm release exception Release-Data-Viewer-2.1.0-ER-B2 --by "Security Manager" --reference "Exception memo SM-14"
+Scan exception for Release-Data-Viewer-2.1.0-ER-B2 recorded, by Security Manager
+$ cm release status Release-Data-Viewer-2.1.0-ER-B2
+Check              State            Detail
+Scans              exception        1 findings; exception by Security Manager: Exception memo SM-14
 ```
+
+The tag's own SARIF file was then loaded again, and the row read `clear`. The branch was deleted, and the `release` section taken out of the settings file.
 
 The kit repository's `src/setup/examples` folder has these releases with pictures of the server's pages and of the form.
 

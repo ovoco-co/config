@@ -705,7 +705,7 @@ Building the bundle of a tag again replaces the file and the record. The kit nam
 
 ## Examples
 
-On the development computer, three releases of the repository `Proto` went through the media build on one day, each after a change to the packages it pins. Each step ran in PowerShell with the installed kit, in a workspace with a copy of the lead's store.
+On the development computer, three releases of the repository `Proto` went through the media build on one day, each after a change to the packages it pins. The lead recorded them later in the workspace of `Proto`, `C:\cm\projects\proto-workspace`, in PowerShell with the installed kit, after the loads of the work items, the code, and the tags.
 
 | Tag | `requirements.txt` | Media build |
 | --- | --- | --- |
@@ -720,7 +720,7 @@ The build started by each tag's push stopped at the release check, since the bas
 The bill of materials of B11 listed `requests` and the four packages it needs, at the versions the package index gave.
 
 ```text
-PS C:\cm-test\walk-117\proto> cm release sbom Release-8.1.0-ER-B11
+PS C:\cm\projects\proto-workspace> cm release sbom Release-8.1.0-ER-B11
 Bill of materials of Release-8.1.0-ER-B11 recorded
 Source: build 20261113.2 (1992), artifact sbom, _manifest/spdx_2.2/manifest.spdx.json
 Format: SPDX 2.2
@@ -748,47 +748,48 @@ Package    Change   Version  Earlier version
 packaging  removed           24.1
 ```
 
-For the check against the CMDB, the CMDB's release record named B12, and two supplied products were recorded for its product version: `requests` 2.31.0 and SQL Server 15.0. CMDB-kit's exchange wrote the release values sheet, and the lead loaded it.
+The media of B13 was put in the DML from build 2012's `media` artifact. The artifact's `media` folder had `RangeRingView.dll` and `README.md`, which went into the release's `build` folder. The media record listed both, and the comparison read no difference.
 
 ```text
-Bill of materials of Release-8.1.0-ER-B12 against the CMDB
-Name                Finding                       Bill of materials  CMDB
-certifi             not in the CMDB               2026.10.23
-charset-normalizer  not in the CMDB               3.5.2
-idna                not in the CMDB               3.20
-packaging           not in the CMDB               24.1
-requests            version differs               2.32.3             2.31.0, COTS
-SQL Server          not in the bill of materials                     15.0, COTS
-urllib3             not in the CMDB               2.8.0
-Result: differs from the CMDB
-```
-
-The media of B13 was put in a folder of the DML with the bundle copied into `build` by mistake. The comparison with the media named it.
-
-```text
+PS C:\cm\projects\proto-workspace> cm release media Release-8.1.0-ER-B13 C:\cm\dml\proto\scm-baseline-library\releases\Release-8.1.0-ER-B13\build
+Media of Release-8.1.0-ER-B13 recorded
+Item               Size  Hash
+RangeRingView.dll  4096  24706bdf1be94629821e70bd3d92d7c8a3a73a979f957c4755b3d3260853ceaa
+README.md          3820  66b94763cc31cd8e07991454db1cae8a244cfcf105d90ac2a8a18c4604d9aa13
+PS C:\cm\projects\proto-workspace> cm release sbom Release-8.1.0-ER-B13 --media
 Bill of materials of Release-8.1.0-ER-B13 against the media
-File                         Finding            Bill of materials  Media
-Release-8.1.0-ER-B13.bundle  only in the media                     5ca62bf3b6c6...
-Result: differs from the media
+No difference
+Result: matches the media
 ```
 
-With the bundle moved beside `build` and the media recorded again, the first line read `in place of the record of`, and the comparison read `No difference`. A folder with the library from B12's download and no `README.md` read `hash differs` and `only in the bill of materials`. Each build compiles the library again, so its hash changes from one build to the next.
-
-The lead declared the problems of B12 and wrote its description. The values came from the release values sheet, which gave B12 the values of the CMDB's release record.
+The release values sheet of `Proto` named the releases up to B10, since no CMDB release record named a later tag. So `cm release sbom Release-8.1.0-ER-B12 --check` exited 2 with `No release values are loaded for Release-8.1.0-ER-B12; run cm release values`. The description of B12 named each absent input and wrote no document.
 
 ```text
-PS C:\cm-test\walk-117\proto> cm release svd Release-8.1.0-ER-B12
+PS C:\cm\projects\proto-workspace> cm release svd Release-8.1.0-ER-B12
 Software Version Description of Release-8.1.0-ER-B12
+absent: DocNumber, from Information.documentNumber
+absent: Version, from Version.versionNumber
+absent: the media; record it with cm release media
+Release-8.1.0-ER-B12 has not declared its problems; run cm release problems
+No document written
+```
+
+The lines between are shortened here. The sheet's dry run read `Skipped: none`, with a line for each tag and its count of rows. For B10, whose release record the CMDB has, the check against the CMDB read `No difference` and `Result: matches the CMDB`, and the description was written.
+
+```text
+PS C:\cm\projects\proto-workspace> cm release svd Release-8.1.0-ER-B10
+Software Version Description of Release-8.1.0-ER-B10
 DocNumber: PROTO-SVD-0007, from Information.documentNumber
 Version: 8.1.0, from Version.versionNumber
-Wrote C:\cm-test\walk-117\proto\output\reports\svd-Release-8.1.0-ER-B12-20261113-144457.md
+Wrote C:\cm\projects\proto-workspace\output\reports\svd-Release-8.1.0-ER-B10-20261114-161114.md
 ```
 
-The lines between are shortened here. Section 3.1 of the document listed the bill of materials with its SHA-256. Section 3.3 listed the two changes the release installs, and section 3.7 the two problems with their Proposed Fix and Workaround. The evidence for the review was the output of the four commands that Review names. The findings read `The release may ship`.
+The lines between are shortened here too.
 
 ## Untested
 
-- The review of a Software Version Description, under Review. The description of B12 was written, with its evidence, and given to no reviewer, since the chief engineer's review is a person's decision. A chief engineer who reads the description, approves it, and has its revision registered proves the step.
+- The review of a Software Version Description, under Review. The description of B10 was written and given to no reviewer, since the chief engineer's review is a person's decision. A chief engineer who reads the description, approves it, and has its revision registered proves the step.
+- The rows of a check against the CMDB that differs, such as `version differs` and `not in the bill of materials`. The CMDB of the development computer names no release of `Proto` after B10 on a release record, and B10's packages match it. The run that proves it is the CMDB's owner naming a later tag and its supplied products on the release record, then the exchange, `cm release values`, and `cm release sbom <tag> --check`.
 - The security advisories of a bill of materials written with `fetchSecurityAdvisories`. The task's input needs `gitHubConnection`, a service connection that keeps a GitHub credential, or `gitHubAccessToken`, a GitHub token. Both are a stored secret of the configuration management lead's GitHub account. A media build with one of them, then `cm release sbom <tag>`, proves it.
 
 ## Troubleshooting

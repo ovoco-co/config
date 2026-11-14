@@ -164,7 +164,7 @@ cm warehouse settings --server <sql-server> --cm-database <cm-database> --user <
 
 The kit shows `Added to`, the path of the settings file, and the section it added. Add `--port <sql-port>` where the server listens on another port than 1433. Add `--password-variable <password-variable>` where the login's password is kept in another variable than `CM_WAREHOUSE_PASSWORD`.
 
-Where the file has a `warehouse` section already, the kit leaves the file as it was and says so. Change the lines under `[warehouse]` in a text editor, since TOML refuses a file that names a section twice. [Settings File](../Reference/Settings-File.md) gives each line. Add `rebuildable = true` there only where the warehouse is to be dropped and built again. See [Warehouse Rebuild](../Maintenance/Warehouse-Rebuild.md).
+Where the file has a `warehouse` section already, the kit leaves the file as it was, says so, and exits 2. Change the lines under `[warehouse]` in a text editor, since TOML refuses a file that names a section twice. [Settings File](../Reference/Settings-File.md) gives each line. Add `rebuildable = true` there only where the warehouse is to be dropped and built again. See [Warehouse Rebuild](../Maintenance/Warehouse-Rebuild.md).
 
 ### Password
 
@@ -204,7 +204,7 @@ Bash:
 cm warehouse tables plan
 ```
 
-The kit prints a line such as `<warehouse-database>: 10 dimensions, 3 facts, and the load control table in wh`, and exits 0. Where the CM database lacks a CM table a dimension reads, it shows a line for each such table and exits 1. The plan is then not ready. The script still writes the tables the plan has, but Create The Warehouse Tables and the loads refuse to run until the CM table is there. Build the CM tables first.
+The kit prints a line such as `<warehouse-database>: 10 dimensions, 14 facts, and the load control table in wh`, and exits 0. Where the CM database lacks a CM table a dimension reads, it shows a line for each such table and exits 1. The plan is then not ready. The script still writes the tables the plan has, but Create The Warehouse Tables and the loads refuse to run until the CM table is there. Build the CM tables first.
 
 ### Script
 
@@ -347,26 +347,37 @@ Build the warehouse tables again, from Plan The Warehouse Tables, after CMDB-kit
 
 ## Examples
 
-On the development computer, the warehouse of the test workspace signed in with Windows to `CM_TEST`, which has the schema `wh` already. `cm warehouse settings` printed `Added to`, the settings file, and the section. `cm warehouse tables plan` printed `CM_TEST: 10 dimensions, 14 facts, and the load control table in wh`. The check listed `describes otherwise:` lines, and `cm warehouse tables apply` printed `CM_TEST: ran 2 statements`. The check then printed `CM_TEST: ready`.
+On the development computer, CMDB-kit's system workspace names the CM database `CM`, signed in with a SQL login. `cmdb tables plan` printed `CM: 250 tables and 40 link tables in cm`, and `cmdb tables check` printed `CM: ready`. The dry run of the apply printed one comment line.
 
-The rights on another owner's schema were found one at a time. A DBA, signed in with Windows, made a SQL login for the walk and its user in `CM_TEST`, and a schema `wh116` owned by `dbo`. A copy of the workspace named that login on its `user` line and `wh116` on its `schema` line. Each command was run after each grant, and the table gives the first message each right took away.
+```text
+-- The database is ready. It has every table, key, index, and description the plan states.
+```
 
-| Granted so far | Message |
-| --- | --- |
-| None | `dim_site_system: the CM tables have no fielded_capability`, and a line for each other table |
-| `VIEW DEFINITION` on `cm` | `CREATE TABLE permission denied in database 'CM_TEST'.` |
-| `CREATE TABLE` | `The specified schema name "wh116" either does not exist or you do not have permission to use it.` |
-| `ALTER` on `wh116` | `The REFERENCES permission was denied on the object 'dim_site'` |
-| `REFERENCES` on `wh116` | None from the build, `CM_TEST: ran 409 statements`. The dimension load then gave `The SELECT permission was denied on the object 'system', database 'CM_TEST', schema 'cm'.` |
-| `SELECT` on `cm` and on `wh116` | `The INSERT permission was denied on the object 'dim_system'` |
-| `INSERT` on `wh116` | `The UPDATE permission was denied`, on `load_control` |
-| `UPDATE` on `wh116` | None. Both loads ran, and ran again with each row `unchanged` |
+`cmdb tables script --empty` printed `Wrote C:\cm\projects\cmdb-workspace\output\scripts\CM.sql: 4485 statements`. Without `--empty` it wrote the same file with `0 statements`, since the database had each table of the plan. After `cmdb backup` printed `verified`, `cmdb tables apply` printed `CM: ran 0 statements`, and the check printed `CM: ready` again.
 
-The DBA then dropped what the walk made, from the tables to the login.
+The warehouse of the workspace of the project `Proto` signs in with a SQL login to `CM_TEST`, which has the schema `wh`. Its settings file has a `warehouse` section, so `cm warehouse settings` printed the file's path and `has a warehouse section already; change its lines in a text editor`, and exited 2.
+
+```text
+CM_TEST: 10 dimensions, 14 facts, and the load control table in wh
+CM_TEST: ready
+-- The database is ready. It has every table, column, key, index, check, and description the plan states.
+```
+
+The lines are the plan's, the check's, and the dry run's. `cm warehouse tables script --empty` wrote `output\scripts\CM_TEST-wh.sql` in that workspace with 473 statements, and without `--empty` with 0. `cm warehouse tables apply` printed `CM_TEST: ran 0 statements`, and the check printed `CM_TEST: ready` again.
+
+The lead's login for the design databases, `PROTO_DESIGN` and `PROTO_DELIVERED`, is in `sysadmin`. The check query printed `1` in each database, so the grants were not needed.
 
 ## Check
 
 `cmdb tables check` prints the CM database's name and `ready`, and `cm warehouse tables check` prints `<warehouse-database>: ready`. Each exits 0. A second apply of either runs no statement.
+
+## Untested
+
+Server Certificate has not run, since the system's SQL Server asks for no encrypted connection and its settings files name no certificate. The run that proves it is the step on a computer whose SQL Server asks for one, then `cm warehouse tables check` with `--certificate` given to the settings.
+
+Rights On Another Owner's Schema has not run on the system, since it needs a login and a schema made for the run, and the system keeps one login for the kits. The run that proves it is the grants given one at a time to a new login on a schema it does not own, with the build and both loads run after each.
+
+The grants of Design Databases have not run, since the lead's login is in `sysadmin`. The run that proves them is the two statements for a login outside `sysadmin`, then the check query printing `1`, then the lead's reading of the design.
 
 ## Troubleshooting
 

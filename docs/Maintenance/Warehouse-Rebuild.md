@@ -37,7 +37,7 @@ Bash:
 cm warehouse tables drop --confirm <warehouse-database> --dry-run
 ```
 
-The kit prints a `DROP TABLE` for each of its tables the database has, the facts first, then the dimensions, then the load control table, each ended with `GO`. It drops only the tables it writes, so a table the team added to the schema stays.
+The kit prints the `SET` lines of the session's options, then a `DROP TABLE` for each of its tables the database has. The facts come first, then the dimensions, then the load control table, each ended with `GO`. It drops only the tables it writes, so a table the team added to the schema stays. The dry run, like the drop, stops with `does not mark <warehouse-database> rebuildable` where the section lacks `rebuildable = true`, and checks the name after `--confirm`.
 
 ### Tables Dropped
 
@@ -93,7 +93,7 @@ Bash:
 cm warehouse dimensions
 ```
 
-The kit prints a line for each dimension, with each row opened.
+The kit prints a line for each dimension, with the rows it opened, closed, retired, and left unchanged.
 
 ### Record Export
 
@@ -129,7 +129,7 @@ Bash:
 cm warehouse facts --from <records-folder>
 ```
 
-The kit prints a line for each fact, with each row added.
+The kit prints a line for each fact, with the rows it read, added, changed, and left unchanged. Its last lines are the iteration and area path dimensions, which the facts load fills.
 
 ## Check Of The Rebuild
 
@@ -151,9 +151,37 @@ cm warehouse facts --from <records-folder>
 
 Each dimension's line reads `0 opened, 0 closed, 0 retired`, and each fact's line `0 added, 0 changed`.
 
+## Examples
+
+On the development computer, the warehouse in `CM_TEST`, which the workspace `C:\cm\projects\proto-workspace` names, was loaded again without a drop. Its settings file has no `rebuildable` line, so the drop's dry run stopped and exited 2.
+
+```text
+The settings file does not mark CM_TEST rebuildable; the drop needs warehouse.rebuildable = true
+```
+
+In `C:\cm\projects\cm-workspace`, whose warehouse in `CM` is marked rebuildable, the dry run printed the session's `SET` lines and a `DROP TABLE` for each of the kit's tables, ending with `[wh].[load_control]`, and exited 0. With `--confirm CM_TEST` it printed `--confirm names CM_TEST, and the settings file names CM` and exited 2.
+
+In proto-workspace, `cm warehouse tables check` printed `CM_TEST: ready`. The dimensions load left each row unchanged. The record export wrote the files the warehouse reads, and the facts load added the rows of the loads since the last one.
+
+```text
+fact_work_item_transition: 94 read, 20 added, 0 changed, 74 unchanged
+fact_work_item_revision: 226 read, 77 added, 0 changed, 149 unchanged
+...
+fact_atc_measure: 9250 read, 3885 added, 0 changed, 5365 unchanged
+...
+dim_iteration: 0 opened, 0 closed, 0 retired, 10 unchanged
+dim_area_path: 0 opened, 0 closed, 0 retired, 1 unchanged
+```
+
+The second loads changed no row. Each dimension's line read `0 opened, 0 closed, 0 retired`, and each fact's line `0 added, 0 changed`.
+
 ## Check
 
 `cm warehouse tables check` prints `<warehouse-database>: ready`, and the second loads change no row.
+
+## Untested
+
+The drop and the build of the tables were not run, since they would replace the real warehouse. The run that proves them is the page from Backup on, on a warehouse marked rebuildable whose rows all come from the loads, followed by the Check Of The Rebuild.
 
 ## Troubleshooting
 

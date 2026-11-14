@@ -202,7 +202,7 @@ Read `source_function` on each `POPULATED` row. Where it is the name of a call i
 
 ## Missed Forms Run
 
-On the development computer, ATC 6.13.0 read a copy of a repository whose `atc_config.yaml` had an entry for each language of the table under Other Languages, with the patterns the table gives. Each file had a function the pattern reads, then a trace in each form the pattern misses. Each trace read the name of the function above it.
+On the development computer, ATC 6.13.0 read the clone of the repository `Proto`, in PowerShell, on a branch that stayed on the computer. Its `atc_config.yaml` had an entry for each language of the table under Other Languages, with the patterns the table gives, and each entry read the folder `other_code`. Each file had a function the pattern reads, then a trace in each form the pattern misses. Each trace read the name of the function above it.
 
 | Language | Form | Function the trace recorded |
 | --- | --- | --- |
@@ -215,4 +215,4 @@ On the development computer, ATC 6.13.0 read a copy of a repository whose `atc_c
 | FORTRAN | `recursive subroutine recursive_form(n)` | `good_f` |
 | FORTRAN | `FUNCTION UPPER_FORM()` | `good_f` |
 
-The Ada file named `forms.ads` was not read, and its trace was in no list. A VB.NET file whose one function was `Public Overloads Function` was refused with `ATCVR-SRT-0003: Missing Function or Missing Function Justification`, and the check exited 1.
+The check printed `All source code traces were validated successfully!!` and exited 0. The traces read `ORPHAN`, since no requirement file has their identifiers. The Ada file named `forms.ads` was not read, and its trace was in no list. A VB.NET file whose one function was `Public Overloads Function` was refused with `ATCVR-SRT-0003: Missing Function or Missing Function Justification`, and the check exited 1. The branch was then deleted.

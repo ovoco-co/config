@@ -463,7 +463,7 @@ A test with no result reads `UNSPECIFIED` or blank in the `Result` column, as AT
 
 ## Examples
 
-On the development computer, ATC 6.13.0 ran by hand on a copy of the repository `Proto`, with `pre_build` and `post_build`. Its implementation export gave each requirement a status. A requirement with a trace comment read `POPULATED` with its file, and the high level requirements and the specification paragraphs read `UNPOPULATED` with no file.
+On the development computer, ATC 6.13.0 ran by hand in the clone of the repository `Proto`, in PowerShell, on a branch that stayed on the computer. Its implementation export gave each requirement a status. A requirement with a trace comment read `POPULATED` with its file, and the high level requirements and the specification paragraphs read `UNPOPULATED` with no file.
 
 A trace for the paragraph `pss-3-2-1` was then added above the first function of `RangeRingView.cs`, with a justification line. The plugin's settings in `atc_config.yaml` gained the line that reads it.
 
@@ -477,14 +477,16 @@ missing_function_justification_regex: ".*/// @MissingFunctionJustification (.*).
     /// @RequirementSourceEnd pss-3-2-1
 ```
 
-ATC accepted the trace, and its export wrote the paragraph's record with the file and the justification, and no function.
+ATC accepted the trace. `atc-lab -c atc_config.yaml -i local --pipeline_id 1 metrics -t trace_metrics` wrote the paragraph's record with the file and the justification, and no function.
 
 ```text
-pss-3-2-1  POPULATED  source_code\RangeRingView.cs  function ''  justification 'The constant table meets it, and no function computes it.'
-pss-3-2-2  UNPOPULATED
+requirement_id status      source_function source_start_line
+-------------- ------      --------------- -----------------
+pss-3-2-1      POPULATED                                  14
+pss-3-2-2      UNPOPULATED                                 0
 ```
 
-The record has a file, so the kit reads `pss-3-2-1` as implemented, and the unimplemented report leaves it out.
+The record's `implementation_file` reads `RangeRingView.cs`, and its `missing_function_justification` has the line's text. The record has a file, so the kit reads `pss-3-2-1` as implemented, and the unimplemented report leaves it out. The branch was then deleted.
 
 ## Troubleshooting
 

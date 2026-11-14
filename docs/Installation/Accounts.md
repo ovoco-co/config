@@ -115,17 +115,30 @@ Each command prints the database's name. It then prints `ready`, or the statemen
 
 ## Examples
 
-On the development computer, both ways of signing in were run with the `certificate` line against a SQL Server whose certificate a test authority signed. The `warehouse` section of a workspace on Windows read like this.
+On the development computer, both kits signed in to the computer's SQL Server with the SQL login `cmdbkit`, and neither settings file had a `certificate` line. cm-kit's `warehouse` section read like this.
 
 ```toml
 [warehouse]
-server = "<sql-server>"
-cm_database = "<cm-database>"
-authentication = "windows"
-certificate = "C:/cm-test/test-authority.cer"
+server = "localhost"
+cm_database = "CM"
+authentication = "sql"
+user = "cmdbkit"
 ```
 
-`cm warehouse tables check`, run from Windows PowerShell as the signed-in Windows account, printed the database's name and the state of its tables, and exited 0. With the file of another authority on the `certificate` line, the same command exited 2 with `certificate verify failed` and the sentence that names the file and the `server` line. A SQL login with the line was run the same way, with the same two results.
+The two checks ran in the system's cm-kit workspace, with `CM_WAREHOUSE_PASSWORD` and `CMDB_PASSWORD` set. Each exited 0.
+
+```text
+PS C:\cm\projects\cm-workspace> cmdb --workspace C:\cm\projects\cmdb-workspace tables check
+CM: ready
+PS C:\cm\projects\cm-workspace> cm warehouse tables check
+CM: ready
+```
+
+With `CM_WAREHOUSE_PASSWORD` removed from the window, `cm warehouse tables check` printed `Cannot reach CM on localhost:1433: CM_WAREHOUSE_PASSWORD is not set` and exited 2. Git Bash printed the same lines.
+
+## Untested
+
+Windows sign-in and the `certificate` line have not been run on the system's computers. The system's kits sign in with a SQL login, and its SQL Server asks for no encrypted connection. A workspace whose `warehouse` and `database` sections have `authentication = "windows"`, run by a Windows account with a user in the CM database, then the two commands of Check, proves Windows Sign-In. A SQL Server whose certificate the company's authority signed, the `certificate` line naming that authority's file, then the two commands of Check, proves Company Certificate. Run once more with another authority's file, the check shows `certificate verify failed`.
 
 ## Troubleshooting
 
@@ -133,7 +146,7 @@ certificate = "C:/cm-test/test-authority.cer"
 | --- | --- | --- |
 | `Cannot reach <cm-database> on <sql-server>:<sql-port>` | The server did not answer, refused the sign-in, or has no such database | Check the `server` line and the port. Ask the DBA group whether the account or the login has a user in the database |
 | `Settings file names no warehouse.server` | cm-kit's settings file has no `warehouse` section yet | Do Warehouse Settings on [CM Database](../Configuration/CM-Database.md), then run the check again |
-| `CM_WAREHOUSE_PASSWORD is not set`, or `CMDB_PASSWORD is not set` | The section names a SQL login, and the terminal has no password for it | Set the variable. See SQL Login. |
+| `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set`, or `CMDB_PASSWORD is not set` | The section names a SQL login, and the terminal has no password for it | Set the variable. See SQL Login. |
 | `Settings file warehouse.authentication has to be sql or windows` | The `authentication` line has another value | Write `sql` or `windows` |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate, then check that the line names that file. See Company Certificate. |
 | `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is the certificate of another authority, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name |

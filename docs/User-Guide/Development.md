@@ -723,7 +723,7 @@ Under the change, name the Feature's items the script answers, such as its `Colu
 
 Have another member of the DBA group review and approve the pull request. See Review. The pull request's Reviewers list names the DBA group under Required, since the pull request changes a file under the database's folder. The approving member votes from an account other than yours. The pull request completes once that member, the team lead, and a project lead approve it, as for every pull request into the integration branch, and the branch's other policies pass, such as its build and the linked Feature.
 
-Your own approval shows under Optional, beside your name, and counts for no group. Until another member approves, the DBA group's line under Required reads `0 of 1 approvals (creator excluded)`, and the Overview page reads `required reviewers must approve`. A Complete then fails with `Required reviewers policy needs 1 approvals but it only has 0.`
+Your own approval shows under Optional, beside your name, and counts for no group. Until another member approves, the DBA group's line under Required reads `0 of 1 approvals (creator excluded)`, and the Overview page reads `required reviewers must approve`. The page offers Set auto-complete in place of Complete. A completion asked for then fails with `The pull request needs to be approved by all required reviewers before it can be completed.` or `Required reviewers policy needs 1 approvals but it only has 0.`
 
 ![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
 
@@ -741,50 +741,61 @@ The pull request's Reviewers list shows the DBA group's approval, and the pull r
 
 ## Examples
 
-On the development computer, a walk project on the evaluation server had one repository, `Walk-117`, with the integration branch `DevMaster`. Its settings file named the DBA group with the folder `db`, and `cm pipeline policies --write` made the policies.
+On the development computer, a database change went through the project `Proto` on the evaluation server, whose repository `Proto` has the integration branch `DevMaster`. The settings file of the workspace `C:\cm\projects\proto-workspace` named the DBA group with the database's two folders, and the branch had the group's policy.
 
 ```toml
 [[policies.required_reviewers]]
 group = "DBA"
-filename_patterns = ["/db/*"]
+filename_patterns = ["/Planner/database/*", "/Viewer/database/*"]
 ```
 
-Two accounts did the work. `Artist` was a member of the DBA group. `ProjectLead` was a member of the DBA group too. `ProjectLead` was also the team lead, the project lead, and the product owner, through each role's group.
+The `designs.Planner` section named the folder `Planner/database` and the design database `PROTO_DESIGN`. Two accounts did the work, and both were members of the DBA group. `Artist` was the developer, the team lead, and the product owner, through each role's group. `ProjectLead` was the team lead and the project lead.
 
-`Artist` created Feature 3683, `Record each order's region`, with the description's items, and `ProjectLead` moved it to `Approved`. `Artist` then made the branch, wrote the script, and pushed it.
+`Artist` created Feature 3752, `Keep each operator's range ring color`, with the description's items, and linked the change it serves, Feature 2121, as `Related`. As the product owner, `Artist` moved it to `Approved`. `Artist` then made the branch in the clone `C:\cm\projects\Proto` and wrote the script `Planner/database/004-add-range-ring-color.sql`, the folder's next number. The script adds `RangeRingColor`, `varchar(16)`, not null, with the default `Green` for the existing rows.
+
+The proving run ran the script in a transaction on `PROTO_DESIGN` with `sqlcmd`. The query printed `RangeRingColor` before the rollback, and found no such column after it.
 
 ```text
-$ git checkout -b dba-3683-region origin/DevMaster
-Switched to a new branch 'dba-3683-region'
-branch 'dba-3683-region' set up to track 'origin/DevMaster'.
-$ git commit -m "Add the Region column to Orders"
-[dba-3683-region 3efcda2] Add the Region column to Orders
- 1 file changed, 1 insertion(+)
- create mode 100644 db/001-add-region.sql
-$ git push -u origin dba-3683-region
- * [new branch]      dba-3683-region -> dba-3683-region
-branch 'dba-3683-region' set up to track 'origin/dba-3683-region'.
+PS C:\cm\projects\Proto> git checkout -b dba-3752-ring-color origin/DevMaster
+Switched to a new branch 'dba-3752-ring-color'
+branch 'dba-3752-ring-color' set up to track 'origin/DevMaster'.
+PS C:\cm\projects\Proto> git add Planner/database
+PS C:\cm\projects\Proto> git commit -m "Add the RangeRingColor column to OperatorDisplayPreference"
+validate requirements....................................................Passed
+validate test cases......................................................Passed
+validate test procedures.................................................Passed
+validate source code traces..............................................Passed
+validate design elements.................................................Passed
+[dba-3752-ring-color b620df5] Add the RangeRingColor column to OperatorDisplayPreference
+ 1 file changed, 6 insertions(+)
+ create mode 100644 Planner/database/004-add-range-ring-color.sql
+PS C:\cm\projects\Proto> git push -u origin dba-3752-ring-color
+ * [new branch]      dba-3752-ring-color -> dba-3752-ring-color
 ```
 
-The script's file had the one line `ALTER TABLE dbo.Orders ADD Region varchar(8) NULL;`. The walk project had no design database, so the proving run under Proof Of The Script was not part of the walk.
+The repository has ATC's commit check, so the commit needed ATC's commands on the path. The first commit, made in a terminal without them, stopped with `Executable atc-lab not found` on each check. See Developer Computers on [ATC](../Configuration/ATC.md).
 
-`Artist` opened pull request 1452 into `DevMaster`, linked to Feature 3683, with the definition of done filled. The server added the DBA group, the team lead group, and the project lead group under Required. `Artist` approved the pull request, and the DBA group's policy still waited. A Complete was refused.
+`Artist` opened pull request 1490 into `DevMaster`, linked to Feature 3752, with the definition of done filled. The server added the DBA group, the team lead group, and the project lead group under Required. `Artist` approved the pull request. The DBA group's policy and the team lead group's policy still waited, each at `0 of 1 approvals (creator excluded)`.
+
+![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
+
+The page offered Set auto-complete in place of Complete. A completion asked of the server then was refused.
 
 ```text
-Required reviewers policy needs 1 approvals but it only has 0.
+The pull request needs to be approved by all required reviewers before it can be completed.
 ```
 
-`ProjectLead` approved. Each policy then read approved, and `Artist` completed the pull request as a squash. The one vote counted for the three groups.
+`ProjectLead` approved. The one vote counted for the DBA group, the team lead group, and the project lead group. Each policy then read approved, and the pull request completed as a squash, as commit `c632d246` on `DevMaster`. `Artist` applied the script to `PROTO_DESIGN` and wrote a comment on the Feature that names the database, the script, and the commit.
 
-The first try of the walk made the policies with an earlier kit, which left the server's option `Allow requestors to approve their own changes` selected on each required reviewer policy. There the DBA group's policy read approved after `Artist`'s own vote. With the kit on this page, `cm pipeline policies` read each such policy `different`.
+The DBA group's policy on `DevMaster` has `Allow requestors to approve their own changes` cleared, and `cm pipeline policies` reads it `present`.
+
+The required reviewer policies of the project `CM-System` were made with the option selected, and `cm pipeline policies` read each `different`.
 
 ```text
-Walk-117    Required reviewers DBA                    different  creatorVoteCounts true on the server, false in the settings file
+CM-System         Required reviewers Team Leads              different  creatorVoteCounts true on the server, false in the settings file
 ```
 
-The option was cleared on the policy's page, and the check read each `present`. The Troubleshooting table has the steps.
-
-![The Edit reviewer policy panel of the DBA group, with the folder /db/* and Allow requestors to approve their own changes cleared](../../src/setup/examples/screenshots/reviewer-policy-with-the-authors-vote-not-counted.png)
+The option was cleared on each, and the check read each `present` and exited 0. The Troubleshooting table has the steps.
 
 ## Troubleshooting
 

@@ -27,7 +27,7 @@ Bash:
 cmdb backup
 ```
 
-The command prints `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of CMDB-kit's settings file names, or the server's default backup folder. Keep the printed path and the time with your records, since your computer may not read that folder.
+The command prints the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of CMDB-kit's settings file names, or the server's default backup folder. Keep the printed path and the time with your records, since your computer may not read that folder.
 
 ### Alpha
 
@@ -348,6 +348,44 @@ Run the loads and load your sheets, so the store has what changed since the copy
 
 The kit numbers a transfer and a receipt by counting the ones the store has. After an older store is put back, the next one gets a number given out before the loss. Where the store is older than a manifest under `output/transfers`, the next transfer request stops, and its message names the manifest that is there already. Restore a later copy, or move that manifest away once you are sure of what it is. Copy the store after each transfer request and receipt, so the store you put back has them all.
 
+## Examples
+
+On the development computer, the system's two cm-kit workspaces were backed up in Windows PowerShell. They were `C:\cm\projects\cm-workspace` and `C:\cm\projects\proto-workspace`. The backup folder of the day was `C:\cm\backups\2026-11-14`, with a folder for each workspace in it. Both workspaces name the same evidence store, `C:\cm\evidence`, so one copy of it went into `C:\cm\backups\2026-11-14\atc-evidence-store`.
+
+`cmdb backup`, run in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`, backed up the CM database.
+
+```text
+CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T155847.bak, verified
+```
+
+Each workspace had an `evidence` folder and a `reports` folder, and neither had a `transfers` folder. So the file comparison compared the evidence files alone. The store comparison and the file comparison printed no line for either workspace.
+
+For the ATC check, the check folder of each workspace was a folder in the backup folder, such as `C:\cm\backups\2026-11-14\check-cm-workspace`. Its `settings.toml` named the copied store.
+
+```text
+evidence_store = "C:/cm/backups/2026-11-14/atc-evidence-store"
+```
+
+`cm --workspace C:\cm\backups\2026-11-14\check-cm-workspace pipeline runs --verify` listed the system's 55 runs and exited 0. Each row read `intact`. The first rows were these.
+
+```text
+Stored at             Repository     Build  Branch             Commit    Result  ATC version     Files  Evidence
+2026-11-11T22:53:00Z  CM-System      1838   DevMaster          a10c28fc  passed  6.13.0+local.2  31     intact
+2026-11-11T22:50:20Z  Route-Planner  1835   Route-Planner-Dev  ebb25604  passed  6.13.0+local.2  30     intact
+2026-11-11T22:49:06Z  CM-System      1834   pull request 1329  506806fc  passed  6.13.0+local.2  31     intact
+```
+
+The second workspace's check listed its 42 runs, each `intact`. The check folders were deleted after the check.
+
+Later that day the file comparison was run again in Git Bash. In the meantime a transfer request had written a manifest in the system's workspace, so `diff` showed it as a file the backup lacks, and exited 1.
+
+```text
+31d30
+< fefa85b448ee2ff387133de773ed2b7227b61cd8a43cec4f4cef9b1e4debcdd3 *transfers/transfer-north-1.json
+```
+
+The second workspace's comparison showed no line.
+
 ## Check
 
 `cmdb backup` printed `verified`, or the DBA group gave the time of their backup. The store comparison and the file comparison print no line, and the ATC check reads each run `intact`.
@@ -355,6 +393,16 @@ The kit numbers a transfer and a receipt by counting the ones the store has. Aft
 Keep your sheets where you keep your controlled files, since the kit does not write them. Copy a delivery bundle that has been given to a receiver, since a bundle built again takes the place of the first on record.
 
 `cm record status` prints the row counts, each ATC run reads `intact`, and a load runs to its report. After the loads, the branch list reads as it did before the loss, apart from the decisions recorded again.
+
+## Untested
+
+These parts have not been run on the system's workspaces. A run that proves them puts a backup back over a workspace that is not in use, then follows Restore Check.
+
+- Restore, cm-kit Store, and ATC Evidence Store put a copy over the workspace's store and the evidence store. They would replace the real store.
+- Another Folder makes a second copy of a workspace to work in. The system keeps one workspace for each network, so no second copy was made.
+- Restore Check follows a restore. Its `record status` and `pipeline runs --verify` ran on the system's workspaces, with the same counts and runs as the copies. Its load after a restore has not run.
+- The Bash blocks of File Copies, and the Bash blocks of Store Copy and ATC Store Copy. Their PowerShell blocks ran, and so did the Bash block of the file comparison.
+- Alpha's database backup, which the DBA group takes.
 
 ## Troubleshooting
 
@@ -366,7 +414,6 @@ Keep your sheets where you keep your controlled files, since the kit does not wr
 | `Cannot bind argument to parameter`, then `because it is null`, from `Compare-Object` | One of the two `output` folders has no file under `evidence` or `transfers` | Where the workspace has neither folder, leave the check out. Where the backup has neither, copy the two folders again |
 | `No folder:`, then a path that ends `atc-evidence-store` | The check folder's `evidence_store` line names a folder that is not there | Correct the path, or copy the evidence store to the backup |
 | `is not valid TOML: Unescaped`, then a backslash | The `evidence_store` path has backslashes inside double quotation marks | Write the path with forward slashes |
-| `record.db is in use by another run` | A kit command is still running in the workspace | Wait for it to end, and copy again |
 | `record.db is not a record store` | The copy was cut short | Copy the file again from the backup |
 | A manifest's path, then `is there already` | The store was put back from a copy older than that manifest | Restore a later copy of the store, or move the manifest away |
 | `No folder:`, then the path of the first evidence store | The new folder's `evidence_store` line still names the first store, which this computer cannot open | Copy the backup's store into the new folder and change the line. See Restore. |

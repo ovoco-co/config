@@ -181,21 +181,11 @@ The pipeline names the pool on its `pool` line. See [Pipelines](Pipelines.md). A
 
 ## Examples
 
-On the development computer, a second agent was set up beside the system's, in a pool of its own, `Walk-116 agents`, made with Add pool in the project `Walk-116`. The server's dialog Get the agent did not finish loading. The server's own list of agent packages named version 2.213.2, at an address that no longer answers. The package was version 4.275.0 from that release's address, the one the system's agent runs, and its hash matched the release notes.
+On the development computer, the system's agent is in the pool `Windows`, in the folder `C:\cm\agent`, and runs in a window of its own. See Agent Run By Hand. The pool `Linux` has an agent that is switched off, and the pipelines name the pool `Windows`.
 
-The package was extracted into `C:\cm-test\walk-116\agent` with the PowerShell block of Extraction, and the agent was configured to run by hand.
+Agents In Place was read for that pool. The project's Agent pools page listed `Default` and `Windows`. The Add pool form showed New and Existing under Pool to link, a Name box, a Description box, and Grant access permission to all pipelines. It asked for no pool type. The form was closed without Create, since the pool was in place.
 
-```text
->> Register Agent:
-Scanning for tool capabilities.
-Connecting to the server.
-Successfully added the agent
-Testing agent connection.
-2026-11-13 14:34:37Z: Settings Saved.
-Error reported in diagnostic logs. Please examine the log for more details.
-```
-
-The newest file under `_diag` named `CustomerIntelligence/Events is not authorized`, and ended `Agent configuration completed successfully - AgentId: 10, AgentName: 'WALK116', Pool: 'Walk-116 agents'`. `run.cmd` printed `Listening for Jobs`. Check's PowerShell commands then listed the pool and the agent.
+Service Check's PowerShell command listed no service, since the agent runs in a window of its own. The agent's own process was `C:\cm\agent\bin\Agent.Listener.exe run`. Check's PowerShell commands listed the pools and the agent, with the computer's name in place of `<agent-name>`.
 
 ```text
 id name
@@ -203,14 +193,13 @@ id name
  1 Default
  3 Windows
  4 Linux
- 5 Walk-116 agents
 
-name    status enabled version
-----    ------ ------- -------
-WALK116 online    True 4.275.0
+name         status enabled version
+----         ------ ------- -------
+<agent-name> online    True 4.275.0
 ```
 
-`sbom-tool-win-x64.exe` from the arrival folder went into the agent's `_work\_tool` folder as `sbom-tool.exe`, and `sbom-tool.exe version` printed `4.1.5`.
+Check's Bash commands in Git Bash showed the same agent as one line of JSON, which began `{"count":1,"value":[`. The agent's `_work\_tool` folder had `sbom-tool.exe`.
 
 ## Check
 
@@ -238,7 +227,13 @@ PowerShell prints a row for each agent, with `status` reading `online`, `enabled
 
 ## Untested
 
-Service Setup and Service Check have not run from this page. The agents of the walk ran by hand. A service needs a PowerShell window run as administrator and the service account's password at the prompt, and the walk used neither. The run that proves them is Service Setup in a window run as administrator on a computer with no agent, then Service Check, then a build whose load signs in to the CM database as the service account.
+Service Setup has not run from this page. It needs a PowerShell window run as administrator and the service account's password, and it installs a service for the whole computer. The run that proves it is Service Setup in a window run as administrator on a computer with no agent, then Service Check, then a build whose load signs in to the CM database as the service account.
+
+New Pool's Create, Download, Extraction, and Agent Run By Hand have not run on the system. Each makes a second pool or a second agent, and the system has one of each. The run that proves them is the four steps on a new agent computer, then Check with the new agent online.
+
+SBOM Tool has not run on the system, since the agent's tools folder has the tool already. The run that proves it is the copy on an agent with no `_work\_tool` folder, then a media build whose log has no line `SBOM Tool install was not found`.
+
+Retired Agent has not run, since no agent takes another's place. The run that proves it is a build on a new agent, then the other agent turned off and removed.
 
 ## Troubleshooting
 

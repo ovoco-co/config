@@ -58,21 +58,21 @@ The command prints no line where no setting names an index. A line that starts `
 
 Do this on Alpha.
 
-A kit's wheel names the packages the kit needs, and each of those names the packages it needs in turn. Download them from the wheel itself, so the folder gets the packages this version of the kit names. The command reads the kit's wheel in the folder and saves each package's wheel beside it. `--only-binary=:all:` takes wheels alone, since a source package would need a compiler on the computer that installs it.
+A kit's wheel names the packages the kit needs, and each of those names the packages it needs in turn. Download them from the wheel itself, so the folder gets the packages this version of the kit names. The command reads the kit's wheel in the folder and saves each package's wheel beside it. `<version>` is the version in the name of the kit's wheel you install, such as `0.4.0`. A folder keeps the wheels of earlier versions after an upgrade, and the command takes one wheel alone. `--only-binary=:all:` takes wheels alone, since a source package would need a compiler on the computer that installs it.
 
 PowerShell:
 
 ```powershell
-py -m pip download --only-binary=:all: --dest <wheel-folder> (Get-ChildItem <wheel-folder>\cm_kit-*.whl).FullName
+py -m pip download --only-binary=:all: --dest <wheel-folder> <wheel-folder>\cm_kit-<version>-py3-none-any.whl
 ```
 
 Bash:
 
 ```bash
-py -m pip download --only-binary=:all: --dest <wheel-folder> <wheel-folder>/cm_kit-*.whl
+py -m pip download --only-binary=:all: --dest <wheel-folder> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
 ```
 
-The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit pyOpenSSL cryptography cffi pycparser python-tds`. The command prints `File was already downloaded` for a wheel the folder had. For CMDB-kit, give `<cmdb-wheel-folder>` and `cmdb_kit-*.whl`. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
+The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit pyOpenSSL cryptography cffi pycparser python-tds`. The command prints `File was already downloaded` for a wheel the folder had. For CMDB-kit, give `<cmdb-wheel-folder>` and `cmdb_kit-<version>-py3-none-any.whl`. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
 
 ### Index Of Its Own
 
@@ -81,13 +81,13 @@ Where Alpha reaches an index of its own, add `--index-url <index-address>` to th
 PowerShell:
 
 ```powershell
-py -m pip download --only-binary=:all: --dest <wheel-folder> --index-url <index-address> --cert <certificate-file> (Get-ChildItem <wheel-folder>\cm_kit-*.whl).FullName
+py -m pip download --only-binary=:all: --dest <wheel-folder> --index-url <index-address> --cert <certificate-file> <wheel-folder>\cm_kit-<version>-py3-none-any.whl
 ```
 
 Bash:
 
 ```bash
-py -m pip download --only-binary=:all: --dest <wheel-folder> --index-url <index-address> --cert <certificate-file> <wheel-folder>/cm_kit-*.whl
+py -m pip download --only-binary=:all: --dest <wheel-folder> --index-url <index-address> --cert <certificate-file> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
 ```
 
 The first line is `Looking in indexes:` and the index's address. Each package's line starts `Downloading` and the index's address, and the last line starts `Successfully downloaded`. Leave `--cert` out where Windows trusts the index already. With `--cert`, `pip` trusts that authority alone, so name no other server in the same command.
@@ -140,48 +140,54 @@ The last line starts `Would install` where the folder serves that version. A fol
 
 ## Examples
 
-On the development computer, an index of its own was a folder of the five wheels cm-kit 0.4.0 needs, served at `https://127.0.0.1:8443/simple/`. A test authority made for the walk signed the index's certificate, and Windows did not trust that authority. The proxy variables named an address where no proxy answers, so the computer reached that index and no other. A download from the Python project's index then failed at once.
+On the development computer, the system's wheel folders kept the wheels of each version of the kits the system installed. `Get-ChildItem C:\cm\kits\cm-wheels -Name` listed four of cm-kit's.
 
 ```text
-WARNING: Retrying (Retry(total=0, ...)) after connection broken by 'ProxyError('Cannot connect to proxy.', ...
-ERROR: Could not find a version that satisfies the requirement pycparser (from versions: none)
-ERROR: No matching distribution found for pycparser
+cffi-2.1.1-cp314-cp314-win_amd64.whl
+cm_kit-0.1.0-py3-none-any.whl
+cm_kit-0.2.0-py3-none-any.whl
+cm_kit-0.2.1-py3-none-any.whl
+cm_kit-0.4.0-py3-none-any.whl
+cryptography-50.0.2-cp311-abi3-win_amd64.whl
+pycparser-3.12-py3-none-any.whl
+pyopenssl-26.4.0-py3-none-any.whl
+python_tds-1.17.1-py3-none-any.whl
 ```
 
-The wheel folder `C:\cm-test\walk-116\alpha\kits\cm-wheels` had the kit's wheel alone. The download of Index Of Its Own without `--cert` was refused, since Windows did not trust the authority. `pip` tried five times before it gave up.
+`py -m pip config list` printed no line. The download of Dependencies, given the four wheels by `cm_kit-*.whl`, stopped at once.
 
 ```text
-Looking in indexes: https://127.0.0.1:8443/simple/
-WARNING: Retrying (Retry(total=4, ...)) after connection broken by 'SSLError(SSLCertVerificationError('A certificate chain processed, but terminated in a root certificate which is not trusted by the trust provider. ...
-Could not fetch URL https://127.0.0.1:8443/simple/python-tds/: There was a problem confirming the ssl certificate: ...
-ERROR: Could not find a version that satisfies the requirement python-tds (from cm-kit) (from versions: none)
-ERROR: No matching distribution found for python-tds
+ERROR: Cannot install cm-kit 0.1.0 (from C:\cm\kits\cm-wheels\cm_kit-0.1.0-py3-none-any.whl) and cm-kit 0.2.0 (from C:\cm\kits\cm-wheels\cm_kit-0.2.0-py3-none-any.whl) because these package versions have conflicting dependencies.
+ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics/dependency-resolution/#dealing-with-dependency-conflicts
 ```
 
-With `--cert` and the authority's file, the same command saved each wheel from the index.
+Given `cm_kit-0.4.0-py3-none-any.whl` alone, it read the folder and saved no file, since the folder had each wheel.
 
 ```text
-Looking in indexes: https://127.0.0.1:8443/simple/
-Processing c:\cm-test\walk-116\alpha\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
-  File was already downloaded c:\cm-test\walk-116\alpha\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+Processing c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+  File was already downloaded c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
 Collecting python-tds (from cm-kit==0.4.0)
-  Downloading https://127.0.0.1:8443/files/python_tds-1.17.1-py3-none-any.whl (86 kB)
+  File was already downloaded c:\cm\kits\cm-wheels\python_tds-1.17.1-py3-none-any.whl
 ...
 Successfully downloaded cm-kit pyOpenSSL cryptography cffi pycparser python-tds
 ```
 
-Folder Check then ran with the same proxy variables, for that folder and for the system's CMDB-kit folder. Each ended with `Would install`, and the check at `--python-version 3.14` did too.
+Folder Check ended with `Would install` for both folders, and the check at `--python-version 3.14` did too. The check at `--python-version 3.12` ended with `No matching distribution found for cffi>=2.0.0`, since the folder's `cffi` wheel is for Python 3.14 alone.
 
 ```text
 Would install cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 Would install cffi-2.1.1 cmdb-kit-0.3.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
 
-The same download and check in Git Bash gave the same last lines. `py -m pip config list` printed no line. With `PIP_INDEX_URL` and `PIP_CERT` set, it printed `:env:.cert=` and `:env:.index-url=` with their values.
+The same download and checks in Git Bash gave the same last lines.
 
 ## Check
 
 `pip install --dry-run` with `--no-index` ends with `Would install` for cm-kit's folder and for CMDB-kit's folder, on Alpha. The same check ends with `Would install` at Bravo's Python version for each folder a transfer moves.
+
+## Untested
+
+Index Of Its Own has not run on the system's computers, since the system's network has no package index of its own. An index of its own at an `https` address signed by the company's authority, the download without `--cert`, then with it, proves the section, with the lines `pip config list` shows for `PIP_INDEX_URL` and `PIP_CERT`.
 
 ## Troubleshooting
 
@@ -192,5 +198,6 @@ The same download and check in Git Bash gave the same last lines. `py -m pip con
 | `Could not find a version that satisfies the requirement`, from a download | The computer reaches no package index, or the index lacks the package | Add `--index-url <index-address>`, or ask the person who runs the index for the package |
 | `There was a problem confirming the ssl certificate`, then `terminated in a root certificate which is not trusted` | Windows lacks the authority that signed the index's certificate | Add `--cert <certificate-file>`. See Index Of Its Own |
 | `ProxyError('Cannot connect to proxy.'`, then `No matching distribution found` | The proxy variables name a proxy that does not answer, or the index is out of reach | Correct `HTTPS_PROXY`, or set `NO_PROXY` to the index's server. See Proxy on [Server Connection](../Troubleshooting/Server-Connection.md) |
+| `Cannot install cm-kit`, then two versions, then `conflicting dependencies`, and `ResolutionImpossible`, from a download | The command named more than one of the kit's wheels, as `cm_kit-*.whl` does in a folder that keeps earlier versions | Name the one wheel, with its version |
 | `WARNING: Location`, then the folder, then `is ignored` | The folder after `--find-links` is mistyped, or Kits has not built it yet | Correct the folder in the command, or build the folder. See [Kits](Kits.md). |
 | `Cannot find path`, or `No such file or directory`, from the list | The folder is mistyped, or Kits has not built it yet | Correct the folder, or build it. See [Kits](Kits.md). |

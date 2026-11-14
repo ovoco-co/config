@@ -448,11 +448,11 @@ To see whether results reach your procedures, look in these places.
 
 Ask the pipeline engineer where the build keeps its results file, and the configuration management lead for the test trace.
 
-In a stored run on the development computer, a procedure in a `.tpw.json` file named `RingCountStopsAtTen`, for the test method of that name, had its result tied. The build wrote the results file in the JUnit format, and the test trace of the release read the requirement `verified`, with `PASS` and the build's number on each sub-case's row.
+In a run build 2108 of the repository `Proto` stored in the system's evidence store on the development computer, a procedure in a `.tpw.json` file named `RingCountStopsAtTen`, for the test method of that name, had its result tied. The build wrote the results file in the JUnit format, and the test trace of the release read the requirement `verified`, with `PASS` and the build's number on each sub-case's row.
 
 ```text
 Requirement       Type  State     By hand  Test case        Procedure            Sub-case             Result  Build
-DLN-1042-LLR-117  LLR   verified           DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2018
+DLN-1042-LLR-117  LLR   verified           DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2108
 ```
 
 ## Test Procedure Files

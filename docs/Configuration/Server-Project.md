@@ -122,7 +122,7 @@ A new project's Contributors, Build Administrators, Project Administrators, and 
 
 The page lists the groups and the people on the left. Select the holder the row names. The holder's permissions show on the right, each with a list beside it that reads Allow, Deny, or Not set. Choose Not set in the list beside the permission. The page saves the choice at once, and has no Save button.
 
-![The All Repositories Security page, with Contributors selected on the left and Create tag set to Not set on the right, a green mark beside it once saved](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
+![The All Repositories Security page, with Contributors selected on the left and Create tag at Not set on the right](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
 
 Leave the bin icon beside the holder's name alone. It takes away each permission the holder has on that page, `Read` among them. Where you selected it by mistake, run `cm project setup --write`, which gives back the permissions the kit checks.
 
@@ -422,49 +422,80 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 
 ## Examples
 
-On the development computer, the project `Walk-116` was made on an inherited process of its own, `Walk-116 process`, with one repository and the integration branch `DevMaster`. The settings file was the test workspace's. The first `cm project setup` named the process and its one project, and read the rights a new project has.
+On the development computer, the system's project is `CM-System`, on an inherited process of its own, `CM-System process`, with four repositories. The settings file is the system workspace's, and names the integration branch of each repository, its pull request pipeline, and three reviewer groups. `cm project setup` named the process and its one project, and read each row `present`.
 
 ```text
-Process Walk-116 process, on the projects Walk-116
-Feature  State Approved    absent
-Feature  Rule on Approved  absent   make the group [Walk-116]\Product Owners first
-Product Owners            Group                   absent  the kit makes it
-Walk-116    Contributors                                Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
-Walk-116    Build Administrators                        Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
-Walk-116    Project Administrators                      Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
-Walk-116    Walk-116 Build Service (DefaultCollection)  Create tag                   different  set it to Not set on All Repositories, where the project's level gives it
-Walk-116    Artist                                      Force push                   different  set it to Not set on the repository, which gives it
+Process CM-System process, on the projects CM-System
+Type     Item                                   Result   Detail
+Feature  Work item type                         present
+Feature  State Approved                         present
+Feature  Field Custom.ChangeRequestNumber       present
+Feature  Rule on Approved                       present
+
+Groups
+Group                     Item                    Result   Detail
+Product Owners            Group                   present
+Product Owners            Member of Contributors  present
+
+Repository permissions
+Repository        Holder                                       Permission                   Result   Detail
+CM-System         Build Engineers                              Create tag                   present
+CM-System         CM-System Build Service (DefaultCollection)  Contribute to pull requests  present
 ```
 
-`cm project setup --write` read `added` on each row that read `absent`. The groups came first, then the rules that name the product owners' group. The four `Create tag` rights were set to Not set on All Repositories, and `Force push` on the repository's own Security tab. The next reading showed both tag groups' `Create tag` as `absent`, and a second `--write` added them. The reading after it exited 0.
+The example has a few of the rows. The command exited 0. `cm project setup --write` then read each row `present` again, made no change on the server, and exited 0. No row read `held`, so no holder other than a Project Collection Administrator had a bypass right. The project `Proto`, on the process `Agile Enhanced`, read the same.
 
-The settings file then named the pipeline `Walk-116 pull request build`, which did not exist yet, and a `required_reviewers` section for each of the two lead groups. `cm pipeline policies --write` added the reviewer and linking policies on `DevMaster`, and left the build's row `absent`.
+The All Repositories Security page of the project showed Contributors with Create tag at Not set, which the tag groups' rows need.
+
+![The All Repositories Security page of CM-System, with Contributors selected on the left and Create tag at Not set on the right](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
+
+`cm pipeline policies` read each policy of the four integration branches `present`, and exited 0. Its first rows were the system repository's.
 
 ```text
-Walk-116    Minimum number of reviewers        added
-Walk-116    Work item linking                  added
-Walk-116    Build Walk-116 pull request build  absent  make the pipeline Walk-116 pull request build first
-Walk-116    Required reviewers Team Leads      added
-Walk-116    Required reviewers Project Leads   added
-Walk-116    Gate step                          absent  no pipeline Walk-116 pull request build
+As of 2026-11-14T16:02:53Z (server read)
+Repository        Policy                                     Result   Detail
+CM-System         Minimum number of reviewers                present
+CM-System         Work item linking                          present
+CM-System         Build CM-System ATC build                  present
+CM-System         Required reviewers Team Leads              present
+CM-System         Required reviewers Project Leads           present
+CM-System         Required reviewers Chief Engineers         present
+CM-System         Gate step                                  present  CM-System ATC build, /azure-pipelines-atc-windows.yml
+Data-Viewer       Gate step                                  present  Data-Viewer pull request build, /cm-pipeline.yml
+Evidence: C:\cm\projects\cm-workspace\output\evidence\policies-20261114-160253.json
 ```
 
-The branch's policies page then showed the policies the kit added.
+`cm pipeline policies --write` then read each row `present` again, added no policy, and exited 0. The branch policies page of `DevMaster` showed the two policies of the `policies` section.
 
 ![The Branch Policies of DevMaster, with Require a minimum number of reviewers on at 1 and Check for linked work items on and required](../../src/setup/examples/screenshots/integration-branch-policies-added-by-the-kit.png)
 
-The increment `PI 26.6` was made with the PowerShell commands of Increment and Sprints. It runs 2026-11-09 to 2026-12-04, with two sprints of two weeks. Sprint 2 of another increment was made with the Bash command. Two Features were planned into `PI 26.6` with three stories under them. The first warehouse facts load was then read by `cm status commitment --pi "PI 26.6"`.
+The increment `PI 26.4` had three sprints. Sprint 4 and Sprint 6 were added with the PowerShell commands of Sprints, and Sprint 5 with the Bash command in Git Bash. The increment `PI 27.2`, whose first day is 2027-04-26 and last day 2027-07-16, and its Sprint 1 were made with the PowerShell commands of Increment and Sprints.
 
 ```text
-Increment commitment for PI 26.6, iteration Walk-116\PI 26.6, 2026-11-09 to 2026-11-13, all areas, from the facts load of 2026-11-13T14:29:59Z
-Committed: 2 Features of category ER or DR that name PI 26.6 at the end of 2026-11-13
-Points planned                0       The story points of the committed Features' children, not Removed, at the end of 2026-11-09
-Points now                    10      The story points of the committed Features' children, not Removed, at the end of 2026-11-13
-Points done                   3       The points of those children in a Completed state at the end of 2026-11-13
-Increment changed after the first day: 3688, 3689
+\CM-System\Iteration\PI 27.2
+\CM-System\Iteration\PI 27.2\Sprint 1
+\CM-System\Iteration\PI 26.4\Sprint 4
 ```
 
-The Features were planned after the increment's first day, so the points planned read 0 and both Features show on the last line. For an increment whose first day is after the last facts load, the command exits 2 with `The warehouse's last facts load`, the time, `is before`, and the first day.
+Bash showed Sprint 5 as one line of JSON that began `{"id":450,"identifier":`. Days On The Server in PowerShell then read the six sprints.
+
+```text
+name     start                finish
+----     -----                ------
+Sprint 1 2026-11-09T00:00:00Z 2026-11-20T00:00:00Z
+Sprint 2 2026-11-23T00:00:00Z 2026-12-04T00:00:00Z
+Sprint 3 2026-12-07T00:00:00Z 2026-12-18T00:00:00Z
+Sprint 4 2026-12-21T00:00:00Z 2027-01-01T00:00:00Z
+Sprint 5 2027-01-04T00:00:00Z 2027-01-15T00:00:00Z
+Sprint 6 2027-01-18T00:00:00Z 2027-01-29T00:00:00Z
+```
+
+`cm record fields Feature` listed Planned Program Increment, `Custom.PlannedProgramIncrement`. The work item load after the iterations read 41 of them. Another load had run in the workspace in between, so the store had the new iterations already, and the `New:` line counted none.
+
+```text
+Read: Feature 45, User Story 44, Bug 10, iteration 41, work_item_field 2
+New: work_item 0, work_item_state 0, iteration 0, work_item_field 0
+```
 
 ## Check
 
@@ -491,7 +522,13 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 
 The scopes of a token narrower than full access have not run from this page. Each run used a token with full access, and making a token is the CM Lead's alone. The runs that prove them are `cm project setup --write` with a token that has the scopes of Before You Begin alone, and `cm pipeline policies` and the iteration commands with a token of Code (Read) and Build (Read). Where the server refuses one, the scope it lacks is the one the refused call needs.
 
-The Iterations page under Boards, then Project configuration, has not shown the iterations. It stayed empty in a browser that a script drove, with no error, and so did the project's Security page. The run that proves it is a person's browser on that page after Increment and Sprints, with the increment and its sprints and their days in the list.
+Project Changes, Permissions, and Missing Policies have not run on a project that lacks what they add. The system's projects read each row `present`, so the runs with `--write` made no change and took no right away. Making a project for the run is not done on the system. The run that proves them is the page from Project Reading on a new project, with each `absent` row reading `added` and each `different` row set to Not set.
+
+Members, and the Iterations page under Boards, then Project configuration, have not been seen in a browser. The project's Security page and the Iterations page stayed empty in a browser that a script drove, with no error. The run that proves them is a person's browser on those pages.
+
+The first two steps of Check have not run. The second account of the evaluation server is in Product Owners, and the server let it move a Feature into the approved state. The run that proves them is an account outside Product Owners whose save of the approved state the server refuses, and a team lead's approval of another person's pull request.
+
+Wiki has not run. It needs a repository of the project with the manual in it, and the system's projects have none. The run that proves it is the manual pushed to a repository of the project, then Publish code as wiki with the folder `/docs`, and the wiki opening on Manual.
 
 ## Troubleshooting
 

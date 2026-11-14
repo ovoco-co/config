@@ -64,12 +64,12 @@ Each section starts with its name and a colon, and lists one line per item. A li
 | Filled | Each value the move set on related records | No step |
 | Spelled | Each reference rewritten to the spelling of the record it names | No step |
 | Folded | Each record that became a value of another, such as a waived control in its waiver | No step |
-
-A value with no attribute of its own in the new type goes into the record's description with a label, such as `Network level: Classified.` So look in a record's description for a value its new type has no line for. A list value the Mapped section names as `no value` is the one kind of value the move does not keep.
 | Kept | Each type, attribute, or list value your model has and the new model lacks, kept as it was | Keep it where you need it. Where the new model has a type or value for the same thing, change the records to it after the move |
 | Left out | Each earlier type whose records the new model does not keep, with the reason | No step. The reason names the record that now states it |
 | Differs | Each value a record states differently from the record it was joined to | Decide which is right, and change that record after the move |
 | Not placed | Each record or value the move has no place for | Fix the earlier record, then run the dry run again |
+
+A value with no attribute of its own in the new type goes into the record's description with a label, such as `Network level: Classified.` So look in a record's description for a value its new type has no line for. A list value the Mapped section names as `no value` is the one kind of value the move does not keep.
 
 Where the report has a Not placed section, the last line is `Moved nothing` and the count. Fix each line in the current data files, and run the dry run again, until the report has no Not placed section.
 
@@ -189,9 +189,28 @@ cm warehouse dimensions
 
 The check lists what the warehouse lacks, each line starting `lacks:`, `describes otherwise:`, or `replaces:`, and a line ending `is not a table the plan states` for each earlier dimension, such as `dim_product`, and exits 1. The apply adds the new dimensions, such as `dim_system` and `dim_information`, and the new columns, and deletes no row. The dimension load opens a row for each record that changed, and closes its earlier row. The earlier dimensions stay, and no load writes to them again. Point each dashboard that reads one at the new dimension, then drop it.
 
+## Examples
+
+On the development computer, the system's CMDB-kit workspace, `C:\cm\projects\cmdb-workspace`, was on the UAF model already. The dry run of the move, with the installed kit's model, stopped before any report, since the workspace's model has none of the earlier types the map names. It exited 2, and made no folder.
+
+```text
+PS C:\cm\projects\cmdb-workspace> cmdb records move C:\cm\env\cmdb-env\share\cmdb-kit\schema\uaf --out model-uaf --dry-run
+The map names what the models lack: Person: the old model has no such type; Organization: the old model has no such type; ...
+```
+
+`cmdb model check` then printed `no fault`, and `cmdb records check` printed `2531 records, no finding`.
+
 ## Check
 
 `cmdb tables check` prints `ready`, and `cmdb records load --dry-run` prints `Would change:` and the database's name with `no change`. `cm warehouse dimensions --dry-run` opens and closes no row. `cm warehouse tables check` lists only the earlier dimensions not yet dropped, and prints `ready` once they are dropped.
+
+## Untested
+
+The system's records on the development computer are on the UAF model already, so the move has no earlier records to read there. These steps were not run.
+
+- The backup copy of CMDB-kit's workspace, the move's report, and the records moved. A run on a workspace of the earlier model, such as a rehearsal workspace, would prove them.
+- The rebuild of the CM database with `cmdb rebuild --confirm`. It would replace the real database. A run on a rehearsal database would prove it.
+- The warehouse brought to the new tables. A run after a move on a rehearsal database would prove it.
 
 ## Troubleshooting
 

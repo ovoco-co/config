@@ -278,7 +278,7 @@ py -m venv <kit-env>
 <kit-env>/Scripts/cm --version
 ```
 
-The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command prints `cm` and the kit's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask.
+The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command prints `cm` and the kit's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask. Where the environment has the kit already, `pip` prints `Requirement already satisfied` for each package and leaves the environment as it was. To bring an environment to a later wheel, see System Install on [Upgrades](../Maintenance/Upgrades.md).
 
 ### First Filled Manual
 
@@ -430,18 +430,27 @@ A team with no build of its own makes ATC's wheel folder with the release's whee
 
 ## Examples
 
-On the development computer, the three kits were installed into new environments under `C:\cm-test\walk-116\env`, with no network to reach. `HTTP_PROXY` and `HTTPS_PROXY` named `http://127.0.0.1:9`, where no proxy answers, so any try to reach a server would have failed. cm-kit's folder was the one Package Source made, and CMDB-kit's and ATC's were the system's own.
+On the development computer, the clones of cm-kit and CMDB-kit were at the commits their published versions 0.4.0 and 0.3.0 were made from, and the additions' clone was at additions 0.2.10. Each wheel was built again into the system's folders under `C:\cm\kits`. The rebuilt kits had the same code as the installed ones, with the Windows line endings of the clone's files. The builds in PowerShell and in Git Bash each ended with `Successfully built cm-kit`, `Successfully built cmdb-kit`, or `Successfully built atc-additions`. The output folders of the ATC build had the wheels of an earlier build, so Stopped Build ran first. Each ATC build then ended with its `OK:` line.
 
 ```text
-Looking in links: c:\cm-test\walk-116\alpha\kits\cm-wheels
-Processing c:\cm-test\walk-116\alpha\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
-Processing c:\cm-test\walk-116\alpha\kits\cm-wheels\python_tds-1.17.1-py3-none-any.whl (from cm-kit)
+OK: atc-6.13.0-py3-none-any.whl, carrying 65 schema files and every package data file
+OK: atc-6.13.0+local.2-py3-none-any.whl, carrying 67 schema files and every package data file
+```
+
+The download of Packages saved later versions of 12 packages beside the earlier ones, such as `pydantic-2.14.3` beside `pydantic-2.14.1`. The trial ended with `Would install`, and named `atc-6.13.0+local.2`, `atc-additions-0.2.10`, and `pre_commit-4.7.0`, each with the later versions of those packages.
+
+The system's environments under `C:\cm\env` were there already. The install of cm-kit Environment And Install printed `Requirement already satisfied` for each package. With `--force-reinstall`, it took each wheel from the folder.
+
+```text
+Looking in links: c:\cm\kits\cm-wheels
+Processing c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+Processing c:\cm\kits\cm-wheels\python_tds-1.17.1-py3-none-any.whl (from cm-kit)
 ...
 Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 cm 0.4.0
 ```
 
-CMDB-kit's install printed `Successfully installed cffi-2.1.1 cmdb-kit-0.3.0 ...` and `cmdb 0.3.0`. ATC's folder listed three ATC wheels, eight additions wheels from 0.2.2 to 0.2.10, and `pre-commit`.
+ATC's folder listed three ATC wheels, eight additions wheels from 0.2.2 to 0.2.10, and `pre-commit`.
 
 ```text
 atc-6.13.0+local.1-py3-none-any.whl
@@ -453,7 +462,9 @@ atc_additions-0.2.2-py3-none-any.whl
 pre_commit-4.7.0-py2.py3-none-any.whl
 ```
 
-So `<atc-build>` was `6.13.0+local.2` and `<additions-package>` was `atc_additions`. The second install took the highest additions wheel, `atc_additions-0.2.10`. With the three `Scripts` folders on the path, Check printed `cm 0.4.0`, `cmdb 0.3.0`, and a line that ends `ATC Version: 6.13.0+local.2`. cm-kit's install in Git Bash ended with the same `Successfully installed` line and `cm 0.4.0`.
+So `<atc-build>` was `6.13.0+local.2` and `<additions-package>` was `atc_additions`. ATC's environment, `C:\cm\env\atc-env`, was deleted and made again. The first install ended with `Successfully installed` and named `atc-6.13.0+local.2`, and the second named `atc_additions-0.2.10` and `pre-commit-4.7.0`. With the three `Scripts` folders on the path, Check printed `cm 0.4.0`, `cmdb 0.3.0`, and a line that ends `ATC Version: 6.13.0+local.2`, in PowerShell and in Git Bash.
+
+Wheel Folders On Bravo ran with `C:\cm\transfer\bravo\first` as the arrival folder and `C:\cm\transfer\bravo\kits` in place of `C:\cm\kits`. Each manual's folder then had `Manual.md` at its top.
 
 ## Check
 
@@ -476,6 +487,14 @@ atc-lab version
 ```
 
 `cm --version` prints `cm` and the kit's version. `cmdb --version` prints `cmdb` and the kit's version. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
+
+## Untested
+
+First Filled Manual has not run. The system's workspace was started already, so the kit read its settings file and did not fill from the default folder layout, and a new workspace folder is a folder the system does not keep. On a new computer, the command before `cm record start`, which shows `No settings file in`, proves it.
+
+The Bash block of ATC Wheels has not run. Its PowerShell block ran. The Bash block in the additions' clone, with `SCHEMA_PYTHON` set, ending with the two `OK:` lines, proves it.
+
+`py -m venv` has not made a new environment for cm-kit or CMDB-kit, since the system's environments were there already. On a new computer, Environment And Install and CMDB-kit as written prove it.
 
 ## Troubleshooting
 

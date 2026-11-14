@@ -302,31 +302,33 @@ The merge prints the files it changed and exits 0. A large file it brought in is
 
 ## Examples
 
-On the development computer, the messages of the Kit table were produced on purpose with `cm record fields Feature` in a copy of a workspace, each with another `collection` line.
+On the development computer, the messages were produced with `cm record fields Feature` in the system's workspace, `C:\cm\projects\cm-workspace`, in Windows PowerShell. The settings file stayed as it was, and each message came from the terminal's variables.
 
-| Collection line | Message |
-| --- | --- |
-| The server's address with port 9, where no program listens | `Could not reach ...: [WinError 10061] No connection could be made because the target machine actively refused it` |
-| A name no server has | `Could not reach ...: [Errno 11001] getaddrinfo failed` |
-| An address where no computer answers | `Could not reach ...: [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time`, after 23 seconds |
-| A collection the server does not have | `... refused the credential (401)` |
+| Terminal | Message | Exit code |
+| --- | --- | --- |
+| No `CM_TOKEN` | `Environment variable CM_TOKEN is not set` | 2 |
+| `CM_TOKEN` set to a made-up value | `http://172.25.224.1/DefaultCollection refused the credential (401)` | 2 |
+| `HTTP_PROXY` naming `http://127.0.0.1:9`, where no program listens | `Could not reach http://172.25.224.1/DefaultCollection: [WinError 10061] No connection could be made because the target machine actively refused it` | 2 |
+| The same, with `NO_PROXY` naming `172.25.224.1` | The fields of the Feature type, in PowerShell and in Git Bash | 0 |
 
-With a wrong `project` line, `cm record fields Feature` printed `Project NoProject has no work item type Feature`, and `cm record load work-items --dry-run` printed `answered 404` with `TF200016: The following project does not exist: NoProject`.
-
-A proxy ran on that computer at `127.0.0.1:8899`. With `HTTP_PROXY` naming it, the kit's command worked, and the proxy's log had the request to the server. With `HTTP_PROXY` naming `127.0.0.1:9`, where no program listens, the command printed `actively refused it`. With `NO_PROXY` naming the server, it worked again without the proxy. Git through the dead proxy printed `Failed to connect to <server> port 80 via 127.0.0.1 after 2095 ms: Could not connect to server`. With the variables unset and the proxy named in the Windows settings, the kit went through it, and failed the same way when the settings named the dead one. The Windows settings were then set back.
-
-The server also answers at an `https` address, with a certificate it signed itself. That certificate was among the computer's trusted roots, so the kit and Git with `schannel` both reached the server with no file. Git with its other way of checking printed `SSL certificate OpenSSL verify result: self-signed certificate (18)`, and reached it once `http.sslCAInfo` named the certificate. A server on that computer with a certificate from an authority Windows lacked gave the kit `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate`, and the kit reached it once `SSL_CERT_FILE` named that authority's file.
-
-A repository was made whose large file the server lacked. Its clone printed `Updating files: 100% (3/3), done.` and did not end. The clone with `GIT_LFS_SKIP_SMUDGE` set ended, and left the pointer file in place of the file.
+Git through the dead proxy refused the same way, with the proxy's address after `via`.
 
 ```text
-version https://git-lfs.github.com/spec/v1
-oid sha256:a48742653620d8aeee06f9aef53889980ead41a44aeb11c5b0996dfc4fbc127b
-size 200
+fatal: unable to access 'http://172.25.224.1/DefaultCollection/CM-System/_git/Data-Viewer/': Failed to connect to 172.25.224.1 port 80 via 127.0.0.1 after 2076 ms: Could not connect to server
 ```
 
-After the two commands of Large Files, a pull printed `Already up to date.`, and `git lfs ls-files` printed `a487426536 - map.bin`.
+The commands of Token Check printed the collection's projects in PowerShell and `200` in Git Bash with the token. With a made-up token, PowerShell printed `TF400813: Resource not available for anonymous access. Client authentication required.` and Git Bash printed `401`. The check with the Windows account printed the same projects in PowerShell, and `200` in Git Bash.
+
+The server also answers at an `https` address, with a certificate it signed itself, which is among the computer's trusted roots. `git ls-remote` with `http.sslBackend=schannel` listed the branches of `Data-Viewer` with no file. With `http.sslBackend=openssl` it printed `SSL certificate OpenSSL verify result: self-signed certificate (18)`.
 
 ## Untested
 
-No token with one scope alone or past its day was tried, since making a token is the CM Lead's alone. So the page cannot say which cause the server reports as `(401)` and which as `(403)`. `HTTP_1_1_REQUIRED` has not been reproduced, since the server answered the later protocol, and making it refuse needs its administrator. The clone that stops at `Filtering content` has not been seen. The clone of a repository whose large file was absent stopped at `Updating files: 100%` in its place. The locking line has not been reproduced. The sign-in that Git Large File Storage waits for has not been completed, so the page fetches the large files with a token and gives no way to fetch them with a Windows account. A stopped checkout and a stopped pull have not been run. The pipeline rows have not been reproduced. The run that proves them is a pipeline of a test project for each row, set up to fail that way.
+These parts were not run on the development computer.
+
+- No token with one scope alone or past its day was tried, since making a token is the CM Lead's alone. So the page cannot say which cause the server reports as `(401)` and which as `(403)`.
+- The messages of a wrong `collection` or `project` line: a wrong port, a name no server has, an address where no computer answers, a collection the server lacks, and a project it lacks. Each needs a settings file with another line. The system's settings files serve other work while this page is followed, and a copy of a workspace is not made. Change the line in a workspace of your own, run `cm record fields Feature`, and set the line back.
+- The proxy in the Windows settings. Changing it changes the account's connection for each program on the computer. Name a dead proxy there with the variables unset, run the kit's command, and set it back.
+- Git reaching the server once `http.sslCAInfo` names the certificate, and the kit with `SSL_CERT_FILE` against an authority Windows lacks. Both need a certificate file, and the second a server whose authority Windows lacks.
+- `HTTP_1_1_REQUIRED`, since the server answered the later protocol, and making it refuse needs its administrator.
+- The Large Files section and the Git rows on large files: the clone that stops, the clone with `GIT_LFS_SKIP_SMUDGE`, the two commands that keep pointer files, the stopped merge, checkout, and pull, the lock file, and the locking line. Each needs a repository whose large file the server lacks, and the real projects have none. The sign-in that Git Large File Storage waits for has not been completed, so the page fetches the large files with a token and gives no way to fetch them with a Windows account.
+- The pipeline rows. The run that proves them is a pipeline set up to fail that way for each row.

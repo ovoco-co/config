@@ -69,7 +69,7 @@ Change a pipeline after its settings, its pool, or its token change, and queue a
 
 ### Settings File Copy
 
-A line that differs between the lead's settings file and the repository's copy gives the builds and the lead different results for one commit. After the lead's file changes, make a Feature and a branch named by its id copy the file to the top of the clone, and delete the lines that are paths on the lead's computer. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). See Pipeline File on Pipelines.
+A line that differs between the lead's settings file and the repository's copy gives the builds and the lead different results for one commit. After the lead's file changes, make a Feature and a branch named by its id copy the file to the top of the clone. Then delete each `clone` line, the `evidence_store` line, and the `manual` section, which name folders on the lead's computer. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). See Pipeline File on Pipelines.
 
 PowerShell:
 
@@ -87,7 +87,7 @@ cp <workspace-folder>/settings.toml .
 git diff settings.toml
 ```
 
-The diff shows the lines that changed. Once the path lines are out of it, commit the file, push the branch, and bring it in by a pull request, with `settings.toml` alone. See Pipeline File on Pipelines and Pull Request Pipeline on Pipelines.
+The diff shows the lines that changed. On Windows it first prints `warning: in the working copy of 'settings.toml', LF will be replaced by CRLF the next time Git touches it`, which changes no line of the comparison. Once those lines are out of it, commit the file, push the branch, and bring it in by a pull request, with `settings.toml` alone. See Pipeline File on Pipelines and Pull Request Pipeline on Pipelines.
 
 ### Another Pool
 
@@ -117,11 +117,35 @@ Where the build's token changed, replace the value of each pipeline's `cm-token`
 
 The server's Build policy reads a pull request's last build, so queue it again once the cause of a failure is put right, such as a link made by hand, a token replaced, or a wheel copied. Open the pull request, and select Queue beside its build on the Overview page. A build started by hand from the Pipelines page is no pull request's build, and its gate judges the pull request's trial merge, which is not on the integration branch.
 
+## Examples
+
+On the development computer, the system's agent, in the pool `Windows`, runs in a window from `C:\cm\agent\run.cmd`, and no service runs it. Its pipelines install cm-kit from `C:\cm\kits\cm-wheels`, so the agent has no folder of its own to copy a wheel to. The kit's wheel there was built again and copied over the earlier file of the same version. The next builds of `CM-System` and `Route-Planner`, 2086 and 2087, installed it again.
+
+```text
+Looking in links: c:\cm\kits\cm-wheels
+Processing c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+Successfully installed cm-kit-0.4.0
+```
+
+The lead's settings file was copied to the top of the `Data-Viewer` clone, on its integration branch. `git diff settings.toml` printed the CRLF warning, then marked as added each `clone` line, the `evidence_store` line, and the `manual` section. The copy was then put back with `git checkout -- settings.toml`, since the settings had no change for the builds.
+
+`cm pipeline create --branch Data-Viewer-Dev --repository Data-Viewer` read the pipeline, its trigger, and the pool `Windows` `present`, and exited 0.
+
 ## Check
 
 The agent's row under Collection settings, Agent pools, the pool, Agents reads Online, and a build queued after the change passes, its install step naming the new wheel where it changed.
 
 The pull request's build passes, `cm pipeline policies` reads each row `present` and exits 0, and a build in the new pool runs without waiting for a permission.
+
+## Untested
+
+These steps were not run on the development computer.
+
+- Agent Restart. The agent runs in a window, with no service to restart. Restarting a service needs a window run as administrator.
+- Another Pool, for the agent and for a pipeline. The system has one agent, in one pool, and the agent stays in it. Moving it needs the agent's configuration removed and made again, as administrator, with the service account's password.
+- Build Token. Setting a pipeline's `cm-token` is the CM Lead's alone.
+- Build Queued Again from a pull request's Overview page. Queue a failed pull request's build there, and read that the new build is the pull request's.
+- The settings file's copy brought in by a pull request. Make a Feature and a branch, copy the file, take the lines out, and complete the pull request.
 
 ## Troubleshooting
 

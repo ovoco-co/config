@@ -124,17 +124,17 @@ PowerShell:
 
 ```powershell
 Get-FileHash -Algorithm SHA256 <items-folder>\installers\*, <items-folder>\agent\*, <items-folder>\sbom\* | Format-Table Hash, Path -AutoSize
-Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, SignerCertificate, Path -AutoSize
+Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, @{ Label = "Signer"; Expression = { $_.SignerCertificate.Subject -replace ",.*$", "" } }, Path -AutoSize
 ```
 
 Bash:
 
 ```bash
 sha256sum <items-folder>/installers/* <items-folder>/agent/* <items-folder>/sbom/*
-powershell.exe -NoProfile -Command "Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, SignerCertificate, Path -AutoSize"
+powershell.exe -NoProfile -Command 'Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, @{ Label = "Signer"; Expression = { $_.SignerCertificate.Subject -replace ",.*$", "" } }, Path -AutoSize'
 ```
 
-The first command prints each file's hash. PowerShell prints the hash in capitals and Bash in lower case, so compare the characters and not their case. Each hash matches the publisher's. The second command prints `Valid` for each program. The signer of the Python installer is the Python Software Foundation, and of the SBOM tool Microsoft Corporation. The signer of Git for Windows is the person who publishes its releases. Delete a file whose hash differs or whose signature is not `Valid`, and download it again.
+The first command prints each file's hash. PowerShell prints the hash in capitals and Bash in lower case, so compare the characters and not their case. Each hash matches the publisher's. The second command prints `Valid` for each program, with the name its signer's certificate gives after `CN=`. The signer of the Python installer is the Python Software Foundation, and of the SBOM tool Microsoft Corporation. The signer of Git for Windows is the person who publishes its releases. Delete a file whose hash differs or whose signature is not `Valid`, and download it again.
 
 ## Transfer Request
 
@@ -282,52 +282,68 @@ The kit prints `Transfer <reference> received`, then one row for a file with its
 
 ## Examples
 
-On the development computer, two folders stood for the two networks, `C:\cm-test\walk-116\alpha` and `C:\cm-test\walk-116\bravo`, and a third, `C:\cm-test\walk-116\media`, for the media. Bravo's Python version was 3.13 and Alpha's 3.14, so the downloads took Python 3.13's wheels. The files were downloaded with `curl.exe` from the addresses the pages give.
+On the development computer, Alpha's items folder was `C:\cm\transfer\first`. The folder `C:\cm\transfer\bravo` stood for Bravo, with the arrival folder `C:\cm\transfer\bravo\first` and Bravo's kits folder `C:\cm\transfer\bravo\kits`. Bravo's Python version was the computer's, 3.14. The files were downloaded with `curl.exe` from the addresses a browser uses.
 
-The server's own list of agent packages named version 2.213.2 at an address that no longer answers. The agent on that computer was 4.275.0, so the package came from that release's address under `download.agent.dev.azure.com`. The SBOM Tool extension was installed on the server already, at version 1.6.3.278. Its `.vsix` was downloaded anyway, and its manifest named that version. File Hashes printed the hashes, and each that a publisher lists matched it.
+The server's list of agent packages named version 2.213.2 at `vstsagentpackage.azureedge.net`, and `curl.exe` answered `Could not resolve host` for it. The system's agent was 4.275.0, so the package came from that release's address under `download.agent.dev.azure.com`. The SBOM Tool extension was installed on the server already, at version 1.6.3.278. Its `.vsix` was downloaded anyway, and its manifest named that version. File Hashes printed the hashes, and the hashes of Git, the agent package, and the SBOM tool matched the ones their publishers list. Git Bash printed the same hashes in lower case.
 
 ```text
-Hash                                                             File
-3b4e1b127dbebea2931f2ae9dfafa0c2343a488a1222009debfe78d5d335e6a9 Git-2.53.0-64-bit.exe
-3c9c81d80f91c002ced86d645422d81432c68c7d9b6b0e974768ca2e449a4d00 python-3.13.13-amd64.exe
-04c26557490bb05dac013cce5cb7d3d75f9e4ef8e1a871c84dbddd7604607767 vsts-agent-win-x64-4.275.0.zip
-22075dac127ed9f17a3c158e6e97dbaf336f56a3891207951a972975f37a5803 rhyskoedijk.sbom-tool-1.6.3.278.vsix
-625767b371b7fdd58f40f618b8a86da0247a33c89e419039c86b4edba1dad4b5 sbom-tool-win-x64.exe
+Hash                                                             Path
+3B4E1B127DBEBEA2931F2AE9DFAFA0C2343A488A1222009DEBFE78D5D335E6A9 C:\cm\transfer\first\installers\Git-2.53.0-64-bit.exe
+B68AD91421AFBBD1A628105199C8C5F6179B21BA799067A8D8C0BBAC3B7DEFB0 C:\cm\transfer\first\installers\python-3.14.3-amd64.exe
+04C26557490BB05DAC013CCE5CB7D3D75F9E4EF8E1A871C84DBDDD7604607767 C:\cm\transfer\first\agent\vsts-agent-win-x64-4.275.0.zip
+22075DAC127ED9F17A3C158E6E97DBAF336F56A3891207951A972975F37A5803 C:\cm\transfer\first\sbom\rhyskoedijk.sbom-tool-1.6.3.278.vsix
+625767B371B7FDD58F40F618B8A86DA0247A33C89E419039C86B4EDBA1DAD4B5 C:\cm\transfer\first\sbom\sbom-tool-win-x64.exe
 
-Status Signer                        File
- Valid CN=<the publisher>            Git-2.53.0-64-bit.exe
- Valid CN=Python Software Foundation python-3.13.13-amd64.exe
- Valid CN=Microsoft Corporation      sbom-tool-win-x64.exe
+Status Signer                        Path
+ Valid CN=<the publisher>            C:\cm\transfer\first\installers\Git-2.53.0-64-bit.exe
+ Valid CN=Python Software Foundation C:\cm\transfer\first\installers\python-3.14.3-amd64.exe
+ Valid CN=Microsoft Corporation      C:\cm\transfer\first\sbom\sbom-tool-win-x64.exe
 ```
 
-The downloads of Kit Wheel Folders And Manuals added `cffi-2.1.1-cp313-cp313-win_amd64.whl` beside the 3.14 wheel. ATC's download for 3.13 added the compiled packages at that version, and the try ended with `Would install` and named `atc-6.13.0+local.2`, `atc-additions-0.2.10`, and `pre-commit`. In Git Bash the try was run once before the download, and it ended with `No matching distribution found for lxml<7.0.0,>=6.0.2`.
+The downloads of Kit Wheel Folders And Manuals printed `File was already downloaded` for the 3.14 wheels the copies had, then `Successfully downloaded python-tds pyOpenSSL cryptography cffi pycparser`. ATC's download ended with `Successfully downloaded`, and the try ended with `Would install` and named `atc-6.13.0+local.2`, `atc-additions-0.2.10`, and `pre-commit`.
+
+The request was made in the system's workspace, `C:\cm\projects\cm-workspace`, whose network is `north`. The dry run printed `Transfer north-5 to request` and `Dry run: nothing written`. A second approval of the same batch printed `Transfer north-5 is approved, not requested` and exited 2.
 
 ```text
-Transfer alpha-1 requested
+Transfer north-5 requested
 Item                                                            Size       Hash
 agent/vsts-agent-win-x64-4.275.0.zip                            283094083  04c26557490bb05dac013cce5cb7d3d75f9e4ef8e1a871c84dbddd7604607767
+atc-wheels/annotated_types-0.8.0-py3-none-any.whl               13427      f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
 ...
-Transfer alpha-1 approved by Agent Three
-Manifest: C:\cm-test\walk-116\alpha\cm-workspace\output\transfers\transfer-alpha-1.json
+Manifest: C:\cm\projects\cm-workspace\output\transfers\transfer-north-5.json
+Transfer north-5 approved by Agent Three
+Manifest: C:\cm\projects\cm-workspace\output\transfers\transfer-north-5.json
 ```
 
-The manifest's hash was `78c2cece24ee3b245d73c07e26aae7a08e51f1c3831d5b23f003d2db724cb689` in PowerShell and in Git Bash. The files and the manifest went to the media folder, then from there to `C:\cm-test\walk-116\bravo\arrival\first`.
+The manifest's hash was `a7fcaae7112188eb373a4946e439a681b034aa61ab697aea3f99413f06cb991c` in PowerShell and in Git Bash. The files and the manifest were copied to `C:\cm\transfer\bravo\first`, and the manifest's hash there was the one sent. Wheel Folders On Bravo on [Kits](Kits.md) copied the three wheel folders and the two manuals into `C:\cm\transfer\bravo\kits`. The system's three environments were then installed again from those folders, and printed `cm 0.4.0`, `cmdb 0.3.0`, and `ATC Version: 6.13.0+local.2`.
 
-From Bravo Copy on, `HTTP_PROXY` and `HTTPS_PROXY` named `http://127.0.0.1:9`, where no proxy answers, so Bravo reached no server. The manifest's hash on Bravo was the one sent. Python 3.13 was installed from the arrival folder for the account alone. The three kits were installed with it from the folders under `C:\cm-test\walk-116\bravo\kits`, and printed `cm 0.4.0`, `cmdb 0.3.0`, and `ATC Version: 6.13.0+local.2`. The workspace was started with `--network bravo`.
+The receive ran in the same workspace, since the system has one workspace for its network. Its dry run printed `Transfer north-5 checked`, `Dry run: nothing written`, and `Result: intact`.
 
 ```text
-Transfer alpha-1 received
-Item                                    Size       Hash before   Hash after   Result
-agent/vsts-agent-win-x64-4.275.0.zip    283094083  04c26557...   04c26557...  intact
+Transfer north-5 received
+Item                                                            Size       Hash before                                                       Hash after                                                        Result
+agent/vsts-agent-win-x64-4.275.0.zip                            283094083  04c26557490bb05dac013cce5cb7d3d75f9e4ef8e1a871c84dbddd7604607767  04c26557490bb05dac013cce5cb7d3d75f9e4ef8e1a871c84dbddd7604607767  intact
 ...
 Result: intact
 ```
 
-`cm transfer list` showed `alpha-1` with the state `approved` on Alpha, and `received` and `intact` on Bravo.
+`cm transfer list` then showed `north-5` with 217 items, the state `received`, and the result `intact`.
 
 ## Check
 
 On Alpha, `cm transfer list` shows the transfer with the state `approved`. On Bravo, it shows the transfer with the state `received` and the result `intact`. `cm transfer receive` exits 0 for `Result: intact` and 1 for `Result: differs`.
+
+## Untested
+
+The installers in the arrival folder have not been run on Bravo. Each installs for the whole computer, or can, and the account that walked the page is raised to administrator without a question. Bravo Setup's run of [Computer](Computer.md) from `<arrival-folder>\installers`, on a computer with no Python and no Git, proves it.
+
+The receive has not run in a workspace of Bravo's own. It ran in the workspace that made the request, so Alpha's `cm transfer list` showing `approved` beside Bravo's showing `received` has not been seen. A Bravo workspace started under Bravo Setup, the receive of Transfer Record in it, then `cm transfer list` in each workspace, proves Check.
+
+`sbom-tool-win-x64.exe version` has not run on the downloaded file. The session that walked the page was refused a run of a program it downloaded. Running it in the items folder, which prints the tool's version, proves SBOM Tool's last sentence.
+
+Media Copy has not run with media. The files went from the items folder to the arrival folder in one copy. Media between the two networks, the copy to it, then Bravo Copy from it, proves it.
+
+The Bash blocks of Transfer Request and Transfer Record have not run, since a second run records a second transfer. The Bash blocks of File Hashes and Manifest Hash ran.
 
 ## Troubleshooting
 

@@ -748,7 +748,7 @@ def test_the_release_quality_rows_from_the_export() -> None:
     found: list[dict[str, str | None]] = [
         {
             "tag": "R1",
-            "database": "TPS",
+            "database": "Planner",
             "source": "check",
             "finding": "D-1",
             "change": "",
@@ -763,7 +763,7 @@ def test_the_release_quality_rows_from_the_export() -> None:
         ("delivered", "2026-10-26T11:00:00Z"),
     )
     objects: list[dict[str, str | None]] = [
-        {"database": "TPS", "side": side, "release": "R1", "read_at": at} for side, at in reads
+        {"database": "Planner", "side": side, "release": "R1", "read_at": at} for side, at in reads
     ]
     readings = facts.design_readings(objects, "Demo", "south", "Demo")
     assert [(r["side"], r["objects"], r["read_at"]) for r in readings] == [

@@ -171,21 +171,30 @@ On the development computer, the server's Personal Access Tokens page listed the
 
 ![The Personal Access Tokens page under User settings, with New Token above a list of tokens and their scopes, status, organization, and expiry](../../src/setup/examples/screenshots/personal-access-tokens-page.png)
 
-The PowerShell blocks of CMDB-kit Password were typed in a Windows PowerShell window that a pseudo-terminal drove, with a made-up value in place of the password. The workspace was a Bravo workspace started with `--user`. PowerShell showed an asterisk for each character. The variable then had the typed value, and `cmdb tables check` read it and tried to sign in.
+The token checks ran in the system's workspace, `C:\cm\projects\cm-workspace`, with the token in `CM_TOKEN`. PowerShell printed `True` and Git Bash printed `set`.
 
 ```text
-PS C:\> $secure = Read-Host -AsSecureString "Password"
-Password: <an asterisk for each character typed>
-PS C:\> $env:CMDB_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
-PS C:\> 'typed value matches: ' + ($env:CMDB_PASSWORD -eq '<the made-up value>')
-typed value matches: True
-PS C:\> cmdb --workspace C:\cm-test\walk-116\bravo\cmdb-workspace tables check
-Cannot reach CM_TEST on <sql-server>:1433: ("Login failed for user 'cmdbkit'.", None)
+PS C:\cm\projects\cm-workspace> cm record fields Feature
+Field                      Reference name                         Allowed values
+Activated By               Microsoft.VSTS.Common.ActivatedBy
+Activated Date             Microsoft.VSTS.Common.ActivatedDate
+...
+PS C:\cm\projects\cm-workspace> cm record load code --dry-run
+Load code, 2026-11-14T16:27:29Z to 2026-11-14T16:27:55Z
+Dry run: nothing written
+...
 ```
 
-The rebuild password's blocks set `CMDB_REBUILD_PASSWORD` the same way.
+With the variable removed from the window, `Test-Path Env:CM_TOKEN` printed `False`, and `cm record fields Feature` printed `Environment variable CM_TOKEN is not set` and exited 2.
 
-Token For Your Account was done in the dialog, with the made-up variable `WALK116_TOKEN` and a made-up value. The PowerShell window that ran the dialog printed `False` for `Test-Path Env:WALK116_TOKEN`, since it was open before. A scheduled task then started a PowerShell window and a Git Bash window with the account's environment. They printed `True` and `set`. The variable was then deleted.
+The system's CMDB-kit workspace signs in with the SQL login `cmdbkit`. With a wrong value in `CMDB_PASSWORD`, and then with none, `cmdb tables check` exited 2.
+
+```text
+PS C:\cm\projects\cm-workspace> cmdb --workspace C:\cm\projects\cmdb-workspace tables check
+Cannot reach CM on localhost:1433: ("Login failed for user 'cmdbkit'.", None)
+PS C:\cm\projects\cm-workspace> cmdb --workspace C:\cm\projects\cmdb-workspace tables check
+CMDB_PASSWORD is not set
+```
 
 ## Check
 
@@ -194,6 +203,10 @@ The token check prints the Feature type's fields, and each variable check prints
 ## Untested
 
 New Token after Create, the Scopes table, and a token past its day have not run from this page. Each needs a personal access token made for the run. Making a token is the CM Lead's alone, signed in to the server with her Windows account, since the server makes no token for a browser signed in with a token. The run that proves them is a token made under New Token for each row of the Scopes table, with that row's commands run with it. A token made with a day already past then proves the `refused the credential (401)` row for an expired token.
+
+The prompts of CMDB-kit Password have not been typed into. The session that walked the page had no console window to type in, and `Read-Host` waits for a console when its input comes through a pipe. A person in a PowerShell window and a Git Bash window, typing the login's password at each prompt, then `cmdb tables check`, proves the two blocks and what each window shows while you type.
+
+Token For Your Account has not run. A token kept in the account's variables is a stored secret, which is the CM Lead's alone to make. Her variable set in the dialog, then the two checks in a window opened afterward, proves it.
 
 ## Troubleshooting
 

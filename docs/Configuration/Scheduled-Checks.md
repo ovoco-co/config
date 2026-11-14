@@ -150,11 +150,41 @@ MSYS_NO_PATHCONV=1 schtasks /Query /TN "cm checks" /V /FO LIST | grep -E "Last R
 
 The command prints the time of the last run and its result. On a result of 1, read the branch list in the newest report under `output/reports`, and act on each row that does not pass. See Branch List on [Change Control](../User-Guide/Change-Control.md). On 2, read the load's report for the reason, such as an expired token. See [Token Renewal](../Maintenance/Token-Renewal.md).
 
+## Examples
+
+On the development computer, the workspace is `C:\cm\projects\cm-workspace`, and `<kit-env>` is `C:\cm\env\kit-env`. `cm governance control` with no day printed the policy in effect on each repository's integration branch, with the control day the lead recorded for each. Control Day's dry run on the default repository printed the decision and left the store as it was.
+
+```text
+DevMaster is controlled from 2026-10-29, decided by ProjectLead
+Dry run: nothing written
+```
+
+The workspace had `cm-checks.ps1` already. Script's PowerShell block wrote the file again, and its SHA-256 hash was the same before and after.
+
+Run By Hand ran the script in Windows PowerShell with the token set. Both loads printed their reports, and the branch list printed each repository's list. The script exited 1, since Data-Viewer and Workflow-Control had commits that need a person.
+
+```text
+Load work-items, 2026-11-14T16:56:05Z to 2026-11-14T16:56:06Z
+New: work_item 2, work_item_state 1, iteration 0, work_item_field 0
+Load code, 2026-11-14T16:56:06Z to 2026-11-14T16:56:19Z
+New: commit 1, pull_request 1, pull_request_work_item 1, pull_request_vote 1, pull_request_commit 2
+CM-System (DevMaster)
+Route-Planner (Route-Planner-Dev)
+Data-Viewer (Data-Viewer-Dev)
+Workflow-Control (Workflow-Control-Dev)
+```
+
+The example has the reports' `New` lines and the lines that open each repository's list.
+
 ## Check
 
 After the scheduled time, `output/reports` in the workspace has a load report from that time, with the time in its name, and the task's `Last Result` reads `0`.
 
 To run another check on the schedule, add its command to the script after the loads. A check that counts days, such as `cm service support` or `cm document deliveries`, counts up to the day its sheet was last loaded, so load the sheet in the script first.
+
+## Untested
+
+Token For The Schedule's Account, Scheduler, Failed Run, and Check have not run. They need the kits' service account and its password, and the system has no service account. Its agent runs as the signed-in account, and the computer has no task named `cm checks`. The run that proves them is the four steps on a computer with the service account, then `Last Result` reading `0` after the scheduled time.
 
 ## Troubleshooting
 

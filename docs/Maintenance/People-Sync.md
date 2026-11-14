@@ -135,6 +135,8 @@ account       account.csv       26
 group_member  group_member.csv  42
 ```
 
+Its last line names the `manifest.json` it wrote beside `account.csv` and `group_member.csv`.
+
 ### Proposed Records
 
 Have CMDB-kit propose the person records, in CMDB-kit's workspace folder, `<cmdb-workspace-folder>`. `<workbook-file>` is the workbook to write, a file that is not there yet, such as `people.xlsx`.
@@ -176,59 +178,54 @@ CMDB-kit records one Account Access for an account, and no group. So a `joined` 
 
 ## Examples
 
-On the development computer, the load ran in the test workspace of the project `Walk-116`, in Windows PowerShell and in Git Bash. The project had two accounts. The computer's name, which the server gives as the accounts' domain, is written here as `EXAMPLE`.
+On the development computer, the load ran in the workspace of the project `Proto`, `C:\cm\projects\proto-workspace`, whose store had no account yet. The project had two accounts. The server gives the computer's name as their domain, written `EXAMPLE` here. The dry run listed both under `Added` and wrote no file, and the load printed the same lines.
 
 ```text
-Load people, 2026-11-13T15:11:44Z to 2026-11-13T15:11:44Z
-Read: group 11, account 2, membership 7
+Load people, 2026-11-14T16:06:30Z to 2026-11-14T16:06:31Z
+Read: group 15, account 2, membership 11
 Added: 2
-  EXAMPLE\Artist (Artist): Build Engineers, Configuration Management, Project Administrators, Walk-116 Team
-  EXAMPLE\ProjectLead (ProjectLead): Product Owners, Project Leads, Route Leads
+  EXAMPLE\Artist (Artist): Build Engineers, Configuration Management, DBA, Product Owners, Project Administrators, Proto Team, Team Leads
+  EXAMPLE\ProjectLead (ProjectLead): Contributors, DBA, Project Leads, Team Leads
 Changed: 0
 No longer on the server: 0
 ```
 
-The dry run after it, in both shells, read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`. The project lead's account was then taken out of `Route Leads` on the server, and the next load named it.
+The load wrote `output\reports\people-20261114-160630.json`. The dry run after it read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`. `cm record status` then read `account` 2 and `group_member` 11.
+
+`cm record export --type account --type group_member` wrote `account.csv` and `group_member.csv`.
 
 ```text
-Changed: 1
-  EXAMPLE\ProjectLead (ProjectLead): left Route Leads
+Record type   File              Rows
+account       account.csv       2
+group_member  group_member.csv  11
+Wrote C:\cm\projects\proto-workspace\output\records\manifest.json
 ```
 
-The account was then taken out of its two other groups, and the load after that named it under `No longer on the server`.
+In `C:\cm\projects\cmdb-workspace`, `cmdb exchange people` read that folder and proposed both people and both accounts.
 
 ```text
-Read: group 11, account 1, membership 4
-No longer on the server: 1
-  EXAMPLE\ProjectLead (ProjectLead): was in Product Owners, Project Leads
-```
-
-Put back in its three groups, the account read `Added` again. The groups were changed with the call the server's Security page makes, since that page stayed empty in a browser that a script drove.
-
-`cm record export --type account --type group_member` wrote `account.csv` and `group_member.csv`, a row for each account and each membership the load read. `cmdb exchange people` proposed both people and both accounts.
-
-```text
-Read account.csv: 2 accounts. Read group_member.csv: 7 memberships
+Read account.csv: 2 accounts. Read group_member.csv: 11 memberships
 Actual Person proposed: 2
+  Artist
+  ProjectLead
 Account Access proposed: 2
-  EXAMPLE\Artist for Artist, proposed, in Build Engineers, Configuration Management, Project Administrators, Walk-116 Team
-  EXAMPLE\ProjectLead for ProjectLead, proposed, in Product Owners, Project Leads, Route Leads
+  EXAMPLE\Artist for Artist, proposed, in Build Engineers, Configuration Management, DBA, Product Owners, Project Administrators, Proto Team, Team Leads
+  EXAMPLE\ProjectLead for ProjectLead, proposed, in Contributors, DBA, Project Leads, Team Leads
+Already recorded: 0
+Not proposed: 0
 Groups not recorded: Account Access has no attribute for a group
+In the records and not in the export: 0
 Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read people.xlsx
 ```
 
-The review gave each account the type `Development Network`, the status `Granted`, and the day granted. `cmdb workbooks read people.xlsx` then took the workbook in.
-
-```text
-Actual Person: added 2, filled 0 blanks
-Account Access: added 2, filled 0 blanks
-Wrote 2 data files in C:\cm-test\walk-116\test\cmdb-workspace\model\data
-```
+The workbook was deleted unread, so the system's person records stayed as they were.
 
 ## Untested
 
 - No run used a token with the scope Identity (Read) alone. Making a token is the CM Lead's alone. Make such a token, and run the dry run with it.
-- Server Groups was not walked on the server's page, which stayed empty in a browser that a script drove. Take one account out of a group on that page in a person's browser, and run the load.
+- The `Changed` and `No longer on the server` lines. They need an account moved between the project's groups. The real projects' members were left as they were, since the other work on those projects relies on who may approve. Take one account out of a group, run the load, and put the account back.
+- Server Groups was not walked on the server's page, which stays empty in a browser that a script drives. Take one account out of a group on that page in a person's browser, and run the load.
+- The workbook's review and `cmdb workbooks read`. The read writes the data files of the system's CMDB, and the evaluation server's accounts are no person on the team. Run them in a CMDB-kit workspace of the team's own people.
 
 ## Check
 

@@ -796,12 +796,15 @@ On the development computer, a change was written in the repository `Proto` by t
 | `test_procedures/range-ring-view-ring-count.tpw.json` | The procedure `RingCountStopsAtTen`, named for its test method |
 | `test_procedures/RangeRingViewRingCount.cs` | The test, as a program of its own |
 
-Each check passed, and the commit check ran at the commit.
+Each check passed, and the commit check ran at the commit. The commit ran in Bash. The check of the procedures ran again later in PowerShell, in the clone `C:\cm\projects\Proto` with ATC's commands on the path.
 
 ```text
-$ atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
+PS C:\cm\projects\Proto> atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
 INFO: Extracted 8 test procedures from 8 .tpw.json files.
 INFO: All Test Procedures were validated successfully!!
+```
+
+```text
 $ git commit -m "DLN-1042: draw no more than 10 range rings"
 validate requirements....................................................Passed
 validate test cases......................................................Passed
@@ -819,16 +822,17 @@ INFO: There are no quality gates defined, so this check passes by default.
 Added the commit to 0 CSV reports.
 ```
 
-The pull request was completed, build 2018 of `DevMaster` stored its run, and the lead tagged the merge `Release-8.1.0-ER-B14`. After the collect, the test trace showed the requirement with the test's result.
+The pull request was completed, and the lead tagged the merge `Release-8.1.0-ER-B14`. The pipeline file then named the test area's evidence store, so build 2018 of `DevMaster` stored its run there, and the lead's workspace read no build of B14. After the file named the system's store, builds 2106 to 2108 of `DevMaster` stored their runs in it, and the lead tagged that commit `Release-8.1.0-ER-B15`. After the tag load and the collect, the test trace showed the requirement with the test's result.
 
 ```text
-Release-8.1.0-ER-B14, builds read: 2018. 8 requirements verified, 0 failing, 6 unverified, and 0 tests ran with no requirement.
+PS C:\cm\projects\proto-workspace> cm status test-trace Release-8.1.0-ER-B15
+Release-8.1.0-ER-B15, builds read: 2106, 2107, 2108. 8 requirements verified, 0 failing, 6 unverified, and 0 tests ran with no requirement.
 Requirement       Type    State       By hand  Test case        Procedure            Sub-case             Result  Build
-DLN-1042-LLR-117  LLR     verified             DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2018
-DLN-1042-LLR-117  LLR     verified             DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC2  PASS    2018
+DLN-1042-LLR-117  LLR     verified             DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2108
+DLN-1042-LLR-117  LLR     verified             DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC2  PASS    2108
 ```
 
-The commands and the commit ran in Bash, since Git for Windows was not on this computer that day.
+The command exited 1, since six requirements read `unverified`.
 
 ## Untested
 

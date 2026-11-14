@@ -90,10 +90,10 @@ def test_a_period_with_no_release_reads_none_and_no_release_types_are_refused() 
 
 
 def test_the_design_findings_and_the_releases_read_are_counted() -> None:
-    findings = [Finding("R-1-FR", "TPS", "D-1"), Finding("R-1-FR", "TPS", "D-2")]
+    findings = [Finding("R-1-FR", "Planner", "D-1"), Finding("R-1-FR", "Planner", "D-2")]
     readings = [
-        Reading("R-1-FR", "TPS", "delivered"),
-        Reading("R-2-FR", "TPS", "delivered"),
+        Reading("R-1-FR", "Planner", "delivered"),
+        Reading("R-2-FR", "Planner", "delivered"),
     ]
     report = made(findings=findings, readings=readings)
     assert figures(report, "Database findings")["Formal"] == "2 findings over 2 releases read"

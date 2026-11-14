@@ -82,13 +82,13 @@ def measured(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Iterator[Pat
             )
             db.executemany(
                 "INSERT INTO design_object (database, side, release, object_type, parent_object,"
-                " object_name, data_type, read_at) VALUES ('TPS', 'delivered', ?, 'table', '', ?,"
-                " '', '2026-10-14T09:00:00Z')",
+                " object_name, data_type, read_at)"
+                " VALUES ('Planner', 'delivered', ?, 'table', '', ?, '', '2026-10-14T09:00:00Z')",
                 OBJECTS,
             )
             db.executemany(
                 "INSERT INTO design_finding (tag, database, source, finding, detail, change,"
-                " found_at) VALUES ('Release-1.0-FR-B1', 'TPS', 'check', ?, '', '',"
+                " found_at) VALUES ('Release-1.0-FR-B1', 'Planner', 'check', ?, '', '',"
                 " '2026-10-14T09:00:00Z')",
                 [(f,) for f in FINDINGS],
             )

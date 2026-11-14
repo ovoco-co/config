@@ -301,6 +301,44 @@ A misspelled variable stays in each new terminal, so check it where a kit reads 
 
 A settings file names one project, and the kit looks each repository up in that project. A team with two projects makes a workspace folder for each, with its own settings file and store, and gives each its own `--name`. An evidence file names the workspace, the network, and the project, and the warehouse keeps each workspace's facts apart by its name.
 
+## Examples
+
+On the development computer, the system's two workspaces were started already, cm-kit's in `C:\cm\projects\cm-workspace` with the four repositories of the project `CM-System`, and CMDB-kit's in `C:\cm\projects\cmdb-workspace` with the database `CM` on the computer's SQL Server. The start command of cm-kit Workspace, run again with `--dry-run`, the four clones, and each repository's integration branch, wrote no file.
+
+```text
+PS C:\cm\projects> cm --workspace C:\cm\projects\cm-workspace record start --dry-run --network north --clone C:\cm\projects\CM-System --clone C:\cm\projects\Route-Planner --clone C:\cm\projects\Data-Viewer --clone C:\cm\projects\Workflow-Control --repository CM-System=DevMaster --repository Route-Planner=Route-Planner-Dev --repository Data-Viewer=Data-Viewer-Dev --repository Workflow-Control=Workflow-Control-Dev --name "CM System"
+C:\cm\projects\cm-workspace is already started; nothing changed
+```
+
+The checks of CMDB-kit's workspace, from cm-kit's folder with `CMDB_WORKSPACE` set, each exited 0.
+
+```text
+PS C:\cm\projects\cm-workspace> cmdb tables plan
+CM: 250 tables and 40 link tables in cm
+PS C:\cm\projects\cm-workspace> cmdb tables check
+CM: ready
+```
+
+`cm record resume` listed the steps done, three with findings, and exited 1.
+
+```text
+Step                                        State     Shown by
+Kits                                        done      cm 0.4.0
+cm-kit Workspace                            done      CM System, north, 70 record types
+Filled Manuals                              done      output/manual/Manual.md
+Tokens                                      done      CM_TOKEN is set
+...
+Branch List (Workflow-Control)              findings  code load finished 2026-11-14T16:05:03Z, 37 commits; 3 commits: unauthorized 3; see Branch List (Workflow-Control)
+...
+Next: Status Reports
+Page: Reports, under Status Reports, C:\cm\projects\cm-workspace\output\manual\User-Guide\Reports.md
+Run: cm status changes
+Not seen from this folder: Deployment Gate; Developer Computers; ATC Files For A Change; Scheduled Checks
+Other work in the store: Transfers 3, Warehouse, Map rows 18, Component lists 4
+```
+
+`cm record resume --run` showed `Running: cm status changes`, then the report and the file it wrote, and exited 0. The next listing named `cm status approved`. `cmdb resume` showed two `Done:` lines and `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`, then `Walk that section of the manual`. With `--run` it added `This step is not one cmdb command; walk Record Collection, Schema Fit, under Site Paperwork`, and exited 2. Git Bash printed the same lines.
+
 ## Check
 
 Run each start command again. cm-kit prints the folder and `is already started; nothing changed`. CMDB-kit prints `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
@@ -308,6 +346,10 @@ Run each start command again. cm-kit prints the folder and `is already started; 
 `cm record status` prints its table, `cmdb tables plan` prints the database's name, and both `resume` commands name a next page or print that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
 
 Each listing's `Next:` line names the page after the one you did. Once each page is done, cm-kit's last line reads `Each step of the walk is done`, or `Each step of the walk is done, with findings open` where a row reads `findings`, and CMDB-kit's reads `Every step is done`.
+
+## Untested
+
+The start commands have not made a workspace on the system's computer, since the system's two workspaces were started already, and a second workspace folder is a folder the system does not keep. `cmdb start` run again on CMDB-kit's started workspace was refused by the session that walked the page. A new computer with no workspace, cm-kit Workspace and CMDB-kit Workspace as written, then Check with each start command run again, proves them. Bravo's `cmdb start` with `--user` is proved the same way on Bravo.
 
 ## Troubleshooting
 

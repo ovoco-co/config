@@ -496,44 +496,50 @@ Read the load control table with `cm warehouse control`. See Load Control on [Wa
 
 ## Examples
 
-On the development computer, two folders played the two networks. The sending network's workspace was a copy of the lead's, with the network name `north`. The receiving network's folder, `bravo`, had the `warehouse` section of the test area, which names the test database `CM_TEST`. Each step ran in PowerShell with the installed kit.
+On the development computer, the lead's workspace `C:\cm\projects\cm-workspace`, with the network name `north`, was the sending network. The folder `C:\cm\transfer\bravo` played the media and the receiving network. The warehouse was the test database `CM_TEST`, which the `warehouse` section of the workspace `C:\cm\projects\proto-workspace` names. Each step ran in PowerShell with the installed kit.
 
-The record export in the sending folder wrote the files with their rows.
+The record export in the lead's workspace wrote the files with their rows.
 
 ```text
 Record type        File                   Rows
-work_item          work_item.csv          483
-work_item_state    work_item_state.csv    314
-pull_request       pull_request.csv       92
-pull_request_vote  pull_request_vote.csv  108
+work_item          work_item.csv          492
+work_item_state    work_item_state.csv    317
+pull_request       pull_request.csv       91
+pull_request_vote  pull_request_vote.csv  107
 tag                tag.csv                59
 release_scan       release_scan.csv       3
-iteration          iteration.csv          36
-work_item_release  work_item_release.csv  56
-Wrote C:\cm-test\walk-117\cms\output\records\manifest.json
+atc_run            atc_run.csv            55
+iteration          iteration.csv          41
+work_item_release  work_item_release.csv  54
+pi_objective       pi_objective.csv       4
+atc_measure        atc_measure.csv        10514
+Wrote C:\cm\projects\cm-workspace\output\records\manifest.json
 ```
 
-The table above leaves out the types with 0 rows. The folder `output\records` moved by transfer `north-1`. The transfer's manifest went to a folder of its own beside the arrival folder, and the receive read `Result: intact`. In `bravo`, the dimension load read the CM tables, and the dry run of the fact load read the arrived folder.
+The table above leaves out the types with 0 rows. The folder `output\records` moved by transfer `north-3`, into the arrival folder `C:\cm\transfer\bravo\north-3`, and the receive read `Result: intact`. In the warehouse's workspace, the dimension load read the CM tables, and the dry run of the fact load read the arrived folder. The warehouse had the facts of an earlier export of the same workspace, so most rows read `unchanged`.
 
 ```text
-PS C:\cm-test\walk-117\bravo> cm warehouse facts --from C:\cm-test\walk-117\bravo-records --dry-run
-fact_work_item_transition: 314 read, 314 added, 0 changed, 0 unchanged
-fact_work_item_revision: 483 read, 483 added, 0 changed, 0 unchanged
-fact_work_item_release: 56 read, 56 added, 0 changed, 0 unchanged
-fact_pull_request: 92 read, 92 added, 0 changed, 0 unchanged
-fact_release: 59 read, 59 added, 0 changed, 0 unchanged
-fact_release_scan: 3 read, 3 added, 0 changed, 0 unchanged
-dim_iteration: 36 opened, 0 closed, 0 retired, 0 unchanged
-dim_area_path: 4 opened, 0 closed, 0 retired, 0 unchanged
+PS C:\cm\projects\proto-workspace> cm warehouse facts --from C:\cm\transfer\bravo\north-3 --dry-run
+fact_work_item_transition: 317 read, 3 added, 0 changed, 314 unchanged
+fact_work_item_revision: 492 read, 9 added, 0 changed, 483 unchanged
+fact_work_item_release: 54 read, 0 added, 8 changed, 46 unchanged
+fact_pi_objective: 4 read, 4 added, 0 changed, 0 unchanged
+fact_atc_measure: 10514 read, 10514 added, 0 changed, 0 unchanged
+fact_pull_request: 91 read, 3 added, 0 changed, 88 unchanged
+fact_atc_run: 55 read, 55 added, 0 changed, 0 unchanged
+fact_release: 59 read, 0 added, 1 changed, 58 unchanged
+fact_release_scan: 3 read, 0 added, 3 changed, 0 unchanged
+dim_iteration: 5 opened, 0 closed, 0 retired, 36 unchanged
+dim_area_path: 0 opened, 0 closed, 0 retired, 4 unchanged
 Dry run: nothing written
 ```
 
-The lines with 0 read are left out here. The load wrote the same counts, and a second load read `0 added, 0 changed` on each line. `cm warehouse control` then had the `dimensions` row under the network and workspace of `bravo`, and the `facts` row under those of the export.
+The lines with 0 read are left out here. After the counts, the dry run printed a line for each row it would add or change, such as `fact_pi_objective: add PI 26.4 CM-System\Route-Planner Give the turn points of a route 2026-11-11 22:45:04`. The load wrote the same counts, and a second load read `0 added, 0 changed` on each line. `cm warehouse control` then had the `dimensions` row under the network and workspace of `proto-workspace`, and the `facts` row under those of the export. The Message column is shortened here.
 
 ```text
-Loader      Network  Workspace   Last run              Watermark
-dimensions  bravo    Walk Bravo  2026-11-13T15:03:07Z
-facts       north    CM System   2026-11-13T15:03:11Z  2026-11-13T15:03:00Z
+Loader      Network  Workspace   Last run              Watermark             Message
+dimensions  local    Proto       2026-11-14T16:08:15Z                        dim_system opened 0, closed 0, retired 0, unchanged 21; d...
+facts       north    CM System   2026-11-14T16:08:37Z  2026-11-14T16:07:44Z  fact_work_item_transition read 317, added 0, changed 0, u...
 ```
 
 ## Untested

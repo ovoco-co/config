@@ -159,6 +159,8 @@ Bash:
 cm pipeline create --branch <integration-branch> --repository <repository>
 ```
 
+A repository whose pipeline file is not `cm-pipeline.yml`, such as one with ATC, takes `--file <pipeline-file>` too. `<pipeline-file>` is the file's name, such as `azure-pipelines-atc-windows.yml`. Without it the command prints that the branch has no `cm-pipeline.yml`, and exits 2.
+
 The command shows a row for the pipeline, a row for its trigger, and a row for its agent pool, and each reads `present`.
 
 ```text
@@ -211,23 +213,49 @@ The kit and the server each keep a part of the record.
 
 ## Examples
 
-On the development computer, the group `Team Leads` of the project `Walk-116` was renamed `Route Leads` on the server, with the call the project's Security page makes, since that page stayed empty in a browser that a script drove. Its member and its Required reviewers policy stayed. With the settings file unchanged, the readings showed the old name.
+On the development computer, the readings ran in the workspaces of the projects `Proto` and `CM-System`, with the settings files as they were. No setting was changed on the server. In `C:\cm\projects\proto-workspace`, `cm project setup` read each row `present` and exited 0.
 
 ```text
-Team Leads                Group                   absent   the kit makes it
-Walk-116    Required reviewers Team Leads              absent
-Walk-116    Required reviewers [Walk-116]\Route Leads  not stated  policy 920
+Process Agile Enhanced, on the projects Proto
+Type     Item                                   Result   Detail
+Feature  Work item type                         present
+...
+Groups
+Group                     Item                    Result   Detail
+Product Owners            Group                   present
+...
+Repository permissions
+Repository  Holder                                   Permission                   Result   Detail
+Proto       Build Engineers                          Read                         present
+...
 ```
 
-The settings file then named `Route Leads` on the `team_lead_group` line of the `code` section and in the `required_reviewers` section. Both readings showed each row `present` and exited 0. The same lines went to the repository's copy by a pull request, 1470, which the project lead approved. `cm pipeline audit` then read the project lead's vote as a team lead's on that pull request and on the two completed before the rename.
+`cm pipeline policies` read each row `present`, with the gate step in `/azure-pipelines-atc-windows.yml`, and exited 0. `cm pipeline create --branch DevMaster` printed `Branch DevMaster of repository Proto has no cm-pipeline.yml` and exited 2. With `--file azure-pipelines-atc-windows.yml` it read the pipeline, its trigger, and its pool.
 
 ```text
-Pull request  Title                                  Change  Completed by  Approvals  Approvers                              Finding
-1470          Name the team lead group Route Leads           Artist        1          ProjectLead (team lead, project lead)  no change linked; unit test evidence missing
-1466          Bring the decisions to the builds              Artist        1          ProjectLead (team lead, project lead)  no change linked; unit test evidence missing
+Part                      Result   Detail
+Pipeline Proto ATC build  present
+Trigger from the file     present
+Agent pool Windows        present
 ```
 
-The other findings came from the walk's own pull requests, which had no work item load and no template's definition of done.
+In `C:\cm\projects\cm-workspace`, `cm record load code` read the four repositories and added one pull request. `cm pipeline audit` then exited 1, since 8 of the earliest pull requests have no team lead's or project lead's vote.
+
+```text
+As of 2026-11-14T16:19:19Z (code load)
+Pull request  Title                                     Change  Completed by  Approvals  Approvers                                        ATC     Finding
+1442          Move the pipeline to additions 0.2.10     3658    Artist        1          ProjectLead (team lead, project lead)            passed
+1407          Move the pipeline to additions 0.2.8      3560    Artist        1          ProjectLead (team lead, project lead)            passed
+...
+704           Run ATC and the kit in the pull reque...  1458    Artist        1          ProjectLead                                      passed  team lead approval missing; project lead approval missing; unit test evidence missing
+File: C:\cm\projects\cm-workspace\output\reports\pipeline-audit-20261114-161920.csv
+```
+
+## Untested
+
+- A setting changed on the server and brought back by `cm project setup --write` and `cm pipeline policies --write`. The settings files of the real projects match their servers, so the readings found no item to add.
+- A group renamed on the server, and the readings after it. The server's Security page stays empty in a browser that a script drives, and the server offers no REST call that renames a group. A rename on a real project also changes the reviewers of each pull request the other work on it opens. Rename a group on the Security page in a person's browser, run both readings, and rename it back.
+- A policy changed on the server's Policies page, and the `different` row it gives. Set a policy's value on that page, run `cm pipeline policies`, and set it back.
 
 ## Check
 

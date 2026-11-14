@@ -215,21 +215,21 @@ With no file in `test_results`, ATC prints `found zero total tests for specified
 
 ### Git LFS Check
 
-Do this for a repository that keeps images in Git LFS. A repository that keeps images as ordinary files needs no check. ATC copies each file as it is on the disk into its reports. A checkout without the LFS objects leaves a pointer file of about 131 bytes where each image belongs, and ATC writes the report with the pointer in it and still exits 0. So fetch the objects before ATC runs, with `git lfs pull`, then check the run's output for pointers. `atc_output` is the output folder of the run by hand. The pipeline runs the same check on each build, in its step `Check the evidence for LFS pointers`.
+Do this for a repository that keeps images in Git LFS. A repository that keeps images as ordinary files needs no check. ATC copies each file as it is on the disk into its reports. A checkout without the LFS objects leaves a pointer file of about 131 bytes where each image belongs, and ATC writes the report with the pointer in it and still exits 0. So fetch the objects before ATC runs, with `git lfs pull`, then check the run's output for pointers. `atc_output` is the output folder of the run by hand. The pipeline runs the same check on each build, in its step `Check the evidence for LFS pointers`. The check is part of the additions, so run it with the Python of ATC's environment. With the kits' path line, `python` alone is cm-kit's, which has no additions.
 
 PowerShell:
 
 ```powershell
-python -m lab.verify.check_lfs_pointers atc_output
+<atc-env>\Scripts\python -m lab.verify.check_lfs_pointers atc_output
 ```
 
 Bash:
 
 ```bash
-python -m lab.verify.check_lfs_pointers atc_output
+<atc-env>/Scripts/python -m lab.verify.check_lfs_pointers atc_output
 ```
 
-The check exits 0 when no file is a pointer. It exits 1 and names each pointer it finds. A pointer file begins with `version https://git-lfs.github.com/spec/v1`.
+The check prints `lfs pointers`, then how many of the output's files are pointers, such as `0 of 28 files are Git LFS pointers`, and exits 0 when no file is a pointer. It exits 1 and names each pointer it finds. A pointer file begins with `version https://git-lfs.github.com/spec/v1`.
 
 ### Model Pull
 
@@ -789,18 +789,18 @@ address: Example/1/hand-1
 files stored: 30
 ```
 
-The additions also have a script that works out each stored file's checksum again and compares the build and the pipeline in each export file with the folder's path.
+The additions also have a script that works out each stored file's checksum again and compares the build and the pipeline in each export file with the folder's path. Run it with the Python of ATC's environment too.
 
 PowerShell:
 
 ```powershell
-python -m lab.verify.verify_evidence_set <evidence-store>\<repository>\<project>\1\hand-1
+<atc-env>\Scripts\python -m lab.verify.verify_evidence_set <evidence-store>\<repository>\<project>\1\hand-1
 ```
 
 Bash:
 
 ```bash
-python -m lab.verify.verify_evidence_set <evidence-store>/<repository>/<project>/1/hand-1
+<atc-env>/Scripts/python -m lab.verify.verify_evidence_set <evidence-store>/<repository>/<project>/1/hand-1
 ```
 
 It exits 0 and prints these lines for a run that matches its record.
@@ -818,13 +818,13 @@ To compare a build's artifact with the stored run, download the artifact from th
 PowerShell:
 
 ```powershell
-python -m lab.verify.verify_evidence_set <evidence-store>\<repository>\<project>\1\hand-1 --artifact <artifact-folder>
+<atc-env>\Scripts\python -m lab.verify.verify_evidence_set <evidence-store>\<repository>\<project>\1\hand-1 --artifact <artifact-folder>
 ```
 
 Bash:
 
 ```bash
-python -m lab.verify.verify_evidence_set <evidence-store>/<repository>/<project>/1/hand-1 --artifact <artifact-folder>
+<atc-env>/Scripts/python -m lab.verify.verify_evidence_set <evidence-store>/<repository>/<project>/1/hand-1 --artifact <artifact-folder>
 ```
 
 The `artifact` line then compares each file of the artifact with the checksum the run recorded, in place of `not checked`. The check finds a file changed by accident, a damaged file, and a copy that stopped part way. The permissions on the store's root are what guard against a change made on purpose.
@@ -884,10 +884,25 @@ The last line ends with `ATC Version:` and your `<atc-build>`. Where `atc-lab` i
 
 ## Examples
 
-On the development computer, Developer Computers was followed in a clone of the repository `Route-Planner`, in `C:\cm-test\walk-116\atc-clone`, on a branch that stayed on that computer. `<atc-env>` was an environment of the walk, `C:\cm-test\walk-116\env\atc-env`. Its `atc_config.yaml` names `requirements`, `design_elements`, `source_code`, `test_cases`, `test_procedures`, and `test_results` under `adaption`, so the hook file had an entry for each but `test_results`.
+On the development computer, the steps ran in the system's clone, `C:\cm\projects\CM-System`, on `DevMaster`, with `<atc-env>` as `C:\cm\env\atc-env`. That clone is the one the settings file's `clone` line names, and it had the commit check installed already. `git status --short` listed no file after each step.
+
+`atc-lab version` ended with `ATC Version: 6.13.0+local.2`. `validate` ended with `Issues to address: 0` and `Plugins configured: 13`. `pre_build` found the repository's files, and skipped the empty design elements folder.
 
 ```text
-pre-commit installed at .git\hooks\pre-commit
+INFO: Plugin 'Markdown design elements' discovered 0 DESIGN_ELEMENTS artifact file(s) in ['./design_elements'].
+WARNING: The 'Markdown design elements' plugin did not extract any artifacts. Skipping it
+INFO: Plugin 'Markdown high level requirements' discovered 2 REQUIREMENTS artifact file(s) in ['./high_level_requirements'].
+INFO: Plugin 'Markdown low level requirements' discovered 1 REQUIREMENTS artifact file(s) in ['./low_level_requirements'].
+INFO: Plugin 'Python trace comments' discovered 3 SOURCE_CODE artifact file(s) in ['./src'].
+INFO: Plugin 'Markdown test cases' discovered 1 TEST_CASES artifact file(s) in ['./test_cases'].
+INFO: Plugin 'JSON test procedures' discovered 1 TEST_PROCEDURES artifact file(s) in ['./test_procedures'].
+```
+
+`post_build` passed each gate, with no file in `test_results`, and exited 0. The LFS check with `python` alone stopped with `No module named 'lab'`, since the kits' path line puts cm-kit's Python first. With the Python of ATC's environment it printed `lfs pointers   0 of 28 files are Git LFS pointers` and exited 0. The clone had an `atc_output` folder from an earlier run by hand, which ATC added to, so the folder was deleted after the run. See Run By Hand.
+
+The clone's hook file has entries for `requirements`, `test_cases`, `test_procedures`, `source_code`, and `design_elements`, the types under `adaption` that developers write. `pre-commit run --all-files` printed a line for each, and exited 0.
+
+```text
 validate requirements....................................................Passed
 validate test cases......................................................Passed
 validate test procedures.................................................Passed
@@ -895,27 +910,28 @@ validate source code traces..............................................Passed
 validate design elements.................................................Passed
 ```
 
-A low level requirement with `Maybe` for `Safety Relevant` was then committed from the terminal, and the check refused the commit.
+For Check, the line `` - `Verification Method` Test `` was deleted from `high_level_requirements\TST-0001.req.md`, and the file was staged and committed. The check refused the commit, `git commit` exited 1, and the last commit stayed as it was. `git restore --staged --worktree` put the file back.
 
 ```text
 validate requirements....................................................Failed
 - hook id: atc-validate-requirements
 - exit code: 1
-...
-ERROR:   - Requirement RPB-0001-LLR-9 => ATCVR-REQ-0006: Missing or Invalid Safety Relevant Value.
+ERROR:   - Requirement TST-0001 => ATCVR-REQ-0011: Missing or Invalid Verification Method.
+ERROR:   - Requirement TST-0001 => ATCVR-REQ-0012: Missing Verification Method Rationale.
 CRITICAL: One or more plugins had validation failures that were not skipped. Exiting.
 ```
 
-The same commit was made by a program that a scheduled task started with the account's own environment, as Visual Studio would be. Before Account Path, each check failed the same way.
+ATC Runs ran in the system workspace. The dry run and the collect each read 70 runs, 15 of them new, and counted 52 of another project. `cm pipeline runs --verify` listed 70 runs, each `intact`, and exited 0.
 
 ```text
-validate requirements....................................................Failed
-- hook id: atc-validate-requirements
-- exit code: 1
-Executable `atc-lab` not found
+Collect ATC runs, 2026-11-14T16:17:41Z
+Dry run: nothing written
+Read: 70
+New: 15
+Already loaded: 55
+Another project's: 52
+Skipped: none
 ```
-
-Account Path's PowerShell command ran twice, and the account's path had the folder once after each run. A program the task then started printed `ATC Version: 6.13.0+local.2` for `atc-lab version`, and the commit was refused with the requirement's error line, as from the terminal. The account's path was then set back as it was. The Bash line ran twice in a home folder made for the walk, and `.bashrc` had the line once. A new Git Bash with that home folder found `atc-lab` in the environment's `Scripts` folder.
 
 ## Check
 
@@ -997,7 +1013,13 @@ git restore --staged --worktree <requirement-file>
 
 ## Untested
 
-A commit from Visual Studio has not been run, since the computer the page was walked on has no Visual Studio. A commit from a program started with the account's own path ran, and the check ran in it. To prove the rest, commit the same wrong requirement from Visual Studio's Git Changes window and see where it shows the check's lines.
+A commit from Visual Studio has not been run, since the computer the page was walked on has no Visual Studio. To prove it, commit the same wrong requirement from Visual Studio's Git Changes window and see where it shows the check's lines.
+
+Account Path has not run on the system. The account's path lacks ATC's environment, and the command would put that environment ahead of the account's own programs for each program the account starts, the other work on the computer among them. The run that proves it is the command on a developer's computer, then a commit from a program started after it, which the check refuses as from the terminal.
+
+The steps that add ATC to a repository for the first time have not run on the system again, since its repositories that run ATC have their folders, configuration, and ATC pipeline already. These are ATC Folders, ATC Configuration, ATC Pipeline, and Settings File. The run that proves them is the page from Feature And Branch on a repository with no `atc_config.yaml`, through a pull request build whose log has the lines under Check.
+
+Store By Hand has not run on the system, since it writes a run made by hand into the system's evidence store, which a collect then loads as a build's. The script that checks a stored run ran on a stored build, 1953 of the system's repository. Its digests matched, but on Windows it listed each file as `unlisted` and exited 1, since it compares the folder's paths with backslashes against the record's forward slashes. The run that proves the section is the store script on the evidence store of a new setup, before its first build, then the check, once the additions compare the paths the same way on Windows.
 
 ## Troubleshooting
 

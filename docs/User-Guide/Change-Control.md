@@ -964,9 +964,9 @@ A run that reads `passed` met the quality gates as they are configured. The test
 
 ## Examples
 
-On the development computer, the repository `Data-Viewer` of the project `CM-System` had the line `release_branches = ["test", "release/*"]` in the workspace's settings file. Its pipeline file's `trigger` named the integration branch `Data-Viewer-Dev` alone.
+On the development computer, the repository `Data-Viewer` of the project `CM-System` had its pipeline file's `trigger` name the integration branch `Data-Viewer-Dev` alone. The line `release_branches = ["test", "release/*"]` was then added to the table of `Data-Viewer` in the lead's settings file, in `C:\cm\projects\cm-workspace`.
 
-`cm pipeline template --agent windows --repository Data-Viewer` printed the same file in PowerShell and in Bash. Its `trigger` had a `branches` section. The `include` list under it named `<integration-branch>` first, then the items of the scheme, `main`, `test`, and `release/*`.
+`cm pipeline template --agent windows --repository Data-Viewer` printed the same file in PowerShell and in Bash, each with the installed kit. Without the line, the `trigger` named `<integration-branch>` alone. With it, the `trigger` had a `branches` section. The `include` list under it named `<integration-branch>` first, then the items of the scheme, `test` and `release/*`. The file on `Data-Viewer-Dev` also names `main`, which an earlier template wrote. The line was taken out of the settings file after the run.
 
 The placeholders were replaced, and the file reached `Data-Viewer-Dev` by pull request 1453, linked to the approved Feature 3684. Build 1970 of `Data-Viewer-Dev` then started with the reason `individualCI` and passed. A branch `release/9.117` was made from `Data-Viewer-Dev`, and build 1971 started on it by the same trigger and passed.
 

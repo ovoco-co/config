@@ -422,71 +422,67 @@ cm transfer receipts --reference <reference>
 
 ## Examples
 
-On the development computer, two folders under one walk folder played the two networks. `alpha` was the sending network's workspace folder and `bravo` the receiving network's. A third folder, `media`, played the media. Each workspace was made with `cm record start` and its `--name` and `--network` alone, in PowerShell.
+On the development computer, the lead's workspace `C:\cm\projects\cm-workspace` was the sending network's folder, with the network name `north`. The folder `C:\cm\transfer\bravo` played the media and the receiving network. The receiving side has no workspace of its own there, so the receive ran in the sending folder, as People allows. Each step ran in PowerShell with the installed kit.
+
+The items folder, `C:\cm\transfer\Release-Route-Planner-2.4.0-ER-B1`, had the release's copy from the library. Release Delivery's Media section names the files of such a copy. The dry run printed `Transfer north-1 to request` and `Dry run: nothing written`, then the rows. The request listed each file with its path under the items folder. The release's long report names are shortened here.
 
 ```text
-Wrote settings.toml
-  name: Walk Alpha, given
-  network: alpha, given
-  manual.kit-env: C:\cm\env\kit-env
+PS C:\cm\projects\cm-workspace> cm transfer request C:\cm\transfer\Release-Route-Planner-2.4.0-ER-B1 --direction "north to bravo" --requester "Requester One" --reviewer "Reviewer Two" --media "DVD-119" --classification "unclassified"
+Transfer north-1 requested
+Item                                      Size   Hash
+Release-Route-Planner-2.4.0-ER-B1.bundle  43437  cfd2d7f6486c692029bf4fb617f911d79c0ed2b2d3e463914f83ada596030f69
+Release-Route-Planner-2.4.0-ER-B1.zip     37065  8ef5a09bf17f470f4a0166930e7b6b0f293378e987462ce7ed417f2ceb185ab1
+reports/release-audit-...-3.json          4373   38280ec6b264c1c9e2404eb131bfd90ae2e66a38ff0da0e45dcaea612f9048d8
+reports/release-contents-files-...csv     3828   208b7bd0c66f556aef398de46c5f39376a0a7ca02e16c62afd2f334e42234882
+reports/release-contents-...csv           1169   3bb4a88963b09ee19a8dbc32f79f5597fa4ddf583f91557b8d0c25f21755f473
+SHA256SUMS.txt                            657    a4b83fb7d168b9ae0458de59f5228e46d79463deefc6a28a3203ed41f72b1ea0
+Manifest: C:\cm\projects\cm-workspace\output\transfers\transfer-north-1.json
 ```
 
-The command then printed the line that made the store, and the next steps.
-
-The items folder had a release's zip, its hash file, and a `reports` folder with one file. In `alpha`, the request listed each file with its path under the items folder.
+Before the approval, `cm transfer show north-1` printed empty `Agent` and `Approved at` lines and `State: requested`. The agent approved, and the requester worked out the manifest's hash.
 
 ```text
-PS C:\cm-test\walk-117\alpha> cm transfer request C:\cm-test\walk-117\alpha-items --direction "alpha to bravo" --requester "Requester One" --reviewer "Reviewer Two" --media "DVD-117" --classification "unclassified"
-Transfer alpha-1 requested
-Item                           Size  Hash
-Release-Proto-1.0.0-ER-B1.zip  20    0abc870a4a4f106cc0624b4e0a07e5d6482dc316f452dc06cb3b21e09edb8a50
-reports/audit.csv              10    2029a223f703ab9705ef0d2a497cfd151ca808bcfac21f237910a8de38f8d981
-SHA256SUMS.txt                 9     b9e46b208b176e93c7e4998b64e77b115f952f7ece68b35d8f5cb08f4fa5a98f
-Manifest: C:\cm-test\walk-117\alpha\output\transfers\transfer-alpha-1.json
+PS C:\cm\projects\cm-workspace> cm transfer approve north-1 --agent "Agent Three"
+Transfer north-1 approved by Agent Three
+Manifest: C:\cm\projects\cm-workspace\output\transfers\transfer-north-1.json
+PS C:\cm\projects\cm-workspace> (Get-FileHash -Algorithm SHA256 C:\cm\projects\cm-workspace\output\transfers\transfer-north-1.json).Hash.ToLower()
+1fd429410904591de2a7e5fdf303768fa58d179f12d0d48a468fcc2ea3115ae8
 ```
 
-Before the approval, `cm transfer show alpha-1` printed empty `Agent` and `Approved at` lines and `State: requested`. The agent approved, and the requester worked out the manifest's hash.
+The files and the manifest went to `C:\cm\transfer\bravo\DVD-119`, which played the media. From there they went to the arrival folder `C:\cm\transfer\bravo\north-1`. The hash of the manifest that arrived was the one sent, and each file read `intact`.
 
 ```text
-PS C:\cm-test\walk-117\alpha> cm transfer approve alpha-1 --agent "Agent Three"
-Transfer alpha-1 approved by Agent Three
-Manifest: C:\cm-test\walk-117\alpha\output\transfers\transfer-alpha-1.json
-PS C:\cm-test\walk-117\alpha> (Get-FileHash -Algorithm SHA256 C:\cm-test\walk-117\alpha\output\transfers\transfer-alpha-1.json).Hash.ToLower()
-360092d346603d2101e19dcf9a401518aa96ca090a52149552cf0248f1c22fc1
-```
-
-The files and the manifest went to `media`, and from there to the arrival folder beside `bravo`. In `bravo`, the hash of the manifest that arrived was the one sent, and each file read `intact`.
-
-```text
-PS C:\cm-test\walk-117\bravo> (Get-FileHash -Algorithm SHA256 C:\cm-test\walk-117\bravo-arrival\transfer-alpha-1.json).Hash.ToLower() -eq '360092d346603d2101e19dcf9a401518aa96ca090a52149552cf0248f1c22fc1'
+PS C:\cm\projects\cm-workspace> (Get-FileHash -Algorithm SHA256 C:\cm\transfer\bravo\north-1\transfer-north-1.json).Hash.ToLower() -eq '1fd429410904591de2a7e5fdf303768fa58d179f12d0d48a468fcc2ea3115ae8'
 True
-PS C:\cm-test\walk-117\bravo> cm transfer receive C:\cm-test\walk-117\bravo-arrival\transfer-alpha-1.json C:\cm-test\walk-117\bravo-arrival --received-by "Receiver Four"
-Transfer alpha-1 received
-Item                           Size  Hash before       Hash after        Result
-Release-Proto-1.0.0-ER-B1.zip  20    0abc870a4a4f...   0abc870a4a4f...   intact
-reports/audit.csv              10    2029a223f703...   2029a223f703...   intact
-SHA256SUMS.txt                 9     b9e46b208b17...   b9e46b208b17...   intact
+PS C:\cm\projects\cm-workspace> cm transfer receive C:\cm\transfer\bravo\north-1\transfer-north-1.json C:\cm\transfer\bravo\north-1 --received-by "Receiver Four"
+Transfer north-1 received
+Item                                      Size   Hash before       Hash after        Result
+Release-Route-Planner-2.4.0-ER-B1.bundle  43437  cfd2d7f6486c...   cfd2d7f6486c...   intact
+Release-Route-Planner-2.4.0-ER-B1.zip     37065  8ef5a09bf17f...   8ef5a09bf17f...   intact
+reports/release-audit-...-3.json          4373   38280ec6b264...   38280ec6b264...   intact
+reports/release-contents-files-...csv     3828   208b7bd0c66f...   208b7bd0c66f...   intact
+reports/release-contents-...csv           1169   3bb4a88963b0...   3bb4a88963b0...   intact
+SHA256SUMS.txt                            657    a4b83fb7d168...   a4b83fb7d168...   intact
 Result: intact
 ```
 
-The hashes are shortened here. The kit prints each in full. `cm transfer list` then showed the transfer as `approved` in `alpha` and as `received` with `intact` in `bravo`.
+The hashes are shortened here. The kit prints each in full. `cm transfer list` then showed `north-1` as `received` with `intact`, and `cm transfer show north-1` named the manifest in the arrival folder on its `Manifest` line.
 
-A second transfer, `alpha-2`, ran the same steps in Bash. One file was changed in the arrival folder before the check, to see a file altered on the way.
+A second transfer, `north-2`, moved release `Release-8.1.0-ER-B10` of the library in Bash, with the kit's wheel installed in WSL and the same workspace. One file was changed in the arrival folder before the check, to see a file altered on the way. The rows of the files that read `intact` are left out here.
 
 ```text
-$ sha256sum output/transfers/transfer-alpha-2.json
-cc03130c287ae286cefca2a2a72bd2b5ebd273fbc46dc0c97e377650ec647d3f  output/transfers/transfer-alpha-2.json
-$ echo "cc03130c287ae286cefca2a2a72bd2b5ebd273fbc46dc0c97e377650ec647d3f  ../bash-arrival/transfer-alpha-2.json" | sha256sum -c
-../bash-arrival/transfer-alpha-2.json: OK
-$ cm transfer receive ../bash-arrival/transfer-alpha-2.json ../bash-arrival --received-by "Receiver Four"
-Transfer alpha-2 received
-Item            Size  Hash before       Hash after        Result
-build.log       9     de9d25363e6e...   d41750d0fd35...   altered
-sbom.spdx.json  4     98f3ae1ef671...   98f3ae1ef671...   intact
+$ sha256sum output/transfers/transfer-north-2.json
+e0d940ba59216ee190382c8c3049f3e3df723219042db6c9d4d66bba4feef4f8  output/transfers/transfer-north-2.json
+$ echo "e0d940ba59216ee190382c8c3049f3e3df723219042db6c9d4d66bba4feef4f8  /mnt/c/cm/transfer/bravo/north-2/transfer-north-2.json" | sha256sum -c
+/mnt/c/cm/transfer/bravo/north-2/transfer-north-2.json: OK
+$ cm transfer receive /mnt/c/cm/transfer/bravo/north-2/transfer-north-2.json /mnt/c/cm/transfer/bravo/north-2 --received-by "Receiver Four"
+Transfer north-2 received
+Item              Size  Hash before       Hash after        Result
+build/README.md   3820  66b94763cc31...   81dff5f33981...   altered
 Result: differs
 ```
 
-The command exited 1. The file was copied again from the items folder, and the check run again read `Result: intact` and exited 0. The record kept the later check.
+The command exited 1. The file was copied again from the media folder, and the check run again read `Result: intact` and exited 0. The record kept the later check.
 
 ## Troubleshooting
 

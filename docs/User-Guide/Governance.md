@@ -696,11 +696,12 @@ The file replaces the decisions in the store of the folder the gate runs in, so 
 
 ## Examples
 
-On the development computer, the control commit of the repository `Data-Viewer` was recorded, brought to the builds, withdrawn, and brought to the builds again. The workspace was a copy of the lead's own, so its store had the branch's control day and its acceptances. The kit's commands ran in PowerShell, and Git ran in Bash.
+On the development computer, the control commit of the repository `Data-Viewer` was recorded, brought to the builds, withdrawn, and brought to the builds again. The workspace was the lead's own, `C:\cm\projects\cm-workspace`, whose store has the branch's control day and its acceptances. The kit's commands and Git ran in PowerShell.
 
 The branch's policy in effect before the record had the day.
 
 ```text
+PS C:\cm\projects\cm-workspace> cm governance control --repository Data-Viewer
 Policy in effect on Data-Viewer-Dev
 Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
 Report period: none
@@ -708,44 +709,40 @@ Closed release: none
 Acceptances: A-4, A-5
 ```
 
-Pull request 1457 brought commit `52abaa9d` to `Data-Viewer-Dev`, linked to Feature 3686, which the product owner had not approved. Build 1978 of the branch stopped on it as `unapproved`. The commit was recorded as the control commit, with `--dry-run` first.
+Pull request 1491 brought commit `98bf9d84` to `Data-Viewer-Dev`, linked to Feature 3753, which the product owner had not approved. Build 2097 of the branch, started by its trigger, stopped on it as `unapproved`. After the loads of the work items and the code, the commit was recorded as the control commit, with `--dry-run` first.
 
 ```text
-PS C:\cm-test\walk-117\sys> cm governance control --commit 52abaa9d --by cm-chief --reason 'Walk: the last converted commit' --plan 'CM plan, branch control' --repository Data-Viewer
-Data-Viewer-Dev is controlled from commit 52abaa9d582e3a23e59049b5289dd977272c9270, decided by cm-chief
+PS C:\cm\projects\cm-workspace> cm governance control --commit 98bf9d84 --by cm-chief --reason 'The branch is held to the change rule from the commit after this one' --plan 'CM plan, branch control' --repository Data-Viewer
+Data-Viewer-Dev is controlled from commit 98bf9d842782c9fd8d7baed1bec2bcc7e5471e68, decided by cm-chief
 ```
 
-After the code load, `cm change list --repository Data-Viewer` read `52abaa9d` and each commit before it `converted`, the promotion's merge commit apart. `cm governance decisions --repository Data-Viewer` wrote the file. The new file had the control commit in its `controlled_from_commit` entry, where the clone's `cm-decisions.json` had none. It also listed a release the clone's file lacked. The clone's file had no decision the store lacked.
+`cm change list --repository Data-Viewer` still read `98bf9d84` as `unapproved` until the next code load. After it, the list read `98bf9d84` and each commit before it `converted`. `cm governance decisions --repository Data-Viewer` wrote the file. The new file differed from the branch's `cm-decisions.json` in its `controlled_from_commit` entry alone, so the branch's file had no decision the store lacked.
 
-Pull request 1458 brought the file, with the chief engineers' group, the team leads, and the project leads under Required. Build 1980 then passed.
-
-```text
-9d523f6e  Artist  2026-11-13T14:05:46Z  1458          3684    Feature  Data-Viewer: build each relea...  Approved  ProjectLead  2026-11-13T13:49:51.193Z  authorized
-Decisions: cm-decisions.json
-  Control: from commit 52abaa9d, converted, decided by cm-chief; plan CM plan, branch control
-```
+Pull request 1492, linked to the approved Feature 3754, brought the file. The chief engineers' group, the team leads, and the project leads were under Required. Build 2099 of the branch then passed.
 
 The control commit was withdrawn.
 
 ```text
-PS C:\cm-test\walk-117\sys> cm governance control --withdraw --by cm-chief --reason 'Walk: the branch was not converted' --repository Data-Viewer
-The control commit 52abaa9d of Data-Viewer-Dev is withdrawn by cm-chief: Walk: the branch was not converted
+PS C:\cm\projects\cm-workspace> cm governance control --withdraw --by cm-chief --reason 'The branch was not converted from Subversion' --repository Data-Viewer
+The control commit 98bf9d84 of Data-Viewer-Dev is withdrawn by cm-chief: The branch was not converted from Subversion
 Data-Viewer-Dev is controlled from 2026-03-22 again
 Write the decisions file and bring it to the integration branch: cm governance decisions --repository Data-Viewer
-PS C:\cm-test\walk-117\sys> cm governance control --repository Data-Viewer
+PS C:\cm\projects\cm-workspace> cm governance control --repository Data-Viewer
 Policy in effect on Data-Viewer-Dev
 Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
 Report period: none
 Closed release: none
 Acceptances: A-4, A-5
-Withdrawn control: commit 52abaa9d, converted, withdrawn by cm-chief on 2026-11-13: Walk: the branch was not converted
+Withdrawn control: commit 98bf9d84, converted, withdrawn by cm-chief on 2026-11-14: The branch was not converted from Subversion
 ```
 
-The branch list then read `52abaa9d` as `unapproved`, and the commits before it by their own status. Pull request 1459 brought the file written after the withdrawal, and build 1983 stopped on `52abaa9d`.
+After the code load, the branch list read `98bf9d84` as `unapproved`. The merge commit of pull request 1492 read `unlinked` until the work item load brought Feature 3754 into the store. It then read `authorized`.
 
-![The log of the gate's step in build 1983 of Data-Viewer-Dev, with the control day on the Control line and commit 52abaa9d unapproved beneath the built commit](../../src/setup/examples/screenshots/gate-stopped-after-a-withdrawn-control-commit.png)
+Pull request 1493 brought the file written after the withdrawal. The project lead's first vote was reset with `Changes pushed to source branch`, since the branch's push reached the server in the same second, and the project lead voted again. Build 2111 of the branch stopped on `98bf9d84`.
 
-The product owner approved Feature 3686, and build 1984 of the branch passed.
+![The log of the gate's step in build 2111 of Data-Viewer-Dev, with the control day on the Control line and commit 98bf9d84 unapproved beneath the built commit](../../src/setup/examples/screenshots/gate-stopped-after-a-withdrawn-control-commit.png)
+
+The product owner approved Feature 3753. The build engineer queued the pipeline on `Data-Viewer-Dev` again, and build 2113 passed.
 
 ## Troubleshooting
 

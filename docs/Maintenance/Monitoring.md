@@ -173,24 +173,49 @@ A full drive leaves a build no room to store its run. Ask your site for the free
 
 ## Examples
 
-On the development computer, the task `cm checks` was made for the signed-in account in place of the service account, so `schtasks` asked for no password. Its script named the test workspace of the project `Walk-116`. The account's own variables had no token, so the task stood for one whose token expired or is not set. The task ran once with `schtasks /Run`.
+On the development computer, the signs were read on the system's install and on the evaluation server. The computer had no task named `cm checks`, so no last result was there to read. The newest files of `C:\cm\projects\proto-workspace\output\reports` showed the loads had not run that morning, since the newest `code-` file was twelve days old.
 
 ```text
-Last Run Time:                        11/13/2026 9:14:55 AM
-Last Result:                          2
+Name                               LastWriteTime
+----                               -------------
+code-20261102-140727.json          11/2/2026 8:07:39 AM
+status-reviews-20261102-140759.csv 11/2/2026 8:07:59 AM
+collect-20261114-160524.json       11/14/2026 10:05:26 AM
 ```
 
-The reports folder's newest files were from the people loads run earlier, with no `work-items-` file of that run. The script's first load, run by hand with no token, printed `Environment variable CM_TOKEN is not set` and exited 2. Git Bash's `schtasks` line gave the same time and result. The task was then deleted.
+`cm record status` exited 0. `cm pipeline policies` read the server and exited 0 with each row `present`.
 
-The other signs were read on the same computer. `cm pipeline policies` exited 0 with each row `present`. `Get-Service TFSJobAgent` read `Running`, since the server runs on that computer. `Get-Service vstsagent*` listed no service, since its agents ran by hand, and the walk's agent read Online on the server. The store's drive showed its free space in both shells.
+```text
+As of 2026-11-14T16:05:22Z (server read)
+Repository  Policy                            Result   Detail
+Proto       Minimum number of reviewers       present
+Proto       Work item linking                 present
+Proto       Build Proto ATC build             present
+Proto       Require a merge strategy          present
+Proto       Required reviewers Team Leads     present
+Proto       Required reviewers Project Leads  present
+Proto       Required reviewers DBA            present
+Proto       Gate step                         present  Proto ATC build, /azure-pipelines-atc-windows.yml
+Evidence: C:\cm\projects\proto-workspace\output\evidence\policies-20261114-160522.json
+```
+
+`cm pipeline collect` read 50 run records, 8 of them new, and `cm pipeline runs --verify` read each run `intact` and exited 0.
+
+```text
+Stored at             Repository  Build  Branch         Commit    Result  ATC version     Files  Evidence
+2026-11-13T16:46:53Z  Proto       2037   windows-agent  b71b7aa1  failed  6.13.0+local.2  29     intact
+2026-11-12T00:09:01Z  Proto       1842   DevMaster      13bb85bf  passed  6.13.0+local.2  30     intact
+```
+
+`Get-Service TFSJobAgent` read `Running`, since the server runs on that computer. `Get-Service vstsagent*` listed no service, since the system's agent runs in a window from `C:\cm\agent\run.cmd`. Its row in the pool `Windows` read `online`. The store's drive showed its free space in both shells.
 
 ```text
 Name           Used (GB)     Free (GB) Provider      Root
 ----           ---------     --------- --------      ----
-C                 433.33        519.56 FileSystem    C:\
+C                 434.41        518.47 FileSystem    C:\
 
 Filesystem      Size  Used Avail Use% Mounted on
-C:              953G  434G  520G  46% /c
+C:              953G  435G  519G  46% /c
 ```
 
 ## Check
@@ -199,10 +224,11 @@ The task's last result reads `0`, and the reports folder has this morning's load
 
 ## Untested
 
-- The scheduled check's result `0`. The task ran as the signed-in account with no token, and read `2`. A result of `0` needs the token set for the schedule's account, which is the CM Lead's to set. To prove it, set the token under Token For The Schedule's Account on [Scheduled Checks](../Configuration/Scheduled-Checks.md), run the task, and read the result and the reports folder.
-- The agent's service. The agents of that computer run in a window. Installing a service needs a window run as administrator and the service account's password. To prove it, run the service check on a computer whose agent is a service.
+- The scheduled check's last result. The development computer has no task `cm checks`, and making one is a step of Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md). To prove it, add the task there, let it run, and read its result and the reports folder.
+- A last result of `2` from a load that could not start. To prove it, run the task with no token in its account's variables, and read the result and the reports folder.
+- The agent's service. The agent of that computer runs in a window. Installing a service needs a window run as administrator and the service account's password. To prove it, run the service check on a computer whose agent is a service.
 - A stopped job agent. Stopping `TFSJobAgent` needs the server's administrator, and stops the server's background jobs for each project on it. To prove what the team sees, stop the service on a test server and complete a pull request.
-- A full drive. No build ran against a full store. A drive small enough to fill, such as a mounted virtual disk, needs an administrator to make. To prove the message, point a test build's store at a full drive.
+- A full drive. No build ran against a full store. A drive small enough to fill, such as a mounted virtual disk, needs an administrator to make. To prove the message, point a build's store at a full drive.
 
 ## Troubleshooting
 
