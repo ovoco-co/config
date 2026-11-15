@@ -488,6 +488,11 @@ def _parser() -> argparse.ArgumentParser:
     ran.add_argument("--verify", action="store_true", help="check each run's evidence files")
     templated = pipeline_verbs.add_parser("template", help="print the pipeline definition")
     templated.add_argument(
+        "--compliance",
+        action="store_true",
+        help="print the compliance stage for the settings repository",
+    )
+    templated.add_argument(
         "--agent",
         choices=["linux", "windows"],
         default="linux",
@@ -1489,12 +1494,15 @@ def _pipeline_template(args: argparse.Namespace) -> tuple[int, str]:
     items = _gated_items(args)
     found = _settings_or_none(args)
     joined = found is not None and found.layout == "joined"
+    if args.compliance:
+        return 0, template.compliance(found.atc_evidence_store if found is not None else "")
     return 0, template.render(
         args.agent,
         args.media,
         items,
         found.settings_repository if found is not None and joined else None,
         found.project if found is not None and joined else None,
+        found.runs_atc(found.repository or "") if found is not None else True,
     )
 
 

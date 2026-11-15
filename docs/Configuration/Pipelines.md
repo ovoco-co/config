@@ -118,13 +118,40 @@ A pull request into a release branch has no pull request build, since the Build 
 | `<wheel-folder>` | The path of cm-kit's wheel folder on the agent |
 | `CM_TOKEN`, in each `env` block | Leave it, unless the settings file has a `token_variable` line. Then type that line's name |
 
-### Settings Checkout
+### Compliance Stage
 
-Where the workspace is a clone of the settings repository, the build reads the app's settings from that repository, at a tag, beside its own checkout. `cm pipeline template` writes that form when the workspace has the app's settings file. The definition then has a `resources` section with the settings repository, a second `checkout` step, and a step that brings the repository's decisions file to the settings. Replace one more placeholder.
+Where the workspace is a clone of the settings repository, the repository's pipeline file extends the compliance stage, a template the configuration management group keeps in the settings repository. The stage checks out the repository and the settings, and runs ATC with the team's own test steps. Then it links the pull request to its change, runs the gate, and keeps the evidence. A team cannot leave those steps out. `cm pipeline template` writes the file when the workspace has the app's settings file.
+
+PowerShell:
+
+```powershell
+cm pipeline template --agent windows --repository <repository>
+```
+
+Git Bash:
+
+```bash
+cm pipeline template --agent windows --repository <repository>
+```
+
+The kit shows a file with `trigger`, a `resources` section that names the settings repository at `refs/tags/<settings-tag>`, and `extends`, with the stage's parameters. Replace these placeholders.
 
 | Placeholder | Value |
 | --- | --- |
 | `<settings-tag>` | The tag of the settings repository the build reads, such as `settings-1`. Ask the configuration management lead for the newest |
+| `<atc-wheel-folder>` | The folder of ATC's wheels and the additions' wheel on the agent |
+
+Put the team's own build and test steps under `steps`, in place of `[]`. They run inside ATC's steps, after ATC adapts the artifacts and before it builds the trace metrics and checks the gates, so the gates read the tests' results. A repository whose file says `runs = false` under `atc` runs its steps with no ATC.
+
+```yaml
+    steps:
+      - powershell: |
+          py -m pytest tests --junitxml=test_results\junit.xml
+        displayName: Run the tests
+        workingDirectory: $(Build.SourcesDirectory)
+```
+
+Where a pull request's branch names no change, the link step posts the finding on the pull request, with what to fix, so the developer reads it where the work is done. It posts a finding once. A developer who closes the thread closes the comment, and the build still fails until the pull request is linked to its change. The build's result and the branch policy decide the merge, not the comments.
 
 The repository keeps no copy of the settings file. Its own lines are in `cm-repository.toml`. See Repository File on [Repositories](Repositories.md).
 

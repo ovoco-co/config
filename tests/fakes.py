@@ -362,9 +362,11 @@ class FakeClient:
     failure: Exception | None = None
     prepare: Any = None
 
-    def __init__(self, collection: str, token: str) -> None:
+    def __init__(self, collection: str, token: str, bearer: bool = False) -> None:
         self.collection = collection
         self.token = token
+        self.bearer = bearer
+        self.threads: list[dict[str, Any]] = []
         self.reader = FakeReader()
         if FakeClient.prepare:
             FakeClient.prepare(self.reader)
@@ -406,6 +408,20 @@ class FakeClient:
 
     def add_relation(self, work_item_id: int, rel: str, url: str, name: str) -> None:
         self.reader.add_relation(work_item_id, rel, url, name)
+
+    def finding_threads(self, project: str, repository_id: str, pr: int) -> list[dict[str, Any]]:
+        return self.threads
+
+    def post_thread(
+        self,
+        project: str,
+        repository_id: str,
+        pr: int,
+        content: str,
+        path: str | None,
+        line: int | None,
+    ) -> None:
+        self.threads.append({"status": "active", "comments": [{"content": content}]})
 
     def type_fields(self, project: str, kind: str) -> list[dict[str, Any]]:
         return self.reader.type_fields(project, kind)

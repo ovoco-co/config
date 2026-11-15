@@ -1,3 +1,5 @@
+import yaml  # type: ignore[import-untyped]
+
 from cmkit.pipeline import template
 
 
@@ -72,34 +74,69 @@ def test_template_builds_the_integration_branch_after_a_merge_so_the_gate_judges
     assert template.render(agent="windows").startswith("trigger:\n  - <integration-branch>\n")
 
 
-def test_the_joined_definition_checks_out_the_settings_repository_at_its_tag() -> None:
-    text = template.render(settings_repository="CM-Settings", project="CM-System")
-    assert "resources:\n  repositories:\n    - repository: settings\n" in text
-    assert "      name: CM-System/CM-Settings\n" in text
-    assert "      ref: refs/tags/<settings-tag>\n" in text
-    assert "  - checkout: self\n" in text
-    assert "  - checkout: settings\n" in text
-
-
-def test_the_joined_definition_reads_the_workspace_from_the_settings_checkout() -> None:
-    text = template.render(settings_repository="CM-Settings", project="CM-System")
-    assert "CM_WORKSPACE: $(Build.SourcesDirectory)/CM-Settings" in text
-    assert "PathtoPublish: $(CM_WORKSPACE)/output/evidence" in text
-
-
-def test_the_joined_definition_copies_the_repositorys_decisions_file_into_the_workspace() -> None:
-    text = template.render(settings_repository="CM-Settings", project="CM-System")
-    assert "$(Build.SourcesDirectory)/$(Build.Repository.Name)/cm-decisions.json" in text
-    windows = template.render("windows", settings_repository="CM-Settings", project="CM-System")
-    assert "if exist" in windows
-    assert "$(Build.SourcesDirectory)\\$(Build.Repository.Name)\\cm-decisions.json" in windows
-
-
 def test_the_single_file_definition_is_unchanged_without_a_settings_repository() -> None:
     assert template.render() == template.render(settings_repository=None)
     assert "resources:" not in template.render()
 
 
-def test_the_windows_joined_definition_names_the_workspace_with_a_backslash() -> None:
-    text = template.render("windows", settings_repository="CM-Settings", project="CM-System")
-    assert "CM_WORKSPACE: $(Build.SourcesDirectory)\\CM-Settings" in text
+def test_the_compliance_stage_runs_the_kits_steps_after_the_teams_and_atcs() -> None:
+    stage = yaml.safe_load(template.compliance())
+    names = [p["name"] for p in stage["parameters"]]
+    assert names == ["pool", "wheelFolder", "atcWheels", "runsAtc", "steps"]
+    job = stage["stages"][0]["jobs"][0]
+    assert job["variables"]["CM_COMPLIANCE_STAGE"] == "true"
+    assert job["variables"]["CM_WORKSPACE"] == "$(Agent.BuildDirectory)\\cm-settings"
+    steps = job["steps"]
+    assert steps[0] == {"checkout": "self", "clean": True, "fetchDepth": 0, "path": "s"}
+    assert steps[1] == {"checkout": "settings", "path": "cm-settings"}
+    text = template.compliance()
+    atc = text.index("template: ../steps/atc-windows.yml")
+    gate = text.index("cm pipeline gate --commit $(Build.SourceVersion)")
+    assert atc < gate
+    assert "testSteps: ${{ parameters.steps }}" in text
+    assert "${{ if eq(parameters.runsAtc, true) }}" in text
+    assert "${{ if ne(parameters.runsAtc, true) }}" in text
+    assert text.index("${{ each step in parameters.steps }}") < gate
+    assert "--find-links ${{ parameters.wheelFolder }} cm-kit" in text
+
+
+def test_the_extending_pipeline_names_the_stage_at_the_settings_tag() -> None:
+    text = template.render("windows", False, ("release/*",), "CM-Settings", "CM-System", True)
+    found = yaml.safe_load(text)
+    assert found["resources"]["repositories"][0] == {
+        "repository": "settings",
+        "type": "git",
+        "name": "CM-System/CM-Settings",
+        "ref": "refs/tags/<settings-tag>",
+    }
+    assert found["extends"]["template"] == "compliance/pipeline.yml@settings"
+    assert found["extends"]["parameters"] == {
+        "pool": "<agent-pool>",
+        "wheelFolder": "<wheel-folder>",
+        "atcWheels": "<atc-wheel-folder>",
+        "runsAtc": True,
+        "steps": [],
+    }
+    assert found["trigger"]["branches"]["include"] == ["<integration-branch>", "release/*"]
+    assert "steps:" not in text.split("extends:")[0]
+
+
+def test_a_repository_that_runs_no_atc_says_so_to_the_stage() -> None:
+    text = template.render("windows", False, (), "CM-Settings", "CM-System", False)
+    assert yaml.safe_load(text)["extends"]["parameters"]["runsAtc"] is False
+
+
+def test_the_compliance_stage_brings_the_decisions_file_and_keeps_the_evidence() -> None:
+    text = template.compliance()
+    assert '"$(Build.SourcesDirectory)\\cm-decisions.json" "$(CM_WORKSPACE)\\"' in text
+    assert "PathtoPublish: $(CM_WORKSPACE)/output/evidence" in text
+
+
+def test_the_compliance_stage_names_the_evidence_store_the_settings_give() -> None:
+    assert "evidenceRoot: C:\\cm\\evidence" in template.compliance("C:/cm/evidence")
+    assert "evidenceRoot: $(Agent.HomeDirectory)\\atcv1-evidence" in template.compliance()
+
+
+def test_the_stages_link_step_gets_the_builds_identity_for_its_comments() -> None:
+    link_step = template.compliance().split("cm pipeline link")[1].split("- script:")[0]
+    assert "SYSTEM_ACCESSTOKEN: $(System.AccessToken)" in link_step

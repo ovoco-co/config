@@ -262,6 +262,12 @@ class Writer:
     def create_policy(self, project: str, body: dict[str, Any]) -> None:
         self.made.append(body)
 
+    def add_check(self, project: str, body: dict[str, Any]) -> None:
+        self.made.append(body)
+
+    def update_check(self, project: str, body: dict[str, Any]) -> None:
+        self.made.append(body)
+
 
 def test_an_absent_policy_is_added_and_reads_added() -> None:
     wanted = [
@@ -429,3 +435,64 @@ def test_the_absent_cm_reviewer_of_the_settings_repository_is_added_with_write()
     )
     assert [r.result for r in done] == ["added"]
     assert writer.made[0]["settings"]["scope"][0]["repositoryId"] == "s-1"
+
+
+def test_a_pipeline_that_extends_the_compliance_stage_runs_the_gate() -> None:
+    text = "extends:\n  template: compliance/pipeline.yml@settings\n"
+    assert policies.gate_step(text) == ("present", "the compliance stage runs it")
+
+
+def _check(ref: str = "refs/tags/settings-4") -> dict[str, Any]:
+    return {
+        "id": 9,
+        "type": {"name": "ExtendsCheck"},
+        "settings": {
+            "extendsChecks": [
+                {
+                    "repositoryName": "CM-System/CM-Settings",
+                    "repositoryRef": ref,
+                    "templatePath": "compliance/pipeline.yml",
+                }
+            ]
+        },
+    }
+
+
+def test_the_required_template_reads_present_where_the_check_names_the_stage() -> None:
+    row = policies.template_row("CM-Settings", "CM-System", [_check()], "settings-4")
+    assert row == policies.Result(
+        "CM-Settings",
+        "Required template",
+        "present",
+        "compliance/pipeline.yml at refs/tags/settings-4",
+    )
+
+
+def test_the_required_template_reads_absent_with_no_check() -> None:
+    assert policies.template_row("CM-Settings", "CM-System", [], "settings-4").result == "absent"
+
+
+def test_the_required_template_reads_different_without_the_newest_tag() -> None:
+    row = policies.template_row("CM-Settings", "CM-System", [_check()], "settings-5")
+    assert row.result == "different"
+    assert "settings-5" in row.detail
+
+
+def test_the_newest_tag_is_added_to_the_checks_tags() -> None:
+    body = policies.with_tag(_check(), "CM-System", "CM-Settings", "settings-5")
+    refs = [c["repositoryRef"] for c in body["settings"]["extendsChecks"]]
+    assert refs == ["refs/tags/settings-4", "refs/tags/settings-5"]
+
+
+def test_the_required_template_body_names_the_stage_at_a_tag() -> None:
+    body = policies.template_check("CM-System", "CM-Settings", "p-1.r-1", "settings-4")
+    assert body["type"]["name"] == "ExtendsCheck"
+    assert body["resource"] == {"type": "repository", "id": "p-1.r-1"}
+    assert body["settings"]["extendsChecks"] == [
+        {
+            "repositoryType": "git",
+            "repositoryName": "CM-System/CM-Settings",
+            "repositoryRef": "refs/tags/settings-4",
+            "templatePath": "compliance/pipeline.yml",
+        }
+    ]

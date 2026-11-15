@@ -123,3 +123,41 @@ def test_link_reads_the_work_item_from_inside_a_branch_name_where_the_scheme_has
     plain = workspace(tmp_path)
     reader.add_pull_request(72, "2.4-change-219-other", "DevMaster")
     assert link.run(plain, reader, 72, dry_run=False).outcome == "no work item named"
+
+
+def test_a_branch_that_names_no_work_item_is_a_finding_with_its_fix() -> None:
+    from cmkit.pipeline import link as link_module
+
+    result = link_module.Result(7, "topic", "no work item named")
+    [found] = link_module.findings(result)
+    assert found.step == "link"
+    assert found.key == "no work item named"
+    assert "names no work item" in found.message
+    assert "Feature's id" in found.fix
+
+
+def test_a_linked_pull_request_has_no_finding() -> None:
+    from cmkit.pipeline import link as link_module
+
+    assert link_module.findings(link_module.Result(7, "12", "linked", 12, "Feature", 12)) == []
+
+
+def test_comments_post_with_the_builds_identity_where_the_build_gives_it() -> None:
+    from cmkit.pipeline import link as link_module
+
+    client = link_module.comment_client("http://s/c", "pat", {"SYSTEM_ACCESSTOKEN": "job"})
+    assert client._auth == "Bearer job"
+    assert link_module.comment_client("http://s/c", "pat", {})._auth.startswith("Basic ")
+
+
+def test_a_refused_comment_leaves_the_link_steps_result_and_says_why() -> None:
+    from cmkit.ado import CredentialRefused
+    from cmkit.pipeline import link as link_module
+
+    class Refusing:
+        def finding_threads(self, project: str, repository_id: str, pr: int) -> list[object]:
+            raise CredentialRefused("refused the credential (401)")
+
+    result = link_module.Result(7, "topic", "no work item named")
+    line = link_module.post_findings(Refusing(), "P", "r", result, 20)  # type: ignore[arg-type]
+    assert line == "Comments not posted: refused the credential (401)"

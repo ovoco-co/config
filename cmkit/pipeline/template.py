@@ -111,50 +111,124 @@ def trigger(branches: Sequence[str]) -> str:
     return f"trigger:\n  branches:\n    include:\n{listed}"
 
 
-COPY_DECISIONS = {
-    "linux": (
-        "  - script: |\n"
-        "      if [ -f $(Build.SourcesDirectory)/$(Build.Repository.Name)/cm-decisions.json ];"
-        " then cp $(Build.SourcesDirectory)/$(Build.Repository.Name)/cm-decisions.json"
-        " $(CM_WORKSPACE)/; fi\n"
-        "    displayName: Bring the repository's decisions file to the settings\n\n"
-    ),
-    "windows": (
-        "  - script: |\n"
-        '      if exist "$(Build.SourcesDirectory)\\$(Build.Repository.Name)\\cm-decisions.json"'
-        ' copy /Y "$(Build.SourcesDirectory)\\$(Build.Repository.Name)\\cm-decisions.json"'
-        ' "$(CM_WORKSPACE)\\"\n'
-        "    displayName: Bring the repository's decisions file to the settings\n\n"
-    ),
-}
+COMPLIANCE = """# The compliance stage, which each repository's pipeline extends at a tag of the
+# settings repository. A team's own build and test steps come in as the steps
+# parameter, and run inside ATC's steps, before the trace metrics and the gates.
+# The stage then links the pull request to its change, runs the gate, and keeps
+# the evidence. A team cannot leave these steps out.
+
+parameters:
+  - name: pool
+    type: string
+  - name: wheelFolder
+    type: string
+  - name: atcWheels
+    type: string
+    default: ''
+  - name: runsAtc
+    type: boolean
+    default: true
+  - name: steps
+    type: stepList
+    default: []
+
+stages:
+  - stage: build
+    displayName: Build and the compliance checks
+    jobs:
+      - job: build
+        pool:
+          name: ${{ parameters.pool }}
+        variables:
+          CM_WORKSPACE: $(Agent.BuildDirectory)\\cm-settings
+          CM_ENV: $(Agent.TempDirectory)\\cm-env
+          CM_COMPLIANCE_STAGE: 'true'
+          atcWheels: ${{ parameters.atcWheels }}
+          atcVenv: $(Agent.HomeDirectory)\\atcv1-ci-venv
+          atcConfiguration: atc_config.yaml
+          atcOutput: atc_output
+          evidenceRoot: <evidence-root>
+          fetchLfs: false
+          changeRequestExport: ''
+          PYTHONPATH: $(Build.SourcesDirectory)
+          PYTHONUTF8: 1
+        steps:
+          - checkout: self
+            clean: true
+            fetchDepth: 0
+            path: s
+
+          - checkout: settings
+            path: cm-settings
+
+          - script: |
+              if exist "$(Build.SourcesDirectory)\\cm-decisions.json" copy /Y "$(Build.SourcesDirectory)\\cm-decisions.json" "$(CM_WORKSPACE)\\"
+            displayName: Bring the repository's decisions file to the settings
+
+          - ${{ if eq(parameters.runsAtc, true) }}:
+              - template: ../steps/atc-windows.yml
+                parameters:
+                  testSteps: ${{ parameters.steps }}
+
+          - ${{ if ne(parameters.runsAtc, true) }}:
+              - ${{ each step in parameters.steps }}:
+                  - ${{ step }}
+
+          - script: |
+              py -m venv $(CM_ENV)
+              $(CM_ENV)\\Scripts\\pip install --no-index --find-links ${{ parameters.wheelFolder }} cm-kit
+            displayName: Install the kit from the wheel folder
+
+          - script: $(CM_ENV)\\Scripts\\cm pipeline link --pull-request $(System.PullRequest.PullRequestId)
+            displayName: Link the pull request to its change
+            condition: and(succeeded(), ne(variables['System.PullRequest.PullRequestId'], ''))
+            env:
+              CM_TOKEN: $(cm-token)
+              SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+          - script: $(CM_ENV)\\Scripts\\cm pipeline gate --commit $(Build.SourceVersion)
+            displayName: Stop the build when the change is not approved
+            condition: and(succeeded(), eq(variables['System.PullRequest.PullRequestId'], ''))
+            env:
+              CM_TOKEN: $(cm-token)
+
+          - task: PublishBuildArtifacts@1
+            displayName: Keep the gate's evidence with the build
+            condition: and(always(), ne(variables['cmGateEvidence'], ''))
+            inputs:
+              PathtoPublish: $(CM_WORKSPACE)/output/evidence
+              ArtifactName: cm-evidence
+"""  # noqa: E501
 
 
-def joined(text: str, agent: str, settings_repository: str, project: str) -> str:
-    """Return the definition that checks out the settings repository beside its own.
+def compliance(evidence_root: str = "") -> str:
+    """Return the compliance stage's template, with the evidence store's folder where given.
 
-    Outcomes: the settings repository as a resource at the tag placeholder, a checkout of
-    each, the workspace in the settings checkout, the repository's decisions file copied into
-    it, and the evidence published from it.
+    Outcomes: the folder given, with backslashes; else the additions' default folder under the
+    agent's home folder.
     """
-    resource = (
-        "resources:\n  repositories:\n    - repository: settings\n      type: git\n"
+    root = evidence_root.replace("/", "\\") or "$(Agent.HomeDirectory)\\atcv1-evidence"
+    return COMPLIANCE.replace("<evidence-root>", root)
+
+
+def extending(
+    branches: Sequence[str], settings_repository: str, project: str, runs_atc: bool
+) -> str:
+    """Return a repository's pipeline file, which extends the compliance stage at a settings tag.
+
+    Outcomes: the trigger of the integration branch and each branch item given, the settings
+    repository at the tag placeholder, and the stage's parameters, with the team's steps empty.
+    """
+    return (
+        trigger(branches)
+        + "\nresources:\n  repositories:\n    - repository: settings\n      type: git\n"
         f"      name: {project}/{settings_repository}\n      ref: refs/tags/<settings-tag>\n\n"
-    )
-    text = text.replace("pool:", resource + "pool:", 1)
-    text = text.replace(
-        "CM_WORKSPACE: $(Build.SourcesDirectory)",
-        f"CM_WORKSPACE: $(Build.SourcesDirectory){chr(92) if agent == 'windows' else '/'}"
-        f"{settings_repository}",
-        1,
-    )
-    text = text.replace(
-        "    clean: true\n\n",
-        "    clean: true\n\n  - checkout: settings\n\n" + COPY_DECISIONS[agent],
-        1,
-    )
-    return text.replace(
-        "PathtoPublish: $(Build.SourcesDirectory)/output/evidence",
-        "PathtoPublish: $(CM_WORKSPACE)/output/evidence",
+        "extends:\n  template: compliance/pipeline.yml@settings\n  parameters:\n"
+        "    pool: <agent-pool>\n    wheelFolder: <wheel-folder>\n"
+        "    atcWheels: <atc-wheel-folder>\n"
+        f"    runsAtc: {'true' if runs_atc else 'false'}\n"
+        "    # The team's own build and test steps, which run before the compliance checks.\n"
+        "    steps: []\n"
     )
 
 
@@ -164,21 +238,18 @@ def render(
     branches: Sequence[str] = (),
     settings_repository: str | None = None,
     project: str | None = None,
+    runs_atc: bool = True,
 ) -> str:
     """Return the YAML pipeline definition for a Linux or a Windows agent.
 
-    Outcomes: the media build's definition, started by a release tag, with media; else the
+    Outcomes: the media build's definition, started by a release tag, with media; with a
+    settings repository, the file that extends its compliance stage at a tag; else the
     definition started by the integration branch and by each release and protected branch
-    item given; with a settings repository, the definition that checks it out at a tag.
+    item given.
     """
-    text = MEDIA if media else TEMPLATE.replace(TRIGGER, trigger(branches), 1)
     if settings_repository and not media:
-        text = joined(
-            text,
-            "windows" if agent == "windows" else "linux",
-            settings_repository,
-            project or "<project>",
-        )
+        return extending(branches, settings_repository, project or "<project>", runs_atc)
+    text = MEDIA if media else TEMPLATE.replace(TRIGGER, trigger(branches), 1)
     if agent == "windows":
         for linux, windows in WINDOWS:
             text = text.replace(linux, windows)

@@ -57,10 +57,11 @@ FILE_TRIGGER: dict[str, Any] = {
 class Client:
     """The calls the kit makes to the server's REST API."""
 
-    def __init__(self, collection: str, token: str) -> None:
-        """Keep the collection address and the Basic header built from the token."""
+    def __init__(self, collection: str, token: str, bearer: bool = False) -> None:
+        """Keep the collection address and the header built from the token, Basic or Bearer."""
         self.collection = collection.rstrip("/")
-        self._auth = "Basic " + base64.b64encode(f":{token}".encode()).decode()
+        basic = "Basic " + base64.b64encode(f":{token}".encode()).decode()
+        self._auth = f"Bearer {token}" if bearer else basic
 
     def _call(
         self,
@@ -335,6 +336,34 @@ class Client:
             threads.append({"kind": kind, "author": author, "at": t.get("publishedDate")})
         return threads
 
+    def finding_threads(self, project: str, repository_id: str, pr: int) -> list[dict[str, Any]]:
+        """Return each comment thread of a pull request, with its status and its comments."""
+        url = f"{self._repo(project, repository_id)}/pullRequests/{pr}/threads?{API}"
+        return list(self._call(url).get("value", []))
+
+    def post_thread(
+        self,
+        project: str,
+        repository_id: str,
+        pr: int,
+        content: str,
+        path: str | None,
+        line: int | None,
+    ) -> None:
+        """Post a comment on a pull request, on a file's line where one is given."""
+        body: dict[str, Any] = {
+            "comments": [{"parentCommentId": 0, "content": content, "commentType": 1}],
+            "status": "active",
+        }
+        if path is not None and line is not None:
+            body["threadContext"] = {
+                "filePath": path,
+                "rightFileStart": {"line": line, "offset": 1},
+                "rightFileEnd": {"line": line, "offset": 1},
+            }
+        url = f"{self._repo(project, repository_id)}/pullRequests/{pr}/threads?{API}"
+        self._call(url, body, "POST")
+
     def pull_request_iterations(self, project: str, repository_id: str, pr: int) -> list[str]:
         """Return when each push to the pull request's source branch was made."""
         url = f"{self._repo(project, repository_id)}/pullRequests/{pr}/iterations?{API}"
@@ -533,6 +562,30 @@ class Client:
                 found = json.loads(body).get("settings")
                 return dict(found) if isinstance(found, dict) else None
         return None
+
+    def checks(self, project: str, kind: str, resource: str) -> list[dict[str, Any]]:
+        """Return the checks on a resource of a kind, such as a repository, with their settings."""
+        url = (
+            f"{self.collection}/{quote(project)}/_apis/pipelines/checks/configurations"
+            f"?resourceType={kind}&resourceId={resource}&$expand=settings&api-version=7.0-preview.1"
+        )
+        return list(self._call(url).get("value", []))
+
+    def add_check(self, project: str, body: dict[str, Any]) -> None:
+        """Make a check on the resource the body names."""
+        url = (
+            f"{self.collection}/{quote(project)}/_apis/pipelines/checks/configurations"
+            "?api-version=7.0-preview.1"
+        )
+        self._call(url, body, "POST")
+
+    def update_check(self, project: str, body: dict[str, Any]) -> None:
+        """Save a check the server has again, with the settings the body gives."""
+        url = (
+            f"{self.collection}/{quote(project)}/_apis/pipelines/checks/configurations/{body['id']}"
+            "?api-version=7.0-preview.1"
+        )
+        self._call(url, body, "PATCH")
 
     def build_definition_id(self, project: str, name: str) -> int | None:
         """Return the id of the pipeline of that name, or None where the project has none."""

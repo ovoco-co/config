@@ -98,3 +98,13 @@ def test_check_reads_the_server_and_shows_each_fault(
     assert code == 1
     assert "Not checked" in out and "Unexpected repository" in out
     assert "Evidence:" in out
+
+
+def test_template_with_compliance_prints_the_stage_with_the_evidence_store(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "settings.toml").write_text(SINGLE)
+    assert cli.main(["--workspace", str(tmp_path), "pipeline", "template", "--compliance"]) == 0
+    out = capsys.readouterr().out
+    assert "stages:" in out
+    assert "evidenceRoot: C:\\cm\\evidence" in out

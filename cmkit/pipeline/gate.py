@@ -258,8 +258,8 @@ def settings_evidence(
 ) -> dict[str, str]:
     """Return the settings a gate run read: the layout, the commit and tag, and the build's values.
 
-    Outcomes: each value as found, and none for a commit, a tag, a definition version, or a
-    compliance stage tag that is missing.
+    Outcomes: each value as found, and none for a commit, a tag, or a definition version that
+    is missing; the compliance stage's tag is the settings tag inside the stage, else none.
     """
     commit, tag = described(settings.folder)
     return {
@@ -267,7 +267,9 @@ def settings_evidence(
         "commit": commit or "none",
         "tag": tag or "none",
         "definition_version": environment.get("BUILD_DEFINITIONVERSION") or "none",
-        "compliance_tag": environment.get("CM_COMPLIANCE_TAG") or "none",
+        "compliance_tag": (tag or "none")
+        if environment.get("CM_COMPLIANCE_STAGE") == "true"
+        else "none",
     }
 
 

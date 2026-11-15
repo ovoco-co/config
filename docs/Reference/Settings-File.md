@@ -59,6 +59,7 @@ known_differences = [
 | `repository` | The settings repository's name on the server | Required |
 | `branch` | The settings repository's integration branch. `cm pipeline policies` reads its required reviewer there | `main` |
 | `refuse_full_copy` | `true` to refuse a repository that keeps its lines in the `repositories` section. The kit then names the repository and the file to bring to its integration branch | `false` |
+| `comment_limit` | The most comments one run of `cm pipeline link` posts on a pull request. One more comment gives the count it left out | `20` |
 | `known_differences` | A list of tables, one for each fault of `cm settings check` the team agreed to keep for a time. Each table has `repository`, `line`, `reason`, `approval`, and `ends`, a day written `YYYY-MM-DD`. The audit shows the fault as `expected` up to and including that day. The kit refuses a table with a part missing | None |
 
 ### Repository File

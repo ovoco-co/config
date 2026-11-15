@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from cmkit import branching, output, table
+from cmkit import branching, output, settings_check, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
@@ -30,6 +30,9 @@ GATE_STEP, CONTINUES = "Gate step", "continues on error"
 NO_BUILD_LINE = "no build line in the repository's table"
 RUNS_GATE = re.compile(r"\bcm(?:\.exe)?[\"']?\s+pipeline\s+gate\b")
 ITEM = re.compile(r"^(\s*)- ")
+EXTENDS_STAGE = re.compile(r"^\s*template:\s*compliance/pipeline\.yml@", re.MULTILINE)
+STAGE = "compliance/pipeline.yml"
+TEMPLATE = "Required template"
 CONTINUE = re.compile(r"^\s*continueOnError:\s*(?:true|True|yes)\s*$")
 
 
@@ -255,9 +258,12 @@ def _step(lines: list[str], at: int) -> list[str]:
 def gate_step(text: str) -> tuple[str, str]:
     """Read a pipeline file for the step that runs the gate.
 
-    Outcomes: present, where a step runs cm pipeline gate; continues on error, where that step
-    has continueOnError: true; absent, where no step runs it, a comment aside.
+    Outcomes: present, where the file extends the compliance stage or a step runs cm pipeline
+    gate; continues on error, where that step has continueOnError: true; absent, where no
+    step runs it, a comment aside.
     """
+    if EXTENDS_STAGE.search(text):
+        return PRESENT, "the compliance stage runs it"
     lines = text.splitlines()
     found = [i for i, line in enumerate(lines) if RUNS_GATE.search(line.split("#", 1)[0])]
     if not found:
@@ -311,6 +317,10 @@ class Writer(Protocol):
     def group_id(self, project: str, group: str) -> str | None: ...
 
     def create_policy(self, project: str, body: dict[str, Any]) -> None: ...
+
+    def add_check(self, project: str, body: dict[str, Any]) -> None: ...
+
+    def update_check(self, project: str, body: dict[str, Any]) -> None: ...
 
 
 def _reference(project: str, want: Stated, writer: Writer) -> tuple[str | int | None, str]:
@@ -368,6 +378,8 @@ class Reader(Protocol):
     def policy_configurations(self, project: str) -> list[dict[str, Any]]: ...
 
     def identity_names(self, ids: list[str]) -> dict[str, str]: ...
+
+    def checks(self, project: str, kind: str, resource: str) -> list[dict[str, Any]]: ...
 
     def build_definition_name(self, project: str, definition_id: int) -> str: ...
 
@@ -431,6 +443,76 @@ def settings_repository_rows(
     ]
     wanted = [settings_reviewer(policies)]
     return [row for row in compare(repository, wanted, found) if row.result != NOT_STATED]
+
+
+def _stage_refs(check: dict[str, Any], project: str, repository: str) -> list[str]:
+    """Return the refs at which a required template check lets a pipeline extend the stage."""
+    if check.get("type", {}).get("name") != "ExtendsCheck":
+        return []
+    return [
+        str(item.get("repositoryRef"))
+        for item in check.get("settings", {}).get("extendsChecks", [])
+        if str(item.get("repositoryName", "")).casefold() == f"{project}/{repository}".casefold()
+        and item.get("templatePath") == STAGE
+    ]
+
+
+def template_row(
+    repository: str, project: str, checks: list[dict[str, Any]], newest: str | None
+) -> Result:
+    """Return the row that says whether pipelines that read the settings must extend the stage.
+
+    Outcomes: present, naming the newest tag, where a required template check names the stage
+    at it; different, where the check names the stage at other tags alone; else absent.
+    """
+    for check in checks:
+        refs = _stage_refs(check, project, repository)
+        if not refs:
+            continue
+        if newest is None or f"refs/tags/{newest}" in refs:
+            return Result(
+                repository,
+                TEMPLATE,
+                PRESENT,
+                f"{STAGE} at {refs[-1] if newest is None else 'refs/tags/' + newest}",
+            )
+        return Result(
+            repository,
+            TEMPLATE,
+            DIFFERENT,
+            f"{STAGE} at {', '.join(refs)}, not at refs/tags/{newest}",
+        )
+    return Result(repository, TEMPLATE, ABSENT, STAGE)
+
+
+def with_tag(check: dict[str, Any], project: str, repository: str, tag: str) -> dict[str, Any]:
+    """Return the check with the stage at the tag added to the refs it lets pipelines extend."""
+    entry = template_check(project, repository, "", tag)["settings"]["extendsChecks"][0]
+    found = dict(check)
+    found["settings"] = {
+        **check.get("settings", {}),
+        "extendsChecks": [*check.get("settings", {}).get("extendsChecks", []), entry],
+    }
+    return found
+
+
+def template_check(project: str, repository: str, resource: str, tag: str) -> dict[str, Any]:
+    """Return the body of the required template check on the settings repository, at a tag."""
+    return {
+        "type": {"id": "4020e66e-b0f3-47e1-bc88-48f3cc59b5f3", "name": "ExtendsCheck"},
+        "settings": {
+            "extendsChecks": [
+                {
+                    "repositoryType": "git",
+                    "repositoryName": f"{project}/{repository}",
+                    "repositoryRef": f"refs/tags/{tag}",
+                    "templatePath": STAGE,
+                }
+            ]
+        },
+        "resource": {"type": "repository", "id": resource},
+        "timeout": 43200,
+    }
 
 
 def _branch(policy: dict[str, Any], names: tuple[str, ...]) -> Branch:
@@ -536,7 +618,7 @@ def check(
                 )
                 rows.append(Result(repository, f"{GATE_STEP} on {gated}", read.result, read.detail))
     if settings.layout == "joined":
-        settings_id, _ = reader.repository(project, settings.settings_repository)
+        settings_id, project_id = reader.repository(project, settings.settings_repository)
         compared = settings_repository_rows(
             settings.settings_repository,
             settings_id,
@@ -555,6 +637,19 @@ def check(
                 writer,
             )
         rows.extend(compared)
+        resource = f"{project_id}.{settings_id}"
+        tag = settings_check.newest_tag(settings.folder)
+        checks = reader.checks(project, "repository", resource)
+        row = template_row(settings.settings_repository, project, checks, tag)
+        if writer is not None and tag is not None and row.result in (ABSENT, DIFFERENT):
+            name = settings.settings_repository
+            existing = next((c for c in checks if _stage_refs(c, project, name)), None)
+            if existing is None:
+                writer.add_check(project, template_check(project, name, resource, tag))
+            else:
+                writer.update_check(project, with_tag(existing, project, name, tag))
+            row = Result(row.repository, TEMPLATE, ADDED, f"{STAGE} at refs/tags/{tag}")
+        rows.append(row)
     return Report(now, rows)
 
 

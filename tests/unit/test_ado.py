@@ -1115,3 +1115,47 @@ def test_gate_settings_is_none_for_a_build_with_no_evidence(
 ) -> None:
     c, _ = client([{"value": []}], monkeypatch)
     assert c.gate_settings("P", 9) is None
+
+
+def test_checks_reads_a_resources_checks_with_their_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, rec = client([{"value": [{"id": 9}]}], monkeypatch)
+    assert c.checks("P", "repository", "p.r") == [{"id": 9}]
+    assert "resourceType=repository&resourceId=p.r&$expand=settings" in rec.requests[0].full_url
+
+
+def test_add_check_posts_the_body(monkeypatch: pytest.MonkeyPatch) -> None:
+    c, rec = client([{"id": 9}], monkeypatch)
+    c.add_check("P", {"type": {"name": "ExtendsCheck"}})
+    assert rec.requests[0].get_method() == "POST"
+    assert json.loads(rec.requests[0].data) == {"type": {"name": "ExtendsCheck"}}
+
+
+def test_update_check_saves_the_check_by_its_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    c, rec = client([{"id": 9}], monkeypatch)
+    c.update_check("P", {"id": 9, "settings": {}})
+    assert rec.requests[0].get_method() == "PATCH"
+    assert "/checks/configurations/9?" in rec.requests[0].full_url
+
+
+def test_post_thread_anchors_a_comment_to_a_files_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    c, rec = client([{"id": 1}, {"id": 2}], monkeypatch)
+    c.post_thread("P", "r", 7, "text", "/src/a.py", 3)
+    c.post_thread("P", "r", 7, "general", None, None)
+    anchored = json.loads(rec.requests[0].data)
+    assert anchored["threadContext"]["filePath"] == "/src/a.py"
+    assert anchored["threadContext"]["rightFileStart"] == {"line": 3, "offset": 1}
+    assert "threadContext" not in json.loads(rec.requests[1].data)
+
+
+def test_finding_threads_reads_each_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    c, _ = client([{"value": [{"id": 1, "status": "closed"}]}], monkeypatch)
+    assert c.finding_threads("P", "r", 7) == [{"id": 1, "status": "closed"}]
+
+
+def test_a_build_identitys_token_signs_in_as_a_bearer(monkeypatch: pytest.MonkeyPatch) -> None:
+    recorder = Recorder([{"value": []}])
+    monkeypatch.setattr(ado, "urlopen", recorder)
+    ado.Client(COLLECTION, "job-token", bearer=True).finding_threads("P", "r", 7)
+    assert recorder.requests[0].get_header("Authorization") == "Bearer job-token"

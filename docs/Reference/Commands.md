@@ -312,6 +312,8 @@ It returns these exit codes.
 
 It links the pull request to the change its source branch names. It reads the pull request in one repository. `--repository <repository>` names it. Without it, in a build, it reads the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. With `--dry-run` it prints the link it would add.
 
+Where the branch names no change, it posts the finding as a comment on the pull request, with what to fix, and shows `Comments posted:` and the count. The comment ends with the finding's identity, a digest of the step, the file, and the step's key, hidden from the reader. A finding whose thread is on the pull request already, open or closed, is not posted again. A run posts at most the settings section's `comment_limit` comments, and one more gives the count left out. In a build it posts as the build's identity, from the `SYSTEM_ACCESSTOKEN` variable. A post the server refuses shows `Comments not posted:` and the reason, and leaves the exit code as it is.
+
 It returns these exit codes.
 
 - Exit 0 when the link is added, was there, or was added by hand.
@@ -364,7 +366,7 @@ It returns these exit codes.
 
 It prints the pipeline definition for a Linux agent. With `--agent windows` it prints the form for a Windows agent. With `--media` it prints the media build's definition, which a release tag starts, with the release check before the place of the media steps.
 
-Where the workspace has the app's settings file, the definition checks out the settings repository at `<settings-tag>` beside the repository, reads the settings there, and brings the repository's decisions file to it. See Settings Checkout on [Pipelines](../Configuration/Pipelines.md).
+Where the workspace has the app's settings file, the file extends the compliance stage of the settings repository at `<settings-tag>`, with `runsAtc` from the repository's own file. With `--compliance` it prints the compliance stage itself, for the settings repository, with the evidence store the `atc` section names. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
 
 The definition's `trigger` names the integration branch. Where the workspace has a settings file whose branching scheme names release branches or protected branches for the repository, the `trigger` names each of those items too, so a merge into such a branch starts a build that runs the gate. `--repository <repository>` names the repository whose scheme is read. Without it the default repository's is.
 

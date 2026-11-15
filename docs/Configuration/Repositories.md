@@ -105,7 +105,7 @@ sends_to = ["test", "release/*"]
 retires = "When the product retires."
 ```
 
-Give each release branch item and the feature branches a policy of the same form. Then delete the repository's copy of the settings file, since the builds no longer read it. Change the pipeline file in the same branch. See Settings Checkout on [Pipelines](Pipelines.md).
+Give each release branch item and the feature branches a policy of the same form. Then delete the repository's copy of the settings file, since the builds no longer read it. Change the pipeline file in the same branch. See Compliance Stage on [Pipelines](Pipelines.md).
 
 PowerShell:
 

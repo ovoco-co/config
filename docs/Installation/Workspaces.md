@@ -379,6 +379,54 @@ cm --workspace <workspace-folder> pipeline policies --write
 
 The last row reads `<settings-repository>  Required reviewers Configuration Management  added`. Run the command again without `--write`, and the row reads `present`. A pull request into the settings repository then waits for a member of the group to approve it.
 
+### Compliance Stage Template
+
+Keep the compliance stage and the ATC step template in the settings repository, so each repository's pipeline extends them at a tag. Write the stage with the kit, and copy the step template from your additions to ATC. Then let Git keep the two folders.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+git checkout -b <id>
+New-Item -ItemType Directory -Force compliance, steps
+cm pipeline template --compliance | Out-File -Encoding ascii compliance\pipeline.yml
+Copy-Item <atc-package-folder>\pipeline\steps\atc-windows.yml steps\
+Add-Content .gitignore "!/compliance/`n!/steps/"
+git add .gitignore compliance steps
+git commit -m "The compliance stage and the ATC step template"
+git push -u origin <id>
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+git checkout -b <id>
+mkdir -p compliance steps
+cm pipeline template --compliance > compliance/pipeline.yml
+cp <atc-package-folder>/pipeline/steps/atc-windows.yml steps/
+printf '!/compliance/\n!/steps/\n' >> .gitignore
+git add .gitignore compliance steps
+git commit -m "The compliance stage and the ATC step template"
+git push -u origin <id>
+```
+
+Git shows `* [new branch]` and the branch's name. Bring it in by a pull request a member of the configuration management group approves, then tag the merge. See Settings Tag on [Agent And Pipeline Changes](../Maintenance/Agent-And-Pipeline-Changes.md). Then require the stage of each pipeline that reads the settings repository.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> pipeline policies --write
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> pipeline policies --write
+```
+
+The row `<settings-repository>  Required template` reads `added`, with the stage and the tag. From then on, a pipeline that reads the settings repository and does not extend the stage stops before its job starts, at the check `Required template`.
+
 ### Joined Settings Check
 
 Show the settings a repository's commands read, with the file each line came from. The kit reads each repository's file from the server, so set the token first. See New Terminal.

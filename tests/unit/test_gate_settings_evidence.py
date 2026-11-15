@@ -14,7 +14,7 @@ def test_the_settings_evidence_names_the_layout_commit_tag_and_build_values(
 ) -> None:
     found = gate.settings_evidence(
         _single(tmp_path),
-        {"BUILD_DEFINITIONVERSION": "7", "CM_COMPLIANCE_TAG": "compliance-2"},
+        {"BUILD_DEFINITIONVERSION": "7", "CM_COMPLIANCE_STAGE": "true"},
         lambda folder: ("abc123", "settings-1"),
     )
     assert found == {
@@ -22,7 +22,7 @@ def test_the_settings_evidence_names_the_layout_commit_tag_and_build_values(
         "commit": "abc123",
         "tag": "settings-1",
         "definition_version": "7",
-        "compliance_tag": "compliance-2",
+        "compliance_tag": "settings-1",
     }
 
 
@@ -70,3 +70,12 @@ def test_describe_reads_no_tag_for_an_untagged_commit(tmp_path: Path) -> None:
         check=True,
     )
     assert gate.describe(tmp_path)[1] is None
+
+
+def test_the_compliance_tag_is_the_settings_tag_inside_the_compliance_stage(
+    tmp_path: Path,
+) -> None:
+    found = gate.settings_evidence(
+        _single(tmp_path), {"CM_COMPLIANCE_STAGE": "true"}, lambda folder: ("c", "settings-4")
+    )
+    assert found["compliance_tag"] == "settings-4"

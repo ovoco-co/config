@@ -299,7 +299,7 @@ The server records a vote as a number.
 
 ## Policy Check
 
-`cm pipeline policies` prints a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last row is the settings repository's, which reads its required reviewer, the configuration management group.
+`cm pipeline policies` prints a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last rows are the settings repository's. One reads its required reviewer, the configuration management group. The row `Required template` reads the check that makes each pipeline that reads the settings extend the compliance stage, at the newest tag. A pipeline file that extends the stage reads `present` in its `Gate step` row.
 
 `cm pipeline create` prints a row for the pipeline, a row for its trigger, named `Trigger from the file`, and a row for its right to use the agent pool, each with its result and, where it differs, what differs.
 
@@ -429,7 +429,7 @@ The command exits 1 when a row's `Evidence` reads `altered` or `missing`.
 
 ## Pipeline Definition
 
-`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. With the app's settings file, it also checks out the settings repository at a tag and brings the decisions file to it. Its `trigger` names the integration branch, and each release branch and protected branch item of the repository's branching scheme where the settings file has one. [Pipelines](../Configuration/Pipelines.md) says where the file goes.
+`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. With the app's settings file, it extends the compliance stage of the settings repository at a tag. With `--compliance` it prints the stage. Its `trigger` names the integration branch, and each release branch and protected branch item of the repository's branching scheme where the settings file has one. [Pipelines](../Configuration/Pipelines.md) says where the file goes.
 
 ## Status Report Lines
 

@@ -44,7 +44,7 @@ def test_the_package_states_the_version_once_and_the_build_reads_it() -> None:
     assert "version" not in project["project"]
     assert project["project"]["dynamic"] == ["version"]
     assert project["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "cmkit.__version__"}
-    assert cmkit.__version__ == "0.6.0"
+    assert cmkit.__version__ == "0.8.0"
 
 
 def test_record_create_makes_the_store_and_exits_0(
@@ -938,7 +938,8 @@ def test_pipeline_link_prints_the_outcome_and_exit_codes(
     code, out, _ = run(
         ["--workspace", str(pipeline_folder), "pipeline", "link", "--pull-request", "51"], capsys
     )
-    assert code == 1 and out.strip() == "Branch x names no work item"
+    assert code == 1
+    assert out.strip() == "Branch x names no work item\nComments posted: 1"
 
 
 def test_pipeline_template_prints_the_yaml(capsys: pytest.CaptureFixture[str]) -> None:

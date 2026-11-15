@@ -542,7 +542,7 @@ cm settings show --repository <repository>
 
 The rows `branching.release_branches` and `branching.protected_branches` read `cm-repository.toml`. Where one is missing, add it to the file on the integration branch by a pull request. See Repository File on [Repositories](../Configuration/Repositories.md).
 
-A repository not yet moved keeps a copy of the settings file at its top, and a build reads the copy as the branch being built has it. Without the lines, the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`. Move the repository, and the build reads its lines from the integration branch. See Settings Checkout on [Pipelines](../Configuration/Pipelines.md).
+A repository not yet moved keeps a copy of the settings file at its top, and a build reads the copy as the branch being built has it. Without the lines, the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`. Move the repository, and the build reads its lines from the integration branch. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
 
 ## Stopped Builds
 

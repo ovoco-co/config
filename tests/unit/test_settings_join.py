@@ -377,3 +377,13 @@ def test_the_settings_repositorys_branch_is_main_where_left_out(tmp_path: Path) 
 def test_the_settings_repositorys_branch_can_be_named(tmp_path: Path) -> None:
     app = APP.replace('repository = "CM-Settings"', 'repository = "CM-Settings"\nbranch = "trunk"')
     assert _joined(tmp_path, app=app).settings_branch == "trunk"
+
+
+def test_the_comment_limit_is_20_where_left_out(tmp_path: Path) -> None:
+    assert _joined(tmp_path).comment_limit == 20
+
+
+def test_a_comment_limit_under_1_is_refused(tmp_path: Path) -> None:
+    app = APP.replace('repository = "CM-Settings"', 'repository = "CM-Settings"\ncomment_limit = 0')
+    with pytest.raises(settings.BadSettingsFile, match="comment_limit"):
+        _joined(tmp_path, app=app)

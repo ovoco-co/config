@@ -264,6 +264,7 @@ class Settings:
     layout: str = "single"
     settings_repository: str = ""
     settings_branch: str = "main"
+    comment_limit: int = 20
     refuse_full_copy: bool = False
     branch_policies: dict[str, dict[str, "BranchPolicy"]] = field(default_factory=dict)
     shown: dict[str, tuple["ShownLine", ...]] = field(default_factory=dict)
@@ -1387,7 +1388,7 @@ ENTRY_LINES = (
     "atc",
     "area",
 )
-SETTINGS_LINES = ("repository", "branch", "refuse_full_copy", "known_differences")
+SETTINGS_LINES = ("repository", "branch", "refuse_full_copy", "known_differences", "comment_limit")
 REPOSITORY_HOME = {
     ("work_tracking", "approvers"),
     ("atc", "requirements"),
@@ -1780,6 +1781,7 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
         layout="joined",
         settings_repository=settings_repository,
         settings_branch=settings_branch,
+        comment_limit=_comment_limit(app),
         refuse_full_copy=refuse,
         branch_policies=policies,
         shown={n: shown_lines(app, local, files[n], n) for n in entries},
@@ -1841,3 +1843,13 @@ def read_app(folder: Path) -> dict[str, Any]:
     _entries(app)
     _settings_section(app)
     return app
+
+
+def _comment_limit(app: dict[str, Any]) -> int:
+    """Return the most comments one run posts, from the settings section, 20 where left out."""
+    found = app.get("settings", {}).get("comment_limit", 20)
+    if isinstance(found, bool) or not isinstance(found, int) or found < 1:
+        raise BadSettingsFile(
+            "Settings file settings.comment_limit has to be a whole number, 1 or more"
+        )
+    return found

@@ -2,7 +2,7 @@
 
 import json
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
@@ -11,6 +11,7 @@ from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import rule
 from cmkit.errors import Failure
+from cmkit.pipeline import comments
 
 __all__ = ["Client", "Linker", "Result", "command", "run"]
 
@@ -129,6 +130,46 @@ def run(settings: settings_module.Settings, linker: Linker, pr: int, dry_run: bo
     return Result(pr, branch, "linked", work_item, kind, change)
 
 
+FIXES = {
+    "no work item named": (
+        "Name the branch by its Feature's id, or link the pull request to its change by hand."
+    ),
+    "not a change": "Link the pull request by hand to its change, the Feature the product owner"
+    " approves.",
+}
+
+
+def findings(result: Result) -> list[comments.Finding]:
+    """Return the link step's finding for the pull request, or none where it is linked."""
+    fix = FIXES.get(result.outcome)
+    if fix is None:
+        return []
+    return [comments.Finding("link", "", result.outcome, 0, text(result), fix)]
+
+
+def comment_client(collection: str, token: str, environment: Mapping[str, str]) -> Client:
+    """Return the client that posts comments: the build's identity in a build, else the token's."""
+    job = environment.get("SYSTEM_ACCESSTOKEN")
+    return Client(collection, job, bearer=True) if job else Client(collection, token)
+
+
+def post_findings(
+    server: comments.Threads, project: str, repository_id: str, result: Result, limit: int
+) -> str:
+    """Post the result's findings on its pull request; return the line that says what was done.
+
+    Outcomes: the count of comments posted; or the reason they were not, the link step's
+    result standing as it is.
+    """
+    try:
+        posted = comments.post(
+            server, project, repository_id, result.pull_request, findings(result), set(), limit
+        )
+    except (CredentialRefused, Unreachable, ServerError) as error:
+        return f"Comments not posted: {error}"
+    return f"Comments posted: {posted}"
+
+
 def text(result: Result) -> str:
     """Render the result for a person."""
     if result.outcome == "linked":
@@ -169,10 +210,18 @@ def command(
     if not token:
         raise Failure(f"Environment variable {settings.token_variable} is not set")
     try:
-        result = run(settings, Client(collection, token), pr, dry_run)
+        client = Client(collection, token)
+        result = run(settings, client, pr, dry_run)
+        note = ""
+        if findings(result) and not dry_run:
+            _, project = settings.require_work_tracking()
+            repository_id, _ = client.repository(project, settings.require_repository())
+            poster = comment_client(collection, token, os.environ)
+            note = post_findings(poster, project, repository_id, result, settings.comment_limit)
     except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error
     code = (
         0 if result.outcome in ("linked", "already linked", "linked by hand", "would link") else 1
     )
-    return code, json.dumps(asdict(result), indent=2) if as_json else text(result)
+    shown = json.dumps(asdict(result), indent=2) if as_json else text(result)
+    return code, f"{shown}\n{note}" if note and not as_json else shown

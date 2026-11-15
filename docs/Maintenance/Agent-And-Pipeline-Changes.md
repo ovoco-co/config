@@ -91,9 +91,9 @@ git tag -a <settings-tag> -m "<what changed>"
 git push origin <settings-tag>
 ```
 
-Git shows `* [new tag]` and the tag. In each repository, make a Feature and a branch named by its id. Change the `ref: refs/tags/` line of the pipeline file to the new tag, and bring it in by a pull request. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). The next build's evidence file names the tag under `settings`.
+Git shows `* [new tag]` and the tag. Run `cm pipeline policies --write`, which lets pipelines extend the compliance stage at the new tag, and the `Required template` row reads `added`. In each repository, make a Feature and a branch named by its id. Change the `ref: refs/tags/` line of the pipeline file to the new tag, and bring it in by a pull request. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). The next build's evidence file names the tag under `settings`.
 
-A repository not yet moved keeps a copy of the settings file. Bring the changed lines to the copy by a pull request, without the paths of the lead's computer. See Settings Checkout on [Pipelines](../Configuration/Pipelines.md).
+A repository not yet moved keeps a copy of the settings file. Bring the changed lines to the copy by a pull request, without the paths of the lead's computer. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
 
 ### Another Pool
 
