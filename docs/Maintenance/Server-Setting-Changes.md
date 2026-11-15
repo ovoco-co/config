@@ -8,7 +8,7 @@ The kit compares the server with the settings file. So a change starts in the se
 
 - A Feature for the change, approved as the team approves a change.
 - A terminal in cm-kit's workspace folder. See [Workspaces](../Installation/Workspaces.md).
-- A token of your own account with the scopes Server Project names under Before You Begin, set in the terminal. A reading alone takes the scopes Code (Read) and Build (Read).
+- A token of your own account with the scopes Server Project names under Before You Begin, set in the terminal. A reading of the policies alone takes the scopes Code (Read), Build (Read), and Identity (Read).
 - Membership of Project Administrators, and of Project Collection Administrators for a change to the process.
 
 ## Settings File
@@ -41,7 +41,7 @@ PowerShell:
 cm project setup
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm project setup
@@ -76,7 +76,7 @@ PowerShell:
 cm project setup --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm project setup --write
@@ -98,7 +98,7 @@ PowerShell:
 cm pipeline policies
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies
@@ -123,7 +123,7 @@ PowerShell:
 cm pipeline policies --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies --write
@@ -153,7 +153,7 @@ PowerShell:
 cm pipeline create --branch <integration-branch> --repository <repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline create --branch <integration-branch> --repository <repository>
@@ -189,7 +189,7 @@ cm record load code
 cm pipeline audit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -251,11 +251,29 @@ Pull request  Title                                     Change  Completed by  Ap
 File: C:\cm\projects\cm-workspace\output\reports\pipeline-audit-20261114-161920.csv
 ```
 
-## Untested
+Items were then taken from `CM-System` on the server, and the kit added them back. The run is in the Examples of [Server Project](../Configuration/Server-Project.md). `cm project setup` read each item it checks and the server lacked `absent`, and `--write` read each `added`. `cm pipeline policies --write` added the deleted policy, and the next reading exited 0.
 
-- A setting changed on the server and brought back by `cm project setup --write` and `cm pipeline policies --write`. The settings files of the real projects match their servers, so the readings found no item to add.
-- A group renamed on the server, and the readings after it. The server's Security page stays empty in a browser that a script drives, and the server offers no REST call that renames a group. A rename on a real project also changes the reviewers of each pull request the other work on it opens. Rename a group on the Security page in a person's browser, run both readings, and rename it back.
-- A policy changed on the server's Policies page, and the `different` row it gives. Set a policy's value on that page, run `cm pipeline policies`, and set it back.
+On the Policies page of `Workflow-Control-Dev`, the minimum number of reviewers was set to 2. The page saved it when the box was left. The reading showed the difference and exited 1, and `--write` left the row as it was.
+
+```text
+Workflow-Control  Minimum number of reviewers                different  minimumApproverCount 2 on the server, 1 in the settings file
+```
+
+The value was set back to 1 on the same page, and the next reading exited 0.
+
+The group Team Leads was renamed to `Lead Reviewers` on the project's Security page, from the group's Edit menu, then Edit profile. The server kept its members. Both readings then exited 1, with no `--write` run.
+
+```text
+Group                     Item                    Result   Detail
+Team Leads                Group                   absent   the kit makes it
+Team Leads                Member of Contributors  absent
+
+Repository        Policy                                         Result      Detail
+CM-System         Required reviewers Team Leads                  absent
+CM-System         Required reviewers [CM-System]\Lead Reviewers  not stated  policy 797
+```
+
+The policy check read the same rows for each repository. The group was renamed back to Team Leads on the same page, and both readings exited 0.
 
 ## Check
 

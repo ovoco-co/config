@@ -100,7 +100,7 @@ A comparison of the same things made several times over is a table. Failures are
 
 ## Commands And Code
 
-A command block shows the command as the reader types it. A command appears in PowerShell and then in Bash, each in a block of its own, also where the two are the same. The line above a block names its shell, `PowerShell:` or `Bash:`.
+A command block shows the command as the reader types it. On a manual page, a command appears in PowerShell and then in Git Bash, each in a block of its own, also where the two are the same. The line above a block names its shell, `PowerShell:` or `Git Bash:`. A page for running a kit in a Linux container, or for setting up a kit's development on Linux, shows its commands in Bash, and the line above each block reads `Bash:`.
 
 A placeholder takes the form `<release>`. The page says what to type in its place where the placeholder first appears, and the Placeholders page lists it.
 

@@ -27,7 +27,7 @@ PowerShell:
 Get-ChildItem <media-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls -l <media-folder>
@@ -46,7 +46,7 @@ New-Item -ItemType Directory -Force <release-folder>\build
 Copy-Item -Recurse <media-folder>\* <release-folder>\build
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <release-folder>/build
@@ -65,7 +65,7 @@ PowerShell:
 cm release media <tag> <release-folder>\build --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release media <tag> <release-folder>/build --dry-run
@@ -83,7 +83,7 @@ PowerShell:
 cm release media <tag> <release-folder>\build
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release media <tag> <release-folder>/build
@@ -107,7 +107,7 @@ New-Item -ItemType Directory -Force <release-folder>\reports
 Copy-Item output\reports\<report-file> <release-folder>\reports
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls -l output/reports/*<tag>*
@@ -123,7 +123,7 @@ PowerShell:
 Copy-Item output\evidence\<evidence-file> <release-folder>\reports
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp output/evidence/<evidence-file> <release-folder>/reports/
@@ -142,7 +142,7 @@ New-Item -ItemType Directory -Force <release-folder>\docs
 Copy-Item <document-file> <release-folder>\docs
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <release-folder>/docs
@@ -163,7 +163,7 @@ PowerShell:
 python -m zipfile -c <release-folder>\<zip-file> <release-folder>\build
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 python -m zipfile -c <release-folder>/<zip-file> <release-folder>/build
@@ -183,7 +183,7 @@ Get-ChildItem <zip-file>, *.bundle, *-lfs.tar, reports\*, docs\* -File -ErrorAct
 Pop-Location
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 (cd <release-folder> && sha256sum <zip-file> $(ls -d *.bundle *-lfs.tar reports/* docs/* 2>/dev/null) > SHA256SUMS.txt)
@@ -210,7 +210,7 @@ python -m zipfile -e <copy-folder>\<zip-file> <extract-folder>
 cm release verify <tag> <extract-folder>\build
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 python -m zipfile -e <copy-folder>/<zip-file> <extract-folder>
@@ -242,7 +242,7 @@ Get-Content SHA256SUMS.txt | ForEach-Object { $hash, $name = $_ -split "  "; if 
 Pop-Location
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 (cd <copy-folder> && sha256sum -c SHA256SUMS.txt)
@@ -274,7 +274,7 @@ cm release sbom <tag> --dry-run
 cm release sbom <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release sbom <tag> --dry-run
@@ -311,7 +311,7 @@ PowerShell:
 cm release sbom <tag> <sbom-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release sbom <tag> <sbom-file>
@@ -328,7 +328,7 @@ cm release media <tag> <media-folder>
 cm release sbom <tag> --media
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release media <tag> <media-folder>
@@ -362,7 +362,7 @@ PowerShell:
 cm release sbom <tag> --compare <earlier-tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release sbom <tag> --compare <earlier-tag>
@@ -391,7 +391,7 @@ cm release values <release-values-file>
 cm release sbom <tag> --check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release values <release-values-file>
@@ -448,7 +448,7 @@ PowerShell:
 cm release values <release-values-file> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release values <release-values-file> --dry-run
@@ -464,7 +464,7 @@ PowerShell:
 cm release values <release-values-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release values <release-values-file>
@@ -482,7 +482,7 @@ PowerShell:
 cm release svd <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release svd <tag>
@@ -542,7 +542,7 @@ $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-
 git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
@@ -561,7 +561,7 @@ PowerShell:
 cm document bundle <tag> --repository <clone-folder> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document bundle <tag> --repository <clone-folder> --dry-run
@@ -579,7 +579,7 @@ PowerShell:
 cm document bundle <tag> --repository <clone-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document bundle <tag> --repository <clone-folder>
@@ -606,7 +606,7 @@ git -C <clone-folder> lfs fetch origin <tag>
 tar -cf <objects-file> -C <clone-folder>\.git\lfs objects
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -C <clone-folder> lfs fetch origin <tag>
@@ -624,7 +624,7 @@ $basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":" + $env:<t
 git -c http.extraHeader="Authorization: Basic $basic" -C <clone-folder> lfs fetch origin <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 basic=$(printf ':%s' "$<token-variable>" | base64 -w0)
@@ -649,7 +649,7 @@ tar -xf <objects-file> -C <new-folder>\.git\lfs
 git -C <new-folder> lfs checkout
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export GIT_LFS_SKIP_SMUDGE=1
@@ -677,7 +677,7 @@ PowerShell:
 cm document bundles
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document bundles
@@ -693,7 +693,7 @@ PowerShell:
 git clone --branch <tag> <bundle-file> <new-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git clone --branch <tag> <bundle-file> <new-folder>
@@ -786,11 +786,43 @@ Wrote C:\cm\projects\proto-workspace\output\reports\svd-Release-8.1.0-ER-B10-202
 
 The lines between are shortened here too.
 
-## Untested
+The CMDB's owner then added a release record for B12 in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`. It names the tag on its `releaseTags` line, and its product version names two supplied products, `requests` 2.31.0 and `SQL Server 2022` 16.0, each `COTS`. The exchange wrote the tag's rows, and the lead loaded the sheet. The bill of materials of B12 has `requests` 2.32.3 and four packages the CMDB does not name, so the check read each kind of finding.
 
-- The review of a Software Version Description, under Review. The description of B10 was written and given to no reviewer, since the chief engineer's review is a person's decision. A chief engineer who reads the description, approves it, and has its revision registered proves the step.
-- The rows of a check against the CMDB that differs, such as `version differs` and `not in the bill of materials`. The CMDB of the development computer names no release of `Proto` after B10 on a release record, and B10's packages match it. The run that proves it is the CMDB's owner naming a later tag and its supplied products on the release record, then the exchange, `cm release values`, and `cm release sbom <tag> --check`.
-- The security advisories of a bill of materials written with `fetchSecurityAdvisories`. The task's input needs `gitHubConnection`, a service connection that keeps a GitHub credential, or `gitHubAccessToken`, a GitHub token. Both are a stored secret of the configuration management lead's GitHub account. A media build with one of them, then `cm release sbom <tag>`, proves it.
+```text
+PS C:\cm\projects\proto-workspace> cm release values <release-values-file>
+Release values loaded from <release-values-file>
+Read: 18
+Release-6.0.0-FR-B1: 15
+Release-8.1.0-ER-B12: 3
+Skipped: none
+PS C:\cm\projects\proto-workspace> cm release sbom Release-8.1.0-ER-B12 --check
+Bill of materials of Release-8.1.0-ER-B12 against the CMDB
+Name                Finding                       Bill of materials  CMDB
+certifi             not in the CMDB               2026.10.23
+charset-normalizer  not in the CMDB               3.5.2
+idna                not in the CMDB               3.20
+packaging           not in the CMDB               24.1
+requests            version differs               2.32.3             2.31.0, COTS
+SQL Server 2022     not in the bill of materials                     16.0, COTS
+urllib3             not in the CMDB               2.8.0
+Result: differs from the CMDB
+```
+
+The check exited 1. The CMDB's owner then took the release record and the two supplied products out of the CMDB again, and wrote the exchange again.
+
+The chief engineer reviewed B10's description with its evidence. `cm release contents` and `cm release audit` listed the same three changes as section 3.3, each `authorized`. `cm release problems` listed problem 713, as section 3.7 does. `cm governance findings` read `(no rows)` and `The release may ship`. The chief engineer approved the description. Its file was the same as the revision A of `PROTO-SVD-0007` in the library, so no new revision was needed. The records owner loaded a sheet with that revision's row, and the load and `cm document verify` confirmed it.
+
+```text
+Load revisions, 2026-11-14T21:35:19Z to 2026-11-14T21:35:19Z
+Read: 1
+New: 0
+Already registered: 1
+Changed: none
+Moved: none
+Skipped: none
+Document        Revision  File                                                             Result
+PROTO-SVD-0007  A         C:\cm\dml\proto\docs\configuration\current\PROTO-SVD-0007-A.md   intact
+```
 
 ## Troubleshooting
 

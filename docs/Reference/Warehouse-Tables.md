@@ -302,7 +302,7 @@ PowerShell:
 cm warehouse control
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse control

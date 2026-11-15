@@ -1,14 +1,14 @@
 # Model Migration
 
-Move CMDB-kit's records from the kit's earlier model onto the model built on the UAF 1.3 domain metamodel, rebuild the CM database from them, and bring the warehouse to the new tables. The move reads the workspace's records and writes a new folder beside them, so the workspace stays as it was until its settings file names the new folder. The configuration management lead does this once, after [Upgrades](Upgrades.md) brings a CMDB-kit with the new model, on a CM database that has not passed its cutover, while the data files are the master record. Rehearse it first on the rehearsal workspaces and the Dev database, as [Rehearsals](Rehearsals.md) sets them up.
+Check that CMDB-kit's records are on the model built on the UAF 1.3 domain metamodel, rebuild the CM database from them, and bring the warehouse to the new tables. The configuration management lead does this after [Upgrades](Upgrades.md) brings a CMDB-kit with a later model, on a CM database that has not passed its cutover, while the data files are the master record. Rehearse it first on the rehearsal workspaces and the Dev database, as [Rehearsals](Rehearsals.md) sets them up.
 
-The installed kit has the new model, with its map, `move-map.json`, in `<cmdb-env>\share\cmdb-kit\schema\uaf`, on Alpha and on Bravo.
+The installed kit has the model, with its map, `move-map.json`, in `<cmdb-env>\share\cmdb-kit\schema\uaf`, on Alpha and on Bravo. `cmdb records move` reads a workspace of the kit's earlier model through the map. The kit's wheels have the UAF model alone, so a workspace started from one is on that model already, and the move's dry run below stops with the map's message.
 
 ## Before You Begin
 
 - CMDB-kit and cm-kit installed again at their later versions, since cm-kit's earlier release reads the earlier model's warehouse tables. See [Upgrades](Upgrades.md).
 - A terminal set up for the kits. See [Workspaces](../Installation/Workspaces.md).
-- `<moved-folder>`, a folder for the moved model that does not exist yet, such as `model-uaf` in CMDB-kit's workspace.
+- `<moved-folder>`, a folder name for a moved model, which does not exist yet, such as `model-uaf` in CMDB-kit's workspace.
 
 ## Backup
 
@@ -20,7 +20,7 @@ PowerShell:
 Copy-Item -Recurse <cmdb-workspace-folder> <backup-folder>\cmdb-workspace
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp -r <cmdb-workspace-folder> <backup-folder>/cmdb-workspace
@@ -41,75 +41,14 @@ cd <cmdb-workspace-folder>
 cmdb records move <cmdb-env>\share\cmdb-kit\schema\uaf --out <moved-folder> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <cmdb-workspace-folder>
 cmdb records move <cmdb-env>/share/cmdb-kit/schema/uaf --out <moved-folder> --dry-run
 ```
 
-The command prints the report a section at a time, then `Would move` and the count of records. It makes no folder and changes no file.
-
-### Move Report
-
-Each section starts with its name and a colon, and lists one line per item. A line that comes up for several records is given once, with the count, such as `Organization Type: Supplier -> Vendor (36 records)`. A section with no line is left out.
-
-| Section | What it lists | What you do |
-| --- | --- | --- |
-| Moved | Each earlier type, the type its records became, and how many, as in `Product -> System: 17` | No step |
-| Written | Each record the move made from a value, such as a duty from an owner | Read the lines for one record you know, to see where its values went |
-| Mapped | Each list value rewritten to the value of the same meaning, as in `Readiness Kind: In Service -> InService (12 records)`, or `no value` where the new list has none, as in `Security Level: Not stated -> no value` | After the move, set a value from the new list where a record needs one |
-| Typed | Each reference written with its type, since two kinds of record share its Name | No step |
-| Joined | Each pair of records that are one real thing, made one record with both descriptions | Shorten the joined description where you want |
-| Filled | Each value the move set on related records | No step |
-| Spelled | Each reference rewritten to the spelling of the record it names | No step |
-| Folded | Each record that became a value of another, such as a waived control in its waiver | No step |
-| Kept | Each type, attribute, or list value your model has and the new model lacks, kept as it was | Keep it where you need it. Where the new model has a type or value for the same thing, change the records to it after the move |
-| Left out | Each earlier type whose records the new model does not keep, with the reason | No step. The reason names the record that now states it |
-| Differs | Each value a record states differently from the record it was joined to | Decide which is right, and change that record after the move |
-| Not placed | Each record or value the move has no place for | Fix the earlier record, then run the dry run again |
-
-A value with no attribute of its own in the new type goes into the record's description with a label, such as `Network level: Classified.` So look in a record's description for a value its new type has no line for. A list value the Mapped section names as `no value` is the one kind of value the move does not keep.
-
-Where the report has a Not placed section, the last line is `Moved nothing` and the count. Fix each line in the current data files, and run the dry run again, until the report has no Not placed section.
-
-### Records Moved
-
-PowerShell:
-
-```powershell
-cmdb records move <cmdb-env>\share\cmdb-kit\schema\uaf --out <moved-folder>
-```
-
-Bash:
-
-```bash
-cmdb records move <cmdb-env>/share/cmdb-kit/schema/uaf --out <moved-folder>
-```
-
-The command prints the same report, then `Moved`, the count of records, and the folder. The folder has the new model's files, the map, and a `data` folder with the moved records.
-
-### Model Folder
-
-Open `<cmdb-workspace-folder>\settings.toml` and change the lines under the sections it has. A section's name in square brackets comes once in the file, so add no second `[database]` or `[model]` line.
-
-- Under `database`, add `rebuildable = true`, where the rebuild below is to drop and build the tables with the kit.
-- Under `model`, set `folder` to the moved folder.
-- Under `model`, add `familiar`, naming the earlier model folder, so the teams keep the workbooks they filled before the move. Keep that folder, since a returned earlier workbook is read through the map in the moved folder.
-- Take out a `data` line under `model`, where there is one, so the data files are the ones in the moved folder.
-
-```toml
-[database]
-server = "<sql-server>"
-name = "<cm-database>"
-rebuildable = true
-
-[model]
-folder = "<moved-folder>"
-familiar = "<model-folder>"
-```
-
-`<model-folder>` is the earlier model folder, which the `folder` line named before the change.
+On a workspace of the UAF model, the command prints `The map names what the models lack:`, then each earlier type the map names with `the old model has no such type`, and exits 2. It makes no folder and changes no file. The records need no move, so go on to Records Check.
 
 ### Records Check
 
@@ -120,7 +59,7 @@ cmdb model check
 cmdb records check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb model check
@@ -141,15 +80,15 @@ PowerShell:
 cmdb rebuild --confirm <cm-database>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb rebuild --confirm <cm-database>
 ```
 
-The command backs the database up and verifies the backup, drops the CM tables, builds the tables of the new model, and loads the moved records. It prints the backup's path, the count of statements it dropped and built with, and the load's lines.
+The command backs the database up and verifies the backup, drops the CM tables, builds the tables of the model, and loads the records. It prints the backup's path, the count of statements it dropped and built with, and the load's lines.
 
-On Alpha's Prod and Test databases, the DBA group drops the tables in `cm` and runs the script of the new model's tables, which `cmdb tables script --empty` writes. See CM Tables on [CM Database](../Configuration/CM-Database.md). Then load the moved records.
+On Alpha's Prod and Test databases, the DBA group drops the tables in `cm`. Then write the script of the model's tables, leaving `--empty` off, and the DBA group runs it. A script written with `--empty` starts with `CREATE SCHEMA [cm]`, which stops on a database that kept the schema. See CM Tables on [CM Database](../Configuration/CM-Database.md). Then load the records.
 
 PowerShell:
 
@@ -157,7 +96,7 @@ PowerShell:
 cmdb records load
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb records load
@@ -178,7 +117,7 @@ cm warehouse tables apply
 cm warehouse dimensions
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -187,30 +126,38 @@ cm warehouse tables apply
 cm warehouse dimensions
 ```
 
-The check lists what the warehouse lacks, each line starting `lacks:`, `describes otherwise:`, or `replaces:`, and a line ending `is not a table the plan states` for each earlier dimension, such as `dim_product`, and exits 1. The apply adds the new dimensions, such as `dim_system` and `dim_information`, and the new columns, and deletes no row. The dimension load opens a row for each record that changed, and closes its earlier row. The earlier dimensions stay, and no load writes to them again. Point each dashboard that reads one at the new dimension, then drop it.
+The check lists what the warehouse lacks, each line starting `lacks:`, `describes otherwise:`, or `replaces:`, and a line ending `is not a table the plan states` for each earlier dimension, such as `dim_product`, and exits 1. The apply adds the new dimensions, such as `dim_system` and `dim_information`, and the new columns, and deletes no row. The dimension load opens a row for each record that changed, and closes its earlier row. The earlier dimensions stay, and no load writes to them again. Point each dashboard that reads one at the new dimension, then drop it. Where the warehouse was built from the UAF model, the check prints the database's name and `ready`, the apply prints `ran 0 statements`, and the dimension load opens and closes no row.
 
 ## Examples
 
-On the development computer, the system's CMDB-kit workspace, `C:\cm\projects\cmdb-workspace`, was on the UAF model already. The dry run of the move, with the installed kit's model, stopped before any report, since the workspace's model has none of the earlier types the map names. It exited 2, and made no folder.
+On the development computer, the system's CMDB-kit workspace, `C:\cm\projects\cmdb-workspace`, is on the UAF model. The backup copy of the workspace ran in Git Bash and in PowerShell, each into `C:\cm\backups\2026-11-14-121`, and printed no line. The dry run of the move, in both shells, stopped before any report, exited 2, and made no folder.
 
 ```text
-PS C:\cm\projects\cmdb-workspace> cmdb records move C:\cm\env\cmdb-env\share\cmdb-kit\schema\uaf --out model-uaf --dry-run
-The map names what the models lack: Person: the old model has no such type; Organization: the old model has no such type; ...
+$ cmdb records move /c/cm/env/cmdb-env/share/cmdb-kit/schema/uaf --out model-uaf --dry-run
+The map names what the models lack: Person: the old model has no such type; Organization: the old model has no such type; Team: the old model has no such type; Vendor: the old model has no such type; ...
 ```
 
-`cmdb model check` then printed `no fault`, and `cmdb records check` printed `2531 records, no finding`.
+`cmdb model check` printed `no fault`, and `cmdb records check` printed `2581 records, no finding`. The rebuild in PowerShell backed the database up and built the tables again.
+
+```text
+CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T213203.bak, verified
+CM: dropped with 878 statements, built with 4484
+```
+
+For the DBA group's way, the tables and foreign keys of `cm` were dropped with `sqlcmd`, signed in with a Windows account in `sysadmin`, and the schema stayed. The script written with `--empty` had 4485 statements, and `sqlcmd -b` stopped at its first one.
+
+```text
+Msg 2714, Level 16, State 6, Server <sql-server>, Line 1
+There is already an object named 'cm' in the database.
+```
+
+`cmdb tables check` then listed each table the database lacked, and exited 1. The script written without `--empty` had 4484 statements and no `CREATE SCHEMA`, and `sqlcmd` ran it with no error. The check printed `CM: ready`, and `cmdb records load` ended with `CM: added 2581, changed 0, links 58`. Its dry run then printed `Would change:` and `CM: no change`.
+
+In `C:\cm\projects\cm-workspace`, whose warehouse is in `CM`, `cm warehouse tables check` printed `CM: ready`, the apply printed `CM: ran 0 statements`, and the dimension load left each row unchanged, in Git Bash and in PowerShell.
 
 ## Check
 
 `cmdb tables check` prints `ready`, and `cmdb records load --dry-run` prints `Would change:` and the database's name with `no change`. `cm warehouse dimensions --dry-run` opens and closes no row. `cm warehouse tables check` lists only the earlier dimensions not yet dropped, and prints `ready` once they are dropped.
-
-## Untested
-
-The system's records on the development computer are on the UAF model already, so the move has no earlier records to read there. These steps were not run.
-
-- The backup copy of CMDB-kit's workspace, the move's report, and the records moved. A run on a workspace of the earlier model, such as a rehearsal workspace, would prove them.
-- The rebuild of the CM database with `cmdb rebuild --confirm`. It would replace the real database. A run on a rehearsal database would prove it.
-- The warehouse brought to the new tables. A run after a move on a rehearsal database would prove it.
 
 ## Troubleshooting
 
@@ -218,8 +165,7 @@ The system's records on the development computer are on the UAF model already, s
 | --- | --- | --- |
 | A data file's path, a colon, and why the file cannot be read | A data file is not JSON | Correct the file, then run the move again |
 | `<path> has no move-map.json; name the folder of the new model` | The folder named is not the kit's new model | Name `<cmdb-env>\share\cmdb-kit\schema\uaf` |
-| `<moved-folder> already exists; name a new folder for the moved model` | The folder is there from an earlier move | Name another folder, or delete the earlier one after you have read it |
-| `The map names what the models lack:`, then the names | The workspace's model is not the kit's earlier model with fits, or the kit is older than the map | Install the kit again, and check `model.folder` names the workspace's model |
-| `Moved nothing: <count> records or values have no place` | The report has a Not placed section | Fix each line in the current data files, and run the dry run again |
+| `The map names what the models lack:`, then the names | The workspace's model is the UAF model already, or the kit is older than the map | Where `cmdb model check` prints `no fault`, the records need no move. Go on to Records Check. Otherwise install the kit again, and check `model.folder` names the workspace's model |
 | `The settings file does not mark <cm-database> rebuildable` | The `database` section has no `rebuildable = true` | Add the line, or have the DBA group drop and build the tables |
 | `Cannot reach` with the database and `CM_WAREHOUSE_PASSWORD is not set` | The warehouse password is not set in this terminal on Bravo | Set it. See [CM Database](../Configuration/CM-Database.md). |
+| `There is already an object named 'cm' in the database`, from the DBA group's run of the script | The script was written with `--empty`, and the database kept the schema `cm` | Write the script again without `--empty`, and run it |

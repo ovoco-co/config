@@ -32,7 +32,7 @@ SETUP = [
 CHAPTERS = sorted((DOCS / "User-Guide").glob("*.md"))
 LINK = re.compile(r"\[[^\]]+\]\(([^)#]+\.md)(?:#[^)]*)?\)")
 FENCE = re.compile(r"^\s*```(\w*)\s*$")
-LABEL = {"powershell": "PowerShell:", "bash": "Bash:"}
+LABEL = {"powershell": "PowerShell:", "bash": "Git Bash:"}
 
 
 def relative(page: Path) -> str:

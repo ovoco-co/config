@@ -53,7 +53,7 @@ cm record load code
 cm record load tags
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -123,7 +123,7 @@ cm pipeline policies
 cm pipeline policies --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm project setup
@@ -144,7 +144,7 @@ PowerShell:
 cm record manual <kit-repository>\docs
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record manual <kit-repository>/docs
@@ -210,13 +210,33 @@ The example has two repositories' rows. `cm change list` printed each repository
 
 The code load read each repository, as in `Read: commit in CM-System 13, pull_request in CM-System 12, commit in Route-Planner 52`, and so on for the other two. The tag load read `tag in CM-System 1, tag in Route-Planner 19, tag in Data-Viewer 22, tag in Workflow-Control 17`, refused no tag, and exited 0.
 
+The table of `Workflow-Control` was then taken out of the system's settings file and written again from Settings File Tables. The code load before it read three repositories, and the load after it read the fourth too. The `Data-Viewer` table was given the branching lines of the example above, and the code load read each release branch the server has.
+
+```text
+Read: commit in CM-System 13, pull_request in CM-System 12, commit in Route-Planner 52, pull_request in Route-Planner 30, commit in Data-Viewer 52, pull_request in Data-Viewer 33, commit in Workflow-Control 37, pull_request in Workflow-Control 21, commit on test 41, pull_request on test 0, commit on release/1.0 41, ...
+New: commit 4, pull_request 5, pull_request_work_item 4, pull_request_vote 5, pull_request_commit 13
+```
+
+The tag load refused no tag and exited 0. Server Setup's project setup read each row `present` and exited 0. The policy check read the policies of `main`, `test`, and `release/*` `present`. It also read a `Gate step on` row for each release branch. Two branches made before the pipeline file had no file, and their rows read `absent`, so the check exited 1 with and without `--write`.
+
+```text
+Data-Viewer       Gate step on release/2.0                   present  Data-Viewer pull request build, /cm-pipeline.yml
+Data-Viewer       Gate step on release/3.1                   absent   no /cm-pipeline.yml on release/3.1
+Data-Viewer       Gate step on test                          present  Data-Viewer pull request build, /cm-pipeline.yml
+```
+
+`cm record manual` filled the manual again from the kit's clone, and its last line named each other repository's copy.
+
+```text
+Folder: C:\cm\projects\cm-workspace\output\manual
+Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manual\repositories\Route-Planner, Data-Viewer in C:\cm\projects\cm-workspace\output\manual\repositories\Data-Viewer, Workflow-Control in C:\cm\projects\cm-workspace\output\manual\repositories\Workflow-Control
+```
+
+`cm record resume` then showed the branch steps of `Workflow-Control` beside the others, and `cm change list` printed the list of each of the four repositories. The branching lines were taken out of the system's settings file again after the run.
+
 ## Check
 
 `cm record resume` shows each branch step once for each repository, with the repository's name after the step, such as `Control Change (<repository>)`. `cm change list` prints each repository's list under a line with its name and its integration branch. `cm pipeline policies` exits 0 once each row of each repository reads `present`.
-
-## Untested
-
-Settings File Tables, Branching Scheme, and Filled Copy For Each Repository have not run on the system again, since its settings file had a table for each repository already. The run that proves them is a table added for a new repository, the code and tag loads, and `cm record manual` ending with `Each repository's copy:`.
 
 ## Troubleshooting
 

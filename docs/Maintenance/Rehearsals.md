@@ -1,10 +1,10 @@
 # Rehearsals
 
-Empty the rehearsal workspaces and rebuild the rehearsal database, so the Installation and Configuration pages and the record work start again from the top. A rehearsal uses workspaces and a CM database of its own, apart from the system's. On Alpha, the database is the Dev database, where the kits may drop and create tables. The configuration management lead does this to rehearse the pages, or after a model change on a database that has not passed its cutover. The whole page is done on Alpha.
+Empty the rehearsal workspaces and rebuild the rehearsal database, so the Installation and Configuration pages and the record work start again from the top. A rehearsal empties the workspaces you name and rebuilds the CM database that CMDB-kit's settings file names, from the data files. On Alpha, the database is the Dev database, where the kits may drop and create tables. The configuration management lead does this to rehearse the pages, or after a model change on a database that has not passed its cutover. The whole page is done on Alpha.
 
 ## Before You Begin
 
-- The rehearsal workspaces, `<rehearsal-folder>` for cm-kit's and `<rehearsal-cmdb-folder>` for CMDB-kit's, each with its own settings file, and CMDB-kit's naming the rehearsal database, `<rehearsal-database>`. Read the `[database]` section of CMDB-kit's settings file before you start, and stop where it names the system's database.
+- The rehearsal workspaces, `<rehearsal-folder>` for cm-kit's and `<rehearsal-cmdb-folder>` for CMDB-kit's, each with its own settings file, and CMDB-kit's naming the rehearsal database, `<rehearsal-database>`. Read the `[database]` section of CMDB-kit's settings file before you start, and stop where it names a database past its cutover.
 - The rehearsal database marked `rebuildable = true` in the `database` section of CMDB-kit's settings file, and not past its cutover.
 - A login allowed to back up the database, verify the backup, and drop and create its tables. Where the everyday login lacks the right to verify, the `rebuild_user` line names the login that has it, with its password set. See [Tokens](../Installation/Tokens.md).
 - A terminal set up for the kits. See [Workspaces](../Installation/Workspaces.md).
@@ -25,7 +25,7 @@ PowerShell:
 cm --workspace <rehearsal-folder> record restart --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <rehearsal-folder> record restart --dry-run
@@ -41,7 +41,7 @@ PowerShell:
 cm --workspace <rehearsal-folder> record restart
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <rehearsal-folder> record restart
@@ -57,7 +57,7 @@ PowerShell:
 cmdb --workspace <rehearsal-cmdb-folder> restart --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb --workspace <rehearsal-cmdb-folder> restart --dry-run
@@ -73,7 +73,7 @@ PowerShell:
 cmdb --workspace <rehearsal-cmdb-folder> restart
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb --workspace <rehearsal-cmdb-folder> restart
@@ -91,7 +91,7 @@ PowerShell:
 cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
@@ -101,73 +101,61 @@ The command prints the backup's path, the count of statements it dropped and bui
 
 ## Examples
 
-On the development computer, the system's own workspaces stood in for the rehearsal workspaces, since the dry runs and the answer `no` leave each workspace as it was. No restart was answered `yes`, and no database was rebuilt. cm-kit's dry run in `C:\cm\projects\cm-workspace` listed each record type with rows, and marked the decisions no load brings back.
+On the development computer, the rehearsal ran on the system's own workspaces and its CM database, since that computer has no real records. Each workspace was copied whole into `C:\cm\backups\2026-11-14-121` first, and put back from the copy at the end.
+
+The cm-kit restart ran in `C:\cm\projects\proto-workspace`, in a PowerShell window, with the answer typed at its question. The answer `no` left the store as it was.
 
 ```text
-PS C:\cm\projects\cm-workspace> cm record restart --dry-run
-Rows to empty:
-  work_item: 435
-  work_item_state: 291
-  change_request: 2
+Copy the store first to keep the decisions. See Backups And Restores.
+Empty these? Type yes to go on: Nothing emptied
+```
+
+The command exited 1. The answer `yes` emptied the store and the output folder, and the command exited 0.
+
+```text
+  control_change: 1 (a person's decision; no load brings it back)
   ...
-  control_change: 4 (a person's decision; no load brings it back)
-  commit_acceptance: 21 (a person's decision; no load brings it back)
-  ...
-Output to empty: C:\cm\projects\cm-workspace\output
-  bundles: 1 files
-  cameo: 3 files
-  decisions: 4 files
-  evidence: 30 files
+Output to empty: C:\cm\projects\proto-workspace\output
+  bundles: 7 files
+  decisions: 1 files
+  evidence: 50 files
   records: 17 files
-  reports: 79 files
+  reports: 278 files
   scripts: 1 files
-  transfers: 1 files
 Kept:
-  cm-checks.ps1
+  cmmi-evidence.md
   inputs
+  ...
   settings.toml
   svd
 Copy the store first to keep the decisions. See Backups And Restores.
-Dry run: nothing emptied
+Empty these? Type yes to go on: Emptied 54 record types and C:\cm\projects\proto-workspace\output
+Next: Filled Manuals
+Page: Filled Manuals
 ```
 
-The restart without `--dry-run`, started from a script with no window to type in, stopped before it asked.
+`cm record status` then read `0` in each row, and the output folder had `manual` alone.
+
+In `C:\cm\projects\cmdb-workspace`, CMDB-kit's dry run in Git Bash listed `output/exchange`, `output/scripts`, and the data files of the types `cmdb start` did not keep, and exited 0. The restart in a PowerShell window, answered `yes`, exited 0. The `model\data` folder went from 208 data files to the 121 of the kept lists, and the `trial` folder was gone. `cmdb resume` then named `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`.
+
+The rebuild in Git Bash backed the database up, dropped and built the tables, and loaded the kept lists.
 
 ```text
-PS C:\cm\projects\proto-workspace> cm record restart
-No terminal to ask; give --yes to empty without the question
+$ cmdb --workspace C:/cm/projects/cmdb-workspace rebuild --confirm CM
+CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T211620.bak, verified
+CM: dropped with 878 statements, built with 4484
+readiness_kind: added 4, changed 0, links 0
+role_kind: added 16, changed 0, links 0
+...
+platform_role: added 3, changed 0, links 0
+CM: added 731, changed 0, links 0
 ```
 
-The command exited 2, and the store kept its rows. In `C:\cm\projects\cmdb-workspace`, CMDB-kit's dry run listed `output/scripts` and the data file of each type `cmdb start` did not keep, and exited 0. The restart was then answered `no`.
-
-```text
-PS C:\cm\projects\cmdb-workspace> cmdb restart --dry-run
-Would empty:
-  output/scripts
-  model/data/account-access.json
-  model/data/actual-enclave.json
-  ...
-  model/data/whole-life-configuration.json
-PS C:\cm\projects\cmdb-workspace> "no" | cmdb restart
-Would empty:
-  output/scripts
-  ...
-Type yes to empty these: Not emptied: the answer was not yes
-```
-
-The command exited 2, and a dry run after it listed the same files. `cmdb resume` named Record Collection as next, and `cmdb tables check` printed `CM: ready`.
+`cmdb tables check` printed `CM: ready`. With the workspace's full data files put back, the same rebuild in PowerShell ended with `CM: added 2531, changed 0, links 58`.
 
 ## Check
 
 `cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cmdb --workspace <rehearsal-cmdb-folder> tables check` prints the database's name and `ready`.
-
-## Untested
-
-These steps were not run on the development computer, since they would replace the real store and the real database. The runs that would prove them use a rehearsal workspace and a rehearsal database of their own.
-
-- The cm-kit restart answered `yes`. A run in a rehearsal workspace, in a window a person types in, would prove what it prints and that `cm record status` reads `0` after it.
-- The cm-kit restart answered `no` in a window a person types in. This development computer's shell gives the kit no window to ask in. A run in a PowerShell window would prove `Nothing emptied` and the exit code 1.
-- The CMDB-kit restart answered `yes`, and `cmdb rebuild --confirm` on a rehearsal database marked rebuildable.
 
 ## Troubleshooting
 

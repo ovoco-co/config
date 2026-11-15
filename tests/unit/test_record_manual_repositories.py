@@ -73,7 +73,7 @@ RECORDS = (
     "cm governance decisions\n"
     "cm governance decisions --repository <repository>\n"
     "cm record load code\n"
-    "```\n\nBash:\n\n```bash\ncm change list | head\n```\n"
+    "```\n\nGit Bash:\n\n```bash\ncm change list | head\n```\n"
 )
 
 

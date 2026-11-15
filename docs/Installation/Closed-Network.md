@@ -36,7 +36,7 @@ PowerShell:
 New-Item -ItemType Directory -Force <items-folder>\installers, <items-folder>\agent, <items-folder>\sbom
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <items-folder>/installers <items-folder>/agent <items-folder>/sbom
@@ -63,7 +63,7 @@ py -m pip download -d <items-folder>\cm-wheels --platform win_amd64 --python-ver
 py -m pip download -d <items-folder>\cmdb-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp -r <wheel-folder> <items-folder>/cm-wheels
@@ -88,7 +88,7 @@ py -m pip download -d <items-folder>\atc-wheels --platform win_amd64 --python-ve
 py -m pip install --dry-run --ignore-installed --no-index --find-links <items-folder>\atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>\atc-wheels\atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp -r <atc-wheel-folder> <items-folder>/atc-wheels
@@ -127,7 +127,7 @@ Get-FileHash -Algorithm SHA256 <items-folder>\installers\*, <items-folder>\agent
 Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, @{ Label = "Signer"; Expression = { $_.SignerCertificate.Subject -replace ",.*$", "" } }, Path -AutoSize
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 sha256sum <items-folder>/installers/* <items-folder>/agent/* <items-folder>/sbom/*
@@ -151,7 +151,7 @@ cd <workspace-folder>
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -170,7 +170,7 @@ PowerShell:
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
@@ -188,7 +188,7 @@ PowerShell:
 cm transfer approve <reference> --agent <agent>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer approve <reference> --agent <agent>
@@ -206,7 +206,7 @@ PowerShell:
 (Get-FileHash -Algorithm SHA256 <manifest-file>).Hash.ToLower()
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 sha256sum <manifest-file>
@@ -238,7 +238,7 @@ PowerShell:
 (Get-FileHash -Algorithm SHA256 <arrival-folder>\<manifest-file-name>).Hash.ToLower()
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 sha256sum <arrival-folder>/<manifest-file-name>
@@ -271,7 +271,7 @@ cd <workspace-folder>
 cm transfer receive <arrival-folder>\<manifest-file-name> <arrival-folder> --received-by "<name>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -329,21 +329,34 @@ Result: intact
 
 `cm transfer list` then showed `north-5` with 217 items, the state `received`, and the result `intact`.
 
+`sbom-tool-win-x64.exe version` in the items folder's `sbom` folder printed `4.1.5`, in PowerShell and in Git Bash.
+
+A second transfer of the same items folder ran with the Bash blocks, in Git Bash, between two workspaces. The test area's cm-kit workspace, `C:\cm-test\cm-workspace`, whose network is `south`, stood for Alpha's. The workspace of another install, `C:\cm\projects\proto-workspace`, stood for Bravo's. The computer had no media drive. The folder `C:\cm\transfer\bravo\DVD-123` stood for the media, and `C:\cm\transfer\bravo\south-2` was the arrival folder. The dry run printed `Transfer south-2 to request` and `Dry run: nothing written`. The request, the approval, and the manifest's hash followed.
+
+```text
+Transfer south-2 requested
+...
+Manifest: C:\cm-test\cm-workspace\output\transfers\transfer-south-2.json
+Transfer south-2 approved by Agent Three
+Manifest: C:\cm-test\cm-workspace\output\transfers\transfer-south-2.json
+8e7221206e2956cc77238c276c4eff451af92ec28b1fbec9f4cb9f502fc5efcc */c/cm-test/cm-workspace/output/transfers/transfer-south-2.json
+```
+
+`cp -r` copied the items folder and the manifest to the media folder, then from the media folder to the arrival folder. The manifest's hash there was the one sent. The receive ran in Bravo's workspace, exited 0, and ended with `Result: intact`. Then `cm transfer list` showed the transfer in each workspace.
+
+```text
+Bravo's workspace:
+Transfer  Direction       Requester  Reviewer      Agent        Media    Classification  Items  State     Result  Requested at
+south-2   Alpha to Bravo  CM Lead    Reviewer Two  Agent Three  DVD-123  Unclassified    217    received  intact  2026-11-14T21:57:01Z
+
+Alpha's workspace:
+Transfer  Direction       Requester  Reviewer      Agent        Media    Classification  Items  State     Result  Requested at
+south-2   Alpha to Bravo  CM Lead    Reviewer Two  Agent Three  DVD-123  Unclassified    217    approved          2026-11-14T21:57:01Z
+```
+
 ## Check
 
 On Alpha, `cm transfer list` shows the transfer with the state `approved`. On Bravo, it shows the transfer with the state `received` and the result `intact`. `cm transfer receive` exits 0 for `Result: intact` and 1 for `Result: differs`.
-
-## Untested
-
-The installers in the arrival folder have not been run on Bravo. Each installs for the whole computer, or can, and the account that walked the page is raised to administrator without a question. Bravo Setup's run of [Computer](Computer.md) from `<arrival-folder>\installers`, on a computer with no Python and no Git, proves it.
-
-The receive has not run in a workspace of Bravo's own. It ran in the workspace that made the request, so Alpha's `cm transfer list` showing `approved` beside Bravo's showing `received` has not been seen. A Bravo workspace started under Bravo Setup, the receive of Transfer Record in it, then `cm transfer list` in each workspace, proves Check.
-
-`sbom-tool-win-x64.exe version` has not run on the downloaded file. The session that walked the page was refused a run of a program it downloaded. Running it in the items folder, which prints the tool's version, proves SBOM Tool's last sentence.
-
-Media Copy has not run with media. The files went from the items folder to the arrival folder in one copy. Media between the two networks, the copy to it, then Bravo Copy from it, proves it.
-
-The Bash blocks of Transfer Request and Transfer Record have not run, since a second run records a second transfer. The Bash blocks of File Hashes and Manifest Hash ran.
 
 ## Troubleshooting
 

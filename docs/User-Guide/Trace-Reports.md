@@ -26,7 +26,7 @@ PowerShell:
 cm record fields <work-item-type>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record fields <work-item-type>
@@ -40,7 +40,7 @@ PowerShell:
 cm record fields <work-item-type> | Select-String <text>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record fields <work-item-type> | grep -i <text>
@@ -64,7 +64,7 @@ PowerShell:
 Get-ChildItem -Recurse <evidence-store> -Filter *implementation*.export.json | Select-String '"source_path": ".+"' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 grep -rhE --include='*implementation*.export.json' '"source_path": ".+"' <evidence-store> | sort -u
@@ -92,7 +92,7 @@ PowerShell:
 notepad settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 nano settings.toml
@@ -118,7 +118,7 @@ PowerShell:
 Get-Content settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cat settings.toml
@@ -139,7 +139,7 @@ sources_folders = ["<sources-folder>"]
 '@ | Add-Content -Encoding UTF8 settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cat >> settings.toml <<'EOF'
@@ -168,7 +168,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -180,7 +180,7 @@ PowerShell:
 cm record load code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -192,7 +192,7 @@ PowerShell:
 cm record load tags
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load tags
@@ -210,7 +210,7 @@ PowerShell:
 cm pipeline collect
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline collect
@@ -236,7 +236,7 @@ PowerShell:
 cm pipeline collect --reload
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline collect --reload
@@ -254,7 +254,7 @@ PowerShell:
 cm status unimplemented <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status unimplemented <tag>
@@ -272,7 +272,7 @@ PowerShell:
 cm status test-trace <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status test-trace <tag>
@@ -290,7 +290,7 @@ PowerShell:
 cm status requirements-trace <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status requirements-trace <tag>
@@ -308,7 +308,7 @@ PowerShell:
 cm status matrix <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status matrix <tag>
@@ -328,7 +328,7 @@ PowerShell:
 cm status parents <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status parents <tag>
@@ -352,7 +352,7 @@ PowerShell:
 cm record load files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load files
@@ -364,7 +364,7 @@ PowerShell:
 cm status requirement-changes <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status requirement-changes <tag>

@@ -25,7 +25,7 @@ PowerShell:
 vale --config .vale.ini docs README.md AGENTS.md
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 vale --config .vale.ini docs README.md AGENTS.md

@@ -212,7 +212,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -228,7 +228,7 @@ PowerShell:
 cm record load code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -244,7 +244,7 @@ PowerShell:
 cm record load files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load files
@@ -262,7 +262,7 @@ PowerShell:
 cm change list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change list
@@ -284,7 +284,7 @@ PowerShell:
 cm change list --repository <repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change list --repository <repository>
@@ -302,7 +302,7 @@ PowerShell:
 cm change show <change-id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change show <change-id>
@@ -330,7 +330,7 @@ PowerShell:
 cm governance control
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance control
@@ -395,7 +395,7 @@ PowerShell:
 cm pipeline audit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline audit
@@ -483,7 +483,7 @@ PowerShell:
 cm change list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change list
@@ -497,7 +497,7 @@ PowerShell:
 cm pipeline gate --commit <sha>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline gate --commit <sha>
@@ -537,7 +537,7 @@ git fetch origin
 git show origin/<gated-branch>:settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git fetch origin
@@ -791,7 +791,7 @@ git fetch
 git show origin/<integration-branch>:atc_config.yaml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git fetch
@@ -859,7 +859,7 @@ PowerShell:
 cm pipeline collect --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline collect --dry-run
@@ -890,7 +890,7 @@ PowerShell:
 cm pipeline collect
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline collect
@@ -910,7 +910,7 @@ PowerShell:
 cm pipeline runs --verify
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline runs --verify
@@ -926,7 +926,7 @@ PowerShell:
 cm pipeline audit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline audit
@@ -938,7 +938,7 @@ PowerShell:
 cm release status <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release status <tag>

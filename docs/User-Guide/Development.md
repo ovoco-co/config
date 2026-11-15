@@ -55,7 +55,7 @@ git fetch origin
 git grep -n "filter=lfs" origin/<integration-branch> -- "*.gitattributes"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git fetch origin
@@ -77,7 +77,7 @@ git config lfs.fetchexclude "*"
 git lfs install --skip-smudge --local
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git config lfs.fetchexclude "*"
@@ -97,7 +97,7 @@ git branch -r
 git checkout <change-id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git branch -r
@@ -118,7 +118,7 @@ PowerShell:
 git merge origin/<integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git merge origin/<integration-branch>
@@ -195,7 +195,7 @@ git checkout <branch>
 git merge origin/<integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git fetch origin
@@ -215,7 +215,7 @@ PowerShell:
 git push
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git push
@@ -376,7 +376,7 @@ PowerShell:
 git fetch origin
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git fetch origin
@@ -394,7 +394,7 @@ PowerShell:
 git checkout -b <branch> origin/<integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git checkout -b <branch> origin/<integration-branch>
@@ -416,7 +416,7 @@ PowerShell:
 git push -u origin <branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git push -u origin <branch>
@@ -483,7 +483,7 @@ PowerShell:
 git checkout <change-id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git checkout <change-id>
@@ -694,7 +694,7 @@ git add <scripts-folder>
 git commit -m "<message>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add <scripts-folder>

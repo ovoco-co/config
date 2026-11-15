@@ -25,7 +25,7 @@ PowerShell:
 cm record load people
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load people
@@ -55,7 +55,7 @@ PowerShell:
 cm record load people --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load people --dry-run
@@ -101,7 +101,7 @@ The kit counts an approval by the name the server shows. So a display name on an
 
 ## Server Groups
 
-Change a group's members on the server, where the load shows an account in a wrong group or a person the project lacks. Open the project, select Project settings at the bottom left, then Permissions. Some versions of the server name that page Security, under General. Open the group, select its Members tab, then Add, and add the person. To take a person out, remove them on the same tab.
+Change a group's members on the server, where the load shows an account in a wrong group or a person the project lacks. Open the project, select Project settings at the bottom left, then Permissions. Some versions of the server name that page Security, under General. Open the group, select its Members tab, then Add. In the Add users and groups dialog, type the person's sign-in name, choose the person from the list, and select Save changes. To take a person out, move the mouse over the person's row on the same tab and select Remove. The page asks no question.
 
 A person who leaves the team comes out of each group the report names for them. Members on [Server Project](../Configuration/Server-Project.md) says which groups a person needs.
 
@@ -121,7 +121,7 @@ PowerShell:
 cm record export --type account --type group_member
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record export --type account --type group_member
@@ -148,7 +148,7 @@ Set-Location <cmdb-workspace-folder>
 cmdb exchange people <records-folder> --out <workbook-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <cmdb-workspace-folder>
@@ -220,12 +220,41 @@ Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read people
 
 The workbook was deleted unread, so the system's person records stayed as they were.
 
-## Untested
+In the system's workspace, `C:\cm\projects\cm-workspace`, the load ran with a token that had the scope Identity (Read) alone. Its first run read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`. Three changes were then made on the project's Security page. One account was taken out of Team Leads. Another, in Readers alone, was taken out of Readers. A third was added to Integration Test. The dry run and the load then named each change.
 
-- No run used a token with the scope Identity (Read) alone. Making a token is the CM Lead's alone. Make such a token, and run the dry run with it.
-- The `Changed` and `No longer on the server` lines. They need an account moved between the project's groups. The real projects' members were left as they were, since the other work on those projects relies on who may approve. Take one account out of a group, run the load, and put the account back.
-- Server Groups was not walked on the server's page, which stays empty in a browser that a script drives. Take one account out of a group on that page in a person's browser, and run the load.
-- The workbook's review and `cmdb workbooks read`. The read writes the data files of the system's CMDB, and the evaluation server's accounts are no person on the team. Run them in a CMDB-kit workspace of the team's own people.
+```text
+Load people, 2026-11-14T21:27:49Z to 2026-11-14T21:27:49Z
+Read: group 24, account 25, membership 41
+Added: 0
+Changed: 2
+  EXAMPLE\dev1-wc (dev1-wc): joined Integration Test
+  EXAMPLE\lead-wc (lead-wc): left Team Leads
+No longer on the server: 1
+  EXAMPLE\cm-reader (cm-reader): was in Readers
+```
+
+The account export wrote 25 accounts, and `cmdb exchange people` proposed a person and an account for each in `people.xlsx`. In the review, each proposed `Account Access` row took `Development Network` from the list of `accountType`, and `Granted` from the list of `accountStatus`. The read with `--dry-run` named the files it would write, and the read wrote them.
+
+```text
+Actual Person: added 25, filled 0 blanks
+Account Access: added 25, filled 0 blanks
+Actual Person: 65 rows with no Source
+Account Access: 3 rows with no Source
+Wrote 2 data files in C:\cm\projects\cmdb-workspace\model\data
+```
+
+The three changes were undone on the Security page, and the load named each again.
+
+```text
+Added: 1
+  EXAMPLE\cm-reader (cm-reader): Readers
+Changed: 2
+  EXAMPLE\dev1-wc (dev1-wc): left Integration Test
+  EXAMPLE\lead-wc (lead-wc): joined Team Leads
+No longer on the server: 0
+```
+
+The next load read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`, and `cm record status` read `account` 26 and `group_member` 42. `cmdb exchange people` then proposed one person and one account, and read `Already recorded: 25`.
 
 ## Check
 
@@ -238,7 +267,7 @@ cm record load people
 cm record status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load people

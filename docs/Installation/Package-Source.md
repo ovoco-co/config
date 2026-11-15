@@ -24,7 +24,7 @@ PowerShell:
 Get-ChildItem <wheel-folder> -Name
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls <wheel-folder>
@@ -46,7 +46,7 @@ PowerShell:
 py -m pip config list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m pip config list
@@ -66,7 +66,7 @@ PowerShell:
 py -m pip download --only-binary=:all: --dest <wheel-folder> <wheel-folder>\cm_kit-<version>-py3-none-any.whl
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m pip download --only-binary=:all: --dest <wheel-folder> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
@@ -84,13 +84,15 @@ PowerShell:
 py -m pip download --only-binary=:all: --dest <wheel-folder> --index-url <index-address> --cert <certificate-file> <wheel-folder>\cm_kit-<version>-py3-none-any.whl
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m pip download --only-binary=:all: --dest <wheel-folder> --index-url <index-address> --cert <certificate-file> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
 ```
 
-The first line is `Looking in indexes:` and the index's address. Each package's line starts `Downloading` and the index's address, and the last line starts `Successfully downloaded`. Leave `--cert` out where Windows trusts the index already. With `--cert`, `pip` trusts that authority alone, so name no other server in the same command.
+The first line is `Looking in indexes:` and the index's address. A package the folder lacks gets a line that starts `Downloading`, and a package it has gets `File was already downloaded`. The last line starts `Successfully downloaded`. Leave `--cert` out where Windows trusts the index already. With `--cert`, `pip` trusts that authority and the authorities Windows trusts.
+
+A variable can name the index and the certificate for each command of the window. Set `PIP_INDEX_URL` to `<index-address>` and `PIP_CERT` to `<certificate-file>`. `py -m pip config list` then shows them on the lines `:env:.index-url` and `:env:.cert`.
 
 The download takes the wheels for this computer's Python version. A folder for a computer with another version gets a second download for that version. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
 
@@ -105,7 +107,7 @@ py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-fo
 py -m pip install --dry-run --ignore-installed --no-index --find-links <cmdb-wheel-folder> cmdb-kit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-folder> cm-kit
@@ -130,7 +132,7 @@ PowerShell:
 py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: cm-kit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: cm-kit
@@ -181,13 +183,30 @@ Would install cffi-2.1.1 cmdb-kit-0.3.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pyc
 
 The same download and checks in Git Bash gave the same last lines.
 
+Index Of Its Own ran against the Python project's index at `https://pypi.org/simple/`, which stood in for an index of the company's own. The download without `--cert` read the index, since Windows trusts its authority. With `--cert` naming a PEM file of that authority, the download gave the same lines.
+
+```text
+Looking in indexes: https://pypi.org/simple/
+Processing c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+  File was already downloaded c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+Collecting python-tds (from cm-kit==0.4.0)
+  File was already downloaded c:\cm\kits\cm-wheels\python_tds-1.17.1-py3-none-any.whl
+...
+Successfully downloaded cm-kit pyOpenSSL cryptography cffi pycparser python-tds
+```
+
+With `--cert` naming another authority's file, the download still read the index with `200`, since `pip` keeps the authorities Windows trusts. With `PIP_INDEX_URL` and `PIP_CERT` set in the window, `py -m pip config list` showed the variables.
+
+```text
+:env:.cert='C:\\Users\\<windows-account>\\AppData\\Local\\Temp\\index-authority.pem'
+:env:.index-url='https://pypi.org/simple/'
+```
+
+The Bash block in Git Bash showed `Looking in indexes: https://pypi.org/simple/` first and `Successfully downloaded` last.
+
 ## Check
 
 `pip install --dry-run` with `--no-index` ends with `Would install` for cm-kit's folder and for CMDB-kit's folder, on Alpha. The same check ends with `Would install` at Bravo's Python version for each folder a transfer moves.
-
-## Untested
-
-Index Of Its Own has not run on the system's computers, since the system's network has no package index of its own. An index of its own at an `https` address signed by the company's authority, the download without `--cert`, then with it, proves the section, with the lines `pip config list` shows for `PIP_INDEX_URL` and `PIP_CERT`.
 
 ## Troubleshooting
 

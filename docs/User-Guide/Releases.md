@@ -329,7 +329,7 @@ $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-
 git -c http.extraHeader="Authorization: Basic $pair" fetch origin
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
@@ -346,7 +346,7 @@ PowerShell:
 git tag -a <tag> <sha> -m <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git tag -a <tag> <sha> -m <tag>
@@ -362,7 +362,7 @@ PowerShell:
 git -c http.extraHeader="Authorization: Basic $pair" push origin <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -c http.extraHeader="Authorization: Basic $pair" push origin <tag>
@@ -443,7 +443,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -455,7 +455,7 @@ PowerShell:
 cm record load code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -467,7 +467,7 @@ PowerShell:
 cm record load files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load files
@@ -483,7 +483,7 @@ PowerShell:
 cm record load files --repository <repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load files --repository <repository>
@@ -499,7 +499,7 @@ PowerShell:
 cm record load tags
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load tags
@@ -517,7 +517,7 @@ PowerShell:
 cm release list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release list
@@ -537,7 +537,7 @@ PowerShell:
 cm release contents <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release contents <tag>
@@ -553,7 +553,7 @@ PowerShell:
 cm release contents <tag> --files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release contents <tag> --files
@@ -571,7 +571,7 @@ PowerShell:
 cm release audit <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release audit <tag>
@@ -587,7 +587,7 @@ PowerShell:
 cm release audit <tag> --since <earlier-tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release audit <tag> --since <earlier-tag>
@@ -601,7 +601,7 @@ PowerShell:
 cm release audit <tag> --iteration '<iteration-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release audit <tag> --iteration '<iteration-path>'
@@ -673,7 +673,7 @@ PowerShell:
 cm release audit <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release audit <tag>
@@ -693,7 +693,7 @@ PowerShell:
 cm governance findings <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance findings <tag>
@@ -719,7 +719,7 @@ PowerShell:
 cm governance assign <tag> <commit> --owner <owner> --due <day>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance assign <tag> <commit> --owner <owner> --due <day>
@@ -751,7 +751,7 @@ PowerShell:
 cm governance accept <tag> <commit> --by <name> --reason <reason>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance accept <tag> <commit> --by <name> --reason <reason>
@@ -769,7 +769,7 @@ PowerShell:
 cm governance findings <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance findings <tag>
@@ -789,7 +789,7 @@ PowerShell:
 cm release confirm <tag> --by <name> --reason <reason>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release confirm <tag> --by <name> --reason <reason>
@@ -839,7 +839,7 @@ PowerShell:
 cm governance approvals
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance approvals
@@ -857,7 +857,7 @@ PowerShell:
 cm governance accept <tag> <commit> --withdraw
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance accept <tag> <commit> --withdraw
@@ -884,7 +884,7 @@ PowerShell:
 cm governance findings <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance findings <tag>
@@ -902,7 +902,7 @@ PowerShell:
 cm governance close <tag> --by <name> --reason <reason>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance close <tag> --by <name> --reason <reason>
@@ -920,7 +920,7 @@ PowerShell:
 cm record load code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -940,7 +940,7 @@ PowerShell:
 cm governance close <tag> --withdraw --by <name>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance close <tag> --withdraw --by <name>
@@ -958,7 +958,7 @@ PowerShell:
 cm change list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change list
@@ -994,7 +994,7 @@ PowerShell:
 cm release problems <tag> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release problems <tag> --dry-run
@@ -1037,7 +1037,7 @@ PowerShell:
 cm release problems <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release problems <tag>
@@ -1057,7 +1057,7 @@ PowerShell:
 cm release problems <tag> --again --by "<name>" --reason "<reason>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release problems <tag> --again --by "<name>" --reason "<reason>"
@@ -1083,7 +1083,7 @@ PowerShell:
 cm release problems <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release problems <tag>
@@ -1130,7 +1130,7 @@ PowerShell:
 cm release scans <tag> <scans-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release scans <tag> <scans-file>
@@ -1168,7 +1168,7 @@ PowerShell:
 cm release scans <tag> <scans-file> --scanned-on <day>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release scans <tag> <scans-file> --scanned-on <day>
@@ -1190,7 +1190,7 @@ PowerShell:
 cm release status <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release status <tag>
@@ -1223,7 +1223,7 @@ PowerShell:
 cm release exception <tag> --by <name> --reference <reference>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release exception <tag> --by <name> --reference <reference>
@@ -1253,7 +1253,7 @@ PowerShell:
 cm governance findings <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance findings <tag>
@@ -1271,7 +1271,7 @@ PowerShell:
 cm release promote <tag> --by <name> --decision <decision>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release promote <tag> --by <name> --decision <decision>
@@ -1287,7 +1287,7 @@ PowerShell:
 cm release status <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release status <tag>
@@ -1391,6 +1391,21 @@ Release-Data-Viewer-2.1.0-ER-B3  Engineering  52abaa9d  Artist     2026-11-13T14
 
 ![The Create a tag form filled in, with the tag's name, the commit 52abaa9d in Based on, and a description](../../src/setup/examples/screenshots/create-a-tag-form-filled-from-a-commit.png)
 
+A fourth tag, `Release-Data-Viewer-2.1.0-ER-B4`, was made in Chrome on Windows, signed in with the build engineer's Windows account and no token. The Tags page opened with that account signed in. New tag opened the form with `Data-Viewer-Dev` in Based on, the repository's default branch. The tag joined the list after Create. The tag load read it as new, and `cm release list` showed it with the release before it.
+
+```text
+Load tags, 2026-11-14T20:59:04Z to 2026-11-14T20:59:05Z
+Read: tag in CM-System 1, tag in Route-Planner 19, tag in Data-Viewer 23, tag in Workflow-Control 17
+New: tag 1, tag_commit 52
+Moved tags: none
+Absent from the server: none
+
+Tag                              Type         Commit    Tagged by  Tagged at                  Commits  Previous
+Release-Data-Viewer-2.1.0-ER-B4  Engineering  0f29415e  Artist     2026-11-14T20:58:51 local  52       Release-Data-Viewer-2.1.0-ER-B3
+```
+
+The tag was made at 20:58 UTC, so `Tagged at` showed the time in UTC, followed by `local`.
+
 The release `Release-Data-Viewer-2.1.0-ER-B2` was then scanned with Bandit 1.9.4, a free scanner of Python code, with its SARIF formatter. Bandit read the tag's code, checked out in the clone `C:\cm\projects\Data-Viewer`, and wrote its file to the workspace's `inputs\scans` folder. Bandit rated each finding it found low, and the SARIF file gave each the level `note`. For the run, the lead's settings file had `blocking_levels = ["error"]` under `[release]`.
 
 The tag was not in the store yet, and `cm release status` exited 2 with `Tag Release-Data-Viewer-2.1.0-ER-B2 is not in the store; run cm record load tags`. After `cm record load tags`, the status read `off branch` on its `Branch` row until `cm record load code` ran.
@@ -1434,10 +1449,6 @@ Scans              exception        1 findings; exception by Security Manager: E
 The tag's own SARIF file was then loaded again, and the row read `clear`. The branch was deleted, and the `release` section taken out of the settings file.
 
 The kit repository's `src/setup/examples` folder has these releases with pictures of the server's pages and of the form.
-
-## Untested
-
-The form of Tag Made On The Server was walked in a browser that a script drove, signed in with a personal access token. A person's own browser, signed in with their Windows account, has not walked it, since that needs the configuration management lead's Windows sign-in on this computer. The run that proves it is a tag made by a build engineer in their own browser, then listed by `cm release list` after `cm record load tags`.
 
 ## Troubleshooting
 

@@ -71,7 +71,7 @@ Each kit reads the login's password from a variable of the terminal. cm-kit read
 
 ### Company Certificate
 
-Where the SQL Server asks for an encrypted connection, as a company's server often does, add a `certificate` line to each section. The line works with either way of signing in. It names the file of the certificate of the authority that signed the server's certificate, such as the company's root certificate. With the line, a kit encrypts the connection and checks the server's certificate, so the `server` line has to be the server's full name, as its certificate names it. Without the line, the connection is not encrypted.
+Where the SQL Server asks for an encrypted connection, as a company's server often does, add a `certificate` line to each section. The line works with either way of signing in. It names the file of the certificate of the authority that signed the server's certificate, such as the company's root certificate. With the line, a kit encrypts the connection and checks the server's certificate. The `server` line has to be the name in the subject of the server's certificate, its common name. A name the certificate gives under its other names alone fails with `'X509' object has no attribute 'get_extension'`. Without the line, the connection is not encrypted.
 
 ```toml
 certificate = "<database-certificate>"
@@ -104,7 +104,7 @@ cmdb --workspace <cmdb-workspace-folder> tables check
 cm warehouse tables check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb --workspace <cmdb-workspace-folder> tables check
@@ -136,9 +136,22 @@ CM: ready
 
 With `CM_WAREHOUSE_PASSWORD` removed from the window, `cm warehouse tables check` printed `Cannot reach CM on localhost:1433: CM_WAREHOUSE_PASSWORD is not set` and exited 2. Git Bash printed the same lines.
 
-## Untested
+Windows sign-in ran in the test area, on the test CM database, with the account that was signed in to Windows. Its cm-kit `warehouse` section and its CMDB-kit `database` section each had `authentication = "windows"` and no `user` line. With neither password variable set, each check printed the database's name and `ready`, and exited 0, in PowerShell and in Git Bash.
 
-Windows sign-in and the `certificate` line have not been run on the system's computers. The system's kits sign in with a SQL login, and its SQL Server asks for no encrypted connection. A workspace whose `warehouse` and `database` sections have `authentication = "windows"`, run by a Windows account with a user in the CM database, then the two commands of Check, proves Windows Sign-In. A SQL Server whose certificate the company's authority signed, the `certificate` line naming that authority's file, then the two commands of Check, proves Company Certificate. Run once more with another authority's file, the check shows `certificate verify failed`.
+```text
+PS C:\cm-test\cm-workspace> cmdb --workspace C:\cm-test\cmdb-workspace tables check
+CM_TEST: ready
+PS C:\cm-test\cm-workspace> cm warehouse tables check
+CM_TEST: ready
+```
+
+That SQL Server had a certificate signed by an authority made for the test area, which stood in for the company's. A `certificate` line in each section named that authority's file, and the server line named the server as the certificate's subject does. Each check printed `ready`. With the file of another authority, each check exited 2.
+
+```text
+Cannot reach CM_TEST on <sql-server>:1433: [('SSL routines', '', 'certificate verify failed')]. Check that <database-certificate> is the certificate of the authority that signed the server's certificate, and that the server line, <sql-server>, is the name on the server's certificate
+```
+
+With a file that was not there, CMDB-kit printed `No certificate file:` and the path. cm-kit printed the same after `Cannot reach CM_TEST on <sql-server>:1433:`. With the right file and `localhost` on the server line, each check exited 2 with `'X509' object has no attribute 'get_extension'` in the message.
 
 ## Troubleshooting
 
@@ -150,5 +163,6 @@ Windows sign-in and the `certificate` line have not been run on the system's com
 | `Settings file warehouse.authentication has to be sql or windows` | The `authentication` line has another value | Write `sql` or `windows` |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate, then check that the line names that file. See Company Certificate. |
 | `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is the certificate of another authority, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name |
+| `'X509' object has no attribute 'get_extension'`, then `Check that` the file `is the certificate of the authority` | The `server` line is not the name in the subject of the server's certificate | Ask the DBA group for the name in the certificate's subject, and write it on the `server` line |
 | `You are trying to use encryption but pyOpenSSL does not work` | The kit's environment lacks the `pyOpenSSL` package, as after an upgrade that installed the kit's wheel alone | Install the packages the kit needs. See System Install on [Upgrades](../Maintenance/Upgrades.md). |
 | A scheduled check or a build cannot sign in, and your own terminal can | The service account has no login on the server, or no user in the database | Ask the DBA group for the login and the user |

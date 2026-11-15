@@ -34,7 +34,7 @@ PowerShell:
 cmdb tables plan
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb tables plan
@@ -52,7 +52,7 @@ PowerShell:
 cmdb tables script --empty
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb tables script --empty
@@ -71,7 +71,7 @@ cmdb tables apply --dry-run
 cmdb tables apply
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb tables apply --dry-run
@@ -88,7 +88,7 @@ PowerShell:
 cmdb tables check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb tables check
@@ -108,13 +108,13 @@ $root = Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like "*<au
 $root.Subject
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 powershell.exe -NoProfile -Command '$root = Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like "*<authority-name>*" | Select-Object -First 1; "-----BEGIN CERTIFICATE-----", [Convert]::ToBase64String($root.RawData, "InsertLineBreaks"), "-----END CERTIFICATE-----" | Set-Content -Encoding ascii <database-certificate>; $root.Subject'
 ```
 
-The last line shows the authority's full name, which starts `CN=` and the name you gave. Where the line is blank, Windows has no root authority of that name. Ask the DBA group for the name again.
+The last line shows the authority's full name, which starts `CN=` and the name you gave. Where Windows has no root authority of that name, PowerShell shows `Exception calling "ToBase64String"` and `Value cannot be null`, and saves no file. Ask the DBA group for the name again.
 
 ## Warehouse Settings
 
@@ -128,7 +128,7 @@ PowerShell:
 cm warehouse settings --server <sql-server> --cm-database <cm-database> --authentication windows
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse settings --server <sql-server> --cm-database <cm-database> --authentication windows
@@ -142,7 +142,7 @@ PowerShell:
 cm warehouse settings --server <sql-server> --cm-database <cm-database> --authentication windows --certificate <database-certificate>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse settings --server <sql-server> --cm-database <cm-database> --authentication windows --certificate <database-certificate>
@@ -156,7 +156,7 @@ PowerShell:
 cm warehouse settings --server <sql-server> --cm-database <cm-database> --user <sql-user>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse settings --server <sql-server> --cm-database <cm-database> --user <sql-user>
@@ -178,7 +178,7 @@ PowerShell:
 $env:CM_WAREHOUSE_PASSWORD = "<sql-password>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export CM_WAREHOUSE_PASSWORD='<sql-password>'
@@ -198,7 +198,7 @@ PowerShell:
 cm warehouse tables plan
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables plan
@@ -216,7 +216,7 @@ PowerShell:
 cm warehouse tables script --empty
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables script --empty
@@ -258,7 +258,7 @@ PowerShell:
 cm warehouse tables apply --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables apply --dry-run
@@ -274,7 +274,7 @@ PowerShell:
 cm warehouse tables apply
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables apply
@@ -290,7 +290,7 @@ PowerShell:
 cm warehouse tables check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables check
@@ -367,17 +367,77 @@ The lines are the plan's, the check's, and the dry run's. `cm warehouse tables s
 
 The lead's login for the design databases, `PROTO_DESIGN` and `PROTO_DELIVERED`, is in `sysadmin`. The check query printed `1` in each database, so the grants were not needed.
 
+### Certificate
+
+The computer's SQL Server has a certificate for the name `172.25.224.1`, signed by an authority made for the test area, which stands in for the company's. Windows does not keep that authority among its trusted roots, so the step with its name showed the exception and saved no file. In Git Bash the same step with the name of a root Windows does keep, `Trustwave Global`, showed that root's full name and saved its file.
+
+```text
+CN=Trustwave Global Certification Authority, O="Trustwave Holdings, Inc.", L=Chicago, S=Illinois, C=US
+```
+
+That file was deleted, and the test authority's own file was saved as `C:\cm\certificates\test-authority.cer`. With the `warehouse` section taken out of the settings file of the project `Proto`, `cm warehouse settings` with Windows sign-in and `--certificate` added the section.
+
+```text
+Added to C:\cm\projects\proto-workspace\settings.toml:
+[warehouse]
+server = "172.25.224.1"
+authentication = "windows"
+cm_database = "CM_TEST"
+certificate = "C:/cm/certificates/test-authority.cer"
+```
+
+`cm warehouse tables check` printed `CM_TEST: ready`. The same with `--user cmdbkit` in PowerShell printed `CM_TEST: ready` too. With `localhost` on the `server` line, the check exited 2.
+
+```text
+Cannot reach CM_TEST on localhost:1433: 'X509' object has no attribute 'get_extension'. Check that C:\cm\certificates\test-authority.cer is the certificate of the authority that signed the server's certificate, and that the server line, localhost, is the name on the server's certificate
+```
+
+The settings file was put back as it was.
+
+### Rights On The Warehouse Schema
+
+The schema `wh` of `CM_TEST` belongs to `dbo`. A SQL login made for the run, with a user in `CM_TEST` and no right, was named on the `warehouse` section's `user` line. The warehouse tables were dropped first. The rights were then given one at a time, with the plan, the build, and the loads run after each.
+
+| Rights given so far | What the kit showed |
+| --- | --- |
+| None | The plan showed `2 dimensions`, then `the CM tables have no system` and a line for each dimension |
+| `VIEW DEFINITION` on `cm` | The plan showed `10 dimensions, 14 facts, and the load control table in wh`. The build stopped at its first table with `CREATE TABLE permission denied in database 'CM_TEST'` |
+| `CREATE TABLE` | The build stopped with `The specified schema name "wh" either does not exist or you do not have permission to use it` |
+| `ALTER` on `wh` | The build made the tables, then stopped at the first foreign key with `The REFERENCES permission was denied on the object 'dim_site'` |
+| `REFERENCES` on `wh` | The build printed `CM_TEST: ran 409 statements`, and the check `CM_TEST: ready`. The dimension load stopped with `The SELECT permission was denied on the object 'product_status'`, in schema `cm` |
+| `SELECT` on `cm` | Both loads stopped with `The SELECT permission was denied on the object`, then a table of `wh` |
+| `SELECT`, `INSERT`, and `UPDATE` on `wh` | Both loads ran, and the second changed no row |
+
+The tables the login built belong to `dbo`, the schema's owner. The login and its user were dropped afterward, and the settings file was put back.
+
+### Design Database Grants
+
+The SQL login `rebuilder` is outside `sysadmin` and had no user in `PROTO_DESIGN` or `PROTO_DELIVERED`. Signed in as that login, `sqlcmd` could not open either database, and the reading of the design stopped.
+
+```text
+Cannot reach PROTO_DESIGN on localhost:1433: Cannot open database "PROTO_DESIGN" requested by the login. The login failed. Login failed for user 'rebuilder'.
+```
+
+The two statements ran in each database, signed in with a Windows account in `sysadmin`. The check query, signed in as `rebuilder`, then printed `1` in each. With the `designs` section's `user` line naming `rebuilder`, the dry run of each reading read the design.
+
+```text
+Read Planner designed at Release-8.1.0-ER-B15: 1 table, 6 column, 1 key, 0 function, 0 stored procedure
+Dry run: nothing written
+Read Planner delivered at Release-8.1.0-ER-B15: 1 table, 5 column, 1 key, 0 function, 0 stored procedure
+Dry run: nothing written
+```
+
+The first statement run a second time printed `User, group, or role 'rebuilder' already exists in the current database.` With the grant taken back, the check query printed `0`, and the reading stopped.
+
+```text
+The design of PROTO_DESIGN on localhost has no table. A login with no permission on the database's objects reads none and is told nothing; grant it VIEW DEFINITION
+```
+
+The users were dropped afterward, and the settings file was put back.
+
 ## Check
 
 `cmdb tables check` prints the CM database's name and `ready`, and `cm warehouse tables check` prints `<warehouse-database>: ready`. Each exits 0. A second apply of either runs no statement.
-
-## Untested
-
-Server Certificate has not run, since the system's SQL Server asks for no encrypted connection and its settings files name no certificate. The run that proves it is the step on a computer whose SQL Server asks for one, then `cm warehouse tables check` with `--certificate` given to the settings.
-
-Rights On Another Owner's Schema has not run on the system, since it needs a login and a schema made for the run, and the system keeps one login for the kits. The run that proves it is the grants given one at a time to a new login on a schema it does not own, with the build and both loads run after each.
-
-The grants of Design Databases have not run, since the lead's login is in `sysadmin`. The run that proves them is the two statements for a login outside `sysadmin`, then the check query printing `1`, then the lead's reading of the design.
 
 ## Troubleshooting
 
@@ -390,12 +450,14 @@ The grants of Design Databases have not run, since the lead's login is in `sysad
 | `Settings file names no warehouse.server`, or `warehouse.cm_database` or `warehouse.user` | cm-kit's `warehouse` section lacks a line | Add the line. See Warehouse Settings. |
 | `has a warehouse section already; change its lines in a text editor` | The section is in the file | Change the lines under `[warehouse]` in a text editor |
 | `Cannot reach <warehouse-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set` | The terminal has no password for a SQL login | Set it. See Warehouse Settings. |
+| `Exception calling "ToBase64String"`, then `Value cannot be null` | Windows keeps no root authority whose name has the name you gave | Ask the DBA group for the authority's name again |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate. See Server Certificate. Then check the line names that file |
 | `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is not the certificate of the authority that signed the server's certificate, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name. Save the certificate again, and write the full name on the `server` line |
 | The plan reports `the CM tables have no` and a CM table for each dimension | The sign-in lacks `VIEW DEFINITION` on the schema `cm`, so it sees no CM table | Have the DBA group give the rights. See Rights On Another Owner's Schema |
 | `permission denied`, or `The`, a right, and `permission was denied on the object`, from the build or a load | The sign-in lacks a right on a schema another sign-in owns | Have the DBA group give the rights. See Rights On Another Owner's Schema |
 | A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table a dimension reads | Build the CM tables, then plan again |
 | `wh.<table>.<column> is` a type, `and the plan states` another | A column has another type than the plan | Change the column, then check again |
+| `Cannot open database`, the database's name, then `requested by the login` | The login has no user in that database | Make the user and give the grant. See Design Databases |
 | `Cannot find the login '<sql-user>'` | The server has no login of that name | Have the server's administrator make the login, then make the user |
 | `User, group, or role '<sql-user>' already exists in the current database.` | The database has a user for the login already | Run the grant alone |
 | The lead's reading says `The design of <design-database> on <design-server> has no table` | The login lacks `VIEW DEFINITION` in that database, or the database has no table yet | Run the check query as the lead's login. With `0`, run the grant. With `1`, the database has no table until its first script is applied |

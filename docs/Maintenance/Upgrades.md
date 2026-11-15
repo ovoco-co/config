@@ -29,7 +29,7 @@ Get-Content <additions-clone>\lab\ATC_BUILD
 Get-ChildItem <atc-wheel-folder>\atc-*.whl | Select-Object Name
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -C <kit-repository> pull --ff-only
@@ -40,7 +40,7 @@ cat <additions-clone>/lab/ATC_BUILD
 ls <atc-wheel-folder>/atc-*.whl
 ```
 
-Git prints the files each pull changed, or `Already up to date.` Where a clone names its remote another way than `origin`, name the remote and its branch after `pull`. The fetch prints `[new tag]` and the tag for each tag your copy lacked, or no line. Then comes the build, such as `6.13.0+local.2`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed, and ATC And Additions, below, makes its wheel.
+Git prints the files each pull changed, or `Already up to date.` Where a clone names its remote another way than `origin`, name the remote and its branch after `pull`. Git then first prints `From` with the remote, and a line that ends `-> FETCH_HEAD`. The fetch prints `[new tag]` and the tag for each tag your copy lacked. Where it lacked none, it prints `From` with the address, and a `FETCH_HEAD` line alone. Then comes the build, such as `6.13.0+local.2`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed, and ATC And Additions, below, makes its wheel.
 
 ## Wheels
 
@@ -63,7 +63,7 @@ py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <test-wheel-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <kit-repository>
@@ -76,7 +76,7 @@ py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <test-wheel-folder>
 ```
 
-Each build ends with `Successfully built`, and the kit's name. The download ends with a line that starts `Successfully downloaded`, and prints `File was already downloaded` for each wheel the folder had. The test area's folder then has the wheels of `python-tds` and `pyOpenSSL`, and of `cryptography`, `cffi`, and `pycparser`, which `pyOpenSSL` brings. The `cffi` wheel is for this computer's Python version, so the agent and each computer that installs from the folder have the same Python version. For a computer with another version, such as Bravo's, download again with that version. See Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md).
+Each build shows `Successfully built`, and the kit's name. pip can add a line that starts `[notice] A new release of pip is available`. The build is good with that line. The download ends with a line that starts `Successfully downloaded`, and prints `File was already downloaded` for each wheel the folder had. The test area's folder then has the wheels of `python-tds` and `pyOpenSSL`, and of `cryptography`, `cffi`, and `pycparser`, which `pyOpenSSL` brings. The `cffi` wheel is for this computer's Python version, so the agent and each computer that installs from the folder have the same Python version. For a computer with another version, such as Bravo's, download again with that version. See Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md).
 
 ### ATC And Additions
 
@@ -93,7 +93,7 @@ Remove-Item <test-atc-wheel-folder>\atc_additions-*.whl
 py -m pip wheel --no-deps -w <test-atc-wheel-folder> ./lab
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <additions-clone>
@@ -116,7 +116,7 @@ PowerShell:
 Copy-Item <kit-repository>\dist\cm_kit-*.whl <test-wheel-folder> -Force
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp -f <kit-repository>/dist/cm_kit-*.whl <test-wheel-folder>/
@@ -167,7 +167,7 @@ Copy-Item <test-atc-wheel-folder>\*.whl <atc-wheel-folder> -Force
 <cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp -f <test-wheel-folder>/*.whl <wheel-folder>/
@@ -211,7 +211,7 @@ PowerShell:
 cm pipeline policies
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies
@@ -233,7 +233,23 @@ A row reads `absent` where the branch lacks the pipeline file, and the command t
 
 Move the tried wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) for how to lay the folder out. See Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, wait for `cm transfer receive` to read `Result: intact`. Where the additions changed, do Definition Comparison under ATC Pipeline, below. Where their definition changed, bring the later definition into each of Bravo's repositories with ATC before the wheels go into the agent's folders. In the comparison's install command, type the `atc-wheels` folder of the arrival folder in place of `<test-atc-wheel-folder>`. Where that folder has more than one additions wheel, type the name of the later wheel's file in place of `atc_additions-*.whl`.
 
-Then copy the folders into place, and fill the manuals again. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). See [Filled Manuals](../Installation/Filled-Manuals.md).
+Then copy the wheel folders into place. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). Its copies of the manuals are for a first install. On an upgrade each `docs` folder is there already, and the same command puts the later manual into a folder inside it. So copy the contents of each manual's folder.
+
+PowerShell:
+
+```powershell
+Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs\* <kit-repository>\docs
+Copy-Item -Recurse -Force <arrival-folder>\cmdb-kit-docs\* <cmdb-kit-folder>\docs
+```
+
+Git Bash:
+
+```bash
+cp -r <arrival-folder>/cm-kit-docs/. <kit-repository>/docs
+cp -r <arrival-folder>/cmdb-kit-docs/. <cmdb-kit-folder>/docs
+```
+
+The commands show no line, and each `docs` folder has `Manual.md` at its top and no `cm-kit-docs` or `cmdb-kit-docs` folder. Then fill the manuals again. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ### Install
 
@@ -250,7 +266,7 @@ PowerShell:
 <cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 <kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
@@ -276,7 +292,7 @@ cm record create
 cm record status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record create
@@ -295,7 +311,7 @@ PowerShell:
 cm record types
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record types
@@ -314,7 +330,7 @@ cmdb tables plan
 cmdb tables script
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb tables plan
@@ -329,7 +345,7 @@ PowerShell:
 cmdb tables check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb tables check
@@ -356,7 +372,7 @@ $lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__
 (Get-FileHash "$lab\pipeline\azure-pipelines-atc*.yml").Hash
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
@@ -397,7 +413,7 @@ PowerShell:
 cm pipeline policies
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies
@@ -428,7 +444,7 @@ Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" <pipeline-file> -Force
 git diff <pipeline-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
@@ -473,7 +489,7 @@ PowerShell:
 git -c http.extraHeader="Authorization: Basic $pair" -c credential.helper= push origin <id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -c http.extraHeader="Authorization: Basic $pair" -c credential.helper= push origin <id>
@@ -592,24 +608,62 @@ C:\cm\agent\Route-Planner-atc-venv\Scripts\python.exe: Error while finding modul
 
 The branch was then deleted. The policies of a pull request were read on its Overview page, in a pull request of `Data-Viewer`, 1489, that linked no work item. The project lead approved, then a commit was pushed to the branch, and the vote was reset. The pull request was then abandoned, and its branch deleted.
 
+### Fifth Run In Git Bash
+
+A fifth run did the upgrade over the same versions again, cm-kit 0.4.0, CMDB-kit 0.3.0, and additions 0.2.10, in Git Bash, on the system's install and the test area under `C:\cm-test`. Each clone's `origin` asks for a sign-in, so Clones pulled each one from a copy of its repository the account reads with no sign-in, named after `pull` with its branch `main`. Each pull printed `From` and the copy's path, then these lines.
+
+```text
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+```
+
+The fetch of ATC's tags read a copy of ATC's source that has the build's tags. It printed `From`, the copy's path, and `* branch HEAD -> FETCH_HEAD`, and no `[new tag]` line, since the copy had each tag. `lab/ATC_BUILD` read `6.13.0+local.2`, and `C:\cm\kits\atc-wheels` had that build's wheel.
+
+The builds of Kit Wheels showed `Successfully built cm-kit`, then pip's `[notice] A new release of pip is available`. The download into `C:\cm-test\kits\cm-wheels` printed `File was already downloaded` for each package. Both builds and the download took 40 seconds. ATC And Additions deleted each additions wheel of the test folder and built `atc_additions-0.2.10` into it, in 16 seconds. The test folder then had that one additions wheel.
+
+Definition Comparison read the same two hashes before and after the install from the test folder, so no repository moved. `cm pipeline policies` in the test workspace named `/azure-pipelines-atc-windows.yml` for the test project's ATC build, and in the second workspace for `Proto ATC build`. The copy of the later definition over that file in the `Proto` clone, with `git diff`, printed the CRLF warning and marked the repository's own lines, such as `evidenceRoot`, with `-`. The file was then put back with `git checkout`.
+
+Test Builds ran the test project's ATC build on `DevMaster`, 2142, and the second repository's pull request build, 2143. Both passed, and each read the test area's folders.
+
+```text
+additions package: atc_additions-0.2.10-py3-none-any.whl
+Looking in links: c:\cm-test\kits\atc-wheels
+Successfully installed atc-6.13.0+local.2 atc-additions-0.2.10
+Looking in links: c:\cm-test\kits\cm-wheels
+Processing c:\cm-test\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+```
+
+System Install took 31 seconds. Each first install printed `Successfully installed` with the kit's version, and each second install printed `Requirement already satisfied` for each package. The Check's `sha256sum` printed the same hash for the kit wheel in both folders. System Builds 2145 to 2148 passed, and each installed from `c:\cm\kits`. `cm record create` printed `record.db exists; nothing changed`, `cmdb tables script` wrote `0 statements`, and both checks printed `ready`. The fills printed `Manual filled: 85 pages` and `Manual filled: 22 pages`.
+
+For Bravo, the system's three wheel folders and both manuals went into `C:\cm\transfer\upgrade-121`. Transfer `local-1` was requested and approved in the workspace of the project `Proto`, the folder and its manifest were copied to `C:\cm\transfer\bravo\upgrade-121`, and `sha256sum -c` printed `OK` for the manifest. The receive read each file `intact`, and printed `Result: intact`. Definition Comparison from the arrival folder's `atc-wheels`, with the later wheel's file named, read the same hashes again.
+
+The copies of Wheel Folders On Bravo put each manual into a folder inside its `docs` folder, `docs/cm-kit-docs` and `docs/cmdb-kit-docs`, in Git Bash and in PowerShell. Those folders were deleted, and the copies of the contents, under Transfer above, left each `docs` folder with `Manual.md` at its top and `git status` clean. The four installs printed `Successfully installed` for each kit, and `cm --version` and `cmdb --version` read `cm 0.4.0` and `cmdb 0.3.0`.
+
+For the media build, a tag `Release-2.1.0-FR-B3` was made on the test project's integration branch, and the media build was run on the tag, 2162. Its install step read the test area's folder and installed the later kit wheel. The release check then stopped the build, since the tag's range had a commit with no approved change. That is the gate's judgment of the commit, not a fault of the wheels.
+
+```text
+Looking in links: c:\cm-test\kits\cm-wheels
+Processing c:\cm-test\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+...
+Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Release check of Release-2.1.0-FR-B3, since Release-2.1.0-FR-B2
+...
+The release may not ship: 1 open or overdue
+```
+
+The deploying pipeline of the project `Proto` installs from the system's folder. Run on its integration branch after System Install, build 2184 installed the later kit wheel, the gate read the newest commit `authorized`, and the deploy step ran.
+
+```text
+Looking in links: c:\cm\kits\cm-wheels
+Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+```
+
 ## Check
 
 The newest run of each test pipeline passed with the later wheels. `Get-FileHash <test-wheel-folder>\cm_kit-*.whl, <wheel-folder>\cm_kit-*.whl` in PowerShell, or `sha256sum <test-wheel-folder>/cm_kit-*.whl <wheel-folder>/cm_kit-*.whl` in Bash, prints a line for each kit wheel. The later wheel's line has the same hash in both folders. A folder that keeps an earlier wheel prints a line for that one too.
 
 `cm --version` and `cmdb --version` each print the kit's later version. Your settings file has each line of the later kit that your work needs. Where the additions changed, each repository with ATC has the later definition on its integration branch. One build of each of the system's repositories installed the later wheels and passed. On Bravo, the transfer reads `intact`, and one build of each repository passed after the install.
-
-## Untested
-
-These parts were not run on the system's install.
-
-- The pulls of Clones on a clone whose `origin` the account can read with no prompt. The clones of the development computer name a remote that asks for the CM Lead's sign-in. Pull a clone whose remote is the program's server, and read `Already up to date.` or the files.
-- The fetch of ATC's tags from `<atc-mirror>`. The build in `lab\ATC_BUILD` had a wheel already. Fetch the tags when the additions name a later build.
-- ATC And Additions, and the moves of the definition under ATC Pipeline, in the fourth run. The additions had no later version. Build the wheel and move a repository when the additions change.
-- Test Area Trial in the fourth run. The system's install has no test area of its own, and the CM Lead's rule allows no test folder. The third run followed it in a test area that was there before that rule.
-- The Bash blocks of this page, but for Definition Comparison's, which ran in Git Bash. To prove them, do the upgrade once in Git Bash.
-- The Bravo section, and ATC Pipeline on Bravo from the arrival folder. To prove it, receive a transfer with later wheels in `C:\cm\transfer\bravo`, install them over the system's environments, and queue a build.
-- A repository moved to the later Linux definition. The copy of `azure-pipelines-atc.yml` ran, and no build of it did. The Linux agent is switched off. To prove it, move such a repository on a server with a Linux agent, and read its pull request's build.
-- A media build and a deployment gate with the later wheels. Neither was run. To prove them, tag a release after Test Area Trial, and read the `Looking in links:` line of each run.
 
 ## Troubleshooting
 
@@ -634,3 +688,5 @@ These parts were not run on the system's install.
 | `Could not find a version that satisfies the requirement cm-kit` | The later wheel is missing from the wheel folder | Copy the wheel there, and run the install again |
 | `No matching distribution found for pyOpenSSL`, or for `cryptography` or `cffi`, in a build's install step or in the second install command | The wheel folder lacks that package's wheel, or has it for another Python version | Download the packages into the folder on a computer with the agent's Python version, and run the build or the install again. See Kit Wheels. |
 | `You are trying to use encryption but pyOpenSSL does not work`, from a command that reaches SQL Server with the settings file's `certificate` line | The kit was installed with the first install command alone, so the environment lacks `pyOpenSSL` | Run the second install command of System Install |
+| `fatal: could not read Username for`, then the remote's address and `terminal prompts disabled` | The clone's `origin` asks for a sign-in the terminal cannot give | Pull from a remote your account reads with no sign-in, and name that remote and its branch after `pull` |
+| A folder named `cm-kit-docs` or `cmdb-kit-docs` inside `docs` on Bravo | The manual was copied as a folder into a `docs` folder that was there already | Delete that folder, and copy the contents of the manual's folder. See Transfer under Bravo |

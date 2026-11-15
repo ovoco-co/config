@@ -51,7 +51,10 @@ Where the agent is to join a new pool, open the project, then Project settings, 
 
 ### Download
 
-On Alpha, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the Windows tab, and select Download. The Download button fetches the package from the internet. The task that writes the bill of materials needs version 3.232.1 or later. Where the dialog Get the agent does not finish loading, or the version it offers is earlier, download the package from the releases of the azure-pipelines-agent project on GitHub. Each release's notes give the Windows x64 package's address and its SHA-256 hash. Check the hash. See Agent Package on [Closed Network](../Installation/Closed-Network.md). On Bravo, the package is in `<arrival-folder>\agent`, from [Closed Network](../Installation/Closed-Network.md), downloaded on Alpha for the version Bravo's server names.
+On Alpha, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the Windows tab, and select Download. The Download button fetches the package from the internet. The task that writes the bill of materials needs version 3.232.1 or later. Where the dialog Get the agent does not finish loading, or the version it offers is earlier, download the package from the releases of the azure-pipelines-agent project on GitHub. Each release's notes give the Windows x64 package's address and its SHA-256 hash. Check the hash. See Agent Package on [Closed Network](../Installation/Closed-Network.md).
+
+![The Get the agent dialog on the Windows tab, whose Download and commands name agent version 2.213.2](../../src/setup/examples/screenshots/get-the-agent-dialog-with-an-earlier-version.png)
+ On Bravo, the package is in `<arrival-folder>\agent`, from [Closed Network](../Installation/Closed-Network.md), downloaded on Alpha for the version Bravo's server names.
 
 ### Extraction
 
@@ -65,7 +68,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::ExtractToDirectory("<agent-package>", "$PWD")
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <agent-folder> && cd <agent-folder>
@@ -78,7 +81,9 @@ The folder then has the configuration script, `config.cmd`, the run script, `run
 
 ### Service Setup
 
-Configure the agent to run as a Windows service under `<service-account>`, so it starts with the computer and its steps sign in to the CM database as that account. Run the command in a PowerShell window run as administrator, in `<agent-folder>`. `--auth integrated` signs the agent in to the server with your Windows account, where the server knows it. Where it does not, give `--auth pat` in its place, and paste the token at the prompt, where it does not show.
+Configure the agent to run as a Windows service under `<service-account>`, so it starts with the computer and its steps sign in to the CM database as that account. See Service Account on [Accounts](../Installation/Accounts.md). Run the command in a PowerShell window run as administrator, in `<agent-folder>`. `--auth integrated` signs the agent in to the server with your Windows account, where the server knows it. Where it does not, give `--auth pat` in its place, and paste the token at the prompt, where it does not show.
+
+Where an agent is configured in the folder already, such as one that ran by hand, take it out first with `.\config.cmd remove`. The script prints `Succeeded: Removing agent from the server`.
 
 The script asks for what the command leaves out. Press Enter to accept `_work` as the work folder, which is where the agent checks repositories out, and type the service account's password at its prompt.
 
@@ -88,7 +93,7 @@ PowerShell:
 .\config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name> --runAsService --windowsLogonAccount <service-account>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ./config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name> --runAsService --windowsLogonAccount <service-account>
@@ -98,21 +103,122 @@ The script connects to the server, adds the agent to the pool, prints a line tha
 
 Where the server's address starts with `https` and its certificate comes from an authority of your own, add `--gitUseSChannel`, which has the agent's Git read the computer's trusted certificates.
 
-### Service Check
+### Work Folder Owner
+
+A service account that takes over an agent finds work folders that another account made. Git refuses a repository that another account owns, and the checkout step fails. Tell Git to trust the agent's work folders for each account on the computer. Run this as administrator. Type `<agent-folder>` with forward slashes, such as `C:/cm/agent`, and keep the quotation marks.
 
 PowerShell:
 
 ```powershell
+git config --system --add safe.directory '<agent-folder>/_work/*'
+git config --system --get-all safe.directory
+```
+
+Git Bash:
+
+```bash
+git config --system --add safe.directory '<agent-folder>/_work/*'
+git config --system --get-all safe.directory
+```
+
+The first command prints no line. The second lists the agent's work folders, ending in `/_work/*`.
+
+### Folder Rights
+
+Give the service account Modify on the agent's folder, so a build can clean and reset its checkout, and on the evidence store, where ATC's pipeline saves each run. Run this as administrator. `(OI)(CI)` passes the right on to the files and folders inside, and `/T` changes the files there already. `MSYS_NO_PATHCONV=1` keeps Git Bash from reading the options that start with `/` as paths.
+
+PowerShell:
+
+```powershell
+icacls <agent-folder> /grant '<service-account>:(OI)(CI)M' /T
+icacls <evidence-store> /grant '<service-account>:(OI)(CI)M'
+```
+
+Git Bash:
+
+```bash
+MSYS_NO_PATHCONV=1 icacls '<agent-folder>' /grant '<service-account>:(OI)(CI)M' /T
+MSYS_NO_PATHCONV=1 icacls '<evidence-store>' /grant '<service-account>:(OI)(CI)M'
+```
+
+`icacls` ends each command with `Successfully processed`, the count of files, and `Failed processing 0 files`. `icacls <agent-folder>` then lists `<service-account>:(OI)(CI)(M)` first.
+
+### Agent Environments
+
+The pipeline's install steps make Python environments in the agent's folder, with names that end in `-venv`. An environment made while the agent ran as another account runs that account's Python, which the service account cannot open. Delete them, and the next build makes them again as the service account.
+
+PowerShell:
+
+```powershell
+Remove-Item -Recurse -Force <agent-folder>\*-venv
+```
+
+Git Bash:
+
+```bash
+rm -rf <agent-folder>/*-venv
+```
+
+The command prints no line.
+
+### Python Registration
+
+The install step runs `py`, which finds the Pythons registered for the account it runs as. Install Python for all users, so the service account finds it. See Installers on [Computer](../Installation/Computer.md).
+
+Where Python is installed in a folder for all users and `py` still finds none for the service account, register it for all users by hand. Run this as administrator. `<python-folder>` is the folder of the install, such as `C:\Python314`, and `<python-version>` its version, such as `3.14`.
+
+PowerShell:
+
+```powershell
+New-Item -Force 'HKLM:\Software\Python\PythonCore\<python-version>\InstallPath' -Value '<python-folder>\'
+New-ItemProperty -Force 'HKLM:\Software\Python\PythonCore\<python-version>\InstallPath' -Name ExecutablePath -Value '<python-folder>\python.exe'
+Get-ItemProperty 'HKLM:\Software\Python\PythonCore\<python-version>\InstallPath'
+```
+
+Git Bash:
+
+```bash
+powershell.exe -NoProfile -Command "New-Item -Force 'HKLM:\Software\Python\PythonCore\<python-version>\InstallPath' -Value '<python-folder>\'"
+powershell.exe -NoProfile -Command "New-ItemProperty -Force 'HKLM:\Software\Python\PythonCore\<python-version>\InstallPath' -Name ExecutablePath -Value '<python-folder>\python.exe'"
+powershell.exe -NoProfile -Command "Get-ItemProperty 'HKLM:\Software\Python\PythonCore\<python-version>\InstallPath'"
+```
+
+The last command lists `(default)` with the folder and `ExecutablePath` with its `python.exe`. Start the agent's service again after this step and after each step above. See Service Check.
+
+### Service Check
+
+Read the agent's service, the account it runs as, and its state.
+
+PowerShell:
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object Name -like 'vstsagent*' | Select-Object Name, StartName, State
+```
+
+Git Bash:
+
+```bash
+powershell.exe -NoProfile -Command "Get-CimInstance Win32_Service | Where-Object Name -like 'vstsagent*' | Select-Object Name, StartName, State"
+```
+
+The command lists the agent's service, `vstsagent.` then the server, the pool, and the agent's name. `StartName` is the service account, with `.\` before the name for an account of the computer itself, and `State` reads `Running`.
+
+Start the service again as administrator, and read it again.
+
+PowerShell:
+
+```powershell
+Restart-Service vstsagent*
 Get-Service vstsagent*
 ```
 
-Bash:
+Git Bash:
 
 ```bash
-powershell.exe -NoProfile -Command "Get-Service vstsagent*"
+powershell.exe -NoProfile -Command "Restart-Service vstsagent*; Get-Service vstsagent*"
 ```
 
-The command lists the agent's service with the status `Running`. A service runs as an account of its own, so check the programs under Programs On The Agent for that account.
+The service reads `Running`. A service runs as an account of its own, so check the programs under Programs On The Agent for that account. Then queue a build in the pool. Its checkout and install steps pass.
 
 ## SBOM Tool
 
@@ -127,14 +233,14 @@ New-Item -ItemType Directory -Force <agent-folder>\_work\_tool
 Copy-Item <arrival-folder>\sbom\sbom-tool-win-x64.exe <agent-folder>\_work\_tool\sbom-tool.exe
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <agent-folder>/_work/_tool
 cp <arrival-folder>/sbom/sbom-tool-win-x64.exe <agent-folder>/_work/_tool/sbom-tool.exe
 ```
 
-PowerShell prints the folder it made, and Bash prints no line. The media build's log then has no line `SBOM Tool install was not found`.
+PowerShell lists the folder, also where it was there already, and Bash prints no line. An agent's first job makes an empty `_work\_tool` folder. The media build's log then has no line `SBOM Tool install was not found`, and its step `Write the software bill of materials` runs `<agent-folder>\_work\_tool\sbom-tool.exe`.
 
 ## Retired Agent
 
@@ -151,14 +257,14 @@ PowerShell:
 .\run.cmd
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ./config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name> --unattended --work _work
 ./run.cmd
 ```
 
-The agent prints `Scanning for tool capabilities.`, then `Connecting to the server.`, then a line that ends `Listening for Jobs`. Keep the window open. The agent takes jobs while it runs, and prints a line for each job. Press Ctrl+C in its window to stop it. The pool then shows the agent as offline, and a build that asks for the pool waits until an agent is online again.
+The configuration prints `Successfully added the agent`, `Testing agent connection.`, and a line that ends `Settings Saved.`. The agent prints `Scanning for tool capabilities.`, then `Connecting to the server.`, then a line that ends `Listening for Jobs`. Keep the window open. The agent takes jobs while it runs, and prints a line for each job. Press Ctrl+C in its window to stop it. The pool then shows the agent as offline, and a build that asks for the pool waits until an agent is online again.
 
 Where you answer the script's questions yourself and answer `Y` to signing in to Windows by itself without a window run as administrator, the script ends with `Needs Administrator privileges for configuring agent with autologon`. The settings were saved before that line, so the agent still runs.
 
@@ -181,11 +287,11 @@ The pipeline names the pool on its `pool` line. See [Pipelines](Pipelines.md). A
 
 ## Examples
 
-On the development computer, the system's agent is in the pool `Windows`, in the folder `C:\cm\agent`, and runs in a window of its own. See Agent Run By Hand. The pool `Linux` has an agent that is switched off, and the pipelines name the pool `Windows`.
+On the development computer, the system's agent is in the pool `Windows`, in the folder `C:\cm\agent`, and runs as a service under the service account. The pool `Linux` has an agent that is switched off, and the pipelines name the pool `Windows`.
 
 Agents In Place was read for that pool. The project's Agent pools page listed `Default` and `Windows`. The Add pool form showed New and Existing under Pool to link, a Name box, a Description box, and Grant access permission to all pipelines. It asked for no pool type. The form was closed without Create, since the pool was in place.
 
-Service Check's PowerShell command listed no service, since the agent runs in a window of its own. The agent's own process was `C:\cm\agent\bin\Agent.Listener.exe run`. Check's PowerShell commands listed the pools and the agent, with the computer's name in place of `<agent-name>`.
+Check's PowerShell commands listed the pools and the agent, with the computer's name in place of `<agent-name>`.
 
 ```text
 id name
@@ -200,6 +306,46 @@ name         status enabled version
 ```
 
 Check's Bash commands in Git Bash showed the same agent as one line of JSON, which began `{"count":1,"value":[`. The agent's `_work\_tool` folder had `sbom-tool.exe`.
+
+A second agent ran the page's steps beside the system's agent, then was retired. Get the agent offered version 2.213.2, so the package was version 4.275.0 from the GitHub release. Its SHA-256 hash matched the release notes. The Bash block of Extraction, then the PowerShell block, extracted it into `C:\cm\agent2`, and each left `bin`, `config.cmd`, `externals`, `reauth.cmd`, and `run.cmd`.
+
+Agent Run By Hand configured the agent in the pool `Windows` and started it. At its first job the agent printed `Downgrading agent to a lower version` and `Downloading 2.213.2 agent`. Its log under `_diag` then read `failed after 3 download attempts` and `Ignore agent update exception`. The agent stayed at 4.275.0 and ran the job, a pull request build of another worker, which passed. Check's PowerShell commands listed both agents.
+
+```text
+name         status enabled version
+----         ------ ------- -------
+<agent-name> online    True 4.275.0
+<agent-name>-2 online   True 4.275.0
+```
+
+SBOM Tool copied `sbom-tool.exe` into the second agent's `_work\_tool`, in Git Bash, then in PowerShell. With the system's agent turned off, the media build of a release tag ran on the second agent and passed, with the artifacts `media`, `sbom`, and `cm-evidence`. Its task ran `C:\cm\agent2\_work\_tool\sbom-tool.exe`, and its log had no line `SBOM Tool install was not found`.
+
+New Pool made the pool `Windows 2` in the `Proto` project. The form had Existing greyed, since each of the collection's pools was in the project already. The second agent moved to that pool. See the Examples of [Agent And Pipeline Changes](../Maintenance/Agent-And-Pipeline-Changes.md).
+
+Retired Agent then ran with the second agent as the one retired, since the system's agent stays. The second agent was stopped and turned off, and `.\config.cmd remove` printed `Succeeded: Removing agent from the server`. Its folder and the pool `Windows 2` were then deleted.
+
+Agent Service ran on the system's agent, which had run by hand in a window of the signed-in account. The service account was made with `New-LocalUser`, and its password set to stay without an expiry day. `.\config.cmd remove` took the agent out. Then `config.cmd` with `--runAsService` and `--windowsLogonAccount` configured it again under the same name. The service read `Running`, was started again, and read `Running`. The agent was online in the pool. Service Check then listed it in PowerShell and in Git Bash.
+
+```text
+Name                              StartName              State
+----                              ---------              -----
+vstsagent.172.Windows.<computer>  .\<service-account>    Running
+```
+
+Builds of the `Route-Planner` ATC pipeline then failed in turn, each on a right the service account lacked. Each fix below is a section of Agent Service.
+
+| Build | Step and message | Fix |
+| --- | --- | --- |
+| 2188 | The checkout, with `'git config --get remote.origin.url' failed with exit code: 1` | Work Folder Owner |
+| 2189 | The checkout, with `Unable to run "git clean -ffdx" and "git reset --hard HEAD"` | Folder Rights, on `C:\cm\agent` and on `C:\cm\evidence` |
+| 2190 | The install step, with `did not find executable at 'C:\Users\<windows-account>\AppData\Local\Python\pythoncore-3.14-64\python.exe': Access is denied` | Agent Environments, which deleted `Route-Planner-atc-venv` and `Route-Planner-test-venv` |
+| 2191 | The install step, with `No installed Python found!` | Python Registration |
+
+Build 2192 passed. The Python installer for all users, run right after the other installs, exited 1601, so Python Registration wrote the keys by hand for `C:\Python314`. Afterward, `git config --system --get-all safe.directory` printed `C:/cm/agent/_work/*`, and `icacls C:\cm\agent` listed the service account first.
+
+```text
+C:\cm\agent <computer>\<service-account>:(OI)(CI)(M)
+```
 
 ## Check
 
@@ -216,7 +362,7 @@ $auth = @{ Authorization = "Basic $pair" }
 (Invoke-RestMethod -Headers $auth "<collection>/_apis/distributedtask/pools/<pool-id>/agents?api-version=7.0").value | Select-Object name, status, enabled, version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 curl -s -u ":$<token-variable>" "<collection>/_apis/distributedtask/pools?api-version=7.0"
@@ -224,16 +370,6 @@ curl -s -u ":$<token-variable>" "<collection>/_apis/distributedtask/pools/<pool-
 ```
 
 PowerShell prints a row for each agent, with `status` reading `online`, `enabled` reading `True`, and `version` 3.232.1 or later. Bash prints the same as one line of JSON, with `"status":"online"` after the agent's name. [Pipelines](Pipelines.md) then runs the first build in the pool.
-
-## Untested
-
-Service Setup has not run from this page. It needs a PowerShell window run as administrator and the service account's password, and it installs a service for the whole computer. The run that proves it is Service Setup in a window run as administrator on a computer with no agent, then Service Check, then a build whose load signs in to the CM database as the service account.
-
-New Pool's Create, Download, Extraction, and Agent Run By Hand have not run on the system. Each makes a second pool or a second agent, and the system has one of each. The run that proves them is the four steps on a new agent computer, then Check with the new agent online.
-
-SBOM Tool has not run on the system, since the agent's tools folder has the tool already. The run that proves it is the copy on an agent with no `_work\_tool` folder, then a media build whose log has no line `SBOM Tool install was not found`.
-
-Retired Agent has not run, since no agent takes another's place. The run that proves it is a build on a new agent, then the other agent turned off and removed.
 
 ## Troubleshooting
 
@@ -247,6 +383,12 @@ Retired Agent has not run, since no agent takes another's place. The run that pr
 | `Must run as sudo` from `svc.sh` | The service script needs the administrator account | Put `sudo` before it |
 | `Error reported in diagnostic logs` after `Settings Saved.`, with the newest file under `_diag` naming `CustomerIntelligence/Events is not authorized` | The server refused the agent's usage report, sent after the settings were saved | None. The same file ends `Agent configuration completed successfully`, and the agent runs |
 | The dialog Get the agent keeps loading, or Download names a version before 3.232.1 | The server offers an agent package its maker no longer serves from that address | Download the package from the azure-pipelines-agent releases on GitHub. See Download |
+| `Downgrading agent to a lower version`, then `Downloading 2.213.2 agent`, at the agent's first job | The server offers its own agent package, which is older, and the agent tries to fetch it from an address its maker no longer serves | None. The download fails, and the agent keeps its version and runs the job. The message names the variable `AZP_AGENT_DOWNGRADE_DISABLED`, which stops the attempt where it is `true` before the agent starts |
+| `'git config --get remote.origin.url' failed with exit code: 1`, in the checkout step | The work folders belong to the account the agent ran as before, and Git refuses a repository another account owns | Add the work folders to Git's safe folders. See Work Folder Owner. |
+| `Unable to run "git clean -ffdx" and "git reset --hard HEAD"`, in the checkout step | The service account cannot change the files in the agent's work folders | Give it Modify on `<agent-folder>` and on `<evidence-store>`. See Folder Rights. |
+| `did not find executable at`, then a `python.exe` under a person's `AppData` folder, then `Access is denied` | The agent's `-venv` environments were made by another account, from that account's own Python | Delete them, and queue the build again. See Agent Environments. |
+| `No installed Python found!`, in the install step | Python was installed for one account alone, so `py` run as the service account finds none | Install Python for all users, or register it by hand. See Python Registration. |
+| The Python installer for all users exits 1601, or `0x80070641` | Windows Installer could not be reached, as can happen right after other installs | Register the Python for all users by hand. See Python Registration. |
 | The agent's row reads Offline | The service or the agent's window is stopped, or the computer cannot reach the server | Start the service, or run the agent again. Where it runs and stays offline, read the newest file under `_diag` in the agent's folder |
 | A build fails with `'py' is not recognized`, or `python3: command not found` | The agent's account has no Python on its path, or the agent started before Python was installed | Install Python for the whole computer and start the agent again. See Agent on [Agent And Pipeline Changes](../Maintenance/Agent-And-Pipeline-Changes.md). |
 | A build cannot find a program your own terminal finds | The program is on your account's path and not on the agent's | Install it for the whole computer, and start the agent again |

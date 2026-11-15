@@ -21,7 +21,7 @@ PowerShell:
 cmdb backup
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb backup
@@ -47,7 +47,7 @@ PowerShell:
 New-Item -ItemType Directory -Force <backup-folder>\output
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <backup-folder>/output
@@ -65,7 +65,7 @@ PowerShell:
 Copy-Item <workspace-folder>\record.db, <workspace-folder>\settings.toml <backup-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp <workspace-folder>/record.db <workspace-folder>/settings.toml <backup-folder>
@@ -83,7 +83,7 @@ PowerShell:
 "evidence", "transfers" | Where-Object { Test-Path <workspace-folder>\output\$_ } | ForEach-Object { Copy-Item -Recurse -Force <workspace-folder>\output\$_ <backup-folder>\output }
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 for f in evidence transfers; do if [ -d <workspace-folder>/output/$f ]; then cp -r <workspace-folder>/output/$f <backup-folder>/output; fi; done
@@ -101,7 +101,7 @@ PowerShell:
 if (Test-Path <workspace-folder>\output\reports) { Copy-Item -Recurse -Force <workspace-folder>\output\reports <backup-folder>\output }
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 if [ -d <workspace-folder>/output/reports ]; then cp -r <workspace-folder>/output/reports <backup-folder>/output; fi
@@ -119,7 +119,7 @@ PowerShell:
 if (Test-Path <evidence-store>) { New-Item -ItemType Directory -Force <backup-folder>\atc-evidence-store | Out-Null; Copy-Item -Recurse -Force <evidence-store>\* <backup-folder>\atc-evidence-store }
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 if [ -d <evidence-store> ]; then mkdir -p <backup-folder>/atc-evidence-store && cp -r <evidence-store>/. <backup-folder>/atc-evidence-store; fi
@@ -143,7 +143,7 @@ Copy-Item <backup-folder>\record.db, <backup-folder>\settings.toml <check-folder
 Compare-Object (cm --workspace <workspace-folder> record status) (cm --workspace <check-folder> record status)
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <check-folder>
@@ -166,7 +166,7 @@ $list = { param($folder) Push-Location $folder; Get-ChildItem -Recurse -File evi
 Compare-Object (& $list <workspace-folder>\output) (& $list <backup-folder>\output)
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 diff <(cd <workspace-folder>/output && find evidence transfers -type f -exec sha256sum {} + 2>/dev/null | sort -k 2) <(cd <backup-folder>/output && find evidence transfers -type f -exec sha256sum {} + 2>/dev/null | sort -k 2)
@@ -198,7 +198,7 @@ PowerShell:
 (Get-Content -Encoding UTF8 <check-folder>\settings.toml) -replace '^evidence_store = .*$', 'evidence_store = "<backup-folder>/atc-evidence-store"' | Set-Content -Encoding UTF8 <check-folder>\settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 sed -i 's|^evidence_store = .*$|evidence_store = "<backup-folder>/atc-evidence-store"|' <check-folder>/settings.toml
@@ -214,7 +214,7 @@ PowerShell:
 cm --workspace <check-folder> pipeline runs --verify
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <check-folder> pipeline runs --verify
@@ -243,7 +243,7 @@ Copy-Item -Force <backup-folder>\record.db <workspace-folder>
 New-Item -ItemType Directory -Force <workspace-folder>\output | Out-Null; Copy-Item -Recurse -Force <backup-folder>\output\* <workspace-folder>\output
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp <backup-folder>/record.db <workspace-folder>
@@ -262,7 +262,7 @@ PowerShell:
 New-Item -ItemType Directory -Force <evidence-store> | Out-Null; Copy-Item -Recurse -Force <backup-folder>\atc-evidence-store\* <evidence-store>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <evidence-store> && cp -r <backup-folder>/atc-evidence-store/. <evidence-store>
@@ -282,7 +282,7 @@ Copy-Item <backup-folder>\record.db, <backup-folder>\settings.toml <restore-fold
 Copy-Item -Recurse -Force <backup-folder>\output\* <restore-folder>\output
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <restore-folder>/output
@@ -290,7 +290,7 @@ cp <backup-folder>/record.db <backup-folder>/settings.toml <restore-folder>
 cp -r <backup-folder>/output/. <restore-folder>/output
 ```
 
-PowerShell shows the folder it made, and the other commands show no line. A backup made without the settings file lacks it, so take the file from where you keep your controlled files, and put it in the new folder beside `record.db`.
+PowerShell shows the folder it made, and the other commands show no line. The backup has no `inputs` folder and none of your sheets, so copy them from where you keep your controlled files. A backup made without the settings file lacks it, so take the file from where you keep your controlled files, and put it in the new folder beside `record.db`.
 
 Where the domain runs ATC, decide where ATC's evidence store goes. The `evidence_store` line of the copied `settings.toml` still names the path the first folder used.
 
@@ -309,7 +309,7 @@ New-Item -ItemType Directory -Force <restore-folder>\atc-evidence | Out-Null; Co
 (Get-Content -Encoding UTF8 <restore-folder>\settings.toml) -replace '^evidence_store = .*$', 'evidence_store = "atc-evidence"' | Set-Content -Encoding UTF8 <restore-folder>\settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <restore-folder>/atc-evidence && cp -r <backup-folder>/atc-evidence-store/. <restore-folder>/atc-evidence
@@ -332,7 +332,7 @@ cm --workspace <workspace-folder> pipeline runs --verify
 cm --workspace <workspace-folder> record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <workspace-folder> record status
@@ -340,7 +340,7 @@ cm --workspace <workspace-folder> pipeline runs --verify
 cm --workspace <workspace-folder> record load work-items
 ```
 
-The kit prints the row counts of the store you put back, a row for each run with `intact` in the `Evidence` column, and the load report, whose `New` line counts what changed on the server since the copy.
+The kit prints the row counts of the store you put back, a row for each run with `intact` in the `Evidence` column, and the load report. Its `New` line counts the work items and states the server has and the store you put back lacks.
 
 ### Loads After A Restore
 
@@ -386,6 +386,39 @@ Later that day the file comparison was run again in Git Bash. In the meantime a 
 
 The second workspace's comparison showed no line.
 
+### Second Run In Git Bash
+
+Later the same day the system's second workspace, `C:\cm\projects\proto-workspace`, was backed up, put back, and checked again. Git Bash ran the Bash blocks, and Windows PowerShell ran the restores a second time. The backup folder was `C:\cm\backups\2026-11-14-121\proto-workspace`.
+
+`cm pipeline collect` ran first and found no new run. The copies printed no line, and each exited 0. The store comparison and the file comparison printed no line. The check folder's `settings.toml` named the copied store, and `pipeline runs --verify` exited 0 with each of 55 runs `intact`.
+
+```text
+evidence_store = "C:/cm/backups/2026-11-14-121/proto-workspace/atc-evidence-store"
+Stored at             Repository  Build  Branch               Commit    Result  ATC version     Files  Evidence
+2026-11-14T16:53:24Z  Proto       2110   proving-orphan-gate  388f61df  failed  6.13.0+local.2  31     intact
+2026-11-14T16:50:39Z  Proto       2108   DevMaster            0b5f9314  passed  6.13.0+local.2  30     intact
+```
+
+`cmdb backup`, run in Git Bash in CMDB-kit's workspace, printed the same line as in PowerShell.
+
+```text
+CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T210225.bak, verified
+```
+
+The restore of cm-kit Store and of ATC Evidence Store put the copy back over the workspace and over `C:\cm\evidence`, first in PowerShell and then in Git Bash. Each command printed no line. Restore Check then read 226 work items, each of 55 runs `intact`, and a load that found the work items added on the server since the copy's last load.
+
+```text
+Load work-items, 2026-11-14T21:02:49Z to 2026-11-14T21:02:50Z
+Read: Epic 2, Feature 23, User Story 13, Bug 3, Issue 1, iteration 10, work_item_field 10
+New: work_item 7, work_item_state 2, iteration 0, work_item_field 0
+Parents absent from the store: none
+Absent from the server: none
+```
+
+For Another Folder, the workspace folder was moved out of the way, as a lost workspace would be, and the backup was put into a new folder at the same path. This ran in PowerShell, then again in Git Bash. The store went into the new folder's `atc-evidence`, and the settings file's line read `evidence_store = "atc-evidence"`. Restore Check gave the same counts, the same 55 runs `intact`, and the same `New` line. `cm governance control` read the control day as 2026-10-12, and `cm governance settled` printed `No acceptance on DevMaster`.
+
+The new folder lacked the `inputs` and `svd` folders and the workspace's notes, which the backup does not copy. They were moved back from the first folder. The two load reports of the earlier restore checks were in the first folder alone, since a restore to another folder does not have them. They were moved back too. The `evidence_store` line was set back to `C:/cm/evidence`, and the new folder's `atc-evidence` copy and the check folder were deleted.
+
 ## Check
 
 `cmdb backup` printed `verified`, or the DBA group gave the time of their backup. The store comparison and the file comparison print no line, and the ATC check reads each run `intact`.
@@ -393,16 +426,6 @@ The second workspace's comparison showed no line.
 Keep your sheets where you keep your controlled files, since the kit does not write them. Copy a delivery bundle that has been given to a receiver, since a bundle built again takes the place of the first on record.
 
 `cm record status` prints the row counts, each ATC run reads `intact`, and a load runs to its report. After the loads, the branch list reads as it did before the loss, apart from the decisions recorded again.
-
-## Untested
-
-These parts have not been run on the system's workspaces. A run that proves them puts a backup back over a workspace that is not in use, then follows Restore Check.
-
-- Restore, cm-kit Store, and ATC Evidence Store put a copy over the workspace's store and the evidence store. They would replace the real store.
-- Another Folder makes a second copy of a workspace to work in. The system keeps one workspace for each network, so no second copy was made.
-- Restore Check follows a restore. Its `record status` and `pipeline runs --verify` ran on the system's workspaces, with the same counts and runs as the copies. Its load after a restore has not run.
-- The Bash blocks of File Copies, and the Bash blocks of Store Copy and ATC Store Copy. Their PowerShell blocks ran, and so did the Bash block of the file comparison.
-- Alpha's database backup, which the DBA group takes.
 
 ## Troubleshooting
 

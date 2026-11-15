@@ -190,7 +190,7 @@ PowerShell:
 cm governance control
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance control
@@ -210,7 +210,7 @@ PowerShell:
 cm governance control <day> --by <name> --reason <reason> --plan <plan-reference>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance control <day> --by <name> --reason <reason> --plan <plan-reference>
@@ -235,7 +235,7 @@ PowerShell:
 cm governance control --tag <control-tag> --audit <audit-reference> --by <name> --reason <reason> --plan <plan-reference>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance control --tag <control-tag> --audit <audit-reference> --by <name> --reason <reason> --plan <plan-reference>
@@ -253,7 +253,7 @@ PowerShell:
 cm governance control --commit <commit> --by <name> --reason <reason> --plan <plan-reference>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance control --commit <commit> --by <name> --reason <reason> --plan <plan-reference>
@@ -271,7 +271,7 @@ PowerShell:
 cm change list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change list
@@ -289,7 +289,7 @@ PowerShell:
 cm governance control --withdraw --by <name> --reason <reason>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance control --withdraw --by <name> --reason <reason>
@@ -347,7 +347,7 @@ PowerShell:
 cm change list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change list
@@ -377,7 +377,7 @@ PowerShell:
 cm governance settle <commit> --by <name> --reason <reason> --classification <class> --cause <cause> --action <action> --owner <owner> --due <due-day>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle <commit> --by <name> --reason <reason> --classification <class> --cause <cause> --action <action> --owner <owner> --due <due-day>
@@ -391,7 +391,7 @@ PowerShell:
 cm governance settle --from <from-commit> --through <through-commit> --by <name> --reason <reason> --classification <class> --cause <cause> --action <action> --owner <owner> --due <due-day>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle --from <from-commit> --through <through-commit> --by <name> --reason <reason> --classification <class> --cause <cause> --action <action> --owner <owner> --due <due-day>
@@ -409,7 +409,7 @@ PowerShell:
 cm governance settle <acceptance-id> --approve --by <name>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle <acceptance-id> --approve --by <name>
@@ -431,7 +431,7 @@ PowerShell:
 cm governance settled
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settled
@@ -445,7 +445,7 @@ PowerShell:
 cm governance settle <acceptance-id> --reschedule --due <due-day> --by <name>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle <acceptance-id> --reschedule --due <due-day> --by <name>
@@ -459,7 +459,7 @@ PowerShell:
 cm governance settle <acceptance-id> --close --by <name> --reason <reason>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle <acceptance-id> --close --by <name> --reason <reason>
@@ -489,7 +489,7 @@ PowerShell:
 cm governance settle <acceptance-id> --withdraw --by <name>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle <acceptance-id> --withdraw --by <name>
@@ -525,7 +525,7 @@ PowerShell:
 cm governance settle --report --until <report-end-day> --by <name> --reason <reason> --classification <class> --cause <cause> --action <action> --owner <owner> --due <due-day>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle --report --until <report-end-day> --by <name> --reason <reason> --classification <class> --cause <cause> --action <action> --owner <owner> --due <due-day>
@@ -541,7 +541,7 @@ PowerShell:
 cm governance settle <acceptance-id> --approve --by <name>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance settle <acceptance-id> --approve --by <name>
@@ -561,7 +561,7 @@ PowerShell:
 cm governance control
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance control
@@ -605,7 +605,7 @@ git fetch --prune origin
 git switch -C <work-item> origin/<integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git fetch --prune origin
@@ -622,7 +622,7 @@ PowerShell:
 cm governance decisions --repository <repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance decisions --repository <repository>
@@ -640,7 +640,7 @@ PowerShell:
 Copy-Item output\decisions\<repository>\decisions.json <clone-folder>\cm-decisions.json
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp output/decisions/<repository>/decisions.json <clone-folder>/cm-decisions.json
@@ -661,7 +661,7 @@ git log -1
 git push -u origin <work-item>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add cm-decisions.json

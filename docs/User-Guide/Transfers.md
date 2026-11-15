@@ -80,7 +80,7 @@ PowerShell:
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
@@ -106,7 +106,7 @@ PowerShell:
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification>
@@ -124,7 +124,7 @@ PowerShell:
 cm transfer approve <reference> --agent <agent>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer approve <reference> --agent <agent>
@@ -142,7 +142,7 @@ PowerShell:
 (Get-FileHash -Algorithm SHA256 <manifest-file>).Hash.ToLower()
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 sha256sum <manifest-file>
@@ -161,7 +161,7 @@ Copy-Item -Recurse <items-folder>\* <media-drive>
 Copy-Item <manifest-file> <media-drive>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp -r <items-folder>/. <media-drive>/
@@ -185,7 +185,7 @@ New-Item -ItemType Directory <arrival-folder>
 Copy-Item -Recurse <media-drive>\* <arrival-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <arrival-folder>
@@ -204,7 +204,7 @@ PowerShell:
 (Get-FileHash -Algorithm SHA256 <manifest-file>).Hash.ToLower() -eq '<manifest-hash>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 echo "<manifest-hash>  <manifest-file>" | sha256sum -c
@@ -224,7 +224,7 @@ PowerShell:
 cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
@@ -258,7 +258,7 @@ PowerShell:
 cm transfer list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer list
@@ -289,7 +289,7 @@ PowerShell:
 cm transfer show <reference>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer show <reference>
@@ -317,7 +317,7 @@ PowerShell:
 Get-ChildItem <items-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls -l <items-folder>
@@ -335,7 +335,7 @@ PowerShell:
 cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --dry-run
@@ -360,7 +360,7 @@ PowerShell:
 cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --exception <exception> --authorized-by <authorizer> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --exception <exception> --authorized-by <authorizer> --dry-run
@@ -378,7 +378,7 @@ PowerShell:
 cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check>
@@ -398,7 +398,7 @@ PowerShell:
 cm transfer receipts
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer receipts
@@ -414,7 +414,7 @@ PowerShell:
 cm transfer receipts --reference <reference>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm transfer receipts --reference <reference>

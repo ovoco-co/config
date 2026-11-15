@@ -16,7 +16,7 @@ PowerShell:
 $LASTEXITCODE
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 echo $?

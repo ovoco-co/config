@@ -59,7 +59,7 @@ PowerShell:
 cm record fields Feature | Select-String <text>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record fields Feature | grep -i <text>
@@ -77,7 +77,7 @@ PowerShell:
 notepad settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 nano settings.toml
@@ -135,7 +135,7 @@ PowerShell:
 cm intake convert <export-folder> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm intake convert <export-folder> --dry-run
@@ -153,7 +153,7 @@ PowerShell:
 cm intake convert <export-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm intake convert <export-folder>
@@ -175,7 +175,7 @@ PowerShell:
 cm intake create --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm intake create --dry-run
@@ -197,7 +197,7 @@ PowerShell:
 cm intake create
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm intake create
@@ -213,7 +213,7 @@ PowerShell:
 cm intake create --repository <repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm intake create --repository <repository>
@@ -253,7 +253,7 @@ PowerShell:
 cm intake list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm intake list
@@ -292,7 +292,7 @@ git fetch origin
 git switch -c <branch> origin/<integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <clone-folder>
@@ -315,7 +315,7 @@ New-Item -ItemType Directory -Force requirements\cr-exports
 Copy-Item <export-folder>\*.md requirements\cr-exports\
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p requirements/cr-exports
@@ -367,7 +367,7 @@ $env:ATC_CHANGE_REQUEST_EXPORT = "./requirements/cr-exports"
 atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1 --pipeline_id 1 generic_plugins -t custom -n "Change requests to requirements"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export ATC_CHANGE_REQUEST_EXPORT=./requirements/cr-exports
@@ -393,7 +393,7 @@ PowerShell:
 Copy-Item atc_output\change-requests\<number>.req.md <requirements-folder>\
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp atc_output/change-requests/<number>.req.md <requirements-folder>/
@@ -429,7 +429,7 @@ atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1
 atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1 --pipeline_id 1 pre_build
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1 --pipeline_id 1 validate
@@ -450,7 +450,7 @@ git commit -m "Add the change requests of the export and their requirements"
 git push -u origin <branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add requirements/cr-exports <requirements-folder> atc_config.yaml

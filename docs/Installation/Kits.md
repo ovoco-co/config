@@ -35,7 +35,7 @@ Copy-Item dist\cm_kit-*.whl <wheel-folder> -Force
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <kit-repository>
@@ -63,7 +63,7 @@ py -m pip wheel . --no-deps --wheel-dir <cmdb-wheel-folder>
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <cmdb-kit-folder>
@@ -101,7 +101,7 @@ py -<python-version> -m venv .venv
 git -C <atc-source> config core.longpaths true
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <additions-clone>
@@ -133,7 +133,7 @@ $source = '<atc-source>' -replace '\\', '/'
 Copy-Item release-wheel\atc-*.whl, build-wheel\atc-*.whl <atc-wheel-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <additions-clone>
@@ -160,7 +160,7 @@ if (Test-Path build-wheel) { Remove-Item -Recurse -Force build-wheel }
 git -C <atc-source> worktree prune
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <additions-clone>
@@ -184,7 +184,7 @@ Remove-Item -Recurse -Force lab\build, lab\atc_additions.egg-info -ErrorAction S
 py -m pip wheel --no-deps -w <atc-wheel-folder> ./lab
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <additions-clone>
@@ -204,7 +204,7 @@ PowerShell:
 py -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl pre-commit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m pip download -d <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl pre-commit
@@ -222,7 +222,7 @@ PowerShell:
 py -m pip install --dry-run --ignore-installed --no-index --find-links <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m pip install --dry-run --ignore-installed --no-index --find-links <atc-wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
@@ -245,7 +245,7 @@ Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs <kit-repository>\docs
 Copy-Item -Recurse -Force <arrival-folder>\cmdb-kit-docs <cmdb-kit-folder>\docs
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp -r <arrival-folder>/cm-wheels <arrival-folder>/cmdb-wheels <arrival-folder>/atc-wheels /c/cm/kits/
@@ -270,7 +270,7 @@ py -m venv <kit-env>
 <kit-env>\Scripts\cm --version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m venv <kit-env>
@@ -292,7 +292,7 @@ PowerShell:
 <kit-env>\Scripts\cm --workspace <workspace-folder> record manual <kit-repository>\docs
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 <kit-env>/Scripts/cm --workspace <workspace-folder> record manual <kit-repository>/docs
@@ -314,7 +314,7 @@ py -m venv <cmdb-env>
 <cmdb-env>\Scripts\cmdb --version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m venv <cmdb-env>
@@ -342,7 +342,7 @@ py -<python-version> -m venv <atc-env>
 <atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls <atc-wheel-folder> | grep -E '^atc|^pre_commit'
@@ -353,6 +353,52 @@ py -<python-version> -m venv <atc-env>
 ```
 
 The first install ends with `Successfully installed` and names `atc-<atc-build>` among the packages ATC needs. The second ends with `Successfully installed` and names your additions and `pre-commit`. Where the folder keeps several versions of your additions, `pip` installs the highest.
+
+## Service Account Environments
+
+Where the kits run under a service account, such as for the scheduled checks, make the three environments from a Python installed for all users. An environment runs the Python it was made from. An environment made with `py` from a Python installed for your account alone runs a Python under your account's folder, which the service account cannot open. A scheduled run then ends with result 2 and writes no report. See Installers on [Computer](Computer.md) for the install for all users.
+
+`<all-users-python>` is the `python.exe` of the install for all users, such as `C:\Python314\python.exe`. In Git Bash, write it with forward slashes, such as `/c/Python314/python.exe`. `--clear` deletes what the environment had, so each install starts from an empty environment.
+
+PowerShell:
+
+```powershell
+<all-users-python> -m venv --clear <kit-env>
+<kit-env>\Scripts\python -m pip install --no-index --find-links <wheel-folder> cm-kit
+<all-users-python> -m venv --clear <cmdb-env>
+<cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
+<all-users-python> -m venv --clear <atc-env>
+<atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> "<atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl"
+<atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
+```
+
+Git Bash:
+
+```bash
+<all-users-python> -m venv --clear <kit-env>
+<kit-env>/Scripts/python -m pip install --no-index --find-links <wheel-folder> cm-kit
+<all-users-python> -m venv --clear <cmdb-env>
+<cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
+<all-users-python> -m venv --clear <atc-env>
+<atc-env>/Scripts/python -m pip install --no-index --find-links <atc-wheel-folder> "<atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl"
+<atc-env>/Scripts/python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
+```
+
+Close each window that runs a kit before you start, since a running kit keeps its environment's `python.exe` in use. Each install ends with `Successfully installed` and names its kit, as under cm-kit, CMDB-kit, and ATC. Then check the Python an environment runs.
+
+PowerShell:
+
+```powershell
+Get-Content <kit-env>\pyvenv.cfg
+```
+
+Git Bash:
+
+```bash
+cat <kit-env>/pyvenv.cfg
+```
+
+The `home` line names the folder of the install for all users, such as `C:\Python314`, and the `command` line shows the command that made the environment.
 
 ## Command Path
 
@@ -366,7 +412,7 @@ PowerShell:
 $env:Path = "<kit-env>\Scripts;<cmdb-env>\Scripts;<atc-env>\Scripts;" + $env:Path
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export PATH="<kit-env>/Scripts:<cmdb-env>/Scripts:<atc-env>/Scripts:$PATH"
@@ -386,7 +432,7 @@ PowerShell:
 Set-Location <workspace-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -400,7 +446,7 @@ PowerShell:
 Set-Location <cmdb-workspace-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <cmdb-workspace-folder>
@@ -415,7 +461,7 @@ $env:PYTHONUTF8 = '1'
 Set-Location <additions-clone>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export PYTHONUTF8=1
@@ -464,7 +510,37 @@ pre_commit-4.7.0-py2.py3-none-any.whl
 
 So `<atc-build>` was `6.13.0+local.2` and `<additions-package>` was `atc_additions`. ATC's environment, `C:\cm\env\atc-env`, was deleted and made again. The first install ended with `Successfully installed` and named `atc-6.13.0+local.2`, and the second named `atc_additions-0.2.10` and `pre-commit-4.7.0`. With the three `Scripts` folders on the path, Check printed `cm 0.4.0`, `cmdb 0.3.0`, and a line that ends `ATC Version: 6.13.0+local.2`, in PowerShell and in Git Bash.
 
+The Bash blocks of Stopped Build and ATC Wheels ran in Git Bash in the additions' clone, with `SCHEMA_PYTHON` naming `.venv/Scripts/python.exe` there. `git worktree prune` printed no line. Each build ended with its `OK:` line, as the PowerShell blocks did, and `cp` saved both wheels in `C:\cm\kits\atc-wheels`.
+
+`py -m venv` ran on the system's cm-kit and CMDB-kit environments as they were, in PowerShell and in Git Bash. It exited 0 and left each environment's packages in it. The install that followed printed `Looking in links:`, a `Requirement already satisfied` line for each package, and the kit's version. A window of the system had cm-kit running at the time, so `py -m venv` on cm-kit's environment also printed a line about the environment's `python.exe`, and left the file as it was.
+
+```text
+Unable to copy 'C:\\Users\\<windows-account>\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\venv\\scripts\\nt\\venvlauncher.exe' to 'C:\\cm\\env\\kit-env\\Scripts\\python.exe'
+```
+
 Wheel Folders On Bravo ran with `C:\cm\transfer\bravo\first` as the arrival folder and `C:\cm\transfer\bravo\kits` in place of `C:\cm\kits`. Each manual's folder then had `Manual.md` at its top.
+
+The scheduled checks run under a service account. Their first run ended with result 2 and wrote no report, since the environments under `C:\cm\env` were made from the Python of the signed-in account. Service Account Environments made the three again from `C:\Python314\python.exe` and installed them from the wheel folders. They then had cm-kit 0.4.0, CMDB-kit 0.3.0, ATC 6.13.0+local.2, and the additions 0.2.10, and the next run wrote its reports. cm-kit's environment then read as follows.
+
+```text
+home = C:\Python314
+include-system-site-packages = false
+version = 3.14.3
+executable = C:\Python314\python.exe
+command = C:\Python314\python.exe -m venv --clear C:\cm\env\kit-env
+```
+
+For First Filled Manual, the system's second workspace folder, `C:\cm\projects\proto-workspace`, was moved out of the way, so the folder had no settings file. The command by its full path, in PowerShell and then in Git Bash, made the folder and filled the copy.
+
+```text
+No settings file in C:\cm\projects\proto-workspace; filled from the default folder layout
+Manual filled: 85 pages, 194 blocks with your values
+Values unused: none
+...
+Folder: C:\cm\projects\proto-workspace\output\manual
+```
+
+Each exited 0. The copy's Workspaces page still showed `<workspace-folder>` and `<network>`, which the settings file gives once the workspace is started. The new folder was then deleted, and the workspace moved back.
 
 ## Check
 
@@ -478,7 +554,7 @@ cmdb --version
 atc-lab version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --version
@@ -487,14 +563,6 @@ atc-lab version
 ```
 
 `cm --version` prints `cm` and the kit's version. `cmdb --version` prints `cmdb` and the kit's version. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
-
-## Untested
-
-First Filled Manual has not run. The system's workspace was started already, so the kit read its settings file and did not fill from the default folder layout, and a new workspace folder is a folder the system does not keep. On a new computer, the command before `cm record start`, which shows `No settings file in`, proves it.
-
-The Bash block of ATC Wheels has not run. Its PowerShell block ran. The Bash block in the additions' clone, with `SCHEMA_PYTHON` set, ending with the two `OK:` lines, proves it.
-
-`py -m venv` has not made a new environment for cm-kit or CMDB-kit, since the system's environments were there already. On a new computer, Environment And Install and CMDB-kit as written prove it.
 
 ## Troubleshooting
 
@@ -525,4 +593,6 @@ The Bash block of ATC Wheels has not run. Its PowerShell block ran. The Bash blo
 | `FileNotFoundError: [WinError 2] The system cannot find the file specified`, after `atc-lab` on Windows | `atc-lab` starts `atc`, and the `Scripts` folder is not on the path | Put the commands on the path in this window. See Command Path. |
 | `ModuleNotFoundError: No module named 'atc'`, under another folder's `atc` program | Another environment's `atc` is ahead on the path | Put the environment at the front of the path. See Command Path. |
 | `The installed ATC is`, then a version, `and lab/ATC_VERSION names` another | The environment has an ATC of another release than your additions name | Make the environment again, and install from one folder. See ATC. |
+| `Unable to copy`, then `venvlauncher.exe` and the environment's `python.exe`, from `py -m venv` | The environment was there already, and a program of it is running, such as a kit in another window | Leave the environment as it is, since its packages stay. To make it new, close the windows that run the kit, delete the environment's folder, and run the step again |
+| A scheduled run under the service account ends with result 2 and writes no report, while the script runs in your own window | The environments were made from a Python installed for your account alone, which the service account cannot open | Make the environments again from a Python installed for all users. See Service Account Environments. |
 | `WARNING: Location`, then the folder, then `is ignored: it is either a non-existing path` | The folder after `--find-links` is mistyped, or its drive is not open | Correct the folder in the command |

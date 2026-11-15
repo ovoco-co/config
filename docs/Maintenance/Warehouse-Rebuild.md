@@ -31,7 +31,7 @@ PowerShell:
 cm warehouse tables drop --confirm <warehouse-database> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables drop --confirm <warehouse-database> --dry-run
@@ -49,19 +49,19 @@ PowerShell:
 cm warehouse tables drop --confirm <warehouse-database>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables drop --confirm <warehouse-database>
 ```
 
-The kit prints `<warehouse-database>: dropped` and the count of tables.
+The kit prints `<warehouse-database>: dropped` and the count of tables, such as `CM_TEST: dropped 25 tables`.
 
 ## Build And Load
 
 ### Tables
 
-Where the kit's login may create the tables, create them. On Alpha's Prod and Test, write the script for the DBA group instead, with `cm warehouse tables script --empty`. See Warehouse Tables on [CM Database](../Configuration/CM-Database.md).
+Where the kit's login may create the tables, create them. On Alpha's Prod and Test, write the script for the DBA group instead, with `cm warehouse tables script`. Leave `--empty` off. The drop keeps the schema `wh`, and a script written with `--empty` starts with `CREATE SCHEMA [wh]`, which stops on that schema. See Warehouse Tables on [CM Database](../Configuration/CM-Database.md).
 
 PowerShell:
 
@@ -70,7 +70,7 @@ cm warehouse tables apply
 cm warehouse tables check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables apply
@@ -87,7 +87,7 @@ PowerShell:
 cm warehouse dimensions
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse dimensions
@@ -105,7 +105,7 @@ PowerShell:
 cm record export --type work_item --type work_item_state --type install --type iteration --type work_item_release --type pi_objective --type pull_request --type pull_request_vote --type atc_run --type atc_measure --type tag --type submission --type release_scan --type design_finding --type design_object --type site_expected
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record export --type work_item --type work_item_state --type install --type iteration --type work_item_release --type pi_objective --type pull_request --type pull_request_vote --type atc_run --type atc_measure --type tag --type submission --type release_scan --type design_finding --type design_object --type site_expected
@@ -123,7 +123,7 @@ PowerShell:
 cm warehouse facts --from <records-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse facts --from <records-folder>
@@ -142,7 +142,7 @@ cm warehouse dimensions
 cm warehouse facts --from <records-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse dimensions
@@ -153,35 +153,68 @@ Each dimension's line reads `0 opened, 0 closed, 0 retired`, and each fact's lin
 
 ## Examples
 
-On the development computer, the warehouse in `CM_TEST`, which the workspace `C:\cm\projects\proto-workspace` names, was loaded again without a drop. Its settings file has no `rebuildable` line, so the drop's dry run stopped and exited 2.
+On the development computer, the warehouse in `CM_TEST`, which the workspace `C:\cm\projects\proto-workspace` names, was rebuilt. Its rows all come from the loads. `cmdb backup`, run in Git Bash in a CMDB-kit workspace that names `CM_TEST`, backed the database up first.
+
+```text
+CM_TEST: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_TEST_20261114T212234.bak, verified
+```
+
+The settings file had no `rebuildable` line, so the dry run stopped and exited 2.
 
 ```text
 The settings file does not mark CM_TEST rebuildable; the drop needs warehouse.rebuildable = true
 ```
 
-In `C:\cm\projects\cm-workspace`, whose warehouse in `CM` is marked rebuildable, the dry run printed the session's `SET` lines and a `DROP TABLE` for each of the kit's tables, ending with `[wh].[load_control]`, and exited 0. With `--confirm CM_TEST` it printed `--confirm names CM_TEST, and the settings file names CM` and exited 2.
-
-In proto-workspace, `cm warehouse tables check` printed `CM_TEST: ready`. The dimensions load left each row unchanged. The record export wrote the files the warehouse reads, and the facts load added the rows of the loads since the last one.
+With `rebuildable = true` added under `[warehouse]`, the dry run printed the session's `SET` lines and 25 `DROP TABLE` statements, and exited 0.
 
 ```text
-fact_work_item_transition: 94 read, 20 added, 0 changed, 74 unchanged
-fact_work_item_revision: 226 read, 77 added, 0 changed, 149 unchanged
+SET ANSI_NULLS, QUOTED_IDENTIFIER, ANSI_PADDING, ANSI_WARNINGS, ARITHABORT, CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+DROP TABLE [wh].[fact_work_item_transition];
+GO
 ...
-fact_atc_measure: 9250 read, 3885 added, 0 changed, 5365 unchanged
-...
-dim_iteration: 0 opened, 0 closed, 0 retired, 10 unchanged
-dim_area_path: 0 opened, 0 closed, 0 retired, 1 unchanged
+DROP TABLE [wh].[dim_area_path];
+GO
+DROP TABLE [wh].[load_control];
+GO
 ```
 
-The second loads changed no row. Each dimension's line read `0 opened, 0 closed, 0 retired`, and each fact's line `0 added, 0 changed`.
+The drop in Git Bash printed `CM_TEST: dropped 25 tables`. The build and the loads then ran in PowerShell. The apply printed `CM_TEST: ran 472 statements`, and the check `CM_TEST: ready`. Each dimension opened its rows.
+
+```text
+dim_system: 22 opened, 0 closed, 0 retired, 0 unchanged
+dim_software: 50 opened, 0 closed, 0 retired, 0 unchanged
+...
+dim_service: 12 opened, 0 closed, 0 retired, 0 unchanged
+```
+
+The record export listed the files and their rows, then `Wrote C:\cm\projects\proto-workspace\output\records\manifest.json`. The facts load added each row it read.
+
+```text
+fact_work_item_transition: 96 read, 96 added, 0 changed, 0 unchanged
+fact_work_item_revision: 233 read, 233 added, 0 changed, 0 unchanged
+...
+fact_atc_measure: 10178 read, 10178 added, 0 changed, 0 unchanged
+...
+dim_iteration: 10 opened, 0 closed, 0 retired, 0 unchanged
+dim_area_path: 1 opened, 0 closed, 0 retired, 0 unchanged
+```
+
+For the Check Of The Rebuild, Git Bash ran the apply and both loads again. The apply printed `CM_TEST: ran 0 statements`. Each dimension's line read `0 opened, 0 closed, 0 retired`, and each fact's line `0 added, 0 changed`. The `rebuildable` line was then taken out again.
+
+The DBA group's way was then run on the same warehouse. After the drop, the script written with `--empty` had 473 statements, starting with `CREATE SCHEMA [wh]`, and `sqlcmd -b` stopped at it.
+
+```text
+Msg 2714, Level 16, State 6, Server <sql-server>, Line 1
+There is already an object named 'wh' in the database.
+```
+
+The script written without `--empty` had 472 statements and no `CREATE SCHEMA`. `sqlcmd` ran it with no error, the check printed `CM_TEST: ready`, and both loads opened and added the rows again.
 
 ## Check
 
 `cm warehouse tables check` prints `<warehouse-database>: ready`, and the second loads change no row.
-
-## Untested
-
-The drop and the build of the tables were not run, since they would replace the real warehouse. The run that proves them is the page from Backup on, on a warehouse marked rebuildable whose rows all come from the loads, followed by the Check Of The Rebuild.
 
 ## Troubleshooting
 
@@ -192,3 +225,4 @@ The drop and the build of the tables were not run, since they would replace the 
 | `--confirm names <name>, and the settings file names <warehouse-database>` | The name typed back differs from the warehouse's database | Type the database's name exactly |
 | `Cannot reach <warehouse-database> on <sql-server>:<sql-port>` | The server or the database is absent, or the sign-in is refused | Set the password again, or check the sign-in's login on the server |
 | A `DROP TABLE` or a create statement, then the server's reason | The login lacks the right | Give the DBA group the statements, as the steps give for Alpha |
+| `There is already an object named 'wh' in the database`, from the DBA group's run of the script | The script was written with `--empty`, and the drop kept the schema `wh` | Write the script again without `--empty`, and run it |

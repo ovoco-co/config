@@ -423,7 +423,7 @@ The repository's `atc_config.yaml` says which test files ATC reads and what an a
 
 ### Result Tie
 
-ATC ties a test result to its procedure by the test's name in the results file, without regard to capital letters. In a results file in the JUnit format, that name is the `name` of the test's `testcase` entry, which is the test method's name. So a procedure gets its result where its identifier is its test method's name.
+ATC ties a test result to its procedure by the test's name in the results file, without regard to capital letters. In a results file in the JUnit format, that name is the `name` of the test's `testcase` entry. A test framework writes the test method's name there, so a procedure gets its result where its identifier is its test method's name. A build step that writes the results file itself can write the procedure's identifier there instead. Ask the pipeline engineer which name your build writes.
 
 ATC itself accepts a procedure named otherwise and passes the build, with no result beside the requirement. `atc-lab` compares each `@procedureId` with the name of the test method under it, without regard to capital letters, and stops before ATC starts where the two differ. The commit check runs `atc-lab`, so the commit stops as well as the build.
 
@@ -436,7 +436,7 @@ When you rename a test, change its `@procedureId` in the same commit.
 
 `atc-lab` passes over a procedure marked `@automated false`. It passes over each procedure of a plugin with `fixture_and_test_name_as_procedure_id` set, since that plugin names its procedures from the fixture and the test. It stops on a procedure above a parameterized test, a Google Test `TEST_P` or a pytest test under `parametrize`, since the results file gives each case a name of its own, such as `EachLevel/0`, and no result reaches the procedure. Annotate a test that is not parameterized, or mark the procedure `@automated false`. `atc-lab` passes a procedure above a C# `[Theory]`, so for such a test, compare the names in a results file with the procedure yourself, as the table below shows.
 
-`atc-lab` checks the procedures in the test source. For a procedure in a `.tpw.json` file, give its `procedureId` the test method's name yourself, since a result reaches it only where the results file names the test by that identifier.
+`atc-lab` checks the procedures in the test source. For a procedure in a `.tpw.json` file, give its `procedureId` the test method's name yourself, since a result reaches it only where the results file names the test by that identifier. Keep its `globalScriptFileSourcePath` on the test's file too. A build that runs each procedure file's test from that path runs no test for a path to no file, and the procedure gets no result.
 
 To see whether results reach your procedures, look in these places.
 
@@ -444,7 +444,7 @@ To see whether results reach your procedures, look in these places.
 | --- | --- |
 | `atc_config.yaml`, under `adaption`, for an entry named `test_results` | Where the file has no such entry, the build gives ATC no test results. No result reaches a procedure then, whatever its identifier is. Where it has one, its `directory_paths` line names the folder the build's test step writes the results file to |
 | A results file of a build, in that folder | The `name` of a `testcase` entry is the test's name. Where a procedure in the repository has that name as its identifier, the names tie |
-| The test trace of a build whose run was stored, which the configuration management lead prints | A procedure with a result tied to it reads `PASS` or `FAIL` under `Result`. A procedure with no result tied reads `UNSPECIFIED` or blank. [Reports](Reports.md) shows the table under Test Trace |
+| The test trace of a build whose run was stored, which the configuration management lead prints | A procedure with a result tied to it reads `PASS` or `FAIL` under `Result`. A procedure with no result tied reads `UNSPECIFIED` or blank, and its requirement reads `failing`. [Reports](Reports.md) shows the table under Test Trace |
 
 Ask the pipeline engineer where the build keeps its results file, and the configuration management lead for the test trace.
 
@@ -454,6 +454,24 @@ In a run build 2108 of the repository `Proto` stored in the system's evidence st
 Requirement       Type  State     By hand  Test case        Procedure            Sub-case             Result  Build
 DLN-1042-LLR-117  LLR   verified           DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2108
 ```
+
+The build of `Proto` writes its results file itself. It runs the test each procedure file names on its `globalScriptFileSourcePath` line, and names the `testcase` entry by the procedure's `procedureId`. So when a pull request renamed that procedure `DLN-1042-TP-117`, the result still tied. The test trace of the release tagged on the merge read builds 2130 and 2131, with `PASS` beside the new name.
+
+```text
+Requirement       Type  State     By hand  Test case        Procedure        Sub-case             Result  Build
+DLN-1042-LLR-117  LLR   verified           DLN-1042-TC-117  DLN-1042-TP-117  DLN-1042-TC-117-SC1  PASS    2131
+```
+
+A later pull request gave the procedure its first name again and renamed the test's file to `RingCountTests.cs`. It left the procedure file's `globalScriptFileSourcePath` on the old file, so build 2138 ran no test for the procedure. The test trace of the release tagged on that merge read the procedure `UNSPECIFIED`, its requirement `failing`, and exited 1.
+
+```text
+Release-8.1.0-ER-B17, builds read: 2138. 7 requirements verified, 1 failing, 6 unverified, and 0 tests ran with no requirement.
+Requirement       Type  State    By hand  Test case        Procedure            Sub-case             Result       Build
+DLN-1042-LLR-117  LLR   failing           DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  UNSPECIFIED  2138
+DLN-1042-LLR-117  LLR   failing           DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC2  UNSPECIFIED  2138
+```
+
+A third pull request set the procedure file's `globalScriptFileSourcePath` to `test_procedures/RingCountTests.cs`, and the next build of the integration branch, 2149, read `RingCountStopsAtTen` `PASS` again.
 
 ## Test Procedure Files
 
@@ -595,7 +613,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -p 1 adapt -t requirements
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -p 1 adapt -t requirements
@@ -624,7 +642,3 @@ Go by the `ERROR` lines and the exit code. ATC prints `All requirements were val
 Near the top of its output ATC prints a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md).
 
 The command checks one type alone. It accepts a test case that names a requirement no file has, a test procedure that names a test case no file has, and a trace comment that names a requirement no file has. ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) shows the check that finds those, under Check. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) lists each message with its fix.
-
-## Untested
-
-A procedure with no result tied has not been seen in the test trace of a stored run. The run of the release's build that was traced had a result for each procedure. What Result Tie says such a procedure reads is from [Reports](Reports.md). To prove it, store the run of a build in which a procedure in a `.tpw.json` file has an identifier other than its test's name, and print the test trace of its release.

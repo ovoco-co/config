@@ -80,7 +80,7 @@ PowerShell:
 cm excerpt map <map-file> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt map <map-file> --dry-run
@@ -98,7 +98,7 @@ PowerShell:
 cm excerpt map <map-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt map <map-file>
@@ -123,7 +123,7 @@ PowerShell:
 cm excerpt interfaces <interfaces-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt interfaces <interfaces-file>
@@ -141,7 +141,7 @@ PowerShell:
 cm excerpt components <change-id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt components <change-id>
@@ -171,7 +171,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -183,7 +183,7 @@ PowerShell:
 cm record load code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -199,7 +199,7 @@ PowerShell:
 cm record load files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load files
@@ -217,7 +217,7 @@ PowerShell:
 cm excerpt components <change-id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt components <change-id>
@@ -235,7 +235,7 @@ PowerShell:
 cm excerpt mark <change-id> <component> --reason <reason> --by <name>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt mark <change-id> <component> --reason <reason> --by <name>
@@ -253,7 +253,7 @@ PowerShell:
 cm excerpt components <change-id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt components <change-id>
@@ -275,7 +275,7 @@ PowerShell:
 cm excerpt check <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt check <tag>
@@ -297,7 +297,7 @@ PowerShell:
 cm excerpt mark <change-id> <component> --clear
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm excerpt mark <change-id> <component> --clear

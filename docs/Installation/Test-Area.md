@@ -39,7 +39,7 @@ PowerShell:
 New-Item -ItemType Directory -Force C:\cm-test\kits\cm-wheels, C:\cm-test\kits\atc-wheels, C:\cm-test\clones, C:\cm-test\evidence, C:\cm-test\dml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p /c/cm-test/kits/cm-wheels /c/cm-test/kits/atc-wheels /c/cm-test/clones /c/cm-test/evidence /c/cm-test/dml
@@ -58,7 +58,7 @@ Copy-Item <wheel-folder>\*.whl C:\cm-test\kits\cm-wheels
 Copy-Item <atc-wheel-folder>\*.whl C:\cm-test\kits\atc-wheels
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp <wheel-folder>/*.whl /c/cm-test/kits/cm-wheels/
@@ -75,7 +75,7 @@ PowerShell:
 git clone <collection>/<test-project>/_git/<test-repository> C:\cm-test\clones\<test-repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git clone <collection>/<test-project>/_git/<test-repository> /c/cm-test/clones/<test-repository>
@@ -95,13 +95,15 @@ PowerShell:
 cm --workspace C:\cm-test\cm-workspace record start --clone C:\cm-test\clones\<test-repository> --integration-branch <test-integration-branch> --name "<test-project>" --network <network>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace /c/cm-test/cm-workspace record start --clone /c/cm-test/clones/<test-repository> --integration-branch <test-integration-branch> --name "<test-project>" --network <network>
 ```
 
 The kit prints each value it wrote with where it came from, the lines it wrote for the manual, and last the command that fills the manual.
+
+Where the test workspace was started before with the same values, the kit prints the folder and `is already started; nothing changed`, and exits 0.
 
 ### CMDB-kit Workspace
 
@@ -113,13 +115,13 @@ PowerShell:
 cmdb start C:\cm-test\cmdb-workspace --server <sql-server> --database <test-cm-database> --network <network>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb start /c/cm-test/cmdb-workspace --server <sql-server> --database <test-cm-database> --network <network>
 ```
 
-The command prints `Started` and the folder, and each value it wrote. Then open `C:\cm-test\cmdb-workspace\settings.toml`, and add `authentication = "windows"` under `[database]`, the same line Alpha's workspace has. See [Workspaces](Workspaces.md).
+The command prints `Started` and the folder, and each value it wrote. Where the folder was started before, it prints the folder and `is already started; the folder is left as it was`. Then open `C:\cm-test\cmdb-workspace\settings.toml`, and add `authentication = "windows"` under `[database]`, the same line Alpha's workspace has. Take out a `user` line there. See Windows Sign-In on [Accounts](Accounts.md).
 
 ### Settings File Lines
 
@@ -147,7 +149,7 @@ cmdb --workspace C:\cm-test\cmdb-workspace tables check
 cmdb --workspace C:\cm-test\cmdb-workspace records load
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb --workspace /c/cm-test/cmdb-workspace tables script --empty
@@ -167,7 +169,7 @@ PowerShell:
 cm --workspace C:\cm-test\cm-workspace record manual <kit-repository>\docs
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace /c/cm-test/cm-workspace record manual <kit-repository>/docs
@@ -179,17 +181,69 @@ The kit prints the count of pages and of blocks it filled, then what it left, an
 
 Set up the test project as the system's, from the test workspace's filled copy, whose commands name the test area's folders and database. Follow [Server Project](../Configuration/Server-Project.md), [Pipelines](../Configuration/Pipelines.md) for the pull request build, [ATC](../Configuration/ATC.md) for the ATC pipeline, and [CM Database](../Configuration/CM-Database.md) from Warehouse Settings, each in that copy, with a terminal in the test workspace. The agent is the system's, so skip [Build Agent](../Configuration/Build-Agent.md). The test project's pipeline files name `C:\cm-test\kits\cm-wheels`, and its ATC pipeline's `atcWheels` variable names `C:\cm-test\kits\atc-wheels`.
 
+## Examples
+
+On the development computer, the test area under `C:\cm-test` was there already, from an earlier setup. Its test project was `Rehearsal-Features`, with the repository of the same name and the integration branch `DevMaster`. Its test CM database was `CM_TEST`. The page ran on it in order, in PowerShell and in Git Bash.
+
+The folder commands listed the folders and made none, since each was there. The wheel copies printed no line. The clone stopped with `fatal: destination path 'C:\cm-test\clones\Rehearsal-Features' already exists and is not an empty directory.`
+
+The test workspace had the name `Demo`. Started with the project's name in place of it, the kit left the settings file as it was and exited 2.
+
+```text
+settings.toml differs from the values given; nothing changed
+workspace.name: the file has Demo, start was given Rehearsal-Features
+```
+
+Started with `--name "Demo"`, it printed `C:\cm-test\cm-workspace is already started; nothing changed`. `cmdb start` printed `C:\cm-test\cmdb-workspace is already started; the folder is left as it was`. Neither settings file changed. The `manual` section lacked `dml-folder` and `sql-server`, and they were added. CMDB-kit's `database` section got `authentication = "windows"`, and its `user` line was taken out.
+
+The test model had descriptions of tables that the database lacked. `tables check` listed them as `lacks:` lines and exited 1, and the load stopped with `CM_TEST lacks 4 statements of the table plan; run cmdb tables check`. The script without `--empty` had those statements alone. `sqlcmd -S <sql-server> -E -d CM_TEST -b -i` and the script's path ran it and exited 0.
+
+```text
+Wrote C:\cm-test\cmdb-workspace\output\scripts\CM_TEST.sql: 4 statements
+CM_TEST: ready
+library_item: added 26, changed 2, links 7
+release: added 7, changed 0, links 0
+...
+record_edit_action Attested: not in the files
+record_edit_action Rejected: not in the files
+CM_TEST: added 83, changed 5, links 21
+```
+
+The load in Git Bash afterward ended with `CM_TEST: no change`.
+
+The page then ran from the start of Test Database, on a database with no CM tables. The `cm` schema's tables and the schema itself were dropped from `CM_TEST`. `tables check` then listed `lacks: CREATE SCHEMA [cm];` first. The script with `--empty` printed `Wrote`, the same path, and `4485 statements`. `sqlcmd` ran it and exited 0, with one warning.
+
+```text
+Warning! The maximum key length for a nonclustered index is 1700 bytes. The index 'ux_record_edit__identity' has maximum length of 2040 bytes. For some combination of large values, the insert/update operation will fail.
+CM_TEST: ready
+alias_kind: added 7, changed 0, links 0
+platform_role: added 3, changed 0, links 0
+assessment: added 1, changed 0, links 0
+CM_TEST: added 3246, changed 0, links 122
+```
+
+`record manual` printed `Manual filled: 85 pages, 356 blocks with your values`, then `Values unused: none`, and `Folder: C:\cm-test\cm-workspace\output\manual`. The filled copy of Kits named `C:\cm-test\kits\cm-wheels` and not the system's folder.
+
+In the test workspace, `cm project setup` read each row `present`. `cm pipeline policies` read two policies on `main` as `absent`, and `--write` added them. It also read the Chief Engineers reviewer policy as `different`, with `creatorVoteCounts true on the server, false in the settings file`, and left it as it was. `cm warehouse tables check` printed `CM_TEST: ready`.
+
+The test project's ATC pipeline was there already. A build of it on `DevMaster`, queued after the wheel copies, installed from the test area's folders.
+
+```text
+Looking in links: c:\cm-test\kits\atc-wheels
+Processing c:\cm-test\kits\atc-wheels\atc-6.13.0+local.2-py3-none-any.whl
+Processing c:\cm-test\kits\atc-wheels\atc_additions-0.2.10-py3-none-any.whl
+Successfully installed atc-6.13.0+local.2 atc-additions-0.2.10
+...
+Looking in links: c:\cm-test\kits\cm-wheels
+Processing c:\cm-test\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
+Successfully installed cm-kit-0.4.0
+```
+
+The build succeeded, and so did a build of the pull request pipeline queued beside it. Its step `Install the kit from the wheel folder` also showed `Looking in links: c:\cm-test\kits\cm-wheels`.
+
 ## Check
 
 `C:\cm-test` has the folders `kits`, `clones`, `cm-workspace`, `cmdb-workspace`, `evidence`, and `dml`. `cmdb --workspace C:\cm-test\cmdb-workspace tables check` prints the test database's name and `ready`. In a build of the test project, the log of the step `Install the kit from the wheel folder` starts `Looking in links:` with the test area's folder, which pip prints in small letters, `c:\cm-test\kits\cm-wheels`.
-
-## Untested
-
-This page has not been walked on the system's install. The walk made no folder under `C:\cm-test` and changed none there, and it started no test workspace. Each section stands as written, with no run of its commands behind it. A new computer with the system set up, the test project and `<test-cm-database>` made, then each section in order, proves the page. The run reads Check last.
-
-The paragraph on a test database with the tables from an earlier setup, the script without `--empty`, has not run either. A `<test-cm-database>` built from an earlier model, the script written without `--empty`, the DBA's run of it, then `tables check` printing `ready`, proves it.
-
-The ATC pipeline of Test Project has not been set up. Following the ATC Pipeline section of [ATC](../Configuration/ATC.md) in the test workspace's filled copy, then reading the ATC pipeline's install step, proves it.
 
 ## Troubleshooting
 

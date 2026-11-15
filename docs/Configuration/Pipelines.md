@@ -51,7 +51,7 @@ git fetch origin
 git checkout -b <id> origin/<integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <clone-folder>
@@ -76,14 +76,14 @@ git ls-tree --name-only origin/<integration-branch>
 git show origin/<integration-branch>:settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git ls-tree --name-only origin/<integration-branch>
 git show origin/<integration-branch>:settings.toml
 ```
 
-The first lists the files and folders at the top of the branch. The second prints the settings file, or `fatal: path 'settings.toml' does not exist` where the branch has none.
+The first lists the files and folders at the top of the branch. The second prints the settings file, or `fatal: path 'settings.toml' does not exist in 'origin/<integration-branch>'` where the branch has none.
 
 ### File
 
@@ -95,7 +95,7 @@ PowerShell:
 cm pipeline template --agent windows | Set-Content -Encoding Ascii cm-pipeline.yml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline template --agent windows > cm-pipeline.yml
@@ -128,7 +128,7 @@ PowerShell:
 Copy-Item <workspace-folder>\settings.toml .
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp <workspace-folder>/settings.toml .
@@ -150,7 +150,7 @@ git commit -m "Add the pull request pipeline"
 git push -u origin <id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add cm-pipeline.yml settings.toml
@@ -176,7 +176,7 @@ cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.ym
 cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.yml --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -188,7 +188,9 @@ The first prints a row for the pipeline, a row named `Trigger from the file`, an
 
 ### Build Token
 
-On the server, open Pipelines, select the pipeline, and select Edit. Select Variables, then New variable. Type `cm-token` as the name, paste the build's token as the value, select Keep this value secret, then OK. Select Save, then Save again. The kit sends no token to the server, so you set it on the web page.
+On the server, open Pipelines, select the pipeline, and select Edit. Select Variables, then New variable. Type `cm-token` as the name, paste the build's token as the value, select Keep this value secret, then OK. Select Save. The page shows `Changes applied to the pipeline for all runs`. The kit sends no token to the server, so you set it on the web page.
+
+Where the pipeline has `cm-token` already, select it in the Variables list, replace its value, and select OK, then Save. Keep this value secret stays selected and cannot be cleared on a secret variable.
 
 ### Branch Policy
 
@@ -200,7 +202,7 @@ PowerShell:
 cm pipeline policies --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies --write
@@ -247,7 +249,7 @@ git -C <clone-folder> fetch origin
 git -C <clone-folder> switch -c <id> origin/<default-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -C <clone-folder> fetch origin
@@ -310,7 +312,7 @@ git -C <clone-folder> commit -m "Add the pull request templates (<id>)"
 git -C <clone-folder> push -u origin <id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -C <clone-folder> add .azuredevops
@@ -366,7 +368,7 @@ PowerShell:
 cm pipeline gate --commit <sha>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline gate --commit <sha>
@@ -473,7 +475,7 @@ PowerShell:
 cm pipeline release-check --tag <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline release-check --tag <tag>
@@ -501,7 +503,7 @@ PowerShell:
 cm pipeline template --media --agent windows | Set-Content -Encoding Ascii cm-media.yml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline template --media --agent windows > cm-media.yml
@@ -592,7 +594,7 @@ cm pipeline create --repository <repository> --branch <integration-branch> --fil
 cm pipeline create --repository <repository> --branch <integration-branch> --file cm-media.yml --name <pipeline-name> --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -715,6 +717,39 @@ The baseline is not confirmed; the release may not ship
 Evidence: C:\cm\projects\proto-workspace\output\evidence\release-check-Release-8.1.0-ER-B14-20261114-162503-4.json
 ```
 
+A first pull request build was brought into `legacy-converted`, a repository of the `Proto` project with no pipeline, from the workspace `C:\cm\projects\proto-workspace`. That settings file names one repository on the `code` section's lines, so the repository went in on a line under `code.repositories`, with its integration branch `master`, and its pipeline on a line under `policies.builds`. See [Settings File](../Reference/Settings-File.md).
+
+Feature 3859 had the title and the description of Feature And Branch, and the branch `3859` came from `origin/master`. Repository's Own Files listed `README.txt`, `Planner`, `atc_config.yaml`, and the ATC folders, and `git show` stopped with `fatal: path 'settings.toml' does not exist in 'origin/master'`. `cm pipeline template --agent windows --repository legacy-converted` wrote the same lines in Windows PowerShell and in Git Bash. The settings file has `token_variable = "ADO_PAT"`, so `ADO_PAT` took the place of `CM_TOKEN`.
+
+`cm pipeline create` read each row `absent` and exited 1, in both shells. With `--write` it read each row `added` and exited 0.
+
+```text
+Part                                             Result  Detail
+Pipeline legacy-converted pull request build  added
+Trigger from the file                            added
+Agent pool Windows                               added
+```
+
+The pipeline got its `cm-token` variable. `cm pipeline policies --write` read the repository's rows `added`, and its `Gate step` row `absent` with `no /cm-pipeline.yml on master`, and exited 1. Pull request 1531's build, 2167, linked the pull request.
+
+```text
+Pull request 1531 linked to 3859 (Feature)
+```
+
+The project lead approved, and the pull request was completed. `cm pipeline policies` then read each row `present`, the `Gate step` row among them, and exited 0. The pipeline's default branch was `3859`, and it was set to `master`.
+
+The `Proto` project has a pipeline that deploys from `DevMaster`, with the gate steps of Deployment Gate. Its build 2124, on a commit whose Feature was approved, read the commit `authorized`, and the deploy step ran. A pull request brought a commit whose Feature was still `New`. The build on it, 2135, stopped at the gate, and the deploy step was skipped. The build kept the artifact `cm-evidence`.
+
+```text
+ae4e1a39  Artist  2026-11-14T21:25:43Z  1525  3853  Feature  Proto: say in the README that...  New  unapproved
+Evidence: C:\cm\agent\_work\8\s\output\evidence\gate-ae4e1a39-20261114-212844-1.json
+##[error]Cmd.exe exited with code '1'.
+```
+
+The product owner approved the Feature, and the next build, 2137, read the commit `authorized` and deployed.
+
+The build's token was set on an existing `cm-token` with OK, then Save, and the page showed `Changes applied to the pipeline for all runs`. Keep this value secret was selected and could not be cleared. A pull request build with that token, 2164, printed `Pull request 1529 linked to 3857 (Feature)`.
+
 ## Check
 
 On the pull request build, the step `Link the pull request to its change` passes, and a build of the integration branch runs the step `Stop the build when the change is not approved`, whose log has the commit's row with `authorized`, then `Decisions:` with the file's name, then the branch's policy in effect. `cm pipeline policies` reads each row `present`, and exits 0.
@@ -727,7 +762,7 @@ PowerShell:
 cm pipeline link --pull-request <id> --repository <repository> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline link --pull-request <id> --repository <repository> --dry-run
@@ -753,14 +788,6 @@ The run that passes has the artifacts `media`, `sbom`, and `cm-evidence`. `cm-ev
 
 The step `Write the software bill of materials` ends with no warning. A warning on it means the task wrote no file, and its log gives the reason.
 
-## Untested
-
-The steps that bring a pipeline in for the first time have not run on the system again. Its repositories have their pull request builds, pull request templates, decisions files, and media build already. A run of Feature And Branch, Pushed Branch, and the Pull Request steps for them makes no change. The run that proves them is the page on a repository that has no pipeline, through Default Branch, with each `cm pipeline create` row reading `added`.
-
-Build Token has not run, since a secret on the server is the CM Lead's to set. The run that proves it is the `cm-token` variable set on a pipeline, then a pull request build whose link step prints `linked to`.
-
-Deployment Gate has not run in a pipeline, since the system has no pipeline that deploys. Its trial in a terminal ran. The run that proves it is the gate steps in a deploying pipeline, then a build on an approved commit that deploys, and one on an unapproved commit that stops.
-
 ## Troubleshooting
 
 | Message | Cause | Fix |
@@ -784,7 +811,7 @@ Deployment Gate has not run in a pipeline, since the system has no pipeline that
 | `fatal: 'origin/<integration-branch>' is not a commit` | The branch name is spelled another way on the server, or the fetch did not run | Run `git branch -r`, which lists the server's branches, and use the name as it shows it |
 | `fatal: a branch named '<id>' already exists` | You made the branch before | Switch to it with `git switch <id>` |
 | The pull request lists no build | The pull request was opened before the server required the pipeline | Select Abandon on the pull request, then Reactivate |
-| A build started by hand fails at the gate with `is not on <integration-branch> in the store` | A build started by hand from the Pipelines page is no pull request's build | Start a pull request's build from the pull request's page, with Queue beside its build |
+| A build started by hand fails at the gate with `is not on <integration-branch> in the store` | A build started by hand from the Pipelines page is no pull request's build | Start a pull request's build from the pull request's page, with Re-queue beside its build |
 | `is not a decisions file for <integration-branch>` | The decisions file was edited by hand, or written for another branch | Write it again with `cm governance decisions` and bring it to the branch |
 | `Pipeline Artifact Task is not supported in on-premises` | The definition uses `publish:` in place of the build artifact task | Use the `PublishBuildArtifacts@1` task |
 | `Settings file names no repository <repository>; list it under code.repositories` in a build | The repository's copy of `settings.toml` lacks the repository's table, or names it with another spelling | Copy the settings file again, and bring it in by a pull request. See Pipeline File. |

@@ -26,7 +26,7 @@ PowerShell:
 Get-ChildItem <workspace-folder>\output\reports | Sort-Object LastWriteTime | Select-Object -Last 3 Name, LastWriteTime
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls -lt <workspace-folder>/output/reports | head -4
@@ -44,7 +44,7 @@ PowerShell:
 cm record status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record status
@@ -70,7 +70,7 @@ PowerShell:
 cm pipeline policies
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies
@@ -100,7 +100,7 @@ PowerShell:
 Get-Service TFSJobAgent
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 powershell.exe -NoProfile -Command "Get-Service TFSJobAgent"
@@ -114,7 +114,22 @@ Status   Name               DisplayName
 Running  TFSJobAgent        Azure DevOps Server Background Job ...
 ```
 
-Where the status reads `Stopped`, the server's administrator starts the service.
+While the job agent is stopped, the server starts no build. A build queued then reads `notStarted`, also with an agent online. Where the status reads `Stopped`, the server's administrator starts the service in a PowerShell window run as administrator, or in Git Bash run as administrator.
+
+PowerShell:
+
+```powershell
+Start-Service TFSJobAgent
+Get-Service TFSJobAgent
+```
+
+Git Bash:
+
+```bash
+powershell.exe -NoProfile -Command "Start-Service TFSJobAgent; Get-Service TFSJobAgent"
+```
+
+The service reads `Running`. A queued build starts within a few minutes, and reads `inProgress`.
 
 ## Evidence Store
 
@@ -129,7 +144,7 @@ cm pipeline collect
 cm pipeline runs --verify
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline collect
@@ -155,7 +170,7 @@ PowerShell:
 Get-PSDrive (Get-Item <evidence-store>).PSDrive.Name
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 df -h '<evidence-store>'
@@ -169,19 +184,33 @@ Name           Used (GB)     Free (GB) Provider      Root
 C                 429.23        523.66 FileSystem    C:\
 ```
 
-A full drive leaves a build no room to store its run. Ask your site for the free space it wants kept, and have the drive made larger before the store reaches it.
+A full drive leaves a build no room to store its run. A copy onto it stops with `There is not enough space on the disk.` Ask your site for the free space it wants kept, and have the drive made larger before the store reaches it.
 
 ## Examples
 
-On the development computer, the signs were read on the system's install and on the evaluation server. The computer had no task named `cm checks`, so no last result was there to read. The newest files of `C:\cm\projects\proto-workspace\output\reports` showed the loads had not run that morning, since the newest `code-` file was twelve days old.
+On the development computer, the signs were read on the system's install and on the evaluation server. The task `cm checks` runs `cm-checks.ps1` in `C:\cm\projects\proto-workspace`. It ran first as the signed-in account, then as the service account. See Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md).
+
+Started with no token in the account's variables, the task's last result read `2`, and the reports folder's newest file was from an earlier run. No load started, so none wrote a report.
 
 ```text
-Name                               LastWriteTime
-----                               -------------
-code-20261102-140727.json          11/2/2026 8:07:39 AM
-status-reviews-20261102-140759.csv 11/2/2026 8:07:59 AM
-collect-20261114-160524.json       11/14/2026 10:05:26 AM
+Last Run Time:                        11/14/2026 3:51:12 PM
+Last Result:                          2
 ```
+
+With the token set in the account's variables, the next run's last result read `0`. The newest files of the reports folder were that run's `work-items-` and `code-` reports.
+
+```text
+Last Run Time:                        11/14/2026 3:52:29 PM
+Last Result:                          0
+
+Name                            LastWriteTime
+----                            -------------
+code-20261114-215158.json       11/14/2026 3:52:27 PM
+work-items-20261114-215237.json 11/14/2026 3:52:38 PM
+code-20261114-215242.json       11/14/2026 3:53:03 PM
+```
+
+Run as the service account, the task's last result read `1`, since a commit needed a person. The newest files were that run's `work-items-20261115-000452.json` and `code-20261115-000456.json`.
 
 `cm record status` exited 0. `cm pipeline policies` read the server and exited 0 with each row `present`.
 
@@ -207,7 +236,7 @@ Stored at             Repository  Build  Branch         Commit    Result  ATC ve
 2026-11-12T00:09:01Z  Proto       1842   DevMaster      13bb85bf  passed  6.13.0+local.2  30     intact
 ```
 
-`Get-Service TFSJobAgent` read `Running`, since the server runs on that computer. `Get-Service vstsagent*` listed no service, since the system's agent runs in a window from `C:\cm\agent\run.cmd`. Its row in the pool `Windows` read `online`. The store's drive showed its free space in both shells.
+`Get-Service TFSJobAgent` read `Running`, since the server runs on that computer. `Get-Service vstsagent*` listed the system's agent's service as `Running`. The store's drive showed its free space in both shells.
 
 ```text
 Name           Used (GB)     Free (GB) Provider      Root
@@ -218,17 +247,29 @@ Filesystem      Size  Used Avail Use% Mounted on
 C:              953G  435G  519G  46% /c
 ```
 
+The job agent was stopped with `Stop-Service TFSJobAgent`, as administrator, and `Get-Service TFSJobAgent` read `Stopped`. A build of the `Route-Planner` ATC pipeline, 2193, queued then, read `notStarted` after 90 seconds. `Start-Service TFSJobAgent` brought it back.
+
+```text
+Status   Name               DisplayName
+------   ----               -----------
+Running  TFSJobAgent        Azure DevOps Server Background Job ...
+```
+
+90 seconds later build 2193 read `inProgress`.
+
+The Disk check ran on a full drive, a 16 MB virtual disk made with `diskpart` as the drive `Q:` and filled with `fsutil file createnew`. The PowerShell check read no free space.
+
+```text
+Name           Used (GB)     Free (GB) Provider      Root
+----           ---------     --------- --------      ----
+Q                   0.01          0.00 FileSystem    Q:\
+```
+
+A copy of a stored run, `C:\cm\evidence\Route-Planner\CM-System\385`, onto the drive stopped with `There is not enough space on the disk.` The virtual disk was then detached and deleted.
+
 ## Check
 
 The task's last result reads `0`, and the reports folder has this morning's load reports. `cm record status` exits 0, and `cm pipeline policies` exits 0 with each row `present`. The agent's row reads Online, and `TFSJobAgent` reads `Running`. `cm pipeline runs --verify` reads each run `intact`, and the store's drive has the free space your site asks for.
-
-## Untested
-
-- The scheduled check's last result. The development computer has no task `cm checks`, and making one is a step of Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md). To prove it, add the task there, let it run, and read its result and the reports folder.
-- A last result of `2` from a load that could not start. To prove it, run the task with no token in its account's variables, and read the result and the reports folder.
-- The agent's service. The agent of that computer runs in a window. Installing a service needs a window run as administrator and the service account's password. To prove it, run the service check on a computer whose agent is a service.
-- A stopped job agent. Stopping `TFSJobAgent` needs the server's administrator, and stops the server's background jobs for each project on it. To prove what the team sees, stop the service on a test server and complete a pull request.
-- A full drive. No build ran against a full store. A drive small enough to fill, such as a mounted virtual disk, needs an administrator to make. To prove the message, point a build's store at a full drive.
 
 ## Troubleshooting
 
@@ -239,6 +280,9 @@ The task's last result reads `0`, and the reports folder has this morning's load
 | `refused the credential (401)` | The token expired, or lacks a scope | Renew it in each place it is set. See [Token Renewal](Token-Renewal.md). |
 | `Could not reach`, then the collection's address | The server is not reachable from this computer | See Kit on [Server Connection](../Troubleshooting/Server-Connection.md). |
 | A build stays queued and names no agent | The pool has no agent that is online | Start the agent. See [Build Agent](../Configuration/Build-Agent.md). |
+| A build reads `notStarted` and does not start, with an agent online | The server's job agent, `TFSJobAgent`, is stopped | Start the service. See Server Job Agent. |
+| `There is not enough space on the disk.`, from a build's store step or a copy into the store | The evidence store's drive is full | Have the drive made larger, or the store moved to a larger one. See Disk. |
+| A request to queue a build with the scheduled check's token answers `401` | That token has read scopes alone | Queue builds with a token that has the scope Build (Read and execute). See [Tokens](../Installation/Tokens.md). |
 | `Cannot find any service with service name 'TFSJobAgent'` | The computer is not the one that runs the server | Run the command on the server's computer |
 | A run reads `altered` or `missing` | A file of the run changed, or is gone from the store | Restore the store. See ATC Evidence Store, under Restore, on [Backups And Restores](Backups-And-Restores.md). |
 | `cm pipeline runs --verify` exits 2 | The settings file lacks the `evidence_store` line | Add the line. See Settings File on [ATC](../Configuration/ATC.md). |

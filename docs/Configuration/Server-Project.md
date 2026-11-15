@@ -9,7 +9,7 @@ The project administrator does this once for each domain's project, with the con
 - Membership of the project's Project Administrators group, which makes groups and changes members, policies, and permissions, and of Project Collection Administrators, which changes the process. To see your groups, open the collection's home page, select Collection Settings, then Security, and each group's Members tab.
 - A token of your own account with the scopes Work Items (Read and write), Project and Team (Read), Code (Read and write), Build (Read), Identity (Read and manage), and Security (Manage), set in the terminal. See [Tokens](../Installation/Tokens.md). A token made for the loads lacks some of them. Keep this one in the terminal, and revoke it when the page is done.
 - A terminal in cm-kit's workspace folder, whose settings file has the `work_tracking` section and the `code` section. See [Workspaces](../Installation/Workspaces.md).
-- For Policies and Policy Check, the settings file's `policies` section, and each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists. Policy Check alone reads the server, so a token with the scopes Code (Read) and Build (Read) is enough for it.
+- For Policies and Policy Check, the settings file's `policies` section, and each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists. Policy Check alone reads the server, so a token with the scopes Code (Read), Build (Read), and Identity (Read) is enough for it. The check reads the reviewer groups' names, and the server refuses it without Identity (Read).
 
 ## Words On This Page
 
@@ -60,7 +60,7 @@ PowerShell:
 cm project setup
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm project setup
@@ -86,7 +86,7 @@ PowerShell:
 cm project setup --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm project setup --write
@@ -120,7 +120,7 @@ The row's Detail column says where to take the right away.
 
 A new project's Contributors, Build Administrators, Project Administrators, and build service each have `Create tag` on All Repositories. The person who made a repository has `Force push` on that repository.
 
-The page lists the groups and the people on the left. Select the holder the row names. The holder's permissions show on the right, each with a list beside it that reads Allow, Deny, or Not set. Choose Not set in the list beside the permission. The page saves the choice at once, and has no Save button.
+The page lists the groups and the people on the left. Select the holder the row names. The holder's permissions show on the right, each with a list beside it that reads Allow, Deny, or Not set. Choose Not set in the list beside the permission. The page saves the choice at once and shows a green check mark beside the list. It has no Save button.
 
 ![The All Repositories Security page, with Contributors selected on the left and Create tag at Not set on the right](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
 
@@ -215,7 +215,7 @@ PowerShell:
 cm pipeline policies
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies
@@ -233,7 +233,7 @@ PowerShell:
 cm pipeline policies --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies --write
@@ -279,7 +279,7 @@ $body = '{"name": "<increment>", "attributes": {"startDate": "<from>T00:00:00Z",
 (Invoke-RestMethod -Method Post -Headers $auth -ContentType "application/json" -Body $body "<collection>/<project>/_apis/wit/classificationnodes/iterations?api-version=7.0").path
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 curl -s -u ":$<token-variable>" -H "Content-Type: application/json" -d '{"name": "<increment>", "attributes": {"startDate": "<from>T00:00:00Z", "finishDate": "<to>T00:00:00Z"}}' "<collection>/<project>/_apis/wit/classificationnodes/iterations?api-version=7.0"
@@ -298,7 +298,7 @@ $body = '{"name": "<sprint>", "attributes": {"startDate": "<from>T00:00:00Z", "f
 (Invoke-RestMethod -Method Post -Headers $auth -ContentType "application/json" -Body $body "<collection>/<project>/_apis/wit/classificationnodes/iterations/<increment>?api-version=7.0").path
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 increment='<increment>'
@@ -317,7 +317,7 @@ PowerShell:
 (Invoke-RestMethod -Headers $auth '<collection>/<project>/_apis/wit/classificationnodes/iterations/<increment>?$depth=1&api-version=7.0').children | Select-Object name, @{n='start';e={$_.attributes.startDate}}, @{n='finish';e={$_.attributes.finishDate}}
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 curl -s -u ":$<token-variable>" "<collection>/<project>/_apis/wit/classificationnodes/iterations/${increment// /%20}?\$depth=1&api-version=7.0"
@@ -348,7 +348,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -389,7 +389,7 @@ Check that the server enforces the branch policies the settings file states, on 
 This section needs the following.
 
 - The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Installation/Workspaces.md) says what a terminal you open later needs. The settings file has the `work_tracking` section and the `code` section.
-- A personal access token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, with the scopes Code (Read) and Build (Read). The command reads the policies, the pipeline's name, and the reviewer groups' names. Work Item Load on [Records](../User-Guide/Records.md) shows how to set the variable.
+- A personal access token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, with the scopes Code (Read), Build (Read), and Identity (Read). The command reads the policies, the pipeline's name, and the reviewer groups' names. Work Item Load on [Records](../User-Guide/Records.md) shows how to set the variable.
 - The settings file's `policies` section. See Policies.
 - Each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists.
 
@@ -399,7 +399,7 @@ PowerShell:
 cm pipeline policies
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies
@@ -497,6 +497,66 @@ Read: Feature 45, User Story 44, Bug 10, iteration 41, work_item_field 2
 New: work_item 0, work_item_state 0, iteration 0, work_item_field 0
 ```
 
+A token with the scopes of Before You Begin alone ran each command of this page. A token of Code (Read) and Build (Read) alone was refused by `cm pipeline policies`, with `refused the credential (401)` and exit code 2. With Identity (Read) added, the same check read each row `present`.
+
+To give the kit items to add, items were taken from `CM-System` on the server first. Each read `absent`, and Contributors' Create tag on `Workflow-Control` read `different`. The command exited 1.
+
+```text
+Feature  Field Custom.Workaround                absent
+Feature  Rule on Approved                       absent
+Product Owners            Member of Contributors  absent
+Workflow-Control  CM-System Build Service (DefaultCollection)  Contribute to pull requests  absent
+Workflow-Control  Contributors                                 Create tag                   different  set it to Not set on the repository, which gives it
+```
+
+`cm pipeline policies` read `Workflow-Control  Work item linking  absent`. The project lead's token, of an account outside Project Administrators, was refused by both commands with `--write`.
+
+```text
+PS> cm project setup --write
+http://172.25.224.1/DefaultCollection refused the credential (403)
+PS> cm pipeline policies --write
+http://172.25.224.1/DefaultCollection refused the credential (403)
+```
+
+With the lead's token, `cm project setup --write` read each `absent` row `added`. The `different` row stayed, and the command exited 1. `cm pipeline policies --write` read the policy `added` and exited 0.
+
+```text
+Feature  Field Custom.Workaround                added
+Feature  Rule on Approved                       added
+Product Owners            Member of Contributors  added
+Workflow-Control  CM-System Build Service (DefaultCollection)  Contribute to pull requests  added
+Workflow-Control  Contributors                                 Create tag                   different  set it to Not set on the repository, which gives it
+```
+
+On the repository's Security page, Contributors' Create tag was set to Not set. The page showed a green check mark beside the list. `cm project setup` then read each row `present` and exited 0.
+
+![The Security page of the repository Workflow-Control, with Contributors selected and Create tag at Not set, and a green check mark beside it](../../src/setup/examples/screenshots/repository-security-create-tag-not-set.png)
+
+The project's Security page, under General, listed the groups. The Members tab of Team Leads showed its four members, with Add above the list and Remove beside the member under the pointer.
+
+![The Members tab of Team Leads on the project's Security page, with Add and four members](../../src/setup/examples/screenshots/team-leads-members-tab.png)
+
+The increment `PI 27.3` and its Sprint 1 were made with the PowerShell commands of Increment and Sprints, and Sprint 2 with the Bash command in Git Bash. Each ran with the token of Before You Begin.
+
+```text
+\CM-System\Iteration\PI 27.3
+\CM-System\Iteration\PI 27.3\Sprint 1
+```
+
+Bash showed Sprint 2 as one line of JSON that began `{"id":462,"identifier":`. Days On The Server read the two sprints in PowerShell, and Bash showed the increment as one line of JSON. The project's Iterations page, under Boards, then Project configuration, showed each increment with its sprints and their days.
+
+![The Iterations page under Project configuration, with each increment, its sprints, and their start and end dates](../../src/setup/examples/screenshots/project-configuration-iterations.png)
+
+For Check, the project lead's account, which is outside the Product Owners of `Proto`, moved a Feature of `Proto` to Approved. The server refused the save with `The field 'State' contains the value 'Approved' that is not in the list of supported values`. The Feature stayed Active. The same account, a member of Team Leads, approved another person's pull request on `Workflow-Control`. The server gave no `VS800075`, and the vote counted for Team Leads and for Project Leads. The pull request was then abandoned and its branch deleted.
+
+For Wiki, a repository named `cm-kit` was made in `CM-System`, and the clone of cm-kit was pushed to it with the token header of Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). The project had no wiki, so the Wiki page offered Publish code as wiki beside Create project wiki.
+
+![The Publish code as wiki form, filled for the folder /docs of the repository cm-kit](../../src/setup/examples/screenshots/publish-code-as-wiki-form.png)
+
+Publish opened the wiki on the page Manual, with the parts in the order of `docs/.order`.
+
+![The wiki Kit Manual open on the page Manual, with the parts listed on the left](../../src/setup/examples/screenshots/wiki-opened-on-manual.png)
+
 ## Check
 
 Run `cm project setup` again. Each row reads `present`, and the command exits 0.
@@ -517,18 +577,6 @@ Each stated policy and each gate step reads `present`, and the command exits 0. 
 | `not stated` | A policy on the branch that no line states | The row does not change the exit code. Add a line where the kit is to check the policy |
 
 The folder `output/evidence` has a file named `policies-`, then the time. It names the workspace, the network, and the project, and has the rows, the time the server was read, and the exit code. Keep it with the audit it was run for.
-
-## Untested
-
-The scopes of a token narrower than full access have not run from this page. Each run used a token with full access, and making a token is the CM Lead's alone. The runs that prove them are `cm project setup --write` with a token that has the scopes of Before You Begin alone, and `cm pipeline policies` and the iteration commands with a token of Code (Read) and Build (Read). Where the server refuses one, the scope it lacks is the one the refused call needs.
-
-Project Changes, Permissions, and Missing Policies have not run on a project that lacks what they add. The system's projects read each row `present`, so the runs with `--write` made no change and took no right away. Making a project for the run is not done on the system. The run that proves them is the page from Project Reading on a new project, with each `absent` row reading `added` and each `different` row set to Not set.
-
-Members, and the Iterations page under Boards, then Project configuration, have not been seen in a browser. The project's Security page and the Iterations page stayed empty in a browser that a script drove, with no error. The run that proves them is a person's browser on those pages.
-
-The first two steps of Check have not run. The second account of the evaluation server is in Product Owners, and the server let it move a Feature into the approved state. The run that proves them is an account outside Product Owners whose save of the approved state the server refuses, and a team lead's approval of another person's pull request.
-
-Wiki has not run. It needs a repository of the project with the manual in it, and the system's projects have none. The run that proves it is the manual pushed to a repository of the project, then Publish code as wiki with the folder `/docs`, and the wiki opening on Manual.
 
 ## Troubleshooting
 

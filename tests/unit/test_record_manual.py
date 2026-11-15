@@ -16,7 +16,7 @@ PAGE = (
     "# Page\n\nIntro with `<project>`.\n\n"
     "1. Go.\n\n"
     "   PowerShell:\n\n   ```powershell\n   cd <kit-env>\\Scripts; cm change show <change-id>\n   ```\n\n"  # noqa: E501
-    "   Bash:\n\n   ```bash\n   cd <kit-env>/bin && cm change show <change-id>\n   ```\n\n"
+    "   Git Bash:\n\n   ```bash\n   cd <kit-env>/bin && cm change show <change-id>\n   ```\n\n"
     '```toml\nproject = "<project>"\n```\n\n'
     "```text\nPull request <id> linked\n```\n\n"
     "```bash\ncm record status\n```\n"
@@ -96,7 +96,7 @@ def test_a_block_with_a_known_placeholder_is_followed_by_the_filled_block() -> N
         in filled
     )
     assert (
-        "   Bash, with your values:\n\n   ```bash\n   cd /c/kit/bin && cm change show <change-id>\n   ```"  # noqa: E501
+        "   Git Bash, with your values:\n\n   ```bash\n   cd /c/kit/bin && cm change show <change-id>\n   ```"  # noqa: E501
         in filled
     )
     assert 'With your values:\n\n```toml\nproject = "Proj"\n```' in filled
@@ -270,7 +270,7 @@ def test_a_powershell_block_takes_manual_powershell_first_and_leaves_a_linux_pat
     s = workspace(tmp_path, '[manual]\nkit-env = "/home/me/kit"\n')
     report = manual.build(s, root)
     filled = (tmp_path / "output" / "manual" / "Tasks" / "Page.md").read_text()
-    assert "Bash, with your values:\n\n   ```bash\n   cd /home/me/kit/bin" in filled
+    assert "Git Bash, with your values:\n\n   ```bash\n   cd /home/me/kit/bin" in filled
     assert "PowerShell, with your values" not in filled
     assert report.powershell_left == {"kit-env": "manual.powershell.kit-env"}
     assert not report.flagged()

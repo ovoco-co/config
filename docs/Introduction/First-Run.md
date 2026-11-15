@@ -36,7 +36,7 @@ PowerShell:
 cd <kit-repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <kit-repository>
@@ -50,7 +50,7 @@ PowerShell:
 py -m pip wheel . --no-deps --wheel-dir dist
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 python3 -m pip wheel . --no-deps --wheel-dir dist
@@ -66,7 +66,7 @@ PowerShell:
 py -m venv <kit-env>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py -m venv <kit-env>
@@ -80,7 +80,7 @@ PowerShell:
 <kit-env>\Scripts\pip install --no-index --find-links dist cm-kit
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 <kit-env>/Scripts/pip install --no-index --find-links dist cm-kit
@@ -96,7 +96,7 @@ PowerShell:
 <kit-env>\Scripts\Activate.ps1
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 source <kit-env>/Scripts/activate
@@ -114,7 +114,7 @@ PowerShell:
 cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
@@ -130,7 +130,7 @@ PowerShell:
 cd <workspace-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -144,7 +144,7 @@ PowerShell:
 $env:<token-variable> = "<token>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export <token-variable>=<token>
@@ -160,7 +160,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -184,7 +184,7 @@ PowerShell:
 cm record load code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load code
@@ -202,7 +202,7 @@ PowerShell:
 cm change list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm change list

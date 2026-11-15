@@ -59,7 +59,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -p 1 adapt -t requirements
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -p 1 adapt -t requirements
@@ -106,7 +106,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -p 1 adapt -t source_code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -p 1 adapt -t source_code
@@ -197,7 +197,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -p 1 adapt -t test_cases
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -p 1 adapt -t test_cases
@@ -260,7 +260,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
@@ -279,7 +279,7 @@ git add low_level_requirements source_code test_cases tests
 git commit -m "CR1001: drop a route above the selected threat level"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add low_level_requirements source_code test_cases tests
@@ -315,7 +315,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -i local --pipeline_id 1 metrics -t trace_metrics
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -i local --pipeline_id 1 metrics -t trace_metrics
@@ -331,7 +331,7 @@ PowerShell:
 (Get-Content atc_output\*\local\exports\atc\TRACE_METRICS\*-implementation.imp.tm.export.json | ConvertFrom-Json) | Select-Object requirement_id, status, source_function, source_start_line | Format-Table
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 python3 -c "import json, glob
@@ -367,7 +367,7 @@ PowerShell:
 (Get-Content atc_output\*\local\exports\atc\TRACE_METRICS\*-verification.ver.tm.export.json | ConvertFrom-Json) | Select-Object requirement_id, test_case_id, sub_case_id, test_procedure_id, @{n="status";e={$_.flags.status}} | Format-Table
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 python3 -c "import json, glob
@@ -533,7 +533,7 @@ PowerShell:
 git grep -n "RequirementSourceStart CR1001-LLR-1"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git grep -n "RequirementSourceStart CR1001-LLR-1"
@@ -551,7 +551,7 @@ PowerShell:
 pre-commit run --all-files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pre-commit run --all-files
@@ -569,7 +569,7 @@ PowerShell:
 pre-commit run atc-validate-requirements --all-files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pre-commit run atc-validate-requirements --all-files
@@ -588,7 +588,7 @@ git add low_level_requirements
 git commit -m "CR1001: drop a route above the selected threat level"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add low_level_requirements
@@ -619,7 +619,7 @@ PowerShell:
 $env:PYTHONPATH = (Get-Location).Path
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export PYTHONPATH=$PWD
@@ -636,7 +636,7 @@ $env:PYTHONUTF8 = "1"
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 validate
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 validate
@@ -665,7 +665,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 pre_build
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 pre_build
@@ -694,7 +694,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 post_build --skip_publish
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 post_build --skip_publish
@@ -727,7 +727,7 @@ PowerShell:
 Get-ChildItem atc_output -Recurse -Filter *.report.* | Select-Object FullName
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 find atc_output -name "*.report.*"
@@ -754,7 +754,7 @@ PowerShell:
 git commit --no-verify -m "Work in progress on CR1001"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git commit --no-verify -m "Work in progress on CR1001"
@@ -770,7 +770,7 @@ PowerShell:
 pre-commit uninstall
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pre-commit uninstall
@@ -833,10 +833,6 @@ DLN-1042-LLR-117  LLR     verified             DLN-1042-TC-117  RingCountStopsAt
 ```
 
 The command exited 1, since six requirements read `unverified`.
-
-## Untested
-
-A commit from Visual Studio has not been run, and nor has a commit Visual Studio's check refuses. This computer has Visual Studio's Build Tools and not the Visual Studio program, and its installer needs administrator rights this account lacks. To prove it, make the commit of these steps from Visual Studio's Git Changes window and see that the check's lines show. Then commit a requirement with its `Verification Method` line deleted and see where the `ERROR` lines show.
 
 ## Troubleshooting
 

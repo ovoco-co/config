@@ -10,8 +10,9 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 | --- | --- | --- |
 | `Environment variable CM_TOKEN is not set` | The terminal has no personal access token | Set the variable. See [Tokens](../Installation/Tokens.md). |
 | `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs. The server answers the three the same way | Do the check under Token Check. Then look at the token's expiration and scopes on the server, and make a token where one is short |
-| `<collection> refused the credential (403)` | The token lacks a scope, or its account lacks the permission for what the command does | Compare the token's scopes with the table on [Commands](../Reference/Commands.md), then ask the project administrator for the permission |
+| `<collection> refused the credential (403)` | The token's account lacks the permission for what the command does, such as a write to a project where the account is not a project administrator. A token that lacks a scope gets `(401)` instead | Ask the project administrator for the permission |
 | `Could not reach <collection>`, then `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed` | The server's certificate comes from an authority this computer does not trust | Do the fix under Trusted Certificate |
+| `Could not reach <collection>`, then `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate`, with exit code 2 | The server signed its own certificate, and the certificate is in neither of the computer's stores that Python trusts | Set `SSL_CERT_FILE` to the certificate's file, or have the certificate added to the computer's trusted roots. See Trusted Certificate |
 | `Could not reach <collection>`, then `[WinError 10060] A connection attempt failed` on Windows after about 20 seconds, or `timed out` | No server answers at that address, or a firewall drops the request | Open the address in a browser on the same computer. Correct the `collection` line, or ask the server's administrator |
 | `Could not reach <collection>`, then `getaddrinfo failed` on Windows or `Name or service not known` on Linux | The computer cannot find the server's name | Correct the name on the `collection` line. Where the name is right, the computer is off the server's network |
 | `Could not reach <collection>`, then `No connection could be made because the target machine actively refused it` on Windows or `Connection refused` on Linux | The port in the address is wrong, or a proxy setting sends the request to a proxy that does not answer | Correct the address, or do the fix under Proxy |
@@ -36,7 +37,6 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 | A switch of branches or a checkout prints `warning: use of unencrypted HTTP remote URLs is not recommended` again and again, and does not end | Git Large File Storage asks Git Credential Manager to sign in for each large file over plain HTTP, and the manager has no way to show its sign-in window, as in a terminal a script started | Press Ctrl+C in the terminal, and put the clone back. See Stopped Merge. Then run the command again with the token, with `-c http.extraHeader` after `git`. See Token For Git. |
 | `error: The following untracked working tree files would be overwritten by merge:`, then a file's name, such as `.gitattributes` | A merge you stopped had written that file to your folder before it stopped | Delete the file and merge again. See Stopped Merge under Large Files. |
 | `Unable to create`, then a path that ends in `index.lock`, then `File exists` | A Git command in the clone was stopped before it ended, such as a merge that waited on a large file, and its lock file is still there | See that no Git command is running in the clone, then delete the file `index.lock` in the clone's `.git` folder. Stopped Merge has the command |
-| A push ends with a line that the remote does not support the Git Large File Storage locking API | The server has no file locking for large files | In the clone, run `git config lfs.locksverify false` |
 | A push ends with `Locking support detected on remote "origin". Consider enabling it with:` and a `git config` command | The server has file locking for large files, and the clone has no `lfs.locksverify` setting. The line is advice, and the push went through | In the clone, run `git config lfs.locksverify true` to have Git Large File Storage check the locks on each push, or `git config lfs.locksverify false` to leave the check out. Either setting stops the line |
 
 ## Pipeline
@@ -47,6 +47,7 @@ The pipeline engineer does these fixes. [Pipelines](../Configuration/Pipelines.m
 | --- | --- | --- |
 | `This pipeline needs permission to access a resource before this run can continue` | A pipeline's first build asks to use the agent pool | Open the build, select View, select Permit, and select Permit again to confirm |
 | The build stays queued and names no agent | The pool has no agent that is online | Start the agent. See [Build Agent](../Configuration/Build-Agent.md). |
+| `No agent found in pool <agent-pool> which satisfies the specified demands`, then the agent version the build asks for, and the build fails | The pipeline file names a pool that has no agent | Name the pool that has the agent on the file's `pool` line, by a pull request. See [Build Agent](../Configuration/Build-Agent.md). |
 | `refused the credential (401)` from a step of the kit | The pipeline's `cm-token` variable is absent, or its token expired or lacks a scope | Make a token and put it in the variable |
 | `certificate verify failed` from a step of the kit | The agent's account does not trust the authority that signed the server's certificate | Do the fix under Trusted Certificate, for the account the agent runs as, and start the agent again |
 | The checkout step fails on the server's certificate | The agent's own Git does not trust that authority | On Windows, configure the agent with `--gitUseSChannel`. On Linux, configure it with `--sslcacert` and the certificate file, and set `SSL_CERT_FILE` to a file of the system's certificates with that one added, when you configure the agent and each time it starts. `--sslcacert` alone leaves the agent refusing the certificate. See [Build Agent](../Configuration/Build-Agent.md). |
@@ -63,7 +64,7 @@ $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-
 (Invoke-RestMethod -Headers @{ Authorization = "Basic $pair" } "<collection>/_apis/projects?api-version=7.0").value.name
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' -u ":$<token-variable>" "<collection>/_apis/projects?api-version=7.0"
@@ -79,7 +80,7 @@ PowerShell:
 (Invoke-RestMethod -UseDefaultCredentials -Uri "<collection>/_apis/projects?api-version=7.0").value.name
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' --ntlm -u : "<collection>/_apis/projects?api-version=7.0"
@@ -98,7 +99,7 @@ $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-
 git -c http.extraHeader="Authorization: Basic $pair" clone <collection>/<project>/_git/<repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
@@ -117,7 +118,7 @@ PowerShell:
 git config credential.allowUnsafeRemotes true
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git config credential.allowUnsafeRemotes true
@@ -137,13 +138,29 @@ PowerShell:
 git config --global http.sslBackend schannel
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git config --global http.sslCAInfo <certificate-file>
 ```
 
 The commands print no line. Git then accepts the server's certificate.
+
+The kit on Windows trusts two of the computer's stores, Trusted Root Certification Authorities, `Root`, and Intermediate Certification Authorities, `CA`. A certificate in either store lets the kit reach the server, so to take a certificate away, take it out of both. List the copies of the server's certificate in the two stores.
+
+PowerShell:
+
+```powershell
+Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\CA | Where-Object Subject -like '*<server-address>*' | Select-Object PSParentPath, Thumbprint, Subject
+```
+
+Git Bash:
+
+```bash
+powershell.exe -NoProfile -Command "Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\CA | Where-Object Subject -like '*<server-address>*' | Select-Object PSParentPath, Thumbprint, Subject"
+```
+
+The command lists each copy, with its store at the end of `PSParentPath`, its thumbprint, and `CN=` and the server's name. Where it lists no copy, and the server signed its own certificate, the kit stops with `CERTIFICATE_VERIFY_FAILED` and `self-signed certificate`, and exits 2.
 
 The kit reads the file from the `SSL_CERT_FILE` environment variable, on Windows and on Linux.
 
@@ -153,13 +170,13 @@ PowerShell:
 $env:SSL_CERT_FILE = "<certificate-file>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export SSL_CERT_FILE=<certificate-file>
 ```
 
-The command prints no line, and the kit's command then reaches the server. The variable lasts until you close the terminal. Use it on Windows where the authority is not among the trusted roots yet. Git does not read `SSL_CERT_FILE`, so Git needs its own setting above. In a build step, Git reads the file from the `GIT_SSL_CAINFO` environment variable.
+The command prints no line, and the kit's command then reaches the server. The variable lasts until you close the terminal. Use it on Windows where the authority is not among the trusted roots yet, or where the certificate is in neither store. Git does not read `SSL_CERT_FILE`, so Git needs its own setting above. In a build step, Git reads the file from the `GIT_SSL_CAINFO` environment variable.
 
 To try the file with Git on Windows before the authority is among the trusted roots, name the file and Git's other way of checking certificates in the one command. `git -c http.sslBackend=openssl -c http.sslCAInfo=<certificate-file> ls-remote <collection>/<project>/_git/<repository>` lists the repository's branches.
 
@@ -173,7 +190,7 @@ PowerShell:
 $env:NO_PROXY = "<server>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export NO_PROXY=<server>
@@ -194,7 +211,7 @@ $env:GIT_LFS_SKIP_SMUDGE = "1"
 git clone <collection>/<project>/_git/<repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export GIT_LFS_SKIP_SMUDGE=1
@@ -212,7 +229,7 @@ git config lfs.fetchexclude "*"
 git lfs install --skip-smudge --local
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git config lfs.fetchexclude "*"
@@ -232,7 +249,7 @@ $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-
 git -c lfs.fetchexclude="" -c http.extraHeader="Authorization: Basic $pair" lfs pull
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
@@ -265,7 +282,7 @@ PowerShell:
 Remove-Item .git\index.lock
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 rm .git/index.lock
@@ -291,7 +308,7 @@ Remove-Item .gitattributes
 git merge origin/<integration-branch>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 rm .gitattributes
@@ -321,14 +338,67 @@ The commands of Token Check printed the collection's projects in PowerShell and 
 
 The server also answers at an `https` address, with a certificate it signed itself, which is among the computer's trusted roots. `git ls-remote` with `http.sslBackend=schannel` listed the branches of `Data-Viewer` with no file. With `http.sslBackend=openssl` it printed `SSL certificate OpenSSL verify result: self-signed certificate (18)`.
 
-## Untested
+The messages of a wrong line came from the same workspace, with one line of its settings file changed for each run and set back after it. Each command exited 2.
 
-These parts were not run on the development computer.
+| Line of the settings file | Message |
+| --- | --- |
+| `collection` with port 8081, where no program listens | `Could not reach http://172.25.224.1:8081/DefaultCollection: [WinError 10061] No connection could be made because the target machine actively refused it` |
+| `collection` with a name no server has | `Could not reach http://adoserver.invalid/DefaultCollection: [Errno 11001] getaddrinfo failed` |
+| `collection` with an address where no computer answers | `[WinError 10060] A connection attempt failed`, after 22 seconds |
+| `collection` with a collection the server lacks | `http://172.25.224.1/OtherCollection refused the credential (401)` |
+| `project` with a project the server lacks, from `cm record fields Feature` | `Project CM-Systems has no work item type Feature` |
+| The same, from `cm record load work-items --dry-run` | `answered 404`, then the address and `TF200016: The following project does not exist: CM-Systems` |
 
-- No token with one scope alone or past its day was tried, since making a token is the CM Lead's alone. So the page cannot say which cause the server reports as `(401)` and which as `(403)`.
-- The messages of a wrong `collection` or `project` line: a wrong port, a name no server has, an address where no computer answers, a collection the server lacks, and a project it lacks. Each needs a settings file with another line. The system's settings files serve other work while this page is followed, and a copy of a workspace is not made. Change the line in a workspace of your own, run `cm record fields Feature`, and set the line back.
-- The proxy in the Windows settings. Changing it changes the account's connection for each program on the computer. Name a dead proxy there with the variables unset, run the kit's command, and set it back.
-- Git reaching the server once `http.sslCAInfo` names the certificate, and the kit with `SSL_CERT_FILE` against an authority Windows lacks. Both need a certificate file, and the second a server whose authority Windows lacks.
-- `HTTP_1_1_REQUIRED`, since the server answered the later protocol, and making it refuse needs its administrator.
-- The Large Files section and the Git rows on large files: the clone that stops, the clone with `GIT_LFS_SKIP_SMUDGE`, the two commands that keep pointer files, the stopped merge, checkout, and pull, the lock file, and the locking line. Each needs a repository whose large file the server lacks, and the real projects have none. The sign-in that Git Large File Storage waits for has not been completed, so the page fetches the large files with a token and gives no way to fetch them with a Windows account.
-- The pipeline rows. The run that proves them is a pipeline set up to fail that way for each row.
+With the proxy `127.0.0.1:9` set in the Windows settings and no proxy variable, the kit printed the same `[WinError 10061]` message as with `HTTP_PROXY`. With `NO_PROXY` naming the server, it printed the fields. The Windows setting was then put back.
+
+Tokens made on the server's Tokens page told the two answers apart. A token that lacked a scope, a token whose day was past, and a made-up token each gave `(401)`. The token of the project lead's account, which is not in Project Administrators, gave `(403)` on `cm project setup --write`.
+
+With `http.sslBackend=openssl` and no file, `git ls-remote` over `https` printed `self-signed certificate (18)`. After `git config --global http.sslCAInfo` named the server's certificate in Git Bash, the same command listed the branches. The setting was then removed. The kit, with `SSL_CERT_FILE` naming a file without that certificate, still reached the `https` address, since Windows trusts it.
+
+The server's certificate, `CN=` and the server's name, was in `Root` and in `CA` of the computer. With it taken out of `Root` alone, the kit still reached `https://<server-address>/DefaultCollection`. With it taken out of both, the kit stopped and exited 2.
+
+```text
+Could not reach https://<server-address>/DefaultCollection: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1081)
+```
+
+With `$env:SSL_CERT_FILE = 'C:\cm\transfer\server-cert.pem'`, the kit reached the server again and listed the fields. The certificate was then put back in both stores, and the `https` address answered `200`.
+
+Two branches with a large file were made on `Workflow-Control` for Large Files. The server lacked the file of one of them. A clone of that branch with the token header failed after the history.
+
+```text
+error: external filter 'git-lfs filter-process' failed
+fatal: sample.bin: smudge filter lfs failed
+warning: Clone succeeded, but checkout failed.
+```
+
+`git lfs logs last` in that clone named `LFS object not found: [404]`. The clone with `GIT_LFS_SKIP_SMUDGE` set ended with `Updating files: 100% (23/23), done.`, and `sample.bin` was a pointer file. A merge of that branch, in a clone with no token header, printed the plain HTTP warning again and again and did not end. Git opened a prompt for `Username for 'http://172.25.224.1'`. The merge was ended after two minutes, and it left `.git/index.lock` and an untracked `.gitattributes`. The next merge stopped on the lock file with the lines under Stopped Merge. After `rm .git/index.lock`, a merge with the untracked file printed the `untracked working tree files would be overwritten by merge` lines. Deleting the file let the merge through, with `sample.bin` as a pointer file.
+
+The two commands of Large Files printed no line, then `Updated Git hooks.` and `Git LFS initialized.`, in PowerShell and in Git Bash. In the clone with both branches merged, the command of Real Files fetched the one file the server had, and exited 2 for the other.
+
+```text
+[6010b6ccc0578e98fbb25f834eb3849be4c795ae1b5ec78ddb5a6893dbf5bfaa] LFS object not found: [404] LFS object not found
+1c867a5bd2 * present.bin
+6010b6ccc0 - sample.bin
+```
+
+A push from a clone with no `lfs.locksverify` setting ended with the locking line. After `git config lfs.locksverify true`, the next push printed no such line. The branches were deleted after the run.
+
+```text
+Locking support detected on remote "origin". Consider enabling it with:
+  $ git config lfs.http://172.25.224.1/DefaultCollection/CM-System/_git/Workflow-Control.git/info/lfs.locksverify true
+```
+
+For the Pipeline table, a branch of `Data-Viewer` named the pool `Default`, which has no agent, and a build of it was queued. The build waited with `This pipeline needs permission to access a resource before this run can continue`.
+
+![A build of Data-Viewer waiting, with the message that the pipeline needs permission to access a resource, and a View button](../../src/setup/examples/screenshots/build-waiting-for-permission-to-a-pool.png)
+
+View, then Permit, asked `Permit access?` for the queue `Default`. After Permit, the build failed with `No agent found in pool Default which satisfies the specified demands: Agent.Version -gtVersion 2.213.2`. The permission was taken back and the branch deleted.
+
+A branch of `Data-Viewer` whose gate step set `CM_TOKEN` to a made-up value was built, 2174. The gate step failed, and its log ended with these lines.
+
+```text
+http://172.25.224.1/DefaultCollection refused the credential (401)
+##[error]Cmd.exe exited with code '2'.
+```
+
+The branch was then deleted. With the one agent of pool `Windows` turned off in its pool, a build of `Data-Viewer`'s integration branch, 2175, stayed `notStarted` for a minute. Its job read `pending`, and its request in the pool named no agent. Once the agent was turned on again, the build started and passed.

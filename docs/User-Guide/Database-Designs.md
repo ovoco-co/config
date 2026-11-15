@@ -29,7 +29,7 @@ $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(":$env:<token-
 git -c http.extraHeader="Authorization: Basic $pair" fetch origin --tags
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
@@ -48,7 +48,7 @@ PowerShell:
 git diff --name-only <earlier-tag> <tag> -- <scripts-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git diff --name-only <earlier-tag> <tag> -- <scripts-folder>
@@ -66,7 +66,7 @@ PowerShell:
 git ls-tree -r --name-only <tag> -- <scripts-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git ls-tree -r --name-only <tag> -- <scripts-folder>
@@ -84,7 +84,7 @@ PowerShell:
 $env:SQLCMDPASSWORD = "<sql-password>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export SQLCMDPASSWORD='<sql-password>'
@@ -102,7 +102,7 @@ PowerShell:
 git show <tag>:<script> | sqlcmd -S <design-server>,<sql-port> -U <sql-user> -d <delivered-database>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git show <tag>:<script> | sqlcmd -S <design-server>,<sql-port> -U <sql-user> -d <delivered-database>
@@ -179,7 +179,7 @@ PowerShell:
 $env:CM_DESIGN_PASSWORD = "<sql-password>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export CM_DESIGN_PASSWORD='<sql-password>'
@@ -197,7 +197,7 @@ PowerShell:
 cm release design <tag> --database <database> --side designed --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release design <tag> --database <database> --side designed --dry-run
@@ -215,7 +215,7 @@ PowerShell:
 cm release design <tag> --database <database> --side designed
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release design <tag> --database <database> --side designed
@@ -233,7 +233,7 @@ PowerShell:
 cm release design <tag> --database <database> --side delivered
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release design <tag> --database <database> --side delivered
@@ -251,7 +251,7 @@ PowerShell:
 cm release design-check <tag> --database <database>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release design-check <tag> --database <database>
@@ -296,7 +296,7 @@ PowerShell:
 cm release design-audit <tag> --database <database>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release design-audit <tag> --database <database>

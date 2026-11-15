@@ -75,7 +75,7 @@ PowerShell:
 cm document register <revisions-file> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document register <revisions-file> --dry-run
@@ -93,7 +93,7 @@ PowerShell:
 cm document register <revisions-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document register <revisions-file>
@@ -111,7 +111,7 @@ PowerShell:
 cm document verify
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document verify
@@ -156,7 +156,7 @@ PowerShell:
 cm document reviews <reviews-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document reviews <reviews-file>
@@ -174,7 +174,7 @@ PowerShell:
 cm document list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document list
@@ -197,7 +197,7 @@ PowerShell:
 cm document list --latest
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document list --latest
@@ -222,7 +222,7 @@ PowerShell:
 cm document cdrls <cdrls-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document cdrls <cdrls-file>
@@ -253,7 +253,7 @@ PowerShell:
 cm document submissions <submissions-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document submissions <submissions-file>
@@ -271,7 +271,7 @@ PowerShell:
 cm document deliveries
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document deliveries
@@ -287,7 +287,7 @@ PowerShell:
 cm document deliveries --contract all
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm document deliveries --contract all
@@ -328,7 +328,7 @@ PowerShell:
 cm status evidence <deliverable>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status evidence <deliverable>
@@ -344,7 +344,7 @@ PowerShell:
 cm status evidence <deliverable> --contract <contract>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status evidence <deliverable> --contract <contract>

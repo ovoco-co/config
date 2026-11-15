@@ -25,7 +25,7 @@ PowerShell:
 cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>\<default-repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository>
@@ -94,7 +94,7 @@ PowerShell:
 cm --workspace <workspace-folder> record status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <workspace-folder> record status
@@ -120,7 +120,7 @@ PowerShell:
 cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
@@ -141,7 +141,7 @@ authentication = "windows"
 
 Do this on Bravo.
 
-Make CMDB-kit's workspace folder for Bravo's CM database, on the lab's SQL Server. Where that server takes a SQL login, give `--user`, and the kit reads the login's password from the terminal. See [Tokens](Tokens.md). Where it takes Windows sign-in, leave `--user` out and add the `authentication` line as on Alpha.
+Make CMDB-kit's workspace folder for Bravo's CM database, on the lab's SQL Server. Where that server takes a SQL login, give `--user`. The start asks for no password. A later command that signs in reads it from `CMDB_PASSWORD` in the terminal. See [Tokens](Tokens.md). Where it takes Windows sign-in, leave `--user` out and add the `authentication` line as on Alpha.
 
 PowerShell:
 
@@ -149,7 +149,7 @@ PowerShell:
 cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
@@ -173,7 +173,7 @@ PowerShell:
 cmdb --workspace <cmdb-workspace-folder> tables plan
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb --workspace <cmdb-workspace-folder> tables plan
@@ -192,7 +192,7 @@ $env:CMDB_WORKSPACE = "<cmdb-workspace-folder>"
 cd <workspace-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export CMDB_WORKSPACE=<cmdb-workspace-folder>
@@ -212,7 +212,7 @@ cmdb tables plan
 cmdb tables check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb tables plan
@@ -231,7 +231,7 @@ PowerShell:
 $env:Path = "<kit-env>\Scripts;<cmdb-env>\Scripts;<atc-env>\Scripts;" + $env:Path
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export PATH="<kit-env>/Scripts:<cmdb-env>/Scripts:<atc-env>/Scripts:$PATH"
@@ -252,7 +252,7 @@ cm record resume
 cmdb resume
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record resume
@@ -272,7 +272,7 @@ cm record resume --run
 cmdb resume --run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record resume --run
@@ -339,6 +339,46 @@ Other work in the store: Transfers 3, Warehouse, Map rows 18, Component lists 4
 
 `cm record resume --run` showed `Running: cm status changes`, then the report and the file it wrote, and exited 0. The next listing named `cm status approved`. `cmdb resume` showed two `Done:` lines and `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`, then `Walk that section of the manual`. With `--run` it added `This step is not one cmdb command; walk Record Collection, Schema Fit, under Site Paperwork`, and exited 2. Git Bash printed the same lines.
 
+### Fresh Folders
+
+Later the same day, the system's second cm-kit workspace, `C:\cm\projects\proto-workspace`, and CMDB-kit's workspace were each moved out of the way and started again in an empty folder. Each was put back from its copy afterward.
+
+The start in PowerShell with the one clone alone took the clone's default branch, `main`, as the integration branch.
+
+```text
+PS C:\cm\projects> cm --workspace C:\cm\projects\proto-workspace record start --network local --clone C:\cm\projects\Proto
+Made C:\cm\projects\proto-workspace
+Wrote settings.toml
+  name: proto-workspace, the folder's name
+  network: local, given
+  collection: http://172.25.224.1/DefaultCollection, the clone's remote
+  project: Proto, the clone's remote
+  repository: Proto, the clone's remote
+  integration_branch: main, the clone's default branch
+  manual.kit-env: C:\cm\env\kit-env
+  manual.clone-folder: C:\cm\projects\Proto
+```
+
+Then came `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and the command that fills the manual. The same command again printed `is already started; nothing changed` and exited 0. With `--repository Proto=DevMaster --name Proto` added, the kit refused, named each value that differed, and exited 2.
+
+```text
+settings.toml differs from the values given; nothing changed
+workspace.name: the file has proto-workspace, start was given Proto
+code.integration_branch: the file has main, start was given DevMaster
+```
+
+In Git Bash, in a new empty folder, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it printed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
+
+CMDB-kit's start in PowerShell, with no `--user`, printed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` printed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built from an earlier copy of the model, so the check listed the table descriptions it lacks.
+
+```text
+CM:
+  lacks: EXEC sp_updateextendedproperty @name = N'MS_Description', @value = N'The level a person reached in a discipline, from entry to subject matter expert.', @level0type = N'SCHEMA', @level0name = N'cm', @level1type = N'TABLE', @level1name = N'skill_level';
+  ...
+```
+
+In Git Bash, in an empty folder, the start with `--user cmdbkit` wrote `user: cmdbkit, given`, and asked for no password. Run again, it printed `is already started; the folder is left as it was` and exited 0. With `--network south` it printed `differs from the values given`, then `workspace.network: "north" in the folder, "south" given`, and exited 2.
+
 ## Check
 
 Run each start command again. cm-kit prints the folder and `is already started; nothing changed`. CMDB-kit prints `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
@@ -346,10 +386,6 @@ Run each start command again. cm-kit prints the folder and `is already started; 
 `cm record status` prints its table, `cmdb tables plan` prints the database's name, and both `resume` commands name a next page or print that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
 
 Each listing's `Next:` line names the page after the one you did. Once each page is done, cm-kit's last line reads `Each step of the walk is done`, or `Each step of the walk is done, with findings open` where a row reads `findings`, and CMDB-kit's reads `Every step is done`.
-
-## Untested
-
-The start commands have not made a workspace on the system's computer, since the system's two workspaces were started already, and a second workspace folder is a folder the system does not keep. `cmdb start` run again on CMDB-kit's started workspace was refused by the session that walked the page. A new computer with no workspace, cm-kit Workspace and CMDB-kit Workspace as written, then Check with each start command run again, proves them. Bravo's `cmdb start` with `--user` is proved the same way on Bravo.
 
 ## Troubleshooting
 

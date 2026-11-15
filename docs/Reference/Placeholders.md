@@ -18,6 +18,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<test-integration-branch>` | The branch the test area's pull requests complete into | The project administrator |
 | `<kit-env>` | The folder of the virtual environment the kit is installed in | You |
 | `<python-version>` | A version of Python, such as `3.14` | You |
+| `<all-users-python>` | The `python.exe` of a Python installed for all users, such as `C:\Python314\python.exe`. In Git Bash, the same with forward slashes, such as `/c/Python314/python.exe` | You |
+| `<python-folder>` | The folder of a Python installed for all users, such as `C:\Python314` | You |
 | `<email-address>` | Your email address, which Git writes on your commits | You |
 | `<workspace-folder>` | The folder with the settings file, the store, and the output folder | You, and the lead's is the folder the settings file is in |
 | `<work-item-type>` | The name of a work item type on the server, such as `Feature` | The project administrator |
@@ -27,6 +29,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<workspace-name>` | The workspace's name as your team's documents give it, such as `Route Planner`. The kit writes it in its evidence files | The configuration management lead, from the settings file |
 | `<network>` | A short name for the network a workspace folder is on, such as `office`. The kit writes it in its evidence files and starts a transfer's reference with it | The configuration management lead, from the settings file |
 | `<server>` | The name of the computer that runs Azure DevOps Server | The project administrator, and the lead writes it in the settings file |
+| `<server-address>` | The name in the server's `https` address, which is the name its certificate was made for | The server's administrator |
+| `<computer>` | The name of the Windows computer you work on, as `hostname` prints it | You |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file |
 | `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file |
 | `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository, and each repository's filled copy with that repository | The configuration management lead, from the settings file |

@@ -24,7 +24,7 @@ PowerShell:
 cm record manual <docs-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record manual <docs-folder>
@@ -45,7 +45,7 @@ cm intake create
 cm intake list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls <export-folder>
@@ -65,7 +65,7 @@ Get-ChildItem <clone-folder>\requirements\cr-exports
 Get-ChildItem <requirements-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls <clone-folder>/requirements/cr-exports
@@ -85,7 +85,7 @@ cm record load files
 cm change list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -106,7 +106,7 @@ cm pipeline collect
 cm pipeline runs --verify
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 find <evidence-store> -name run.json
@@ -131,7 +131,7 @@ cm release sbom <tag>
 Get-ChildItem <workspace-folder>\output\reports
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load tags
@@ -155,7 +155,7 @@ Get-ChildItem <cmdb-workspace-folder>\model\data
 cmdb records load
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 ls <cmdb-workspace-folder>/model/data
@@ -175,7 +175,7 @@ cm warehouse facts --from <records-folder>
 cm warehouse control
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record export --type work_item --type work_item_state --type install --type iteration --type work_item_release --type pi_objective --type pull_request --type pull_request_vote --type atc_run --type atc_measure --type tag --type submission --type release_scan --type design_finding --type design_object --type site_expected

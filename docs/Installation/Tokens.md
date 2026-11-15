@@ -16,14 +16,14 @@ The server's page labels the second level of a scope with an ampersand, as `Read
 | Run the gate | `cm pipeline gate`, which runs both loads | Work Items (Read) and Code (Read) |
 | Turn change requests into Features and branches | `cm intake create` | Work Items (Read and write) and Code (Read and write) |
 | Link a pull request to its change, in a build or by hand | `cm pipeline link` | Work Items (Read and write) and Code (Read) |
-| Check the branch policies | `cm pipeline policies` | Code (Read) and Build (Read) |
-| Add the missing branch policies | `cm pipeline policies --write` | Code (Read and write) and Build (Read) |
-| Make the pull request pipeline | `cm pipeline create` | Code (Read) and Build (Read and execute) |
+| Check the branch policies | `cm pipeline policies` | Code (Read), Build (Read), and Identity (Read) |
+| Add the missing branch policies | `cm pipeline policies --write` | Code (Read and write), Build (Read), and Identity (Read) |
+| Make the pull request pipeline | `cm pipeline create` | Code (Read), Build (Read and execute), and Agent Pools (Read) |
 | Set up the work item types, the groups, and the repository permissions | `cm project setup` | Work Items (Read and write), Project and Team (Read), Code (Read), Identity (Read and manage), and Security (Manage) |
 | Record a release's bill of materials from the build | `cm release sbom` | Build (Read) |
 | Audit a release's database design, where the clone lacks a commit | `cm release design-audit` | Code (Read) |
 
-A dry run of one of these commands reads the server, so it needs the token too. A command that reads only the store or a file needs no token.
+A dry run of one of these commands reads the server, so it needs the token too. A command that reads only the store or a file needs no token. Where the token lacks a scope a command needs, the server refuses it with `refused the credential (401)`, as it refuses a wrong or expired token. The answer `(403)` means your account lacks the permission, whatever the token's scopes.
 
 ## Token
 
@@ -47,7 +47,7 @@ Under Scopes, leave Custom defined selected. The form shows the scopes used most
 
 Select Create. The button is gray until the token has a name and a scope.
 
-The server shows the token's text once. Copy it, and keep it where only you can read it. Close the dialog after you have set the variable.
+The server opens a dialog with the title `Success!` and the token's name. It shows the token's text once, in a box with a copy button beside it, and warns that it will not show the text again. Copy it, and keep it where only you can read it. Select Close after you have set the variable. The list then shows the token with its scopes under its name.
 
 ### Token Variable
 
@@ -59,7 +59,7 @@ PowerShell:
 $env:<token-variable> = "<token>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export <token-variable>=<token>
@@ -79,7 +79,7 @@ PowerShell:
 Test-Path Env:<token-variable>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 [ -n "$<token-variable>" ] && echo set
@@ -98,7 +98,7 @@ cd <workspace-folder>
 cm record fields Feature
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -120,7 +120,7 @@ $secure = Read-Host -AsSecureString "Password"
 $env:CMDB_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 read -rs CMDB_PASSWORD && export CMDB_PASSWORD
@@ -137,7 +137,7 @@ $secure = Read-Host -AsSecureString "Password"
 $env:CMDB_REBUILD_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 read -rs CMDB_REBUILD_PASSWORD && export CMDB_REBUILD_PASSWORD
@@ -157,7 +157,7 @@ PowerShell:
 Test-Path Env:<token-variable>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 [ -n "$<token-variable>" ] && echo set
@@ -196,25 +196,38 @@ PS C:\cm\projects\cm-workspace> cmdb --workspace C:\cm\projects\cmdb-workspace t
 CMDB_PASSWORD is not set
 ```
 
+A token was made under New Token for each row of Scopes, signed in to the server with the account's Windows sign-in, and the row's commands ran with it in the system's workspace. The Expiration list offered 30 days, 60 days, 90 days, and Custom defined. Agent Pools, Identity, Project and Team, and Security showed after Show all scopes. After Create, the dialog showed the token's text once.
+
+![The Success dialog after Create, with the token's name, the box with its text hidden in this picture, a copy button, and the warning that the server will not show it again](../../src/setup/examples/screenshots/new-token-created-dialog.png)
+
+Each row's commands passed with its token. For the policy rows and the pipeline row, the table first gave too few scopes. `cm pipeline policies` and `cm pipeline policies --write` with Code and Build alone printed `refused the credential (401)` and exited 2. With Identity (Read) added, each read its rows. `cm pipeline create` with Code (Read) and Build (Read and execute) alone printed the same, and with Agent Pools (Read) added it read the pipeline, its trigger, and its pool. The table gives the scopes that passed. The rows for a release ran in the workspace of the project `Proto`. With Build (Read) alone, `cm release sbom Release-8.1.0-ER-B13 --dry-run` read the build's bill of materials. With Code (Read) alone, `cm release design-audit Release-8.1.0-ER-B10 --database Planner` read one added column and exited 0.
+
+```text
+PS C:\cm\projects\cm-workspace> cm record load people
+Load people, 2026-11-14T21:04:03Z to 2026-11-14T21:04:04Z
+Read: group 24, account 26, membership 42
+Added: 0
+Changed: 0
+No longer on the server: 0
+```
+
+The calendar of Custom defined offers no day before today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it printed `http://172.25.224.1/DefaultCollection refused the credential (401)` and exited 2.
+
+The prompts of CMDB-kit Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash showed no prompt and no characters. With the right passwords, `cmdb tables check` printed `CM: ready` and exited 0. With a mistyped password, it printed the `Login failed` line above and exited 2.
+
+For Token For Your Account, a token with Work Items (Read) and Code (Read) was set as `CM_TOKEN` in the Environment Variables dialog, under User variables. The New User Variable dialog had the boxes Variable name and Variable value. The window that was open before printed `False`. A window opened afterward from the desktop printed `True` in PowerShell and `set` in Git Bash, and `cm record fields Feature` printed the fields. The variable was then deleted and each token made for the run revoked.
+
 ## Check
 
 The token check prints the Feature type's fields, and each variable check prints `True` or `set`. On Bravo, `cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and prints the database's name and whether its tables are ready.
-
-## Untested
-
-New Token after Create, the Scopes table, and a token past its day have not run from this page. Each needs a personal access token made for the run. Making a token is the CM Lead's alone, signed in to the server with her Windows account, since the server makes no token for a browser signed in with a token. The run that proves them is a token made under New Token for each row of the Scopes table, with that row's commands run with it. A token made with a day already past then proves the `refused the credential (401)` row for an expired token.
-
-The prompts of CMDB-kit Password have not been typed into. The session that walked the page had no console window to type in, and `Read-Host` waits for a console when its input comes through a pipe. A person in a PowerShell window and a Git Bash window, typing the login's password at each prompt, then `cmdb tables check`, proves the two blocks and what each window shows while you type.
-
-Token For Your Account has not run. A token kept in the account's variables is a stored secret, which is the CM Lead's alone to make. Her variable set in the dialog, then the two checks in a window opened afterward, proves it.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Environment variable CM_TOKEN is not set` | This terminal has no token, or it was open before you set the variable for your account | Set the variable, or open another terminal |
-| `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs | Check that you pasted the whole token. Look at its expiration and its scopes on the Personal access tokens page, and make a token where one of them is short |
-| `<collection> refused the credential (403)` | The token lacks a scope, or your account lacks the permission for what the command does | Compare the token's scopes with the table, then ask the project administrator for the permission |
+| `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs | Check that you pasted the whole token. Look at its expiration and its scopes on the Personal access tokens page, and make a token where one of them is short. See Scopes. |
+| `<collection> refused the credential (403)` | Your account lacks the permission for what the command does, such as a write to a project where you are not a project administrator | Ask the project administrator for the permission |
 | `refused the credential (401)` from a command that worked before | The token expired | Renew it. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | New Token is absent from the page, or the page does not open | Your account cannot make tokens on this server | Ask the server's administrator |
 | `Failed to add session token`, after you select Create | The browser is signed in to the server with a token. The server makes a token for a browser signed in with an account alone | Sign in to the server with your Windows account, and make the token again |

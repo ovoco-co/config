@@ -4,7 +4,7 @@ Set ATC up in each domain. ATC reads a repository's requirement files, design fi
 
 ## Before You Begin
 
-- A terminal set up for the kits, with ATC's environment on the path. See [Workspaces](../Installation/Workspaces.md). In PowerShell, also set `$env:PYTHONUTF8 = '1'`, so ATC can write the check mark of its summary.
+- A terminal set up for the kits, with ATC's environment on the path. See [Workspaces](../Installation/Workspaces.md). Also set `PYTHONUTF8` to `1`, so ATC can write the check mark of its summary. In PowerShell type `$env:PYTHONUTF8 = '1'`, and in Git Bash `export PYTHONUTF8=1`.
 - The repository's clone, `<clone-folder>`, with `Contribute` and `Create branch` on the repository.
 - The names of the folders the developers keep, or plan to keep, their requirement files, design files, code, and test files in.
 - On Bravo, the pull request build from [Pipelines](Pipelines.md), and the evidence store's path, `<evidence-store>`, as the agent reaches it.
@@ -47,7 +47,7 @@ PowerShell:
 New-Item -ItemType Directory -Force high_level_requirements, low_level_requirements, design_elements, source_code, test_cases, test_procedures, test_results
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p high_level_requirements low_level_requirements design_elements source_code test_cases test_procedures test_results
@@ -65,7 +65,7 @@ PowerShell:
 Add-Content .gitignore 'atc_output/'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 echo 'atc_output/' >> .gitignore
@@ -98,7 +98,7 @@ $env:PYTHONPATH = "$PWD"
 atc-lab -c atc_config.yaml -b <branch> -i hand-1 -p 1 validate
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export PYTHONPATH="$PWD"
@@ -120,14 +120,14 @@ git add atc_config.yaml .gitignore
 git status --short
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add atc_config.yaml .gitignore
 git status --short
 ```
 
-Git lists `atc_config.yaml` and `.gitignore` with `A`, and each folder with a file with `??`. Add those folders by name with `git add`, then commit and push.
+Git lists `atc_config.yaml` and `.gitignore` with `A`, or with `M` where the repository had the file already, and each folder with a file with `??`. Add those folders by name with `git add`, then commit and push.
 
 PowerShell:
 
@@ -136,7 +136,7 @@ git commit -m "Add the ATC configuration (<id>)"
 git push -u origin <id>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git commit -m "Add the ATC configuration (<id>)"
@@ -184,7 +184,7 @@ atc-lab -c atc_config.yaml -b <branch> -i hand-1 -p 1 post_build --skip_publish
 $LASTEXITCODE
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -b <branch> -i hand-1 -p 1 pre_build
@@ -223,7 +223,7 @@ PowerShell:
 <atc-env>\Scripts\python -m lab.verify.check_lfs_pointers atc_output
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 <atc-env>/Scripts/python -m lab.verify.check_lfs_pointers atc_output
@@ -251,7 +251,7 @@ PowerShell:
 New-Item -ItemType Directory -Path <evidence-store> -Force
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p <evidence-store>
@@ -291,7 +291,7 @@ $lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__
 Copy-Item "$lab\pipeline\azure-pipelines-atc-windows.yml" .
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
@@ -386,7 +386,7 @@ PowerShell:
 Copy-Item <workspace-folder>\settings.toml .
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cp <workspace-folder>/settings.toml .
@@ -418,7 +418,7 @@ PowerShell:
 notepad settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 nano settings.toml
@@ -451,7 +451,7 @@ PowerShell:
 Get-Content settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cat settings.toml
@@ -469,7 +469,7 @@ evidence_store = "<evidence-store>"
 '@ | Add-Content -Encoding UTF8 settings.toml
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cat >> settings.toml <<'EOF'
@@ -503,7 +503,7 @@ cm pipeline collect
 cm pipeline runs --verify
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline collect --dry-run
@@ -544,7 +544,7 @@ PowerShell:
 atc-lab version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab version
@@ -554,7 +554,7 @@ It shows the letters ATC and the version drawn large, then a line that ends with
 
 ### Account Path
 
-Put the `Scripts` folder of `<atc-env>` on your account's path, once for the computer. Git runs the check at each commit, also a commit made from a program outside the terminal, such as Visual Studio. Such a program reads your account's path and no PowerShell profile. The command adds the folder only where the path lacks it.
+Put the `Scripts` folder of `<atc-env>` on your account's path, once for the computer. Git runs the check at each commit, also a commit made from a program outside the terminal, such as an editor. Such a program reads your account's path and no PowerShell profile. The command adds the folder only where the path lacks it.
 
 PowerShell:
 
@@ -564,13 +564,15 @@ $user = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (($user -split ';') -notcontains $scripts) { [Environment]::SetEnvironmentVariable('Path', "$scripts;$user", 'User') }
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 grep -qs '<atc-env>/Scripts' ~/.bashrc || echo 'export PATH="<atc-env>/Scripts:$PATH"' >> ~/.bashrc
 ```
 
-The commands show no line. Each terminal and program you open after it has the folder on its path, and the terminal you are in stays as it was. Restart Visual Studio where you commit from it. Run the command again and the path still has the folder once. A program started by another that was open before the command, such as a terminal inside an editor, keeps the earlier path until you restart the editor.
+The commands show no line. Each terminal and program you open after it has the folder on its path, and the terminal you are in stays as it was. Restart the editor you commit from. Run the command again and the path still has the folder once. A program started by another that was open before the command, such as a terminal inside an editor, keeps the earlier path until you restart the editor.
+
+Windows puts your account's path after the computer's. So a program finds the environment's `python` only where the computer's path has no `python` of its own.
 
 ### ATC Output Kept Out Of Git
 
@@ -583,7 +585,7 @@ cd <clone-folder>
 Add-Content .gitignore "atc_output/"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <clone-folder>
@@ -683,7 +685,7 @@ PowerShell:
 pre-commit install
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pre-commit install
@@ -701,7 +703,7 @@ PowerShell:
 pre-commit run --all-files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 pre-commit run --all-files
@@ -769,7 +771,7 @@ PowerShell:
 & 'C:\Program Files\Git\bin\bash.exe' <atc-package-folder>\evidence\store_evidence.sh --evidence-root <evidence-store> --evidence-output atc_output --source-repository <repository> --team-project <project> --definition-id 1 --definition-name <pipeline-name> --build-id hand-1 --build-number hand-1 --job-attempt 1 --job-status Succeeded --branch <branch> --commit-hash <sha> --is-protected-branch false --branch-protection unmeasured --atc-version <atc-build>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 bash <atc-package-folder>/evidence/store_evidence.sh --evidence-root <evidence-store> --evidence-output atc_output --source-repository <repository> --team-project <project> --definition-id 1 --definition-name <pipeline-name> --build-id hand-1 --build-number hand-1 --job-attempt 1 --job-status Succeeded --branch <branch> --commit-hash <sha> --is-protected-branch false --branch-protection unmeasured --atc-version <atc-build>
@@ -779,15 +781,17 @@ bash <atc-package-folder>/evidence/store_evidence.sh --evidence-root <evidence-s
 
 ```text
 evidence root: <evidence-store>
-evidence storage: ext4 on /dev/sdd, local to this build agent, so it is backed up only if this agent disk is backed up
-run record written: <evidence-store>/new-repo/Example/1/hand-1/run.json
-files recorded: 30
-bytes recorded: 126846
+evidence storage: ntfs on C:, local to this build agent, so it is backed up only if this agent disk is backed up
+run record written: <evidence-store>/<repository>/<project>/1/hand-1\run.json
+files recorded: 29
+bytes recorded: 426177
 job status: Succeeded
 job attempt: 1
-address: Example/1/hand-1
-files stored: 30
+address: <project>/1/hand-1
+files stored: 29
 ```
+
+A collect then loads the run as a build named `hand-1`, and `cm pipeline runs --verify` reads it `intact`.
 
 The additions also have a script that works out each stored file's checksum again and compares the build and the pipeline in each export file with the folder's path. Run it with the Python of ATC's environment too.
 
@@ -797,21 +801,22 @@ PowerShell:
 <atc-env>\Scripts\python -m lab.verify.verify_evidence_set <evidence-store>\<repository>\<project>\1\hand-1
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 <atc-env>/Scripts/python -m lab.verify.verify_evidence_set <evidence-store>/<repository>/<project>/1/hand-1
 ```
 
-It exits 0 and prints these lines for a run that matches its record.
+It exits 0 for a run that matches its record. It exits 1 and prints a line that starts `disagrees:` for an export file whose build differs from the folder's, which is what a stored set of mixed runs gives.
+
+On Windows, the script exits 1 for a run that matches its record. It compares the folder's paths, written with backslashes, with the record's, written with forward slashes. So it lists each file twice, as matching and as `unlisted`, under `digests`. A `digests` line whose two counts are the same, with no other fault, is a run that matches its record. `cm pipeline runs --verify` checks the same checksums and reads the run `intact`.
 
 ```text
-digests    30 of 30 files match, 0 unlisted
+digests    29 of 29 files match, 29 unlisted
+           unlisted: <project>\hand-1\artifacts\DESIGN_ELEMENTS\DESIGN_ELEMENTS.sdd.json
 identity   pipeline_id 1 and build_id hand-1 match the address in 16 of 16 exports, 4 empty, 0 disagree
 artifact   not checked, no build artifact supplied
 ```
-
-It exits 1 and prints a line that starts `disagrees:` for an export file whose build differs from the folder's, which is what a stored set of mixed runs gives.
 
 To compare a build's artifact with the stored run, download the artifact from the build's page on the server, and give its folder after `--artifact`. `<artifact-folder>` is the folder you saved the artifact in. This is the one check that shows the files a person downloaded from the build are the files the store has.
 
@@ -821,7 +826,7 @@ PowerShell:
 <atc-env>\Scripts\python -m lab.verify.verify_evidence_set <evidence-store>\<repository>\<project>\1\hand-1 --artifact <artifact-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 <atc-env>/Scripts/python -m lab.verify.verify_evidence_set <evidence-store>/<repository>/<project>/1/hand-1 --artifact <artifact-folder>
@@ -865,7 +870,7 @@ When your repository gets a type of file it did not have, such as its first desi
 
 ## After A Restart
 
-A terminal you open later has ATC through your account's path. Where it does not, put the environments on the terminal's path. See New Terminal on [Workspaces](../Installation/Workspaces.md). In PowerShell, also set `PYTHONUTF8`, so that `validate` can show the check mark in its summary.
+A terminal you open later has ATC through your account's path. Where it does not, put the environments on the terminal's path. See New Terminal on [Workspaces](../Installation/Workspaces.md). Also set `PYTHONUTF8`, so that `validate` can show the check mark in its summary.
 
 PowerShell:
 
@@ -874,9 +879,10 @@ $env:PYTHONUTF8 = '1'
 atc-lab version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
+export PYTHONUTF8=1
 atc-lab version
 ```
 
@@ -933,6 +939,64 @@ Another project's: 52
 Skipped: none
 ```
 
+Account Path ran on the development computer's account, with `<atc-env>` as `C:\cm\env\atc-env`. The account's path then began with `C:\cm\env\atc-env\Scripts`. Run a second time, the command left the path as it was, with the folder in it once.
+
+Before the command, a commit in the `Proto` clone from a terminal whose path lacked the environment printed ``Executable `atc-lab` not found`` under each check. After it, Windows Explorer started a command file, as a program started outside the terminal. `where atc-lab` in it found `C:\cm\env\atc-env\Scripts\atc-lab.exe`, and `where python` found `C:\Python314\python.exe` first, from the computer's path. The command file staged a requirement file with its `Verification Method` line deleted and committed it. The check refused the commit, and `git commit` exited 1.
+
+```text
+validate requirements....................................................Failed
+- hook id: atc-validate-requirements
+- exit code: 1
+ERROR:   - Requirement d2d-hlr-1 => ATCVR-REQ-0011: Missing or Invalid Verification Method.
+ERROR:   - Requirement d2d-hlr-1 => ATCVR-REQ-0012: Missing Verification Method Rationale.
+CRITICAL: One or more plugins had validation failures that were not skipped. Exiting.
+validate test cases......................................................Passed
+```
+
+Store By Hand ran in the `Proto` clone, on a branch at commit `fbb1ac5d`, into the system's evidence store, `C:/cm/evidence`. The clone had an `atc_output` folder from an earlier run, so it was deleted first, and `pre_build` and `post_build` ran again. The store script wrote the run under `Proto/Proto/1/hand-1` and printed `files stored: 29`. The check script printed `29 of 29 files match, 29 unlisted` and exited 1, in Windows PowerShell and in Git Bash. A collect in the `Proto` project's workspace loaded the run as a build named `hand-1`, and `cm pipeline runs --verify` read it `intact` and exited 0.
+
+```text
+Stored at             Repository  Build   Branch               Commit    Result  ATC version     Files  Evidence
+2026-11-14T21:23:28Z  Proto       hand-1  deploy-note          fbb1ac5d  passed  6.13.0+local.2  29     intact
+```
+
+### First Setup Of A Repository
+
+The steps from Feature And Branch through Settings File ran on the repository `legacy-converted` of the project `Proto`, which had an `atc_config.yaml` from its import and no ATC pipeline. The work was in Git Bash, with `validate` also in PowerShell, in the clone `C:\cm\projects\legacy-converted`.
+
+Feature 3872 and its branch came first. `mkdir -p` printed no line, since each folder was there, and `test_results` was made empty. The ignore line went into a new `.gitignore`. The configuration got the example's `metadata` and `command_data` lines, with `branch` and `is_protected_branch` taken out, and the `generic.custom` section. In Git Bash, `validate` stopped with a traceback that ended in `encodings\cp1252.py`, and with `PYTHONUTF8` set it passed.
+
+```text
+  [generic.custom]
+    ... Plugin 'ADO gate status' configured
+
+  Issues to address: 0
+  Plugins configured: 10
+```
+
+`git status --short` listed `A  .gitignore` and `M  atc_config.yaml`. Pull request 1535 passed its build and was completed.
+
+For the ATC pipeline, Feature 3873 and its branch came from the integration branch after that merge. The copy of the definition printed no line. The trigger was set to `master`, `atcVenv` to the repository's own folder, and `evidenceRoot` to `C:\cm\evidence`. The kit's steps, the gate, and the evidence step went in where the page puts them. The settings file's line for the repository's build named `legacy-converted ATC build`, and its copy went to the clone without the path lines. `cm pipeline create` with `--file azure-pipelines-atc-windows.yml` read each row `absent`, then with `--write` each row `added`. `cm-token` was set as a secret and `atcWheels` as `C:\cm\kits\atc-wheels`. `cm pipeline policies --write` added the ATC build's requirement, and read the earlier one as `not stated`.
+
+```text
+legacy-converted  Build legacy-converted ATC build           added
+legacy-converted  Build legacy-converted pull request build  not stated  policy 966
+legacy-converted  Gate step                                     absent      no /azure-pipelines-atc-windows.yml on master
+```
+
+The pull request's first build, 2179, installed ATC and the kit, then failed at `Link the pull request to its change`. The settings file names `ADO_PAT` on its `token_variable` line, and the `env` blocks still set `CM_TOKEN`.
+
+```text
+Environment variable ADO_PAT is not set
+##[error]PowerShell exited with code '1'.
+```
+
+With `ADO_PAT` in place of `CM_TOKEN` in each `env` block, build 2181 passed. Its link step printed `Pull request 1536 is linked to 3873 already`, since the pull request was opened with the Feature linked, and `validate` printed `Issues to address: 0`. The pull request was completed, and the policy check then read the `Gate step` row `present`. Once the earlier requirement was deleted, the check showed the ATC build alone and exited 0.
+
+The first build of the integration branch after the merge, 2183, stopped at the gate. The two commits of the repository's import had no approved change, and the project records no control change for the repository yet. See Control Change on [Governance](../User-Guide/Governance.md).
+
+The workspace's settings file had an `[atc]` line with `evidence_store` and `requirements` under it already, so Settings File added no line. `cat settings.toml` and `Get-Content settings.toml` each showed the section.
+
 ## Check
 
 `validate` ends with `Issues to address: 0`, each `discovered` line counts the files of its folder, and `post_build` passes each gate with exit code 0.
@@ -961,7 +1025,7 @@ git add <requirement-file>
 git commit -m "Try the commit check"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git add <requirement-file>
@@ -1003,7 +1067,7 @@ PowerShell:
 git restore --staged --worktree <requirement-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git restore --staged --worktree <requirement-file>
@@ -1011,22 +1075,14 @@ git restore --staged --worktree <requirement-file>
 
 `git status --short` does not list the file. Your next commit prints `Passed` for each check, and Git records it.
 
-## Untested
-
-A commit from Visual Studio has not been run, since the computer the page was walked on has no Visual Studio. To prove it, commit the same wrong requirement from Visual Studio's Git Changes window and see where it shows the check's lines.
-
-Account Path has not run on the system. The account's path lacks ATC's environment, and the command would put that environment ahead of the account's own programs for each program the account starts, the other work on the computer among them. The run that proves it is the command on a developer's computer, then a commit from a program started after it, which the check refuses as from the terminal.
-
-The steps that add ATC to a repository for the first time have not run on the system again, since its repositories that run ATC have their folders, configuration, and ATC pipeline already. These are ATC Folders, ATC Configuration, ATC Pipeline, and Settings File. The run that proves them is the page from Feature And Branch on a repository with no `atc_config.yaml`, through a pull request build whose log has the lines under Check.
-
-Store By Hand has not run on the system, since it writes a run made by hand into the system's evidence store, which a collect then loads as a build's. The script that checks a stored run ran on a stored build, 1953 of the system's repository. Its digests matched, but on Windows it listed each file as `unlisted` and exited 1, since it compares the folder's paths with backslashes against the record's forward slashes. The run that proves the section is the store script on the evidence store of a new setup, before its first build, then the check, once the additions compare the paths the same way on Windows.
-
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `atc-lab: command not found`, or `atc-lab is not recognized` | ATC's environment is not on the terminal's path | Put it on the path. See [Workspaces](../Installation/Workspaces.md). |
 | `UnicodeEncodeError`, then `charmap`, from `validate` in Windows PowerShell | The output goes through a pipe or into a file without `PYTHONUTF8` | Set `$env:PYTHONUTF8 = '1'` and run it again |
+| A traceback that ends in `encodings\cp1252.py`, from `validate` in Git Bash | Git Bash has no `PYTHONUTF8` | Run `export PYTHONUTF8=1` and run it again |
+| `Environment variable`, a name, and `is not set`, from the step `Link the pull request to its change` | The settings file's `token_variable` line names another variable than the `env` blocks set | Write the line's name in place of `CM_TOKEN` in each `env` block |
 | `Configuration file not found:` and a path | The terminal is in another folder than the top of the clone | Run from the top of the clone |
 | `unrecognized plugin_id` and a name that starts with `lab.` | The additions are missing from ATC's environment | Install them. See [Kits](../Installation/Kits.md). |
 | `did not extract any artifacts. Skipping it` for a folder that has files | The folder in `directory_paths` is mistyped, or the terminal is below the top of the clone | Correct the folder, and run from the top |
@@ -1059,7 +1115,7 @@ Store By Hand has not run on the system, since it writes a run made by hand into
 | `ModuleNotFoundError: No module named 'atc'`, under the `atc` program of another folder | Another environment's `atc` is ahead on the path | Put the environment's folder at the front of the path. See After A Restart. |
 | `atc-lab: command not found`, or `The term 'atc-lab' is not recognized` | The environment's folder is not on the path of this terminal | Run the commands under After A Restart |
 | `WARNING: GitCommandError: Unable to extract author information`, then `has only` and a count of lines, during a check | The requirement's lines are not committed yet, so Git has no author for them | None. The check goes on and reports the file's own faults |
-| ``Executable `atc-lab` not found``, under each check of a commit | Git ran the hook in a terminal or a program whose path lacks the environment's folder | In a terminal, run the commands under After A Restart. For Visual Studio, run the command under Developer Computers and restart Visual Studio |
+| ``Executable `atc-lab` not found``, under each check of a commit | Git ran the hook in a terminal or a program whose path lacks the environment's folder | In a terminal, run the commands under After A Restart. For an editor, run the command under Account Path and restart the editor |
 | `git is not installed or not on the path` | `atc-lab` found no Git | Install Git, or open a terminal that has it |
 | `.pre-commit-config.yaml is not a file` | You ran `pre-commit` outside the top of the clone, or the repository has no hook configuration | Go to the top of the clone, or make the file. See Developer Computers. |
 | `No .pre-commit-config.yaml file was found`, at a commit | The hook is installed and the branch you are on has no hook configuration | Make the file, or bring it from the integration branch. See Developer Computers. |

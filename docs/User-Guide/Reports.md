@@ -90,7 +90,7 @@ PowerShell:
 cm status changes
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status changes
@@ -106,7 +106,7 @@ PowerShell:
 cm status changes --type Bug
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status changes --type Bug
@@ -122,7 +122,7 @@ PowerShell:
 cm status approved
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status approved
@@ -138,7 +138,7 @@ PowerShell:
 cm status approved --iteration '<iteration-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status approved --iteration '<iteration-path>'
@@ -154,7 +154,7 @@ PowerShell:
 cm status reviews
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status reviews
@@ -174,7 +174,7 @@ PowerShell:
 cm status design-documents
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status design-documents
@@ -192,7 +192,7 @@ PowerShell:
 cm record load files
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load files
@@ -206,7 +206,7 @@ PowerShell:
 cm status lines --release <tag>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status lines --release <tag>
@@ -227,7 +227,7 @@ cm governance measures <tag>
 cm governance measures --trend
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm governance measures <tag>
@@ -342,7 +342,7 @@ PowerShell:
 cm record export --type work_item --type work_item_state --type install --type iteration --type work_item_release --type pi_objective --type pull_request --type pull_request_vote --type atc_run --type atc_measure --type tag --type submission --type release_scan --type design_finding --type design_object --type site_expected
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record export --type work_item --type work_item_state --type install --type iteration --type work_item_release --type pi_objective --type pull_request --type pull_request_vote --type atc_run --type atc_measure --type tag --type submission --type release_scan --type design_finding --type design_object --type site_expected
@@ -360,7 +360,7 @@ PowerShell:
 cm record status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record status
@@ -406,7 +406,7 @@ PowerShell:
 cm warehouse dimensions --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse dimensions --dry-run
@@ -422,7 +422,7 @@ PowerShell:
 cm warehouse dimensions
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse dimensions
@@ -440,7 +440,7 @@ PowerShell:
 cm warehouse facts --from <records-folder> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse facts --from <records-folder> --dry-run
@@ -463,7 +463,7 @@ PowerShell:
 cm warehouse facts --from <records-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse facts --from <records-folder>
@@ -541,10 +541,6 @@ Loader      Network  Workspace   Last run              Watermark             Mes
 dimensions  local    Proto       2026-11-14T16:08:15Z                        dim_system opened 0, closed 0, retired 0, unchanged 21; d...
 facts       north    CM System   2026-11-14T16:08:37Z  2026-11-14T16:07:44Z  fact_work_item_transition read 317, added 0, changed 0, u...
 ```
-
-## Untested
-
-The dashboards themselves. The counts each dashboard shows were run as queries on the warehouse, and equal what the kit's reports print for the same store. The site comparison's installs equal what `cm install list` prints. The change status counts equal what `cm status changes` prints. Both count a Feature, with or without a parent, and a Bug with no parent, by the state of its latest move. The change status and site comparison workbooks are the team's own, and no repository of the kits has them. To prove the dashboards, set each workbook's data source to the warehouse after a load, refresh it, and compare its counts with the two reports.
 
 ## Troubleshooting
 

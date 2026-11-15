@@ -154,7 +154,7 @@ PowerShell:
 atc-lab -c atc_config.yaml -p 1 adapt -t source_code
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -p 1 adapt -t source_code
@@ -171,7 +171,7 @@ atc-lab -c atc_config.yaml -i local --pipeline_id 1 metrics -t trace_metrics
 (Get-Content atc_output\*\local\exports\atc\TRACE_METRICS\*-implementation.imp.tm.export.json | ConvertFrom-Json) | Select-Object requirement_id, status, source_function, source_start_line | Format-Table
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 atc-lab -c atc_config.yaml -i local --pipeline_id 1 metrics -t trace_metrics

@@ -50,7 +50,7 @@ PowerShell:
 cm --workspace <workspace-folder> record manual <kit-repository>\docs
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm --workspace <workspace-folder> record manual <kit-repository>/docs
@@ -70,7 +70,7 @@ PowerShell:
 cmdb --workspace <cmdb-workspace-folder> manual <cmdb-kit-folder>\docs
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cmdb --workspace <cmdb-workspace-folder> manual <cmdb-kit-folder>/docs

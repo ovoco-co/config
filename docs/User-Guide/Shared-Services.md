@@ -67,7 +67,7 @@ PowerShell:
 cm service register <services-file> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service register <services-file> --dry-run
@@ -89,7 +89,7 @@ PowerShell:
 cm service register <services-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service register <services-file>
@@ -107,7 +107,7 @@ PowerShell:
 cm service support
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service support
@@ -121,7 +121,7 @@ PowerShell:
 cm service support --days 365
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service support --days 365
@@ -139,7 +139,7 @@ PowerShell:
 cm service list
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service list
@@ -163,9 +163,9 @@ On the server, open Boards, then Work items, and select New Work Item. Choose th
 
 Give the request a title that says what you need.
 
-In the field that names the service, choose or type the service's name.
+In the field that names the service, choose or type the service's name. Where that field is `Tags`, select Add tag under the title, type the name, and press Enter.
 
-In the type's long text field, say what you need and why. The form calls that field `Description` on most types and `Repro Steps` on a Bug. Fill in each other field the form marks as required, then save the work item.
+In the type's long text field, say what you need and why. The form calls that field `Description` on most types and `Repro Steps` on a Bug. Select the field's `Click to add` line to type in it. Fill in each other field the form marks as required, then select Save. The form then shows the work item's number before its title.
 
 The service's owner picks the request up from there.
 
@@ -179,7 +179,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -195,7 +195,7 @@ PowerShell:
 cm service requests
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service requests
@@ -232,7 +232,7 @@ PowerShell:
 cm service impact <service>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service impact <service>
@@ -243,6 +243,8 @@ The kit prints one row for a service that depends on yours, with its criticality
 ### Change Record
 
 On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, and the change status report would list it. Where that type is Feature, the change status report lists the service change among the product's changes, and a parent does not take it off. A work item type of its own for service changes keeps them off that report. See Rule on [Change Control](Change-Control.md).
+
+To give the work item its parent, select `Add an existing work item` under Related Work. The Add link form opens with `Parent` as the link type. Type the parent's number in the `Enter ID or search for work items` box, press Enter, and select OK. Related Work then shows the parent under `Parent`.
 
 In the field that names the service, choose or type the service's name. On a service change that field can be another one than on a request. It is the field the `change_field` line of the settings file names, or the `service_field` line where the file has no `change_field`.
 
@@ -262,7 +264,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -274,7 +276,7 @@ PowerShell:
 cm service requests
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm service requests
@@ -322,20 +324,32 @@ Change and work item record  High         Change and work item record > Configur
 Unclassified reporting       Medium       Unclassified reporting > Configuration record store
 ```
 
-A request was made as an `Issue` with the tag `Configuration record store`, and a change as a `Bug` with the same tag under an Epic named `Shared services`. Both were made through the server's REST interface, since the work item form did not load in the browser a script drove. A board member moved the change to `Approved`, and after the work item load the lead listed both.
+A request was made as an `Issue` in the project `CM-System`, on the work item form in Chrome on Windows, signed in with the Windows account. The form opened at New Work Item. The title, the tag `Configuration record store`, and the `Description` were filled in, and Save gave the request the number 3851.
+
+![The saved service request 3851, with the tag Configuration record store and its Description](../../src/setup/examples/screenshots/service-request-saved-with-its-service-tag.png)
+
+A change was made the same way as a `Bug` with the same tag, with what changes in `Repro Steps`. `Add an existing work item` under Related Work gave it the parent 3756, an Epic named `Shared services`. Save gave it the number 3852.
+
+![The saved service change 3852, a Bug with its Repro Steps and the parent Epic 3756 under Related Work](../../src/setup/examples/screenshots/service-change-bug-saved-under-its-epic.png)
+
+A board member moved the change to `Approved`. After the work item load, the lead listed the requests and the changes.
+
+```text
+Load work-items, 2026-11-14T21:05:51Z to 2026-11-14T21:05:52Z
+Read: Feature 48, User Story 44, Bug 12, Issue 2, Epic 1, iteration 41, work_item_field 63
+New: work_item 2, work_item_state 2, iteration 0, work_item_field 2
+Parents absent from the store: none
+Absent from the server: none
+```
 
 ```text
 Id    Kind     Title                                     Service                     State     Decided by   Decided at                Finding
 2489  change   History shows moves of other tasks        demo                        Approved  Grace Holt   2026-10-29T14:00:00Z      unknown service
-3755  request  A second copy of the record store for...  Configuration record store  Active
-3757  change   Move the record store to the larger d...  Configuration record store  Approved  ProjectLead  2026-11-14T16:36:28.553Z
+3851  request  A read-only copy of the record store ...  Configuration record store  Active
+3852  change   Give the record store a nightly read-...  Configuration record store  Approved  ProjectLead  2026-11-14T21:05:41.667Z
 ```
 
 The list also had each of the project's own Bugs with a tag, such as `demo`, as a change with `unknown service`, and the command exited 1. The list above shows one row of that kind. The Troubleshooting table has the row. The `service` section was taken out of the settings file after the run.
-
-## Untested
-
-The two long text fields have not been typed into in the browser from this page. The work item form stayed blank for 60 seconds in each browser a script drove: Chrome on the computer's Linux side, Chrome on Windows, and Playwright's own Chromium on Windows, each with a window of 1600 by 1200. The form of request 3755 in the project `CM-System` stayed blank too. A person fills the fields in the browser and saves the request, which proves the form.
 
 ## Troubleshooting
 

@@ -30,7 +30,7 @@ PowerShell:
 cm status metrics --iteration '<iteration-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status metrics --iteration '<iteration-path>'
@@ -48,7 +48,7 @@ PowerShell:
 cm status metrics --iteration '<iteration-path>' --area '<area-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status metrics --iteration '<iteration-path>' --area '<area-path>'
@@ -66,7 +66,7 @@ PowerShell:
 cm status metrics --period <from>:<to>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status metrics --period <from>:<to>
@@ -120,7 +120,7 @@ PowerShell:
 cm status engineering --iteration '<iteration-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status engineering --iteration '<iteration-path>'
@@ -138,7 +138,7 @@ PowerShell:
 cm status engineering --iteration '<iteration-path>' --repository <repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status engineering --iteration '<iteration-path>' --repository <repository>
@@ -156,7 +156,7 @@ PowerShell:
 cm status engineering --period <from>:<to>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status engineering --period <from>:<to>
@@ -217,7 +217,7 @@ PowerShell:
 cm status delivery --period <from>:<to>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status delivery --period <from>:<to>
@@ -235,7 +235,7 @@ PowerShell:
 cm status delivery --iteration '<iteration-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status delivery --iteration '<iteration-path>'
@@ -295,7 +295,7 @@ PowerShell:
 cm status release-quality --period <from>:<to>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status release-quality --period <from>:<to>
@@ -313,7 +313,7 @@ PowerShell:
 cm status release-quality --iteration '<iteration-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status release-quality --iteration '<iteration-path>'
@@ -372,7 +372,7 @@ PowerShell:
 cm warehouse tables check
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm warehouse tables check
@@ -392,7 +392,7 @@ PowerShell:
 cm status commitment --pi <increment>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status commitment --pi <increment>
@@ -410,7 +410,7 @@ PowerShell:
 cm status commitment --pi <increment> --area '<area-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status commitment --pi <increment> --area '<area-path>'
@@ -448,7 +448,7 @@ PowerShell:
 cm record load objectives <sheet> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load objectives <sheet> --dry-run
@@ -464,7 +464,7 @@ PowerShell:
 cm record load objectives <sheet>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load objectives <sheet>
@@ -488,7 +488,7 @@ PowerShell:
 cm status predictability --pi <increment>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status predictability --pi <increment>
@@ -506,7 +506,7 @@ PowerShell:
 cm status predictability --pi <increment> --area '<area-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status predictability --pi <increment> --area '<area-path>'
@@ -553,7 +553,7 @@ PowerShell:
 cm status problems
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status problems
@@ -571,7 +571,7 @@ PowerShell:
 cm status pareto --release <release>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status pareto --release <release>
@@ -589,7 +589,7 @@ PowerShell:
 cm status problems --area '<area-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status problems --area '<area-path>'
@@ -642,7 +642,7 @@ PowerShell:
 cm status screening --since <day>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status screening --since <day>
@@ -660,7 +660,7 @@ PowerShell:
 cm status screening --since <day> --area '<area-path>'
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm status screening --since <day> --area '<area-path>'

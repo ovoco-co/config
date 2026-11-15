@@ -24,7 +24,7 @@ Type each value in place of its placeholder, without the angle brackets.
 
 | Program | Used for | Installer |
 | --- | --- | --- |
-| Python 3.12 or later | The kits and ATC run on it | The Windows installer from the Python project, a file with a name like `python-3.12.10-amd64.exe`. On a computer that runs ATC, install the Python version ATC's wheel folder was downloaded for, since some of the packages ATC needs are built for one version alone. On a network with no internet, the installer comes in. See [Closed Network](Closed-Network.md). Leave the option that installs the `py` launcher selected. The launcher is the `py` command, which starts the Python you installed |
+| Python 3.12 or later | The kits and ATC run on it | The Windows installer from the Python project, a file with a name like `python-3.12.10-amd64.exe`. On a computer that runs ATC, install the Python version ATC's wheel folder was downloaded for, since some of the packages ATC needs are built for one version alone. On a network with no internet, the installer comes in. See [Closed Network](Closed-Network.md). Leave the option that installs the `py` launcher selected. The launcher is the `py` command, which starts the Python you installed. Where the kits or the build agent run under a service account, install it for all users. See Installers |
 | Git | Clones and commits | The Git for Windows installer, a file with a name like `Git-2.53.0-64-bit.exe`. Accept its defaults |
 | Git Bash | The `Bash:` blocks of this manual | It comes with Git for Windows |
 | Git Large File Storage | Repositories that keep large files outside the history | It comes with Git for Windows. Its command is `git lfs` |
@@ -63,6 +63,10 @@ Run the Python installer, then the Git for Windows installer. On Bravo, the inst
 
 The Python installer installs for your account alone unless you choose Install for all users, and it needs no administrator for that. Its install shows in the list `py -0p` prints, with the folder it went to.
 
+An install for your account alone registers Python for your account alone. Another account, such as a service account, then finds no Python with `py`. Where the kits or the build agent run under a service account, install Python for all users. Select Customize installation, then select Install Python for all users under Advanced Options. The installer then asks for an administrator's approval. See Service Account on [Accounts](Accounts.md).
+
+Where the computer has an all-users Python of the same version, such as in `C:\Python314`, the installer for your account alone updates that install too. Run it as administrator, or it stops with exit code 1603 and `Error 1310`. Close each program that runs from an environment made from that Python first, since a running program stops the install as well. Environments made from your account's copy keep working after the install.
+
 The Git for Windows installer installs for the whole computer, so Windows asks for an administrator's approval. Where Git for Windows is on the computer already, the installer takes the earlier install away and installs in the folder you choose. It keeps the options the earlier install was given, such as the editor and the line endings. It refuses a version earlier than the one installed, and a silent run then ends with no change. To go back to an earlier version, uninstall the later one from Settings, then Apps, first.
 
 ### Python
@@ -73,7 +77,7 @@ PowerShell:
 py --version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 py --version
@@ -89,7 +93,7 @@ PowerShell:
 git --version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git --version
@@ -105,7 +109,7 @@ PowerShell:
 git lfs version
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git lfs version
@@ -123,7 +127,7 @@ PowerShell:
 git config --get credential.helper
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git config --get credential.helper
@@ -142,7 +146,7 @@ git config --global user.name "<name>"
 git config --global user.email "<email-address>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git config --global user.name "<name>"
@@ -163,7 +167,7 @@ PowerShell:
 Get-ExecutionPolicy
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 powershell.exe -NoProfile -Command "Get-ExecutionPolicy"
@@ -183,7 +187,7 @@ PowerShell:
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 powershell.exe -NoProfile -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned"
@@ -201,7 +205,7 @@ PowerShell:
 New-Item -ItemType Directory -Force C:\cm\kits, C:\cm\env, C:\cm\projects, C:\cm\evidence, <dml-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 mkdir -p /c/cm/kits /c/cm/env /c/cm/projects /c/cm/evidence <dml-folder>
@@ -225,7 +229,7 @@ git clone <cmdb-kit-address> <cmdb-kit-folder>
 git clone <additions-address> <additions-clone>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git clone <cm-kit-address> <kit-repository>
@@ -246,7 +250,7 @@ git clone <atc-mirror> <atc-source>
 git -C <atc-source> tag -l "v<atc-release>*"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git clone <atc-mirror> <atc-source>
@@ -266,7 +270,7 @@ git -C <atc-source> checkout -f HEAD
 git -C <atc-source> status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -C <atc-source> config lfs.fetchexclude "*"
@@ -286,7 +290,7 @@ git -C <atc-source> fetch <atc-mirror> --tags
 git -C <atc-source> tag -l "v<atc-release>*"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -C <atc-source> fetch <atc-mirror> --tags
@@ -307,7 +311,7 @@ PowerShell:
 git clone <collection>/<project>/_git/<repository> <projects-folder>\<repository>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git clone <collection>/<project>/_git/<repository> <projects-folder>/<repository>
@@ -329,7 +333,7 @@ PowerShell:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 source <kit-env>/Scripts/activate
@@ -341,7 +345,19 @@ The other way needs no script. Run a kit by its full path, such as `<kit-env>\Sc
 
 ## Examples
 
-On the development computer, Python, Git for Windows, the folders, and the clones were there already, so the walk ran the checks of each section in a PowerShell window and in Git Bash. The two windows printed the same lines.
+On the development computer, the Python and Git for Windows installers ran on a computer that had both. The computer had an all-users Python 3.14 in `C:\Python314`. The Python installer for one account, run without administrator rights, stopped with exit code 1603 and this error from Windows Installer.
+
+```text
+Error 1310. Error writing to file: C:\Python314\python314.dll
+```
+
+Run as administrator, the same installer exited 0. `py -0p` then listed the all-users install as the 3.14 default, and the environments made from the account's own copy kept working.
+
+```text
+ -V:3.14 *        C:\Python314\python.exe
+```
+
+The Git for Windows installer, run as administrator, exited 0. The folders and the clones were there already. The checks of each section then ran in a PowerShell window and in Git Bash, and the two windows printed the same lines.
 
 ```text
 PS C:\cm> py --version
@@ -374,6 +390,33 @@ RemoteSigned
 
 The check of the repository's clone, in `C:\cm\projects\CM-System`, printed `On branch DevMaster` and `Your branch is behind 'origin/DevMaster' by 1 commit, and can be fast-forwarded.` In `C:\cm\projects\Route-Planner`, whose branch `Route-Planner-Dev` was checked out without a branch on the server to follow, it printed the branch and `nothing to commit, working tree clean`, with no line about the server. `git branch -u origin/Route-Planner-Dev` printed `branch 'Route-Planner-Dev' set up to track 'origin/Route-Planner-Dev'.`, and the check then printed `Your branch is behind 'origin/Route-Planner-Dev' by 1 commit, and can be fast-forwarded.`
 
+Your Own Scripts ran from an account policy set to `Restricted`, in windows with no `Process` policy. The command printed no line and exited 0, and a window opened afterward printed `RemoteSigned`. The Bash block did the same in Git Bash. Run from a window whose `Process` scope was `Bypass`, the command saved the account's policy and exited 1 with the override message.
+
+```text
+Set-ExecutionPolicy : Windows PowerShell updated your execution policy successfully, but the setting is overridden by
+a policy defined at a more specific scope.  Due to the override, your shell will retain its current effective
+execution policy of Bypass. Type "Get-ExecutionPolicy -List" to view your execution policy settings.
+```
+
+The two commands of Git Identity, given the name and address the account had, printed no line in PowerShell and in Git Bash. `git config --global --get user.name` and `git config --global --get user.email` then printed them, one line each.
+
+The clone commands of Kits, run where the clones were already, each stopped with `fatal: destination path` and the folder, then `already exists and is not an empty directory.` The fetch of ATC Source's tags from `<atc-mirror>` stopped in a window with no sign-in to that server. With `GCM_INTERACTIVE=never` set, Git printed `Cannot prompt because user interactivity has been disabled.` and `could not read Username`, and exited 128. The tag list of the copy then named `v6.13.0`, `v6.13.0+local.1`, and `v6.13.0+local.2`.
+
+The clone of Repositories ran for a repository the computer had no clone of, in PowerShell.
+
+```text
+PS C:\cm\projects> git clone <collection>/Mission-Planning/_git/Mission-Planning C:\cm\projects\Mission-Planning
+Cloning into 'C:\cm\projects\Mission-Planning'...
+warning: use of unencrypted HTTP remote URLs is not recommended; see https://aka.ms/gcm/unsaferemotes for more information.
+PS C:\cm\projects> git -C C:\cm\projects\Mission-Planning status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+Git asked for no password. The folder was deleted and the Bash block cloned it again, with `Cloning into 'C:/cm/projects/Mission-Planning'...` and the same status. A second clone into the folder stopped with `already exists and is not an empty directory.`
+
 ## Check
 
 Open a PowerShell window you have not used, and a Git Bash window. In each, `py --version`, `git --version`, and `git lfs version` print a version. `C:\cm` has the folders `kits`, `env`, `projects`, and `evidence`. On Alpha, `C:\cm\kits` has the clones of cm-kit, CMDB-kit, the additions, and ATC's source. This command in the repository's clone prints the branch you are on.
@@ -384,7 +427,7 @@ PowerShell:
 git -C <projects-folder>\<repository> status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 git -C <projects-folder>/<repository> status
@@ -392,22 +435,14 @@ git -C <projects-folder>/<repository> status
 
 Git prints `On branch`, then the branch's name, then whether the clone is up to date with the server. A branch that follows no branch on the server gets no line about the server. Run `git branch -u origin/<branch>` in the clone, with the branch's name in place of `<branch>`, to make it follow the server's branch. Git prints `set up to track` and the server's branch.
 
-## Untested
-
-The installers have not run on the computer of the walk. Each installs for the whole computer, or can, and the account that walked the page is raised to administrator without a question. Python's installer installing for the account alone, Git's installer replacing an earlier Git and keeping its options, and its refusal of an earlier version are from an earlier run on that computer. The Python installer with the `py` launcher selected, then `py --version` in a new window, on a computer with no `py` command, proves Installers and Python. The Git for Windows installer on a computer with no Git, then the checks of Git, Git Large File Storage, and Sign-In in a new window, proves the rest.
-
-`Set-ExecutionPolicy -Scope CurrentUser` has not run. The session that walked the page was refused a change to the account's own policy. An account whose `CurrentUser` policy is `Restricted`, the command of Your Own Scripts, then `Get-ExecutionPolicy` in a new window, proves Your Own Scripts.
-
-Git Identity has not run, since the account's name and address were set already, and Git writes them on each commit of that account. On a new account, the two commands, then `git config --global --get user.name` and `git config --global --get user.email`, prove it.
-
-The clone commands of Clones have not run. Each clone of the layout was there already, and a second clone would be a folder outside the system's. On a new computer, each clone, then the Check of this page, proves them, with the ATC source's tag list.
-
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `py is not recognized`, or `py: command not found` in Git Bash | Python is absent, was installed without the launcher, or the terminal was open during the install | Open a terminal after the install. Run the installer again and select the `py` launcher |
 | `py --version` prints a version before 3.12 | An earlier Python is the one the launcher starts | Install Python 3.12 or later. `py -0p` lists the versions the launcher finds |
+| `Error 1310. Error writing to file:`, then `python314.dll` in the all-users Python's folder, and exit code 1603 | The computer has an all-users Python of that version, and the installer, run without administrator rights, updates it too. A program that runs from one of its environments also stops the install | Close the programs that run from that Python's environments, and run the installer as administrator |
+| `No installed Python found!`, from `py` run as another account, such as the build agent's service account | Python was installed for one account alone, so it is registered for that account alone | Install Python for all users. See Installers. On a build agent, see Python Registration on [Build Agent](../Configuration/Build-Agent.md) |
 | `git is not recognized` | Git is absent, or the terminal was open during the install | Open a terminal after the install |
 | The Git for Windows installer asks `Do you really want to downgrade`, or a silent run leaves the installed Git as it was | A later Git for Windows is installed | Keep the later version, or uninstall it from Settings, then Apps, and run the earlier installer |
 | `git: 'lfs' is not a git command` | Git Large File Storage is absent | Run the Git for Windows installer again with Git LFS selected |
@@ -416,5 +451,6 @@ The clone commands of Clones have not run. Each clone of the layout was there al
 | `Set-ExecutionPolicy` answers that the setting is overridden by a policy defined at a more specific scope, or that access is denied | A policy for the whole computer is set | Use a way under Execution Policy By Window |
 | The Bash blocks of a page fail in a window that `bash` opened from PowerShell | That `bash` is the Windows Subsystem for Linux, which is another computer as far as paths and programs go | Open Git Bash from the Start menu |
 | `smudge filter lfs failed`, then `Clone succeeded, but checkout failed` | The server you cloned from lacks a file that Git Large File Storage keeps | For ATC's source, run the commands under ATC Source. For another repository, see Large Files on [Server Connection](../Troubleshooting/Server-Connection.md) |
+| `could not read Username`, after `Cannot prompt because user interactivity has been disabled` | The server asks for a sign-in, and the window lets Git Credential Manager show no sign-in window | Unset `GCM_INTERACTIVE` and `GIT_TERMINAL_PROMPT`, run the command again, and sign in to the server in the window it opens |
 | The clone stops with a message, or asks for a password | The sign-in, a certificate, or a proxy | Find the message on [Server Connection](../Troubleshooting/Server-Connection.md) |
 | `destination path ... already exists and is not an empty directory` | The clone was made before | Pull in the clone, or remove the folder and clone again |

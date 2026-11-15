@@ -7,6 +7,7 @@ Have the computer load the work items and the code and run the branch check each
 - cm-kit's workspace, and a terminal set up for the kits. See [Workspaces](../Installation/Workspaces.md).
 - A token with the scopes Work Items (Read) and Code (Read), made by the account the team keeps for builds, since a person's token ends when that person leaves. See Two Tokens on [Pipelines](Pipelines.md).
 - The password of the kits' service account, `<service-account>`, which Task Scheduler asks for once.
+- An account with administrator rights on the computer, for Service Account Rights and for a run of the task by hand.
 
 ## Reporting Schedule
 
@@ -24,7 +25,7 @@ cm governance control <day> --by <name> --reason <reason> --plan <plan-reference
 cm governance control <day> --by <name> --reason <reason> --plan <plan-reference>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -54,7 +55,7 @@ exit $LASTEXITCODE
 '@ | Set-Content -Encoding Ascii <workspace-folder>\cm-checks.ps1
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cat > <workspace-folder>/cm-checks.ps1 <<'EOF'
@@ -84,7 +85,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File <workspace-folder>\cm-ch
 $LASTEXITCODE
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export <token-variable>=<token>
@@ -106,13 +107,59 @@ PowerShell:
 runas /user:<service-account> "powershell.exe -NoExit -Command [Environment]::SetEnvironmentVariable('<token-variable>', '<token>', 'User')"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 runas //user:<service-account> "powershell.exe -NoExit -Command [Environment]::SetEnvironmentVariable('<token-variable>', '<token>', 'User')"
 ```
 
 A PowerShell window opens as the account, sets the variable, and stays open. Close it.
+
+### Service Account Rights
+
+Do these before the task runs as the service account. Make the kits' environments from a Python installed for all users, since the account cannot open a Python installed for your account alone. See Service Account Environments on [Kits](../Installation/Kits.md).
+
+Give the account Modify on the workspace folder, where the loads write the store and the reports. Run this in a PowerShell window run as administrator. The right passes on to the files inside.
+
+PowerShell:
+
+```powershell
+icacls <workspace-folder> /grant '<service-account>:(OI)(CI)M'
+```
+
+Git Bash:
+
+```bash
+MSYS_NO_PATHCONV=1 icacls '<workspace-folder>' /grant '<service-account>:(OI)(CI)M'
+```
+
+`icacls` prints `Successfully processed 1 files; Failed processing 0 files`.
+
+Give the account the right Log on as a batch job, which Task Scheduler needs to start a task as the account while it is not signed in. `secedit` saves the computer's user rights to a file, the commands add the account to the right's line, and `secedit` applies the file. Run this as administrator. The Bash block passes the same lines to PowerShell.
+
+PowerShell:
+
+```powershell
+$sid = (New-Object System.Security.Principal.NTAccount('<service-account>')).Translate([System.Security.Principal.SecurityIdentifier]).Value
+secedit /export /cfg $env:TEMP\rights.inf /areas USER_RIGHTS
+(Get-Content $env:TEMP\rights.inf) -replace '^(SeBatchLogonRight = .*)$', "`$1,*$sid" | Set-Content -Encoding Unicode $env:TEMP\rights.inf
+secedit /configure /db $env:TEMP\rights.sdb /cfg $env:TEMP\rights.inf /areas USER_RIGHTS
+Select-String SeBatchLogonRight $env:TEMP\rights.inf
+```
+
+Git Bash:
+
+```bash
+powershell.exe -NoProfile -Command - <<'EOF'
+$sid = (New-Object System.Security.Principal.NTAccount('<service-account>')).Translate([System.Security.Principal.SecurityIdentifier]).Value
+secedit /export /cfg $env:TEMP\rights.inf /areas USER_RIGHTS
+(Get-Content $env:TEMP\rights.inf) -replace '^(SeBatchLogonRight = .*)$', "`$1,*$sid" | Set-Content -Encoding Unicode $env:TEMP\rights.inf
+secedit /configure /db $env:TEMP\rights.sdb /cfg $env:TEMP\rights.inf /areas USER_RIGHTS
+Select-String SeBatchLogonRight $env:TEMP\rights.inf
+EOF
+```
+
+`secedit` says the task completed after each run, and the last line shows `SeBatchLogonRight` with the account's security identifier, `*S-1-5-21-` and its numbers, at its end. A file with no `SeBatchLogonRight` line gives no such line. Add the line `SeBatchLogonRight = *` and the identifier under `[Privilege Rights]` in that case, and apply the file again.
 
 ### Scheduler
 
@@ -124,13 +171,33 @@ PowerShell:
 schtasks /Create /TN "cm checks" /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File <workspace-folder>\cm-checks.ps1" /SC DAILY /ST 06:00 /RU <service-account> /RP
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 MSYS_NO_PATHCONV=1 schtasks /Create /TN "cm checks" /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File <workspace-folder>\cm-checks.ps1" /SC DAILY /ST 06:00 /RU <service-account> /RP
 ```
 
-`schtasks` asks for the password, then prints `SUCCESS: The scheduled task "cm checks" has successfully been created.`
+`schtasks` asks for the password, then prints `SUCCESS: The scheduled task "cm checks" has successfully been created.` Where the account lacks Log on as a batch job, it also prints `WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.` Give the account the right under Service Account Rights. The task needs no new registration.
+
+Where the computer has no service account yet, leave out `/RU <service-account> /RP`. `schtasks` then asks for no password, and the task runs as you, and only while you are signed in. Its `Logon Mode` reads `Interactive only`. Set the token in your own account's variables for it. See Token For Your Account on [Tokens](../Installation/Tokens.md).
+
+### Unscheduled Run
+
+Start the task once, so you need not wait for the morning. Then read its result. See Failed Run. A task that runs as another account than yours needs a PowerShell window run as administrator to start or read it. Without one, `schtasks` prints `ERROR: Access is denied.`
+
+PowerShell:
+
+```powershell
+schtasks /Run /TN "cm checks"
+```
+
+Git Bash:
+
+```bash
+MSYS_NO_PATHCONV=1 schtasks /Run /TN "cm checks"
+```
+
+`schtasks` prints `SUCCESS: Attempted to run the scheduled task "cm checks".` The task runs in the background, and its `Status` reads `Running` until the script ends.
 
 ## Failed Run
 
@@ -142,49 +209,86 @@ PowerShell:
 schtasks /Query /TN "cm checks" /V /FO LIST | Select-String "Last Run Time|Last Result"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 MSYS_NO_PATHCONV=1 schtasks /Query /TN "cm checks" /V /FO LIST | grep -E "Last Run Time|Last Result"
 ```
 
-The command prints the time of the last run and its result. On a result of 1, read the branch list in the newest report under `output/reports`, and act on each row that does not pass. See Branch List on [Change Control](../User-Guide/Change-Control.md). On 2, read the load's report for the reason, such as an expired token. See [Token Renewal](../Maintenance/Token-Renewal.md).
+The command prints the time of the last run and its result. Before the task's first run, `Last Run Time` reads `11/30/1999 12:00:00 AM` and `Last Result` reads `267011`, which is Windows' code for a task that has not run yet. On a result of 1, read the branch list in the newest report under `output/reports`, and act on each row that does not pass. See Branch List on [Change Control](../User-Guide/Change-Control.md). On 2, read the load's report for the reason, such as an expired token. See [Token Renewal](../Maintenance/Token-Renewal.md). Where the reports folder has no report from that run, no load could start, such as with no token in the variables of the account the task runs as.
 
 ## Examples
 
-On the development computer, the workspace is `C:\cm\projects\cm-workspace`, and `<kit-env>` is `C:\cm\env\kit-env`. `cm governance control` with no day printed the policy in effect on each repository's integration branch, with the control day the lead recorded for each. Control Day's dry run on the default repository printed the decision and left the store as it was.
+On the development computer, the workspace was the `Proto` project's, `C:\cm\projects\proto-workspace`, and `<kit-env>` was `C:\cm\env\kit-env`. The settings file has `token_variable = "ADO_PAT"`, so the token variable was `ADO_PAT`. `cm governance control` with no day printed the policy in effect on the integration branch, with the control day the lead recorded. Control Day's dry run, with that day, printed the decision and left the store as it was.
 
 ```text
-DevMaster is controlled from 2026-10-29, decided by ProjectLead
+Policy in effect on DevMaster
+Control: from 2026-10-12, decided by Artist; plan not stated
+DevMaster is controlled from 2026-10-12, decided by Artist
 Dry run: nothing written
 ```
 
-The workspace had `cm-checks.ps1` already. Script's PowerShell block wrote the file again, and its SHA-256 hash was the same before and after.
+Script's PowerShell block wrote `cm-checks.ps1`. Its Bash block wrote the same lines with Unix line ends, so their SHA-256 hashes differed, and a comparison of their lines found no difference. Windows PowerShell runs either.
 
-Run By Hand ran the script in Windows PowerShell with the token set. Both loads printed their reports, and the branch list printed each repository's list. The script exited 1, since Data-Viewer and Workflow-Control had commits that need a person.
+Scheduler's Bash block first ran without `/RU` and `/RP`, so the task ran as the signed-in account. It made the task and printed the `SUCCESS` line. Failed Run's query in Git Bash then read the task before its first run.
 
 ```text
-Load work-items, 2026-11-14T16:56:05Z to 2026-11-14T16:56:06Z
-New: work_item 2, work_item_state 1, iteration 0, work_item_field 0
-Load code, 2026-11-14T16:56:06Z to 2026-11-14T16:56:19Z
-New: commit 1, pull_request 1, pull_request_work_item 1, pull_request_vote 1, pull_request_commit 2
-CM-System (DevMaster)
-Route-Planner (Route-Planner-Dev)
-Data-Viewer (Data-Viewer-Dev)
-Workflow-Control (Workflow-Control-Dev)
+Next Run Time:                        11/15/2026 6:00:00 AM
+Logon Mode:                           Interactive only
+Last Run Time:                        11/30/1999 12:00:00 AM
+Last Result:                          267011
+Run As User:                          Artist
 ```
 
-The example has the reports' `New` lines and the lines that open each repository's list.
+The task was deleted with `schtasks /Delete /TN "cm checks" /F` and made again with the PowerShell block. The account's variables had no `ADO_PAT` yet. Unscheduled Run started the task, and Failed Run read `2`. The reports folder had no new file, since no load could start.
+
+```text
+Last Run Time:                        11/14/2026 3:51:12 PM
+Last Result:                          2
+```
+
+A token with the scopes Work Items (Read) and Code (Read) was made and set in the account's variables as `ADO_PAT`. Run By Hand ran the script in Windows PowerShell with the token in the terminal. Both loads printed their reports, and the branch list read each commit `authorized`.
+
+```text
+Load work-items, 2026-11-14T21:51:54Z to 2026-11-14T21:51:56Z
+New: work_item 9, work_item_state 5, iteration 0, work_item_field 0
+Load code, 2026-11-14T21:51:58Z to 2026-11-14T21:52:27Z
+New: commit 1, pull_request 1, pull_request_work_item 1, pull_request_vote 1, pull_request_commit 2
+Commit    Author  Date                  Pull request  Change  Type     Title                             State     Approved by  Approved at               Status
+5d49d40a  Artist  2026-11-14T21:42:00Z  1528          3856    Feature  Point the ring count procedur...  Approved  Artist       2026-11-14T21:35:29.333Z  authorized
+```
+
+Run By Hand's Bash block in Git Bash printed `0`. Unscheduled Run started the task again, and Failed Run's PowerShell and Bash blocks each read `0`. The reports folder had the new `work-items-` and `code-` reports from that run.
+
+```text
+Last Run Time:                        11/14/2026 3:52:29 PM
+Last Result:                          0
+```
+
+The example has the reports' `New` lines and the first row of the branch list.
+
+The task was then made again to run as the service account, with `/RU` and `/RP`. The account's `ADO_PAT` was set in its own variables. `schtasks` made the task and printed the batch logon warning.
+
+```text
+WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.
+```
+
+The account was given Log on as a batch job with `secedit`, as an administrator. Unscheduled Run, from a window without administrator rights, printed `ERROR: Access is denied.`, and from a window run as administrator it started the task. The first run read `2` and wrote no report, since the environments under `C:\cm\env` were made from the signed-in account's Python. They were made again under Service Account Environments on Kits, and the account was given Modify on `C:\cm\projects\proto-workspace`. The next run read `1`, and wrote both load reports. Result 1 means a commit on the branch needs a person. See Branch List on [Change Control](../User-Guide/Change-Control.md).
+
+```text
+Last Result:                          1
+
+Name                            LastWriteTime
+----                            -------------
+work-items-20261115-000452.json 11/14/2026 6:04:55 PM
+code-20261115-000456.json       11/14/2026 6:05:04 PM
+```
 
 ## Check
 
 After the scheduled time, `output/reports` in the workspace has a load report from that time, with the time in its name, and the task's `Last Result` reads `0`.
 
 To run another check on the schedule, add its command to the script after the loads. A check that counts days, such as `cm service support` or `cm document deliveries`, counts up to the day its sheet was last loaded, so load the sheet in the script first.
-
-## Untested
-
-Token For The Schedule's Account, Scheduler, Failed Run, and Check have not run. They need the kits' service account and its password, and the system has no service account. Its agent runs as the signed-in account, and the computer has no task named `cm checks`. The run that proves them is the four steps on a computer with the service account, then `Last Result` reading `0` after the scheduled time.
 
 ## Troubleshooting
 
@@ -194,4 +298,9 @@ Token For The Schedule's Account, Scheduler, Failed Run, and Check have not run.
 | `refused the credential (401)` | The token expired | Renew it, for the service account too. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | `record.db is in use by another run` | A person ran a command while the script was writing | Let the next scheduled run go ahead |
 | `ERROR: The user name or password is incorrect.`, from `schtasks` | The service account's password was typed wrong | Run the command again |
+| `WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.`, from `schtasks /Create` | The service account lacks the right Log on as a batch job | Give it the right. See Service Account Rights. |
+| `ERROR: Access is denied.`, from `schtasks /Run` or `schtasks /Query` | The task runs as another account, and your window has no administrator rights | Open PowerShell as administrator, and run the command again |
+| `Last Result` reads `2`, the reports folder has no report of that run, and the script runs in your own window | The kits' environments were made from a Python installed for your account alone, which the service account cannot open | Make the environments again from a Python installed for all users. See Service Account Environments on [Kits](../Installation/Kits.md). |
+| `Last Result` reads `267011` | The task has not run since it was made | Wait for the scheduled time, or start it. See Unscheduled Run. |
+| `Last Result` reads `2`, and the reports folder has no report of that run | The account the task runs as has no token variable, so no load could start | Set the token for that account. See Schedule. |
 | PowerShell refuses to run `cm-checks.ps1` by hand | The computer's execution policy blocks scripts | Start it as the scheduler line does, with `powershell.exe -ExecutionPolicy Bypass -File cm-checks.ps1`, where your site allows it |

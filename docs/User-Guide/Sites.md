@@ -69,7 +69,7 @@ PowerShell:
 cm install expect <sheet-file> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm install expect <sheet-file> --dry-run
@@ -91,7 +91,7 @@ PowerShell:
 cm install expect <sheet-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm install expect <sheet-file>
@@ -122,7 +122,7 @@ PowerShell:
 cm install report <table-file> --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm install report <table-file> --dry-run
@@ -144,7 +144,7 @@ PowerShell:
 cm install report <table-file>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm install report <table-file>
@@ -162,7 +162,7 @@ PowerShell:
 cm install compare
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm install compare
@@ -180,7 +180,7 @@ PowerShell:
 cm install list --site <site>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm install list --site <site>
@@ -205,7 +205,7 @@ PowerShell:
 cm install compare --all
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm install compare --all

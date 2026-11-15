@@ -19,7 +19,7 @@ The work is planned in the increment `PI 26.4`, which has three sprints of two w
 
 ## Accounts
 
-A step was done signed in as the account that has the role. The table gives the accounts the example names.
+A step was done signed in as the account that has the role. The table gives the accounts the example names. [Test Accounts](test-accounts.md) lists each test account, its groups and rights, and how to make, check, and remove them.
 
 | Account | Role | Group on the server |
 | --- | --- | --- |

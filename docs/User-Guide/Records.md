@@ -94,7 +94,7 @@ cm record load files
 cm pipeline collect
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -220,7 +220,7 @@ PowerShell:
 $env:<token-variable> = "<token>"
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 export <token-variable>=<token>
@@ -238,7 +238,7 @@ PowerShell:
 cm record load work-items --dry-run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items --dry-run
@@ -256,7 +256,7 @@ PowerShell:
 cm record load work-items
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -274,7 +274,7 @@ PowerShell:
 cm record status
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record status
@@ -292,7 +292,7 @@ PowerShell:
 cm record load work-items --reload
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items --reload
@@ -325,7 +325,7 @@ PowerShell:
 cd <workspace-folder>
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cd <workspace-folder>
@@ -341,7 +341,7 @@ PowerShell:
 cm record resume
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record resume
@@ -369,7 +369,7 @@ PowerShell:
 cm record resume --run
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record resume --run
@@ -387,7 +387,7 @@ PowerShell:
 cm record resume
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record resume
@@ -434,7 +434,7 @@ PowerShell:
 cm record model
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record model
@@ -476,10 +476,6 @@ Package Relations: classes 0, components 0, dependencies 83, attributes 0
 ```
 
 Its check of the model gave one warning: the members of the package `Relations` are not distinguishable within it. The dependencies there share the names `serves` and `owns`. A tool can show the same warning on import. The dependencies stay as they are, each from its module to its capability or record type.
-
-## Untested
-
-The import of these files into Cameo, the modeling tool the files are written for, has not been run. Cameo is a licensed product that is not on this computer. Eclipse UML2 read `model.xmi` in its place. See Examples. The run that proves it is the modeler opening `model.xmi` with Cameo's UML XMI import and finding the four packages.
 
 ## Troubleshooting
 

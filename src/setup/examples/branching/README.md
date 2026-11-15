@@ -51,7 +51,7 @@ PowerShell:
 cm pipeline policies
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies
@@ -76,7 +76,7 @@ PowerShell:
 cm pipeline policies --write
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline policies --write
@@ -119,7 +119,7 @@ cm record load tags
 cm release status Release-Data-Viewer-2.0.1-FR-B2
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm record load work-items
@@ -143,7 +143,7 @@ PowerShell:
 cm release audit Release-Data-Viewer-2.0.1-FR-B2
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm release audit Release-Data-Viewer-2.0.1-FR-B2
@@ -184,7 +184,7 @@ PowerShell:
 cm pipeline link --pull-request 1349 --repository Data-Viewer
 ```
 
-Bash:
+Git Bash:
 
 ```bash
 cm pipeline link --pull-request 1349 --repository Data-Viewer
