@@ -111,14 +111,74 @@ def trigger(branches: Sequence[str]) -> str:
     return f"trigger:\n  branches:\n    include:\n{listed}"
 
 
-def render(agent: str = "linux", media: bool = False, branches: Sequence[str] = ()) -> str:
+COPY_DECISIONS = {
+    "linux": (
+        "  - script: |\n"
+        "      if [ -f $(Build.SourcesDirectory)/$(Build.Repository.Name)/cm-decisions.json ];"
+        " then cp $(Build.SourcesDirectory)/$(Build.Repository.Name)/cm-decisions.json"
+        " $(CM_WORKSPACE)/; fi\n"
+        "    displayName: Bring the repository's decisions file to the settings\n\n"
+    ),
+    "windows": (
+        "  - script: |\n"
+        '      if exist "$(Build.SourcesDirectory)\\$(Build.Repository.Name)\\cm-decisions.json"'
+        ' copy /Y "$(Build.SourcesDirectory)\\$(Build.Repository.Name)\\cm-decisions.json"'
+        ' "$(CM_WORKSPACE)\\"\n'
+        "    displayName: Bring the repository's decisions file to the settings\n\n"
+    ),
+}
+
+
+def joined(text: str, agent: str, settings_repository: str, project: str) -> str:
+    """Return the definition that checks out the settings repository beside its own.
+
+    Outcomes: the settings repository as a resource at the tag placeholder, a checkout of
+    each, the workspace in the settings checkout, the repository's decisions file copied into
+    it, and the evidence published from it.
+    """
+    resource = (
+        "resources:\n  repositories:\n    - repository: settings\n      type: git\n"
+        f"      name: {project}/{settings_repository}\n      ref: refs/tags/<settings-tag>\n\n"
+    )
+    text = text.replace("pool:", resource + "pool:", 1)
+    text = text.replace(
+        "CM_WORKSPACE: $(Build.SourcesDirectory)",
+        f"CM_WORKSPACE: $(Build.SourcesDirectory){chr(92) if agent == 'windows' else '/'}"
+        f"{settings_repository}",
+        1,
+    )
+    text = text.replace(
+        "    clean: true\n\n",
+        "    clean: true\n\n  - checkout: settings\n\n" + COPY_DECISIONS[agent],
+        1,
+    )
+    return text.replace(
+        "PathtoPublish: $(Build.SourcesDirectory)/output/evidence",
+        "PathtoPublish: $(CM_WORKSPACE)/output/evidence",
+    )
+
+
+def render(
+    agent: str = "linux",
+    media: bool = False,
+    branches: Sequence[str] = (),
+    settings_repository: str | None = None,
+    project: str | None = None,
+) -> str:
     """Return the YAML pipeline definition for a Linux or a Windows agent.
 
     Outcomes: the media build's definition, started by a release tag, with media; else the
     definition started by the integration branch and by each release and protected branch
-    item given.
+    item given; with a settings repository, the definition that checks it out at a tag.
     """
     text = MEDIA if media else TEMPLATE.replace(TRIGGER, trigger(branches), 1)
+    if settings_repository and not media:
+        text = joined(
+            text,
+            "windows" if agent == "windows" else "linux",
+            settings_repository,
+            project or "<project>",
+        )
     if agent == "windows":
         for linux, windows in WINDOWS:
             text = text.replace(linux, windows)

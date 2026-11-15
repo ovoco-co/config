@@ -526,27 +526,23 @@ The code load of `cm record load code` reads the integration branch and the rele
 
 #### Settings File In The Repository
 
-A build's gate reads the copy of the settings file at the top of the repository, as the branch being built has it, and not your workspace's file. So the copy needs the same `release_branches`, `protected_branches`, and `branching` lines as your file, on the integration branch and on each release branch. Without them the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`, and the build fails at the gate's step. The pipeline file's `trigger` starts that build all the same.
-
-Read the copy a branch has, in a clone that fetched the branches. `<gated-branch>` is a release branch or a protected branch, by its name on the server, such as `release/2.0`.
+A build's gate reads the repository's `cm-repository.toml` from the integration branch, whichever branch it builds. So the `release_branches`, `protected_branches`, and `work_item_in_branch` lines in that file reach each release branch's build at once. Show the lines the gate reads.
 
 PowerShell:
 
 ```powershell
-git fetch origin
-git show origin/<gated-branch>:settings.toml
+cm settings show --repository <repository>
 ```
 
 Git Bash:
 
 ```bash
-git fetch origin
-git show origin/<gated-branch>:settings.toml
+cm settings show --repository <repository>
 ```
 
-The second command prints the copy. Look for the `release_branches` line in the repository's table under `code.repositories`. Where it is missing, add the lines to the copy on the integration branch by a pull request, as for any change to the copy. See Settings File Copy on [Pipelines](../Configuration/Pipelines.md). Then bring the copy to each release branch by a promotion, which is a pull request from the integration branch into the release branch. A release branch made from the integration branch after that has the lines already.
+The rows `branching.release_branches` and `branching.protected_branches` read `cm-repository.toml`. Where one is missing, add it to the file on the integration branch by a pull request. See Repository File on [Repositories](../Configuration/Repositories.md).
 
-A fix merged into a release branch before the copy had the lines stays as it is. The build of the promotion that brings the lines judges it, among the commits beneath the promotion.
+A repository not yet moved keeps a copy of the settings file at its top, and a build reads the copy as the branch being built has it. Without the lines, the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`. Move the repository, and the build reads its lines from the integration branch. See Settings Checkout on [Pipelines](../Configuration/Pipelines.md).
 
 ## Stopped Builds
 

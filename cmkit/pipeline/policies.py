@@ -394,6 +394,45 @@ class Report:
         return exit_code(self.rows)
 
 
+CM_GROUP = "Configuration Management"
+
+
+def settings_reviewer(policies: Policies) -> Stated:
+    """Return the required reviewer the settings repository's branch needs: the CM group."""
+    return Stated(REQUIRED, CM_GROUP, _reviewer_settings(policies, ()))
+
+
+def settings_repository_rows(
+    repository: str,
+    repository_id: str,
+    branch: str,
+    configurations: list[dict[str, Any]],
+    groups: dict[str, str],
+    policies: Policies,
+) -> list[Result]:
+    """Return the row that says whether the CM group must approve the settings repository.
+
+    Outcomes: present where a required reviewer policy on the branch names the group with the
+    stated settings; different where its settings differ; else absent.
+    """
+    found = [
+        Branch(
+            int(p.get("id", 0)),
+            str(p.get("type", {}).get("displayName", "")),
+            bool(p.get("isEnabled")),
+            bool(p.get("isBlocking")),
+            {k: v for k, v in p.get("settings", {}).items() if k != "scope"},
+            tuple(
+                groups.get(str(i), "") for i in p.get("settings", {}).get("requiredReviewerIds", [])
+            ),
+        )
+        for p in configurations
+        if any(covers(e, repository_id, branch) for e in p.get("settings", {}).get("scope", []))
+    ]
+    wanted = [settings_reviewer(policies)]
+    return [row for row in compare(repository, wanted, found) if row.result != NOT_STATED]
+
+
 def _branch(policy: dict[str, Any], names: tuple[str, ...]) -> Branch:
     settings = {k: v for k, v in policy.get("settings", {}).items() if k != "scope"}
     kind = str(policy.get("type", {}).get("displayName", ""))
@@ -496,6 +535,26 @@ def check(
                     reader, project, repository, repository_id, gated, pipelines[repository]
                 )
                 rows.append(Result(repository, f"{GATE_STEP} on {gated}", read.result, read.detail))
+    if settings.layout == "joined":
+        settings_id, _ = reader.repository(project, settings.settings_repository)
+        compared = settings_repository_rows(
+            settings.settings_repository,
+            settings_id,
+            settings.settings_branch,
+            configurations,
+            groups,
+            stated_policies,
+        )
+        if writer is not None:
+            compared = add(
+                project,
+                [settings_reviewer(stated_policies)],
+                compared,
+                settings_id,
+                settings.settings_branch,
+                writer,
+            )
+        rows.extend(compared)
     return Report(now, rows)
 
 

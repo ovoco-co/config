@@ -285,9 +285,21 @@ The server records a vote as a number.
 | `Branch <name> names no work item` | The source branch has a name other than a work item's id, and the pull request has no link to work under a change |
 | `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by work under a change, and the pull request has no link |
 
+## Settings Split
+
+`cm settings split` shows `Wrote` and each file it wrote, or with `--dry-run` each file's name and its lines. Last comes `Pull requests:`, with a line for the settings repository and a line for each repository. With `--json` it shows the same text.
+
+## Settings Audit
+
+`cm settings check` shows `No fault: each repository's settings agree with the app's`, or a table with the columns `Repository`, `Fault`, `Line`, and `Detail`, a row for each fault. A fault the app's file lists reads its kind and `(expected)`. The last line is `Evidence:` and the path of the file it wrote. With `--json` it prints the faults and the exit code.
+
+## Joined Settings
+
+`cm settings show` shows `Repository:` and the name, then `Layout: joined` or `Layout: single file`. A table follows with the columns `Line`, `Value`, and `File`. Last come `Branch policies:` and each policy's lines, or the line `Branch policies: none; the repository has no cm-repository.toml`. With `--json` it prints the same values as JSON.
+
 ## Policy Check
 
-`cm pipeline policies` prints a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`.
+`cm pipeline policies` prints a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last row is the settings repository's, which reads its required reviewer, the configuration management group.
 
 `cm pipeline create` prints a row for the pipeline, a row for its trigger, named `Trigger from the file`, and a row for its right to use the agent pool, each with its result and, where it differs, what differs.
 
@@ -417,7 +429,7 @@ The command exits 1 when a row's `Evidence` reads `altered` or `missing`.
 
 ## Pipeline Definition
 
-`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. Its `trigger` names the integration branch, and each release branch and protected branch item of the repository's branching scheme where the settings file has one. [Pipelines](../Configuration/Pipelines.md) says where the file goes.
+`cm pipeline template` prints the pipeline definition, which is a YAML file with a step that installs the kit, the link step, the gate, and a step that keeps the gate's evidence. With the app's settings file, it also checks out the settings repository at a tag and brings the decisions file to it. Its `trigger` names the integration branch, and each release branch and protected branch item of the repository's branching scheme where the settings file has one. [Pipelines](../Configuration/Pipelines.md) says where the file goes.
 
 ## Status Report Lines
 

@@ -1033,3 +1033,85 @@ def test_descriptor_names_ask_for_twenty_holders_in_a_request(
     assert len(names) == 45 and names["d;44"] == "Holder d;44"
     asked = [r.full_url.split("descriptors=")[1].split("&")[0].count(",") + 1 for r in rec.requests]
     assert asked == [20, 20, 5]
+
+
+def test_repository_list_gives_each_name_and_default_branch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, rec = client(
+        [{"value": [{"name": "A", "defaultBranch": "refs/heads/main"}, {"name": "B"}]}],
+        monkeypatch,
+    )
+    assert c.repository_list("P") == [("A", "main")]
+    assert rec.requests[0].full_url == f"{COLLECTION}/P/_apis/git/repositories?api-version=7.0"
+
+
+def test_groups_named_gives_each_group_of_that_name_with_its_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answer = {
+        "value": [
+            {"id": "g-1", "isContainer": True, "providerDisplayName": "[P]\\Team Leads"},
+            {"id": "u-1", "isContainer": False, "providerDisplayName": "Team Leads Bot"},
+            {"id": "g-2", "isContainer": True, "providerDisplayName": "[Q]\\Team Leads"},
+            {"id": "g-3", "isContainer": True, "providerDisplayName": "[Q]\\Team Leads Old"},
+        ]
+    }
+    c, rec = client([answer], monkeypatch)
+    assert c.groups_named("Team Leads") == [("[P]\\Team Leads", "g-1"), ("[Q]\\Team Leads", "g-2")]
+    assert "searchFilter=General" in rec.requests[0].full_url
+
+
+def test_people_in_counts_the_people_of_a_groups_expanded_membership(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, rec = client(
+        [
+            {"value": [{"id": "g-1", "members": ["d-1", "d-2", "d-3"]}]},
+            {
+                "value": [
+                    {"descriptor": "d-1", "isContainer": False, "providerDisplayName": "A"},
+                    {"descriptor": "d-2", "isContainer": True, "providerDisplayName": "G"},
+                    {"descriptor": "d-3", "isContainer": False, "providerDisplayName": "B"},
+                ]
+            },
+        ],
+        monkeypatch,
+    )
+    assert c.people_in("g-1") == 2
+    assert "queryMembership=Expanded" in rec.requests[0].full_url
+
+
+def test_people_in_reads_0_for_a_group_with_no_member(monkeypatch: pytest.MonkeyPatch) -> None:
+    c, _ = client([{"value": [{"id": "g-1", "members": []}]}], monkeypatch)
+    assert c.people_in("g-1") == 0
+
+
+def test_branch_builds_gives_the_newest_build_ids_of_a_branch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, rec = client([{"value": [{"id": 9}, {"id": 7}]}], monkeypatch)
+    assert c.branch_builds("P", 386, "Dev") == [9, 7]
+    assert "definitions=386" in rec.requests[0].full_url
+    assert "branchName=refs%2Fheads%2FDev" in rec.requests[0].full_url
+
+
+def test_gate_settings_reads_the_settings_table_of_a_builds_gate_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, _ = client(
+        [
+            {"value": [{"name": "cm-evidence", "resource": {"data": "#/3282/cm-evidence"}}]},
+            {"value": [{"path": "cm-evidence"}, {"path": "cm-evidence/gate-a-1.json"}]},
+            {"settings": {"definition_version": "4", "compliance_tag": "none"}},
+        ],
+        monkeypatch,
+    )
+    assert c.gate_settings("P", 9) == {"definition_version": "4", "compliance_tag": "none"}
+
+
+def test_gate_settings_is_none_for_a_build_with_no_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    c, _ = client([{"value": []}], monkeypatch)
+    assert c.gate_settings("P", 9) is None

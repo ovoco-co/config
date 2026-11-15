@@ -466,6 +466,74 @@ class Client:
         """Return the bytes of one file of an artifact's container."""
         return self._send(Request(self._container(container, path)), "application/octet-stream")
 
+    def repository_list(self, project: str) -> list[tuple[str, str]]:
+        """Return each repository of the project with its default branch, one with none left out."""
+        found = self._call(f"{self.collection}/{quote(project)}/_apis/git/repositories?{API}")
+        return [
+            (str(r["name"]), str(r["defaultBranch"]).removeprefix("refs/heads/"))
+            for r in found.get("value", [])
+            if r.get("defaultBranch")
+        ]
+
+    def groups_named(self, name: str) -> list[tuple[str, str]]:
+        """Return each group named so, in full or after its backslash, with its id."""
+        url = (
+            f"{self.collection}/_apis/identities?searchFilter=General"
+            f"&filterValue={quote(name)}&{API}"
+        )
+        wanted = name.casefold()
+        found: list[tuple[str, str]] = []
+        for one in self._call(url).get("value", []):
+            shown = str(one.get("providerDisplayName", ""))
+            if one.get("isContainer") and (
+                shown.casefold() == wanted or shown.casefold().endswith("\\" + wanted)
+            ):
+                found.append((shown, str(one["id"])))
+        return found
+
+    def people_in(self, group_id: str) -> int:
+        """Return how many people a group has, its nested groups' members counted."""
+        url = f"{self.collection}/_apis/identities?identityIds={group_id}&queryMembership=Expanded"
+        found = self._call(f"{url}&{API}").get("value", [])
+        members = [str(m) for m in (found[0].get("members") or [])] if found and found[0] else []
+        if not members:
+            return 0
+        people = 0
+        for start in range(0, len(members), ACCOUNTS):
+            chunk = ",".join(quote(d, safe="") for d in members[start : start + ACCOUNTS])
+            for one in self._call(
+                f"{self.collection}/_apis/identities?descriptors={chunk}&{API}"
+            ).get("value", []):
+                if one and not one.get("isContainer"):
+                    people += 1
+        return people
+
+    def branch_builds(self, project: str, definition: int, branch: str) -> list[int]:
+        """Return the ids of a pipeline's builds of a branch, newest first."""
+        url = (
+            f"{self.collection}/{quote(project)}/_apis/build/builds?definitions={definition}"
+            f"&branchName={quote('refs/heads/' + branch, safe='')}"
+            f"&queryOrder=queueTimeDescending&$top=10&{API}"
+        )
+        return [int(b["id"]) for b in self._call(url).get("value", [])]
+
+    def gate_settings(self, project: str, build: int) -> dict[str, str] | None:
+        """Return the settings table of a build's gate evidence, or None where it has none."""
+        for artifact in self.build_artifacts(project, build):
+            if artifact.get("name") != "cm-evidence":
+                continue
+            container = int(str(artifact["resource"]["data"]).split("/")[1])
+            for item in self.container_items(container, "cm-evidence"):
+                path = str(item.get("path", ""))
+                if "/gate-" not in path or not path.endswith(".json"):
+                    continue
+                body = self.container_file(container, path)
+                if body[:2] == b"\x1f\x8b":
+                    body = gzip.decompress(body)
+                found = json.loads(body).get("settings")
+                return dict(found) if isinstance(found, dict) else None
+        return None
+
     def build_definition_id(self, project: str, name: str) -> int | None:
         """Return the id of the pipeline of that name, or None where the project has none."""
         url = f"{self.collection}/{quote(project)}/_apis/build/definitions?name={quote(name)}&{API}"

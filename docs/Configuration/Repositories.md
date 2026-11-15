@@ -62,6 +62,85 @@ cm record load tags
 
 The kit prints each load's report. A tag name that two repositories have is refused, and the store stays as it was, so give each repository's tags names of their own, such as names with the product and the version in them.
 
+## Repository File
+
+Where the workspace is a clone of the settings repository, each repository keeps its own lines in `cm-repository.toml` at the top of its integration branch. Its team owns the file and changes it by a pull request. The repository's lead writes it from the draft `cm settings split` made, with the configuration management lead. See Settings Repository on [Workspaces](../Installation/Workspaces.md).
+
+Make a Feature for the move, and approve it. See Feature And Branch on [Pipelines](Pipelines.md). Then make a branch named by its id from the integration branch, and copy the draft into the clone.
+
+PowerShell:
+
+```powershell
+cd <clone-folder>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+Copy-Item <workspace-folder>\output\settings-split\<repository>\cm-repository.toml .
+```
+
+Git Bash:
+
+```bash
+cd <clone-folder>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+cp <workspace-folder>/output/settings-split/<repository>/cm-repository.toml .
+```
+
+Git shows `Switched to a new branch`. Open `cm-repository.toml` in a text editor. Where the repository's own copy of the settings file has branching lines that the lead's file lacks, add them under `branching`. Then write each branch policy in place of `<to be written by the team>`. A policy names the branch's work and how changes reach it. It also names the branch's owner, the branches it takes from and sends to, and when it retires. Branch Policies on [Settings File](../Reference/Settings-File.md) gives each line.
+
+```toml
+[repository]
+build = "<pipeline>"
+
+[branching]
+release_branches = ["test", "release/*"]
+protected_branches = ["main"]
+
+[branch_policies."<integration-branch>"]
+work = "Integration of the finished changes, ready for the next release."
+changes = "By pull request, linked to an approved change, after the build passes and a team lead approves."
+owner = "The team lead."
+takes_from = ["[0-9]*-*", "release/*"]
+sends_to = ["test", "release/*"]
+retires = "When the product retires."
+```
+
+Give each release branch item and the feature branches a policy of the same form. Then delete the repository's copy of the settings file, since the builds no longer read it. Change the pipeline file in the same branch. See Settings Checkout on [Pipelines](Pipelines.md).
+
+PowerShell:
+
+```powershell
+git rm settings.toml
+git add cm-repository.toml cm-pipeline.yml
+git commit -m "Read the app settings from the settings repository"
+git push -u origin <id>
+```
+
+Git Bash:
+
+```bash
+git rm settings.toml
+git add cm-repository.toml cm-pipeline.yml
+git commit -m "Read the app settings from the settings repository"
+git push -u origin <id>
+```
+
+Git shows `* [new branch]` and the branch's name. Open the pull request into the integration branch, link the Feature, and complete it once its build passes and the team lead approves it. Then show the joined settings.
+
+PowerShell:
+
+```powershell
+cm settings show --repository <repository>
+```
+
+Git Bash:
+
+```bash
+cm settings show --repository <repository>
+```
+
+The rows of the repository's own lines read `cm-repository.toml`, and its branch policies are listed after the lines. Then delete the repository's lines from its table under `repositories` in the app's `settings.toml`, which leaves `project` and `integration_branch`. Bring that change to the settings repository by a pull request.
+
 ## Branching Scheme
 
 State the team's branching scheme in the `branching` section of `settings.toml`. The kit names no branch of its own. It reads which branches are release branches and which are protected from this section, so another scheme is another section and no other change. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.

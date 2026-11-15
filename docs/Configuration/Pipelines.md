@@ -118,27 +118,17 @@ A pull request into a release branch has no pull request build, since the Build 
 | `<wheel-folder>` | The path of cm-kit's wheel folder on the agent |
 | `CM_TOKEN`, in each `env` block | Leave it, unless the settings file has a `token_variable` line. Then type that line's name |
 
-### Settings File Copy
+### Settings Checkout
 
-Copy your settings file to the top of the clone, beside the pipeline file. A build reads this copy. Then open the copy and delete the lines that are paths on your own computer, which the agent cannot reach, and a section's heading where no line is left under it. Each repository's clone has the same copy. Keep the copies the same as yours from then on, except for those lines. Where the repository had a settings file, keep the lines it has that yours lacks, and add them to yours.
+Where the workspace is a clone of the settings repository, the build reads the app's settings from that repository, at a tag, beside its own checkout. `cm pipeline template` writes that form when the workspace has the app's settings file. The definition then has a `resources` section with the settings repository, a second `checkout` step, and a step that brings the repository's decisions file to the settings. Replace one more placeholder.
 
-PowerShell:
-
-```powershell
-Copy-Item <workspace-folder>\settings.toml .
-```
-
-Git Bash:
-
-```bash
-cp <workspace-folder>/settings.toml .
-```
-
-| Line | Section |
+| Placeholder | Value |
 | --- | --- |
-| `evidence_store` | `atc` |
-| `clone` | Each table under `code.repositories` |
-| Each line | `manual` |
+| `<settings-tag>` | The tag of the settings repository the build reads, such as `settings-1`. Ask the configuration management lead for the newest |
+
+The repository keeps no copy of the settings file. Its own lines are in `cm-repository.toml`. See Repository File on [Repositories](Repositories.md).
+
+A repository that still has its copy of the settings file builds as before, and the gate's step shows `Settings: this build reads a full copy of the settings file. Move it with cm settings split.` Bring the copy's lines that the lead's file lacks into the lead's file before the move.
 
 ### Pushed Branch
 
@@ -213,6 +203,8 @@ The `Build <pipeline>` row reads `added`. Until the pull request that brings `cm
 ### Pull Request
 
 On the server, open Repos, then Pull requests, then New pull request. Choose `<id>` as the branch to merge from and `<integration-branch>` as the branch to merge into, give it a title, say in the description what it adds, and select Create. The server starts a build for it. Once the build ends, its step `Link the pull request to its change` has a line such as `Pull request 412 linked to 377 (Feature)`, and the Feature is under Work items on the pull request's page.
+
+The first build of a pipeline that reads the settings repository waits for the right to read it. The build's page shows that the pipeline needs permission to access a resource. Select View, then Permit, then Permit again, and the build goes on. A later build of the pipeline does not wait.
 
 Have a reviewer other than you approve it, then select Complete. In the box that opens, set Merge type to Squash commit, leave Complete associated work items after merging checked, since the setup change's work ends here, and select Complete merge.
 
@@ -655,7 +647,7 @@ tests
 workflow_control
 ```
 
-`cm pipeline template --agent windows --repository Workflow-Control` printed the file the repository has, apart from the three placeholders. The repository's file names `Workflow-Control-Dev` under `trigger`, the pool `Windows`, and the wheel folder `C:\cm\kits\cm-wheels`. The repository's `settings.toml` was the same as the workspace's, apart from the lines of Settings File Copy.
+`cm pipeline template --agent windows --repository Workflow-Control` printed the file the repository has, apart from the three placeholders. The repository's file names `Workflow-Control-Dev` under `trigger`, the pool `Windows`, and the wheel folder `C:\cm\kits\cm-wheels`. The repository's `settings.toml` was the same as the workspace's, apart from the paths of the lead's computer.
 
 `cm pipeline create` read each row `present`, and exited 0. With `--write` it read the same rows, made no change on the server, and exited 0.
 

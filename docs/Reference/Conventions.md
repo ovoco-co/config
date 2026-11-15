@@ -119,7 +119,8 @@ The kit, the server, or ATC reads each of these files from a repository by its n
 | File | Place | Read by | Steps |
 | --- | --- | --- | --- |
 | `cm-pipeline.yml`, or `azure-pipelines-atc-windows.yml` | The top of the repository | The server, as the pull request pipeline | Pipeline File on [Pipelines](../Configuration/Pipelines.md) |
-| `settings.toml` | The top of the repository, a copy of the workspace's file | The kit's steps in a build | Settings File Copy under Pipeline File on [Pipelines](../Configuration/Pipelines.md) |
+| `cm-repository.toml` | The top of the repository's integration branch | The kit, on the lead's computer and in a build, read from the server | Repository File on [Repositories](../Configuration/Repositories.md) |
+| `settings.toml` | The top of a repository not yet moved to the settings repository, a copy of the workspace's file | The kit's steps in a build | Settings Checkout under Pipeline File on [Pipelines](../Configuration/Pipelines.md) |
 | `cm-decisions.json` | The top of the repository, on the integration branch, and on a release branch or a protected branch by the promotion that brings it | The gate in a build, which reads the governance decisions from it | Decisions File on [Governance](../User-Guide/Governance.md) |
 | `pull_request_template.md` | The folder `.azuredevops`, on the repository's default branch | The server, for a pull request into a feature branch | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |
 | `<integration-branch>.md` | The folder `.azuredevops/pull_request_template/branches` | The server, for a pull request into the integration branch | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |

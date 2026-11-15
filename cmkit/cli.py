@@ -11,8 +11,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from cmkit import __version__, branching, output, settings, table
-from cmkit.ado import CredentialRefused, NoWorkItemType, ServerError, Unreachable
+from cmkit import (
+    __version__,
+    branching,
+    output,
+    settings,
+    settings_check,
+    settings_show,
+    settings_split,
+    table,
+)
+from cmkit.ado import Client, CredentialRefused, NoWorkItemType, ServerError, Unreachable
 from cmkit.change import listing as change_listing
 from cmkit.change import show
 from cmkit.document import command as document_command
@@ -80,6 +89,9 @@ DESCRIPTION = (
 
 COMMANDS = [
     ("record start", "write the settings file from its values and create the store"),
+    ("settings split [--repository <name>] [--dry-run]", "split the settings file in three"),
+    ("settings show --repository <name>", "show a repository's settings and their files"),
+    ("settings check", "audit each repository's settings against the app's"),
     ("record resume [--run]", "list the steps done and name the next, or run it"),
     ("record restart [--yes] [--dry-run]", "empty the store's rows and the output folder"),
     ("record create", "create the record store in the workspace folder"),
@@ -423,6 +435,14 @@ def _parser() -> argparse.ArgumentParser:
     )
     show_parser = change_verbs.add_parser("show", help="show one change")
     show_parser.add_argument("id", type=int, help="the change's work item id")
+    settings_noun = nouns.add_parser("settings", help="the settings files")
+    settings_verbs = settings_noun.add_subparsers(dest="verb", metavar="<verb>", required=True)
+    splitting = settings_verbs.add_parser("split", help="split the settings file in three")
+    splitting.add_argument("--repository", help="write this repository's file alone")
+    splitting.add_argument("--dry-run", action="store_true", help="show the files, write nothing")
+    settings_verbs.add_parser("check", help="audit each repository's settings against the app's")
+    showing = settings_verbs.add_parser("show", help="show a repository's settings")
+    showing.add_argument("--repository", required=True, help="the repository to show")
     pipeline = nouns.add_parser("pipeline", help="the steps a pipeline runs")
     pipeline_verbs = pipeline.add_subparsers(dest="verb", metavar="<verb>", required=True)
     gate_parser = pipeline_verbs.add_parser(
@@ -903,12 +923,40 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _settings(args: argparse.Namespace) -> settings.Settings:
-    folder = settings.workspace_folder(args.workspace)
+SettingsClient = Client
+_WARNED: list[str] = []
+
+
+def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
+    """Return the folder's settings, read through the server where it has the app's file."""
     try:
-        return settings.load(folder)
+        server = settings.app_server(folder)
+        if server is None:
+            found = settings.load(folder)
+        else:
+            collection, variable = server
+            token = os.environ.get(variable)
+            if not token:
+                raise Failure(f"Environment variable {variable} is not set")
+            client = SettingsClient(collection, token)
+
+            def read(project: str, name: str, branch: str) -> str | None:
+                return client.file_text(project, name, "/" + settings.REPOSITORY_FILE, branch)
+
+            found = settings.load_joined(folder, read, repository)
     except (settings.NoSettingsFile, settings.BadSettingsFile, settings.SettingMissing) as error:
         raise Failure(str(error)) from error
+    warning = settings.layout_warning(found, os.environ)
+    if warning and not _WARNED:
+        _WARNED.append(warning)
+        print(warning, file=sys.stderr)
+    return found
+
+
+def _settings(args: argparse.Namespace) -> settings.Settings:
+    folder = settings.workspace_folder(args.workspace)
+    wanted = settings.chosen(getattr(args, "repository", None), os.environ)
+    return joined_settings(folder, wanted)
 
 
 def _settings_on(args: argparse.Namespace) -> settings.Settings:
@@ -1370,8 +1418,92 @@ def _pipeline_runs(args: argparse.Namespace) -> tuple[int, str]:
     return (1 if pipeline_atc.flagged(rows) else 0), table.render(rows, as_json=args.json)
 
 
+def _settings_split(args: argparse.Namespace) -> tuple[int, str]:
+    folder = settings.workspace_folder(args.workspace)
+    path = folder / settings.SETTINGS_FILE
+    if not path.is_file():
+        raise Failure(f"No settings file: {path}")
+    try:
+        found = settings_split.split(path.read_bytes().decode("utf-8-sig"), args.repository)
+    except settings_split.SplitRefused as error:
+        raise Failure(str(error)) from error
+    files = {
+        settings.SETTINGS_FILE: found.app,
+        settings.LOCAL_FILE: found.local,
+        **{f"{name}/{settings.REPOSITORY_FILE}": text for name, text in found.repositories.items()},
+    }
+    if args.repository:
+        files = {k: v for k, v in files.items() if k.endswith(settings.REPOSITORY_FILE)}
+    parts: list[str] = []
+    out = folder / "output" / "settings-split"
+    for name, text in files.items():
+        if args.dry_run:
+            parts += [f"{name}:", text]
+        else:
+            target = out / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8", newline="\n")
+            parts.append(f"Wrote {target}")
+    parts += ["", "Pull requests:", *(f"  {line}" for line in found.pull_requests)]
+    return 0, "\n".join(parts)
+
+
+def _settings_check(args: argparse.Namespace) -> tuple[int, str]:
+    folder = settings.workspace_folder(args.workspace)
+    try:
+        app = settings.read_app(folder)
+        server = settings.app_server(folder)
+    except (settings.NoSettingsFile, settings.BadSettingsFile, settings.SettingMissing) as error:
+        raise Failure(str(error)) from error
+    if server is None:
+        raise Failure(f"{folder / settings.SETTINGS_FILE} is not the app's settings file")
+    collection, variable = server
+    token = os.environ.get(variable)
+    if not token:
+        raise Failure(f"Environment variable {variable} is not set")
+    try:
+        facts = settings_check.read_facts(
+            app, SettingsClient(collection, token), settings_check.newest_tag(folder)
+        )
+        found = settings_check.faults(app, facts, datetime.now(UTC).date().isoformat())
+    except (CredentialRefused, Unreachable, ServerError, settings_check.BadListing) as error:
+        raise Failure(str(error)) from error
+    as_of = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    evidence = output.evidence_path(folder / "output", "settings-check", as_of)
+    evidence.write_text(settings_check.text(found, as_json=True))
+    code = settings_check.exit_code(found)
+    if args.json:
+        return code, settings_check.text(found, as_json=True)
+    return code, f"{settings_check.text(found)}\nEvidence: {evidence}"
+
+
+def _settings_show(args: argparse.Namespace) -> tuple[int, str]:
+    found = _settings(args)
+    try:
+        return 0, settings_show.text(found, args.repository, args.json)
+    except settings_show.NotListed as error:
+        raise Failure(str(error)) from error
+
+
 def _pipeline_template(args: argparse.Namespace) -> tuple[int, str]:
-    return 0, template.render(args.agent, args.media, _gated_items(args))
+    items = _gated_items(args)
+    found = _settings_or_none(args)
+    joined = found is not None and found.layout == "joined"
+    return 0, template.render(
+        args.agent,
+        args.media,
+        items,
+        found.settings_repository if found is not None and joined else None,
+        found.project if found is not None and joined else None,
+    )
+
+
+def _settings_or_none(args: argparse.Namespace) -> settings.Settings | None:
+    """Return the settings the repository --repository names, or None with no settings file."""
+    folder = settings.workspace_folder(args.workspace)
+    if not (folder / settings.SETTINGS_FILE).is_file():
+        return None
+    return _settings_on(args)
 
 
 def _gated_items(args: argparse.Namespace) -> tuple[str, ...]:
@@ -1958,6 +2090,9 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("pipeline", "collect"): _pipeline_collect,
     ("pipeline", "runs"): _pipeline_runs,
     ("pipeline", "template"): _pipeline_template,
+    ("settings", "split"): _settings_split,
+    ("settings", "show"): _settings_show,
+    ("settings", "check"): _settings_check,
     ("release", "list"): _release_list,
     ("release", "contents"): _release_contents,
     ("release", "audit"): _release_audit,

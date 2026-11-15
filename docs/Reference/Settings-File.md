@@ -1,12 +1,131 @@
 # Settings File
 
-`settings.toml` is the file in the workspace folder that gives the kit your own values. [Workspaces](../Installation/Workspaces.md) gives the steps for writing it.
+`settings.toml` is the file in the workspace folder that gives the kit your own values. [Workspaces](../Installation/Workspaces.md) gives the steps for writing it. The configuration management lead keeps the file, and a repository's team keeps its own lines.
+
+The settings are in one file, or split among the app's file, the lead's local file, and a file for each repository. In one file, `settings.toml` has each line this page lists. Split, each line is in the file of the person who owns it. See Settings Files.
 
 The file is in TOML. A section starts with its name in square brackets, and a line under it is a name, an equals sign, and a value. A text value is in quotation marks. A list is in square brackets, with each value in quotation marks and commas between them. A count is a plain number. The kit refuses a value of the wrong kind and names the line.
 
 The kit refuses a section or a line it does not know, and names it, so a mistyped name cannot be passed over. The `name` and `network` values go into filenames, so they cannot have a slash, a colon, a line break, or another character a filename cannot have.
 
 The kit removes the spaces from either end of a value, and a value of spaces alone counts as absent. It refuses a value with a placeholder in angle brackets. Write a Windows path with forward slashes, as in `"C:/agent/evidence"`, or in single quotation marks, as in `'C:\agent\evidence'`. A single backslash inside double quotation marks starts a special character and is not read as part of a path, and the kit refuses such a value. A backslash written twice inside double quotation marks is read as one, so `"C:\\agent\\evidence"` works too.
+
+## Settings Files
+
+The settings of the app and of each repository are kept in these files. The kit reads them and joins them, so each command reads the same lines a single file gives.
+
+| File | Where it is | Owner | What it has |
+| --- | --- | --- | --- |
+| `settings.toml` | The top of the settings repository, which the lead's workspace folder is a clone of | The configuration management group | The app's settings, which each repository shares, and the list of repositories |
+| `cm-repository.toml` | The top of each repository's integration branch | The repository's team | The repository's own lines and a policy for each kind of branch |
+| `cm-local.toml` | The lead's workspace folder, left out of the settings repository | The lead | The values true on the lead's computer alone: the clones, the manual's lines, and the warehouse certificate |
+
+A `settings.toml` with a `repositories` section is the app's file. The kit then reads each listed repository's `cm-repository.toml` from that repository's integration branch on the server. It reads it the same way on the lead's computer and in a build. So a command needs the server, and the token the `work_tracking` section's `token_variable` line names. A build of any branch reads the file from the integration branch, whichever branch it builds.
+
+A `settings.toml` with no `repositories` section is a single file. A build that reads a single file shows `Settings: this build reads a full copy of the settings file. Move it with cm settings split.` and goes on.
+
+### Repositories Section
+
+The section name is `repositories`. It lists each repository the app manages in a table of its own. The table's name is the repository's name, in quotation marks.
+
+```toml
+[repositories."<repository>"]
+project = "<project>"
+integration_branch = "<integration-branch>"
+```
+
+| Line | Value | Default |
+| --- | --- | --- |
+| `project` | The repository's project on the server | Required |
+| `integration_branch` | The branch the kit reads the repository's `cm-repository.toml` from, and the branch pull requests complete into | Required |
+| `release_branch`, `release_branches`, `protected_branches`, `build`, `approvers`, `atc`, `area` | The repository's own lines. See Code Repositories Section. A repository keeps them here until its `cm-repository.toml` is on its integration branch. Where the server has the file, the kit reads the file's lines | None |
+
+The project of the repository a command reads is the `work_tracking` section's project. The first repository listed is the default, unless the `code` section's `default` line names another.
+
+### Settings Section
+
+The section name is `settings`. It names the settings repository.
+
+```toml
+[settings]
+repository = "<settings-repository>"
+known_differences = [
+  { repository = "<repository>", line = "ref", reason = "Moves with its next release", approval = "<id>", ends = "2026-11-30" },
+]
+```
+
+| Line | Value | Default |
+| --- | --- | --- |
+| `repository` | The settings repository's name on the server | Required |
+| `branch` | The settings repository's integration branch. `cm pipeline policies` reads its required reviewer there | `main` |
+| `refuse_full_copy` | `true` to refuse a repository that keeps its lines in the `repositories` section. The kit then names the repository and the file to bring to its integration branch | `false` |
+| `known_differences` | A list of tables, one for each fault of `cm settings check` the team agreed to keep for a time. Each table has `repository`, `line`, `reason`, `approval`, and `ends`, a day written `YYYY-MM-DD`. The audit shows the fault as `expected` up to and including that day. The kit refuses a table with a part missing | None |
+
+### Repository File
+
+`cm-repository.toml` has the repository's own lines, in these sections.
+
+| Section | Lines | Goes where a single file has it |
+| --- | --- | --- |
+| `repository` | `release_branch`, `build`, `approvers`, `area` | The repository's table under `code.repositories` |
+| `branching` | `release_branches`, `protected_branches`, `work_item_in_branch` | The repository's table for the first two, and the `branching` section for the third |
+| `atc` | `runs`, which is the `atc` line of the repository's table, and `requirements` | The repository's table, and the `atc` section's `requirements` line |
+| `svd` | Each line of the SVD Section | Each line replaces the app's line of the same name |
+| `branch_policies` | A table for each kind of branch | Kept with the repository |
+
+### Branch Policies
+
+A branch policy says how the team works on one kind of branch. Its table's name is a branch's name or a pattern, such as `release/*`. A pattern uses `*` for any text and `[0-9]` for one digit.
+
+```toml
+[branch_policies."<integration-branch>"]
+work = "Integration of the finished changes."
+changes = "By pull request, linked to an approved change."
+owner = "The team lead."
+takes_from = ["[0-9]*-*"]
+sends_to = ["release/*"]
+retires = "When the product retires."
+```
+
+| Line | Value |
+| --- | --- |
+| `work` | The kind of work done on the branch |
+| `changes` | How and when a change reaches the branch |
+| `owner` | The person or role who owns the branch |
+| `takes_from` | The branches the branch takes changes from, as a list of names or patterns |
+| `sends_to` | The branches the branch sends changes to, as a list of names or patterns |
+| `retires` | When the branch retires |
+
+Each policy needs each line. The file needs a policy for the integration branch, one for each release branch it names, and one for the feature branches. The kit refuses a policy that still reads `<to be written by the team>`, which `cm settings split` writes in a draft.
+
+### Local File
+
+`cm-local.toml` has the lines true on the lead's computer alone.
+
+```toml
+[clones]
+"<repository>" = "<clone-folder>"
+
+[manual]
+kit-env = "<kit-env>"
+
+[warehouse]
+certificate = "<database-certificate>"
+```
+
+The `clones` section gives each repository's clone, as the `clone` line of its table does. The `manual` section is the Manual Section. The `certificate` line is the Certificate Line of the Warehouse Section.
+
+### Line Placement
+
+The kit refuses a line in the wrong file. The message names the line, such as `atc.requirements`, and the file it belongs in.
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| A line's name, then `belongs in cm-repository.toml, not settings.toml` | A repository's line is in the app's file | Move it to the repository's `cm-repository.toml` |
+| A line's name, then `belongs in cm-local.toml, not settings.toml` | A line of the lead's computer is in the app's file | Move it to `cm-local.toml` |
+| A line's name, then `belongs in settings.toml, not cm-repository.toml of` and the repository | An app line, such as a reviewer group, is in a repository's file | Ask the lead to change the app's file |
+| A line's name, then `belongs in settings.toml, not cm-local.toml` | An app line is in the local file | Move it to the app's file |
+| `cm-repository.toml of <repository> not read:`, then a reason | The server refused the token or did not answer | Check the token and the server |
 
 ## Workspace Section
 
@@ -461,6 +580,7 @@ The section name is `atc`. A workspace that runs ATC needs it, and ATC Runs on [
 | `requirement_field` | The reference name of the work item field that names a work item's requirements, as ATC spells them, divided by commas or semicolons. The work item load reads the field, and the requirements trace and the matrix read a change's requirements from it. `cm record fields` lists a work item type's fields |
 | `sources_folders` | The folders the build agents check the repository out to, as a list. ATC writes a source file's path as it was on the build agent. The collect keeps the part below the first of these folders the path starts with, so the same file reads the same from one build to the next. Windows Agent Folders below says how to write a Windows folder |
 | `specifications` | A section of its own, `atc.specifications`. A line names a specification and gives the prefixes a parent of that specification starts with in ATC's requirement files. The kit puts a parent under the specification with the longest prefix it starts with, and capitals make no difference. `cm status parents` has a table for each specification named here, and lists the parents that fit no prefix in a table of their own |
+| `minimum_gates` | The ATC gate types each repository that runs ATC has in the `quality_gates` section of its `atc_config.yaml`, as a list, such as `["TESTS_PASSING_PERCENT"]`. `cm settings check` reads each repository's file from its integration branch, and names a repository that lacks one. A repository may add gates |
 
 ```toml
 [atc]

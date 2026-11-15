@@ -70,3 +70,36 @@ def test_template_builds_the_integration_branch_after_a_merge_so_the_gate_judges
     assert text.startswith("trigger:\n  - <integration-branch>\n")
     assert "trigger: none" not in text
     assert template.render(agent="windows").startswith("trigger:\n  - <integration-branch>\n")
+
+
+def test_the_joined_definition_checks_out_the_settings_repository_at_its_tag() -> None:
+    text = template.render(settings_repository="CM-Settings", project="CM-System")
+    assert "resources:\n  repositories:\n    - repository: settings\n" in text
+    assert "      name: CM-System/CM-Settings\n" in text
+    assert "      ref: refs/tags/<settings-tag>\n" in text
+    assert "  - checkout: self\n" in text
+    assert "  - checkout: settings\n" in text
+
+
+def test_the_joined_definition_reads_the_workspace_from_the_settings_checkout() -> None:
+    text = template.render(settings_repository="CM-Settings", project="CM-System")
+    assert "CM_WORKSPACE: $(Build.SourcesDirectory)/CM-Settings" in text
+    assert "PathtoPublish: $(CM_WORKSPACE)/output/evidence" in text
+
+
+def test_the_joined_definition_copies_the_repositorys_decisions_file_into_the_workspace() -> None:
+    text = template.render(settings_repository="CM-Settings", project="CM-System")
+    assert "$(Build.SourcesDirectory)/$(Build.Repository.Name)/cm-decisions.json" in text
+    windows = template.render("windows", settings_repository="CM-Settings", project="CM-System")
+    assert "if exist" in windows
+    assert "$(Build.SourcesDirectory)\\$(Build.Repository.Name)\\cm-decisions.json" in windows
+
+
+def test_the_single_file_definition_is_unchanged_without_a_settings_repository() -> None:
+    assert template.render() == template.render(settings_repository=None)
+    assert "resources:" not in template.render()
+
+
+def test_the_windows_joined_definition_names_the_workspace_with_a_backslash() -> None:
+    text = template.render("windows", settings_repository="CM-Settings", project="CM-System")
+    assert "CM_WORKSPACE: $(Build.SourcesDirectory)\\CM-Settings" in text

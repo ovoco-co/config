@@ -5,8 +5,9 @@ import os
 import re
 import string
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -76,6 +77,27 @@ class RepositoryLines:
     release_branches: tuple[str, ...] = ()
     protected_branches: tuple[str, ...] = ()
     area: str = ""
+
+
+@dataclass(frozen=True)
+class ShownLine:
+    """One line of the settings as a command reads it, with the file it came from."""
+
+    line: str
+    value: str
+    file: str
+
+
+@dataclass(frozen=True)
+class BranchPolicy:
+    """A branch's policy: its work, how changes reach it, its owner, its flow, and its end."""
+
+    work: str
+    changes: str
+    owner: str
+    takes_from: tuple[str, ...]
+    sends_to: tuple[str, ...]
+    retires: str
 
 
 @dataclass(frozen=True)
@@ -239,6 +261,12 @@ class Settings:
     repository_lines: dict[str, RepositoryLines] = field(default_factory=dict)
     branching: BranchingLines = field(default_factory=BranchingLines)
     code_tables: bool = False
+    layout: str = "single"
+    settings_repository: str = ""
+    settings_branch: str = "main"
+    refuse_full_copy: bool = False
+    branch_policies: dict[str, dict[str, "BranchPolicy"]] = field(default_factory=dict)
+    shown: dict[str, tuple["ShownLine", ...]] = field(default_factory=dict)
 
     @property
     def change_type_field(self) -> str:
@@ -485,6 +513,7 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "requirement_field",
         "sources_folders",
         "specifications",
+        "minimum_gates",
     ),
     "warehouse": (
         "server",
@@ -614,6 +643,11 @@ def load(folder: Path) -> Settings:
         raise BadSettingsFile(
             f"Settings file {path} is not UTF-8 text; save it as UTF-8"
         ) from error
+    if is_app_file(text):
+        raise SettingMissing(
+            f"{path} is the app's settings file; the kit reads each repository's"
+            f" {REPOSITORY_FILE} from the server, so run the command with the server in reach"
+        )
     return parse(text, path)
 
 
@@ -680,11 +714,10 @@ def write_start(folder: Path, text: str) -> Path:
     return path
 
 
-def parse(body: str, path: Path) -> Settings:
-    """Read a settings file's text into Settings for the folder the path is in."""
-    folder = path.parent
+def _toml(body: str, path: Path) -> dict[str, Any]:
+    """Return a TOML file's tables; raise BadSettingsFile naming the file and the fault."""
     try:
-        data = tomllib.loads(body)
+        return tomllib.loads(body)
     except tomllib.TOMLDecodeError as error:
         advice = (
             "; write a Windows path with forward slashes, or in single quotation marks"
@@ -692,6 +725,16 @@ def parse(body: str, path: Path) -> Settings:
             else ""
         )
         raise BadSettingsFile(f"Settings file {path} is not valid TOML: {error}{advice}") from error
+
+
+def parse(body: str, path: Path) -> Settings:
+    """Read a settings file's text into Settings for the folder the path is in."""
+    return parse_data(_toml(body, path), path)
+
+
+def parse_data(data: dict[str, Any], path: Path) -> Settings:
+    """Read a settings file's tables into Settings for the folder the path is in."""
+    folder = path.parent
 
     def table(name: str, inside: dict[str, Any] | None = None, within: str = "") -> dict[str, Any]:
         found = (data if inside is None else inside).get(name, {})
@@ -944,7 +987,17 @@ def parse(body: str, path: Path) -> Settings:
         tracked_files=_tracked(data["tracked_files"]) if "tracked_files" in data else None,
         designs=designs,
     )
-    made = replace(made, repository_lines=_lines_of(made, code_form), code_tables=code_form.tables)
+    made = replace(
+        made,
+        repository_lines=_lines_of(made, code_form),
+        code_tables=code_form.tables,
+        shown={
+            "*": tuple(
+                ShownLine(line, _shown_value(value), SETTINGS_FILE)
+                for line, value in _flat("", data)
+            )
+        },
+    )
     default_lines = made.repository_lines.get(made.repository or "")
     made = replace(
         made,
@@ -1310,3 +1363,481 @@ def _reviewer(lines: Any) -> RequiredReviewer:
         )
     branches = _branches("policies.required_reviewers", "branches", lines)
     return RequiredReviewer(group.strip(), tuple(patterns), branches)
+
+
+REPOSITORY_FILE = "cm-repository.toml"
+LOCAL_FILE = "cm-local.toml"
+DRAFT = "<to be written by the team>"
+POLICY_LINES = ("work", "changes", "owner", "takes_from", "sends_to", "retires")
+REPOSITORY_FILE_LINES: dict[str, tuple[str, ...] | None] = {
+    "repository": ("release_branch", "build", "approvers", "area"),
+    "branching": ("release_branches", "protected_branches", "work_item_in_branch"),
+    "atc": ("runs", "requirements"),
+    "svd": KNOWN["svd"],
+    "branch_policies": None,
+}
+ENTRY_LINES = (
+    "project",
+    "integration_branch",
+    "release_branch",
+    "release_branches",
+    "protected_branches",
+    "build",
+    "approvers",
+    "atc",
+    "area",
+)
+SETTINGS_LINES = ("repository", "branch", "refuse_full_copy", "known_differences")
+REPOSITORY_HOME = {
+    ("work_tracking", "approvers"),
+    ("atc", "requirements"),
+    ("branching", "release_branches"),
+    ("branching", "protected_branches"),
+    ("branching", "work_item_in_branch"),
+}
+LIST_HOME = {
+    ("work_tracking", "project"),
+    ("code", "repository"),
+    ("code", "integration_branch"),
+    ("code", "release_branch"),
+    ("code", "repositories"),
+}
+LOCAL_HOME = {("code", "clone"), ("warehouse", "certificate")}
+
+Reader = Callable[[str, str, str], str | None]
+
+
+def is_app_file(text: str) -> bool:
+    """Return whether a settings file's text is the app's file: it has a repositories section."""
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return False
+    return isinstance(data.get("repositories"), dict)
+
+
+def _app_placement(data: dict[str, Any]) -> None:
+    """Refuse a line of the app's file that belongs in another file, naming that file."""
+    for section, lines in data.items():
+        if section in ("settings", "repositories"):
+            continue
+        if section == "manual":
+            name = next(iter(lines), "") if isinstance(lines, dict) else ""
+            raise BadSettingsFile(
+                f"manual.{name} belongs in {LOCAL_FILE}, not {SETTINGS_FILE}".replace(
+                    "manual. ", "manual "
+                )
+            )
+        if section == "branching":
+            name = next(iter(lines), "") if isinstance(lines, dict) else ""
+            raise BadSettingsFile(
+                f"branching.{name} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}"
+            )
+        if not isinstance(lines, dict):
+            continue
+        for line in lines:
+            if (section, line) in REPOSITORY_HOME:
+                raise BadSettingsFile(
+                    f"{section}.{line} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}"
+                )
+            if (section, line) in LOCAL_HOME:
+                raise BadSettingsFile(
+                    f"{section}.{line} belongs in {LOCAL_FILE}, not {SETTINGS_FILE}"
+                )
+            if (section, line) in LIST_HOME:
+                raise BadSettingsFile(
+                    f"{section}.{line} belongs in the repositories section of {SETTINGS_FILE},"
+                    " one table per repository"
+                )
+
+
+def _entries(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Return the app's list of repositories; raise BadSettingsFile for an entry it cannot use."""
+    listed = data["repositories"]
+    entries: dict[str, dict[str, Any]] = {}
+    for name, lines in listed.items():
+        section = f"repositories.{name}"
+        if not isinstance(lines, dict):
+            raise BadSettingsFile(f"Settings file {section} has to be a table, [{section}]")
+        for key in lines:
+            if key not in ENTRY_LINES:
+                raise BadSettingsFile(f"Settings file has no line {section}.{key}")
+        for key in ("project", "integration_branch"):
+            value = lines.get(key)
+            if not isinstance(value, str) or not value.strip():
+                raise BadSettingsFile(f"Settings file names no {section}.{key}")
+        entries[str(name)] = lines
+    if not entries:
+        raise BadSettingsFile("Settings file lists no repository under repositories")
+    return entries
+
+
+def _settings_section(data: dict[str, Any]) -> tuple[str, str, bool]:
+    """Return the settings repository's name, its branch, and whether inline lines are refused."""
+    lines = data.get("settings", {})
+    if not isinstance(lines, dict):
+        raise BadSettingsFile("Settings file settings has to be a section of lines")
+    for key in lines:
+        if key not in SETTINGS_LINES:
+            raise BadSettingsFile(f"Settings file has no line settings.{key}")
+    name = lines.get("repository")
+    if not isinstance(name, str) or not name.strip():
+        raise SettingMissing("Settings file names no settings.repository")
+    refuse = lines.get("refuse_full_copy", False)
+    if not isinstance(refuse, bool):
+        raise BadSettingsFile("Settings file settings.refuse_full_copy has to be true or false")
+    branch = lines.get("branch", "main")
+    if not isinstance(branch, str) or not branch.strip():
+        raise BadSettingsFile("Settings file settings.branch has to be a branch's name")
+    return name.strip(), branch.strip(), refuse
+
+
+def _local_placement(data: dict[str, Any]) -> None:
+    """Refuse a line of the local file outside its clones, manual, and certificate."""
+    for section, lines in data.items():
+        if section in ("clones", "manual"):
+            continue
+        keys = list(lines) if isinstance(lines, dict) else [""]
+        for line in keys:
+            if (section, line) == ("warehouse", "certificate"):
+                continue
+            if section in KNOWN:
+                raise BadSettingsFile(
+                    f"{section}.{line} belongs in {SETTINGS_FILE}, not {LOCAL_FILE}"
+                )
+            raise BadSettingsFile(f"{LOCAL_FILE} has no line {section}.{line}")
+
+
+def repository_placement(name: str, data: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return each line of a repository's file that is not one of its own, with its message.
+
+    Outcomes: an app line names settings.toml as its file; a line no file has is named as such;
+    a section that is no table is named; an empty list for a file of its own lines alone.
+    """
+    where = f"{REPOSITORY_FILE} of {name}"
+    found: list[tuple[str, str]] = []
+    for section, lines in data.items():
+        allowed = REPOSITORY_FILE_LINES.get(section, ())
+        if section in REPOSITORY_FILE_LINES and not isinstance(lines, dict):
+            found.append((section, f"{where}: {section} has to be a section of lines"))
+            continue
+        for line in list(lines) if isinstance(lines, dict) else [""]:
+            if allowed is None or (allowed and line in allowed):
+                continue
+            named = f"{section}.{line}"
+            if section in KNOWN:
+                found.append((named, f"{named} belongs in {SETTINGS_FILE}, not {where}"))
+            else:
+                found.append((named, f"{where} has no line {named}"))
+    return found
+
+
+def _repository_placement(name: str, data: dict[str, Any]) -> None:
+    """Refuse a line of a repository's file that is not one of its own, naming its file."""
+    found = repository_placement(name, data)
+    if found:
+        raise BadSettingsFile(found[0][1])
+
+
+def branch_policies(name: str, data: dict[str, Any], branch: str) -> dict[str, BranchPolicy]:
+    """Return a repository file's branch policies; raise BadSettingsFile for a bad one."""
+    return _branch_policies(name, data, branch)
+
+
+def _branch_policies(name: str, data: dict[str, Any], branch: str) -> dict[str, BranchPolicy]:
+    """Read a repository file's branch policies; refuse a policy missing a line or one needed."""
+    where = f"{REPOSITORY_FILE} of {name}"
+    found: dict[str, BranchPolicy] = {}
+    for pattern, lines in data.get("branch_policies", {}).items():
+        section = f"branch_policies.{pattern}"
+        if not isinstance(lines, dict):
+            raise BadSettingsFile(f"{where}: {section} has to be a table of the policy's lines")
+        for key in lines:
+            if key not in POLICY_LINES:
+                raise BadSettingsFile(f"{where} has no line {section}.{key}")
+        values: dict[str, Any] = {}
+        for key in POLICY_LINES:
+            value = lines.get(key)
+            if value is None:
+                raise BadSettingsFile(f"{where}: the policy of {pattern} has no line {key}")
+            listed = key in ("takes_from", "sends_to")
+            if listed and (
+                not isinstance(value, list) or not all(isinstance(v, str) for v in value)
+            ):
+                raise BadSettingsFile(
+                    f"{where}: {section}.{key} has to be a list of branches in square brackets"
+                )
+            if not listed and not isinstance(value, str):
+                raise BadSettingsFile(f"{where}: {section}.{key} has to be text in quotation marks")
+            if DRAFT in (value if listed else [value]):
+                raise BadSettingsFile(
+                    f"{where}: the policy of {pattern} still reads {DRAFT}; write its {key}"
+                )
+            values[key] = tuple(value) if listed else value.strip()
+        found[str(pattern)] = BranchPolicy(**values)
+    if not any(fnmatchcase(branch, p) or p == branch for p in found):
+        raise BadSettingsFile(
+            f"{where} has no policy for its integration branch {branch};"
+            f' add a table [branch_policies."{branch}"]'
+        )
+    own = data.get("repository", {})
+    scheme = data.get("branching", {})
+    releases = [
+        *([own["release_branch"]] if isinstance(own.get("release_branch"), str) else []),
+        *list(scheme.get("release_branches", [])),
+    ]
+    for release in releases:
+        if not any(p == release or fnmatchcase(release, p) for p in found):
+            raise BadSettingsFile(
+                f"{where} has no policy for its release branch {release};"
+                f' add a table [branch_policies."{release}"]'
+            )
+    others = [
+        p
+        for p in found
+        if not fnmatchcase(branch, p) and not any(p == r or fnmatchcase(r, p) for r in releases)
+    ]
+    if not others:
+        raise BadSettingsFile(
+            f"{where} has no policy for its feature branches;"
+            ' add a table such as [branch_policies."feature/*"]'
+        )
+    return found
+
+
+def _inline(entry: dict[str, Any]) -> dict[str, Any]:
+    """Return an entry's repository lines, the lines beyond its project and branch."""
+    return {k: v for k, v in entry.items() if k not in ("project", "integration_branch")}
+
+
+def joined(
+    app: dict[str, Any],
+    local: dict[str, Any],
+    files: dict[str, dict[str, Any] | None],
+    focus: str | None = None,
+) -> dict[str, Any]:
+    """Return the single-file tables the app's file, the local file, and repository files make.
+
+    Outcomes: each listed repository's table under code.repositories, with its integration
+    branch from the list, its lines from its file or else the list's inline lines, and its
+    clone from the local file; the focus repository's project, svd, requirements, and branch
+    pattern; the local file's manual and certificate; a default where the app names none.
+    """
+    entries = app["repositories"]
+    data = {k: dict(v) if isinstance(v, dict) else v for k, v in app.items()}
+    data.pop("settings", None)
+    data.pop("repositories", None)
+    code = data.setdefault("code", {})
+    clones = local.get("clones", {})
+    tables: dict[str, dict[str, Any]] = {}
+    for name, entry in entries.items():
+        table: dict[str, Any] = {"integration_branch": entry["integration_branch"]}
+        own = files.get(name)
+        if own is None:
+            for key, value in _inline(entry).items():
+                table[key] = value
+        else:
+            for key, value in own.get("repository", {}).items():
+                table[key] = value
+            for key in ("release_branches", "protected_branches"):
+                if key in own.get("branching", {}):
+                    table[key] = own["branching"][key]
+            if "runs" in own.get("atc", {}):
+                table["atc"] = own["atc"]["runs"]
+        if name in clones:
+            table["clone"] = clones[name]
+        tables[name] = table
+    code["repositories"] = tables
+    names = list(entries)
+    if len(names) > 1 and "default" not in code:
+        code["default"] = names[0]
+    chosen_name = next(
+        (n for n in names if focus and folded(n) == folded(focus)),
+        next((n for n in names if folded(n) == folded(code.get("default", names[0]))), names[0]),
+    )
+    data.setdefault("work_tracking", {})["project"] = entries[chosen_name]["project"]
+    own = files.get(chosen_name)
+    if own is not None:
+        svd = {**data.get("svd", {}), **own.get("svd", {})}
+        if svd:
+            data["svd"] = svd
+        if "requirements" in own.get("atc", {}):
+            data.setdefault("atc", {})["requirements"] = own["atc"]["requirements"]
+        pattern = own.get("branching", {}).get("work_item_in_branch")
+        if pattern is not None:
+            data["branching"] = {"work_item_in_branch": pattern}
+    if "manual" in local:
+        data["manual"] = local["manual"]
+    certificate = local.get("warehouse", {}).get("certificate")
+    if certificate is not None:
+        data.setdefault("warehouse", {})["certificate"] = certificate
+    return data
+
+
+def _flat(prefix: str, lines: Any) -> list[tuple[str, Any]]:
+    """Return a table's lines as dotted names with their values, tables within it opened."""
+    if not isinstance(lines, dict):
+        return [(prefix, lines)]
+    found: list[tuple[str, Any]] = []
+    for key, value in lines.items():
+        found += _flat(f"{prefix}.{key}" if prefix else str(key), value)
+    return found
+
+
+def _shown_value(value: Any) -> str:
+    """Return a value as a person reads it in a TOML file."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def shown_lines(
+    app: dict[str, Any], local: dict[str, Any], own: dict[str, Any] | None, name: str
+) -> tuple[ShownLine, ...]:
+    """Return the lines a repository's commands read, each with the file it came from.
+
+    Outcomes: the app's lines, less a default SVD line the repository's file replaces; the
+    repository's entry, its project and branch alone where it has a file; the file's lines
+    but its policies; the local file's clone of the repository, manual, and certificate.
+    """
+    own_lines = _flat("", {k: v for k, v in (own or {}).items() if k != "branch_policies"})
+    replaced = {line for line, _ in own_lines if line.startswith("svd.")}
+    rows = [
+        ShownLine(line, _shown_value(value), SETTINGS_FILE)
+        for line, value in _flat(
+            "", {k: v for k, v in app.items() if k not in ("repositories", "settings")}
+        )
+        if line not in replaced
+    ]
+    entry = app["repositories"][name]
+    kept = entry if own is None else {k: entry[k] for k in ("project", "integration_branch")}
+    rows += [
+        ShownLine(line, _shown_value(value), SETTINGS_FILE)
+        for line, value in _flat(f"repositories.{name}", kept)
+    ]
+    rows += [ShownLine(line, _shown_value(value), REPOSITORY_FILE) for line, value in own_lines]
+    near = {
+        k: v
+        for k, v in {
+            "clones": {name: local["clones"][name]} if name in local.get("clones", {}) else {},
+            "manual": local.get("manual", {}),
+            "warehouse": local.get("warehouse", {}),
+        }.items()
+        if v
+    }
+    rows += [ShownLine(line, _shown_value(value), LOCAL_FILE) for line, value in _flat("", near)]
+    return tuple(rows)
+
+
+def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Settings:
+    """Read the app's file, the local file, and each repository's file into joined Settings.
+
+    Outcomes: the joined settings with layout joined, their branch policies, and each line's
+    file; BadSettingsFile for a line in the wrong file, a read that failed, or inline lines
+    the app refuses; SettingMissing for a file with no settings repository.
+    """
+    path = folder / SETTINGS_FILE
+    if not path.is_file():
+        raise NoSettingsFile(f"No settings file: {path}")
+    app = _toml(path.read_bytes().decode("utf-8-sig"), path)
+    if not isinstance(app.get("repositories"), dict):
+        raise BadSettingsFile(f"{path} lists no repositories, so it is not the app's file")
+    _app_placement(app)
+    entries = _entries(app)
+    settings_repository, settings_branch, refuse = _settings_section(app)
+    local_path = folder / LOCAL_FILE
+    local = (
+        _toml(local_path.read_bytes().decode("utf-8-sig"), local_path)
+        if local_path.is_file()
+        else {}
+    )
+    _local_placement(local)
+    files: dict[str, dict[str, Any] | None] = {}
+    policies: dict[str, dict[str, BranchPolicy]] = {}
+    for name, entry in entries.items():
+        branch = entry["integration_branch"].strip()
+        try:
+            text = read(entry["project"].strip(), name, branch)
+        except Exception as error:
+            raise BadSettingsFile(f"{REPOSITORY_FILE} of {name} not read: {error}") from error
+        if text is None:
+            if refuse and _inline(entry):
+                raise BadSettingsFile(
+                    f"Repository {name} has no {REPOSITORY_FILE}, and the app refuses its lines"
+                    f" in {SETTINGS_FILE}; bring its {REPOSITORY_FILE} to {branch}"
+                )
+            files[name] = None
+            continue
+        own = _toml(text, Path(f"{name}/{REPOSITORY_FILE}"))
+        _repository_placement(name, own)
+        policies[name] = _branch_policies(name, own, branch)
+        files[name] = own
+    made = parse_data(joined(app, local, files, repository), path)
+    return replace(
+        made,
+        layout="joined",
+        settings_repository=settings_repository,
+        settings_branch=settings_branch,
+        refuse_full_copy=refuse,
+        branch_policies=policies,
+        shown={n: shown_lines(app, local, files[n], n) for n in entries},
+    ).as_code(repository)
+
+
+def layout_warning(found: Settings, environment: Mapping[str, str]) -> str | None:
+    """Return the warning a build on a single settings file shows, or None.
+
+    Outcomes: the warning where TF_BUILD is True and the layout is single; None outside a
+    build and for the joined layout.
+    """
+    if environment.get("TF_BUILD", "").lower() != "true" or found.layout != "single":
+        return None
+    return (
+        "Settings: this build reads a full copy of the settings file."
+        " Move it with cm settings split."
+    )
+
+
+def app_server(folder: Path) -> tuple[str, str] | None:
+    """Return the app's file's collection and token variable, or None for no app's file.
+
+    Outcomes: None with no settings file or a single settings file; SettingMissing for an
+    app's file that names no collection.
+    """
+    path = folder / SETTINGS_FILE
+    if not path.is_file():
+        return None
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+    if not is_app_file(text):
+        return None
+    tracking = _toml(text, path).get("work_tracking", {})
+    collection = tracking.get("collection") if isinstance(tracking, dict) else None
+    if not isinstance(collection, str) or not collection.strip():
+        raise SettingMissing("Settings file names no work_tracking.collection")
+    token = tracking.get("token_variable") or "CM_TOKEN"
+    return collection.strip(), str(token)
+
+
+def read_app(folder: Path) -> dict[str, Any]:
+    """Return the app's file's tables, checked for lines in the wrong file and for its list.
+
+    Outcomes: the tables; SettingMissing for a folder whose settings file is not the app's;
+    BadSettingsFile for a line that belongs in another file or an entry that cannot be used.
+    """
+    path = folder / SETTINGS_FILE
+    if not path.is_file():
+        raise NoSettingsFile(f"No settings file: {path}")
+    app = _toml(path.read_bytes().decode("utf-8-sig"), path)
+    if not isinstance(app.get("repositories"), dict):
+        raise SettingMissing(
+            f"{path} is not the app's settings file; it lists no repositories section"
+        )
+    _app_placement(app)
+    _entries(app)
+    _settings_section(app)
+    return app

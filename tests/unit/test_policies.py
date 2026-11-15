@@ -3,6 +3,7 @@
 from typing import Any
 
 from cmkit.pipeline import policies
+from cmkit.settings import Policies
 
 BRANCH = "DevMaster"
 
@@ -374,3 +375,57 @@ def test_a_required_reviewer_policy_that_counts_the_authors_vote_reads_different
             "creatorVoteCounts true on the server, false in the settings file",
         )
     ]
+
+
+def _reviewer_policy(group_id: str, ref: str = "refs/heads/main") -> dict[str, Any]:
+    return {
+        "id": 7,
+        "type": {"displayName": "Required reviewers"},
+        "isEnabled": True,
+        "isBlocking": True,
+        "settings": {
+            "requiredReviewerIds": [group_id],
+            "creatorVoteCounts": False,
+            "scope": [entry(ref, repo="s-1")],
+        },
+    }
+
+
+CM = {"g-1": "[CM-System]\\Configuration Management", "g-2": "[CM-System]\\Team Leads"}
+
+
+def test_the_settings_repository_reads_present_with_the_cm_group_as_reviewer() -> None:
+    rows = policies.settings_repository_rows(
+        "CM-Settings", "s-1", "main", [_reviewer_policy("g-1")], CM, Policies()
+    )
+    assert rows == [
+        policies.Result("CM-Settings", "Required reviewers Configuration Management", "present", "")
+    ]
+
+
+def test_the_settings_repository_reads_absent_without_the_cm_group() -> None:
+    rows = policies.settings_repository_rows(
+        "CM-Settings", "s-1", "main", [_reviewer_policy("g-2")], CM, Policies()
+    )
+    assert [r.result for r in rows] == ["absent"]
+
+
+def test_a_reviewer_policy_on_another_branch_does_not_count() -> None:
+    rows = policies.settings_repository_rows(
+        "CM-Settings", "s-1", "main", [_reviewer_policy("g-1", "refs/heads/other")], CM, Policies()
+    )
+    assert [r.result for r in rows] == ["absent"]
+
+
+def test_the_absent_cm_reviewer_of_the_settings_repository_is_added_with_write() -> None:
+    class CmWriter(Writer):
+        def group_id(self, project: str, group: str) -> str | None:
+            return "g-1" if group == "Configuration Management" else None
+
+    writer = CmWriter()
+    rows = policies.settings_repository_rows("CM-Settings", "s-1", "main", [], CM, Policies())
+    done = policies.add(
+        "CM-System", [policies.settings_reviewer(Policies())], rows, "s-1", "main", writer
+    )
+    assert [r.result for r in done] == ["added"]
+    assert writer.made[0]["settings"]["scope"][0]["repositoryId"] == "s-1"

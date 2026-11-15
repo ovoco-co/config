@@ -2,7 +2,8 @@
 
 import json
 import os
-from collections.abc import Mapping
+import subprocess
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -199,6 +200,7 @@ def run(
                     "row": beside[0],
                     "flagged": beside[1:],
                     "loads": loads,
+                    "settings": settings_evidence(settings, os.environ, describe),
                     "exit": code,
                 },
                 indent=2,
@@ -233,6 +235,40 @@ def run(
         on,
         scheme.kind_of(on) or "integration branch",
     )
+
+
+def describe(folder: Path) -> tuple[str | None, str | None]:
+    """Return the commit of the clone the folder is and the tag at it, each None where missing."""
+    if not (folder / ".git").exists():
+        return None, None
+
+    def git(*args: str) -> str | None:
+        done = subprocess.run(
+            ["git", "-C", str(folder), *args], capture_output=True, text=True, check=False
+        )
+        return done.stdout.strip() or None if done.returncode == 0 else None
+
+    return git("rev-parse", "HEAD"), git("describe", "--tags", "--exact-match")
+
+
+def settings_evidence(
+    settings: settings_module.Settings,
+    environment: Mapping[str, str],
+    described: Callable[[Path], tuple[str | None, str | None]],
+) -> dict[str, str]:
+    """Return the settings a gate run read: the layout, the commit and tag, and the build's values.
+
+    Outcomes: each value as found, and none for a commit, a tag, a definition version, or a
+    compliance stage tag that is missing.
+    """
+    commit, tag = described(settings.folder)
+    return {
+        "layout": settings.layout,
+        "commit": commit or "none",
+        "tag": tag or "none",
+        "definition_version": environment.get("BUILD_DEFINITIONVERSION") or "none",
+        "compliance_tag": environment.get("CM_COMPLIANCE_TAG") or "none",
+    }
 
 
 def build_variable(evidence: Path, environment: Mapping[str, str]) -> str | None:

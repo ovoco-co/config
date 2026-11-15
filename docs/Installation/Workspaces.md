@@ -285,6 +285,118 @@ The CM tables build and the records load each have a dry run. To see what they w
 
 Run both listings again after each page, until the next page is one you are not ready for.
 
+## Settings Repository
+
+Keep the app's settings in the settings repository, a repository of the project that the configuration management group owns. The workspace folder is then a clone of it, and each repository keeps its own lines in its own `cm-repository.toml`. The lead does this once, after the settings file is written. See Settings Files on [Settings File](../Reference/Settings-File.md).
+
+### Settings Split
+
+Split the settings file into the app's file, the local file, and a file for each repository. Run the dry run first, which shows each file and writes no file.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> settings split --dry-run
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> settings split --dry-run
+```
+
+The kit shows `settings.toml:`, `cm-local.toml:`, and `<repository>/cm-repository.toml:` for each repository, each with its lines. Last comes `Pull requests:`, with a line for the settings repository and a line for each repository. Run the command again without `--dry-run`.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> settings split
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> settings split
+```
+
+The kit shows `Wrote` and each file, under `output\settings-split` in the workspace folder. It leaves your `settings.toml` as it was. In the app's file, each repository keeps its lines in its table under `repositories` until its own file is on its integration branch.
+
+### Workspace Clone
+
+Make the settings repository on the server. Go to Repos, open the list of repositories, and choose New repository. Give it the name `<settings-repository>`. Then make the workspace folder a clone of it, with the app's file and an ignore file that leaves each other file of the workspace out. Keep a copy of the single file in the output folder.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+Copy-Item settings.toml output\settings-before-split.toml
+Copy-Item output\settings-split\settings.toml settings.toml -Force
+Copy-Item output\settings-split\cm-local.toml cm-local.toml -Force
+Set-Content -Path .gitignore -Encoding ascii -Value "/*`n!/settings.toml`n!/.gitignore"
+git init -b main
+git remote add origin <collection>/<project>/_git/<settings-repository>
+git add settings.toml .gitignore
+git commit -m "The app settings of the project's repositories"
+git push -u origin main
+git tag -a settings-1 -m "The first settings of the joined layout"
+git push origin settings-1
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+cp settings.toml output/settings-before-split.toml
+cp output/settings-split/settings.toml settings.toml
+cp output/settings-split/cm-local.toml cm-local.toml
+printf '/*\n!/settings.toml\n!/.gitignore\n' > .gitignore
+git init -b main
+git remote add origin <collection>/<project>/_git/<settings-repository>
+git add settings.toml .gitignore
+git commit -m "The app settings of the project's repositories"
+git push -u origin main
+git tag -a settings-1 -m "The first settings of the joined layout"
+git push origin settings-1
+```
+
+Git shows `* [new branch] main -> main`, then `* [new tag] settings-1 -> settings-1`. The store, the output folder, and `cm-local.toml` stay in the folder and out of the repository.
+
+### Settings Reviewer
+
+Make the configuration management group the required reviewer of the settings repository's `main` branch. Set the token first. See New Terminal.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> pipeline policies --write
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> pipeline policies --write
+```
+
+The last row reads `<settings-repository>  Required reviewers Configuration Management  added`. Run the command again without `--write`, and the row reads `present`. A pull request into the settings repository then waits for a member of the group to approve it.
+
+### Joined Settings Check
+
+Show the settings a repository's commands read, with the file each line came from. The kit reads each repository's file from the server, so set the token first. See New Terminal.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> settings show --repository <repository>
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> settings show --repository <repository>
+```
+
+The kit shows `Repository:`, then `Layout: joined`, then a row for each line with its value and its file. Last come the branch policies, or `Branch policies: none; the repository has no cm-repository.toml` for a repository that has not moved. Bring each repository's file in next. See Repository File on [Repositories](../Configuration/Repositories.md).
+
 ## Workspace Folder Choice
 
 Each kit looks for its workspace folder in this order, and uses the first it finds.

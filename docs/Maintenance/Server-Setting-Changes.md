@@ -174,9 +174,9 @@ The kit reads no pipeline variable. Change a variable on the server, under Pipel
 
 A change to a pipeline file comes in by a pull request. The `Gate step` row of `cm pipeline policies` reads `absent` or `continues on error` where that change took the gate out of the build.
 
-## Settings File Copies
+## Shared Settings
 
-Each repository has a copy of the settings file, which its builds read. After the lead's file changes, bring the same lines to each copy by a pull request. See Settings File Copy on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md). Fill the manual again where a `manual` line or a repository changed. See [Filled Manuals](../Installation/Filled-Manuals.md).
+The builds read the app's settings from the settings repository at the tag their pipeline file names. After the app's file changes, tag the settings repository, and move each repository's tag by a pull request. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md). Fill the manual again where a `manual` line or a repository changed. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ## Pull Request Audit
 

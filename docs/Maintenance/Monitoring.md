@@ -13,6 +13,7 @@ Watch the system for the signs that it is healthy, and act on the first sign tha
 | The build agent | The agent's service reads `Running`, and its row on the server reads Online | Build Agent |
 | The server's job agent | The service `TFSJobAgent` reads `Running` | Server Job Agent |
 | ATC's evidence store | Each run reads `intact`, and the store's drive has free space | Evidence Store |
+| Each repository's settings | `cm settings check` lists no fault, or each fault reads `expected` | Settings Audit |
 
 ## Scheduled Check
 
@@ -185,6 +186,40 @@ C                 429.23        523.66 FileSystem    C:\
 ```
 
 A full drive leaves a build no room to store its run. A copy onto it stops with `There is not enough space on the disk.` Ask your site for the free space it wants kept, and have the drive made larger before the store reaches it.
+
+## Settings Audit
+
+Check that each repository's own settings agree with the app's, where the workspace is a clone of the settings repository. Run it each week, and after a change to the app's file or to a repository's file. Set the token first. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> settings check
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> settings check
+```
+
+The kit shows `No fault: each repository's settings agree with the app's` and exits 0. Where it finds a fault, it shows a table with the columns `Repository`, `Fault`, `Line`, and `Detail`, and exits 1. The last line names the evidence file it wrote.
+
+| Fault | Cause | Fix |
+| --- | --- | --- |
+| `Old layout` | The repository keeps its lines in the app's `repositories` section | Move it. See Repository File on [Repositories](../Configuration/Repositories.md) |
+| `No file` | The repository has no `cm-repository.toml` on its integration branch and no lines in the app's file | Bring its file in. See Repository File on Repositories |
+| `Not checked` | The server did not give the repository's file, such as after a refused token | Read the detail, and run the audit again once the cause is put right |
+| `Wrong file` | A line is in a file it does not belong in | Move the line to the file the detail names |
+| `Bad file` | The repository's file cannot be read, or a branch policy lacks a line | Correct the file by a pull request |
+| `Unexpected repository` | A repository the app does not list has a `cm-repository.toml` | Add it to the app's `repositories` section, or delete its file |
+| `Fewer gates` | The repository's `atc_config.yaml` lacks a gate the app's `minimum_gates` line names | Add the gate to its `quality_gates` section. See Quality Gate Thresholds on [ATC](../Configuration/ATC.md) |
+| `Empty group` | A reviewer group has no person in it, its nested groups counted, so a pull request it must approve waits | Add a person to the group |
+| `Ambiguous group` | A reviewer group's name matches groups in more than one project | Name the group in full in the app's file, as `[<project>]\<group>` |
+| `Changed pipeline` | A build ran another revision of its pipeline, or another compliance stage tag, than the build before it on the same branch | Read the pipeline's history on the server, and check that the change was approved |
+| `Earlier tag` | The repository's pipeline file names an earlier tag of the settings repository than the newest | Move its tag. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md) |
+
+A fault the team agreed to keep for a time is listed in the app's file, under `settings`, with its reason, its approval, and its end day. The audit then shows it as `expected` until that day. See Settings Section on [Settings File](../Reference/Settings-File.md).
 
 ## Examples
 

@@ -209,6 +209,9 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-project>` | The `project` line of `atc_config.yaml`, the ATC configuration file | The pipeline engineer |
 | `<atc-team>` | The `team` line of `atc_config.yaml` | The pipeline engineer |
 | `<clone-folder>` | The folder of a clone of the repository | You, and the lead writes the lead's own in the settings file |
+| `<settings-repository>` | The repository of the app's settings, which the lead's workspace folder is a clone of | The configuration management lead |
+| `<settings-tag>` | A tag of the settings repository, which a pipeline file names so its builds read the settings of that tag, such as `settings-1` | The configuration management lead |
+| `<what-changed>` | A short sentence that says what changed | You |
 | `<bundle-file>` | The path of a bundle file | The command's output, or a message of the kit |
 | `<new-folder>` | A folder that does not exist | You |
 | `<deliverable>` | A deliverable's identifier, as the submissions sheet spells it | The data manager |

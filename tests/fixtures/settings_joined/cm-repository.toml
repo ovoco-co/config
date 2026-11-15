@@ -1,0 +1,40 @@
+[repository]
+build = "Data-Viewer build"
+approvers = ["Data-Viewer Leads"]
+area = "CM-System\\Data-Viewer"
+
+[branching]
+release_branches = ["release/*"]
+protected_branches = ["test"]
+
+[atc]
+runs = true
+requirements = "requirements"
+
+[svd]
+system = "Data Viewer"
+sections_folder = "svd"
+
+[branch_policies."Data-Viewer-Dev"]
+work = "Integration of finished features."
+changes = "By pull request with an approved change."
+owner = "Data-Viewer team lead"
+takes_from = ["feature/*"]
+sends_to = ["release/*"]
+retires = "When the product retires."
+
+[branch_policies."release/*"]
+work = "Fixes to one release."
+changes = "By pull request with an approved change."
+owner = "Data-Viewer team lead"
+takes_from = ["Data-Viewer-Dev"]
+sends_to = ["Data-Viewer-Dev"]
+retires = "When its release leaves service."
+
+[branch_policies."feature/*"]
+work = "One change."
+changes = "Any commit by its developer."
+owner = "The developer"
+takes_from = ["Data-Viewer-Dev"]
+sends_to = ["Data-Viewer-Dev"]
+retires = "When its pull request merges."

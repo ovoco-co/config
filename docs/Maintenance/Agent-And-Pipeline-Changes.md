@@ -67,29 +67,33 @@ The command prints no line. The next build's step `Install the kit from the whee
 
 ## Pipeline
 
-Change a pipeline after its settings, its pool, or its token change, and queue a build again once a cause is put right. Each pipeline reads its file and the settings file's copy from the repository, so a change to them comes in by a pull request, as a setup change. The pipeline engineer does this, with the configuration management lead for the settings file.
+Change a pipeline after its settings, its pool, or its token change, and queue a build again once a cause is put right. Each pipeline reads its file from the repository and the app's settings from the settings repository at a tag, so a change to them comes in by a pull request, as a setup change. The pipeline engineer does this, with the configuration management lead for the settings file.
 
-### Settings File Copy
+### Settings Tag
 
-A line that differs between the lead's settings file and the repository's copy gives the builds and the lead different results for one commit. After the lead's file changes, make a Feature and a branch named by its id copy the file to the top of the clone. Then delete each `clone` line, the `evidence_store` line, and the `manual` section, which name folders on the lead's computer. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). See Pipeline File on Pipelines.
+A change to the app's settings reaches a repository's builds when its pipeline file names the new tag. So one change cannot break each build at once. Bring the change to the settings repository by a pull request the configuration management group approves. Then tag the new commit, in the workspace folder, which is the settings repository's clone.
 
 PowerShell:
 
 ```powershell
-cd <clone-folder>
-Copy-Item <workspace-folder>\settings.toml .
-git diff settings.toml
+cd <workspace-folder>
+git pull
+git tag -a <settings-tag> -m "<what changed>"
+git push origin <settings-tag>
 ```
 
 Git Bash:
 
 ```bash
-cd <clone-folder>
-cp <workspace-folder>/settings.toml .
-git diff settings.toml
+cd <workspace-folder>
+git pull
+git tag -a <settings-tag> -m "<what changed>"
+git push origin <settings-tag>
 ```
 
-The diff shows the lines that changed. On Windows it first prints `warning: in the working copy of 'settings.toml', LF will be replaced by CRLF the next time Git touches it`, which changes no line of the comparison. Once those lines are out of it, commit the file, push the branch, and bring it in by a pull request, with `settings.toml` alone. See Pipeline File on Pipelines and Pull Request Pipeline on Pipelines.
+Git shows `* [new tag]` and the tag. In each repository, make a Feature and a branch named by its id. Change the `ref: refs/tags/` line of the pipeline file to the new tag, and bring it in by a pull request. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). The next build's evidence file names the tag under `settings`.
+
+A repository not yet moved keeps a copy of the settings file. Bring the changed lines to the copy by a pull request, without the paths of the lead's computer. See Settings Checkout on [Pipelines](../Configuration/Pipelines.md).
 
 ### Another Pool
 

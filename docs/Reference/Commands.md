@@ -254,6 +254,36 @@ It returns these exit codes.
 - Exit 2 when the id is missing from the store.
 
 
+## Settings
+
+### `cm settings split`
+
+It reads the single `settings.toml` of the workspace folder and writes the files of the joined layout under `output/settings-split`. They are the app's `settings.toml`, the lead's `cm-local.toml`, and a `<repository>/cm-repository.toml` for each repository. It leaves the workspace's own `settings.toml` as it was. Each repository file has a draft policy for the integration branch, each release branch item, and `feature/*`, which reads `<to be written by the team>`. The app's file keeps each repository's lines in its table under `repositories`, so a repository not yet moved keeps working. Last it lists the pull requests to make. With `--repository <repository>` it writes that repository's file alone. With `--dry-run` it shows each file and writes no file. A real run repeated writes the same files.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 2 when the workspace has no settings file, the file is the app's file already, or it names no repository of the name `--repository` gives.
+
+### `cm settings check`
+
+It audits each repository's settings against the app's file, where the workspace is a clone of the settings repository. It reads each listed repository's `cm-repository.toml` and `atc_config.yaml` from its integration branch on the server. It also reads each repository of the listed projects, the reviewer groups with their people, and the gate evidence of each repository's last two builds of its integration branch. It shows a row for each fault, and writes the faults to an evidence file. A fault the app's file lists under `known_differences` reads `expected` up to its end day and does not fail the audit. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
+
+It returns these exit codes.
+
+- Exit 0 when it finds no fault, or each fault reads `expected`.
+- Exit 1 when it finds a fault that does not read `expected`.
+- Exit 2 when the workspace's settings file is not the app's file, a known difference lacks a part, or the server cannot be read or refuses the token.
+
+### `cm settings show --repository <repository>`
+
+It shows the settings a command reads for the repository, a row for each line with its value and the file it came from: `settings.toml`, `cm-repository.toml`, or `cm-local.toml`. Then it lists the repository's branch policies. For a single settings file it shows `Layout: single file` and each line from `settings.toml`. With the app's file it reads the repository's `cm-repository.toml` from the server, so it needs the token.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 2 when the settings list no repository of that name, a file has a line in the wrong file, or the server cannot be read.
+
 ## Pipeline
 
 ### `cm pipeline gate`
@@ -333,6 +363,8 @@ It returns these exit codes.
 ### `cm pipeline template`
 
 It prints the pipeline definition for a Linux agent. With `--agent windows` it prints the form for a Windows agent. With `--media` it prints the media build's definition, which a release tag starts, with the release check before the place of the media steps.
+
+Where the workspace has the app's settings file, the definition checks out the settings repository at `<settings-tag>` beside the repository, reads the settings there, and brings the repository's decisions file to it. See Settings Checkout on [Pipelines](../Configuration/Pipelines.md).
 
 The definition's `trigger` names the integration branch. Where the workspace has a settings file whose branching scheme names release branches or protected branches for the repository, the `trigger` names each of those items too, so a merge into such a branch starts a build that runs the gate. `--repository <repository>` names the repository whose scheme is read. Without it the default repository's is.
 
