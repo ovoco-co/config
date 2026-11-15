@@ -35,19 +35,19 @@ def record(
         with store.connect(folder) as db:
             db.execute(
                 "INSERT OR REPLACE INTO control_change"
-                " (branch, controlled_from, decided_by, reason, recorded_at, plan)"
-                " VALUES (?,?,?,?,?,?)",
-                (settings.integration_branch, day, by, reason, at, plan or None),
+                " (repository, branch, controlled_from, decided_by, reason, recorded_at, plan)"
+                " VALUES (?,?,?,?,?,?,?)",
+                (*listing.line_of(settings), day, by, reason, at, plan or None),
             )
 
 
-def current(folder: Path, branch: str) -> dict[str, Any] | None:
+def current(folder: Path, line: listing.Line) -> dict[str, Any] | None:
     """Return the control change recorded for the branch, or None."""
     with store.connect(folder) as db:
         row = db.execute(
             "SELECT branch, controlled_from, decided_by, reason, recorded_at,"
-            " COALESCE(plan, 'not stated') FROM control_change WHERE branch = ?",
-            (branch,),
+            f" COALESCE(plan, 'not stated') FROM control_change WHERE {listing.ON_LINE}",
+            line,
         ).fetchone()
     return dict(zip(COLUMNS, row, strict=True)) if row else None
 
@@ -72,7 +72,8 @@ def record_commit(
     characters, a commit the store does not list on the branch, or a prefix that names more
     than one.
     """
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
+    branch = line.branch
     if len(commit) < 7:
         raise Refused(f"{commit} is shorter than seven characters; give the commit's id")
     with store.connect(folder) as db:
@@ -91,12 +92,13 @@ def record_commit(
     if not dry_run:
         with store.connect(folder) as db:
             db.execute(
-                "DELETE FROM control_commit WHERE branch = ? AND withdrawn_at IS NULL", (branch,)
+                f"DELETE FROM control_commit WHERE {listing.ON_LINE} AND withdrawn_at IS NULL", line
             )
             db.execute(
-                "INSERT OR REPLACE INTO control_commit (branch, commit_id, decided_by, reason,"
-                " recorded_at, kind, tag, audit, plan) VALUES (?,?,?,?,?,?,?,?,?)",
-                (branch, found[0], by, reason, at, kind, tag or None, audit or None, plan or None),
+                "INSERT OR REPLACE INTO control_commit (repository, branch, commit_id,"
+                " decided_by, reason, recorded_at, kind, tag, audit, plan)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (*line, found[0], by, reason, at, kind, tag or None, audit or None, plan or None),
             )
     return found[0]
 
@@ -115,30 +117,31 @@ def withdraw(
     the branch's converted commits deleted, so each commit reads as before that control,
     unless a dry run; Refused where the branch has none that stands.
     """
-    branch = settings.integration_branch
-    held = current_commit(folder, branch)
+    line = listing.line_of(settings)
+    branch = line.branch
+    held = current_commit(folder, line)
     if held is None:
         raise Refused(f"{branch} has no control commit or control release to withdraw")
     if not dry_run:
         with store.connect(folder) as db:
             db.execute(
                 "UPDATE control_commit SET withdrawn_by = ?, withdrawn_at = ?,"
-                " withdrawn_reason = ? WHERE branch = ? AND withdrawn_at IS NULL",
-                (by, at, reason, branch),
+                f" withdrawn_reason = ? WHERE {listing.ON_LINE} AND withdrawn_at IS NULL",
+                (by, at, reason, *line),
             )
-            db.execute("DELETE FROM converted_commit WHERE branch = ?", (branch,))
+            db.execute(f"DELETE FROM converted_commit WHERE {listing.ON_LINE}", line)
     return held
 
 
-def withdrawn(folder: Path, branch: str) -> list[dict[str, Any]]:
+def withdrawn(folder: Path, line: listing.Line) -> list[dict[str, Any]]:
     """Return the branch's withdrawn control commits, oldest withdrawal first."""
     with store.connect(folder) as db:
         try:
             rows = db.execute(
                 "SELECT commit_id, COALESCE(kind, 'converted'), COALESCE(tag, ''), withdrawn_by,"
-                " withdrawn_at, withdrawn_reason FROM control_commit WHERE branch = ?"
+                f" withdrawn_at, withdrawn_reason FROM control_commit WHERE {listing.ON_LINE}"
                 " AND withdrawn_at IS NOT NULL ORDER BY withdrawn_at, recorded_at",
-                (branch,),
+                line,
             ).fetchall()
         except sqlite3.OperationalError:
             return []
@@ -174,14 +177,14 @@ def record_tag(
     )
 
 
-def current_commit(folder: Path, branch: str) -> dict[str, Any] | None:
+def current_commit(folder: Path, line: listing.Line) -> dict[str, Any] | None:
     """Return the control commit that stands for the branch, or None."""
     with store.connect(folder) as db:
-        held = listing.control_commit(db, branch)
+        held = listing.control_commit(db, line)
     if held is None:
         return None
     return {
-        "Branch": branch,
+        "Branch": line.branch,
         "Commit": held["commit_id"],
         "Decided by": held["decided_by"],
         "Reason": held["reason"],

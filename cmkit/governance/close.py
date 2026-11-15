@@ -50,7 +50,7 @@ def close(
     a tag the store lacks, a finding open or overdue, or accepted findings with no
     classification given.
     """
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
     with store.connect(folder) as db:
         marked = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
     if marked is None:
@@ -108,9 +108,9 @@ def close(
         with store.connect(folder) as db:
             db.execute(
                 "INSERT OR REPLACE INTO closed_release"
-                " (branch, tag, commit_id, decided_by, reason, acceptance_id, recorded_at)"
-                " VALUES (?,?,?,?,?,?,?)",
-                (branch, tag, marked[0], by, reason, made, at),
+                " (repository, branch, tag, commit_id, decided_by, reason, acceptance_id,"
+                " recorded_at) VALUES (?,?,?,?,?,?,?,?)",
+                (*line, tag, marked[0], by, reason, made, at),
             )
     return Closed(tag, str(marked[0]), made)
 
@@ -119,42 +119,43 @@ def withdraw(
     settings: settings_module.Settings, folder: Path, tag: str, by: str, at: str, dry_run: bool
 ) -> None:
     """Mark a close withdrawn and keep it; Refused where the release is not closed."""
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
     with store.connect(folder) as db:
         held = db.execute(
-            "SELECT 1 FROM closed_release WHERE branch = ? AND tag = ? AND withdrawn_at IS NULL",
-            (branch, tag),
+            f"SELECT 1 FROM closed_release WHERE {listing.ON_LINE} AND tag = ?"
+            " AND withdrawn_at IS NULL",
+            (*line, tag),
         ).fetchone()
         if not held:
-            raise settle.Refused(f"Release {tag} is not closed on {branch}")
+            raise settle.Refused(f"Release {tag} is not closed on {line.branch}")
         if not dry_run:
             db.execute(
                 "UPDATE closed_release SET withdrawn_by = ?, withdrawn_at = ?"
-                " WHERE branch = ? AND tag = ?",
-                (by, at, branch, tag),
+                f" WHERE {listing.ON_LINE} AND tag = ?",
+                (by, at, *line, tag),
             )
 
 
-def newest(db: Any, branch: str) -> tuple[str, str] | None:
+def newest(db: Any, line: listing.Line) -> tuple[str, str] | None:
     """Return the tag and commit of the branch's newest close not withdrawn, or None."""
     try:
         found = db.execute(
-            "SELECT tag, commit_id FROM closed_release WHERE branch = ? AND withdrawn_at IS NULL"
-            " ORDER BY recorded_at DESC, tag DESC LIMIT 1",
-            (branch,),
+            f"SELECT tag, commit_id FROM closed_release WHERE {listing.ON_LINE}"
+            " AND withdrawn_at IS NULL ORDER BY recorded_at DESC, tag DESC LIMIT 1",
+            line,
         ).fetchone()
     except sqlite3.OperationalError:
         return None
     return (str(found[0]), str(found[1])) if found else None
 
 
-def records(db: Any, branch: str) -> list[dict[str, Any]]:
+def records(db: Any, line: listing.Line) -> list[dict[str, Any]]:
     """Return the branch's closes, withdrawn ones too, oldest first."""
     try:
         found = db.execute(
-            f"SELECT {', '.join(COLUMNS)} FROM closed_release WHERE branch = ?"
+            f"SELECT {', '.join(COLUMNS)} FROM closed_release WHERE {listing.ON_LINE}"
             " ORDER BY recorded_at, tag",
-            (branch,),
+            line,
         ).fetchall()
     except sqlite3.OperationalError:
         return []
@@ -182,7 +183,7 @@ def fault(
     Outcomes: its commit is not on the branch in the store; its tag marks another commit on the
     server, where a reader is given; blank otherwise, and with no close.
     """
-    held = newest(db, branch)
+    held = newest(db, listing.Line(repository, branch))
     if held is None:
         return ""
     tag, commit = held

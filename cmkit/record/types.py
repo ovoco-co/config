@@ -199,6 +199,21 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
+        name="managed_repository",
+        description=(
+            "A repository the app's settings list, with its project and integration branch, as"
+            " the newest code load read them. A report reads a record's project through it."
+        ),
+        loader="code",
+        key=("name",),
+        fields=(
+            Field("name", "text", "The repository's name, as the settings spell it. The key."),
+            Field("project", "text", "The project the repository is in on the server."),
+            Field("integration_branch", "text", "The repository's integration branch."),
+            Field("loaded_at", "text", "When the code load read it."),
+        ),
+    ),
+    RecordType(
         name="pull_request",
         description=(
             "One pull request into a repository's integration branch, with its status and"
@@ -815,8 +830,16 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         name="control_change",
         description="The day from which the rule governs a branch, and who decided it.",
         loader="governance",
-        key=("branch",),
+        key=(
+            "repository",
+            "branch",
+        ),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field("branch", "text", "The integration branch. The key."),
             Field(
                 "controlled_from", "text", "The first day the rule governs commits on the branch."
@@ -836,8 +859,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             " withdrawn one stays as a row of its own."
         ),
         loader="governance",
-        key=("branch", "recorded_at"),
+        key=("repository", "branch", "recorded_at"),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field("branch", "text", "The integration branch. With `recorded_at`, the key."),
             Field("commit_id", "text", "The control commit's whole id."),
             Field("decided_by", "text", "Who decided the commit."),
@@ -864,8 +892,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             " commit. It reads converted in the branch list."
         ),
         loader="code",
-        key=("branch", "commit_id"),
+        key=("repository", "branch", "commit_id"),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field("branch", "text", "The integration branch. It and `commit_id` are the key."),
             Field("commit_id", "text", "The converted commit's whole id."),
         ),
@@ -877,8 +910,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             " earlier kit accepted on its own."
         ),
         loader="governance",
-        key=("branch", "commit_id", "acceptance_id"),
+        key=("repository", "branch", "commit_id", "acceptance_id"),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field(
                 "branch",
                 "text",
@@ -910,8 +948,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             " internal baseline, so the gate judges only the commits after it."
         ),
         loader="governance",
-        key=("branch", "tag"),
+        key=("repository", "branch", "tag"),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field("branch", "text", "The integration branch. With `tag`, the key."),
             Field("tag", "text", "The release's tag."),
             Field("commit_id", "text", "The commit the tag marked when the release was closed."),
@@ -934,8 +977,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             " that commit. Where its own status does not pass, it reads closed in the branch list."
         ),
         loader="code",
-        key=("branch", "commit_id"),
+        key=("repository", "branch", "commit_id"),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field("branch", "text", "The integration branch. With `commit_id`, the key."),
             Field("commit_id", "text", "The commit's whole id."),
         ),
@@ -947,8 +995,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             " first time after that it read the commit as passing."
         ),
         loader="governance",
-        key=("branch", "commit_id"),
+        key=("repository", "branch", "commit_id"),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field("branch", "text", "The integration branch. With `commit_id`, the key."),
             Field("commit_id", "text", "The commit, as the branch list prints it."),
             Field("first_flagged_at", "text", "When it was first judged flagged."),
@@ -983,8 +1036,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             " commits, or a period in which the gate reports and does not stop."
         ),
         loader="governance",
-        key=("branch", "acceptance_id"),
+        key=("repository", "branch", "acceptance_id"),
         fields=(
+            Field(
+                "repository",
+                "text",
+                "The repository whose integration branch it is. The key starts with it.",
+            ),
             Field("branch", "text", "The integration branch. With `acceptance_id`, the key."),
             Field("acceptance_id", "text", "`A-` and a number, unique in the workspace."),
             Field("classification", "text", "`minor` or `major`."),

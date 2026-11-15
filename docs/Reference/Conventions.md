@@ -35,7 +35,7 @@ Capital letters matter in a branch's name, as they do in Git.
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
-| Integration branch | The branch a repository's pull requests complete into. Its name is one no other repository's integration branch has, since the store keeps a branch's decisions under the branch's name | `code.repositories.<repository>.integration_branch`. With one repository and no table, `code.integration_branch` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
+| Integration branch | The branch a repository's pull requests complete into. The store keeps a branch's decisions under the repository and the branch's name | `code.repositories.<repository>.integration_branch`. With one repository and no table, `code.integration_branch` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
 | One release branch | A branch's name, such as `main` | `code.repositories.<repository>.release_branch`. With one repository and no table, `code.release_branch` | Branching Scheme on [Repositories](../Configuration/Repositories.md) |
 | Several release branches | A list. An item is a branch's name, or a name that ends in `*`, which fits each branch whose name starts with the text before it | `branching.release_branches`, or `code.repositories.<repository>.release_branches` for one repository. A table with this line and `release_branch` is refused | Branching Scheme on [Repositories](../Configuration/Repositories.md) |
 | Release branch of a version | A branch in one folder, as in `release/<version>`, which the item `release/*` fits | The same lines | Branching Scheme on [Repositories](../Configuration/Repositories.md) |

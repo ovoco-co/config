@@ -142,7 +142,7 @@ def run(
         )
     code = 0 if row["Status"] in listing.PASSING and not flagged and not closed_fault else 1
     today = today or _now()[:10]
-    period = acceptance.period(folder, branch)
+    period = acceptance.period(folder, listing.line_of(settings))
     reported = ended = ""
     if code == 1 and period and today <= period[1] and not stop and not closed_fault:
         code, reported = 0, f"{period[0]} until {period[1]}"
@@ -152,7 +152,7 @@ def run(
     beside = listing.beside(settings, folder, [row, *flagged])
     ran_at = _now()
     with store.connect(folder) as db:
-        measures.note(db, branch, own_rows, ran_at)
+        measures.note(db, listing.line_of(settings), own_rows, ran_at)
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
@@ -215,7 +215,10 @@ def run(
         "\n".join(
             [
                 applied.file,
-                *(f"  {part}: {text}" for part, text in policy.lines(folder, branch, today)),
+                *(
+                    f"  {part}: {text}"
+                    for part, text in policy.lines(folder, listing.line_of(settings), today)
+                ),
             ]
         )
         if applied

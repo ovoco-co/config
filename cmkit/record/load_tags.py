@@ -182,20 +182,25 @@ def load(
     from the server is named and taken out of the store; a tag name two repositories have is
     refused before the load writes anything.
     """
-    _, project = settings.require_work_tracking()
+    _, default = settings.require_work_tracking()
     settings.require_repository()
     started = _now()
     read = []
     owners: dict[str, str] = {}
     marks: dict[str, str] = {}
+
+    def where(name: str) -> str:
+        return name if len(settings.projects()) < 2 else f"{name} of {settings.project_of(name)}"
+
     for repository, _ in settings.repositories():
+        project = settings.project_of(repository) or default
         repository_id, _ = reader.repository(project, repository)
         refs = reader.tags(project, repository_id)
         for ref in refs:
             name = str(ref.get("name", "")).removeprefix(PREFIX)
             if name in owners:
                 raise Failure(
-                    f"The tag {name} is in {owners[name]} and in {repository};"
+                    f"The tag {name} is in {where(owners[name])} and in {where(repository)};"
                     " give the tag a name no other repository has"
                 )
             owners[name] = repository
@@ -227,6 +232,7 @@ def load(
         tags = commits = 0
         for repository, repository_id, refs in read:
             clone = _clone(settings.as_code(repository))
+            project = settings.project_of(repository) or default
             added, reached = _write(
                 db, reader, project, repository, repository_id, refs, result, clone
             )

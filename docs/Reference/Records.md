@@ -75,6 +75,17 @@ Table `commit`. One commit on a repository's integration branch, as the version 
 | `parents` | text | The parent commit ids, comma separated. |
 | `message` | text | The commit's message, for a person. The rule does not read it. |
 
+## Managed Repository
+
+Table `managed_repository`. A repository the app's settings list, with its project and integration branch, as the newest code load read them. A report reads a record's project through it. Owned by Record and written by the code loader. Its key is `name`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | text | The repository's name, as the settings spell it. The key. |
+| `project` | text | The project the repository is in on the server. |
+| `integration_branch` | text | The repository's integration branch. |
+| `loaded_at` | text | When the code load read it. |
+
 ## Pull Request
 
 Table `pull_request`. One pull request into a repository's integration branch, with its status and completion. Owned by Record and written by the code loader. Its key is `id`.
@@ -537,10 +548,11 @@ Table `design_finding`. One finding of a release's database design audit or desi
 
 ## Control Change
 
-Table `control_change`. The day from which the rule governs a branch, and who decided it. Owned by Governance and written by the governance loader. Its key is `branch`.
+Table `control_change`. The day from which the rule governs a branch, and who decided it. Owned by Governance and written by the governance loader. Its key is `repository` with `branch`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. The key. |
 | `controlled_from` | text | The first day the rule governs commits on the branch. |
 | `decided_by` | text | Who decided the day. |
@@ -550,10 +562,11 @@ Table `control_change`. The day from which the rule governs a branch, and who de
 
 ## Control Commit
 
-Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. A branch has one that stands, and a withdrawn one stays as a row of its own. Owned by Governance and written by the governance loader. Its key is `branch` with `recorded_at`.
+Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. A branch has one that stands, and a withdrawn one stays as a row of its own. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `recorded_at`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. With `recorded_at`, the key. |
 | `commit_id` | text | The control commit's whole id. |
 | `decided_by` | text | Who decided the commit. |
@@ -569,19 +582,21 @@ Table `control_commit`. The commit from which the rule governs the branch, and w
 
 ## Converted Commit
 
-Table `converted_commit`. A commit the branch's control commit reaches, from the server's history of that commit. It reads converted in the branch list. Owned by Record and written by the code loader. Its key is `branch` with `commit_id`.
+Table `converted_commit`. A commit the branch's control commit reaches, from the server's history of that commit. It reads converted in the branch list. Owned by Record and written by the code loader. Its key is `repository` with `branch` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. It and `commit_id` are the key. |
 | `commit_id` | text | The converted commit's whole id. |
 
 ## Commit Acceptance
 
-Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that an earlier kit accepted on its own. Owned by Governance and written by the governance loader. Its key is `branch` with `commit_id` with `acceptance_id`.
+Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that an earlier kit accepted on its own. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `commit_id` with `acceptance_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. With `commit_id` and `acceptance_id`, the key. |
 | `commit_id` | text | The commit's id. |
 | `accepted_by` | text | Who approved the acceptance, or who accepted the commit. |
@@ -594,10 +609,11 @@ Table `commit_acceptance`. A flagged commit on the integration branch that an ac
 
 ## Closed Release
 
-Table `closed_release`. A release of the integration branch whose audit is decided, closed as the team's internal baseline, so the gate judges only the commits after it. Owned by Governance and written by the governance loader. Its key is `branch` with `tag`.
+Table `closed_release`. A release of the integration branch whose audit is decided, closed as the team's internal baseline, so the gate judges only the commits after it. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `tag`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. With `tag`, the key. |
 | `tag` | text | The release's tag. |
 | `commit_id` | text | The commit the tag marked when the release was closed. |
@@ -610,19 +626,21 @@ Table `closed_release`. A release of the integration branch whose audit is decid
 
 ## Closed Commit
 
-Table `closed_commit`. A commit the newest closed release's commit reaches, from the server's history of that commit. Where its own status does not pass, it reads closed in the branch list. Owned by Record and written by the code loader. Its key is `branch` with `commit_id`.
+Table `closed_commit`. A commit the newest closed release's commit reaches, from the server's history of that commit. Where its own status does not pass, it reads closed in the branch list. Owned by Record and written by the code loader. Its key is `repository` with `branch` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. With `commit_id`, the key. |
 | `commit_id` | text | The commit's whole id. |
 
 ## Commit Flag
 
-Table `commit_flag`. The first time the kit judged a commit of the integration branch flagged, and the first time after that it read the commit as passing. Owned by Governance and written by the governance loader. Its key is `branch` with `commit_id`.
+Table `commit_flag`. The first time the kit judged a commit of the integration branch flagged, and the first time after that it read the commit as passing. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. With `commit_id`, the key. |
 | `commit_id` | text | The commit, as the branch list prints it. |
 | `first_flagged_at` | text | When it was first judged flagged. |
@@ -643,10 +661,11 @@ Table `gate_step`. The newest reading of the gate step in the pipeline a reposit
 
 ## Acceptance
 
-Table `acceptance`. A person's acceptance of a departure from the rule on the integration branch: flagged commits, or a period in which the gate reports and does not stop. Owned by Governance and written by the governance loader. Its key is `branch` with `acceptance_id`.
+Table `acceptance`. A person's acceptance of a departure from the rule on the integration branch: flagged commits, or a period in which the gate reports and does not stop. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `acceptance_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `repository` | text | The repository whose integration branch it is. The key starts with it. |
 | `branch` | text | The integration branch. With `acceptance_id`, the key. |
 | `acceptance_id` | text | `A-` and a number, unique in the workspace. |
 | `classification` | text | `minor` or `major`. |

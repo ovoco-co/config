@@ -209,7 +209,9 @@ def controls(
     if day is None and (by or reason):
         raise Failure("Give the day before --by and --reason")
     if day is None:
-        found = _guard(settings, lambda: policy.lines(settings.folder, branch, now()[:10]))
+        found = _guard(
+            settings, lambda: policy.lines(settings.folder, listing.line_of(settings), now()[:10])
+        )
         if as_json:
             return 0, json.dumps(dict(found), indent=2)
         return 0, "\n".join(
@@ -222,7 +224,9 @@ def controls(
         lambda: control.record(settings, settings.folder, day, by, reason, now(), dry_run, plan),
     )
     line = f"{branch} is controlled from {day}, decided by {by}"
-    standing = _guard(settings, lambda: control.current_commit(settings.folder, branch))
+    standing = _guard(
+        settings, lambda: control.current_commit(settings.folder, listing.line_of(settings))
+    )
     stays = (
         [
             f"{branch} stays controlled from commit {str(standing['Commit'])[:8]}, which"
@@ -246,7 +250,7 @@ def _withdrawn_control(
     gone = _guard(
         settings, lambda: control.withdraw(settings, settings.folder, by, reason, now(), dry_run)
     )
-    day = _guard(settings, lambda: control.current(settings.folder, branch))
+    day = _guard(settings, lambda: control.current(settings.folder, listing.line_of(settings)))
     short = str(gone["Commit"])[:8]
     what = (
         f"control release {gone['Tag']}, commit {short},"

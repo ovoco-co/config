@@ -51,8 +51,9 @@ def _merges(db: Any, settings: settings_module.Settings) -> dict[str, str]:
         str(merge): str(closed)
         for merge, closed in db.execute(
             "SELECT merge_commit, closed_at FROM pull_request WHERE status = 'completed'"
-            " AND target_branch = ? AND merge_commit IS NOT NULL",
-            (settings.integration_branch,),
+            " AND target_branch = ? AND merge_commit IS NOT NULL"
+            " AND (repository IS NULL OR repository = ? COLLATE NOCASE)",
+            (settings.integration_branch, settings.repository),
         )
     }
 

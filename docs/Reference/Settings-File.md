@@ -40,7 +40,7 @@ integration_branch = "<integration-branch>"
 | `integration_branch` | The branch the kit reads the repository's `cm-repository.toml` from, and the branch pull requests complete into | Required |
 | `release_branch`, `release_branches`, `protected_branches`, `build`, `approvers`, `atc`, `area` | The repository's own lines. See Code Repositories Section. A repository keeps them here until its `cm-repository.toml` is on its integration branch. Where the server has the file, the kit reads the file's lines | None |
 
-The project of the repository a command reads is the `work_tracking` section's project. The first repository listed is the default, unless the `code` section's `default` line names another.
+A command reads a repository in the project its table names. A repository of any project on the server may be listed. The first repository listed is the default, unless the `code` section's `default` line names another.
 
 ### Settings Section
 
@@ -58,9 +58,32 @@ known_differences = [
 | --- | --- | --- |
 | `repository` | The settings repository's name on the server | Required |
 | `branch` | The settings repository's integration branch. `cm pipeline policies` reads its required reviewer there | `main` |
+| `project` | The settings repository's project on the server. `cm pipeline policies` checks the settings repository in that project's run | The default repository's project |
 | `refuse_full_copy` | `true` to refuse a repository that keeps its lines in the `repositories` section. The kit then names the repository and the file to bring to its integration branch | `false` |
 | `comment_limit` | The most comments one run of `cm pipeline link` posts on a pull request. One more comment gives the count it left out | `20` |
 | `known_differences` | A list of tables, one for each fault of `cm settings check` the team agreed to keep for a time. Each table has `repository`, `line`, `reason`, `approval`, and `ends`, a day written `YYYY-MM-DD`. The audit shows the fault as `expected` up to and including that day. The kit refuses a table with a part missing | None |
+
+### Projects Section
+
+The section name is `projects`. It has a table for a project whose process or rules differ from the app's, under the project's name. A project table takes any line of the app's sections that this page lists, such as the project's reviewer groups, its increments, and its change request intake.
+
+```toml
+[[projects."<other-project>".policies.required_reviewers]]
+group = "[<other-project>]\\<group>"
+
+[projects."<other-project>".work_tracking.increments]
+"<increment>" = "<increment-iteration-path>"
+
+[projects."<other-project>".intake]
+export_type = "<export-type>"
+
+[projects."<other-project>".atc]
+requirement_field = "<requirement-field>"
+```
+
+A command that reads a repository of the project takes the table's lines over the app's. A line replaces the app's line whole, so a list such as `required_reviewers`, or a section's line such as `release.types`, gives each item the project needs. `cm pipeline policies` checks each project's repositories against that project's lines.
+
+A project table takes no line of the `workspace`, `settings`, `repositories`, `warehouse`, or `output` section, and neither `work_tracking.collection` nor `work_tracking.token_variable`. The app's server, store, and warehouse serve each project. The kit refuses such a line, a repository's or the local file's line, and a table for a project no listed repository is in, and names each. The section is in the app's file alone.
 
 ### Repository File
 
@@ -126,6 +149,7 @@ The kit refuses a line in the wrong file. The message names the line, such as `a
 | A line's name, then `belongs in cm-local.toml, not settings.toml` | A line of the lead's computer is in the app's file | Move it to `cm-local.toml` |
 | A line's name, then `belongs in settings.toml, not cm-repository.toml of` and the repository | An app line, such as a reviewer group, is in a repository's file | Ask the lead to change the app's file |
 | A line's name, then `belongs in settings.toml, not cm-local.toml` | An app line is in the local file | Move it to the app's file |
+| `projects.<project> belongs in settings.toml, not cm-repository.toml of` and the repository | A project table is in a repository's file | Ask the lead to move it to the app's file |
 | `cm-repository.toml of <repository> not read:`, then a reason | The server refused the token or did not answer | Check the token and the server |
 
 ## Workspace Section
@@ -245,7 +269,7 @@ build = "<pipeline>"
 | `atc` | `false` for a repository that runs no ATC. Its pull requests then read `none` in the unit test audit's `ATC` column with no finding, and its release status reads `not used` | `true` |
 | `area` | The area path of the repository's work, as a work item's Area field shows it, the project's name then each level after a backslash. Write it in single quotation marks, as in `area = '<area-path>'`. With `--iteration`, `cm release audit` names a planned change that no release of the repository delivers only where it is of that area or an area under it. `cm release problems` declares the problems of that area where `--area` is left out | None. Without the line, the audit names such a change of any area, and the declaration has the whole project's problems |
 
-Give each repository an integration branch with a name of its own, and name each repository once. The kit treats two names that differ only in capital letters as one repository, where the letters that differ are A to Z. So `History` and `history` are one repository, and `ärger` and `Ärger` are two. The kit refuses a settings file that names a branch or a repository twice, and the message names it.
+Name each repository once. Two repositories may have integration branches of the same name, since the store keeps a branch's decisions under its repository. The kit treats two names that differ only in capital letters as one repository, where the letters that differ are A to Z. So `History` and `history` are one repository, and `ärger` and `Ärger` are two. The kit refuses a settings file that names a repository twice, and the message names it.
 
 ### Earlier Form
 
@@ -293,7 +317,7 @@ The table lists the commands that read commits, pull requests, or tags, with the
 
 ### Decisions For Each Repository
 
-The store keeps the governance decisions of a branch under the branch's name alone, with no repository. The converted commits the code load keeps from a control commit are kept the same way. Each integration branch has a name of its own, so each repository's records stay apart.
+The store keeps the governance decisions of a branch under its repository and the branch's name. The converted and closed commits the code load keeps are kept the same way. So two repositories whose integration branches have one name keep their decisions apart.
 
 The governance commands write the decisions for the default repository's integration branch, or with `--repository <repository>` for that repository's. `cm governance decisions` writes the default repository's file as `output/decisions/decisions.json`, and each other repository's under a folder of its name, `output/decisions/<repository>`. A repository's builds read its decisions from the file in its own clone. See Decisions File on [Governance](../User-Guide/Governance.md). Without them, the branch list and the release audit judge each commit of that repository by the rule alone. A commit no approved change brought reads a status that does not pass. See Branch List on [Reports](Reports.md).
 

@@ -10,8 +10,8 @@ from cmkit.record import store
 NONE = "none"
 
 
-def _control(db: Any, branch: str) -> str:
-    held = listing.control_commit(db, branch)
+def _control(db: Any, line: listing.Line) -> str:
+    held = listing.control_commit(db, line)
     if held:
         commit, by, kind, tag, audit, plan = (
             held[k] for k in ("commit_id", "decided_by", "kind", "tag", "audit", "plan")
@@ -23,36 +23,36 @@ def _control(db: Any, branch: str) -> str:
         )
         return f"{point}, decided by {by}; plan {plan or 'not stated'}"
     day = db.execute(
-        "SELECT controlled_from, decided_by, plan FROM control_change WHERE branch = ?",
-        (branch,),
+        f"SELECT controlled_from, decided_by, plan FROM control_change WHERE {listing.ON_LINE}",
+        line,
     ).fetchone()
     if day:
         return f"from {day[0]}, decided by {day[1]}; plan {day[2] or 'not stated'}"
     return NONE
 
 
-def lines(folder: Path, branch: str, today: str) -> list[tuple[str, str]]:
+def lines(folder: Path, line: listing.Line, today: str) -> list[tuple[str, str]]:
     """Return the control point, the report period, the newest close, and the acceptances.
 
     Outcomes: each part reads none where it has no decision; a report period past its end day
     reads ended; a last part, Withdrawn control, where the branch has a withdrawn control
     commit or control release.
     """
-    period = acceptance.period(folder, branch)
+    period = acceptance.period(folder, line)
     in_effect = [
         r["acceptance_id"]
-        for r in acceptance.records(folder, branch)
+        for r in acceptance.records(folder, line)
         if r["effectivity"] == acceptance.COMMITS
         and r["disposition"] in acceptance.IN_EFFECT
         and not r["withdrawn_at"]
     ]
     with store.connect(folder) as db:
-        point = _control(db, branch)
-        closed = close.newest(db, branch)
+        point = _control(db, line)
+        closed = close.newest(db, line)
         earlier = db.execute(
-            "SELECT COUNT(*) FROM commit_acceptance WHERE branch = ?"
+            f"SELECT COUNT(*) FROM commit_acceptance WHERE {listing.ON_LINE}"
             " AND COALESCE(acceptance_id, '') = '' AND withdrawn_at IS NULL",
-            (branch,),
+            line,
         ).fetchone()[0]
     reporting = (
         f"{period[0]} {'until' if today <= period[1] else 'ended'} {period[1]}" if period else NONE
@@ -64,7 +64,7 @@ def lines(folder: Path, branch: str, today: str) -> list[tuple[str, str]]:
         (f"release {w['Tag']}, " if w["Kind"] == control.AUDITED else "")
         + f"commit {w['Commit'][:8]}, {w['Kind']}, withdrawn by {w['Withdrawn by']}"
         f" on {w['Withdrawn at'][:10]}: {w['Reason']}"
-        for w in control.withdrawn(folder, branch)
+        for w in control.withdrawn(folder, line)
     )
     return [
         ("Control", point),

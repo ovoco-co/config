@@ -264,10 +264,12 @@ class Settings:
     layout: str = "single"
     settings_repository: str = ""
     settings_branch: str = "main"
+    settings_project: str = ""
     comment_limit: int = 20
     refuse_full_copy: bool = False
     branch_policies: dict[str, dict[str, "BranchPolicy"]] = field(default_factory=dict)
     shown: dict[str, tuple["ShownLine", ...]] = field(default_factory=dict)
+    repository_projects: dict[str, str] = field(default_factory=dict)
 
     @property
     def change_type_field(self) -> str:
@@ -286,6 +288,38 @@ class Settings:
         """Return each repository with its integration branch, the code section's first."""
         main = [(self.repository, self.integration_branch)] if self.repository else []
         return [*main, *self.more_repositories.items()]
+
+    def project_of(self, repository: str) -> str | None:
+        """Return the project a repository is in: its entry's in the app's list, else the one."""
+        wanted = folded(repository)
+        return next(
+            (p for r, p in self.repository_projects.items() if folded(r) == wanted), self.project
+        )
+
+    def projects(self) -> list[str]:
+        """Return each project the repositories are in, in the order of the app's list."""
+        listed = list(dict.fromkeys(self.repository_projects.values()))
+        return listed or ([self.project] if self.project else [])
+
+    def repositories_in(self, project: str) -> list[str]:
+        """Return the repositories of one project, in the order of the settings."""
+        return [r for r, _ in self.repositories() if self.project_of(r) == project]
+
+    def within(self, project: str) -> "Settings":
+        """Return the settings of one project's repositories, the first in the code's place.
+
+        Outcomes: SettingMissing where no repository of the settings is in the project.
+        """
+        names = self.repositories_in(project)
+        if not names:
+            raise SettingMissing(f"No repository the settings list is in the project {project}")
+        focus = self.as_code(names[0])
+        return replace(
+            focus,
+            project=project,
+            more_repositories={r: b for r, b in focus.more_repositories.items() if r in names},
+            repository_projects={r: p for r, p in self.repository_projects.items() if r in names},
+        )
 
     def branch_of(self, repository: str) -> str | None:
         """Return a repository's integration branch, its name matched as the store matches it.
@@ -603,18 +637,15 @@ def folded(name: str) -> str:
 
 
 def unique(repository: str, branch: str, more: dict[str, str]) -> dict[str, str]:
-    """Return the other code repositories, refusing a repository or a branch named twice."""
+    """Return the other code repositories, refusing a repository named twice.
+
+    Outcomes: two repositories may have integration branches of one name, since the records of
+    a branch's decisions are kept under its repository.
+    """
     names = [repository, *more]
     for index, named in enumerate(names):
         if folded(named) in {folded(n) for n in names[:index]}:
             raise BadSettingsFile(f"Settings file names the repository {named} twice")
-    branches = [branch, *more.values()]
-    for index, named in enumerate(branches):
-        if named in branches[:index]:
-            raise BadSettingsFile(
-                f"Settings file names the integration branch {named} twice;"
-                " give each repository a branch of its own"
-            )
     return more
 
 
@@ -1388,7 +1419,14 @@ ENTRY_LINES = (
     "atc",
     "area",
 )
-SETTINGS_LINES = ("repository", "branch", "refuse_full_copy", "known_differences", "comment_limit")
+SETTINGS_LINES = (
+    "repository",
+    "branch",
+    "project",
+    "refuse_full_copy",
+    "known_differences",
+    "comment_limit",
+)
 REPOSITORY_HOME = {
     ("work_tracking", "approvers"),
     ("atc", "requirements"),
@@ -1417,10 +1455,48 @@ def is_app_file(text: str) -> bool:
     return isinstance(data.get("repositories"), dict)
 
 
+APP_ALONE = ("workspace", "settings", "repositories", "projects", "warehouse", "output")
+SERVER_LINES = (("work_tracking", "collection"), ("work_tracking", "token_variable"))
+
+
+def _project_tables(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Return the app's project tables; BadSettingsFile for a line no project table takes.
+
+    Outcomes: a project table may set any line of the app's sections, for a project a
+    repository of the list is in, but the server's, the settings repository's, the store's
+    output, and the warehouse's; a repository's or the local file's line is refused naming
+    its file, as in the app's file.
+    """
+    tables = data.get("projects", {})
+    if not isinstance(tables, dict):
+        raise BadSettingsFile("projects is no table; give one table for each project")
+    listed = {
+        str(e.get("project", "")).strip()
+        for e in data.get("repositories", {}).values()
+        if isinstance(e, dict)
+    }
+    for project, lines in tables.items():
+        if project not in listed:
+            raise BadSettingsFile(
+                f"projects.{project} names a project no repository of the repositories section"
+                " is in"
+            )
+        for section, held in lines.items() if isinstance(lines, dict) else []:
+            for line in held if isinstance(held, dict) else [""]:
+                if section in APP_ALONE or (section, line) in SERVER_LINES:
+                    raise BadSettingsFile(
+                        f"projects.{project}.{section}.{line} is the app's alone; a project"
+                        " table takes the lines of the project's process and rules"
+                    )
+        _app_placement({k: v for k, v in lines.items() if k != "projects"})
+    return tables
+
+
 def _app_placement(data: dict[str, Any]) -> None:
     """Refuse a line of the app's file that belongs in another file, naming that file."""
+    _project_tables(data)
     for section, lines in data.items():
-        if section in ("settings", "repositories"):
+        if section in ("settings", "repositories", "projects"):
             continue
         if section == "manual":
             name = next(iter(lines), "") if isinstance(lines, dict) else ""
@@ -1493,6 +1569,16 @@ def _settings_section(data: dict[str, Any]) -> tuple[str, str, bool]:
     return name.strip(), branch.strip(), refuse
 
 
+def _settings_project(app: dict[str, Any], entries: dict[str, dict[str, Any]]) -> str:
+    """Return the settings repository's project: its line, else the default repository's."""
+    named = app.get("settings", {}).get("project")
+    if isinstance(named, str) and named.strip():
+        return named.strip()
+    default = app.get("code", {}).get("default")
+    chosen = next((n for n in entries if folded(n) == folded(str(default or ""))), None)
+    return str(entries[chosen or next(iter(entries))]["project"]).strip()
+
+
 def _local_placement(data: dict[str, Any]) -> None:
     """Refuse a line of the local file outside its clones, manual, and certificate."""
     for section, lines in data.items():
@@ -1526,7 +1612,7 @@ def repository_placement(name: str, data: dict[str, Any]) -> list[tuple[str, str
             if allowed is None or (allowed and line in allowed):
                 continue
             named = f"{section}.{line}"
-            if section in KNOWN:
+            if section in KNOWN or section == "projects":
                 found.append((named, f"{named} belongs in {SETTINGS_FILE}, not {where}"))
             else:
                 found.append((named, f"{where} has no line {named}"))
@@ -1628,6 +1714,7 @@ def joined(
     data = {k: dict(v) if isinstance(v, dict) else v for k, v in app.items()}
     data.pop("settings", None)
     data.pop("repositories", None)
+    projects = data.pop("projects", {})
     code = data.setdefault("code", {})
     clones = local.get("clones", {})
     tables: dict[str, dict[str, Any]] = {}
@@ -1656,7 +1743,12 @@ def joined(
         (n for n in names if focus and folded(n) == folded(focus)),
         next((n for n in names if folded(n) == folded(code.get("default", names[0]))), names[0]),
     )
-    data.setdefault("work_tracking", {})["project"] = entries[chosen_name]["project"]
+    project = entries[chosen_name]["project"]
+    data.setdefault("work_tracking", {})["project"] = project
+    for section, held in projects.get(project, {}).items():
+        target = data.setdefault(section, {})
+        for line, value in held.items():
+            target[line] = value
     own = files.get(chosen_name)
     if own is not None:
         svd = {**data.get("svd", {}), **own.get("svd", {})}
@@ -1705,14 +1797,19 @@ def shown_lines(
     """
     own_lines = _flat("", {k: v for k, v in (own or {}).items() if k != "branch_policies"})
     replaced = {line for line, _ in own_lines if line.startswith("svd.")}
+    entry = app["repositories"][name]
+    shared = {
+        k: dict(v) if isinstance(v, dict) else v
+        for k, v in app.items()
+        if k not in ("repositories", "settings", "projects")
+    }
+    for section, held in app.get("projects", {}).get(str(entry["project"]).strip(), {}).items():
+        shared.setdefault(section, {}).update(held)
     rows = [
         ShownLine(line, _shown_value(value), SETTINGS_FILE)
-        for line, value in _flat(
-            "", {k: v for k, v in app.items() if k not in ("repositories", "settings")}
-        )
+        for line, value in _flat("", shared)
         if line not in replaced
     ]
-    entry = app["repositories"][name]
     kept = entry if own is None else {k: entry[k] for k in ("project", "integration_branch")}
     rows += [
         ShownLine(line, _shown_value(value), SETTINGS_FILE)
@@ -1785,6 +1882,8 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
         refuse_full_copy=refuse,
         branch_policies=policies,
         shown={n: shown_lines(app, local, files[n], n) for n in entries},
+        repository_projects={n: e["project"].strip() for n, e in entries.items()},
+        settings_project=_settings_project(app, entries),
     ).as_code(repository)
 
 

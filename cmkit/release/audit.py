@@ -151,10 +151,11 @@ def rows(
         approvals = listing.approved(db, settings)
         prs, brought = listing.pull_requests(db, repository, settings)
         promoted = listing.promotion_merges(db, settings)
-        control = listing.controlled_from(db, branch)
-        accepted = listing.accepted_commits(db, branch)
-        converted = listing.converted_commits(db, branch)
-        reached_reads = listing.converted_reads(db, branch)
+        line = listing.Line(repository, branch)
+        control = listing.controlled_from(db, line)
+        accepted = listing.accepted_commits(db, line)
+        converted = listing.converted_commits(db, line)
+        reached_reads = listing.converted_reads(db, line)
         area = settings.area_of(repository) or None
         plan = (
             against(db, tag, items, iteration, settings.change_types, settings, area)

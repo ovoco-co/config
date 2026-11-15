@@ -162,9 +162,17 @@ def load(
     named and taken out of the store; a member that is a group is no account; a dry run names
     the same and writes nothing.
     """
-    _, project = settings.require_work_tracking()
+    settings.require_work_tracking()
     started = _now()
-    groups, names, held = read(reader, project)
+    groups = 0
+    names: dict[str, str] = {}
+    held: dict[str, set[str]] = {}
+    for project in settings.projects():
+        many, found, members = read(reader, project)
+        groups += many
+        names |= found
+        for unique, named in members.items():
+            held.setdefault(unique, set()).update(named)
     memberships = sorted((group, unique) for unique, found in held.items() for group in found)
     counted = {"group": groups, "account": len(names), "membership": len(memberships)}
     result = Report(LOADER, started, started, dry_run, read=counted)

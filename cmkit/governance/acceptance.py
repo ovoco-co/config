@@ -133,13 +133,14 @@ def _next_id(db: Any) -> str:
     return f"A-{max(numbers, default=0) + 1}"
 
 
-def _covering(db: Any, branch: str, commit: str) -> str | None:
+def _covering(db: Any, line: listing.Line, commit: str) -> str | None:
     found = db.execute(
         "SELECT a.acceptance_id FROM commit_acceptance c JOIN acceptance a"
-        " ON a.branch = c.branch AND a.acceptance_id = c.acceptance_id"
-        " WHERE c.branch = ? AND c.commit_id = ? AND a.withdrawn_at IS NULL"
-        " AND a.disposition IN (?, ?)",
-        (branch, commit, *IN_EFFECT),
+        " ON a.repository = c.repository AND a.branch = c.branch"
+        " AND a.acceptance_id = c.acceptance_id"
+        " WHERE c.repository = ? COLLATE NOCASE AND c.branch = ? AND c.commit_id = ?"
+        " AND a.withdrawn_at IS NULL AND a.disposition IN (?, ?)",
+        (*line, commit, *IN_EFFECT),
     ).fetchone()
     return str(found[0]) if found else None
 
@@ -159,15 +160,15 @@ def _check_until(until: str, today: str, days: int) -> None:
         )
 
 
-def period(folder: Path, branch: str) -> tuple[str, str] | None:
+def period(folder: Path, line: listing.Line) -> tuple[str, str] | None:
     """Return the approved period of the branch with the latest end day, and that day, or None."""
     with store.connect(folder) as db:
         try:
             found = db.execute(
-                "SELECT acceptance_id, until FROM acceptance WHERE branch = ?"
+                f"SELECT acceptance_id, until FROM acceptance WHERE {listing.ON_LINE}"
                 " AND effectivity = ? AND disposition = ? AND withdrawn_at IS NULL"
                 " ORDER BY until DESC LIMIT 1",
-                (branch, PERIOD, APPROVED),
+                (*line, PERIOD, APPROVED),
             ).fetchone()
         except sqlite3.OperationalError:
             return None
@@ -206,13 +207,14 @@ def propose(
     _check_fields(fields)
     if until:
         _check_until(until, today or date.today().isoformat(), settings.report_period_days)
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
+    branch = line.branch
     judged = {r["Commit"]: r for r in listing.rows(settings, folder)}
     with store.connect(folder) as db:
         ready(db)
         wholes = _wholes(db, settings, commits)
         for commit in wholes:
-            held = _covering(db, branch, commit)
+            held = _covering(db, line, commit)
             if held:
                 raise settle.Refused(
                     f"Commit {commit[:8]} is covered by {held}, which is in effect"
@@ -249,6 +251,7 @@ def propose(
         )
     )
     record = {
+        "repository": line.repository,
         "branch": branch,
         "acceptance_id": identifier,
         **asdict(fields),
@@ -268,32 +271,34 @@ def propose(
         )
         db.executemany(
             "INSERT INTO commit_acceptance"
-            " (branch, commit_id, acceptance_id, status, reason) VALUES (?,?,?,?,?)",
-            [(branch, c, identifier, row["Status"], fields.justification) for c, row in flagged],
+            " (repository, branch, commit_id, acceptance_id, status, reason)"
+            " VALUES (?,?,?,?,?,?)",
+            [(*line, c, identifier, row["Status"], fields.justification) for c, row in flagged],
         )
     return Proposal(identifier, rows, evidence)
 
 
-def _record(db: Any, branch: str, identifier: str) -> dict[str, Any]:
+def _record(db: Any, line: listing.Line, identifier: str) -> dict[str, Any]:
     found = db.execute(
-        f"SELECT {', '.join(COLUMNS)} FROM acceptance WHERE branch = ? AND acceptance_id = ?",
-        (branch, identifier),
+        f"SELECT {', '.join(COLUMNS)} FROM acceptance WHERE {listing.ON_LINE}"
+        " AND acceptance_id = ?",
+        (*line, identifier),
     ).fetchone()
     if found is None:
-        raise settle.Refused(f"No acceptance {identifier} on {branch}")
+        raise settle.Refused(f"No acceptance {identifier} on {line.branch}")
     return dict(zip(COLUMNS, found, strict=True))
 
 
 def _changed(
-    settings: settings_module.Settings, folder: Path, db: Any, branch: str, identifier: str
+    settings: settings_module.Settings, folder: Path, db: Any, line: listing.Line, identifier: str
 ) -> list[str]:
     judged = {r["Commit"]: r["Status"] for r in listing.rows(settings, folder)}
     return [
         f"{str(c)[:8]} reads {judged.get(str(c)[:8], 'off the branch')}, proposed {was}"
         for c, was in db.execute(
             "SELECT commit_id, status FROM commit_acceptance"
-            " WHERE branch = ? AND acceptance_id = ? ORDER BY commit_id",
-            (branch, identifier),
+            f" WHERE {listing.ON_LINE} AND acceptance_id = ? ORDER BY commit_id",
+            (*line, identifier),
         )
         if judged.get(str(c)[:8]) != was
     ]
@@ -315,10 +320,10 @@ def decide(
     acceptance, a disposition that does not follow, or an approval of commits that read
     otherwise than when proposed.
     """
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
     with store.connect(folder) as db:
         ready(db)
-        held = _record(db, branch, identifier)
+        held = _record(db, line, identifier)
         if held["withdrawn_at"]:
             raise settle.Refused(f"{identifier} is withdrawn")
         if held["disposition"] not in FROM[disposition]:
@@ -326,7 +331,7 @@ def decide(
                 f"{identifier} is {held['disposition']}; it cannot be {disposition}"
             )
         if disposition == APPROVED:
-            changed = _changed(settings, folder, db, branch, identifier)
+            changed = _changed(settings, folder, db, line, identifier)
             if changed:
                 raise settle.Refused(
                     f"{identifier}'s commits changed since it was proposed: {'; '.join(changed)}."
@@ -336,19 +341,19 @@ def decide(
             return
         db.execute(
             "UPDATE acceptance SET disposition = ?, decided_by = ?, decided_at = ?,"
-            " decision_reason = ? WHERE branch = ? AND acceptance_id = ?",
-            (disposition, by, at, reason, branch, identifier),
+            f" decision_reason = ? WHERE {listing.ON_LINE} AND acceptance_id = ?",
+            (disposition, by, at, reason, *line, identifier),
         )
         if disposition == APPROVED:
             db.execute(
                 "UPDATE commit_acceptance SET accepted_by = ?, accepted_at = ?"
-                " WHERE branch = ? AND acceptance_id = ?",
-                (by, at, branch, identifier),
+                f" WHERE {listing.ON_LINE} AND acceptance_id = ?",
+                (by, at, *line, identifier),
             )
     if disposition == APPROVED:
         judged = listing.rows(settings, folder)
         with store.connect(folder) as db:
-            measures.note(db, branch, judged, at)
+            measures.note(db, line, judged, at)
 
 
 def reschedule(
@@ -364,19 +369,19 @@ def reschedule(
     fault = sheet.bad_day(due)
     if fault:
         raise settle.Refused(fault)
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
     with store.connect(folder) as db:
         ready(db)
-        held = _record(db, branch, identifier)
+        held = _record(db, line, identifier)
         if held["withdrawn_at"] or held["disposition"] == CLOSED:
             raise settle.Refused(
                 f"{identifier} is {'withdrawn' if held['withdrawn_at'] else CLOSED}"
             )
         if not dry_run:
             db.execute(
-                "UPDATE acceptance SET due = ?, decision_reason = ? WHERE branch = ?"
+                f"UPDATE acceptance SET due = ?, decision_reason = ? WHERE {listing.ON_LINE}"
                 " AND acceptance_id = ?",
-                (due, f"Due day set to {due} by {by} at {at}", branch, identifier),
+                (due, f"Due day set to {due} by {by} at {at}", *line, identifier),
             )
 
 
@@ -392,33 +397,33 @@ def withdraw(
 
     Outcomes: the identifier or the commit's whole id; Refused where there is nothing to withdraw.
     """
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
     with store.connect(folder) as db:
         ready(db)
         if is_identifier(named):
-            held = _record(db, branch, named)
+            held = _record(db, line, named)
             if held["withdrawn_at"]:
                 raise settle.Refused(f"{named} is withdrawn")
             if not dry_run:
                 db.execute(
                     "UPDATE acceptance SET withdrawn_by = ?, withdrawn_at = ?"
-                    " WHERE branch = ? AND acceptance_id = ?",
-                    (by, at, branch, named),
+                    f" WHERE {listing.ON_LINE} AND acceptance_id = ?",
+                    (by, at, *line, named),
                 )
             return named
         whole = _wholes(db, settings, [named])[0]
         had = db.execute(
-            "SELECT 1 FROM commit_acceptance WHERE branch = ? AND commit_id = ?"
+            f"SELECT 1 FROM commit_acceptance WHERE {listing.ON_LINE} AND commit_id = ?"
             " AND acceptance_id = '' AND withdrawn_at IS NULL",
-            (branch, whole),
+            (*line, whole),
         ).fetchone()
         if not had:
             raise settle.Refused(f"Commit {whole[:8]} has no acceptance to withdraw")
         if not dry_run:
             db.execute(
                 "UPDATE commit_acceptance SET withdrawn_by = ?, withdrawn_at = ?"
-                " WHERE branch = ? AND commit_id = ? AND acceptance_id = ''",
-                (by, at, branch, whole),
+                f" WHERE {listing.ON_LINE} AND commit_id = ? AND acceptance_id = ''",
+                (by, at, *line, whole),
             )
         return whole
 
@@ -430,23 +435,23 @@ def action(record: dict[str, Any], today: str) -> str:
     return "overdue" if record["due"] and str(record["due"]) < today else "open"
 
 
-def records(folder: Path, branch: str) -> list[dict[str, Any]]:
+def records(folder: Path, line: listing.Line) -> list[dict[str, Any]]:
     """Return the branch's acceptances, each with its commits, by identifier."""
     with store.connect(folder) as db:
         ready(db)
         found = [
             dict(zip(COLUMNS, row, strict=True))
             for row in db.execute(
-                f"SELECT {', '.join(COLUMNS)} FROM acceptance WHERE branch = ?", (branch,)
+                f"SELECT {', '.join(COLUMNS)} FROM acceptance WHERE {listing.ON_LINE}", line
             )
         ]
         for record in found:
             record["commits"] = [
                 str(c)
                 for (c,) in db.execute(
-                    "SELECT commit_id FROM commit_acceptance WHERE branch = ? AND acceptance_id = ?"
-                    " ORDER BY commit_id",
-                    (branch, record["acceptance_id"]),
+                    f"SELECT commit_id FROM commit_acceptance WHERE {listing.ON_LINE}"
+                    " AND acceptance_id = ? ORDER BY commit_id",
+                    (*line, record["acceptance_id"]),
                 )
             ]
     return sorted(found, key=lambda r: int(str(r["acceptance_id"])[2:]))
@@ -467,7 +472,7 @@ def rows(settings: settings_module.Settings, folder: Path, today: str) -> list[d
             "Action": action(r, today),
             "Withdrawn by": r["withdrawn_by"] or "",
         }
-        for r in records(folder, settings.integration_branch)
+        for r in records(folder, listing.line_of(settings))
     ]
 
 
@@ -477,9 +482,9 @@ def earlier(settings: settings_module.Settings, folder: Path) -> list[dict[str, 
         ready(db)
         found = db.execute(
             "SELECT commit_id, accepted_by, reason, accepted_at, withdrawn_by"
-            " FROM commit_acceptance WHERE branch = ? AND acceptance_id = ''"
+            f" FROM commit_acceptance WHERE {listing.ON_LINE} AND acceptance_id = ''"
             " ORDER BY accepted_at DESC, commit_id",
-            (settings.integration_branch,),
+            listing.line_of(settings),
         ).fetchall()
     names = ("Commit", "Accepted by", "Reason", "Accepted at", "Withdrawn by")
     return [

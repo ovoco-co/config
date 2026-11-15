@@ -39,9 +39,9 @@ def sql(folder: Path, statement: str, values: tuple[object, ...] = ()) -> None:
 def control(folder: Path, branch: str) -> None:
     sql(
         folder,
-        "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
-        " VALUES (?, '2026-10-01', 'Lead', 'r', 't')",
-        (branch,),
+        "INSERT INTO control_change (repository, branch, controlled_from, decided_by, reason,"
+        " recorded_at) VALUES (?, ?, '2026-10-01', 'Lead', 'r', 't')",
+        ({"line-a": "History"}.get(branch, "Example-Project"), branch),
     )
 
 

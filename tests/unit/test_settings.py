@@ -401,26 +401,17 @@ def test_the_repositories_are_the_code_sections_first_then_each_further_one_in_t
     ]
 
 
-def test_a_further_repository_on_the_code_sections_branch_is_refused_naming_it(
+def test_a_further_repository_may_have_a_branch_of_the_code_sections_branchs_name(
     tmp_path: Path,
 ) -> None:
     twice = CODE + '\n[code.repositories]\n"History" = "DevMaster"\n'
-    with pytest.raises(
-        settings.BadSettingsFile,
-        match="^Settings file names the integration branch DevMaster twice; "
-        "give each repository a branch of its own$",
-    ):
-        _load(tmp_path, twice)
+    assert _load(tmp_path, twice).branch_of("History") == "DevMaster"
 
 
-def test_two_further_repositories_on_one_branch_are_refused_naming_it(tmp_path: Path) -> None:
+def test_two_further_repositories_may_have_branches_of_one_name(tmp_path: Path) -> None:
     twice = CODE + '\n[code.repositories]\n"History" = "line-a"\n"Tools" = "line-a"\n'
-    with pytest.raises(
-        settings.BadSettingsFile,
-        match="^Settings file names the integration branch line-a twice; "
-        "give each repository a branch of its own$",
-    ):
-        _load(tmp_path, twice)
+    found = _load(tmp_path, twice)
+    assert (found.branch_of("History"), found.branch_of("Tools")) == ("line-a", "line-a")
 
 
 def test_a_further_repository_with_the_code_sections_name_is_refused_naming_it(

@@ -6,11 +6,14 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
+from cmkit.change import listing
 from cmkit.governance import acceptance, close, control, policy, settle
 from cmkit.governance.acceptance import Fields
 from cmkit.pipeline import gate
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, loaded
+
+LINE = listing.Line("Example-Project", "DevMaster")
 
 FIELDS = Fields("minor", "seen", "not linked", "link them", "Dana Lead", "2026-11-30")
 DIRECT = "6bc31dc5"
@@ -18,7 +21,7 @@ DIRECT = "6bc31dc5"
 
 def test_with_no_decision_each_line_reads_none(tmp_path: Path) -> None:
     loaded(tmp_path)
-    assert policy.lines(tmp_path, "DevMaster", "2026-11-01") == [
+    assert policy.lines(tmp_path, LINE, "2026-11-01") == [
         ("Control", "none"),
         ("Report period", "none"),
         ("Closed release", "none"),
@@ -36,13 +39,13 @@ def test_each_line_names_the_decision_in_effect(tmp_path: Path) -> None:
     )
     acceptance.decide(s, tmp_path, "A-2", "approved", "Chief", "", "T4", False)
     close.close(s, tmp_path, ER, "Chief", "Audited", "", "T5", False)
-    assert policy.lines(tmp_path, "DevMaster", "2026-11-01") == [
+    assert policy.lines(tmp_path, LINE, "2026-11-01") == [
         ("Control", "from 2026-10-07, decided by Chief; plan CMP 4.2"),
         ("Report period", "A-2 until 2026-11-20"),
         ("Closed release", f"{ER} at commit 3d27766f"),
         ("Acceptances", "A-1"),
     ]
-    assert policy.lines(tmp_path, "DevMaster", "2026-11-21")[1] == (
+    assert policy.lines(tmp_path, LINE, "2026-11-21")[1] == (
         "Report period",
         "A-2 ended 2026-11-20",
     )
@@ -51,7 +54,7 @@ def test_each_line_names_the_decision_in_effect(tmp_path: Path) -> None:
 def test_an_audited_release_control_names_its_tag_audit_and_plan(tmp_path: Path) -> None:
     s = loaded(tmp_path, tags=True)
     control.record_tag(s, tmp_path, ER, "Chief", "Audited", "AUD-12", "", "T1", False)
-    assert policy.lines(tmp_path, "DevMaster", "2026-11-01")[0] == (
+    assert policy.lines(tmp_path, LINE, "2026-11-01")[0] == (
         "Control",
         f"from release {ER}, commit 3d27766f, audit AUD-12, decided by Chief; plan not stated",
     )

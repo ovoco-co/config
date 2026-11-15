@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from cmkit import branching, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.change import listing
 from cmkit.errors import Failure
 from cmkit.record import report, store
 
@@ -152,7 +153,7 @@ def _converted(
     reader: CodeReader,
     project: str,
     repository_id: str,
-    branch: str,
+    line: listing.Line,
     listed: set[str],
 ) -> int | None:
     """Keep the history of the branch's control commit as its converted commits.
@@ -163,19 +164,21 @@ def _converted(
     """
     try:
         held = db.execute(
-            "SELECT commit_id FROM control_commit WHERE branch = ? AND withdrawn_at IS NULL",
-            (branch,),
+            f"SELECT commit_id FROM control_commit WHERE {listing.ON_LINE}"
+            " AND withdrawn_at IS NULL",
+            line,
         ).fetchone()
     except sqlite3.OperationalError:
         return None
-    db.execute("DELETE FROM converted_commit WHERE branch = ?", (branch,))
+    db.execute(f"DELETE FROM converted_commit WHERE {listing.ON_LINE}", line)
     if held is None:
         return None
     if held[0] not in listed:
         return 0
     reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held[0])]
     db.executemany(
-        "INSERT OR IGNORE INTO converted_commit VALUES (?,?)", [(branch, c) for c in reached]
+        "INSERT OR IGNORE INTO converted_commit (repository, branch, commit_id) VALUES (?,?,?)",
+        [(*line, c) for c in reached],
     )
     return len(reached)
 
@@ -185,7 +188,7 @@ def _closed(
     reader: CodeReader,
     project: str,
     repository_id: str,
-    branch: str,
+    line: listing.Line,
     listed: set[str],
 ) -> None:
     """Keep the history of the branch's newest closed release's commit as its closed commits.
@@ -195,18 +198,19 @@ def _closed(
     """
     try:
         held = db.execute(
-            "SELECT commit_id FROM closed_release WHERE branch = ? AND withdrawn_at IS NULL"
-            " ORDER BY recorded_at DESC, tag DESC LIMIT 1",
-            (branch,),
+            f"SELECT commit_id FROM closed_release WHERE {listing.ON_LINE}"
+            " AND withdrawn_at IS NULL ORDER BY recorded_at DESC, tag DESC LIMIT 1",
+            line,
         ).fetchone()
     except sqlite3.OperationalError:
         return
-    db.execute("DELETE FROM closed_commit WHERE branch = ?", (branch,))
+    db.execute(f"DELETE FROM closed_commit WHERE {listing.ON_LINE}", line)
     if held is None or held[0] not in listed:
         return
     reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held[0])]
     db.executemany(
-        "INSERT OR IGNORE INTO closed_commit VALUES (?,?)", [(branch, c) for c in reached]
+        "INSERT OR IGNORE INTO closed_commit (repository, branch, commit_id) VALUES (?,?,?)",
+        [(*line, c) for c in reached],
     )
 
 
@@ -234,11 +238,12 @@ def load(
     no release branch is read as a release branch is, and one the server lacks is passed over;
     a fault on a read leaves the store as it was.
     """
-    _, project = settings.require_work_tracking()
+    _, default = settings.require_work_tracking()
     settings.require_repository()
     started = _now()
     read = []
     for repository, branch in settings.repositories():
+        project = settings.project_of(repository) or default
         repository_id, _ = reader.repository(project, repository)
         commits = reader.commits(project, repository_id, branch)
         pulls = reader.pull_requests(project, repository_id, branch)
@@ -247,6 +252,7 @@ def load(
     unfitted: list[tuple[str, str]] = []
     for repository, repository_id in [(r, i) for r, _, i, _, _ in read]:
         fitting_none: list[str] = []
+        project = settings.project_of(repository) or default
         scheme = branching.of(settings, repository)
         named = _release_branches(scheme, reader, project, repository_id, fitting_none)
         alone = _protected_alone(scheme, reader, project, repository_id) if protected else []
@@ -281,7 +287,7 @@ def load(
             _write(
                 db,
                 reader,
-                project,
+                settings.project_of(each[0]) or default,
                 *each,
                 evidence=settings.unit_test_evidence,
                 completed_only=completed_only,
@@ -292,12 +298,20 @@ def load(
             _write(
                 db,
                 reader,
-                project,
+                settings.project_of(released[0]) or default,
                 *released,
                 evidence=settings.unit_test_evidence,
                 keep_known=True,
                 completed_only=completed_only,
             )
+        db.executemany(
+            "INSERT OR REPLACE INTO managed_repository"
+            " (name, project, integration_branch, loaded_at) VALUES (?,?,?,?)",
+            [
+                (repository, settings.project_of(repository) or default, branch, started)
+                for repository, branch, _, _, _ in read
+            ],
+        )
         after = _counts(db)
         new = {t: after[t] - before[t] for t in TABLES}
         result = report.Report(
@@ -580,8 +594,9 @@ def _write(
                 [(pr, c) for c in reader.commits_added(project, repository_id, target, merged)],
             )
     listed = {str(c["commitId"]) for c in commits}
-    _closed(db, reader, project, repository_id, branch, listed)
-    return _converted(db, reader, project, repository_id, branch, listed)
+    line = listing.Line(repository, branch)
+    _closed(db, reader, project, repository_id, line, listed)
+    return _converted(db, reader, project, repository_id, line, listed)
 
 
 def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:

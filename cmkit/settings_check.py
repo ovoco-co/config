@@ -99,8 +99,9 @@ def _differences(app: dict[str, Any]) -> list[dict[str, str]]:
 
 
 def _reviewer_groups(app: dict[str, Any]) -> list[str]:
-    """Return the reviewer groups the app's file requires."""
-    reviewers = app.get("policies", {}).get("required_reviewers", [])
+    """Return the reviewer groups the app's file requires, its project tables' after its own."""
+    tables = [app, *app.get("projects", {}).values()]
+    reviewers = [r for t in tables for r in t.get("policies", {}).get("required_reviewers", [])]
     return list(dict.fromkeys(str(r["group"]) for r in reviewers if r.get("group")))
 
 

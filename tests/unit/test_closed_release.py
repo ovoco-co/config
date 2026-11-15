@@ -13,6 +13,8 @@ from cmkit.record import load_code, load_tags
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, FR, loaded
 
+LINE = listing.Line("Example-Project", "DevMaster")
+
 ER_COMMIT = "3d27766f"
 
 
@@ -44,7 +46,7 @@ def test_a_close_with_accepted_findings_needs_a_classification_and_makes_an_acce
         close.close(s, tmp_path, FR, "Chief", "Audited", "", "T1", False)
     closed = close.close(s, tmp_path, FR, "Chief", "Audited", "minor", "T1", False)
     assert (closed.tag, closed.commit[:8], closed.acceptance) == (FR, "6bc31dc5", "A-1")
-    made = acceptance.records(tmp_path, "DevMaster")[0]
+    made = acceptance.records(tmp_path, LINE)[0]
     assert (made["disposition"], made["decided_by"], len(made["commits"])) == (
         "closed",
         "Chief",

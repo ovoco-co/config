@@ -31,7 +31,7 @@ Git Bash:
 cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository>
 ```
 
-Add `--clone <projects-folder>\<repository>` to the line for each other repository, with its name in place of `<repository>`. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. Where each repository has an integration branch with a name of its own, as [Repositories](../Configuration/Repositories.md) asks, expect to give the option for each repository. Such a branch is seldom the one a clone starts on, and the command stops at a clone that records no default branch. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
+Add `--clone <projects-folder>\<repository>` to the line for each other repository, with its name in place of `<repository>`. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. An integration branch is seldom the branch a clone starts on, so expect to give the option for each repository. The command stops at a clone that records no default branch. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
 
 ```text
 cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
@@ -457,9 +457,126 @@ Each kit looks for its workspace folder in this order, and uses the first it fin
 
 A misspelled variable stays in each new terminal, so check it where a kit reads another folder than you meant.
 
-## Second Project
+## Several Projects
 
-A settings file names one project, and the kit looks each repository up in that project. A team with two projects makes a workspace folder for each, with its own settings file and store, and gives each its own `--name`. An evidence file names the workspace, the network, and the project, and the warehouse keeps each workspace's facts apart by its name.
+One workspace serves each repository the app's settings list, in any project on the server, with one record store. The lead adds another project's repositories to the app's file in the settings repository, by a pull request the configuration management group approves. Do this after Settings Repository.
+
+### Project's Repositories
+
+Add a table under `repositories` for each of the other project's repositories, with that project's name on its `project` line. `<other-project>` is the other project's name on the server.
+
+```toml
+[repositories."<repository>"]
+project = "<other-project>"
+integration_branch = "<integration-branch>"
+```
+
+Two repositories may have integration branches of the same name, since the store keeps a branch's decisions under its repository. A tag's name has to be one no other repository has, in any project. The tag load refuses a name two repositories have, and names each repository and its project.
+
+### Project Lines
+
+Where the other project's process or rules differ from the app's, add a table for the project. Its reviewer groups are its own project's groups, so name them there.
+
+```toml
+[[projects."<other-project>".policies.required_reviewers]]
+group = "[<other-project>]\\<group>"
+
+[projects."<other-project>".intake]
+export_type = "<export-type>"
+
+[projects."<other-project>".atc]
+requirement_field = "<requirement-field>"
+```
+
+A command that reads a repository of that project takes the project's lines over the app's. Projects Section on [Settings File](../Reference/Settings-File.md) lists the lines a project table takes. The kit refuses a table for a project no listed repository is in, and a line of the app's server, store, or warehouse. Check the joined settings of one of the project's repositories.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> settings show --repository <repository>
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> settings show --repository <repository>
+```
+
+The kit shows each line with the file it came from. The project's lines read `settings.toml`, with the project's value.
+
+### Earlier Store
+
+Where the other project had a workspace folder of its own, bring its records into the app's store. `<earlier-workspace>` is that folder, with its `record.db` and its `settings.toml`. Run the dry run first.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> record join <earlier-workspace> --dry-run
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> record join <earlier-workspace> --dry-run
+```
+
+The kit shows a line for each record type, such as `control_change: 1 copied, 0 already present`, then `Left out:` for each record whose key the store has with other values, and `Dry run: nothing written`. Read the records left out. A record left out keeps the app's store's values. Run the command again without `--dry-run`.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> record join <earlier-workspace>
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> record join <earlier-workspace>
+```
+
+The kit shows the same lines and `Evidence:` with the evidence file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. The earlier folder is left as it was. Keep it until the loads and the reports of the next section read as before. The component map's lines follow the app's, so add the earlier map sheet's lines to the end of the app's sheet before its next load.
+
+### Project Loads
+
+Run the loads again. The work item load and the people load read each project the app's list names. The code load and the tag load read each repository in its own project.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> record load work-items
+cm --workspace <workspace-folder> record load code
+cm --workspace <workspace-folder> record load tags
+cm --workspace <workspace-folder> record load people
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> record load work-items
+cm --workspace <workspace-folder> record load code
+cm --workspace <workspace-folder> record load tags
+cm --workspace <workspace-folder> record load people
+```
+
+The work item load shows `Project` and the project's name above each project's load report. The others show one report, with the counts of each repository.
+
+### Project Reports
+
+A report covers each repository the app's settings list. To read one project alone, give `--project` before the module.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> --project <other-project> change list
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> --project <other-project> change list
+```
+
+The kit lists the integration branches of that project's repositories alone. A command that writes the store refuses `--project`. See Options For Any Command on [Commands](../Reference/Commands.md).
 
 ## Examples
 
@@ -555,7 +672,7 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `<cmdb-workspace-folder>\settings.toml differs from the values given; the folder is left as it was` | CMDB-kit's folder was started with other values, each named on a line below the message | Give the values the folder has, or change the line in `settings.toml` by hand |
 | `No folder <path>; make it first` | The folder the workspace folder goes in is absent | Make that folder. See Folders on [Computer](Computer.md). |
 | `<clone-folder> is no clone with an origin` | The folder after `--clone` is no clone, or its clone has no remote named `origin` | Give the folder of the repository's clone |
-| `<clone-folder> is a clone of a repository in <project>; each clone has to be in <project>, the first clone's project` | A clone is of a repository in another project | Start a workspace folder of its own for that project. See Second Project |
+| `<clone-folder> is a clone of a repository in <project>; each clone has to be in <project>, the first clone's project` | A clone is of a repository in another project | Start the workspace with the first project's clones. Then add the other project's repositories to the app's file. See Several Projects |
 | `<clone-folder> is a second clone of <repository>; give each repository one clone` | Two folders after `--clone` are clones of one repository | Give each repository's clone once |
 | `--repository <value>: give the repository as <name>=<integration-branch>` | A `--repository` value lacks its name or its branch, beside another repository | Give each as `<name>=<integration-branch>` |
 | `<repository> is given twice; give each repository once` | One repository is given twice, by two values or by a value and a clone | Give each repository once |
@@ -584,4 +701,10 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `Next: cm-kit's manual, Workspaces, under CMDB-kit Workspace: no settings.toml` | CMDB-kit looked in another folder than its workspace | Set `CMDB_WORKSPACE`. |
 | `output/manual/Manual.md is older than settings.toml; fill it again` | The filled copy was written before the workspace was started, or before a change to the settings file. Either kit shows the line | Fill that kit's manual again. See [Filled Manuals](Filled-Manuals.md). |
 | `not checked:` and the reason | CMDB-kit's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of CMDB-kit's settings file. See [Tokens](Tokens.md). |
+| `projects.<project> names a project no repository of the repositories section is in` | The app's file has a project table, and no listed repository is in that project | Correct the project's name, or add its repositories. See Project Lines |
+| A line's name, then `is the app's alone; a project table takes the lines of the project's process and rules` | A project table has a line of the app's server, store, or warehouse | Take the line out of the project table |
+| `No repository the settings list is in the project <project>` | `--project` names a project no listed repository is in | Give a project the app's list names |
+| `--project is for reports; this command writes the store, so run it without --project` | A command that writes the store was given `--project` | Run it without `--project` |
+| `No record store in <earlier-workspace>; give the earlier workspace's folder` | The folder given to `cm record join` has no `record.db` | Give the earlier workspace's folder |
+| `The tag <tag> is in <repository> of <project> and in <repository> of <project>; give the tag a name no other repository has` | Repositories of two projects have a tag of one name | Give one of the tags another name on the server, then load the tags again |
 | `This step is not one cmdb command` | `--run` was given for a step done in Excel or with Codex, or whose command has a placeholder | Walk that section of the page |

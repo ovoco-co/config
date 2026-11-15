@@ -3,10 +3,13 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
+from cmkit.change import listing
 from cmkit.governance import approvals, findings
 from cmkit.record import store
 from cmkit.release import history
 from tests.unit.status_store import ER, FR, loaded, set_moment, stray_commit
+
+LINE = listing.Line("Example-Project", "DevMaster")
 
 DIRECT = "6bc31dc5"
 UNAPPROVED = "16861101"
@@ -151,7 +154,8 @@ def test_approvals_lists_what_the_store_has_newest_first(
     with store.connect(tmp_path) as db:
         db.execute(
             "INSERT INTO transfer VALUES ('north-1','north','up','Riley','Rue',"
-            "'Disc','U','2026-10-01T00:00:00Z','Fen','2026-10-02T00:00:00Z',NULL,'approved',NULL,'m',NULL)"
+            "'Disc','U','2026-10-01T00:00:00Z','Fen','2026-10-02T00:00:00Z',NULL,'approved',NULL,'m',NULL"
+            ")"
         )
         db.execute(
             "INSERT INTO transfer VALUES ('north-2','north','up','Riley','Rue',"
@@ -206,11 +210,11 @@ def test_control_records_the_day_and_a_second_record_replaces_the_first(
 ) -> None:
     from cmkit.governance import control
 
-    assert control.current(tmp_path, "DevMaster") is None
+    assert control.current(tmp_path, LINE) is None
     control.record(ready, tmp_path, "2026-10-07", "Jem", "Policy turned on", "T1", dry_run=True)
-    assert control.current(tmp_path, "DevMaster") is None
+    assert control.current(tmp_path, LINE) is None
     control.record(ready, tmp_path, "2026-10-07", "Jem", "Policy turned on", "T1", dry_run=False)
-    assert control.current(tmp_path, "DevMaster") == {
+    assert control.current(tmp_path, LINE) == {
         "Branch": "DevMaster",
         "Controlled from": "2026-10-07",
         "Decided by": "Jem",
@@ -219,7 +223,7 @@ def test_control_records_the_day_and_a_second_record_replaces_the_first(
         "Plan": "not stated",
     }
     control.record(ready, tmp_path, "2026-10-08", "Fen", "Corrected", "T2", dry_run=False)
-    found = control.current(tmp_path, "DevMaster")
+    found = control.current(tmp_path, LINE)
     assert found is not None and (found["Controlled from"], found["Decided by"]) == (
         "2026-10-08",
         "Fen",
@@ -279,8 +283,9 @@ def test_the_store_keeps_a_control_commit_and_the_converted_commits_of_a_branch(
     found = {t.name: t for t in types.RECORD_TYPES}
     commit, converted = found["control_commit"], found["converted_commit"]
     assert (commit.key, [f.name for f in commit.fields], commit.module) == (
-        ("branch", "recorded_at"),
+        ("repository", "branch", "recorded_at"),
         [
+            "repository",
             "branch",
             "commit_id",
             "decided_by",
@@ -297,8 +302,8 @@ def test_the_store_keeps_a_control_commit_and_the_converted_commits_of_a_branch(
         "Governance",
     )
     assert (converted.key, [f.name for f in converted.fields], converted.module) == (
-        ("branch", "commit_id"),
-        ["branch", "commit_id"],
+        ("repository", "branch", "commit_id"),
+        ["repository", "branch", "commit_id"],
         "Record",
     )
 
@@ -310,9 +315,12 @@ def test_a_control_commit_is_one_the_branch_lists_named_whole_or_by_a_prefix_of_
 
     whole = "d4208c471c65e9f9650dfc8754956c3e2f71a606"
     control.record_commit(ready, tmp_path, "d4208c4", "Jem", "The port", "T1", dry_run=True)
-    assert control.current_commit(tmp_path, "DevMaster") is None
+    assert control.current_commit(tmp_path, LINE) is None
     found = control.record_commit(ready, tmp_path, "d4208c4", "Jem", "The port", "T1", False)
-    assert (found, control.current_commit(tmp_path, "DevMaster")) == (
+    assert (
+        found,
+        control.current_commit(tmp_path, LINE),
+    ) == (
         whole,
         {
             "Branch": "DevMaster",
@@ -332,7 +340,7 @@ def test_a_control_commit_is_one_the_branch_lists_named_whole_or_by_a_prefix_of_
     ):
         with pytest.raises(findings.Refused, match=f"^{message}"):
             control.record_commit(ready, tmp_path, given, "Jem", "x", "T", False)
-    kept = control.current_commit(tmp_path, "DevMaster")
+    kept = control.current_commit(tmp_path, LINE)
     assert kept is not None and kept["Commit"] == whole
     with store.connect(tmp_path) as db:
         db.execute(
@@ -353,7 +361,11 @@ def test_the_branch_list_and_the_release_audit_read_the_converted_commits_conver
     whole = "0ad769a79eb5c9c96491807973b19d8e28e11e86"
     control.record_commit(ready, tmp_path, whole, "Jem", "The port", "T1", dry_run=False)
     with store.connect(tmp_path) as db:
-        db.execute("INSERT INTO converted_commit VALUES ('DevMaster', ?)", (whole,))
+        db.execute(
+            "INSERT INTO converted_commit (repository, branch, commit_id) VALUES"
+            " ('Example-Project', 'DevMaster', ?)",
+            (whole,),
+        )
     statuses = {r["Commit"]: r["Status"] for r in listing.rows(ready, tmp_path)}
     assert (statuses["0ad769a7"], statuses["6bc31dc5"]) == ("converted", "unauthorized")
     audited = audit.rows(ready, tmp_path, "scratch", None)
@@ -386,7 +398,7 @@ def test_the_decisions_file_carries_the_control_commit_and_a_build_takes_it(
         db.execute("DELETE FROM control_commit")
     (tmp_path / settle.IN_A_BUILD).write_text(json.dumps(body))
     assert settle.apply(ready, tmp_path)
-    taken = control.current_commit(tmp_path, "DevMaster")
+    taken = control.current_commit(tmp_path, LINE)
     assert taken is not None and taken["Commit"] == whole
     (tmp_path / settle.IN_A_BUILD).write_text(json.dumps({**body, "controlled_from_commit": whole}))
     with pytest.raises(settle.Refused, match="is not a decisions file for DevMaster"):

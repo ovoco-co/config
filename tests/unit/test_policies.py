@@ -496,3 +496,18 @@ def test_the_required_template_body_names_the_stage_at_a_tag() -> None:
             "templatePath": "compliance/pipeline.yml",
         }
     ]
+
+
+def test_the_settings_repository_is_checked_in_its_own_projects_run_alone() -> None:
+    import dataclasses
+    from pathlib import Path
+
+    from cmkit import settings as settings_module
+
+    joined = dataclasses.replace(
+        settings_module.unstarted(Path("."), {}), layout="joined", settings_project="CM-System"
+    )
+    assert policies.reads_settings_repository(joined, "CM-System") is True
+    assert policies.reads_settings_repository(joined, "Proto") is False
+    single = dataclasses.replace(joined, layout="single")
+    assert policies.reads_settings_repository(single, "CM-System") is False

@@ -213,6 +213,7 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 | `work_item_state_category` | Pull Request | `cm record load work-items` |
 | `iteration` | Pull Request | `cm record load work-items` |
 | `commit` | Pull Request | `cm record load code` |
+| `managed_repository` | Pull Request | `cm record load code` |
 | `pull_request` | Pull Request | `cm record load code` |
 | `pull_request_work_item` | Pull Request | `cm record load code` |
 | `pull_request_vote` | Pull Request | `cm record load code` |

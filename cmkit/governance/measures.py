@@ -18,13 +18,13 @@ SETTLE = "How quickly is a departure settled?"
 RECUR = "Does the same departure recur?"
 
 
-def note(db: Any, branch: str, rows: list[dict[str, Any]], at: str) -> None:
+def note(db: Any, line: listing.Line, rows: list[dict[str, Any]], at: str) -> None:
     """Keep when each commit was first judged flagged, and when it first passed after that."""
     try:
         held = {
             str(c)[:8]: (str(c), settled)
             for c, settled in db.execute(
-                "SELECT commit_id, settled_at FROM commit_flag WHERE branch = ?", (branch,)
+                f"SELECT commit_id, settled_at FROM commit_flag WHERE {listing.ON_LINE}", line
             )
         }
     except sqlite3.OperationalError:
@@ -33,15 +33,15 @@ def note(db: Any, branch: str, rows: list[dict[str, Any]], at: str) -> None:
         short, status = str(row["Commit"]), str(row["Status"])
         if status not in listing.PASSING and short not in held:
             db.execute(
-                "INSERT OR IGNORE INTO commit_flag (branch, commit_id, first_flagged_at,"
-                " first_status) VALUES (?,?,?,?)",
-                (branch, short, at, status),
+                "INSERT OR IGNORE INTO main.commit_flag (repository, branch, commit_id,"
+                " first_flagged_at, first_status) VALUES (?,?,?,?,?)",
+                (*line, short, at, status),
             )
         elif status in listing.PASSING and short in held and held[short][1] is None:
             db.execute(
-                "UPDATE commit_flag SET settled_at = ?, settled_as = ? WHERE branch = ?"
-                " AND commit_id = ?",
-                (at, status, branch, held[short][0]),
+                "UPDATE main.commit_flag SET settled_at = ?, settled_as = ?"
+                f" WHERE {listing.ON_LINE} AND commit_id = ?",
+                (at, status, *line, held[short][0]),
             )
 
 
@@ -52,16 +52,17 @@ def _days(start: str, end: str) -> float:
     return (moment(end) - moment(start)).total_seconds() / 86400
 
 
-def _report_days(db: Any, branch: str, since: str | None, tag: str) -> int:
+def _report_days(db: Any, line: listing.Line, since: str | None, tag: str) -> int:
     """Return the days of an approved report period after the earlier release, through this one."""
     dates = {str(n): str(at or "")[:10] for n, at in db.execute("SELECT name, tagged_at FROM tag")}
     end = date.fromisoformat(dates[tag])
     start = date.fromisoformat(dates[since]) + timedelta(days=1) if since else None
     days: set[date] = set()
     for proposed, until in db.execute(
-        "SELECT proposed_at, until FROM acceptance WHERE branch = ? AND effectivity = 'period'"
-        " AND disposition IN ('approved', 'closed') AND withdrawn_at IS NULL",
-        (branch,),
+        f"SELECT proposed_at, until FROM acceptance WHERE {listing.ON_LINE}"
+        " AND effectivity = 'period' AND disposition IN ('approved', 'closed')"
+        " AND withdrawn_at IS NULL",
+        line,
     ):
         first = max(date.fromisoformat(str(proposed)[:10]), start or date.min)
         last = min(date.fromisoformat(str(until)), end)
@@ -75,7 +76,7 @@ def _count(counted: Counter[str]) -> str:
 
 def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[dict[str, str]]:
     """Return the measures of the commits the release adds since the release before it."""
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
     audited = audit.rows(settings, folder, tag, None)
     shorts = {str(r["Commit"]) for r in audited.rows}
     with store.connect(folder) as db:
@@ -83,18 +84,18 @@ def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[
             (str(c)[:8], str(first), settled, str(as_ or ""))
             for c, first, settled, as_ in db.execute(
                 "SELECT commit_id, first_flagged_at, settled_at, settled_as FROM commit_flag"
-                " WHERE branch = ?",
-                (branch,),
+                f" WHERE {listing.ON_LINE}",
+                line,
             )
             if str(c)[:8] in shorts
         ]
-        reported = _report_days(db, branch, audited.since, tag)
+        reported = _report_days(db, line, audited.since, tag)
     settled = [_days(first, str(at)) for _, first, at, _ in flags if at]
     status = {str(r["Commit"]): str(r["Status"]) for r in audited.rows}
     corrected = sum(1 for c, _, _, _ in flags if status.get(c) == "authorized")
     covering = [
         r
-        for r in acceptance.records(folder, branch)
+        for r in acceptance.records(folder, line)
         if not r["withdrawn_at"] and any(c[:8] in shorts for c in r["commits"])
     ]
     kinds = Counter(f"{r['classification']} {r['disposition']}" for r in covering)

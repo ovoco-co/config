@@ -40,8 +40,9 @@ def filled(folder: Path) -> None:
     status_store.loaded(folder, tags=True)
     with sqlite3.connect(folder / "record.db") as db:
         db.execute(
-            "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
-            " VALUES ('DevMaster', '2026-10-01', 'L', 'r', 't')"
+            "INSERT INTO control_change (repository, branch, controlled_from, decided_by,"
+            " reason, recorded_at)"
+            " VALUES ('Example-Project', 'DevMaster', '2026-10-01', 'L', 'r', 't')"
         )
     reports = folder / "output" / "reports"
     reports.mkdir(parents=True)

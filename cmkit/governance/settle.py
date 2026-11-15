@@ -213,35 +213,39 @@ def export(settings: settings_module.Settings, folder: Path, at: str, repository
     its name there; each release's finding records and baseline confirmation under releases;
     no control commit where the branch's one is withdrawn.
     """
-    branch = settings.integration_branch
-    store.create(folder)
+    line = listing.line_of(settings)
+    branch = line.branch
+    store.create(folder, store.branch_owners(settings.repositories()))
     with store.connect(folder) as db:
         day = db.execute(
             "SELECT controlled_from, decided_by, reason, recorded_at, plan FROM control_change"
-            " WHERE branch = ?",
-            (branch,),
+            f" WHERE {listing.ON_LINE}",
+            line,
         ).fetchone()
-        in_effect = listing.accepted_commits(db, branch)
+        in_effect = listing.accepted_commits(db, line)
         accepted = db.execute(
             "SELECT c.commit_id, c.accepted_by, c.reason, c.accepted_at,"
             " COALESCE(c.acceptance_id, '') FROM commit_acceptance c LEFT JOIN acceptance a"
-            " ON a.branch = c.branch AND a.acceptance_id = c.acceptance_id"
-            " WHERE c.branch = ? AND ((COALESCE(c.acceptance_id, '') = ''"
+            " ON a.repository = c.repository AND a.branch = c.branch"
+            " AND a.acceptance_id = c.acceptance_id"
+            " WHERE c.repository = ? COLLATE NOCASE AND c.branch = ?"
+            " AND ((COALESCE(c.acceptance_id, '') = ''"
             " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
             " AND a.withdrawn_at IS NULL)) ORDER BY c.commit_id",
-            (branch,),
+            line,
         ).fetchall()
-        standing = listing.control_commit(db, branch)
+        standing = listing.control_commit(db, line)
         commit = tuple(standing[k] for k in listing.CONTROL) if standing else None
         releases = _releases(db)
         closes = [
             {k: v for k, v in r.items() if k != "branch"} | {"commit": r["commit_id"]}
-            for r in close.records(db, branch)
+            for r in close.records(db, line)
         ]
-    held_period = acceptance.period(folder, branch)
+    held_period = acceptance.period(folder, line)
     body = {
         "workspace": settings.name,
         "network": settings.network,
+        "repository": line.repository,
         "branch": branch,
         "written_at": at,
         "controlled_from": dict(zip(("day", "by", "reason", "at", "plan"), day, strict=True))
@@ -257,7 +261,7 @@ def export(settings: settings_module.Settings, folder: Path, at: str, repository
             for row in accepted
             if row[0] in in_effect
         ],
-        "acceptances": [_written(r) for r in acceptance.records(folder, branch)],
+        "acceptances": [_written(r) for r in acceptance.records(folder, line)],
         "report_until": dict(zip(("acceptance", "until"), held_period, strict=True))
         if held_period
         else None,
@@ -291,6 +295,8 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     whole = (
         isinstance(body, dict)
         and body.get("branch") == settings.integration_branch
+        and settings_module.folded(str(body.get("repository", settings.repository)))
+        == settings_module.folded(str(settings.repository))
         and (
             day is None
             or (
@@ -334,19 +340,18 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
             f" {body.get('network')}; this folder is workspace {settings.name}, network"
             f" {settings.network}"
         )
-    branch = settings.integration_branch
+    line = listing.line_of(settings)
     with store.connect(folder) as db:
-        db.execute("DELETE FROM control_change WHERE branch = ?", (branch,))
-        acceptance.ready(db)
-        db.execute("DELETE FROM commit_acceptance WHERE branch = ?", (branch,))
-        db.execute("DELETE FROM acceptance WHERE branch = ?", (branch,))
-        db.execute("DELETE FROM control_commit WHERE branch = ?", (branch,))
+        for table in ("control_change", "commit_acceptance", "acceptance", "control_commit"):
+            if table == "commit_acceptance":
+                acceptance.ready(db)
+            db.execute(f"DELETE FROM {table} WHERE {listing.ON_LINE}", line)
         if isinstance(held, dict):
             db.execute(
-                "INSERT INTO control_commit (branch, commit_id, decided_by, reason, recorded_at,"
-                " kind, tag, audit, plan) VALUES (?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO control_commit (repository, branch, commit_id, decided_by, reason,"
+                " recorded_at, kind, tag, audit, plan) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (
-                    branch,
+                    *line,
                     held["commit"],
                     held["by"],
                     held["reason"],
@@ -359,26 +364,27 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
             )
         if isinstance(day, dict):
             db.execute(
-                "INSERT INTO control_change (branch, controlled_from, decided_by, reason,"
-                " recorded_at, plan) VALUES (?,?,?,?,?,?)",
-                (branch, day["day"], day["by"], day["reason"], day["at"], _text(day.get("plan"))),
+                "INSERT INTO control_change (repository, branch, controlled_from, decided_by,"
+                " reason, recorded_at, plan) VALUES (?,?,?,?,?,?,?)",
+                (*line, day["day"], day["by"], day["reason"], day["at"], _text(day.get("plan"))),
             )
         db.executemany(
             "INSERT INTO commit_acceptance"
-            " (branch, commit_id, accepted_by, reason, accepted_at, acceptance_id)"
-            " VALUES (?,?,?,?,?,?)",
+            " (repository, branch, commit_id, accepted_by, reason, accepted_at, acceptance_id)"
+            " VALUES (?,?,?,?,?,?,?)",
             [
-                (branch, a["commit"], a["by"], a["reason"], a["at"], a.get("acceptance") or "")
+                (*line, a["commit"], a["by"], a["reason"], a["at"], a.get("acceptance") or "")
                 for a in accepted
             ],
         )
-        db.execute("DELETE FROM closed_release WHERE branch = ?", (branch,))
+        db.execute(f"DELETE FROM closed_release WHERE {listing.ON_LINE}", line)
         db.executemany(
-            "INSERT INTO closed_release (branch, tag, commit_id, decided_by, reason,"
-            " acceptance_id, recorded_at, withdrawn_by, withdrawn_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO closed_release (repository, branch, tag, commit_id, decided_by, reason,"
+            " acceptance_id, recorded_at, withdrawn_by, withdrawn_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
             [
                 (
-                    branch,
+                    *line,
                     c["tag"],
                     c["commit"],
                     c.get("decided_by"),
@@ -394,14 +400,14 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         for record in given:
             columns = [c for c in acceptance.COLUMNS if c not in ("branch", "acceptance_id")]
             db.execute(
-                f"INSERT INTO acceptance (branch, acceptance_id, {', '.join(columns)})"
-                f" VALUES (?, ?, {', '.join('?' for _ in columns)})",
-                (branch, record["id"], *(record.get(c) for c in columns)),
+                f"INSERT INTO acceptance (repository, branch, acceptance_id, {', '.join(columns)})"
+                f" VALUES (?, ?, ?, {', '.join('?' for _ in columns)})",
+                (*line, record["id"], *(record.get(c) for c in columns)),
             )
             db.executemany(
-                "INSERT OR IGNORE INTO commit_acceptance (branch, commit_id, acceptance_id)"
-                " VALUES (?,?,?)",
-                [(branch, c, record["id"]) for c in record["commits"]],
+                "INSERT OR IGNORE INTO commit_acceptance"
+                " (repository, branch, commit_id, acceptance_id) VALUES (?,?,?,?)",
+                [(*line, c, record["id"]) for c in record["commits"]],
             )
         for release in releases or []:
             tag = release["tag"]

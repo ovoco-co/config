@@ -1,6 +1,6 @@
 # Repositories
 
-Give each of the team's repositories the same setup, so the kit reads each one the same way. A team that keeps each version line of its product in a repository of its own has several repositories. Each one gets a table in the settings file, an integration branch with a name of its own, a clone, a pull request pipeline, and its own policies and decisions. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md), and again when the team adds a repository.
+Give each of the team's repositories the same setup, so the kit reads each one the same way. A team that keeps each version line of its product in a repository of its own has several repositories. Each one gets a table in the settings file, an integration branch, a clone, a pull request pipeline, and its own policies and decisions. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md), and again when the team adds a repository.
 
 A team with one repository has one table, which `cm record start` wrote, and skips this page.
 
@@ -42,7 +42,7 @@ clone = "<clone-folder>"
 build = "<pipeline>"
 ```
 
-Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Give each repository an integration branch with a name of its own, since the store keeps a branch's decisions under the branch's name. Where a repository's changes have their own approvers, such as the product owner of one version line, add an `approvers` line to its table, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, add `atc = false` to its table, and the unit test audit asks no ATC run of its pull requests. Where the project's areas name the repositories' products, add an `area` line to each table, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line, and the repositories each command reads.
+Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Where a repository's changes have their own approvers, such as the product owner of one version line, add an `approvers` line to its table, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, add `atc = false` to its table, and the unit test audit asks no ATC run of its pull requests. Where the project's areas name the repositories' products, add an `area` line to each table, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line, and the repositories each command reads.
 
 Then load the code and the tags, which read each repository.
 
@@ -322,7 +322,6 @@ Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manu
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Settings file names the repository <repository> twice` | The file has more than one table for the repository, or tables whose names differ only in capital letters | Keep one table for the repository |
-| `Settings file names the integration branch <integration-branch> twice; give each repository a branch of its own` | Two repositories name the same integration branch | Give each repository's integration branch a name of its own on the server, and write it in its table |
 | `Settings file names no repository <repository>; list it under code.repositories` | A command's `--repository` names a repository with no table | Add the table, or correct the name |
 | A row of a repository reads `absent` in the policy check | The repository's pipeline or a policy of its branch is not made yet | Make the pipeline. See [Pipelines](Pipelines.md). Then run `cm pipeline policies --write` |
 | `cm record resume` names a control change for a repository as next | That repository's integration branch has no control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/Governance.md). |

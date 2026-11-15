@@ -44,7 +44,7 @@ def test_the_package_states_the_version_once_and_the_build_reads_it() -> None:
     assert "version" not in project["project"]
     assert project["project"]["dynamic"] == ["version"]
     assert project["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "cmkit.__version__"}
-    assert cmkit.__version__ == "0.8.0"
+    assert cmkit.__version__ == "0.9.0"
 
 
 def test_record_create_makes_the_store_and_exits_0(
@@ -505,20 +505,6 @@ def two_folder(
     FakeClient.prepare = second("1.0")
     run(["--workspace", str(code_folder), "record", "load", "work-items"], capsys)
     return code_folder
-
-
-def test_a_further_repository_on_the_code_sections_branch_stops_the_load_before_the_server(
-    code_folder: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    workspace = code_folder / "settings.toml"
-    workspace.write_text(workspace.read_text() + '\n[code.repositories]\n"History" = "DevMaster"\n')
-    code, _, err = run(["--workspace", str(code_folder), "record", "load", "code"], capsys)
-    assert (code, err.strip()) == (
-        2,
-        "Settings file names the integration branch DevMaster twice;"
-        " give each repository a branch of its own",
-    )
-    assert FakeClient.made == []
 
 
 def test_the_code_load_reads_each_repository_and_names_the_counts_of_each(

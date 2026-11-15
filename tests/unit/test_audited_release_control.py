@@ -13,6 +13,8 @@ from cmkit.record import load_code, store
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, loaded
 
+LINE = listing.Line("Example-Project", "DevMaster")
+
 ER_COMMIT = "3d27766f"
 
 
@@ -38,7 +40,7 @@ def test_the_commits_an_audited_release_reaches_read_before_control(tmp_path: Pa
     after = statuses(tmp_path, s)
     assert (after["252eb124"], after["0ad769a7"]) == ("before control", "before control")
     assert after["d4208c47"] == "unlinked"
-    held = control.current_commit(tmp_path, "DevMaster")
+    held = control.current_commit(tmp_path, LINE)
     assert held is not None
     assert (held["Kind"], held["Audit"], held["Plan"]) == ("audited release", "AUD-12", "CMP 4.2")
 
@@ -48,7 +50,7 @@ def test_a_converted_control_commit_keeps_the_kind_converted(tmp_path: Path) -> 
     control.record_commit(s, tmp_path, ER_COMMIT, "Chief", "Converted", "T1", False, "CMP 4.2")
     load_code.load(s, reader_with_history(), tmp_path, dry_run=False)
     assert statuses(tmp_path, s)["252eb124"] == "converted"
-    held = control.current_commit(tmp_path, "DevMaster")
+    held = control.current_commit(tmp_path, LINE)
     assert held is not None and (held["Kind"], held["Plan"]) == ("converted", "CMP 4.2")
 
 
@@ -63,7 +65,7 @@ def test_the_tag_form_needs_an_audit_reference_and_a_tag_the_store_has(tmp_path:
 def test_the_control_day_takes_a_plan_reference(tmp_path: Path) -> None:
     s = loaded(tmp_path)
     control.record(s, tmp_path, "2026-10-07", "Chief", "Start", "T1", False, "CMP 4.2")
-    found = control.current(tmp_path, "DevMaster")
+    found = control.current(tmp_path, LINE)
     assert found is not None and found["Plan"] == "CMP 4.2"
 
 
@@ -96,7 +98,7 @@ def test_a_decisions_file_without_the_new_entries_reads_as_before(tmp_path: Path
     settle.apply(settings_module.load(tmp_path), tmp_path)
     with store.connect(tmp_path) as db:
         assert db.execute("SELECT kind FROM control_commit").fetchone()[0] in (None, "converted")
-    assert control.current_commit(tmp_path, "DevMaster")["Kind"] == "converted"  # type: ignore[index]
+    assert control.current_commit(tmp_path, LINE)["Kind"] == "converted"  # type: ignore[index]
 
 
 def test_the_command_records_the_tag_form(

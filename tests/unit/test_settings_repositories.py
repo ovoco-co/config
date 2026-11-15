@@ -142,13 +142,9 @@ def test_a_line_a_repository_table_does_not_have_is_refused_naming_it(tmp_path: 
         _load(tmp_path, body)
 
 
-def test_two_repositories_on_one_branch_are_refused_naming_it(tmp_path: Path) -> None:
-    with pytest.raises(
-        settings.BadSettingsFile,
-        match="^Settings file names the integration branch trunk twice; "
-        "give each repository a branch of its own$",
-    ):
-        _load(tmp_path, FOUR.replace('"line-a"', '"trunk"'))
+def test_two_repositories_may_have_branches_of_one_name(tmp_path: Path) -> None:
+    found = _load(tmp_path, FOUR.replace('"line-a"', '"trunk"'))
+    assert [b for _, b in found.repositories()].count("trunk") == 2
 
 
 def test_a_repository_named_again_in_other_capitals_is_refused_naming_it(tmp_path: Path) -> None:

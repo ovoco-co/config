@@ -36,7 +36,7 @@ A network gets its own workspace folder. That folder has its own settings file, 
 
 #### Network Name
 
-The `network` line in the settings file names the network the folder belongs to. Choose the name the team already uses for it. The gate writes that name in an evidence file, and a transfer's reference starts with it. Where a network has a workspace folder for each project and two of them record installs, each takes a network name of its own, such as the network's name followed by the project's. See Warehouse on [Reports](Reports.md).
+The `network` line in the settings file names the network the folder belongs to. Choose the name the team already uses for it. The gate writes that name in an evidence file, and a transfer's reference starts with it. See Warehouse on [Reports](Reports.md).
 
 #### Receiving Network
 

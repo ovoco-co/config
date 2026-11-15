@@ -10,6 +10,8 @@ from cmkit.governance.acceptance import Fields
 from cmkit.record import store
 from tests.unit.status_store import ER, FR, loaded
 
+LINE = listing.Line("Example-Project", "DevMaster")
+
 FIELDS = Fields("minor", "seen", "not linked", "link them", "Dana Lead", "2026-11-30")
 DIRECT = "6bc31dc5"
 
@@ -20,8 +22,8 @@ def test_a_flag_is_kept_from_the_first_judgment_and_settled_when_it_passes(
     s = loaded(tmp_path)
     rows = listing.rows(s, tmp_path)
     with store.connect(tmp_path) as db:
-        measures.note(db, "DevMaster", rows, "2026-10-12T00:00:00Z")
-        measures.note(db, "DevMaster", rows, "2026-10-13T00:00:00Z")
+        measures.note(db, LINE, rows, "2026-10-12T00:00:00Z")
+        measures.note(db, LINE, rows, "2026-10-13T00:00:00Z")
         first = db.execute(
             "SELECT first_flagged_at, first_status, settled_at FROM commit_flag"
             " WHERE commit_id LIKE ?",
@@ -43,7 +45,12 @@ def test_the_measures_of_a_release_count_its_commits_settling_acceptances_and_fi
 ) -> None:
     s = loaded(tmp_path, tags=True)
     with store.connect(tmp_path) as db:
-        measures.note(db, "DevMaster", listing.rows(s, tmp_path), "2026-10-11T00:00:00Z")
+        measures.note(
+            db,
+            LINE,
+            listing.rows(s, tmp_path),
+            "2026-10-11T00:00:00Z",
+        )
     acceptance.propose(s, tmp_path, [DIRECT], FIELDS, "Dana Lead", "T1", False)
     acceptance.decide(s, tmp_path, "A-1", "approved", "Chief", "", "2026-10-13T00:00:00Z", False)
     found = dict((r["Measure"], r["Count"]) for r in measures.release(s, tmp_path, FR))

@@ -75,8 +75,9 @@ def keys(result: walk.Walk) -> list[str]:
 def control(folder: Path) -> None:
     sql(
         folder,
-        "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
-        " VALUES ('DevMaster', '2026-10-01', 'Lead', 'r', 't')",
+        "INSERT INTO control_change (repository, branch, controlled_from, decided_by, reason,"
+        " recorded_at)"
+        " VALUES ('Example-Project', 'DevMaster', '2026-10-01', 'Lead', 'r', 't')",
     )
 
 
@@ -382,8 +383,9 @@ def test_s5_is_done_when_each_row_passes(tmp_path: Path) -> None:
     loaded(tmp_path)
     sql(
         tmp_path,
-        "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
-        " VALUES ('DevMaster', '2030-01-01', 'L', 'r', 't')",
+        "INSERT INTO control_change (repository, branch, controlled_from, decided_by, reason,"
+        " recorded_at)"
+        " VALUES ('Example-Project', 'DevMaster', '2030-01-01', 'L', 'r', 't')",
     )
     found = state(walk.walk(tmp_path, TOKEN), "S5")
     assert found.state == walk.DONE
@@ -403,8 +405,9 @@ def test_s6_is_done_with_a_control_day_or_a_control_commit(tmp_path: Path) -> No
     assert found.command == 'cm governance control <day> --by "<name>" --reason "<reason>"'
     sql(
         tmp_path,
-        "INSERT INTO control_commit (branch, commit_id, decided_by, reason, recorded_at)"
-        " VALUES ('DevMaster', 'abcdef12345', 'L', 'r', 't')",
+        "INSERT INTO control_commit (repository, branch, commit_id, decided_by, reason,"
+        " recorded_at)"
+        " VALUES ('Example-Project', 'DevMaster', 'abcdef12345', 'L', 'r', 't')",
     )
     found = state(walk.walk(tmp_path, TOKEN), "S6")
     assert (found.state, found.shown_by) == (walk.DONE, "controlled from commit abcdef12, by L")
@@ -595,8 +598,9 @@ def test_s23_reads_findings_while_a_finding_is_open_and_done_when_it_may_ship(
     assert "open" in found.findings
     sql(
         tmp_path,
-        "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
-        " VALUES ('DevMaster', '2030-01-01', 'L', 'r', 't')",
+        "INSERT INTO control_change (repository, branch, controlled_from, decided_by, reason,"
+        " recorded_at)"
+        " VALUES ('Example-Project', 'DevMaster', '2030-01-01', 'L', 'r', 't')",
     )
     found = state(walk.walk(tmp_path, TOKEN), "S23")
     tag = status_store.FR

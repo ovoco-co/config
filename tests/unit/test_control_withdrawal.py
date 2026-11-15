@@ -16,6 +16,8 @@ from cmkit.release import audit
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, FR, loaded
 
+LINE = listing.Line("Example-Project", "DevMaster")
+
 ER_COMMIT = "3d27766f"
 
 
@@ -58,7 +60,7 @@ def test_a_withdrawn_control_commit_stays_on_record_with_who_when_and_why(
     s = controlled(tmp_path)
     gone = control.withdraw(s, tmp_path, "Chief", "Wrong commit", "2026-11-13T09:00:00Z", False)
     assert (gone["Commit"][:8], gone["Kind"]) == (ER_COMMIT, "converted")
-    assert control.current_commit(tmp_path, "DevMaster") is None
+    assert control.current_commit(tmp_path, LINE) is None
     with store.connect(tmp_path) as db:
         kept = db.execute(
             "SELECT commit_id, withdrawn_by, withdrawn_at, withdrawn_reason FROM control_commit"
@@ -106,7 +108,7 @@ def test_the_control_day_governs_again_once_the_control_commit_is_withdrawn(
 def test_a_dry_run_of_a_withdrawal_changes_no_record(tmp_path: Path) -> None:
     s = controlled(tmp_path)
     control.withdraw(s, tmp_path, "Chief", "Wrong commit", "T2", True)
-    held = control.current_commit(tmp_path, "DevMaster")
+    held = control.current_commit(tmp_path, LINE)
     assert held is not None and statuses(tmp_path, s)["252eb124"] == "converted"
 
 
@@ -130,9 +132,9 @@ def test_a_control_commit_recorded_after_a_withdrawal_keeps_the_withdrawn_record
     s = controlled(tmp_path)
     control.withdraw(s, tmp_path, "Chief", "Wrong commit", "T2", False)
     control.record_commit(s, tmp_path, "252eb124", "Chief", "The right one", "T3", False)
-    held = control.current_commit(tmp_path, "DevMaster")
+    held = control.current_commit(tmp_path, LINE)
     assert held is not None and held["Commit"][:8] == "252eb124"
-    assert [w["Commit"][:8] for w in control.withdrawn(tmp_path, "DevMaster")] == [ER_COMMIT]
+    assert [w["Commit"][:8] for w in control.withdrawn(tmp_path, LINE)] == [ER_COMMIT]
 
 
 def test_a_control_commit_recorded_over_a_standing_one_takes_its_place(tmp_path: Path) -> None:
@@ -140,7 +142,7 @@ def test_a_control_commit_recorded_over_a_standing_one_takes_its_place(tmp_path:
     control.record_commit(s, tmp_path, "252eb124", "Chief", "The right one", "T3", False)
     with store.connect(tmp_path) as db:
         kept = [str(c)[:8] for (c,) in db.execute("SELECT commit_id FROM control_commit")]
-    assert kept == ["252eb124"] and control.withdrawn(tmp_path, "DevMaster") == []
+    assert kept == ["252eb124"] and control.withdrawn(tmp_path, LINE) == []
 
 
 def test_the_decisions_file_no_longer_lists_a_withdrawn_control_commit(tmp_path: Path) -> None:
@@ -185,14 +187,14 @@ def test_the_policy_in_effect_names_the_withdrawn_control_under_a_line_of_its_ow
     tmp_path: Path,
 ) -> None:
     s = controlled(tmp_path)
-    assert [part for part, _ in policy.lines(tmp_path, "DevMaster", "2026-11-13")] == [
+    assert [part for part, _ in policy.lines(tmp_path, LINE, "2026-11-13")] == [
         "Control",
         "Report period",
         "Closed release",
         "Acceptances",
     ]
     control.withdraw(s, tmp_path, "Chief", "Wrong commit", "2026-11-13T09:00:00Z", False)
-    found = dict(policy.lines(tmp_path, "DevMaster", "2026-11-13"))
+    found = dict(policy.lines(tmp_path, LINE, "2026-11-13"))
     assert found["Control"] == "none"
     assert found["Withdrawn control"] == (
         f"commit {ER_COMMIT}, converted, withdrawn by Chief on 2026-11-13: Wrong commit"
@@ -214,10 +216,10 @@ def test_a_store_of_an_earlier_kit_keeps_its_control_commit_standing(tmp_path: P
         )
         db.execute("DROP TABLE held")
     assert statuses(tmp_path, s)["252eb124"] == "converted"
-    store.create(tmp_path)
+    store.create(tmp_path, {"DevMaster": "Example-Project"})
     control.withdraw(s, tmp_path, "Chief", "Wrong commit", "T2", False)
     control.record_commit(s, tmp_path, "252eb124", "Chief", "The right one", "T3", False)
-    assert len(control.withdrawn(tmp_path, "DevMaster")) == 1
+    assert len(control.withdrawn(tmp_path, LINE)) == 1
 
 
 def test_governance_control_withdraw_needs_who_and_why(

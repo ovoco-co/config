@@ -163,8 +163,9 @@ def test_an_earlier_kits_accepted_commit_stays_accepted_and_is_withdrawn_kept(
     s = loaded(tmp_path)
     with store.connect(tmp_path) as db:
         db.execute(
-            "INSERT INTO commit_acceptance (branch, commit_id, accepted_by, reason, accepted_at)"
-            " VALUES ('DevMaster', ?, 'Jem', 'seen', 'T0')",
+            "INSERT INTO commit_acceptance (repository, branch, commit_id, accepted_by, reason,"
+            " accepted_at)"
+            " VALUES ('Example-Project', 'DevMaster', ?, 'Jem', 'seen', 'T0')",
             (whole(DIRECT),),
         )
     assert status(tmp_path, s, DIRECT) == "accepted"

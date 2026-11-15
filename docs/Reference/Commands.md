@@ -10,6 +10,7 @@ These options go between `cm` and the module, as in `cm --json record status`.
 | --- | --- |
 | `--workspace <workspace-folder>` | Uses that folder as the workspace folder. Without the option, the kit uses the folder in the `CM_WORKSPACE` environment variable, or else the folder the terminal is in |
 | `--json` | Prints the result as JSON, for a command that has a JSON form. [Reports](Reports.md) says which do |
+| `--project <project>` | Reports on one project alone. The command reads the repositories of that project in the app's list, and the store shows it only their records and the work items under the project's area path. A command that writes the store refuses the option. `<project>` is the project's name on the server |
 | `--version` | Prints the kit's version and exits |
 | `--help` | Prints what the kit is and its commands, and exits. After a module or a verb, it prints that module's or verb's options |
 
@@ -82,6 +83,15 @@ It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 2 without a store.
+
+### `cm record join <earlier-workspace>`
+
+It copies the records of an earlier workspace's store into the store in the workspace folder. `<earlier-workspace>` is the earlier workspace's folder, with its `record.db` and its settings file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. A record whose number the store assigns, such as a load run, takes the next number. A line of the component map follows the app's lines, and a line that fits each repository fits the earlier settings file's default repository. A record the store has with the same values is kept once. A record whose key the store has with other values is left out and named. The earlier store is left as it was. The command writes the counts and the records left out to `output\evidence\record-join-<time>.json`. `--dry-run` shows the counts and leaves the store as it was.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 2 when the earlier folder has no store or no settings file the kit can read, or with `--project`.
 
 ### `cm record types`
 

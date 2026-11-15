@@ -3,12 +3,27 @@
 import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from cmkit import branching
 from cmkit import settings as settings_module
 from cmkit.change import approval, rule
 from cmkit.record import store
+
+
+class Line(NamedTuple):
+    """A repository's integration branch, which the records of the branch's decisions name."""
+
+    repository: str
+    branch: str
+
+
+ON_LINE = "repository = ? COLLATE NOCASE AND branch = ?"
+
+
+def line_of(settings: settings_module.Settings) -> Line:
+    """Return the integration branch of the repository the settings name, with the repository."""
+    return Line(settings.require_repository(), settings.integration_branch)
 
 
 class NoWorkItems(Exception):
@@ -174,11 +189,11 @@ CLOSED = "closed"
 PASSING = ("authorized", BEFORE_CONTROL, ACCEPTED, CONVERTED, PROMOTION, CLOSED)
 
 
-def controlled_from(db: Any, branch: str) -> str | None:
+def controlled_from(db: Any, line: Line) -> str | None:
     """Return the day from which the rule governs the branch, or None when none is recorded."""
     try:
         row = db.execute(
-            "SELECT controlled_from FROM control_change WHERE branch = ?", (branch,)
+            f"SELECT controlled_from FROM control_change WHERE {ON_LINE}", line
         ).fetchone()
     except sqlite3.OperationalError:
         return None
@@ -258,19 +273,19 @@ def _reads(before: bool, status: str, accepted: bool, closed: bool = False) -> s
 CONTROL = ("commit_id", "decided_by", "reason", "recorded_at", "kind", "tag", "audit", "plan")
 
 
-def control_commit(db: Any, branch: str) -> dict[str, Any] | None:
+def control_commit(db: Any, line: Line) -> dict[str, Any] | None:
     """Return the branch's control commit that stands, or None.
 
     Outcomes: the control commit not withdrawn, its kind converted where the row has none;
     None with no such row, with each row withdrawn, and for a store with no such table; the
     one row of a store made before a control commit could be withdrawn.
     """
-    select = f"SELECT {', '.join(CONTROL)} FROM control_commit WHERE branch = ?"
+    select = f"SELECT {', '.join(CONTROL)} FROM control_commit WHERE {ON_LINE}"
     try:
-        found = db.execute(select + " AND withdrawn_at IS NULL", (branch,)).fetchone()
+        found = db.execute(select + " AND withdrawn_at IS NULL", line).fetchone()
     except sqlite3.OperationalError:
         try:
-            found = db.execute(select, (branch,)).fetchone()
+            found = db.execute(select, line).fetchone()
         except sqlite3.OperationalError:
             return None
     if not found:
@@ -279,31 +294,31 @@ def control_commit(db: Any, branch: str) -> dict[str, Any] | None:
     return {**held, "kind": held["kind"] or CONVERTED}
 
 
-def converted_reads(db: Any, branch: str) -> str:
+def converted_reads(db: Any, line: Line) -> str:
     """Return what a commit the control commit reaches reads: before control for an audit."""
-    held = control_commit(db, branch)
+    held = control_commit(db, line)
     return BEFORE_CONTROL if held and held["kind"] == "audited release" else CONVERTED
 
 
-def converted_commits(db: Any, branch: str) -> set[str]:
+def converted_commits(db: Any, line: Line) -> set[str]:
     """Return the ids of the commits the branch's control commit reaches, which the load kept."""
     try:
-        found = db.execute("SELECT commit_id FROM converted_commit WHERE branch = ?", (branch,))
+        found = db.execute(f"SELECT commit_id FROM converted_commit WHERE {ON_LINE}", line)
         return {str(row[0]) for row in found}
     except sqlite3.OperationalError:
         return set()
 
 
-def closed_commits(db: Any, branch: str) -> set[str]:
+def closed_commits(db: Any, line: Line) -> set[str]:
     """Return the ids of the commits the branch's newest closed release reaches, as kept."""
     try:
-        found = db.execute("SELECT commit_id FROM closed_commit WHERE branch = ?", (branch,))
+        found = db.execute(f"SELECT commit_id FROM closed_commit WHERE {ON_LINE}", line)
         return {str(row[0]) for row in found}
     except sqlite3.OperationalError:
         return set()
 
 
-def accepted_commits(db: Any, branch: str) -> set[str]:
+def accepted_commits(db: Any, line: Line) -> set[str]:
     """Return the ids of the commits on the branch under an acceptance in effect.
 
     Outcomes: a commit an approved or closed acceptance covers, unless it is withdrawn, and a
@@ -312,11 +327,13 @@ def accepted_commits(db: Any, branch: str) -> set[str]:
     try:
         found = db.execute(
             "SELECT c.commit_id FROM commit_acceptance c LEFT JOIN acceptance a"
-            " ON a.branch = c.branch AND a.acceptance_id = c.acceptance_id"
-            " WHERE c.branch = ? AND ((COALESCE(c.acceptance_id, '') = ''"
+            " ON a.repository = c.repository AND a.branch = c.branch"
+            " AND a.acceptance_id = c.acceptance_id"
+            " WHERE c.repository = ? COLLATE NOCASE AND c.branch = ?"
+            " AND ((COALESCE(c.acceptance_id, '') = ''"
             " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
             " AND a.withdrawn_at IS NULL))",
-            (branch,),
+            line,
         )
         return {str(row[0]) for row in found}
     except sqlite3.OperationalError:
@@ -372,11 +389,12 @@ def rows_of(
             raise NoWorkItems("No work items in the store; run cm record load work-items")
         prs, brought = pull_requests(db, named_repository, settings)
         promoted = promotion_merges(db, settings)
-        control = controlled_from(db, branch)
-        accepted = accepted_commits(db, branch)
-        converted = converted_commits(db, branch)
-        closed = set() if own else closed_commits(db, branch)
-        reached_reads = converted_reads(db, branch)
+        line = Line(str(named_repository), branch)
+        control = controlled_from(db, line)
+        accepted = accepted_commits(db, line)
+        converted = converted_commits(db, line)
+        closed = set() if own else closed_commits(db, line)
+        reached_reads = converted_reads(db, line)
         if own:
             accepted = set()
     return judge(
@@ -428,11 +446,12 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
         approvals = approved(db, settings)
         prs, brought = pull_requests(db, repository, settings)
         promoted = promotion_merges(db, settings)
-        control = controlled_from(db, integration)
-        accepted = accepted_commits(db, integration)
-        converted = converted_commits(db, integration)
-        closed = closed_commits(db, integration)
-        reached_reads = converted_reads(db, integration)
+        line = Line(repository, integration)
+        control = controlled_from(db, line)
+        accepted = accepted_commits(db, line)
+        converted = converted_commits(db, line)
+        closed = closed_commits(db, line)
+        reached_reads = converted_reads(db, line)
     return judge(
         commits,
         items,
@@ -450,16 +469,18 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
     )
 
 
-def covering(db: Any, branch: str) -> dict[str, str]:
+def covering(db: Any, line: Line) -> dict[str, str]:
     """Return the acceptance in effect for each commit it covers, `earlier` for an earlier kit's."""
     try:
         found = db.execute(
             "SELECT c.commit_id, COALESCE(c.acceptance_id, '') FROM commit_acceptance c"
-            " LEFT JOIN acceptance a ON a.branch = c.branch AND a.acceptance_id = c.acceptance_id"
-            " WHERE c.branch = ? AND ((COALESCE(c.acceptance_id, '') = ''"
+            " LEFT JOIN acceptance a ON a.repository = c.repository AND a.branch = c.branch"
+            " AND a.acceptance_id = c.acceptance_id"
+            " WHERE c.repository = ? COLLATE NOCASE AND c.branch = ?"
+            " AND ((COALESCE(c.acceptance_id, '') = ''"
             " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
             " AND a.withdrawn_at IS NULL))",
-            (branch,),
+            line,
         )
         return {str(c)[:8]: str(a) or "earlier" for c, a in found}
     except sqlite3.OperationalError:
@@ -495,9 +516,9 @@ def beside(
     Outcomes: each row gains Own status and Acceptance, the acceptance in effect covering it.
     """
     own = {r["Commit"]: r["Status"] for r in rows_of(settings, folder, repository, own=True)}
-    branch = settings.branch_of(repository) if repository else settings.integration_branch
+    named = settings.as_code(repository) if repository else settings
     with store.connect(folder) as db:
-        held = covering(db, branch or settings.integration_branch)
+        held = covering(db, line_of(named))
     return [
         {
             **r,

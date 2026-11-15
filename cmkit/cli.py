@@ -42,6 +42,7 @@ from cmkit.project import setup as project_setup
 from cmkit.record import export as record_export
 from cmkit.record import fields as record_fields
 from cmkit.record import find as record_find
+from cmkit.record import join as record_join
 from cmkit.record import (
     load_code,
     load_files,
@@ -96,6 +97,7 @@ COMMANDS = [
     ("record restart [--yes] [--dry-run]", "empty the store's rows and the output folder"),
     ("record create", "create the record store in the workspace folder"),
     ("record status", "count the rows of each record type"),
+    ("record join <earlier-workspace> [--dry-run]", "copy an earlier workspace's records in"),
     ("record types", "list the record types and their fields"),
     ("record find <file-or-sha256>", "name the records a file or its checksum is"),
     ("record fields <work-item-type>", "list a work item type's fields on the server"),
@@ -334,6 +336,11 @@ def _parser() -> argparse.ArgumentParser:
         "--workspace", help="the workspace folder; default CM_WORKSPACE or the current folder"
     )
     parser.add_argument("--json", action="store_true", help="print results as JSON")
+    parser.add_argument(
+        "--project",
+        dest="scope_project",
+        help="report on one project's repositories and work items alone",
+    )
     nouns = parser.add_subparsers(dest="noun", metavar="<module>")
     record = nouns.add_parser("record", help="the record store and its loaders")
     verbs = record.add_subparsers(dest="verb", metavar="<verb>", required=True)
@@ -367,6 +374,9 @@ def _parser() -> argparse.ArgumentParser:
     restarted.add_argument("--dry-run", action="store_true", help="print the list alone")
     verbs.add_parser("create", help="create the record store in the workspace folder")
     verbs.add_parser("status", help="count the rows of each record type")
+    joining = verbs.add_parser("join", help="copy an earlier workspace's records into the store")
+    joining.add_argument("earlier", help="the earlier workspace's folder")
+    joining.add_argument("--dry-run", action="store_true", help="name the counts, write nothing")
     kinds = verbs.add_parser("types", help="list the record types and their fields")
     kinds.add_argument("--markdown", action="store_true", help="print the records reference page")
     looked = verbs.add_parser("find", help="name the records a file or a checksum is")
@@ -961,7 +971,18 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
 def _settings(args: argparse.Namespace) -> settings.Settings:
     folder = settings.workspace_folder(args.workspace)
     wanted = settings.chosen(getattr(args, "repository", None), os.environ)
-    return joined_settings(folder, wanted)
+    found = joined_settings(folder, wanted)
+    project = getattr(args, "scope_project", None)
+    if not project:
+        return found
+    names = found.repositories_in(project)
+    if wanted and settings.folded(wanted) not in {settings.folded(n) for n in names}:
+        raise Failure(f"Repository {wanted} is not in the project {project}")
+    if names and found.layout == "joined" and found.project != project:
+        found = joined_settings(folder, names[0])
+    narrowed = found.within(project)
+    store.scope(store.Scope(project, tuple(names)))
+    return narrowed
 
 
 def _settings_on(args: argparse.Namespace) -> settings.Settings:
@@ -1094,9 +1115,15 @@ def _record_restart(args: argparse.Namespace) -> tuple[int, str]:
     return code, "\n".join(lines)
 
 
+def _owners(s: settings.Settings) -> dict[str, str]:
+    """Return each integration branch one repository alone has, for the store's decisions."""
+    return store.branch_owners(s.repositories())
+
+
 def _record_create(args: argparse.Namespace) -> tuple[int, str]:
-    folder = _settings(args).folder
-    result = store.create(folder)
+    s = _settings(args)
+    folder = s.folder
+    result = store.create(folder, _owners(s))
     if isinstance(result, store.Created):
         return 0, f"Created {store.STORE_FILE} with {result.types} record types"
     added = [
@@ -1113,11 +1140,22 @@ def _record_create(args: argparse.Namespace) -> tuple[int, str]:
     return 0, f"{store.STORE_FILE} exists; nothing changed"
 
 
+def _record_join(args: argparse.Namespace) -> tuple[int, str]:
+    s = _settings(args)
+    store.create(s.folder, _owners(s))
+    at = governance_command.now()
+    result = record_join.join(
+        s.folder, Path(args.earlier), at, args.dry_run, output_folder=s.output_folder
+    )
+    return 0, record_join.text(result, args.dry_run, s.folder)
+
+
 def _record_status(args: argparse.Namespace) -> tuple[int, str]:
-    folder = _settings(args).folder
+    s = _settings(args)
+    folder = s.folder
     try:
         if (folder / store.STORE_FILE).is_file():
-            store.create(folder)
+            store.create(folder, _owners(s))
         counts = store.status(folder)
     except (store.NoStore, store.NotAStore, store.StoreBusy) as error:
         raise Failure(str(error)) from error
@@ -1135,7 +1173,7 @@ def _record_export(args: argparse.Namespace) -> tuple[int, str]:
     out = s.output_folder / RECORDS
     try:
         if (s.folder / store.STORE_FILE).is_file():
-            store.create(s.folder)
+            store.create(s.folder, _owners(s))
         written = record_export.write(s.folder, out, args.type, s.name, s.network)
     except (store.NoStore, store.NotAStore, store.StoreBusy, record_export.Refused) as error:
         raise Failure(str(error)) from error
@@ -1227,7 +1265,31 @@ def _record_load(args: argparse.Namespace) -> tuple[int, str]:
         return load_tags.command(_settings(args), args.dry_run, args.json)
     if args.loader == "people":
         return load_people.command(_settings(args), args.dry_run, args.json)
-    return load_work_items.command(_settings(args), args.dry_run, args.json, args.reload)
+    return _per_project(
+        args, lambda found: load_work_items.command(found, args.dry_run, args.json, args.reload)
+    )
+
+
+def each_project(s: settings.Settings) -> list[tuple[str, settings.Settings]]:
+    """Return each project with its settings: its first repository's, with its repositories."""
+    projects = s.projects()
+    if len(projects) < 2:
+        return [(projects[0] if projects else "", s)]
+    return [(p, joined_settings(s.folder, s.repositories_in(p)[0]).within(p)) for p in projects]
+
+
+def _per_project(
+    args: argparse.Namespace, run: Callable[[settings.Settings], tuple[int, str]]
+) -> tuple[int, str]:
+    """Run a command once for each project with its own settings; exit with the highest code."""
+    runs = [(project, run(found)) for project, found in each_project(_settings(args))]
+    if len(runs) == 1:
+        return runs[0][1]
+    code = max(c for _, (c, _) in runs)
+    if args.json:
+        body = [{"project": p, "result": json.loads(t)} for p, (_, t) in runs]
+        return code, json.dumps(body, indent=2)
+    return code, "\n\n".join(f"Project {p}\n{t}" for p, (_, t) in runs)
 
 
 def _change_list(args: argparse.Namespace) -> tuple[int, str]:
@@ -1244,9 +1306,9 @@ def _change_list(args: argparse.Namespace) -> tuple[int, str]:
     ) as error:
         raise Failure(str(error)) from error
     code = 1 if change_listing.flagged(rows) else 0
-    branch = (s.branch_of(args.repository) if args.repository else None) or s.integration_branch
+    line = change_listing.line_of(s.as_code(args.repository))
     with store.connect(s.folder) as db:
-        governance_measures.note(db, branch, rows, governance_command.now())
+        governance_measures.note(db, line, rows, governance_command.now())
     if args.json:
         return code, json.dumps(change_listing.beside(s, s.folder, rows, args.repository), indent=2)
     return code, table.render(rows, limits={"Title": 32})
@@ -1260,8 +1322,9 @@ def _change_list_each(s: settings.Settings, as_json: bool) -> tuple[int, str]:
         raise Failure(str(error)) from error
     code = 1 if any(change_listing.flagged(rows) for _, _, rows in listed) else 0
     with store.connect(s.folder) as db:
-        for _, branch, rows in listed:
-            governance_measures.note(db, branch, rows, governance_command.now())
+        for name, branch, rows in listed:
+            line = change_listing.Line(name, branch)
+            governance_measures.note(db, line, rows, governance_command.now())
     if as_json:
         body = [
             {"Repository": name, "Branch": branch, **row}
@@ -1379,7 +1442,7 @@ def _pipeline_create(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def _pipeline_policies(args: argparse.Namespace) -> tuple[int, str]:
-    return pipeline_policies.command(_settings(args), args.json, args.write)
+    return _per_project(args, lambda found: pipeline_policies.command(found, args.json, args.write))
 
 
 def _pipeline_audit(args: argparse.Namespace) -> tuple[int, str]:
@@ -1400,7 +1463,7 @@ def _pipeline_collect(args: argparse.Namespace) -> tuple[int, str]:
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         if (s.folder / store.STORE_FILE).is_file():
-            store.create(s.folder)
+            store.create(s.folder, _owners(s))
         report = pipeline_atc.collect(s, s.folder, at, args.dry_run, args.reload)
     except pipeline_atc.Refused as error:
         raise Failure(str(error)) from error
@@ -1416,7 +1479,7 @@ def _pipeline_runs(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     try:
         if (s.folder / store.STORE_FILE).is_file():
-            store.create(s.folder)
+            store.create(s.folder, _owners(s))
         rows = pipeline_atc.rows(s, s.folder, args.verify)
     except pipeline_atc.Refused as error:
         raise Failure(str(error)) from error
@@ -1921,7 +1984,7 @@ def _status_changes(args: argparse.Namespace) -> tuple[int, str]:
 def _status_approved(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     if args.iteration and (s.folder / store.STORE_FILE).is_file():
-        store.create(s.folder)
+        store.create(s.folder, _owners(s))
     return status_command.run(
         s,
         "approved",
@@ -1935,7 +1998,7 @@ def _status_approved(args: argparse.Namespace) -> tuple[int, str]:
 def _status_planned(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     if (s.folder / store.STORE_FILE).is_file():
-        store.create(s.folder)
+        store.create(s.folder, _owners(s))
     return status_command.run(
         s,
         "planned",
@@ -2017,7 +2080,7 @@ def _status_evidence(args: argparse.Namespace) -> tuple[int, str]:
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         if (s.folder / store.STORE_FILE).is_file():
-            store.create(s.folder)
+            store.create(s.folder, _owners(s))
         contract = submissions.chosen(s.document_contract, args.contract)
         found = status_evidence.rows(s.folder, args.deliverable, contract, args.order)
     except (
@@ -2195,6 +2258,7 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("record", "restart"): _record_restart,
     ("record", "create"): _record_create,
     ("record", "status"): _record_status,
+    ("record", "join"): _record_join,
     ("record", "types"): _record_types,
     ("record", "load"): _record_load,
     ("record", "find"): _record_find,
@@ -2248,6 +2312,7 @@ def main(argv: list[str] | None = None) -> int:
         store.NoStore,
         store.NotAStore,
         store.StoreBusy,
+        store.ScopedWrite,
         settings.SettingMissing,
         settings.BadSettingsFile,
     ) as error:
@@ -2256,6 +2321,8 @@ def main(argv: list[str] | None = None) -> int:
     except (sqlite3.Error, OSError) as error:
         print(f"Could not finish: {error}", file=sys.stderr)
         return 2
+    finally:
+        store.scope(None)
     if text:
         print(text)
     return code

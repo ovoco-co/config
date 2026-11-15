@@ -414,6 +414,11 @@ def settings_reviewer(policies: Policies) -> Stated:
     return Stated(REQUIRED, CM_GROUP, _reviewer_settings(policies, ()))
 
 
+def reads_settings_repository(settings: settings_module.Settings, project: str) -> bool:
+    """Return whether a check in the project reads the settings repository: joined, and its own."""
+    return settings.layout == "joined" and settings.settings_project == project
+
+
 def settings_repository_rows(
     repository: str,
     repository_id: str,
@@ -617,7 +622,7 @@ def check(
                     reader, project, repository, repository_id, gated, pipelines[repository]
                 )
                 rows.append(Result(repository, f"{GATE_STEP} on {gated}", read.result, read.detail))
-    if settings.layout == "joined":
+    if reads_settings_repository(settings, project):
         settings_id, project_id = reader.repository(project, settings.settings_repository)
         compared = settings_repository_rows(
             settings.settings_repository,

@@ -455,3 +455,22 @@ def test_each_repositorys_tags_are_read_with_that_repositorys_own_clone(
         "Example-Project": f"{tmp_path}/clones/Example",
         "History": f"{tmp_path}/clones/History",
     }
+
+
+def test_a_tag_name_repositories_of_two_projects_have_is_refused_naming_both_projects(
+    tmp_path: Path,
+) -> None:
+    import dataclasses
+
+    from cmkit.errors import Failure
+
+    s, reader = two(tmp_path, tag="scratch")
+    across = dataclasses.replace(
+        s, repository_projects={"Example-Project": "Example-Project", "History": "Other"}
+    )
+    with pytest.raises(Failure) as refused:
+        load_tags.load(across, reader, tmp_path, dry_run=False)
+    assert str(refused.value) == (
+        "The tag scratch is in Example-Project of Example-Project and in History of Other;"
+        " give the tag a name no other repository has"
+    )

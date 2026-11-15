@@ -7,10 +7,13 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli
+from cmkit.change import listing
 from cmkit.governance import control
 from cmkit.record import store
 from cmkit.release import baseline
 from tests.unit.status_store import ER, loaded
+
+LINE = listing.Line("Example-Project", "DevMaster")
 
 ER_COMMIT = "3d27766f"
 EARLIER = {
@@ -61,7 +64,7 @@ def test_record_create_reports_the_columns_and_the_keys_it_gave_an_earlier_store
 ) -> None:
     earlier(tmp_path)
     code, out = run(tmp_path, capsys, "record", "create")
-    assert (code, out.strip()) == (0, "record.db exists; added 9 columns and 3 keys")
+    assert (code, out.strip()) == (0, "record.db exists; added 10 columns and 3 keys")
     code, out = run(tmp_path, capsys, "record", "create")
     assert (code, out.strip()) == (0, "record.db exists; nothing changed")
 
@@ -73,7 +76,7 @@ def test_record_create_keeps_the_rows_of_an_earlier_store_under_the_later_keys(
     run(tmp_path, capsys, "record", "create")
     held = baseline.declaration(tmp_path, ER)
     assert held is not None and held.number == 1 and len(held.problems) > 1
-    standing = control.current_commit(tmp_path, "DevMaster")
+    standing = control.current_commit(tmp_path, LINE)
     assert standing is not None and standing["Commit"][:8] == ER_COMMIT
     with store.connect(tmp_path) as db:
         keys = {
@@ -88,7 +91,7 @@ def test_record_create_keeps_the_rows_of_an_earlier_store_under_the_later_keys(
     assert keys == {
         "problem_declaration": ("tag", "number"),
         "declared_problem": ("tag", "declaration", "work_item_id"),
-        "control_commit": ("branch", "recorded_at"),
+        "control_commit": ("repository", "branch", "recorded_at"),
     }
 
 

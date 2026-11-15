@@ -4,6 +4,8 @@ A command prints lines or a table for a person. Each time the kit prints is in U
 
 With `--json` after `cm`, a command that prints a list, a report, or a load report prints it as JSON for a script. For most tables the names in the JSON are the column names on this page. The table itself is under `rows`, and each line printed round it has a name of its own, such as `as_of` for the `As of` line. Some results use names of their own, among them the record types and the items of a transfer request, so look at one result before you write a script against it. The JSON of the gate has the commit's row, with the flagged rows beneath it and the path of the evidence file.
 
+With `--project <project>` after `cm`, a report reads one project alone. It reads the repositories the app's list names in that project, and their records, such as commits, pull requests, tags, and the decisions of their branches. It reads the work items and iterations under the project's area and iteration paths. A work item the store has with no area path is in each project's report. Without the option, a report covers each repository the app's settings list.
+
 A command that records one decision, and on a real run prints one line, prints that line either way. [Commands](Commands.md) lists the exit codes of each command. The sections follow the modules in the order [Overview](../Introduction/Overview.md) lists them.
 
 ## Store Status
@@ -27,7 +29,9 @@ With `--run`, it prints `Running:` and the command, then what that command print
 
 `cm record create` prints `Created record.db with`, then the count of record types. Run on a store that exists, it prints `record.db exists; nothing changed`, or `record.db exists; added` with the count of record types and of columns it added, and of keys where a record type's key changed.
 
-`cm record status` prints one row for a record type, with the columns `Record type` and `Rows`. `cm record types` prints one row for a field of a record type, with the columns `Record type`, `Field`, `Type`, and `Description`. [Records](Records.md) is the same list as a page.
+`cm record status` prints one row for a record type, with the columns `Record type` and `Rows`. With `--project <project>` before the module, it counts that project's records alone.
+
+`cm record join <earlier-workspace>` prints a line for each record type it read, such as `control_change: 1 copied, 0 already present`. Then comes `Left out:` with the record type and the key of each record it left out, and `Evidence:` with the evidence file. A dry run ends with `Dry run: nothing written`. `cm record types` prints one row for a field of a record type, with the columns `Record type`, `Field`, `Type`, and `Description`. [Records](Records.md) is the same list as a page.
 
 ## Load Report
 

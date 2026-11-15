@@ -309,19 +309,22 @@ def test_audit_of_a_further_repositorys_release_reads_that_branchs_control_and_a
     s = further(tmp_path)
     with store.connect(tmp_path) as db:
         db.execute(
-            "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+            "INSERT INTO control_change (repository, branch, controlled_from, decided_by,"
+            " reason, recorded_at)"
             "VALUES"
-            " ('line-a', '2019-05-02', 'Fen', 'port', '2026-10-22')"
+            " ('History', 'line-a', '2019-05-02', 'Fen', 'port', '2026-10-22')"
         )
         db.execute(
-            "INSERT INTO commit_acceptance (branch, commit_id, accepted_by, reason, accepted_at)"
-            " VALUES ('line-a', ?, 'Fen', 'ported', '2026-10-22')",
+            "INSERT INTO commit_acceptance (repository, branch, commit_id, accepted_by, reason,"
+            " accepted_at)"
+            " VALUES ('History', 'line-a', ?, 'Fen', 'ported', '2026-10-22')",
             ("2" * 40,),
         )
         db.execute(
-            "INSERT INTO control_change (branch, controlled_from, decided_by, reason, recorded_at)"
+            "INSERT INTO control_change (repository, branch, controlled_from, decided_by,"
+            " reason, recorded_at)"
             "VALUES"
-            " ('DevMaster', '2000-01-01', 'Fen', 'x', '2026-10-22')"
+            " ('Example-Project', 'DevMaster', '2000-01-01', 'Fen', 'x', '2026-10-22')"
         )
         db.commit()
     report = audit.rows(s, tmp_path, "1.0", None)
@@ -364,8 +367,16 @@ def test_audit_of_a_further_repositorys_release_reads_that_branchs_converted_com
 ) -> None:
     s = further(tmp_path)
     with store.connect(tmp_path) as db:
-        db.execute("INSERT INTO converted_commit VALUES ('line-a', ?)", ("1" * 40,))
-        db.execute("INSERT INTO converted_commit VALUES ('DevMaster', ?)", ("2" * 40,))
+        db.execute(
+            "INSERT INTO converted_commit (repository, branch, commit_id) VALUES ('History',"
+            " 'line-a', ?)",
+            ("1" * 40,),
+        )
+        db.execute(
+            "INSERT INTO converted_commit (repository, branch, commit_id) VALUES"
+            " ('Example-Project', 'DevMaster', ?)",
+            ("2" * 40,),
+        )
         db.commit()
     report = audit.rows(s, tmp_path, "1.0", None)
     assert [(r["Commit"], r["Status"]) for r in report.rows][:2] == [

@@ -69,7 +69,8 @@ def _others(db: Any) -> list[tuple[str, str, str, str]]:
             "acceptance",
             "SELECT a.branch || ' ' || a.acceptance_id || ', ' || CASE a.effectivity"
             " WHEN 'period' THEN 'until ' || a.until ELSE (SELECT COUNT(*) FROM commit_acceptance c"
-            " WHERE c.branch = a.branch AND c.acceptance_id = a.acceptance_id) || ' commits' END,"
+            " WHERE c.repository = a.repository AND c.branch = a.branch"
+            " AND c.acceptance_id = a.acceptance_id) || ' commits' END,"
             " a.decided_by, a.decided_at FROM acceptance a"
             " WHERE a.disposition IN ('approved', 'closed') AND a.withdrawn_at IS NULL",
         ),

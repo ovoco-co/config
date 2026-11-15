@@ -301,6 +301,8 @@ cm record status
 
 The first shows `record.db exists; added`, then what it added. That is the count of record types where it added any, the count of columns where it added any, and the count of keys where a record type's key changed, with `and` between them. Where it added columns alone, the line reads like `record.db exists; added 2 columns`, with no count of record types. A line such as `record.db exists; added 9 columns and 3 keys` means some record types have another key in this version, and their rows are kept. Where it added each kind, the line reads like `record.db exists; added 2 record types and 9 columns and 3 keys`. It shows `record.db exists; nothing changed` when the store has each table, column, and key already. Most commands add a missing table as they start, so the store may have the tables before this step. Run this step before a command that only reads, such as `cm record resume`, since such a command then leaves the store's file as it is.
 
+Where a record type of a branch's decisions gains the repository in its key, each row takes the repository whose integration branch it names in the settings. Where two repositories have that branch, the row takes the one whose commits the store has on it. A row neither places keeps no repository. Run `cm record create` again after the settings name its repository.
+
 The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables, columns, and keys and changes no row.
 
 To see the record types and their fields, list them. [Records](../Reference/Records.md) is the same list as a page.

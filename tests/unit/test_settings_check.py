@@ -360,3 +360,28 @@ def test_the_newest_tag_is_the_tag_made_last_in_the_clone(tmp_path: Path) -> Non
 
 def test_the_newest_tag_is_none_outside_a_clone(tmp_path: Path) -> None:
     assert settings_check.newest_tag(tmp_path) is None
+
+
+def test_a_project_line_in_a_repository_file_reads_wrong_file_naming_the_apps_file() -> None:
+    body = ROUTE + '\n[projects.Proto.intake]\nexport_type = "Change Request (CR)"\n'
+    faults = settings_check.faults(
+        _clean_app(),
+        _facts(files={"Data-Viewer": DATA_VIEWER, "Route-Planner": body}),
+        "2026-11-15",
+    )
+    assert _kinds(faults) == [("Route-Planner", "Wrong file")]
+    assert faults[0].line == "projects.Proto"
+    assert faults[0].detail.startswith("projects.Proto belongs in settings.toml")
+
+
+def test_the_audit_reads_the_reviewer_groups_of_each_project_table() -> None:
+    app = {
+        "policies": {"required_reviewers": [{"group": "[CM-System]\\Team Leads"}]},
+        "projects": {
+            "Proto": {"policies": {"required_reviewers": [{"group": "[Proto]\\Team Leads"}]}}
+        },
+    }
+    assert settings_check._reviewer_groups(app) == [
+        "[CM-System]\\Team Leads",
+        "[Proto]\\Team Leads",
+    ]

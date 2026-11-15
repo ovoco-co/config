@@ -319,7 +319,7 @@ Each repository's integration branch has a control change of its own. The comman
 
 ### Another Repository On The Branch
 
-The kit stores the control change and the acceptances under the branch's name. When you change the settings file's default repository to a repository whose integration branch has the same name, they apply to that repository as they are. Where the branch has a control commit and the new repository's branch does not have that commit, no commit reads `converted` or `before control` by it after the code load. Record the new repository's control point by this page's steps.
+The kit stores the control change and the acceptances under the repository and its integration branch. Two repositories whose integration branches have the same name, such as `DevMaster` in two projects, each keep their own. When you change the settings file's default repository, the other repository's decisions stay with it. Record the new default repository's control point by this page's steps.
 
 ### Result
 

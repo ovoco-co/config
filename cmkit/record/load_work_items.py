@@ -249,7 +249,10 @@ def load(
         }
         category, unlisted = categories(listed, held)
         had_paths = {str(row[0]) for row in db.execute("SELECT path FROM iteration")}
-        db.execute("DELETE FROM iteration")
+        db.execute(
+            "DELETE FROM iteration WHERE path = ? OR substr(path, 1, length(?) + 1) = ? || ?",
+            (project, project, project, "\\"),
+        )
         db.executemany("INSERT INTO iteration (path, start, finish) VALUES (?,?,?)", iterations)
         db.executemany(
             "INSERT OR REPLACE INTO work_item_state_category (type, state, category)"
@@ -320,8 +323,13 @@ def load(
             if i["fields"].get(name) not in (None, "")
         ]
         had = set(db.execute("SELECT work_item_id, field, value FROM work_item_field"))
+        project_ids = json.dumps(sorted({int(i["id"]) for i in items} | set(ids)))
         for name in extra:
-            db.execute("DELETE FROM work_item_field WHERE field = ?", (name,))
+            db.execute(
+                "DELETE FROM work_item_field WHERE field = ?"
+                " AND work_item_id IN (SELECT value FROM json_each(?))",
+                (name, project_ids),
+            )
         db.executemany("INSERT INTO work_item_field VALUES (?,?,?,?)", field_rows)
         new = {
             "work_item": db.execute("SELECT COUNT(*) FROM work_item").fetchone()[0] - before_items,
@@ -342,7 +350,16 @@ def load(
             if i["fields"].get("System.Parent") is not None
             and int(i["fields"]["System.Parent"]) not in known
         )
-        absent_from_server = sorted((set(stored) - {int(i["id"]) for i in items}) | set(gone))
+        elsewhere = {
+            int(row[0])
+            for row in db.execute(
+                "SELECT id FROM work_item WHERE COALESCE(area_path, '') <> ''"
+                " AND area_path <> ? AND substr(area_path, 1, length(?) + 1) <> ? || ?",
+                (project, project, project, "\\"),
+            )
+        }
+        listed_ids = {int(i["id"]) for i in items}
+        absent_from_server = sorted((set(stored) - listed_ids - elsewhere) | set(gone))
         duplicates_absent = sorted(
             {int(row[18]) for row in item_rows if row[18] is not None} - known
         )
