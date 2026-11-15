@@ -133,7 +133,10 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<description>` | A departure and its effect, in a sentence | The configuration management lead |
 | `<limitations>` | What an acceptance limits, such as a release that ships with an unreviewed commit | The configuration management lead |
 | `<closure>` | How and when an acceptance closes | The configuration management lead |
-| `<name>` | A person's name. After `--by` it is the person who decided the thing or made the record. After `--received-by` or `--authorized-by` it is the person that option names. In a message of the link step, it is a branch's name | You |
+| `<name>` | A person's name. After `--by` it is the person who decided the thing or made the record. After `--received-by` or `--authorized-by` it is the person that option names. In a message of the link step, it is a branch's name. In a message about a package, it is the module's name | You |
+| `<package>` | The name of a package that adds a module to `cm`, such as `cm-kit-platform`. In a message of `cm`, the package the message is about | The package's maintainer |
+| `<package-wheel-folder>` | The folder of a package's wheel | The package's maintainer |
+| `<range>` | The cm-kit versions a package works with, as `>=0.9.1,<1.0` | The package |
 | `<services-file>` | The path of the CSV file with the shared services | CMDB-kit's exchange, through the configuration management lead |
 | `<service>` | The name of a shared service | The command's output, or a message of the kit |
 | `<days>` | A count of days | You |
@@ -242,7 +245,7 @@ The kit prints these in its output. Where the table says so, you type the value 
 
 | Placeholder | Value |
 | --- | --- |
-| `<version>` | The kit's version |
+| `<version>` | The kit's version, or in a message about a package, the package's version |
 | `<number>` | A change request's number |
 | `<id>` | A pull request's id, or a work item's id where the text says so. You also type it after `--pull-request` |
 | `<work-item>` | A work item's id |

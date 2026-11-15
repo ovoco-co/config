@@ -139,6 +139,10 @@ certificate = "<database-certificate>"
 
 The `clones` section gives each repository's clone, as the `clone` line of its table does. The `manual` section is the Manual Section. The `certificate` line is the Certificate Line of the Warehouse Section.
 
+### Package Sections
+
+A package installed beside cm-kit can add a section of its own to the app's file or to a repository's file. Its own manual names the section and its lines. With the package installed, the kit reads the section and checks it with the package's own rules, and names a fault as `Settings file:` or `cm-repository.toml of` the repository, then the fault. Without the package, the kit refuses the section as one it does not know. See Package Beside cm-kit on [Kits](../Installation/Kits.md).
+
 ### Line Placement
 
 The kit refuses a line in the wrong file. The message names the line, such as `atc.requirements`, and the file it belongs in.

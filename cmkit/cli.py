@@ -14,6 +14,7 @@ from typing import Any
 from cmkit import (
     __version__,
     branching,
+    extensions,
     output,
     settings,
     settings_check,
@@ -935,7 +936,31 @@ def _parser() -> argparse.ArgumentParser:
     placed.add_argument(
         "--certificate", help="the file of the authority's certificate that signed the server's"
     )
+    _add_packages(parser, nouns)
     return parser
+
+
+def _add_packages(parser: argparse.ArgumentParser, nouns: Any) -> None:
+    """Add each installed package's module, and list its verbs with the kit's own commands."""
+    extensions.OWN_MODULES.clear()
+    extensions.OWN_MODULES.update(nouns.choices)
+    added: list[tuple[str, str]] = []
+    for module in extensions.load():
+        noun = nouns.add_parser(
+            module.name, help=f"{module.help} ({module.package} {module.version})"
+        )
+        verbs = noun.add_subparsers(dest="verb", metavar="<verb>", required=True)
+        handlers = module.found.add_verbs(verbs)
+        helps = {action.dest: action.help or "" for action in verbs._choices_actions}
+        for verb, handler in handlers.items():
+            VERBS[(module.name, verb)] = handler
+            added.append((f"{module.name} {verb}", helps.get(verb, "")))
+    if added:
+        listed = COMMANDS + added
+        width = max(len(name) for name, _ in listed)
+        parser.epilog = "\n".join(
+            ["commands:"] + [f"  cm {name.ljust(width)}  {help_line}" for name, help_line in listed]
+        )
 
 
 SettingsClient = Client

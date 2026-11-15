@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from cmkit import extensions as packages
+
 SETTINGS_FILE = "settings.toml"
 
 
@@ -270,6 +272,7 @@ class Settings:
     branch_policies: dict[str, dict[str, "BranchPolicy"]] = field(default_factory=dict)
     shown: dict[str, tuple["ShownLine", ...]] = field(default_factory=dict)
     repository_projects: dict[str, str] = field(default_factory=dict)
+    packages: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
     def change_type_field(self) -> str:
@@ -822,7 +825,20 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
             filled(section, str(key), [str(key), str(found)])
         return {str(key): str(found) for key, found in lines.items()}
 
+    package_lines: dict[str, dict[str, Any]] = {}
     for section, lines in data.items():
+        if section in packages.APP_SECTIONS and section not in KNOWN:
+            known, check = packages.APP_SECTIONS[section]
+            if not isinstance(lines, dict):
+                raise BadSettingsFile(f"Settings file {section} has to be a section of lines")
+            for key in lines:
+                if key not in known:
+                    raise BadSettingsFile(f"Settings file has no line {section}.{key}")
+            faults = check(lines)
+            if faults:
+                raise BadSettingsFile(f"Settings file: {faults[0]}")
+            package_lines[section] = dict(lines)
+            continue
         if section not in KNOWN:
             raise BadSettingsFile(f"Settings file has no section {section}")
         allowed = KNOWN[section]
@@ -911,6 +927,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
             "Settings file output.folder has to be a folder under the workspace folder"
         )
     made = Settings(
+        packages=package_lines,
         folder=folder,
         name=_required(workspace, "workspace", "name"),
         network=_required(workspace, "workspace", "network"),
@@ -1604,6 +1621,13 @@ def repository_placement(name: str, data: dict[str, Any]) -> list[tuple[str, str
     where = f"{REPOSITORY_FILE} of {name}"
     found: list[tuple[str, str]] = []
     for section, lines in data.items():
+        if section in packages.SECTIONS and isinstance(lines, dict):
+            known, check = packages.SECTIONS[section]
+            unknown = [line for line in lines if line not in known]
+            found += [(f"{section}.{u}", f"{where} has no line {section}.{u}") for u in unknown]
+            if not unknown:
+                found += [(section, f"{where}: {fault}") for fault in check(lines)]
+            continue
         allowed = REPOSITORY_FILE_LINES.get(section, ())
         if section in REPOSITORY_FILE_LINES and not isinstance(lines, dict):
             found.append((section, f"{where}: {section} has to be a section of lines"))

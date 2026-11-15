@@ -280,6 +280,38 @@ py -m venv <kit-env>
 
 The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command prints `cm` and the kit's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask. Where the environment has the kit already, `pip` prints `Requirement already satisfied` for each package and leaves the environment as it was. To bring an environment to a later wheel, see System Install on [Upgrades](../Maintenance/Upgrades.md).
 
+### Package Beside cm-kit
+
+Install a package that adds a module to `cm` into cm-kit's environment, from its own wheel folder. Do this on the computers whose team uses the module alone. On a computer without the package, `cm` behaves as it did, and has no trace of the module. `<package-wheel-folder>` is the folder of the package's wheel, and `<package>` is the package's name, such as `cm-kit-platform`.
+
+PowerShell:
+
+```powershell
+<kit-env>\Scripts\pip install --no-index --find-links <package-wheel-folder> --find-links <wheel-folder> <package>
+<kit-env>\Scripts\cm --help
+```
+
+Git Bash:
+
+```bash
+<kit-env>/Scripts/pip install --no-index --find-links <package-wheel-folder> --find-links <wheel-folder> <package>
+<kit-env>/Scripts/cm --help
+```
+
+The install ends with `Successfully installed` and the package with its version. `cm --help` lists the package's module among the modules, with the package's name and version after its help line, and lists the module's commands under `commands:`. Each package states the cm-kit versions it works with. Where the installed cm-kit is outside them, `cm` shows a line that names the package and leaves its module out, and each other command runs as before. Install the package's release that works with your cm-kit, or bring cm-kit to a version the package takes. To take the package off, uninstall it.
+
+PowerShell:
+
+```powershell
+<kit-env>\Scripts\pip uninstall <package>
+```
+
+Git Bash:
+
+```bash
+<kit-env>/Scripts/pip uninstall <package>
+```
+
 ### First Filled Manual
 
 Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder has no settings file yet. The kit fills each folder from the default folder layout, and the environment from its own. See Folder Layout on [Computer](Computer.md). Where your folders are not the default ones, this first copy names the default ones. The copy names yours once the settings file's `manual` section has them. See Missing Values on [Filled Manuals](Filled-Manuals.md).
@@ -568,6 +600,9 @@ atc-lab version
 
 | Message | Cause | Fix |
 | --- | --- | --- |
+| `<package> <version> works with cm-kit <range>; this is cm-kit <version>, so cm leaves out its module` | The package states cm-kit versions that leave out the installed one | Install the package's release for your cm-kit, or bring cm-kit to a version the package takes. See Package Beside cm-kit |
+| `<package> names its module <name>, which is cm-kit's own; cm leaves it out` | The package's module takes the name of a module cm-kit has | Ask the package's maintainer for a release with another name, and uninstall the package until then |
+| `<package> could not be loaded:` and an error | The package's code failed as `cm` read it | Uninstall the package, and give the error to its maintainer |
 | `No matching distribution found for setuptools` | The computer reaches no package index | Add `--index-url <index-address>` to the build command |
 | `Directory '.' is not installable` | The terminal is in another folder than the clone | Go to the clone and build again |
 | `Invalid requirement: './lab'` | The terminal is in another folder than the additions' clone | Go to `<additions-clone>` and build again |
