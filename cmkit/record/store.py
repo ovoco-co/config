@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Iterable, Mapping
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -170,7 +171,7 @@ def create(folder: Path, owners: Mapping[str, str] | None = None) -> Created | E
     """
     path = folder / STORE_FILE
     if path.exists():
-        with connect(folder) as db:
+        with closing(connect(folder)) as db:
             present = {
                 r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
             }
@@ -208,10 +209,11 @@ def create(folder: Path, owners: Mapping[str, str] | None = None) -> Created | E
                 )
             db.commit()
         return Existed(len(missing), columns, keys)
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db:
         for record_type in types.RECORD_TYPES:
             db.execute(_ddl(record_type))
         db.execute("PRAGMA user_version = 1")
+        db.commit()
     return Created(len(types.RECORD_TYPES))
 
 

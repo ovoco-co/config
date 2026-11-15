@@ -7,7 +7,7 @@ Document keeps the register of controlled document revisions, their reviews, and
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
 - The kit installed on your computer, with its environment active in your terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
 - The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- These commands need no token.
+- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
 
 ## Document Control
 

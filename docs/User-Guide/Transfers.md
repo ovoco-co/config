@@ -8,7 +8,7 @@ Transfer records a move of files from one network to another. It lists the files
 - On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../Installation/Workspaces.md). Where that network has no configuration management lead, the person who receives the media makes the folder.
 - The kit installed for each person who runs a step, with its environment active in that person's terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
 - Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- These commands need no token.
+- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
 
 ## Transfer Record
 

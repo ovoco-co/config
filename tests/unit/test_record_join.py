@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -160,3 +161,53 @@ def test_an_earlier_sheets_lines_follow_the_apps_and_fit_the_earlier_default_rep
     assert result.copied["component_map"] == 1 and result.left_out == [
         ("work_item_state_category", "Bug, Active")
     ]
+
+
+def test_a_sheets_line_present_with_the_same_values_is_kept_once(tmp_path: Path) -> None:
+    folder = app(tmp_path)
+    old = earlier(tmp_path / "old")
+    with sqlite3.connect(old / store.STORE_FILE) as db:
+        db.execute("INSERT INTO component_map VALUES (1, 'source_code/*', 'Proto View', NULL)")
+    join.join(folder, old, "2026-11-15T10:00:00Z", dry_run=False)
+    again = join.join(folder, old, "2026-11-15T11:00:00Z", dry_run=False)
+    with store.connect(folder) as db:
+        lines = db.execute("SELECT COUNT(*) FROM component_map").fetchone()[0]
+    assert lines == 1
+    assert again.copied.get("component_map", 0) == 0 and again.same["component_map"] == 1
+
+
+def test_the_join_closes_each_store_it_opened_and_removes_its_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = app(tmp_path)
+    old = earlier(tmp_path / "old")
+    opened: list[sqlite3.Connection] = []
+    real = store.connect
+
+    def counted(where: Path, timeout: float = 30.0) -> sqlite3.Connection:
+        db = real(where, timeout)
+        opened.append(db)
+        return db
+
+    monkeypatch.setattr(store, "connect", counted)
+    join.join(folder, old, "2026-11-15T10:00:00Z", dry_run=True)
+    assert opened
+    for db in opened:
+        with pytest.raises(sqlite3.ProgrammingError):
+            db.execute("SELECT 1")
+    assert not list((folder / "output").glob("join-*"))
+
+
+def test_a_copy_the_join_cannot_remove_is_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = app(tmp_path)
+    old = earlier(tmp_path / "old")
+
+    def refused(path: Path, ignore_errors: bool = False) -> None:
+        raise PermissionError(32, "in use", str(path))
+
+    monkeypatch.setattr(shutil, "rmtree", refused)
+    result = join.join(folder, old, "2026-11-15T10:00:00Z", dry_run=True)
+    assert result.left_behind is not None and result.left_behind.name == "join-20261115T100000Z"
+    assert f"Remove {result.left_behind}; the join could not" in join.text(result, True, folder)

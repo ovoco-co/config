@@ -952,7 +952,11 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
             collection, variable = server
             token = os.environ.get(variable)
             if not token:
-                raise Failure(f"Environment variable {variable} is not set")
+                raise Failure(
+                    f"Environment variable {variable} is not set. The kit reads each"
+                    f" repository's {settings.REPOSITORY_FILE} from the server, so each command"
+                    " needs a token with Code (Read)"
+                )
             client = SettingsClient(collection, token)
 
             def read(project: str, name: str, branch: str) -> str | None:

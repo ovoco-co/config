@@ -80,7 +80,7 @@ A report reads the store, so it describes the server as the loads found it when 
 | `cm record load code` | The commits on each repository's integration branch, and the pull requests into it with their work item links and their votes | A token with the scope Code (Read), and the `code` section of the settings file |
 | `cm record load tags` | Each repository's tags, and the commits each tag reaches | The same as the code load |
 | `cm record load files` | The files each commit on the default repository's integration branch changed. The model excerpt, `cm change show`, and `cm release contents --files` read them | The same as the code load, and the code load before it |
-| `cm pipeline collect` | The run records under ATC's evidence store, and the evidence of each run. It is where you run ATC | The `atc` section of the settings file. It reads no server and needs no token |
+| `cm pipeline collect` | The run records under ATC's evidence store, and the evidence of each run. It is where you run ATC | The `atc` section of the settings file. It reads no server for the runs. In the app's workspace, it needs a token with Code (Read), to read the repositories' settings |
 
 Put the token in the `CM_TOKEN` environment variable first, or in the variable the settings file's `token_variable` line names. See Work Item Load. Run the commands in the workspace folder.
 
@@ -422,7 +422,7 @@ Write the kit's own model as files a modeling tool such as Cameo imports. The co
 
 This section needs the following.
 
-- The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Installation/Workspaces.md) says what a terminal you open later needs. This command needs no token and no store.
+- The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Installation/Workspaces.md) says what a terminal you open later needs. This command needs no store. It needs no token where the settings file is a single file. In the app's workspace, it needs a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
 
 ### Files
 

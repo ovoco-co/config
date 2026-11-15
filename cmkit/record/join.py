@@ -26,6 +26,7 @@ class Joined:
     left_out: list[tuple[str, str]] = field(default_factory=list)
     unowned: int = 0
     evidence: Path | None = None
+    left_behind: Path | None = None
 
 
 def assigned(record_type: types.RecordType) -> bool:
@@ -49,21 +50,26 @@ def _earlier_settings(earlier: Path) -> settings_module.Settings:
 def _sheet_lines(
     db: sqlite3.Connection, record_type: types.RecordType, result: Joined, default: str
 ) -> None:
-    """Copy a sheet's lines after the app's, a line for each repository given the default."""
+    """Copy a sheet's lines after the app's, a line for each repository given the default.
+
+    A line the app's sheet has with the same values, its repository given, is kept once.
+    """
     name = record_type.name
     rest = [f.name for f in record_type.fields if f.name != "position"]
     last = db.execute(f'SELECT COALESCE(MAX(position), 0) FROM main."{name}"').fetchone()[0]
     rows = db.execute(f'SELECT {", ".join(rest)} FROM earlier."{name}" ORDER BY position')
-    fresh = [
-        (
-            last + n,
-            *(
-                default if c == "repository" and v in (None, "") else v
-                for c, v in zip(rest, row, strict=True)
-            ),
+    match = " AND ".join(f"{c} IS ?" for c in rest)
+    lines = []
+    for row in rows.fetchall():
+        line = tuple(
+            default if c == "repository" and v in (None, "") else v
+            for c, v in zip(rest, row, strict=True)
         )
-        for n, row in enumerate(rows.fetchall(), start=1)
-    ]
+        if db.execute(f'SELECT 1 FROM main."{name}" WHERE {match}', line).fetchone():
+            result.same[name] = result.same.get(name, 0) + 1
+        else:
+            lines.append(line)
+    fresh = [(last + n, *line) for n, line in enumerate(lines, start=1)]
     db.executemany(
         f'INSERT INTO main."{name}" (position, {", ".join(rest)})'
         f" VALUES (?, {', '.join('?' for _ in rest)})",
@@ -133,8 +139,9 @@ def join(
     number; a sheet's line follows the app's lines, and one that fits each repository fits
     the earlier settings' default repository; a record present with the same values is kept
     once; a record whose key is present with other values is left out and named; the
-    earlier store is not changed; the counts and the records left out are written as
-    evidence, unless a dry run, which writes nothing;
+    earlier store is not changed; the store copy the join works on is removed, or named
+    where it cannot be; the counts and the records left out are written as evidence,
+    unless a dry run, which writes nothing;
     Refused for a folder with no store or no settings file.
     """
     source = earlier / store.STORE_FILE
@@ -155,7 +162,7 @@ def join(
                 result.unowned += held.execute(
                     f'SELECT COUNT(*) FROM "{name}" WHERE repository IS NULL'
                 ).fetchone()[0]
-        with store.connect(folder) as db:
+        with closing(store.connect(folder)) as db:
             db.execute("ATTACH DATABASE ? AS earlier", (str(copy),))
             db.execute("BEGIN IMMEDIATE")
             for record_type in types.RECORD_TYPES:
@@ -166,7 +173,10 @@ def join(
                 db.commit()
             db.execute("DETACH DATABASE earlier")
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        try:
+            shutil.rmtree(work)
+        except OSError:
+            result.left_behind = work
     if dry_run:
         return result
     result.evidence = output.evidence_path(out, "record-join", at)
@@ -198,6 +208,11 @@ def text(result: Joined, dry_run: bool, folder: Path) -> str:
         lines.append(
             f"Decisions with no repository: {result.unowned}; the earlier settings name no one"
             " repository for their branch"
+        )
+    if result.left_behind is not None:
+        lines.append(
+            f"Remove {result.left_behind}; the join could not, and it has a copy of the earlier"
+            " store"
         )
     if result.evidence is not None:
         lines.append(f"Evidence: {output.shown(result.evidence, folder)}")

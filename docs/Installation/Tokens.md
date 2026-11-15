@@ -10,6 +10,7 @@ The server's page labels the second level of a scope with an ampersand, as `Read
 
 | Work | Commands | Scopes |
 | --- | --- | --- |
+| Read the settings of the app's workspace, whose `settings.toml` lists the repositories | Each command run in that workspace | Code (Read) |
 | Load the work items, or list a type's fields | `cm record load work-items`, `cm record fields` | Work Items (Read) |
 | Load from the repository | `cm record load code`, `cm record load tags`, `cm record load files` | Code (Read) |
 | Load the accounts in the project's groups | `cm record load people` | Identity (Read) |
@@ -23,7 +24,7 @@ The server's page labels the second level of a scope with an ampersand, as `Read
 | Record a release's bill of materials from the build | `cm release sbom` | Build (Read) |
 | Audit a release's database design, where the clone lacks a commit | `cm release design-audit` | Code (Read) |
 
-A dry run of one of these commands reads the server, so it needs the token too. A command that reads only the store or a file needs no token. Where the token lacks a scope a command needs, the server refuses it with `refused the credential (401)`, as it refuses a wrong or expired token. The answer `(403)` means your account lacks the permission, whatever the token's scopes.
+A dry run of one of these commands reads the server, so it needs the token too. In the app's workspace, each command reads each repository's `cm-repository.toml` from the server, so each needs a token with Code (Read). The token of each row above has that scope, or add it. In a workspace with a single settings file, a command that reads only the store or a file needs no token. Where the token lacks a scope a command needs, the server refuses it with `refused the credential (401)`, as it refuses a wrong or expired token. The answer `(403)` means your account lacks the permission, whatever the token's scopes.
 
 ## Token
 
@@ -147,7 +148,7 @@ The command prints no line after the prompt.
 
 ## Token For Your Account
 
-A variable set in a terminal ends with the terminal. A token for the loads and the reports, with read scopes alone, can be set for your account, so each terminal you open has it. Keep a token with write or manage scopes, such as the one for Server Project, in the terminal alone, and revoke it when its work is done.
+A variable set in a terminal ends with the terminal. A token for the loads and the reports, with read scopes alone, can be set for your account, so each terminal you open has it. In the app's workspace, give it Code (Read) at least, so the reports can read the settings. Keep a token with write or manage scopes, such as the one for Server Project, in the terminal alone, and revoke it when its work is done.
 
 On Windows, open the Start menu, type `environment`, and select Edit environment variables for your account. `rundll32 sysdm.cpl,EditEnvironmentVariables` in the Run box opens the same dialog. The title of the dialog is Environment Variables, and its upper list is User variables for your account. Select the New button under that list, not the one under System variables. The New User Variable dialog has Variable name and Variable value. Type the variable's name, paste the token as the value, and select OK in both dialogs. A window you open afterward has the variable. A window that was open does not, and neither does a program it starts.
 

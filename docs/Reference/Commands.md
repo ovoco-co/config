@@ -86,7 +86,7 @@ It returns these exit codes.
 
 ### `cm record join <earlier-workspace>`
 
-It copies the records of an earlier workspace's store into the store in the workspace folder. `<earlier-workspace>` is the earlier workspace's folder, with its `record.db` and its settings file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. A record whose number the store assigns, such as a load run, takes the next number. A line of the component map follows the app's lines, and a line that fits each repository fits the earlier settings file's default repository. A record the store has with the same values is kept once. A record whose key the store has with other values is left out and named. The earlier store is left as it was. The command writes the counts and the records left out to `output\evidence\record-join-<time>.json`. `--dry-run` shows the counts and leaves the store as it was.
+It copies the records of an earlier workspace's store into the store in the workspace folder. `<earlier-workspace>` is the earlier workspace's folder, with its `record.db` and its settings file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. A record whose number the store assigns, such as a load run, takes the next number. A line of the component map follows the app's lines, and a line that fits each repository fits the earlier settings file's default repository. A record or a line the store has with the same values is kept once, so a second join copies nothing again. A record whose key the store has with other values is left out and named. The earlier store is left as it was. The command writes the counts and the records left out to `output\evidence\record-join-<time>.json`. `--dry-run` shows the counts and leaves the store as it was. The join works on a copy of the earlier store in `output\join-<time>` and deletes it at the end. Where Windows keeps the copy in use, the command shows `Remove <folder>; the join could not, and it has a copy of the earlier store`. Delete that folder.
 
 It returns these exit codes.
 
@@ -1337,7 +1337,7 @@ It returns these exit codes.
 
 ## Server Access
 
-These commands send requests to the server, so they need a personal access token in the `CM_TOKEN` environment variable. The table gives the scopes the token needs for each. The other commands read the store or a file you give them, and need no token.
+These commands send requests to the server, so they need a personal access token in the `CM_TOKEN` environment variable. The table gives the scopes the token needs for each. In a workspace with a single settings file, the other commands read the store or a file you give them, and need no token. In the app's workspace, each command reads each repository's `cm-repository.toml` from the server, so each needs a token with Code (Read).
 
 | Command | Scopes |
 | --- | --- |
@@ -1347,9 +1347,9 @@ These commands send requests to the server, so they need a personal access token
 | `cm record load people` | Identity (Read). The run that proved it used a token with full access |
 | `cm intake create` | Work Items (Read and write) and Code (Read and write). It makes a Feature and a branch |
 | `cm pipeline link` | Work Items (Read and write) and Code (Read). It writes the link on the work item |
-| `cm pipeline gate` | Work Items (Read) and Code (Read), for the two loads it runs. With `--no-load` it needs no token |
-| `cm release design-audit` | Code (Read), to fetch a commit the clone lacks. With a clone that has each commit it needs no token |
-| `cm pipeline policies` | Code (Read) and Build (Read), for the policies and the pipeline's name. It also reads the reviewer groups' names, and the runs that proved it used a token with full access. With `--write`, Code (Read and write), and the account needs `Edit policies` on the repository |
+| `cm pipeline gate` | Work Items (Read) and Code (Read), for the two loads it runs. With `--no-load` it needs Code (Read) alone in the app's workspace, and no token with a single settings file |
+| `cm release design-audit` | Code (Read), to fetch a commit the clone lacks. With a clone that has each commit, it needs no token with a single settings file |
+| `cm pipeline policies` | Code (Read) and Build (Read), for the policies and the pipeline's name, and Identity (Read), for the reviewer groups' names. With `--write`, Code (Read and write), and the account needs `Edit policies` on the repository |
 | `cm pipeline create` | Code (Read) and Build (Read and execute). With `--write`, the account needs `Edit build pipeline`, and the Administrator role on the agent pool for the grant. The runs that proved it used a token with full access |
 | `cm project setup` | Work Items (Read), Project and Team (Read), Code (Read), Identity (Read), and Security (Manage), which the server asks for to read a permission. With `--write`, Work Items (Read and write) and Identity (Read and manage), and the account is a Project Collection Administrator, which may change a process, and a member of the project's Project Administrators, which may make a group and give a permission. The runs that proved it used a token with full access |
 

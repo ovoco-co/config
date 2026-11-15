@@ -33,7 +33,11 @@ def test_the_command_needs_the_token_for_the_joined_settings(
 ) -> None:
     (tmp_path / "settings.toml").write_text(APP)
     monkeypatch.delenv("CM_TOKEN", raising=False)
-    with pytest.raises(Failure, match="CM_TOKEN is not set"):
+    with pytest.raises(
+        Failure,
+        match=r"^Environment variable CM_TOKEN is not set\. The kit reads each repository's"
+        r" cm-repository\.toml from the server, so each command needs a token with Code \(Read\)$",
+    ):
         cli.joined_settings(tmp_path, None)
 
 

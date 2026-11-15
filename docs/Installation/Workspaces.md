@@ -706,5 +706,6 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `No repository the settings list is in the project <project>` | `--project` names a project no listed repository is in | Give a project the app's list names |
 | `--project is for reports; this command writes the store, so run it without --project` | A command that writes the store was given `--project` | Run it without `--project` |
 | `No record store in <earlier-workspace>; give the earlier workspace's folder` | The folder given to `cm record join` has no `record.db` | Give the earlier workspace's folder |
+| `Remove <folder>; the join could not, and it has a copy of the earlier store` | Windows kept the join's copy of the earlier store in use | Delete the folder the message names. The join itself finished |
 | `The tag <tag> is in <repository> of <project> and in <repository> of <project>; give the tag a name no other repository has` | Repositories of two projects have a tag of one name | Give one of the tags another name on the server, then load the tags again |
 | `This step is not one cmdb command` | `--run` was given for a step done in Excel or with Codex, or whose command has a placeholder | Walk that section of the page |

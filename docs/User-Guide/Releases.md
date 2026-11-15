@@ -1075,7 +1075,7 @@ Where the customer has the earlier list, tell the customer of the change as the 
 
 ### Declaration Read Back
 
-Read the declaration later, beside each problem's state now. Load the work items first, as under Work Item Load, so the states now are current. The command is the declaration's, with or without `--dry-run` and `--area`, and it changes no record. It reads the store alone, so it needs no token.
+Read the declaration later, beside each problem's state now. Load the work items first, as under Work Item Load, so the states now are current. The command is the declaration's, with or without `--dry-run` and `--area`, and it changes no record. It reads the store for its records. In the app's workspace, it needs a token with Code (Read), to read the repositories' settings. With a single settings file, it needs no token.
 
 PowerShell:
 
