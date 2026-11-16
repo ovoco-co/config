@@ -20,7 +20,7 @@ dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut"]
 version = {attr = "cmkit.__version__"}
 
 [tool.setuptools.packages.find]
-include = ["cmkit*"]
+include = ["cmkit", "cmkit.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -45,11 +45,13 @@ ignore = ["D203", "D213"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
 "internal/tests/*" = ["D"]
+"platform/tests/*" = ["D"]
 
 [tool.mypy]
 strict = true
 python_version = "3.14"
-files = ["cmkit", "tests"]
+files = ["cmkit", "tests", "platform/cm_platform", "platform/tests"]
+mypy_path = "platform"
 
 [[tool.mypy.overrides]]
 module = ["pytds", "pytds.*"]
