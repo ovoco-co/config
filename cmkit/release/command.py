@@ -11,6 +11,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet, table
+from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing as change_listing
 from cmkit.errors import Failure
@@ -211,7 +212,7 @@ DRY = "Dry run: nothing written"
 
 
 def _ready(settings: settings_module.Settings) -> None:
-    if (settings.folder / store.STORE_FILE).is_file():
+    if workspace_module.store(settings.folder).is_file():
         store.create(settings.folder)
 
 

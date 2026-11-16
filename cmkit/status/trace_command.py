@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.record import store
 from cmkit.release import audit, history
@@ -28,7 +29,7 @@ def run(
 ) -> tuple[int, str]:
     """Build the report, write a CSV file for each table, and return the exit code and text."""
     try:
-        if (settings.folder / store.STORE_FILE).is_file():
+        if workspace_module.store(settings.folder).is_file():
             store.create(settings.folder)
         trace = build()
     except (

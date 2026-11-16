@@ -21,17 +21,18 @@ The `Bash:` blocks are for Git Bash on Windows, where an environment's programs 
 
 Do this on Alpha.
 
-Build cm-kit's wheel from its clone, and put it in cm-kit's wheel folder with the wheels of the packages cm-kit installs with. `python-tds` is the client the kits reach SQL Server with. `pyOpenSSL` encrypts that connection where the settings file names a certificate, and brings three packages of its own. The build fetches `setuptools`, the tool that makes the wheel, from a package index. Where Alpha reaches its own index and not the internet, add `--index-url <index-address>` to the build command and to the download command. The `Remove-Item` and `rm` lines delete what an earlier build left in the clone, which Windows refuses to let a new build write over.
+Build cm-kit's wheel and the wheel of `kit-core` from cm-kit's clone, and put them in cm-kit's wheel folder with the wheels of the packages cm-kit installs with. `kit-core` is the core the kits share, built from the clone's `core` folder. `python-tds` is the client the kits reach SQL Server with. `pyOpenSSL` encrypts that connection where the settings file names a certificate, and brings three packages of its own. The build fetches `setuptools`, the tool that makes the wheel, from a package index. Where Alpha reaches its own index and not the internet, add `--index-url <index-address>` to the build command and to the download command. The `Remove-Item` and `rm` lines delete what an earlier build left in the clone, which Windows refuses to let a new build write over.
 
 PowerShell:
 
 ```powershell
 cd <kit-repository>
-Remove-Item -Recurse -Force build, cm_kit.egg-info -ErrorAction SilentlyContinue
-Remove-Item dist\cm_kit-*.whl -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info -ErrorAction SilentlyContinue
+Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl -ErrorAction SilentlyContinue
 py -m pip wheel . --no-deps --wheel-dir dist
+py -m pip wheel .\core --no-deps --wheel-dir dist
 New-Item -ItemType Directory -Force <wheel-folder>
-Copy-Item dist\cm_kit-*.whl <wheel-folder> -Force
+Copy-Item dist\cm_kit-*.whl, dist\kit_core-*.whl <wheel-folder> -Force
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
@@ -39,15 +40,16 @@ Git Bash:
 
 ```bash
 cd <kit-repository>
-rm -rf build cm_kit.egg-info
-rm -f dist/cm_kit-*.whl
+rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info
+rm -f dist/cm_kit-*.whl dist/kit_core-*.whl
 py -m pip wheel . --no-deps --wheel-dir dist
+py -m pip wheel ./core --no-deps --wheel-dir dist
 mkdir -p <wheel-folder>
-cp -f dist/cm_kit-*.whl <wheel-folder>/
+cp -f dist/cm_kit-*.whl dist/kit_core-*.whl <wheel-folder>/
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
-The build ends with `Successfully built cm-kit`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. Where a later `pip` is out, `pip` adds lines that start `[notice]` after its result, on this page's other commands too. Leave `pip` as it is. The folder then has `cm_kit-<version>-py3-none-any.whl` and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them. A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. So a computer that installs from the folder has this computer's Python version, or the folder gets the download again for the other version. The files gathered for Bravo get that download. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
+The builds end with `Successfully built cm-kit` and `Successfully built kit-core`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. Where a later `pip` is out, `pip` adds lines that start `[notice]` after its result, on this page's other commands too. Leave `pip` as it is. The folder then has `cm_kit-<version>-py3-none-any.whl`, `kit_core-<core-version>-py3-none-any.whl`, and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them. A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. So a computer that installs from the folder has this computer's Python version, or the folder gets the download again for the other version. The files gathered for Bravo get that download. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
 
 ## CMDB-kit Wheel Folder
 

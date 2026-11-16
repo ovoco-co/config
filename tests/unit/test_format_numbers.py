@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from cmkit import __version__, formats, settings, settings_check, settings_split
+from cmkit import __version__, settings, settings_check, settings_split
+from cmkit import workspace as workspace_module
 from cmkit.record import export
 from tests.unit.test_record_export import stocked
 from tests.unit.test_settings_check import _clean_app, _facts, _kinds
@@ -176,7 +177,7 @@ def test_a_manifest_of_a_later_format_is_refused(tmp_path: Path) -> None:
 
 def test_the_format_line_is_no_line_of_a_section() -> None:
     data = {"format": 1, "workspace": {"name": "A"}}
-    assert formats.take(data, "settings.toml", "settings") == 1
+    assert workspace_module.FORMATS.take(data, "settings.toml", "settings") == 1
     assert "format" not in data
 
 

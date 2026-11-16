@@ -11,6 +11,7 @@ from typing import Any
 
 from cmkit import __version__, table
 from cmkit import settings as settings_module
+from cmkit import workspace as workspace_module
 from cmkit.change import listing, rule
 from cmkit.excerpt import components
 from cmkit.governance import findings
@@ -240,7 +241,7 @@ def _filled(found: Folder) -> State:
     where the copy is older than the settings file; not done where there is no copy.
     """
     copy = found.settings.output_folder / "manual" / "Manual.md"
-    file = found.settings.folder / settings_module.SETTINGS_FILE
+    file = workspace_module.settings_file(found.settings.folder)
     stale = copy.is_file() and file.is_file() and copy.stat().st_mtime < file.stat().st_mtime
     if copy.is_file() and not stale:
         return State(DONE, "output/manual/Manual.md")
@@ -789,7 +790,7 @@ def _first(
         return None
     except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
         raise Unreadable(str(error)) from error
-    if not (folder / store.STORE_FILE).exists():
+    if not workspace_module.store(folder).exists():
         walked.steps.append((STEPS[1], _run("cm record create")))
         return None
     try:

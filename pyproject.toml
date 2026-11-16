@@ -8,13 +8,16 @@ dynamic = ["version"]
 description = "Configuration management from the systems the developers already use"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["python-tds", "pyOpenSSL"]
+dependencies = ["python-tds", "pyOpenSSL", "kit-core==0.1.0"]
 
 [project.scripts]
 cm = "cmkit.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut"]
+
+[tool.uv.sources]
+kit-core = { path = "core", editable = true }
 
 [tool.setuptools.dynamic]
 version = {attr = "cmkit.__version__"}
@@ -46,12 +49,13 @@ ignore = ["D203", "D213"]
 "tests/*" = ["D"]
 "internal/tests/*" = ["D"]
 "platform/tests/*" = ["D"]
+"core/tests/*" = ["D"]
 
 [tool.mypy]
 strict = true
 python_version = "3.14"
-files = ["cmkit", "tests", "platform/cm_platform", "platform/tests"]
-mypy_path = "platform"
+files = ["cmkit", "tests", "platform/cm_platform", "platform/tests", "core/kitcore", "core/tests"]
+mypy_path = "platform:core"
 
 [[tool.mypy.overrides]]
 module = ["pytds", "pytds.*"]

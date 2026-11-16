@@ -58,21 +58,21 @@ The command prints no line where no setting names an index. A line that starts `
 
 Do this on Alpha.
 
-A kit's wheel names the packages the kit needs, and each of those names the packages it needs in turn. Download them from the wheel itself, so the folder gets the packages this version of the kit names. The command reads the kit's wheel in the folder and saves each package's wheel beside it. `<version>` is the version in the name of the kit's wheel you install, such as `0.4.0`. A folder keeps the wheels of earlier versions after an upgrade, and the command takes one wheel alone. `--only-binary=:all:` takes wheels alone, since a source package would need a compiler on the computer that installs it.
+A kit's wheel names the packages the kit needs, and each of those names the packages it needs in turn. Download them from the wheel itself, so the folder gets the packages this version of the kit names. The command reads the kit's wheel in the folder and saves each package's wheel beside it. `--find-links` lets it take `kit-core` from the folder, since no index has it. `<version>` is the version in the name of the kit's wheel you install, such as `0.4.0`. A folder keeps the wheels of earlier versions after an upgrade, and the command takes one wheel alone. `--only-binary=:all:` takes wheels alone, since a source package would need a compiler on the computer that installs it.
 
 PowerShell:
 
 ```powershell
-py -m pip download --only-binary=:all: --dest <wheel-folder> <wheel-folder>\cm_kit-<version>-py3-none-any.whl
+py -m pip download --only-binary=:all: --find-links <wheel-folder> --dest <wheel-folder> <wheel-folder>\cm_kit-<version>-py3-none-any.whl
 ```
 
 Git Bash:
 
 ```bash
-py -m pip download --only-binary=:all: --dest <wheel-folder> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
+py -m pip download --only-binary=:all: --find-links <wheel-folder> --dest <wheel-folder> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
 ```
 
-The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit pyOpenSSL cryptography cffi pycparser python-tds`. The command prints `File was already downloaded` for a wheel the folder had. For CMDB-kit, give `<cmdb-wheel-folder>` and `cmdb_kit-<version>-py3-none-any.whl`. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
+The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit kit-core pyOpenSSL cryptography cffi pycparser python-tds`. The command prints `File was already downloaded` for a wheel the folder had. For CMDB-kit, give `<cmdb-wheel-folder>` and `cmdb_kit-<version>-py3-none-any.whl`. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
 
 ### Index Of Its Own
 

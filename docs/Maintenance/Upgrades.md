@@ -48,15 +48,16 @@ Git prints the files each pull changed, or `Already up to date.` Where a clone n
 
 Do this on Alpha.
 
-Build cm-kit's wheel into its `dist` folder and CMDB-kit's into a folder of its own, deleting what an earlier build left, which Windows refuses to let a new build write over. Then download the packages the kits install with into the test area's wheel folder. The download skips a wheel the folder has, and fetches one it lacks. Where Alpha reaches its own package index and not the internet, add `--index-url <index-address>` to each build and to the download.
+Build cm-kit's wheel and the wheel of `kit-core`, the core the kits share, into cm-kit's `dist` folder, and CMDB-kit's into a folder of its own, deleting what an earlier build left, which Windows refuses to let a new build write over. Then download the packages the kits install with into the test area's wheel folder. The download skips a wheel the folder has, and fetches one it lacks. Where Alpha reaches its own package index and not the internet, add `--index-url <index-address>` to each build and to the download.
 
 PowerShell:
 
 ```powershell
 cd <kit-repository>
-Remove-Item -Recurse -Force build, cm_kit.egg-info -ErrorAction SilentlyContinue
-Remove-Item dist\cm_kit-*.whl -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info -ErrorAction SilentlyContinue
+Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl -ErrorAction SilentlyContinue
 py -m pip wheel . --no-deps --wheel-dir dist
+py -m pip wheel .\core --no-deps --wheel-dir dist
 cd <cmdb-kit-folder>
 Remove-Item -Recurse -Force build, dist, cmdb_kit.egg-info -ErrorAction SilentlyContinue
 py -m pip wheel . --no-deps --wheel-dir dist
@@ -67,9 +68,10 @@ Git Bash:
 
 ```bash
 cd <kit-repository>
-rm -rf build cm_kit.egg-info
-rm -f dist/cm_kit-*.whl
+rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info
+rm -f dist/cm_kit-*.whl dist/kit_core-*.whl
 py -m pip wheel . --no-deps --wheel-dir dist
+py -m pip wheel ./core --no-deps --wheel-dir dist
 cd <cmdb-kit-folder>
 rm -rf build dist cmdb_kit.egg-info
 py -m pip wheel . --no-deps --wheel-dir dist
@@ -108,18 +110,18 @@ The deletes show no line. The last line starts with `Successfully built`, then t
 
 Do this on Alpha.
 
-Put the later kit wheel in the test area's folder. The later additions wheel is there since ATC And Additions.
+Put the later kit wheel and its `kit-core` wheel in the test area's folder. The later additions wheel is there since ATC And Additions.
 
 PowerShell:
 
 ```powershell
-Copy-Item <kit-repository>\dist\cm_kit-*.whl <test-wheel-folder> -Force
+Copy-Item <kit-repository>\dist\cm_kit-*.whl, <kit-repository>\dist\kit_core-*.whl <test-wheel-folder> -Force
 ```
 
 Git Bash:
 
 ```bash
-cp -f <kit-repository>/dist/cm_kit-*.whl <test-wheel-folder>/
+cp -f <kit-repository>/dist/cm_kit-*.whl <kit-repository>/dist/kit_core-*.whl <test-wheel-folder>/
 ```
 
 The command shows no line.

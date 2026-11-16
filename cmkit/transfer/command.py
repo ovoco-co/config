@@ -7,6 +7,7 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.record import store
 from cmkit.transfer import book, manifest, receipts
@@ -21,7 +22,7 @@ def _now() -> str:
 
 def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]) -> Built:
     try:
-        if (settings.folder / store.STORE_FILE).is_file():
+        if workspace_module.store(settings.folder).is_file():
             store.create(settings.folder)
         return build()
     except FAULTS as error:

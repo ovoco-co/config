@@ -314,7 +314,7 @@ Open `azure-pipelines-atc-windows.yml` and change these lines. A variable the fi
 | `changeRequestExport` under `variables` | The repository's folder of change request exports, such as `requirements/cr-exports`, where it has one. Leave it empty otherwise. See Pipeline Variables |
 | The `checkout` step | Where the file lacks it, add `clean: true` under `- checkout: self`, so a build starts with an empty `atc_output` folder. The definition of additions 0.2.10 and later has the line |
 
-Add `CM_WORKSPACE: $(Build.SourcesDirectory)` under `variables`. Then add the kit's install step and link step after the step named `Determine branch protection` and before the step named `Validate the configuration`. `<wheel-folder>` is cm-kit's wheel folder on the agent. The install step puts the kit into ATC's environment, writes the wheel's name and hash to `installed-kit.txt` there, and installs again only when the wheel changes.
+Add `CM_WORKSPACE: $(Build.SourcesDirectory)` under `variables`. Then add the kit's install step and link step after the step named `Determine branch protection` and before the step named `Validate the configuration`. `<wheel-folder>` is cm-kit's wheel folder on the agent. The install step puts the kit and `kit-core` into ATC's environment, writes the names and hashes of their wheels to `installed-kit.txt` there, and installs again only when one of those wheels changes.
 
 ```yaml
   - powershell: |
@@ -324,16 +324,15 @@ Add `CM_WORKSPACE: $(Build.SourcesDirectory)` under `variables`. Then add the ki
           Select-Object -Last 1
       if (-not $wheel) { Write-Host "##[error]<wheel-folder> has no cm_kit wheel."; exit 1 }
       $installed = "$(atcVenv)\installed-kit.txt"
-      $chosen = "$($wheel.Name) $((Get-FileHash $wheel.FullName -Algorithm SHA256).Hash)"
+      $parts = @($wheel) + @(Get-ChildItem "<wheel-folder>\kit_core-*.whl" | Sort-Object Name)
+      $chosen = ($parts | ForEach-Object { "$($_.Name) $((Get-FileHash $_.FullName -Algorithm SHA256).Hash)" }) -join ' '
       $listed = ''
       if (Test-Path $installed) { $listed = (Get-Content $installed -Raw).Trim() }
       if (($listed -eq $chosen) -and (Test-Path "$(atcVenv)\Scripts\cm.exe")) {
           Write-Host "installed already: $($wheel.Name) matches $installed, so the step installs nothing"
       } else {
           if (Test-Path $installed) { Remove-Item $installed }
-          & "$(atcVenv)\Scripts\python.exe" -m pip install --no-index --find-links "<wheel-folder>" $wheel.FullName
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & "$(atcVenv)\Scripts\python.exe" -m pip install --no-index --no-deps --force-reinstall $wheel.FullName
+          & "$(atcVenv)\Scripts\python.exe" -m pip install --no-index --find-links "<wheel-folder>" --force-reinstall $wheel.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Set-Content -Path $installed -Value $chosen -Encoding ASCII
           Write-Host "installed $($wheel.Name), and listed it in $installed"

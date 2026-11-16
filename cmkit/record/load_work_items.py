@@ -8,6 +8,7 @@ from typing import Any, Protocol
 
 from cmkit import output
 from cmkit import settings as settings_module
+from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 from cmkit.record import report, store
@@ -404,7 +405,7 @@ def command(
         raise Failure(f"Environment variable {settings.token_variable} is not set")
     client = Client(collection, token)
     try:
-        if (settings.folder / store.STORE_FILE).is_file():
+        if workspace_module.store(settings.folder).is_file():
             store.create(settings.folder)
         result = load(settings, client, settings.folder, dry_run, reload)
     except (CredentialRefused, Unreachable, ServerError, store.NoStore, store.NotAStore) as error:

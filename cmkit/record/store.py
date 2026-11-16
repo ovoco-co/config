@@ -12,9 +12,10 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from _typeshed import SupportsLenAndGetItem
 
+from cmkit import workspace as workspace_module
 from cmkit.record import types
 
-STORE_FILE = "record.db"
+STORE_FILE = workspace_module.STORE_FILE
 _SQL_TYPES = {"integer": "INTEGER", "real": "REAL", "text": "TEXT"}
 
 
@@ -169,7 +170,7 @@ def create(folder: Path, owners: Mapping[str, str] | None = None) -> Created | E
     key changed its later key, its rows kept, and gives a branch's decision with no
     repository the repository owners names for its branch, where owners names one.
     """
-    path = folder / STORE_FILE
+    path = workspace_module.store(folder)
     if path.exists():
         with closing(connect(folder)) as db:
             present = {
@@ -248,7 +249,7 @@ def respell(db: sqlite3.Connection, table: str, repository: str) -> None:
 
 def connect(folder: Path, timeout: float = 30.0) -> sqlite3.Connection:
     """Open the store, raising NoStore, NotAStore, or StoreBusy."""
-    path = folder / STORE_FILE
+    path = workspace_module.store(folder)
     if path.is_dir():
         raise NotAStore(f"{path} is a folder; move it away, then run cm record create")
     if not path.is_file():

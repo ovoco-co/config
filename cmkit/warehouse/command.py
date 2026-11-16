@@ -10,6 +10,7 @@ from typing import Any
 
 from cmkit import output, table
 from cmkit import settings as settings_module
+from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.settings import Settings, SqlServer
 from cmkit.warehouse import (
@@ -530,7 +531,7 @@ def write_settings(
     certificate: str | None = None,
 ) -> tuple[int, str]:
     """Add the warehouse section to the settings file, and leave the file as it was on a fault."""
-    path = found.folder / settings_module.SETTINGS_FILE
+    path = workspace_module.settings_file(found.folder)
     before = path.read_text(encoding="utf-8")
     if "warehouse" in tomllib.loads(before):
         raise Failure(f"{path} has a warehouse section already; change its lines in a text editor")

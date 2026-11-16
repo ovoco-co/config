@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import sys
+import tomllib
 from collections.abc import Callable
 from dataclasses import asdict, fields
 from datetime import UTC, datetime
@@ -22,6 +23,7 @@ from cmkit import (
     settings_split,
     table,
 )
+from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, NoWorkItemType, ServerError, Unreachable
 from cmkit.change import listing as change_listing
 from cmkit.change import show
@@ -1064,7 +1066,7 @@ def _record_start(args: argparse.Namespace) -> tuple[int, str]:
         if first_branch:
             from_clone["integration_branch"] = (first_branch, start.GIVEN)
         repositories = start.clones(found, paths, branches) if len(paths) > 1 else []
-        new = not (folder / settings.SETTINGS_FILE).exists()
+        new = not workspace_module.settings_file(folder).exists()
         chosen, sources = start.chosen_values(
             given, from_clone, start.defaults(folder) if new else {}
         )
@@ -1183,7 +1185,7 @@ def _record_status(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     folder = s.folder
     try:
-        if (folder / store.STORE_FILE).is_file():
+        if workspace_module.store(folder).is_file():
             store.create(folder, _owners(s))
         counts = store.status(folder)
     except (store.NoStore, store.NotAStore, store.StoreBusy) as error:
@@ -1201,7 +1203,7 @@ def _record_export(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     out = s.output_folder / RECORDS
     try:
-        if (s.folder / store.STORE_FILE).is_file():
+        if workspace_module.store(s.folder).is_file():
             store.create(s.folder, _owners(s))
         written = record_export.write(s.folder, out, args.type, s.name, s.network)
     except (store.NoStore, store.NotAStore, store.StoreBusy, record_export.Refused) as error:
@@ -1254,7 +1256,7 @@ def _record_model(args: argparse.Namespace) -> tuple[int, str]:
 
 def _record_manual(args: argparse.Namespace) -> tuple[int, str]:
     folder = settings.workspace_folder(args.workspace)
-    started = (folder / settings.SETTINGS_FILE).is_file()
+    started = workspace_module.settings_file(folder).is_file()
     found = _settings(args) if started else settings.unstarted(folder, _kit_manual_lines(None))
     try:
         report = manual.build(found, Path(args.docs))
@@ -1491,7 +1493,7 @@ def _pipeline_collect(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
-        if (s.folder / store.STORE_FILE).is_file():
+        if workspace_module.store(s.folder).is_file():
             store.create(s.folder, _owners(s))
         report = pipeline_atc.collect(s, s.folder, at, args.dry_run, args.reload)
     except pipeline_atc.Refused as error:
@@ -1507,7 +1509,7 @@ def _pipeline_collect(args: argparse.Namespace) -> tuple[int, str]:
 def _pipeline_runs(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     try:
-        if (s.folder / store.STORE_FILE).is_file():
+        if workspace_module.store(s.folder).is_file():
             store.create(s.folder, _owners(s))
         rows = pipeline_atc.rows(s, s.folder, args.verify)
     except pipeline_atc.Refused as error:
@@ -1517,7 +1519,7 @@ def _pipeline_runs(args: argparse.Namespace) -> tuple[int, str]:
 
 def _settings_split(args: argparse.Namespace) -> tuple[int, str]:
     folder = settings.workspace_folder(args.workspace)
-    path = folder / settings.SETTINGS_FILE
+    path = workspace_module.settings_file(folder)
     if not path.is_file():
         raise Failure(f"No settings file: {path}")
     try:
@@ -1532,7 +1534,8 @@ def _settings_split(args: argparse.Namespace) -> tuple[int, str]:
     if args.repository:
         files = {k: v for k, v in files.items() if k.endswith(settings.REPOSITORY_FILE)}
     parts: list[str] = []
-    out = folder / "output" / "settings-split"
+    single = tomllib.loads(path.read_bytes().decode("utf-8-sig"))
+    out = workspace_module.output(folder, settings.output_line(single)) / "settings-split"
     for name, text in files.items():
         if args.dry_run:
             parts += [f"{name}:", text]
@@ -1553,7 +1556,7 @@ def _settings_check(args: argparse.Namespace) -> tuple[int, str]:
     except (settings.NoSettingsFile, settings.BadSettingsFile, settings.SettingMissing) as error:
         raise Failure(str(error)) from error
     if server is None:
-        raise Failure(f"{folder / settings.SETTINGS_FILE} is not the app's settings file")
+        raise Failure(f"{workspace_module.settings_file(folder)} is not the app's settings file")
     collection, variable = server
     token = os.environ.get(variable)
     if not token:
@@ -1566,7 +1569,9 @@ def _settings_check(args: argparse.Namespace) -> tuple[int, str]:
     except (CredentialRefused, Unreachable, ServerError, settings_check.BadListing) as error:
         raise Failure(str(error)) from error
     as_of = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    evidence = output.evidence_path(folder / "output", "settings-check", as_of)
+    evidence = output.evidence_path(
+        workspace_module.output(folder, settings.output_line(app)), "settings-check", as_of
+    )
     evidence.write_text(settings_check.text(found, as_json=True))
     code = settings_check.exit_code(found)
     if args.json:
@@ -1601,7 +1606,7 @@ def _pipeline_template(args: argparse.Namespace) -> tuple[int, str]:
 def _settings_or_none(args: argparse.Namespace) -> settings.Settings | None:
     """Return the settings the repository --repository names, or None with no settings file."""
     folder = settings.workspace_folder(args.workspace)
-    if not (folder / settings.SETTINGS_FILE).is_file():
+    if not workspace_module.settings_file(folder).is_file():
         return None
     return _settings_on(args)
 
@@ -1614,7 +1619,7 @@ def _gated_items(args: argparse.Namespace) -> tuple[str, ...]:
     names no repository.
     """
     folder = settings.workspace_folder(args.workspace)
-    if not (folder / settings.SETTINGS_FILE).is_file():
+    if not workspace_module.settings_file(folder).is_file():
         return ()
     found = _settings_on(args)
     if not found.repository:
@@ -2012,7 +2017,7 @@ def _status_changes(args: argparse.Namespace) -> tuple[int, str]:
 
 def _status_approved(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
-    if args.iteration and (s.folder / store.STORE_FILE).is_file():
+    if args.iteration and workspace_module.store(s.folder).is_file():
         store.create(s.folder, _owners(s))
     return status_command.run(
         s,
@@ -2026,7 +2031,7 @@ def _status_approved(args: argparse.Namespace) -> tuple[int, str]:
 
 def _status_planned(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
-    if (s.folder / store.STORE_FILE).is_file():
+    if workspace_module.store(s.folder).is_file():
         store.create(s.folder, _owners(s))
     return status_command.run(
         s,
@@ -2108,7 +2113,7 @@ def _status_evidence(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
-        if (s.folder / store.STORE_FILE).is_file():
+        if workspace_module.store(s.folder).is_file():
             store.create(s.folder, _owners(s))
         contract = submissions.chosen(s.document_contract, args.contract)
         found = status_evidence.rows(s.folder, args.deliverable, contract, args.order)

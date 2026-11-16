@@ -8,7 +8,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from cmkit import formats
+from kitcore import formats as kitformats
+
+from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.record.export import MANIFEST as MANIFEST
 
@@ -161,8 +163,8 @@ def manifest_of(folder: Path) -> dict[str, Any]:
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise Failure(f"{MANIFEST}: not JSON: {error}") from error
     try:
-        formats.take(found, str(path), "manifest")
-    except formats.FormatFault as error:
+        workspace_module.FORMATS.take(found, str(path), "manifest")
+    except kitformats.FormatFault as error:
         raise Failure(str(error)) from error
     if not isinstance(found, dict) or not isinstance(found.get("files"), list):
         raise Failure(f"{MANIFEST}: not the manifest of a record export")

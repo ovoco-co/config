@@ -273,16 +273,15 @@ steps:
           Select-Object -Last 1
       if (-not $wheel) { Write-Host "##[error]C:\cm\kits\cm-wheels has no cm_kit wheel."; exit 1 }
       $installed = "$(atcVenv)\installed-kit.txt"
-      $chosen = "$($wheel.Name) $((Get-FileHash $wheel.FullName -Algorithm SHA256).Hash)"
+      $parts = @($wheel) + @(Get-ChildItem "C:\cm\kits\cm-wheels\kit_core-*.whl" | Sort-Object Name)
+      $chosen = ($parts | ForEach-Object { "$($_.Name) $((Get-FileHash $_.FullName -Algorithm SHA256).Hash)" }) -join ' '
       $listed = ''
       if (Test-Path $installed) { $listed = (Get-Content $installed -Raw).Trim() }
       if (($listed -eq $chosen) -and (Test-Path "$(atcVenv)\Scripts\cm.exe")) {
           Write-Host "installed already: $($wheel.Name) matches $installed, so the step installs nothing"
       } else {
           if (Test-Path $installed) { Remove-Item $installed }
-          & "$(atcVenv)\Scripts\python.exe" -m pip install --no-index --find-links "C:\cm\kits\cm-wheels" $wheel.FullName
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & "$(atcVenv)\Scripts\python.exe" -m pip install --no-index --no-deps --force-reinstall $wheel.FullName
+          & "$(atcVenv)\Scripts\python.exe" -m pip install --no-index --find-links "C:\cm\kits\cm-wheels" --force-reinstall $wheel.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Set-Content -Path $installed -Value $chosen -Encoding ASCII
           Write-Host "installed $($wheel.Name), and listed it in $installed"

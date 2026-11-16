@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from cmkit import settings as settings_module
+from cmkit import workspace as workspace_module
 from cmkit.record import store, types
 
 DECISIONS = frozenset(
@@ -71,7 +72,7 @@ def listing(settings: settings_module.Settings) -> Listing:
     """
     folder = settings.folder
     listed = Listing(settings.output_folder)
-    if (folder / store.STORE_FILE).exists():
+    if workspace_module.store(folder).exists():
         try:
             with closing(store.connect(folder)) as db:
                 present = {
@@ -100,7 +101,7 @@ def empty(settings: settings_module.Settings) -> list[Path]:
     deleted, for a store in use, a folder, or no store.
     """
     folder = settings.folder
-    if (folder / store.STORE_FILE).exists():
+    if workspace_module.store(folder).exists():
         try:
             with closing(store.connect(folder, timeout=0.2)) as db:
                 db.execute("BEGIN IMMEDIATE")

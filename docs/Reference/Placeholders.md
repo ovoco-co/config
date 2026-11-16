@@ -246,6 +246,7 @@ The kit prints these in its output. Where the table says so, you type the value 
 | Placeholder | Value |
 | --- | --- |
 | `<version>` | The kit's version, or in a message about a package, the package's version |
+| `<core-version>` | The version of `kit-core`, the core the kits share, in the name of its wheel |
 | `<n>` | A format number, in a message about a file's format line |
 | `<number>` | A change request's number |
 | `<id>` | A pull request's id, or a work item's id where the text says so. You also type it after `--pull-request` |

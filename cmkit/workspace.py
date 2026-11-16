@@ -1,0 +1,41 @@
+"""cm-kit's workspace layout and file formats: the one place its workspace paths are joined."""
+
+from pathlib import Path
+
+from kitcore.formats import Formats
+from kitcore.workspace import Layout, Workspace
+
+from cmkit import __version__
+
+STORE_FILE = "record.db"
+SETTINGS_FILE = "settings.toml"
+LOCAL_FILE = "cm-local.toml"
+LAYOUT = Layout(files={"store": STORE_FILE, "settings": SETTINGS_FILE, "local": LOCAL_FILE})
+FORMATS = Formats(
+    "cm-kit", __version__, {"settings": 2, "local": 1, "repository": 1, "manifest": 1}
+)
+
+
+def of(folder: Path, output: Path | None = None) -> Workspace:
+    """Return a workspace folder read through cm-kit's layout."""
+    return Workspace(LAYOUT, folder, output)
+
+
+def store(folder: Path) -> Path:
+    """Return the record store's path in a workspace folder."""
+    return of(folder).path("store")
+
+
+def settings_file(folder: Path) -> Path:
+    """Return the settings file's path in a workspace folder."""
+    return of(folder).path("settings")
+
+
+def local_file(folder: Path) -> Path:
+    """Return the local file's path in a workspace folder."""
+    return of(folder).path("local")
+
+
+def output(folder: Path, configured: str = "") -> Path:
+    """Return the output folder: the configured one, relative to the workspace, else `output`."""
+    return folder / configured if configured else of(folder).output

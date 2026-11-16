@@ -12,10 +12,12 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from cmkit import extensions as packages
-from cmkit import formats
+from kitcore import formats as kitformats
 
-SETTINGS_FILE = "settings.toml"
+from cmkit import extensions as packages
+from cmkit import workspace as workspace_module
+
+SETTINGS_FILE = workspace_module.SETTINGS_FILE
 
 
 class NoSettingsFile(Exception):
@@ -663,14 +665,14 @@ def unstarted(folder: Path, manual: dict[str, str]) -> Settings:
         project=None,
         token_variable="",
         approved_state="",
-        output_folder=folder / "output",
+        output_folder=workspace_module.output(folder),
         manual=manual,
     )
 
 
 def load(folder: Path) -> Settings:
     """Read settings.toml into Settings; raises NoSettingsFile, BadSettingsFile, SettingMissing."""
-    path = folder / SETTINGS_FILE
+    path = workspace_module.settings_file(folder)
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
     try:
@@ -741,7 +743,7 @@ def start_text(
 
 def write_start(folder: Path, text: str) -> Path:
     """Write the settings file as UTF-8 with newline ends; raises SettingsFileExists."""
-    path = folder / SETTINGS_FILE
+    path = workspace_module.settings_file(folder)
     try:
         with path.open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
@@ -766,8 +768,8 @@ def _toml(body: str, path: Path) -> dict[str, Any]:
 def _formatted(data: dict[str, Any], where: str, kind: str) -> dict[str, Any]:
     """Return a file's tables with its format line taken; raise BadSettingsFile for a bad one."""
     try:
-        stated = formats.take(data, where, kind)
-    except formats.FormatFault as error:
+        stated = workspace_module.FORMATS.take(data, where, kind)
+    except kitformats.FormatFault as error:
         raise BadSettingsFile(str(error)) from error
     listed = "repositories" in data
     if kind == "settings" and stated is not None and stated != (2 if listed else 1):
@@ -935,8 +937,8 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         )
     code_form = _code_form(data, code, table, text)
     cm_database = text("warehouse", warehouse, "cm_database")
-    out = text("output", output, "folder") or "output"
-    if Path(out).is_absolute() or ".." in Path(out).parts:
+    out = text("output", output, "folder")
+    if out and (Path(out).is_absolute() or ".." in Path(out).parts):
         raise BadSettingsFile(
             "Settings file output.folder has to be a folder under the workspace folder"
         )
@@ -949,7 +951,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         project=text("work_tracking", tracking, "project") or None,
         token_variable=text("work_tracking", tracking, "token_variable") or "CM_TOKEN",
         approved_state=text("work_tracking", tracking, "approved_state") or "Approved",
-        output_folder=folder / (text("output", output, "folder") or "output"),
+        output_folder=workspace_module.output(folder, out),
         export_type=text("intake", intake, "export_type"),
         number_field=text("intake", intake, "number_field"),
         reference_field=text("intake", intake, "reference_field"),
@@ -1429,7 +1431,7 @@ def _reviewer(lines: Any) -> RequiredReviewer:
 
 
 REPOSITORY_FILE = "cm-repository.toml"
-LOCAL_FILE = "cm-local.toml"
+LOCAL_FILE = workspace_module.LOCAL_FILE
 DRAFT = "<to be written by the team>"
 POLICY_LINES = ("work", "changes", "owner", "takes_from", "sends_to", "retires")
 REPOSITORY_FILE_LINES: dict[str, tuple[str, ...] | None] = {
@@ -1875,7 +1877,7 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
     file; BadSettingsFile for a line in the wrong file, a read that failed, or inline lines
     the app refuses; SettingMissing for a file with no settings repository.
     """
-    path = folder / SETTINGS_FILE
+    path = workspace_module.settings_file(folder)
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
     app = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "settings")
@@ -1884,7 +1886,7 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
     _app_placement(app)
     entries = _entries(app)
     settings_repository, settings_branch, refuse = _settings_section(app)
-    local_path = folder / LOCAL_FILE
+    local_path = workspace_module.local_file(folder)
     local = (
         _formatted(
             _toml(local_path.read_bytes().decode("utf-8-sig"), local_path), str(local_path), "local"
@@ -1952,7 +1954,7 @@ def app_server(folder: Path) -> tuple[str, str] | None:
     Outcomes: None with no settings file or a single settings file; SettingMissing for an
     app's file that names no collection.
     """
-    path = folder / SETTINGS_FILE
+    path = workspace_module.settings_file(folder)
     if not path.is_file():
         return None
     try:
@@ -1969,13 +1971,20 @@ def app_server(folder: Path) -> tuple[str, str] | None:
     return collection.strip(), str(token)
 
 
+def output_line(data: dict[str, Any]) -> str:
+    """Return a settings file's output folder line, or "" where it names none."""
+    lines = data.get("output", {})
+    found = lines.get("folder", "") if isinstance(lines, dict) else ""
+    return found.strip() if isinstance(found, str) else ""
+
+
 def read_app(folder: Path) -> dict[str, Any]:
     """Return the app's file's tables, checked for lines in the wrong file and for its list.
 
     Outcomes: the tables; SettingMissing for a folder whose settings file is not the app's;
     BadSettingsFile for a line that belongs in another file or an entry that cannot be used.
     """
-    path = folder / SETTINGS_FILE
+    path = workspace_module.settings_file(folder)
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
     app = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "settings")

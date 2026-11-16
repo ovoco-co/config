@@ -42,21 +42,23 @@ Git Bash:
 cd <kit-repository>
 ```
 
-Build the wheel, which is the one file the kit installs from.
+Build the kit's wheel and the wheel of `kit-core`, the core the kits share. The kit installs from them.
 
 PowerShell:
 
 ```powershell
 py -m pip wheel . --no-deps --wheel-dir dist
+py -m pip wheel .\core --no-deps --wheel-dir dist
 ```
 
 Git Bash:
 
 ```bash
 python3 -m pip wheel . --no-deps --wheel-dir dist
+python3 -m pip wheel ./core --no-deps --wheel-dir dist
 ```
 
-The output has the line `Successfully built cm-kit` at or near its end.
+The output has the lines `Successfully built cm-kit` and `Successfully built kit-core`.
 
 Make a virtual environment for the kit. This is a folder with its own copy of Python.
 

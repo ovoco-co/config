@@ -49,21 +49,21 @@ An agent that runs in a window of its own has no service. Stop it with Ctrl+C in
 
 ### Kit Wheel
 
-The agent installs cm-kit from the wheel folder its pipelines name, which is the system's `<wheel-folder>` on the CMDB server, so the wheel [Upgrades](Upgrades.md) gave the system reaches the next build. Where an agent reads a folder of its own, `<agent-kit-folder>`, copy the wheel there too.
+The agent installs cm-kit from the wheel folder its pipelines name, which is the system's `<wheel-folder>` on the CMDB server, so the wheel [Upgrades](Upgrades.md) gave the system reaches the next build. Where an agent reads a folder of its own, `<agent-kit-folder>`, copy the kit's wheel and its `kit-core` wheel there too.
 
 PowerShell:
 
 ```powershell
-Copy-Item <wheel-folder>\cm_kit-*.whl <agent-kit-folder> -Force
+Copy-Item <wheel-folder>\cm_kit-*.whl, <wheel-folder>\kit_core-*.whl <agent-kit-folder> -Force
 ```
 
 Git Bash:
 
 ```bash
-cp -f <wheel-folder>/cm_kit-*.whl <agent-kit-folder>/
+cp -f <wheel-folder>/cm_kit-*.whl <wheel-folder>/kit_core-*.whl <agent-kit-folder>/
 ```
 
-The command prints no line. The next build's step `Install the kit from the wheel folder` names the new wheel. The ATC pipeline's step installs the kit again only when the wheel's file changed, and prints `installed already` otherwise.
+The command prints no line. The next build's step `Install the kit from the wheel folder` names the new wheel. The ATC pipeline's step installs the kit again only when the kit's wheel or a `kit-core` wheel changed, and prints `installed already` otherwise.
 
 ## Pipeline
 

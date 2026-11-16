@@ -108,3 +108,12 @@ def test_template_with_compliance_prints_the_stage_with_the_evidence_store(
     out = capsys.readouterr().out
     assert "stages:" in out
     assert "evidenceRoot: C:\\cm\\evidence" in out
+
+
+def test_split_writes_under_the_configured_output_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "settings.toml").write_text(SINGLE + '\n[output]\nfolder = "reports"\n')
+    assert cli.main(["--workspace", str(tmp_path), "settings", "split"]) == 0
+    assert (tmp_path / "reports" / "settings-split" / "settings.toml").is_file()
+    assert not (tmp_path / "output").exists()

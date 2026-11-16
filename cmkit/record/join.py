@@ -9,6 +9,7 @@ from pathlib import Path
 
 from cmkit import output
 from cmkit import settings as settings_module
+from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.record import store, types
 
@@ -144,17 +145,17 @@ def join(
     unless a dry run, which writes nothing;
     Refused for a folder with no store or no settings file.
     """
-    source = earlier / store.STORE_FILE
+    source = workspace_module.store(earlier)
     if not source.is_file():
         raise Refused(f"No record store in {earlier}; give the earlier workspace's folder")
     found = _earlier_settings(earlier)
     owners = store.branch_owners(found.repositories())
-    out = output_folder or folder / "output"
+    out = output_folder or workspace_module.output(folder)
     work = output.folder(out) / f"join-{at.replace(':', '').replace('-', '')}"
     work.mkdir(parents=True, exist_ok=True)
     result = Joined()
     try:
-        copy = work / store.STORE_FILE
+        copy = workspace_module.store(work)
         shutil.copyfile(source, copy)
         store.create(work, owners)
         with closing(sqlite3.connect(copy)) as held:
