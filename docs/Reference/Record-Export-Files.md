@@ -35,6 +35,8 @@ An export of a store that has not changed writes the same bytes in each record f
 
 ```json
 {
+  "format": 1,
+  "kit": "0.9.3",
   "workspace": "Trial",
   "network": "office",
   "exported_at": "2026-10-15T08:00:00Z",
@@ -53,6 +55,8 @@ An export of a store that has not changed writes the same bytes in each record f
 
 | In the file | Meaning |
 | --- | --- |
+| `format` | The manifest's format number. A later kit reads an earlier format. An earlier kit refuses a later one, names it, and leaves the folder as it was |
+| `kit` | The cm-kit version that wrote the export |
 | `workspace`, `network` | The names on the `workspace` section of the settings file |
 | `exported_at` | When the export ran |
 | `files` | One entry for a record file, in the order [Records](Records.md) lists the types. `type` and `fields` are the record type and its fields. `rows` is the count of records, `size` the file's size in bytes, and `sha256` its SHA-256 hash |

@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from cmkit import extensions as packages
+from cmkit import formats
 
 SETTINGS_FILE = "settings.toml"
 
@@ -735,7 +736,7 @@ def start_text(
             f"{name} = {json.dumps(value, ensure_ascii=False)}\n" for name, value in manual.items()
         ]
         sections.append("[manual]\n" + "".join(lines))
-    return "\n".join(sections)
+    return "\n".join(["format = 1\n", *sections])
 
 
 def write_start(folder: Path, text: str) -> Path:
@@ -762,9 +763,22 @@ def _toml(body: str, path: Path) -> dict[str, Any]:
         raise BadSettingsFile(f"Settings file {path} is not valid TOML: {error}{advice}") from error
 
 
+def _formatted(data: dict[str, Any], where: str, kind: str) -> dict[str, Any]:
+    """Return a file's tables with its format line taken; raise BadSettingsFile for a bad one."""
+    try:
+        stated = formats.take(data, where, kind)
+    except formats.FormatFault as error:
+        raise BadSettingsFile(str(error)) from error
+    listed = "repositories" in data
+    if kind == "settings" and stated is not None and stated != (2 if listed else 1):
+        shown = "it has a repositories section" if listed else "it has no repositories section"
+        raise BadSettingsFile(f"{where} says format {stated}, but {shown}")
+    return data
+
+
 def parse(body: str, path: Path) -> Settings:
     """Read a settings file's text into Settings for the folder the path is in."""
-    return parse_data(_toml(body, path), path)
+    return parse_data(_formatted(_toml(body, path), str(path), "settings"), path)
 
 
 def parse_data(data: dict[str, Any], path: Path) -> Settings:
@@ -1736,6 +1750,7 @@ def joined(
     """
     entries = app["repositories"]
     data = {k: dict(v) if isinstance(v, dict) else v for k, v in app.items()}
+    data.pop("format", None)
     data.pop("settings", None)
     data.pop("repositories", None)
     projects = data.pop("projects", {})
@@ -1863,7 +1878,7 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
     path = folder / SETTINGS_FILE
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
-    app = _toml(path.read_bytes().decode("utf-8-sig"), path)
+    app = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "settings")
     if not isinstance(app.get("repositories"), dict):
         raise BadSettingsFile(f"{path} lists no repositories, so it is not the app's file")
     _app_placement(app)
@@ -1871,7 +1886,9 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
     settings_repository, settings_branch, refuse = _settings_section(app)
     local_path = folder / LOCAL_FILE
     local = (
-        _toml(local_path.read_bytes().decode("utf-8-sig"), local_path)
+        _formatted(
+            _toml(local_path.read_bytes().decode("utf-8-sig"), local_path), str(local_path), "local"
+        )
         if local_path.is_file()
         else {}
     )
@@ -1892,7 +1909,11 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
                 )
             files[name] = None
             continue
-        own = _toml(text, Path(f"{name}/{REPOSITORY_FILE}"))
+        own = _formatted(
+            _toml(text, Path(f"{name}/{REPOSITORY_FILE}")),
+            f"{REPOSITORY_FILE} of {name}",
+            "repository",
+        )
         _repository_placement(name, own)
         policies[name] = _branch_policies(name, own, branch)
         files[name] = own
@@ -1940,7 +1961,7 @@ def app_server(folder: Path) -> tuple[str, str] | None:
         return None
     if not is_app_file(text):
         return None
-    tracking = _toml(text, path).get("work_tracking", {})
+    tracking = _formatted(_toml(text, path), str(path), "settings").get("work_tracking", {})
     collection = tracking.get("collection") if isinstance(tracking, dict) else None
     if not isinstance(collection, str) or not collection.strip():
         raise SettingMissing("Settings file names no work_tracking.collection")
@@ -1957,7 +1978,7 @@ def read_app(folder: Path) -> dict[str, Any]:
     path = folder / SETTINGS_FILE
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
-    app = _toml(path.read_bytes().decode("utf-8-sig"), path)
+    app = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "settings")
     if not isinstance(app.get("repositories"), dict):
         raise SettingMissing(
             f"{path} is not the app's settings file; it lists no repositories section"

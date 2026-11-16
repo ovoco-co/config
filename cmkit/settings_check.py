@@ -9,8 +9,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Protocol
 
+from cmkit import formats, table
 from cmkit import settings as settings_module
-from cmkit import table
 
 __all__ = [
     "BadListing",
@@ -132,7 +132,12 @@ def _repository(name: str, entry: dict[str, Any], facts: Facts, gates: list[str]
     ]
     try:
         own = tomllib.loads(text)
+        formats.take(own, f"{settings_module.REPOSITORY_FILE} of {name}", "repository")
     except tomllib.TOMLDecodeError as error:
+        return [*found, Fault(name, "Bad file", settings_module.REPOSITORY_FILE, str(error))]
+    except formats.LaterFormat as error:
+        return [*found, Fault(name, "Later format", settings_module.REPOSITORY_FILE, str(error))]
+    except formats.BadFormat as error:
         return [*found, Fault(name, "Bad file", settings_module.REPOSITORY_FILE, str(error))]
     found += [
         Fault(name, "Wrong file", line, message)
@@ -280,9 +285,11 @@ def _build_name(own: str | None, entry: dict[str, Any]) -> str:
     """Return a repository's pipeline name, from its file or else from its inline lines."""
     if own is not None:
         try:
-            found = tomllib.loads(own).get("repository", {}).get("build")
-        except tomllib.TOMLDecodeError:
+            data = tomllib.loads(own)
+            formats.take(data, settings_module.REPOSITORY_FILE, "repository")
+        except (tomllib.TOMLDecodeError, formats.FormatFault):
             return ""
+        found = data.get("repository", {}).get("build")
         return str(found or "")
     return str(entry.get("build") or "")
 

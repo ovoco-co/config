@@ -87,6 +87,7 @@ def test_the_apps_file_has_no_repository_or_local_line() -> None:
 def test_the_local_file_has_the_clones_the_manual_and_the_certificate() -> None:
     local = tomllib.loads(settings_split.split(SINGLE).local)
     assert local == {
+        "format": 1,
         "clones": {"Data-Viewer": "C:/cm/projects/Data-Viewer"},
         "manual": {"kit-env": "C:/cm/env/kit-env"},
         "warehouse": {"certificate": "C:/cm/certs/server.cer"},

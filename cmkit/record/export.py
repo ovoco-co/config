@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from cmkit import checksum
+from cmkit import __version__, checksum, formats
 from cmkit.record import store, types
 
 MANIFEST = "manifest.json"
@@ -50,7 +50,10 @@ def earlier(out: Path) -> set[str]:
         return set()
     try:
         stated = json.loads(path.read_text(encoding="utf-8"))
+        formats.take(stated, str(path), "manifest")
         listed = {str(entry["file"]) for entry in stated["files"]}
+    except formats.FormatFault as error:
+        raise Refused(str(error)) from error
     except (ValueError, KeyError, TypeError) as error:
         raise Refused(
             f"{out} has {MANIFEST}, which no export wrote; move it out of the folder"
@@ -118,6 +121,8 @@ def write(folder: Path, out: Path, names: list[str], workspace: str, network: st
         (out / name).unlink(missing_ok=True)
     exported_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     manifest = {
+        "format": formats.LATEST["manifest"],
+        "kit": __version__,
         "workspace": workspace,
         "network": network,
         "exported_at": exported_at,

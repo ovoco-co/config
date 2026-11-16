@@ -112,7 +112,11 @@ def split(text: str, wanted: str | None = None) -> Split:
     policy for its integration branch, its release branches, and its feature branches; the
     pull requests to make. SplitRefused for the app's file or a repository the file lacks.
     """
-    data = settings_module._toml(text, Path(settings_module.SETTINGS_FILE))
+    data = settings_module._formatted(
+        settings_module._toml(text, Path(settings_module.SETTINGS_FILE)),
+        settings_module.SETTINGS_FILE,
+        "settings",
+    )
     if isinstance(data.get("repositories"), dict):
         raise SplitRefused("settings.toml is already the app's file; nothing to split")
     tables = _repositories(data)
@@ -192,7 +196,7 @@ def split(text: str, wanted: str | None = None) -> Split:
         own["branch_policies"] = {p: _draft_policy() for p in dict.fromkeys(policy_names)}
         entries[name] = entry
         if wanted is None or name == wanted:
-            files[name] = toml_text(own)
+            files[name] = toml_text({"format": 1, **own})
     app["settings"] = {"repository": SETTINGS_REPOSITORY}
     app["repositories"] = entries
     pull_requests = [
@@ -204,7 +208,9 @@ def split(text: str, wanted: str | None = None) -> Split:
             for name in files
         ),
     ]
-    return Split(toml_text(app), toml_text(local), files, pull_requests)
+    return Split(
+        toml_text({"format": 2, **app}), toml_text({"format": 1, **local}), files, pull_requests
+    )
 
 
 class SplitRefused(Exception):

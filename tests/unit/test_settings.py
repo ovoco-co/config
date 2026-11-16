@@ -319,7 +319,9 @@ CODED = {**TRACKED, "repository": "Demo-Repo", "integration_branch": "DevMaster"
 
 
 def test_start_text_with_the_name_and_network_alone_gives_the_workspace_section_alone() -> None:
-    assert settings.start_text(START) == '[workspace]\nname = "Demo"\nnetwork = "east"\n'
+    assert settings.start_text(START) == (
+        'format = 1\n\n[workspace]\nname = "Demo"\nnetwork = "east"\n'
+    )
 
 
 def test_start_text_adds_work_tracking_with_the_token_variable_only_where_given() -> None:

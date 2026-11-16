@@ -24,6 +24,27 @@ A `settings.toml` with a `repositories` section is the app's file. The kit then 
 
 A `settings.toml` with no `repositories` section is a single file. A build that reads a single file shows `Settings: this build reads a full copy of the settings file. Move it with cm settings split.` and goes on.
 
+### Format Line
+
+A settings file opens with a format line, such as `format = 2`, above its first section. The number says which layout the file follows, so a later kit reads it the way the kit that wrote it meant.
+
+| File | Format |
+| --- | --- |
+| A single `settings.toml` | 1 |
+| The app's `settings.toml` | 2 |
+| `cm-local.toml` | 1 |
+| `cm-repository.toml` | 1 |
+
+The kit writes the format line in the files `cm start` and `cm settings split` make. A file with no format line is read as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it.
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `<file> format has to be a whole number, 1 or more` | The format line has text, a fraction, or a number below 1 | Set the line to the format in the table above, or delete it |
+| `<file> is format <n>; cm-kit <version> reads formats 1 to 2 of it. Install the cm-kit release that wrote it` | A later kit wrote the settings file | Install the kit release that wrote it. See [Upgrades](../Maintenance/Upgrades.md) |
+| `<file> is format <n>; cm-kit <version> reads format 1 of it. Install the cm-kit release that wrote it` | A later kit wrote the local file or a repository's file | Install the kit release that wrote it |
+| `<file> says format <n>, but it has a repositories section` | A settings file with a repositories section says format 1 | Set the format to 2 |
+| `<file> says format <n>, but it has no repositories section` | A single settings file says format 2 | Set the format to 1 |
+
 ### Repositories Section
 
 The section name is `repositories`. It lists each repository the app manages in a table of its own. The table's name is the repository's name, in quotation marks.
