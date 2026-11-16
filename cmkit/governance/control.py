@@ -33,6 +33,7 @@ def record(
         raise Refused(f"{day} is after today; the control day is a day the rule already governs")
     if not dry_run:
         with store.connect(folder) as db:
+            store.require_later_keys(db)
             db.execute(
                 "INSERT OR REPLACE INTO control_change"
                 " (repository, branch, controlled_from, decided_by, reason, recorded_at, plan)"
@@ -91,6 +92,7 @@ def record_commit(
         raise Refused(f"{commit} names more than one commit on {branch}; give more of its id")
     if not dry_run:
         with store.connect(folder) as db:
+            store.require_later_keys(db)
             db.execute(
                 f"DELETE FROM control_commit WHERE {listing.ON_LINE} AND withdrawn_at IS NULL", line
             )
@@ -124,6 +126,7 @@ def withdraw(
         raise Refused(f"{branch} has no control commit or control release to withdraw")
     if not dry_run:
         with store.connect(folder) as db:
+            store.require_later_keys(db)
             db.execute(
                 "UPDATE control_commit SET withdrawn_by = ?, withdrawn_at = ?,"
                 f" withdrawn_reason = ? WHERE {listing.ON_LINE} AND withdrawn_at IS NULL",
@@ -169,6 +172,7 @@ def record_tag(
     if not audit:
         raise Refused("Give --audit, where the record of the earlier audit is kept")
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         marked = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
     if marked is None:
         raise Refused(f"No tag {tag} in the store; run cm record load tags")

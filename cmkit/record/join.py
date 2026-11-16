@@ -157,6 +157,7 @@ def join(
     try:
         copy = workspace_module.store(work)
         shutil.copyfile(source, copy)
+        store.bring_copy_forward(work)
         store.create(work, owners)
         with closing(sqlite3.connect(copy)) as held:
             for name in store.DECISIONS:
@@ -164,6 +165,7 @@ def join(
                     f'SELECT COUNT(*) FROM "{name}" WHERE repository IS NULL'
                 ).fetchone()[0]
         with closing(store.connect(folder)) as db:
+            store.require_later_keys(db)
             db.execute("ATTACH DATABASE ? AS earlier", (str(copy),))
             db.execute("BEGIN IMMEDIATE")
             for record_type in types.RECORD_TYPES:

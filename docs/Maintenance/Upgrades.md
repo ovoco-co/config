@@ -285,27 +285,61 @@ Each first install ends with `Successfully installed` and the kit's name with it
 
 Do this on each domain, after its install.
 
-A later kit can have record types the store lacks. Add them, and read the status.
+A later kit can change the store's tables. See first what the upgrade changes, then upgrade the store and read the status. The upgrade waits for the commands running in the workspace to finish, and copies the store before its first change.
 
 PowerShell:
 
 ```powershell
-cm record create
+cm workspace upgrade --dry-run
+cm workspace upgrade
 cm record status
 ```
 
 Git Bash:
 
 ```bash
-cm record create
+cm workspace upgrade --dry-run
+cm workspace upgrade
 cm record status
 ```
 
-The first shows `record.db exists; added`, then what it added. That is the count of record types where it added any, the count of columns where it added any, and the count of keys where a record type's key changed, with `and` between them. Where it added columns alone, the line reads like `record.db exists; added 2 columns`, with no count of record types. A line such as `record.db exists; added 9 columns and 3 keys` means some record types have another key in this version, and their rows are kept. Where it added each kind, the line reads like `record.db exists; added 2 record types and 9 columns and 3 keys`. It shows `record.db exists; nothing changed` when the store has each table, column, and key already. Most commands add a missing table as they start, so the store may have the tables before this step. Run this step before a command that only reads, such as `cm record resume`, since such a command then leaves the store's file as it is.
+The dry run shows the store's format and the kit's, such as `record.db is format 1; cm-kit writes format 2`. A line for each change follows, such as `Would run migration 2, later keys, which changes tables`, and it ends with `Dry run: nothing changed`. It leaves the workspace as it was.
 
-Where a record type of a branch's decisions gains the repository in its key, each row takes the repository whose integration branch it names in the settings. Where two repositories have that branch, the row takes the one whose commits the store has on it. A row neither places keeps no repository. Run `cm record create` again after the settings name its repository.
+The upgrade shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-093005`. Then it shows each migration it ran, each table and column it added, and `record.db is format 2`. A store at the latest format, with each table and column, shows `record.db is format 2, the latest; nothing to upgrade`, and the command makes no copy. Keep the folder's name with your records until the next backup. Earlier Kit, below, puts it back.
 
-The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts, since the kit adds tables, columns, and keys and changes no row.
+The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts.
+
+Then run `cm record create`. Where a record type of a branch's decisions gained the repository in its key, each row takes the repository whose integration branch it names in the settings. Where two repositories have that branch, the row takes the one whose commits the store has on it. A row neither places keeps no repository. Run `cm record create` again after the settings name its repository.
+
+### Store Format
+
+The store has a format number, the number of the last migration it had. A migration is one numbered change to the store's tables. Migration 1 makes the tables. Migration 2 gives a record type whose key changed its later key, with its rows kept.
+
+A later kit reads a store of an earlier format, so reports run before the upgrade too. A command first adds the tables and columns the store lacks, and copies the store into `backups` before it does. It also runs the migrations, where none of them would change a key the store has. Where one would, the migrations wait for `cm workspace upgrade`. Until then `cm record create` and `cm record resume` name the upgrade. A command that writes a record type whose key changes stops and names it too, and leaves the store as it was. Those record types are the governance decisions, the gate's flags, and the problem declarations.
+
+An earlier kit refuses a store of a later format and leaves the store as it was. cm-kit 0.10.0 shows `record.db is not a record store`. A kit from 0.11.0 on shows the store's format, its own version, and the formats it reads. To use the earlier kit, put back the copy from before the upgrade. See Earlier Kit.
+
+### Earlier Kit
+
+To go back to the earlier kit after an upgrade, put back the copy the upgrade made, then install the earlier wheel from the wheel folder. `<upgrade-backup>` is the folder the upgrade named after `Backed up to`. `<earlier-version>` is the earlier kit's version, such as `0.10.0`. The install takes the `kit-core` wheel that version names from the same folder.
+
+PowerShell:
+
+```powershell
+Copy-Item -Force <upgrade-backup>\record.db <workspace-folder>
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+cm record status
+```
+
+Git Bash:
+
+```bash
+cp <upgrade-backup>/record.db <workspace-folder>
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+cm record status
+```
+
+The copy shows no line. The install ends with `Successfully installed` and the earlier kit's version. The status shows the row counts the store had before the upgrade. A decision recorded with a command after the upgrade is not in the copy, so the person who made it records it again.
 
 To see the record types and their fields, list them. [Records](../Reference/Records.md) is the same list as a page.
 
@@ -680,6 +714,10 @@ The newest run of each test pipeline passed with the later wheels. `Get-FileHash
 | `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | See Troubleshooting on [CM Database](../Configuration/CM-Database.md) |
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
 | `No record store`, from `cm record status` | The workspace folder has no store yet | Run `cm record create`, which makes one |
+| `record.db is format 1; cm-kit`, then the version, `writes format 2` | The command writes a record type whose key a waiting migration changes | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Tables |
+| `record.db is not a record store`, from cm-kit 0.10.0 after the upgrade | The earlier kit was installed again, and the store is of the later format | Put back the copy from before the upgrade. See Earlier Kit |
+| `record.db is format`, then `reads`, the formats, and `Install the cm-kit release that wrote it` | A later kit upgraded the store | Install that kit again, or put back the copy from before the upgrade. See Earlier Kit |
+| `cm.lock is in use by another run`, from `cm workspace upgrade` | A command ran in the workspace for 30 seconds or more, such as a load or the scheduled checks | Wait for it to finish, and run the upgrade again |
 | `No module named lab.links`, from the step `Link the pull request to its Feature` | The repository's pipeline file is from additions before 0.2.7, which had a link step of their own | Put the later definition in the repository. See ATC Pipeline above. The wheels are not at fault |
 | `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab`, and the copy then looks for `\pipeline\azure-pipelines-atc-windows.yml` at the top of the drive | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Definition Comparison under ATC Pipeline |
 | `git push` prints no line and does not end | The repository's Git Large File Storage hook asks the credential manager to sign in, and the terminal shows no prompt | Press Ctrl+C, and push with the token in a header. See Pull Request under ATC Pipeline |

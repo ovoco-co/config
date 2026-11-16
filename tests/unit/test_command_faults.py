@@ -141,8 +141,12 @@ EXPORT = Path(__file__).parent.parent / "fixtures" / "export"
 
 
 def files(folder: Path) -> list[str]:
-    """Return each file under the folder, by its path from the folder."""
-    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+    """Return each file under the folder by its path, the workspace lock left out."""
+    return sorted(
+        p.relative_to(folder).as_posix()
+        for p in folder.rglob("*")
+        if p.is_file() and p.name != "cm.lock"
+    )
 
 
 def test_intake_convert_stopped_part_way_through_its_write_leaves_no_row_and_no_file(

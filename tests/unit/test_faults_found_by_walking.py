@@ -57,7 +57,7 @@ def test_one_record_type_added_is_said_in_the_singular(
     with sqlite3.connect(tmp_path / "record.db") as db:
         db.execute("DROP TABLE delivery_bundle")
     code, out, _ = run([*base, "record", "create"], capsys)
-    assert out.strip() == "record.db exists; added 1 record type"
+    assert out.splitlines()[0] == "record.db exists; added 1 record type"
 
 
 def test_a_control_day_needs_the_branch_the_settings_file_names(

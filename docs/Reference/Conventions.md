@@ -140,6 +140,8 @@ The kit writes under the workspace folder alone.
 | --- | --- | --- |
 | `settings.toml` | The settings file | The kit |
 | `record.db` | The record store | The kit |
+| `cm.lock` | The workspace lock. Each command locks it while it runs | The kit |
+| `backups/<time>` | A copy of the store and the settings files, made before the kit changes the store's tables | The kit |
 | `output` | The files the kit writes | `output.folder` |
 | `output/reports` | A load's report, as `<loader>-<time>.json`, and a report's CSV file | The kit |
 | `output/evidence` | The evidence files, such as the gate's and the policy check's | The kit |
@@ -147,7 +149,7 @@ The kit writes under the workspace folder alone.
 | `output/manual` | The manual with your values | The kit |
 | `output/cameo` | The model files for a modeling tool | The kit |
 
-`<loader>` is the load's name, such as `tags`, and `<time>` is when the load ran. [Workspaces](../Installation/Workspaces.md) makes the folder.
+`<loader>` is the load's name, such as `tags`, and `<time>` is when the load ran or the copy was made. [Workspaces](../Installation/Workspaces.md) makes the folder.
 
 ## System Folders
 

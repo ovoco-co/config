@@ -24,10 +24,11 @@ def answer(monkeypatch: pytest.MonkeyPatch, typed: str) -> None:
 
 
 def hashes(folder: Path) -> dict[str, str]:
+    """Return each file's hash, leaving out the workspace lock, which each command opens."""
     return {
         str(path.relative_to(folder)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(folder.rglob("*"))
-        if path.is_file()
+        if path.is_file() and path.name != "cm.lock"
     }
 
 
@@ -231,7 +232,7 @@ def test_emptying_keeps_the_tables_and_the_stores_version(tmp_path: Path) -> Non
     filled(tmp_path)
     assert restart.empty(settings.load(tmp_path)) == []
     with sqlite3.connect(tmp_path / "record.db") as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert db.execute("PRAGMA user_version").fetchone()[0] == store.MIGRATIONS.latest
         present = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert present >= {t.name for t in types.RECORD_TYPES}
     assert counts(tmp_path) == {}
@@ -324,7 +325,7 @@ def test_after_emptying_the_folder_holds_the_kept_entries_the_store_and_the_outp
 ) -> None:
     filled(tmp_path)
     restart_cli(tmp_path, capsys, "--yes")
-    assert sorted(p.name for p in tmp_path.iterdir()) == [
+    assert sorted(p.name for p in tmp_path.iterdir() if p.name != "cm.lock") == [
         "cm-decisions.json",
         "installs.csv",
         "output",

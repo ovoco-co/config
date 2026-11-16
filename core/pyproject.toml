@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kit-core"
 dynamic = ["version"]
-description = "The shared core of the configuration management kits: format numbers and the workspace layout"
+description = "The shared core of the configuration management kits: format numbers, the workspace layout, migrations, the lock, and backups"
 requires-python = ">=3.12"
 dependencies = []
 

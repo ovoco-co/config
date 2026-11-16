@@ -342,6 +342,7 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         )
     line = listing.line_of(settings)
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         for table in ("control_change", "commit_acceptance", "acceptance", "control_commit"):
             if table == "commit_acceptance":
                 acceptance.ready(db)

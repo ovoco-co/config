@@ -15,7 +15,7 @@ Record keeps no configuration item number. A configuration item's number is CMDB
 - The start command writes the settings file from your values and makes the store, and a second start with the same values leaves the folder as it was.
 - The resume command reads the workspace folder against the order of [User Guide](../User-Guide.md), lists the steps it shows done, and names the next step with its command.
 - The restart command empties the store's rows and the output folder in place, keeping the settings file, so the steps start again from the first.
-- The create command makes the store, or adds the table of a record type the store lacks. See Store.
+- The create command makes the store, or brings an earlier store to the latest format and adds the tables and columns it lacks. See Store.
 - The status command prints the row count of the record types.
 - The load command reads the server and writes what it records. See Loads.
 - The model command writes the kit's modules and record types as files a modeling tool imports.
@@ -30,6 +30,8 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 | --- | --- |
 | `settings.toml` | You, with `cm record start`. You add the sections a later page gives. The kit reads it and leaves it unchanged |
 | `record.db` | The kit. This file is the store |
+| `cm.lock` | The kit. Each command opens it to hold the workspace lock. It stays empty. See Store Lock |
+| `backups` | The kit, before it changes the store's tables. A folder for each copy, named for its time, such as `backups\20261116-093005`, with `record.db` and the settings files. See Store Format |
 | `output/reports` | Each load you run that wrote to the store. The load keeps its report here as a JSON file named for the loader and the time, such as `code-<time>.json`, where `<time>` is when the load ran. The file has the figures of the lines the load printed, in the form the load prints with `--json`. `cm pipeline collect` keeps its report here the same way, as `collect-<time>.json`. The scans load is the exception and keeps none, and the loads the gate runs put their reports in the gate's evidence file. A command whose page says it writes a CSV file writes the file here |
 | `output/transfers` | The transfer request. One manifest file for a transfer |
 | `output/cameo` | `cm record model`. The model files for a modeling tool |
@@ -42,7 +44,13 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 
 The store is one file, `record.db`. It is a SQLite database with one table for a record type. You can open it with any SQLite tool and query it.
 
-`cm record start` and `cm record create` make the store. Running the command again adds the table of a record type the store lacks and leaves the other tables unchanged.
+`cm record start` and `cm record create` make the store. Running `cm record create` again adds the tables and columns the store lacks and leaves the rows unchanged.
+
+#### Store Format
+
+The store has a format number, the number of the last migration it had. A migration is one numbered change to the store's tables, such as one that gives a record type a later key. The store lists each migration it had in its table `kit_migration`, with the kit version that ran it and when.
+
+A later kit reads a store of an earlier format. Before it changes the store's tables, the kit copies the store into the workspace's `backups` folder. A command adds the tables and columns the store lacks itself. A migration that would change a key the store has waits for `cm workspace upgrade`. Until then a command that writes a record type whose key changes stops and names the upgrade. Those record types are the governance decisions, the gate's flags, and the problem declarations. Other commands read and write as before. An earlier kit refuses a store of a later format. See Store Tables on [Upgrades](../Maintenance/Upgrades.md).
 
 #### One Store For A Network
 
@@ -51,6 +59,8 @@ A network has one store, and it is the store in the workspace folder a command r
 So the people who run commands on one network work in the same workspace folder. That includes the records owner who registers a revision and the data transfer agent who approves a transfer. Put the folder where each of them can open it, and give each of them the kit.
 
 #### Store Lock
+
+Each command in the workspace folder takes the workspace lock, the file `cm.lock`, while it runs. Commands share the lock and run together. `cm workspace upgrade` takes the lock alone, so it waits for the commands running to finish, and a command started during an upgrade waits for it. Either waits up to thirty seconds, then stops with `cm.lock is in use by another run`.
 
 The kit lets one command write to the store at a time. A command that starts while another is writing waits up to thirty seconds for it to finish, then goes on. A short command, such as a sheet load, finishes within that wait, so short commands run together finish with the store whole. A load that reads the server can take longer, and a command that waits on it stops with `record.db is in use by another run`. Run that command again once the load finished.
 

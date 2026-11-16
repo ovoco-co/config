@@ -16,11 +16,15 @@ These options go between `cm` and the module, as in `cm --json record status`.
 
 A command exits 2 with a message when the settings file is missing or has a fault, when the store is missing, in use, or unreadable, and when a file or folder it needs cannot be read or written. The tables give the other causes.
 
+A command in a workspace folder with a store takes the workspace lock while it runs. The lock is the file `cm.lock` in the folder. Commands share it, so they run together as before. `cm workspace upgrade` takes it alone, so an upgrade waits for the commands running to finish, and a command waits for an upgrade. Either waits up to 30 seconds.
+
 ## Messages From Any Command
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | An option's name, or `An argument`, then `needs a value` | The value after that option, or an argument, is blank | Give the value |
+| `cm.lock is in use by another run` | An upgrade ran in the workspace for more than 30 seconds, or a command ran while an upgrade waited to start | Wait for it to finish, and run the command again |
+| `record.db is format 1; cm-kit`, then the version, `writes format 2` | The command writes a record type whose key a waiting migration changes, such as a governance decision, the gate's flags, or a problem declaration | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Format on [Upgrades](../Maintenance/Upgrades.md) |
 | `Could not finish:`, then a reason from the computer | A file or folder could not be read or written, or the store is damaged | Read the reason. For a file it names the path, and for the store it says what the database reported |
 | `An argument is not text the kit can read` | A value has a line break, a control character, or a byte that is no text | Type the value again |
 | `has no <column> column; save it with commas between the columns` | A sheet was saved with semicolons or tabs between its columns | Save it as CSV with commas |
@@ -68,12 +72,12 @@ It returns these exit codes.
 
 ### `cm record create`
 
-It creates `record.db` in the workspace folder, or adds the table of a record type the store lacks. On a store of an earlier version it also adds each column the store lacks, and gives a record type whose key changed its later key, with its rows kept.
+It creates `record.db` in the workspace folder at the store's latest format. On a store the kit made before, it brings the store to the latest format and adds the tables and columns the store lacks. It first copies the store into `backups\<time>`, and shows that folder after `Backed up to`. Where the store has each table and column at the latest format, it makes no copy. Where a migration would change the key of a record type the store has, the command adds the tables and columns alone, leaves the keys, and shows a line that names `cm workspace upgrade`. See Store Format on [Upgrades](../Maintenance/Upgrades.md).
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 2 without a settings file.
+- Exit 2 without a settings file, or when the store is of a later format.
 
 ### `cm record status`
 
@@ -293,6 +297,17 @@ It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 2 when the settings list no repository of that name, a file has a line in the wrong file, or the server cannot be read.
+
+## Workspace
+
+### `cm workspace upgrade`
+
+It moves the store to the latest format of the installed kit. It waits for the workspace lock, so it starts only when no other command runs in the workspace folder. It copies `record.db`, `settings.toml`, and `cm-local.toml` into `backups\<time>` in the workspace folder. Then it runs each migration the store lacks, in order, and adds the tables and columns the store lacks. A migration is one numbered change to the store's tables. It shows the backup folder first. A line follows for each migration it ran, and for each table and column it added. The last line gives the store's format. On a store at the latest format, with each table and column, it shows `the latest; nothing to upgrade` and makes no copy. With `--dry-run` it lists each change and leaves the workspace as it was. See Store Format on [Upgrades](../Maintenance/Upgrades.md).
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 2 without a settings file or a store, when the store is of a later format, or when another run kept the workspace lock for 30 seconds.
 
 ## Pipeline
 

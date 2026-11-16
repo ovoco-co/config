@@ -45,3 +45,14 @@ def test_a_layout_keeps_its_files_when_the_callers_table_changes(tmp_path: Path)
     layout = Layout(files=files)
     files["store"] = "other.db"
     assert Workspace(layout, tmp_path).path("store") == tmp_path / "record.db"
+
+
+def test_the_backups_folder_is_in_the_workspace_folder(tmp_path: Path) -> None:
+    assert Workspace(LAYOUT, tmp_path).backups == tmp_path / "backups"
+
+
+def test_layouts_with_the_same_files_are_equal_and_hash_alike() -> None:
+    same = Layout(files=dict(LAYOUT.files), output_files=dict(LAYOUT.output_files))
+    assert same == LAYOUT and hash(same) == hash(LAYOUT)
+    assert Layout(files={"store": "other.db"}) != LAYOUT
+    assert LAYOUT != "record.db"

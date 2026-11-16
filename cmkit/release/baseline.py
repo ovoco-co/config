@@ -90,6 +90,7 @@ def confirm(
             " settle them as cm governance findings shows, then confirm"
         )
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         commit = _tag_commit(db, tag)
         if not dry_run:
             db.execute(
@@ -289,7 +290,7 @@ def declaration(folder: Path, tag: str) -> Declaration | None:
         ).fetchall()
         now = _states_now(db)
     found = Declaration(tag, str(head[0]), str(head[1]), str(head[2]))
-    found.number, found.area = int(head[3]), str(head[4] or "")
+    found.number, found.area = int(head[3] or 1), str(head[4] or "")
     found.problems = [Problem(int(n), k, t, s, c or "") for n, k, t, s, c in rows]
     found.now = {p.number: now.get(p.number, "") for p in found.problems}
     found.withdrawn = [
@@ -337,6 +338,7 @@ def declare(
         raise NoDeclaration(f"{tag} has no declaration to make again; leave --again out")
     standing = confirmation(folder, tag)
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         tagged = db.execute("SELECT tagged_at FROM tag WHERE name = ?", (tag,)).fetchone()[0]
         if standing.state == "confirmed":
             day, source = _day(standing.at), CONFIRMED

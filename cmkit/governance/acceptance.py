@@ -211,6 +211,7 @@ def propose(
     branch = line.branch
     judged = {r["Commit"]: r for r in listing.rows(settings, folder)}
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         ready(db)
         wholes = _wholes(db, settings, commits)
         for commit in wholes:
@@ -264,6 +265,7 @@ def propose(
         "disposition": PROPOSED,
     }
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         names = ", ".join(record)
         db.execute(
             f"INSERT INTO acceptance ({names}) VALUES ({', '.join('?' for _ in record)})",
@@ -322,6 +324,7 @@ def decide(
     """
     line = listing.line_of(settings)
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         ready(db)
         held = _record(db, line, identifier)
         if held["withdrawn_at"]:
@@ -353,6 +356,7 @@ def decide(
     if disposition == APPROVED:
         judged = listing.rows(settings, folder)
         with store.connect(folder) as db:
+            store.require_later_keys(db)
             measures.note(db, line, judged, at)
 
 
@@ -371,6 +375,7 @@ def reschedule(
         raise settle.Refused(fault)
     line = listing.line_of(settings)
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         ready(db)
         held = _record(db, line, identifier)
         if held["withdrawn_at"] or held["disposition"] == CLOSED:
@@ -399,6 +404,7 @@ def withdraw(
     """
     line = listing.line_of(settings)
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         ready(db)
         if is_identifier(named):
             held = _record(db, line, named)

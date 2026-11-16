@@ -52,6 +52,7 @@ def close(
     """
     line = listing.line_of(settings)
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         marked = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
     if marked is None:
         raise settle.Refused(f"No tag {tag} in the store; run cm record load tags")
@@ -106,6 +107,7 @@ def close(
             )
     if not dry_run:
         with store.connect(folder) as db:
+            store.require_later_keys(db)
             db.execute(
                 "INSERT OR REPLACE INTO closed_release"
                 " (repository, branch, tag, commit_id, decided_by, reason, acceptance_id,"
@@ -121,6 +123,7 @@ def withdraw(
     """Mark a close withdrawn and keep it; Refused where the release is not closed."""
     line = listing.line_of(settings)
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         held = db.execute(
             f"SELECT 1 FROM closed_release WHERE {listing.ON_LINE} AND tag = ?"
             " AND withdrawn_at IS NULL",

@@ -7,10 +7,13 @@ import sqlite3
 import sys
 import tomllib
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict, fields
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from kitcore.lock import LockTimeout, WorkspaceLock
 
 from cmkit import (
     __version__,
@@ -96,6 +99,7 @@ COMMANDS = [
     ("settings split [--repository <name>] [--dry-run]", "split the settings file in three"),
     ("settings show --repository <name>", "show a repository's settings and their files"),
     ("settings check", "audit each repository's settings against the app's"),
+    ("workspace upgrade [--dry-run]", "back up the store and move it to the latest format"),
     ("record resume [--run]", "list the steps done and name the next, or run it"),
     ("record restart [--yes] [--dry-run]", "empty the store's rows and the output folder"),
     ("record create", "create the record store in the workspace folder"),
@@ -456,6 +460,14 @@ def _parser() -> argparse.ArgumentParser:
     settings_verbs.add_parser("check", help="audit each repository's settings against the app's")
     showing = settings_verbs.add_parser("show", help="show a repository's settings")
     showing.add_argument("--repository", required=True, help="the repository to show")
+    workspace_noun = nouns.add_parser("workspace", help="the workspace folder and its upgrade")
+    workspace_verbs = workspace_noun.add_subparsers(dest="verb", metavar="<verb>", required=True)
+    upgrading = workspace_verbs.add_parser(
+        "upgrade", help="back up the store and move it to the latest format"
+    )
+    upgrading.add_argument(
+        "--dry-run", action="store_true", help="list each change and leave the workspace as it is"
+    )
     pipeline = nouns.add_parser("pipeline", help="the steps a pipeline runs")
     pipeline_verbs = pipeline.add_subparsers(dest="verb", metavar="<verb>", required=True)
     gate_parser = pipeline_verbs.add_parser(
@@ -1159,16 +1171,29 @@ def _record_create(args: argparse.Namespace) -> tuple[int, str]:
         return 0, f"Created {store.STORE_FILE} with {result.types} record types"
     added = [
         f"{n} {word if n == 1 else word + 's'}"
-        for n, word in (
-            (result.added, "record type"),
-            (result.columns, "column"),
-            (result.keys, "key"),
-        )
+        for n, word in ((result.added, "record type"), (result.columns, "column"))
         if n
     ]
     if added:
-        return 0, f"{store.STORE_FILE} exists; added {' and '.join(added)}"
-    return 0, f"{store.STORE_FILE} exists; nothing changed"
+        lines = [f"{store.STORE_FILE} exists; added {' and '.join(added)}"]
+    elif result.backup is not None:
+        lines = [f"{store.STORE_FILE} exists; brought forward"]
+    else:
+        lines = [f"{store.STORE_FILE} exists; nothing changed"]
+    if result.backup is not None:
+        lines.append(f"Backed up to {result.backup}")
+    if result.waiting:
+        lines.append(
+            "A migration waits to change the store's keys. Run cm workspace upgrade --dry-run,"
+            " then cm workspace upgrade"
+        )
+    return 0, "\n".join(lines)
+
+
+def _workspace_upgrade(args: argparse.Namespace) -> tuple[int, str]:
+    folder = _settings(args).folder
+    result = store.upgrade(folder, args.dry_run)
+    return 0, store.upgrade_text(workspace_module.store(folder), result)
 
 
 def _record_join(args: argparse.Namespace) -> tuple[int, str]:
@@ -1181,12 +1206,17 @@ def _record_join(args: argparse.Namespace) -> tuple[int, str]:
     return 0, record_join.text(result, args.dry_run, s.folder)
 
 
+def _forward(folder: Path, s: settings.Settings) -> None:
+    """Add the tables and columns the store lacks; a store waiting for the upgrade still reads."""
+    store.create(folder, _owners(s))
+
+
 def _record_status(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     folder = s.folder
     try:
         if workspace_module.store(folder).is_file():
-            store.create(folder, _owners(s))
+            _forward(folder, s)
         counts = store.status(folder)
     except (store.NoStore, store.NotAStore, store.StoreBusy) as error:
         raise Failure(str(error)) from error
@@ -1204,7 +1234,7 @@ def _record_export(args: argparse.Namespace) -> tuple[int, str]:
     out = s.output_folder / RECORDS
     try:
         if workspace_module.store(s.folder).is_file():
-            store.create(s.folder, _owners(s))
+            _forward(s.folder, s)
         written = record_export.write(s.folder, out, args.type, s.name, s.network)
     except (store.NoStore, store.NotAStore, store.StoreBusy, record_export.Refused) as error:
         raise Failure(str(error)) from error
@@ -2300,6 +2330,7 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("record", "model"): _record_model,
     ("record", "manual"): _record_manual,
     ("record", "export"): _record_export,
+    ("workspace", "upgrade"): _workspace_upgrade,
 }
 
 
@@ -2318,6 +2349,22 @@ def _blank(argv: list[str]) -> str | None:
             before = argv[at - 1] if at else ""
             return before if before.startswith("--") and "=" not in before else "An argument"
     return None
+
+
+LOCK_WAIT = 30.0
+
+
+def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
+    """Take the workspace lock shared while a command runs in a folder with a store.
+
+    cm workspace upgrade takes the lock alone itself, so it starts when no command runs.
+    """
+    if (args.noun, args.verb) == ("workspace", "upgrade"):
+        return nullcontext()
+    folder = settings.workspace_folder(args.workspace)
+    if not workspace_module.store(folder).is_file():
+        return nullcontext()
+    return WorkspaceLock(workspace_module.lock_file(folder), timeout=LOCK_WAIT, shared=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2340,13 +2387,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{blank} needs a value", file=sys.stderr)
         return 2
     try:
-        code, text = VERBS[(args.noun, args.verb)](args)
+        with _workspace_lock(args):
+            code, text = VERBS[(args.noun, args.verb)](args)
     except (
         Failure,
         store.NoStore,
         store.NotAStore,
         store.StoreBusy,
         store.ScopedWrite,
+        store.UpgradeNeeded,
+        LockTimeout,
         settings.SettingMissing,
         settings.BadSettingsFile,
     ) as error:

@@ -27,11 +27,17 @@ With `--run`, it prints `Running:` and the command, then what that command print
 
 `cm record restart` prints `Rows to empty:` with a line for each record type that has rows, its name and its count. A record type that keeps a person's decision, which no load brings back, has `(a person's decision; no load brings it back)` after its count. `Output to empty:` names the output folder, with a line for each entry in it, and a folder's count of files. `Kept:` lists `settings.toml` and the other entries the command keeps, with `cm-decisions.json` marked `(the gate reads it into the store)`. Then it asks. After `yes` it prints `Emptied`, the count of record types, and the output folder, then `Next:` and `Page:` with the first page to do again. A file it could not remove is on a line of its own that starts `Could not remove`. On a folder with no row and no output it prints `Nothing to empty in` and the folder. With `--dry-run` the last line is `Dry run: nothing emptied`.
 
-`cm record create` prints `Created record.db with`, then the count of record types. Run on a store that exists, it prints `record.db exists; nothing changed`, or `record.db exists; added` with the count of record types and of columns it added, and of keys where a record type's key changed.
+`cm record create` prints `Created record.db with`, then the count of record types. Run on a store that exists, it prints `record.db exists; nothing changed`, or `record.db exists; added` with the count of record types and of columns it added. Where it ran a migration that only adds and added no table or column, it prints `record.db exists; brought forward`. After either line, `Backed up to` names the folder the store was copied into first. Where a migration waits to change the store's keys, the last line is `A migration waits to change the store's keys. Run cm workspace upgrade --dry-run, then cm workspace upgrade`.
 
 `cm record status` prints one row for a record type, with the columns `Record type` and `Rows`. With `--project <project>` before the module, it counts that project's records alone.
 
 `cm record join <earlier-workspace>` prints a line for each record type it read, such as `control_change: 1 copied, 0 already present`. Then comes `Left out:` with the record type and the key of each record it left out, and `Evidence:` with the evidence file. A dry run ends with `Dry run: nothing written`. `cm record types` prints one row for a field of a record type, with the columns `Record type`, `Field`, `Type`, and `Description`. [Records](Records.md) is the same list as a page.
+
+## Workspace Upgrade
+
+`cm workspace upgrade` prints `Backed up to` and the backup folder, such as `<workspace-folder>\backups\20261116-093005`. A line for each migration it ran follows, such as `Ran migration 2, later keys`, with the count of keys it changed where it changed any. A line `Added table` or `Added column` follows for each table or column it added, and last `record.db is format` with the store's format. On a store at the latest format it prints `record.db is format`, the format, and `the latest; nothing to upgrade`.
+
+With `--dry-run` the first line is `record.db is format`, the store's format, then `cm-kit writes format` and the kit's. A line `Would run migration` follows for each migration, with its number, its name, and `which only adds` or `which changes tables`. A line `Would add table` or `Would add column` follows for each one, and the last line is `Dry run: nothing changed. Run cm workspace upgrade to make these changes`.
 
 ## Load Report
 

@@ -277,6 +277,7 @@ def load(
             )
         unfitted += [(repository, item) for item in fitting_none]
     with store.connect(folder) as db:
+        store.require_later_keys(db)
         db.execute("BEGIN IMMEDIATE")
         store.rekey(db, "commit", keep=True)
         for repository, branch, _, commits, _ in read:

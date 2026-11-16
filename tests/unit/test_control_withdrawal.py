@@ -215,7 +215,10 @@ def test_a_store_of_an_earlier_kit_keeps_its_control_commit_standing(tmp_path: P
             " recorded_at, kind, tag, audit, plan FROM held"
         )
         db.execute("DROP TABLE held")
+        db.execute("DROP TABLE kit_migration")
+        db.execute("PRAGMA user_version = 1")
     assert statuses(tmp_path, s)["252eb124"] == "converted"
+    store.upgrade(tmp_path, dry_run=False)
     store.create(tmp_path, {"DevMaster": "Example-Project"})
     control.withdraw(s, tmp_path, "Chief", "Wrong commit", "T2", False)
     control.record_commit(s, tmp_path, "252eb124", "Chief", "The right one", "T3", False)

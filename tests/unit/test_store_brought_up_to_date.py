@@ -1,4 +1,4 @@
-"""A store of an earlier kit: record create brings it up to date, and a read leaves it alone."""
+"""An earlier kit's store: cm workspace upgrade brings it up to date, and a read leaves it alone."""
 
 import hashlib
 import sqlite3
@@ -45,6 +45,8 @@ def earlier(folder: Path) -> None:
             db.execute(f'CREATE TABLE "{name}" ({columns})')
             db.execute(f'INSERT INTO "{name}" SELECT {kept} FROM held')
             db.execute("DROP TABLE held")
+        db.execute("DROP TABLE kit_migration")
+        db.execute("PRAGMA user_version = 1")
 
 
 def digest(folder: Path) -> str:
@@ -59,12 +61,13 @@ def run(folder: Path, capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[i
     return code, capsys.readouterr().out
 
 
-def test_record_create_reports_the_columns_and_the_keys_it_gave_an_earlier_store(
+def test_upgrade_reports_the_migration_and_the_keys_it_gave_an_earlier_store(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     earlier(tmp_path)
-    code, out = run(tmp_path, capsys, "record", "create")
-    assert (code, out.strip()) == (0, "record.db exists; added 10 columns and 3 keys")
+    code, out = run(tmp_path, capsys, "workspace", "upgrade")
+    assert code == 0
+    assert "Ran migration 2, later keys: 3 keys changed" in out
     code, out = run(tmp_path, capsys, "record", "create")
     assert (code, out.strip()) == (0, "record.db exists; nothing changed")
 
@@ -73,7 +76,7 @@ def test_record_create_keeps_the_rows_of_an_earlier_store_under_the_later_keys(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     earlier(tmp_path)
-    run(tmp_path, capsys, "record", "create")
+    run(tmp_path, capsys, "workspace", "upgrade")
     held = baseline.declaration(tmp_path, ER)
     assert held is not None and held.number == 1 and len(held.problems) > 1
     standing = control.current_commit(tmp_path, LINE)
@@ -109,6 +112,7 @@ def test_a_command_that_reads_leaves_a_store_brought_up_to_date_byte_for_byte_th
     tmp_path: Path, capsys: pytest.CaptureFixture[str], argv: tuple[str, ...]
 ) -> None:
     earlier(tmp_path)
+    run(tmp_path, capsys, "workspace", "upgrade")
     run(tmp_path, capsys, "record", "create")
     before = digest(tmp_path)
     code, _ = run(tmp_path, capsys, *argv)

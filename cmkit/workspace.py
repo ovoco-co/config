@@ -10,7 +10,15 @@ from cmkit import __version__
 STORE_FILE = "record.db"
 SETTINGS_FILE = "settings.toml"
 LOCAL_FILE = "cm-local.toml"
-LAYOUT = Layout(files={"store": STORE_FILE, "settings": SETTINGS_FILE, "local": LOCAL_FILE})
+LOCK_FILE = "cm.lock"
+LAYOUT = Layout(
+    files={
+        "store": STORE_FILE,
+        "settings": SETTINGS_FILE,
+        "local": LOCAL_FILE,
+        "lock": LOCK_FILE,
+    }
+)
 FORMATS = Formats(
     "cm-kit", __version__, {"settings": 2, "local": 1, "repository": 1, "manifest": 1}
 )
@@ -39,3 +47,13 @@ def local_file(folder: Path) -> Path:
 def output(folder: Path, configured: str = "") -> Path:
     """Return the output folder: the configured one, relative to the workspace, else `output`."""
     return folder / configured if configured else of(folder).output
+
+
+def lock_file(folder: Path) -> Path:
+    """Return the workspace lock's file in a workspace folder."""
+    return of(folder).path("lock")
+
+
+def backups(folder: Path) -> Path:
+    """Return the folder a workspace's backups are made in."""
+    return of(folder).backups

@@ -89,7 +89,8 @@ def listing(settings: settings_module.Settings) -> Listing:
     for entry in _emptied(settings.output_folder):
         listed.output.append((entry.name, _files(entry) if entry.is_dir() else None))
     top = settings.output_folder.relative_to(folder).parts[0]
-    names = [p.name for p in folder.iterdir() if p.name not in STORE_FILES and p.name != top]
+    left_out = {*STORE_FILES, top, workspace_module.LOCK_FILE}
+    names = [p.name for p in folder.iterdir() if p.name not in left_out]
     listed.kept = [(name, NOTES.get(name, "")) for name in sorted(names)]
     return listed
 

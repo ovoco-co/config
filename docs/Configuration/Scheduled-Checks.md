@@ -297,6 +297,8 @@ To run another check on the schedule, add its command to the script after the lo
 | `Environment variable CM_TOKEN is not set`, in the load report | The service account has no token variable | Give it the token. See Schedule. |
 | `refused the credential (401)` | The token expired | Renew it, for the service account too. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | `record.db is in use by another run` | A person ran a command while the script was writing | Let the next scheduled run go ahead |
+| `record.db is format 1; cm-kit`, then the version, `writes format 2`, in the load report | A later kit was installed, and the store waits for its upgrade | Run `cm workspace upgrade` in the workspace. See Store Tables on [Upgrades](../Maintenance/Upgrades.md) |
+| `cm.lock is in use by another run` | `cm workspace upgrade` was running when the task started | Let the next scheduled run go ahead |
 | `ERROR: The user name or password is incorrect.`, from `schtasks` | The service account's password was typed wrong | Run the command again |
 | `WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.`, from `schtasks /Create` | The service account lacks the right Log on as a batch job | Give it the right. See Service Account Rights. |
 | `ERROR: Access is denied.`, from `schtasks /Run` or `schtasks /Query` | The task runs as another account, and your window has no administrator rights | Open PowerShell as administrator, and run the command again |

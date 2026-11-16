@@ -42,6 +42,8 @@ def earlier(folder: Path) -> None:
             [("DevMaster", "2026-10-01", "Chief"), ("Shared-Dev", "2026-10-02", "Chief")],
         )
         db.execute("INSERT INTO commit_flag (branch, commit_id) VALUES ('DevMaster', 'abc12345')")
+        db.execute("DROP TABLE kit_migration")
+        db.execute("PRAGMA user_version = 1")
 
 
 def test_each_decision_type_is_keyed_by_the_repository_then_its_earlier_key() -> None:
@@ -69,9 +71,8 @@ def test_record_create_keeps_the_rows_and_gives_each_its_repository_by_the_branc
     tmp_path: Path,
 ) -> None:
     earlier(tmp_path)
-    result = store.create(tmp_path, {"DevMaster": "CM-System"})
-    assert isinstance(result, store.Existed)
-    assert result.keys == 2
+    assert store.upgrade(tmp_path, dry_run=False).counts == {2: 2}
+    store.create(tmp_path, {"DevMaster": "CM-System"})
     with store.connect(tmp_path) as db:
         assert keys(db, "control_change") == ("repository", "branch")
         rows = db.execute(
@@ -89,12 +90,12 @@ def test_a_later_create_with_the_settings_fills_a_repository_an_earlier_one_coul
     tmp_path: Path,
 ) -> None:
     earlier(tmp_path)
+    store.upgrade(tmp_path, dry_run=False)
     store.create(tmp_path)
     with store.connect(tmp_path) as db:
         assert db.execute("SELECT repository FROM control_change").fetchall() == [(None,), (None,)]
     result = store.create(tmp_path, {"DevMaster": "CM-System", "Shared-Dev": "Shared-A"})
     assert isinstance(result, store.Existed)
-    assert result.keys == 0
     with store.connect(tmp_path) as db:
         filled = db.execute("SELECT repository FROM control_change ORDER BY branch").fetchall()
         assert filled == [("CM-System",), ("Shared-A",)]
@@ -127,6 +128,7 @@ def test_a_branch_two_repositories_have_takes_the_one_whose_commits_the_store_ha
             'INSERT INTO "commit" (id, repository, branch) VALUES (?,?,?)',
             ("c1", "CM-System", "DevMaster"),
         )
+    store.upgrade(tmp_path, dry_run=False)
     store.create(
         tmp_path, store.branch_owners([("CM-System", "DevMaster"), ("Proto", "DevMaster")])
     )

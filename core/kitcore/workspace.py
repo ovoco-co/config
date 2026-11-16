@@ -6,6 +6,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 OUTPUT = "output"
+BACKUPS = "backups"
 
 
 class UnknownFile(Exception):
@@ -47,6 +48,11 @@ class Workspace:
         self.layout = layout
         self.folder = folder
         self.output = output if output is not None else folder / OUTPUT
+
+    @property
+    def backups(self) -> Path:
+        """Return the folder the workspace's backups are made in."""
+        return self.folder / BACKUPS
 
     def path(self, name: str) -> Path:
         """Return the path of a workspace file; raise UnknownFile for a name the layout lacks."""

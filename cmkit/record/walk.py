@@ -807,6 +807,10 @@ def _first(
         db.close()
         walked.steps.append((STEPS[1], _run("cm record create")))
         return None
+    if not store.later_keys_ready(db):
+        db.close()
+        walked.steps.append((STEPS[1], _run("cm workspace upgrade")))
+        return None
     return found, db
 
 

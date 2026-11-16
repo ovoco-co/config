@@ -2,8 +2,8 @@ import ast
 from pathlib import Path
 
 CMKIT = Path(__file__).resolve().parents[2] / "cmkit"
-NAMES = {"record.db", "settings.toml", "cm-local.toml", "output"}
-CONSTANTS = {"STORE_FILE", "SETTINGS_FILE", "LOCAL_FILE"}
+NAMES = {"record.db", "settings.toml", "cm-local.toml", "output", "cm.lock", "backups"}
+CONSTANTS = {"STORE_FILE", "SETTINGS_FILE", "LOCAL_FILE", "LOCK_FILE"}
 ALLOWED = {"workspace.py"}
 
 
@@ -68,3 +68,8 @@ def test_the_paths_test_finds_a_join_by_call() -> None:
         'd = ", ".join(["output", "x"])\n'
     )
     assert _joins(sample) == [1, 2, 3]
+
+
+def test_the_paths_test_fails_a_join_of_the_lock_or_the_backups_folder() -> None:
+    sample = 'a = folder / "cm.lock"\nb = folder / "backups"\nc = folder / LOCK_FILE\n'
+    assert len(_joins(sample)) == 3

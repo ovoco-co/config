@@ -350,6 +350,9 @@ def test_a_store_with_a_declaration_of_an_earlier_kit_keeps_it_as_the_first(
             "INSERT INTO problem_declaration VALUES (?, '2026-10-11', 'tagged', 'T', 1)", (ER,)
         )
         db.execute("INSERT INTO declared_problem VALUES (?, 221, 'Bug', 'Old', 'New', '')", (ER,))
+        db.execute("DROP TABLE kit_migration")
+        db.execute("PRAGMA user_version = 1")
+    store.upgrade(tmp_path, dry_run=False)
     held = baseline.declaration(tmp_path, ER)
     assert held is not None and (held.number, [p.number for p in held.problems]) == (1, [221])
     made = baseline.declare(

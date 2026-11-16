@@ -55,6 +55,7 @@ The kit runs from a folder you make, called the workspace folder. You write one 
 | --- | --- |
 | `settings.toml` | The settings file. You write it, and the kit reads it |
 | `record.db` | The store, a SQLite database with what the kit loaded |
+| `backups` | The copies of the store the kit makes before it changes the store's tables |
 | `output` | The files the kit writes for you to keep or hand on, such as the reports and the evidence files. Record Store on [Records](../User-Guide/Records.md) lists its folders |
 
 Record Store on [Records](../User-Guide/Records.md) explains the store, and [Settings File](../Reference/Settings-File.md) lists the lines of `settings.toml`.

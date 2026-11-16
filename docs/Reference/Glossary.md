@@ -70,6 +70,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Manifest | The file a transfer request writes, with the transfer's facts and its items. It travels with the files |
 | Manual verification | A file ATC reads in which a person records that a requirement was verified by demonstration, inspection, or analysis. The test trace reads `yes` under `By hand` for such a requirement |
 | Media | The files of a release as it ships, on a disc or another medium, which the kit records each with its hash. On the transfer pages, the disc or drive the files of a transfer move on |
+| Migration | One numbered change to the store's tables. A later kit runs the migrations the store lacks, in order, and the store lists each one it had. Store Format on [Records](../User-Guide/Records.md) says more |
 | Module | A part of the kit that serves one part of the team's work. Its name is the first word of its commands |
 | Off branch | The audit's status for a commit a release adds that is not on the integration branch of the tag's repository. The audit counts it apart and does not fail for it |
 | Owner | The one module that writes a record type. Each loader also writes a row of the load run record |
@@ -106,6 +107,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Software Level | A field of a requirement in ATC's files. ATC accepts a letter from `A` to `E` and ranks `A` highest. A requirement's level is no lower than its parent's. [ATC Artifacts](ATC-Artifacts.md) shows the field |
 | Status | The rule's verdict on a commit. [Reports](Reports.md) lists the values |
 | Store | `record.db`, the kit's database in the workspace folder |
+| Store format | The number of the last migration the store had. A kit reads a store of an earlier format and refuses one of a later format |
 | Sub-case | One row of the sub-cases table in a test case's file, with one set of input values. Its identifier is the test case's with an ending of its own, as in `CR1001-TC-1-SC1`. The test trace and the matrix name the sub-case a test result is for |
 | Sub-case label | A word from ATC's own list that says what kind of test a sub-case is, such as `NORMAL_RANGE_BOUNDARY_VALUES`. A label that starts `NORMAL_RANGE` is for normal inputs and conditions, and one that starts `ROBUSTNESS` is for abnormal ones. [ATC Artifacts](ATC-Artifacts.md) lists the labels under Sub-Case Labels |
 | System verification test team | The team that installs a release's recorded media on the test suite and verifies it before any copy is made |
@@ -118,11 +120,13 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Unknown key | The key -1, of the row named `Unknown` in each dimension. A fact whose Name no dimension row has takes it, so the fact is kept |
 | Unverified | The test trace's state for a requirement that no test case names. `failing` is its state for a requirement with a test whose latest result is not a pass, and `verified` for one whose tests each passed |
 | Update | A change installed on a site system on top of its release |
+| Upgrade backup | The copy of the store and the settings files the kit makes in the workspace's `backups` folder before it changes the store's tables |
 | Warehouse | The tables in SQL Server that your dashboards read, being the dimensions, the facts, and the load control table. Warehouse on [Reports](../User-Guide/Reports.md) says more |
 | Wheel | The file the kit is installed from. The wheel folder has it beside the wheels of the packages the kit installs with, which [Kits](../Installation/Kits.md) lists |
 | Work tracking server | Azure DevOps Server, where the team's work items, repositories, and pipelines are |
 | Work under a change | A Story, a Task, or a Bug whose parents lead up to a Feature. The Feature is its change |
 | Workspace folder | The folder with the settings file, the store, and the output folder. Record Store on [Records](../User-Guide/Records.md) says more |
+| Workspace lock | The file `cm.lock` in the workspace folder. Each command takes it shared while it runs, and `cm workspace upgrade` takes it alone |
 
 ## Roles
 

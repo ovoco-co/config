@@ -178,6 +178,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
 | `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |
 | `<restore-folder>` | The folder a backup is put back in, where that is another folder than the first workspace folder | You |
+| `<upgrade-backup>` | The folder `cm workspace upgrade` copied the store into, which it names after `Backed up to` | The command's output |
+| `<earlier-version>` | The version of the kit installed before an upgrade, such as `0.10.0` | `cm --version` before the upgrade |
 | `<index-address>` | The address of your own package index | The pipeline engineer |
 | `<column>` | A column's name, in a message about a sheet | The command's output, or a message of the kit |
 | `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it in the settings file |
