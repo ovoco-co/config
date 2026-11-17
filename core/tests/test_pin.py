@@ -77,3 +77,39 @@ def test_a_version_with_or_without_its_last_zero_is_the_same() -> None:
 
 def test_a_version_with_no_numbers_sorts_before_any_release() -> None:
     assert version_key("main") < version_key("0.1.0")
+
+
+def test_a_pin_with_modules_reads_back(tmp_path: Path) -> None:
+    path = tmp_path / "workspace.toml"
+    write(path, Pin("cm-kit", "0.12.2", {"cm-kit-platform": "0.1.0"}), FORMATS)
+    assert path.read_text(encoding="utf-8").endswith('[modules]\n"cm-kit-platform" = "0.1.0"\n')
+    assert read(path, FORMATS) == Pin("cm-kit", "0.12.2", {"cm-kit-platform": "0.1.0"})
+
+
+def test_a_pin_with_no_modules_writes_no_modules_table(tmp_path: Path) -> None:
+    path = tmp_path / "workspace.toml"
+    write(path, Pin("cm-kit", "0.12.2"), FORMATS)
+    assert "[modules]" not in path.read_text(encoding="utf-8")
+    assert read(path, FORMATS) == Pin("cm-kit", "0.12.2", {})
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ('[kit]\nname = "cm-kit"\nversion = "1"\nmodules = 3\n', "has no line"),
+        (
+            '[kit]\nname = "cm-kit"\nversion = "1"\n[modules]\ncm-kit-platform = 1\n',
+            "modules.cm-kit-platform has to be",
+        ),
+    ],
+)
+def test_a_module_line_that_is_no_version_is_refused(
+    tmp_path: Path, text: str, message: str
+) -> None:
+    path = tmp_path / "workspace.toml"
+    path.write_text(text, encoding="utf-8")
+    if "has no line" in message:
+        assert read(path, FORMATS) == Pin("cm-kit", "1", {})
+        return
+    with pytest.raises(BadPin, match=message):
+        read(path, FORMATS)

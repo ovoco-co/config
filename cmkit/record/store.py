@@ -160,6 +160,7 @@ class Upgrade:
     after: int = 0
     pin: str = ""
     pin_from: str = ""
+    pin_modules: tuple[str, ...] = ()
 
     @property
     def pending(self) -> tuple[str, ...]:
@@ -436,7 +437,7 @@ def upgrade(folder: Path, dry_run: bool, wait: float = 30.0) -> Upgrade:
         with closing(connect(folder)) as db, closing(sqlite3.connect(":memory:")) as copy:
             db.backup(copy)
             moved = replace(_bring_forward(copy, ""), dry_run=True)
-            return replace(moved, pin=pin, pin_from=pin_from)
+            return replace(moved, pin=pin, pin_from=pin_from, pin_modules=_named(pin))
     with (
         closing(connect(folder)) as db,
         WorkspaceLock(workspace_module.lock_file(folder), timeout=wait),
@@ -455,17 +456,28 @@ def upgrade(folder: Path, dry_run: bool, wait: float = 30.0) -> Upgrade:
             if pin:
                 _put_pin_back(folder, made)
             raise
-        return replace(moved, backup=made, pin=pin, pin_from=pin_from)
+        return replace(moved, backup=made, pin=pin, pin_from=pin_from, pin_modules=_named(pin))
+
+
+def _named(pin: str) -> tuple[str, ...]:
+    """Return each module package the pin names, with its version, where the upgrade pins."""
+    return tuple(f"{name} {number}" for name, number in sorted(_modules().items())) if pin else ()
 
 
 class PinFault(Exception):
     """The workspace's pin names another kit or a later version; the message says which."""
 
 
+def _modules() -> dict[str, str]:
+    from cmkit import pin as pin_module
+
+    return pin_module.module_versions()
+
+
 def _write_pin(folder: Path) -> None:
     kitpin.write(
         workspace_module.workspace_file(folder),
-        kitpin.Pin("cm-kit", __version__),
+        kitpin.Pin("cm-kit", __version__, _modules()),
         workspace_module.FORMATS,
     )
 
@@ -483,6 +495,9 @@ def _put_pin_back(folder: Path, made: Path) -> None:
 def _pin_change(folder: Path) -> tuple[str, str]:
     """Return the version the upgrade pins, "" where the pin is this kit's, and the pin before.
 
+    A pin of this kit's version is written again where its modules differ from those installed
+    beside the kit, with no version before.
+
     Outcomes: the change; PinFault for a pin of another kit or of a later cm-kit; BadPin or a
     format fault for a pin that cannot be read.
     """
@@ -492,7 +507,7 @@ def _pin_change(folder: Path) -> tuple[str, str]:
     if current.kit != "cm-kit":
         raise PinFault(f"{folder} runs {current.kit}, not cm-kit, by its workspace.toml")
     if kitpin.same_version(current.version, __version__):
-        return "", ""
+        return (__version__, "") if current.modules != _modules() else ("", "")
     if kitpin.version_key(current.version) > kitpin.version_key(__version__):
         raise PinFault(
             f"{folder} runs cm-kit {current.version}, later than this kit, {__version__}"
@@ -514,7 +529,7 @@ def upgrade_text(path: Path, result: Upgrade) -> str:
         lines += [f"Would add table {t}" for t in result.tables]
         lines += [f"Would add column {c}" for c in result.columns]
         if result.pin:
-            lines.append(f"Would pin cm-kit {result.pin} in workspace.toml{_from(result)}")
+            lines.append(f"Would pin {_pinned(result)} in workspace.toml{_from(result)}")
         lines.append("Dry run: nothing changed. Run cm workspace upgrade to make these changes")
         return "\n".join(lines)
     lines.append(f"Backed up to {result.backup}")
@@ -526,8 +541,13 @@ def upgrade_text(path: Path, result: Upgrade) -> str:
     lines += [f"Added column {c}" for c in result.columns]
     lines.append(f"{name} is format {result.after}")
     if result.pin:
-        lines.append(f"Pinned cm-kit {result.pin} in workspace.toml{_from(result)}")
+        lines.append(f"Pinned {_pinned(result)} in workspace.toml{_from(result)}")
     return "\n".join(lines)
+
+
+def _pinned(result: Upgrade) -> str:
+    modules = f" with {', '.join(result.pin_modules)}" if result.pin_modules else ""
+    return f"cm-kit {result.pin}{modules}"
 
 
 def _from(result: Upgrade) -> str:

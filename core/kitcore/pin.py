@@ -4,7 +4,7 @@ import json
 import os
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from kitcore.formats import Formats
@@ -18,17 +18,19 @@ class BadPin(Exception):
 
 @dataclass(frozen=True)
 class Pin:
-    """The kit a workspace runs, and its version."""
+    """The kit a workspace runs, its version, and the version of each module package beside it."""
 
     kit: str
     version: str
+    modules: dict[str, str] = field(default_factory=dict)
 
 
 def read(path: Path, formats: Formats) -> Pin | None:
     """Return a workspace's pin, or None where it has no pin file.
 
-    Outcomes: the pin; None with no file; LaterFormat for a later format, the file left as it
-    was; BadPin for a file that is not TOML or lacks the kit's name or version.
+    Outcomes: the pin, with the module packages its modules table names; None with no file;
+    LaterFormat for a later format, the file left as it was; BadPin for a file that is not TOML,
+    lacks the kit's name or version, or names a module with no version.
     """
     if not path.is_file():
         return None
@@ -47,7 +49,13 @@ def read(path: Path, formats: Formats) -> Pin | None:
         if not isinstance(value, str) or not value.strip():
             raise BadPin(f"{path.name} kit.{line} has to be text")
         found.append(value.strip())
-    return Pin(found[0], found[1])
+    table = data.get("modules")
+    modules: dict[str, str] = {}
+    for name, value in table.items() if isinstance(table, dict) else []:
+        if not isinstance(value, str) or not value.strip():
+            raise BadPin(f"{path.name} modules.{name} has to be a version")
+        modules[str(name)] = value.strip()
+    return Pin(found[0], found[1], modules)
 
 
 def version_key(version: str) -> tuple[tuple[int, ...], int, str, str]:
@@ -80,6 +88,11 @@ def write(path: Path, pin: Pin, formats: Formats) -> None:
         f"format = {formats.latest(KIND)}\n\n[kit]\n"
         f"name = {json.dumps(pin.kit)}\nversion = {json.dumps(pin.version)}\n"
     )
+    if pin.modules:
+        text += "\n[modules]\n" + "".join(
+            f"{json.dumps(name)} = {json.dumps(version)}\n"
+            for name, version in sorted(pin.modules.items())
+        )
     partial = path.with_name(path.name + ".new")
     partial.write_text(text, encoding="utf-8", newline="\n")
     os.replace(partial, path)

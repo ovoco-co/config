@@ -98,8 +98,10 @@ steps:
 # newest in the wheel folder. {pin} is the path of workspace.toml.
 REQUIREMENT_SCRIPT = (
     "import pathlib,tomllib;p=pathlib.Path(r'{pin}');"
-    "line='cm-kit=='+tomllib.loads(p.read_text(encoding='utf-8-sig'))['kit']['version']"
-    " if p.is_file() else 'cm-kit';print(line)"
+    "d=tomllib.loads(p.read_text(encoding='utf-8-sig')) if p.is_file() else None;"
+    "line=chr(10).join(['cm-kit=='+d['kit']['version']]"
+    "+[n+'=='+v for n,v in sorted(d.get('modules',{}).items())]) if d is not None else 'cm-kit';"
+    "print(line)"
 )
 TEMPLATE = TEMPLATE.replace(
     "<pin-script>", REQUIREMENT_SCRIPT.replace("{pin}", "$(CM_WORKSPACE)/workspace.toml")

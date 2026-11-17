@@ -150,14 +150,30 @@ def module_packages() -> list[str]:
     return sorted({module.package for module in extensions.load()})
 
 
-def _build(env: Path, wheels: Path, version: str) -> str:
-    modules = module_packages()
+def module_versions() -> dict[str, str]:
+    """Return the version of each module package cm loads beside the kit, by package."""
+    from cmkit import extensions
+
+    return {module.package: module.version for module in extensions.load()}
+
+
+def _build(env: Path, wheels: Path, version: str, modules: dict[str, str] | None = None) -> str:
+    """Build an environment with the kit's version and the modules.
+
+    A pin's modules are installed at their versions. With none pinned, the environment takes
+    the module packages installed beside the kit, at the versions the wheel folder has.
+    """
+    if modules:
+        wanted = [f"{name}=={number}" for name, number in sorted(modules.items())]
+        named = [f"{name} {number}" for name, number in sorted(modules.items())]
+    else:
+        wanted = named = module_packages()
     try:
-        kitenv.build(env, wheels, [f"{KIT}=={version}", *modules])
+        kitenv.build(env, wheels, [f"{KIT}=={version}", *wanted])
     except kitenv.BuildFailed as error:
         raise Failure(str(error)) from error
-    named = ", ".join([f"{KIT} {version}", *modules])
-    return f"Built {env} with {named} from {wheels}"
+    listed = ", ".join([f"{KIT} {version}", *named])
+    return f"Built {env} with {listed} from {wheels}"
 
 
 def _pin_or_failure(folder: Path) -> kitpin.Pin | None:
@@ -187,7 +203,7 @@ def environment(folder: Path, option: str | None) -> tuple[int, str]:
     if program(env).is_file():
         lines = [f"{env} is built with {KIT} {pin.version}"]
     else:
-        lines = [_build(env, wheels, pin.version)]
+        lines = [_build(env, wheels, pin.version, pin.modules)]
     findings = _findings(wheels, [env])
     lines += _finding_lines(findings, wheels)
     code = 1 if any(f.state != kitwheels.MATCHES for f in findings) else 0
@@ -197,9 +213,9 @@ def environment(folder: Path, option: str | None) -> tuple[int, str]:
 def upgrade_to(folder: Path, version: str, option: str | None, dry_run: bool) -> int | None:
     """Run a cm-kit version's upgrade of the workspace in that version's environment.
 
-    Outcomes: None for this kit's own version, which runs the upgrade itself; the version's
-    exit code, its environment built first where it is not; Failure for a version earlier than
-    the pin.
+    Outcomes: None for this kit's own version, which runs the upgrade itself, its environment
+    built first where it is not, with the modules installed beside it; the version's exit code,
+    its environment built first where it is not; Failure for a version earlier than the pin.
     """
     pin = _pin_or_failure(folder)
     current = pin.version if pin is not None else __version__
@@ -209,6 +225,14 @@ def upgrade_to(folder: Path, version: str, option: str | None, dry_run: bool) ->
             " its environment, as the Upgrades page says"
         )
     if kitpin.same_version(version, __version__):
+        env = environment_of(folder, __version__)
+        if not dry_run and not program(env).is_file():
+            try:
+                wheels = wheels_folder(option, folder)
+            except Failure as error:
+                print(f"{env} is not built: {error}. Then run cm workspace environment")
+                return None
+            print(_build(env, wheels, __version__, module_versions()), flush=True)
         return None
     env = environment_of(folder, version)
     if not program(env).is_file():

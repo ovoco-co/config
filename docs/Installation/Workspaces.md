@@ -41,14 +41,17 @@ Where the kit made the workspace folder, it shows `Made` and the folder. The fol
 
 ### Workspace Pin
 
-The kit also writes `workspace.toml` in the workspace folder. It names the cm-kit version the workspace runs, its pin, and the kit writes it again when an upgrade moves the workspace to a later version.
+The kit also writes `workspace.toml` in the workspace folder. This file is the workspace's pin. It names the cm-kit version the workspace runs, and the version of each module package installed beside the kit, such as `cm-kit-platform`. The kit writes it again when an upgrade moves the workspace to a later version. The `modules` section is left out where no module package is installed.
 
 ```toml
 format = 1
 
 [kit]
 name = "cm-kit"
-version = "0.12.0"
+version = "0.12.2"
+
+[modules]
+"cm-kit-platform" = "0.1.0"
 ```
 
 The pinned version runs from an environment of the workspace's own, the folder `envs\cm-kit-<version>` in the workspace folder. When you type a `cm` command, the kit reads the pin. Where the pin names another version than the one you typed, the kit runs the command with the `cm` of that environment. So upgrading the kit for one workspace changes no other. A workspace with no `workspace.toml` runs the kit you typed. The environments are not in the settings repository and not in the backups, since the wheel folder builds them again.
@@ -79,7 +82,7 @@ Git Bash:
 cm --workspace <workspace-folder> workspace environment
 ```
 
-The kit installs the pinned cm-kit version and each module package installed beside the kit you typed, such as `cm-kit-platform`. It shows `Built`, the environment's folder, the version, and each module package. Then it shows `Each installed wheel matches its copy in` and the wheel folder. Build it again after a new clone of the workspace or a restore. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
+The kit installs the pinned cm-kit version and each module package at the version the pin names. Where the pin names no module package, it installs each module package installed beside the kit you typed. It shows `Built`, the environment's folder, the version, and each module package. Then it shows `Each installed wheel matches its copy in` and the wheel folder. Build it again after a new clone of the workspace or a restore. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
 
 ### Repositories In The Settings File
 

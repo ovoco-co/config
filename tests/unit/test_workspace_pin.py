@@ -320,6 +320,7 @@ def test_upgrade_to_the_running_kit_runs_here(
     code, out, _ = run(tmp_path, capsys, "workspace", "upgrade", "--kit", __version__)
     assert code == 0
     assert "nothing to upgrade" in out
+    assert "is not built" in out and "cm workspace environment" in out
 
 
 def test_a_new_workspace_starts_pinned_and_an_existing_store_does_not(tmp_path: Path) -> None:
@@ -360,6 +361,27 @@ def test_the_install_line_reads_the_pin(tmp_path: Path) -> None:
         lines.append(namespace["line"])
         path.unlink(missing_ok=True)
     assert lines == ["cm-kit==0.12.0", "cm-kit"]
+
+
+def test_the_install_lines_name_the_pinned_modules(tmp_path: Path) -> None:
+    path = workspace_module.workspace_file(tmp_path)
+    kitpin.write(
+        path,
+        kitpin.Pin("cm-kit", "0.12.2", {"cm-kit-platform": "0.1.0"}),
+        workspace_module.FORMATS,
+    )
+    namespace: dict[str, object] = {}
+    script = template.REQUIREMENT_SCRIPT.replace("{pin}", str(path))
+    exec(compile(script, "pin", "exec"), namespace)  # noqa: S102
+    assert namespace["line"] == "cm-kit==0.12.2\ncm-kit-platform==0.1.0"
+
+
+@pytest.mark.parametrize("agent", ["linux", "windows"])
+def test_the_install_script_survives_the_shell(agent: str) -> None:
+    text = template.render(agent)
+    line = next(x for x in text.splitlines() if "cm-kit.txt" in x and " -c " in x)
+    script = line.split(' -c "', 1)[1].rsplit('" >', 1)[0]
+    assert '"' not in script and "%" not in script and "!" not in script
 
 
 def test_the_check_reports_wheels_and_pins(tmp_path: Path) -> None:
@@ -658,3 +680,82 @@ def test_the_module_packages_are_those_cm_loads(monkeypatch: pytest.MonkeyPatch)
     module = extensions.Module("platform", "", "cm-kit-platform", "0.1.0", object())
     monkeypatch.setattr(extensions, "load", lambda: [module])
     assert pin_module.module_packages() == ["cm-kit-platform"]
+
+
+def _modules(monkeypatch: pytest.MonkeyPatch, versions: dict[str, str]) -> None:
+    monkeypatch.setattr(pin_module, "module_versions", lambda: dict(versions))
+
+
+def test_the_module_versions_are_those_cm_loads(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cmkit import extensions
+
+    module = extensions.Module("platform", "", "cm-kit-platform", "0.1.0", object())
+    monkeypatch.setattr(extensions, "load", lambda: [module])
+    assert pin_module.module_versions() == {"cm-kit-platform": "0.1.0"}
+
+
+def test_upgrade_pins_the_modules_installed_beside_the_kit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _modules(monkeypatch, {"cm-kit-platform": "0.1.0"})
+    store.create(tmp_path)
+    workspace_module.workspace_file(tmp_path).unlink()
+    code, out, _ = run(tmp_path, capsys, "workspace", "upgrade")
+    assert code == 0
+    assert pin_module.pin_of(tmp_path) == kitpin.Pin(
+        "cm-kit", __version__, {"cm-kit-platform": "0.1.0"}
+    )
+
+
+def test_the_environment_installs_the_pinned_module_versions(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[Path, Path, object]] = []
+    _built(monkeypatch, calls)
+    kitpin.write(
+        workspace_module.workspace_file(tmp_path),
+        kitpin.Pin("cm-kit", OTHER, {"cm-kit-platform": "0.1.0"}),
+        workspace_module.FORMATS,
+    )
+    code, out, _ = run(tmp_path, capsys, "workspace", "environment", "--wheels", str(tmp_path))
+    assert code == 0
+    assert calls[0][2] == [f"cm-kit=={OTHER}", "cm-kit-platform==0.1.0"]
+    assert f"with cm-kit {OTHER}, cm-kit-platform 0.1.0 from" in out
+
+
+def test_upgrade_to_the_running_kit_builds_its_missing_environment(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[Path, Path, object]] = []
+    _built(monkeypatch, calls)
+    _modules(monkeypatch, {"cm-kit-platform": "0.1.0"})
+    store.create(tmp_path)
+    pinned(tmp_path, EARLIER)
+    code, out, _ = run(
+        tmp_path, capsys, "workspace", "upgrade", "--kit", __version__, "--wheels", str(tmp_path)
+    )
+    assert code == 0
+    env = pin_module.environment_of(tmp_path, __version__)
+    assert calls == [(env, tmp_path, [f"cm-kit=={__version__}", "cm-kit-platform==0.1.0"])]
+    assert f"Pinned cm-kit {__version__}" in out
+    code, out, _ = run(
+        tmp_path, capsys, "workspace", "upgrade", "--kit", __version__, "--wheels", str(tmp_path)
+    )
+    assert len(calls) == 1
+
+
+def test_upgrade_pins_a_module_installed_after_the_kit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store.create(tmp_path)
+    _modules(monkeypatch, {"cm-kit-platform": "0.1.0"})
+    code, out, _ = run(tmp_path, capsys, "workspace", "upgrade", "--dry-run")
+    assert f"Would pin cm-kit {__version__} with cm-kit-platform 0.1.0 in workspace.toml" in out
+    code, out, _ = run(tmp_path, capsys, "workspace", "upgrade")
+    assert code == 0
+    assert f"Pinned cm-kit {__version__} with cm-kit-platform 0.1.0 in workspace.toml" in out
+    assert pin_module.pin_of(tmp_path) == kitpin.Pin(
+        "cm-kit", __version__, {"cm-kit-platform": "0.1.0"}
+    )
+    code, out, _ = run(tmp_path, capsys, "workspace", "upgrade")
+    assert "nothing to upgrade" in out

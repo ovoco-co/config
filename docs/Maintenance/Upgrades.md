@@ -45,16 +45,17 @@ Git shows the files each pull changed, or `Already up to date.` The fetch shows 
 
 Do this on Alpha.
 
-Build cm-kit's wheel and the wheel of `kit-core`, the core the kits share, into cm-kit's `dist` folder. Build CMDB-kit's wheel into its own `dist` folder, and the additions' wheel into the additions clone's `dist` folder. Each build first deletes what an earlier build left, since Windows refuses to let a new build write over it. Then download the packages the kits install with into `<wheel-folder>`. The download skips a wheel the folder has, and fetches one it lacks. Where Alpha reaches its own package index and not the internet, add `--index-url <index-address>` to each build and to the download.
+Build cm-kit's wheel, the wheel of `kit-core`, the core the kits share, and the wheel of the platform module into cm-kit's `dist` folder. Build CMDB-kit's wheel into its own `dist` folder, and the additions' wheel into the additions clone's `dist` folder. Each build first deletes what an earlier build left, since Windows refuses to let a new build write over it. Then download the packages the kits install with into `<wheel-folder>`. The download skips a wheel the folder has, and fetches one it lacks. Where Alpha reaches its own package index and not the internet, add `--index-url <index-address>` to each build and to the download.
 
 PowerShell:
 
 ```powershell
 cd <kit-repository>
-Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info -ErrorAction SilentlyContinue
-Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info, platform\build, platform\cm_kit_platform.egg-info -ErrorAction SilentlyContinue
+Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl, dist\cm_kit_platform-*.whl -ErrorAction SilentlyContinue
 py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip wheel .\core --no-deps --wheel-dir dist
+py -m pip wheel .\platform --no-deps --wheel-dir dist
 cd <cmdb-kit-folder>
 Remove-Item -Recurse -Force build, dist, cmdb_kit.egg-info -ErrorAction SilentlyContinue
 py -m pip wheel . --no-deps --wheel-dir dist
@@ -68,10 +69,11 @@ Git Bash:
 
 ```bash
 cd <kit-repository>
-rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info
-rm -f dist/cm_kit-*.whl dist/kit_core-*.whl
+rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info platform/build platform/cm_kit_platform.egg-info
+rm -f dist/cm_kit-*.whl dist/kit_core-*.whl dist/cm_kit_platform-*.whl
 py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip wheel ./core --no-deps --wheel-dir dist
+py -m pip wheel ./platform --no-deps --wheel-dir dist
 cd <cmdb-kit-folder>
 rm -rf build dist cmdb_kit.egg-info
 py -m pip wheel . --no-deps --wheel-dir dist
@@ -81,7 +83,7 @@ py -m pip wheel --no-deps -w dist ./lab
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
-Each build shows `Successfully built` and the package's name. pip can add a line that starts `[notice] A new release of pip is available`, and the build is good with it. The download ends with a line that starts `Successfully downloaded`, and shows `File was already downloaded` for each wheel the folder had. The `cffi` wheel it fetches is for this computer's Python version, so each computer that installs from the folder needs the same version. For Bravo's version, see Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md).
+Each build shows `Successfully built` and the package's name. The name of each wheel in a `dist` folder has its version, such as `cmdb_kit-0.3.3-py3-none-any.whl`. Where that version is earlier than the highest of the same package in the system's folder, the clone was not pulled to the later version. Do Clones again, then this section. pip can add a line that starts `[notice] A new release of pip is available`, and the build is good with it. The download ends with a line that starts `Successfully downloaded`, and shows `File was already downloaded` for each wheel the folder had. The `cffi` wheel it fetches is for this computer's Python version, so each computer that installs from the folder needs the same version. For Bravo's version, see Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md).
 
 Where ATC's build changed, make ATC's wheel folder again. See ATC Wheel Folder on [Kits](../Installation/Kits.md).
 
@@ -232,7 +234,7 @@ Copy the built wheels into the system's folders, which the agent installs from. 
 PowerShell:
 
 ```powershell
-Copy-Item <kit-repository>\dist\cm_kit-*.whl, <kit-repository>\dist\kit_core-*.whl <wheel-folder> -Force
+Copy-Item <kit-repository>\dist\cm_kit-*.whl, <kit-repository>\dist\kit_core-*.whl, <kit-repository>\dist\cm_kit_platform-*.whl <wheel-folder> -Force
 Copy-Item <cmdb-kit-folder>\dist\cmdb_kit-*.whl <cmdb-wheel-folder> -Force
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
 Copy-Item <additions-clone>\dist\atc_additions-*.whl <atc-wheel-folder> -Force
@@ -245,7 +247,7 @@ Copy-Item <additions-clone>\dist\atc_additions-*.whl <atc-wheel-folder> -Force
 Git Bash:
 
 ```bash
-cp -f <kit-repository>/dist/cm_kit-*.whl <kit-repository>/dist/kit_core-*.whl <wheel-folder>/
+cp -f <kit-repository>/dist/cm_kit-*.whl <kit-repository>/dist/kit_core-*.whl <kit-repository>/dist/cm_kit_platform-*.whl <wheel-folder>/
 cp -f <cmdb-kit-folder>/dist/cmdb_kit-*.whl <cmdb-wheel-folder>/
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
 cp -f <additions-clone>/dist/atc_additions-*.whl <atc-wheel-folder>/
@@ -256,6 +258,22 @@ cp -f <additions-clone>/dist/atc_additions-*.whl <atc-wheel-folder>/
 ```
 
 Each first install ends with `Successfully installed` and the kit's name with its version. Each second install ends with `Successfully installed` and the packages it added, or shows `Requirement already satisfied` for each one. `cm --version` and `cmdb --version` show the later versions. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md).
+
+Where the platform module is installed in `<kit-env>`, install its later wheel there too.
+
+PowerShell:
+
+```powershell
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit-platform
+```
+
+Git Bash:
+
+```bash
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit-platform
+```
+
+The install ends with `Successfully installed` and `cm-kit-platform` with its version. Workspace Upgrade pins that version for each workspace, and the builds install it.
 
 Keep the earlier wheels in the folders. A workspace runs the cm-kit version it pins until Workspace Upgrade moves it, from an environment built from those wheels. A build installs the version the settings repository pins until Settings Tag moves it. A build's additions install takes the highest additions wheel of its folder.
 
@@ -281,7 +299,7 @@ cm workspace upgrade --kit <kit-version>
 cm record status
 ```
 
-The first command builds the later version's environment, `envs\cm-kit-<kit-version>` in the workspace folder, where the workspace has none. It shows `Built` and the folder. The dry run then shows the store's format and the kit's, such as `record.db is format 2; cm-kit writes format 2`. A line follows for each migration it would run and each table and column it would add, then `Would pin cm-kit` and the version. It ends with `Dry run: nothing changed`.
+The first command builds the later version's environment, `envs\cm-kit-<kit-version>` in the workspace folder, where the workspace has none. It shows `Built` and the folder. The dry run then shows the store's format and the kit's, such as `record.db is format 2; cm-kit writes format 2`. A line follows for each migration it would run and each table and column it would add, then `Would pin cm-kit` and the version, with each module package and its version after `with`. It ends with `Dry run: nothing changed`.
 
 The upgrade waits for the commands running in the workspace to finish. It shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-192757`. Then it shows each migration it ran, each table and column it added, and the store's format. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before. Keep the backup folder's name with your records until the next backup. Earlier Kit puts it back.
 
@@ -323,9 +341,35 @@ The check shows the database's name and `ready`. Then check the warehouse's tabl
 
 ## Settings Tag
 
-Move the builds to the later kit. A build installs the cm-kit version that `workspace.toml` pins in the settings repository, at the tag its pipeline file names. In the workspace folder that is the settings repository's clone, Workspace Upgrade changed `workspace.toml`. Bring the change to the settings repository by a pull request, tag the commit, and move each repository's pipeline file to the tag. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md).
+Move the builds to the later kit. A build installs the cm-kit version and the module packages that `workspace.toml` pins in the settings repository, at the tag its pipeline file names. In the workspace folder that is the settings repository's clone, Workspace Upgrade changed `workspace.toml`. Write the compliance stage again with the later kit, since the stage's install step comes from the kit. A settings repository made before the kit wrote `workspace.toml` has no line `!/workspace.toml` in its `.gitignore`, so Git leaves the pin out of it. The commands add that line where it is missing. `<id>` is the id of the Feature for the upgrade, and `<kit-version>` is the later cm-kit version.
 
-Then queue one build of each repository on its integration branch. Open the project, then Pipelines, the repository's pipeline, Run pipeline, and Run. Each build's step `Install the kit from the wheel folder` shows `Looking in links:` with `<wheel-folder>`, and names the later kit wheel. For a repository with ATC, the step `Install ATC and the additions package` names the additions wheel. Each build passes.
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+git checkout -b <id>
+if (-not (Select-String -Path .gitignore -Pattern '^!/workspace\.toml$' -Quiet)) { Add-Content .gitignore "!/workspace.toml" }
+cm pipeline template --compliance | Out-File -Encoding ascii compliance\pipeline.yml
+git add .gitignore workspace.toml compliance
+git commit -m "The kit pinned at <kit-version>"
+git push -u origin <id>
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+git checkout -b <id>
+grep -qx '!/workspace.toml' .gitignore || printf '!/workspace.toml\n' >> .gitignore
+cm pipeline template --compliance > compliance/pipeline.yml
+git add .gitignore workspace.toml compliance
+git commit -m "The kit pinned at <kit-version>"
+git push -u origin <id>
+```
+
+Git shows `* [new branch]` and the branch's name. Bring it in by a pull request a member of the configuration management group approves. Then tag the merge, and move each repository's pipeline file to the tag. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md).
+
+Then queue one build of each repository on its integration branch. Open the project, then Pipelines, the repository's pipeline, Run pipeline, and Run. Each build's step `Install the kit from the wheel folder` shows `Looking in links:` with `<wheel-folder>`, and names the later kit wheel and the wheel of each module package the pin names. For a repository with ATC, the step `Install ATC and the additions package` names the additions wheel. Each build passes.
 
 ## Bravo
 
