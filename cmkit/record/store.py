@@ -621,14 +621,35 @@ class _Connection(sqlite3.Connection):
         try:
             return super().execute(sql, parameters)
         except sqlite3.OperationalError as error:
-            if "locked" in str(error) or "busy" in str(error):
-                raise StoreBusy("record.db is in use by another run") from error
-            if "because it is a view" in str(error):
-                raise ScopedWrite(
-                    "--project is for reports; this command writes the store, so run it"
-                    " without --project"
-                ) from error
-            raise
+            found = _translated(error)
+            if found is error:
+                raise
+            raise found from error
+
+    def executemany(
+        self,
+        sql: str,
+        parameters: Iterable[SupportsLenAndGetItem[Any] | Mapping[str, Any]],
+        /,
+    ) -> sqlite3.Cursor:
+        try:
+            return super().executemany(sql, parameters)
+        except sqlite3.OperationalError as error:
+            found = _translated(error)
+            if found is error:
+                raise
+            raise found from error
+
+
+def _translated(error: sqlite3.OperationalError) -> Exception:
+    """Return the store's error for a busy store or a write through a scope, else the error."""
+    if "locked" in str(error) or "busy" in str(error):
+        return StoreBusy("record.db is in use by another run")
+    if "because it is a view" in str(error):
+        return ScopedWrite(
+            "--project is for reports; this command writes the store, so run it without --project"
+        )
+    return error
 
 
 def status(folder: Path) -> dict[str, int]:

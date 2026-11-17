@@ -85,6 +85,16 @@ def test_a_write_to_a_scoped_store_is_refused_naming_the_option(tmp_path: Path) 
             db.execute("DELETE FROM work_item")
 
 
+def test_a_write_of_many_rows_to_a_scoped_store_is_refused_naming_the_option(
+    tmp_path: Path,
+) -> None:
+    two_projects(tmp_path)
+    store.scope(store.Scope("Proto", ("Proto",)))
+    with pytest.raises(store.ScopedWrite, match=r"^--project is for reports"):
+        with store.connect(tmp_path) as db:
+            db.executemany("DELETE FROM work_item WHERE id = ?", [(1,), (2,)])
+
+
 def test_the_settings_within_a_project_list_its_repositories_alone(tmp_path: Path) -> None:
     found = _joined(tmp_path, app=PROTO).within("Proto")
     assert [r for r, _ in found.repositories()] == ["Proto"]
