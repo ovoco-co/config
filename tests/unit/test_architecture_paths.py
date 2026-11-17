@@ -2,8 +2,17 @@ import ast
 from pathlib import Path
 
 CMKIT = Path(__file__).resolve().parents[2] / "cmkit"
-NAMES = {"record.db", "settings.toml", "cm-local.toml", "output", "cm.lock", "backups"}
-CONSTANTS = {"STORE_FILE", "SETTINGS_FILE", "LOCAL_FILE", "LOCK_FILE"}
+NAMES = {
+    "record.db",
+    "settings.toml",
+    "cm-local.toml",
+    "output",
+    "cm.lock",
+    "backups",
+    "workspace.toml",
+    "envs",
+}
+CONSTANTS = {"STORE_FILE", "SETTINGS_FILE", "LOCAL_FILE", "LOCK_FILE", "WORKSPACE_FILE", "ENVS"}
 ALLOWED = {"workspace.py"}
 
 

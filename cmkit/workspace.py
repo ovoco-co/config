@@ -11,16 +11,21 @@ STORE_FILE = "record.db"
 SETTINGS_FILE = "settings.toml"
 LOCAL_FILE = "cm-local.toml"
 LOCK_FILE = "cm.lock"
+WORKSPACE_FILE = "workspace.toml"
+ENVS = "envs"
 LAYOUT = Layout(
     files={
         "store": STORE_FILE,
         "settings": SETTINGS_FILE,
         "local": LOCAL_FILE,
         "lock": LOCK_FILE,
+        "workspace": WORKSPACE_FILE,
     }
 )
 FORMATS = Formats(
-    "cm-kit", __version__, {"settings": 2, "local": 1, "repository": 1, "manifest": 1}
+    "cm-kit",
+    __version__,
+    {"settings": 2, "local": 1, "repository": 1, "manifest": 1, "workspace": 1},
 )
 
 
@@ -57,3 +62,13 @@ def lock_file(folder: Path) -> Path:
 def backups(folder: Path) -> Path:
     """Return the folder a workspace's backups are made in."""
     return of(folder).backups
+
+
+def workspace_file(folder: Path) -> Path:
+    """Return the path of the workspace's pin, the file that names the kit version it runs."""
+    return of(folder).path("workspace")
+
+
+def envs(folder: Path) -> Path:
+    """Return the folder of the workspace's environments, one for each kit version."""
+    return folder / ENVS

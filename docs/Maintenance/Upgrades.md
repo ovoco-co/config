@@ -184,11 +184,11 @@ cp -f <test-atc-wheel-folder>/*.whl <atc-wheel-folder>/
 
 Each first install ends with `Successfully installed` and the kit's name with its version. Each second install ends with `Successfully installed` and the packages it added, or prints `Requirement already satisfied` for each one where the environment lacked none. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md). Where only the additions changed, `<atc-env>` has the later additions since Definition Comparison under ATC Pipeline.
 
-The system's folders keep the earlier wheels beside the later ones. Leave them there. An install by the kit's name takes the wheel with the highest version, and a build's install step does the same for the kit and for the additions.
+The system's folders keep the earlier wheels beside the later ones. Leave them there. A workspace keeps running the cm-kit version its `workspace.toml` pins, from its own environment, which needs that version's wheels. A build installs the cm-kit version the settings repository's `workspace.toml` pins. An install by the kit's name takes the wheel with the highest version, and a build's install step does the same for the additions. Store And Tables, below, moves each workspace and the builds to the later kit.
 
 ### System Builds
 
-Queue one build of each of the system's repositories on its integration branch. Open the project, then Pipelines, the repository's pipeline, Run pipeline, and Run. Each build's step `Install the kit from the wheel folder` reads `Looking in links:` with `<wheel-folder>` and names the later kit wheel. For a repository with ATC, the step `Install ATC and the additions package` names the later additions wheel. Each build passes.
+Do this after Store Tables, below, moves the workspace folder's pin, and the settings repository has a tag with that pin. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md). Queue one build of each of the system's repositories on its integration branch. Open the project, then Pipelines, the repository's pipeline, Run pipeline, and Run. Each build's step `Install the kit from the wheel folder` reads `Looking in links:` with `<wheel-folder>` and names the kit wheel of the version the tag pins. For a repository with ATC, the step `Install ATC and the additions package` names the later additions wheel. Each build passes.
 
 ### Filled Manual
 
@@ -283,33 +283,35 @@ Each first install ends with `Successfully installed` and the kit's name with it
 
 ### Store Tables
 
-Do this on each domain, after its install.
+Do this in each workspace folder, after the install.
 
-A later kit can change the store's tables. See first what the upgrade changes, then upgrade the store and read the status. The upgrade waits for the commands running in the workspace to finish, and copies the store before its first change.
+A later kit can change the store's tables. See first what the upgrade changes, then upgrade the workspace and read the status. `<kit-version>` is the later cm-kit version, such as `0.12.0`. The upgrade builds that version's environment in the workspace folder, from the wheel folder. Then that version waits for the commands running in the workspace to finish, and copies the store before its first change. Last, it pins its version in `workspace.toml`. See Pinned Kit, below.
 
 PowerShell:
 
 ```powershell
-cm workspace upgrade --dry-run
-cm workspace upgrade
+cm workspace upgrade --kit <kit-version> --dry-run
+cm workspace upgrade --kit <kit-version>
 cm record status
 ```
 
 Git Bash:
 
 ```bash
-cm workspace upgrade --dry-run
-cm workspace upgrade
+cm workspace upgrade --kit <kit-version> --dry-run
+cm workspace upgrade --kit <kit-version>
 cm record status
 ```
 
-The dry run shows the store's format and the kit's, such as `record.db is format 1; cm-kit writes format 2`. A line for each change follows, such as `Would run migration 2, later keys, which changes tables`, and it ends with `Dry run: nothing changed`. It leaves the workspace as it was.
+Where the kit built the environment, the first line starts with `Built`. It names the environment's folder, `envs\cm-kit-<kit-version>`. The dry run then shows the store's format and the kit's, such as `record.db is format 1; cm-kit writes format 2`. A line for each change follows, such as `Would run migration 2, later keys, which changes tables`. Then comes `Would pin cm-kit` with the version, and it ends with `Dry run: nothing changed`. It leaves the workspace as it was.
 
-The upgrade shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-093005`. Then it shows each migration it ran, each table and column it added, and `record.db is format 2`. A store at the latest format, with each table and column, shows `record.db is format 2, the latest; nothing to upgrade`, and the command makes no copy. Keep the folder's name with your records until the next backup. Earlier Kit, below, puts it back.
+The upgrade shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-093005`. Then it shows each migration it ran, each table and column it added, and `record.db is format 2`. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before. Where the store and the pin need no change, it shows `nothing to upgrade`, and the command makes no copy. Keep the folder's name with your records until the next backup. Earlier Kit, below, puts it back.
 
 The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts.
 
 Then run `cm record create`. Where a record type of a branch's decisions gained the repository in its key, each row takes the repository whose integration branch it names in the settings. Where two repositories have that branch, the row takes the one whose commits the store has on it. A row neither places keeps no repository. Run `cm record create` again after the settings name its repository.
+
+In the workspace folder that is the settings repository's clone, bring the changed `workspace.toml` to the settings repository by a pull request, and tag it. The builds then install the later kit once their pipeline files name the tag. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md).
 
 ### Store Format
 
@@ -319,27 +321,77 @@ A later kit reads a store of an earlier format, so reports run before the upgrad
 
 An earlier kit refuses a store of a later format and leaves the store as it was. cm-kit 0.10.0 shows `record.db is not a record store`. A kit from 0.11.0 on shows the store's format, its own version, and the formats it reads. To use the earlier kit, put back the copy from before the upgrade. See Earlier Kit.
 
-### Earlier Kit
+### Pinned Kit
 
-To go back to the earlier kit after an upgrade, put back the copy the upgrade made, then install the earlier wheel from the wheel folder. `<upgrade-backup>` is the folder the upgrade named after `Backed up to`. `<earlier-version>` is the earlier kit's version, such as `0.10.0`. The install takes the `kit-core` wheel that version names from the same folder.
+A workspace runs the cm-kit version its `workspace.toml` names. The file is at the top of the workspace folder, and the kit writes it. A workspace's pin is its own, so upgrading the kit for one workspace changes no other.
+
+```toml
+format = 1
+
+[kit]
+name = "cm-kit"
+version = "0.12.0"
+```
+
+The version runs from an environment of the workspace's own, the folder `envs\cm-kit-<version>` in the workspace folder. When you type a `cm` command, the kit reads the pin. Where the pin names another version, the kit runs the command with the `cm` of that environment. A workspace with no `workspace.toml` runs the kit you typed. `cm record create` writes the pin in a folder it makes the store in, and `cm workspace upgrade` writes it in a workspace that has none.
+
+The kit builds an environment from the wheel folder alone, and from no package index. The wheel folder is the line `kit.wheels` in `cm-local.toml`. Keep the earlier wheels in it, since a workspace pinned to an earlier version builds from them. The environments are not in the settings repository and not in the backups. Build them again after a new clone or a restore.
 
 PowerShell:
 
 ```powershell
-Copy-Item -Force <upgrade-backup>\record.db <workspace-folder>
-<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+cm workspace environment
+```
+
+Git Bash:
+
+```bash
+cm workspace environment
+```
+
+The command shows `Built`, the environment's folder, and the version, or that the environment is built. Then it shows `Each installed wheel matches its copy in` and the wheel folder. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](Monitoring.md).
+
+### Earlier Kit
+
+To go back to the earlier kit after an upgrade, put back the store and the pin the upgrade copied. Then build the earlier version's environment, where the workspace has none. `<upgrade-backup>` is the folder the upgrade named after `Backed up to`.
+
+PowerShell:
+
+```powershell
+Copy-Item -Force <upgrade-backup>\record.db, <upgrade-backup>\workspace.toml <workspace-folder>
+cm workspace environment
 cm record status
 ```
 
 Git Bash:
 
 ```bash
-cp <upgrade-backup>/record.db <workspace-folder>
-<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+cp <upgrade-backup>/record.db <upgrade-backup>/workspace.toml <workspace-folder>
+cm workspace environment
 cm record status
 ```
 
-The copy shows no line. The install ends with `Successfully installed` and the earlier kit's version. The status shows the row counts the store had before the upgrade. A decision recorded with a command after the upgrade is not in the copy, so the person who made it records it again.
+The copy shows no line. The environment command shows the earlier version, and the status shows the row counts the store had before the upgrade. A decision recorded with a command after the upgrade is not in the copy, so the person who made it records it again.
+
+A backup with no `workspace.toml` is from a kit before 0.12.0, which reads no pin. Put back its `record.db`, delete `workspace.toml` from the workspace folder, and install the earlier wheel into `<kit-env>`. `<earlier-version>` is the earlier kit's version, such as `0.11.0`. The install takes the `kit-core` wheel that version names from the same folder.
+
+PowerShell:
+
+```powershell
+Copy-Item -Force <upgrade-backup>\record.db <workspace-folder>
+Remove-Item <workspace-folder>\workspace.toml
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+```
+
+Git Bash:
+
+```bash
+cp <upgrade-backup>/record.db <workspace-folder>
+rm <workspace-folder>/workspace.toml
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+```
+
+The install ends with `Successfully installed` and the earlier kit's version.
 
 To see the record types and their fields, list them. [Records](../Reference/Records.md) is the same list as a page.
 
@@ -696,6 +748,37 @@ The deploying pipeline of the project `Proto` installs from the system's folder.
 Looking in links: c:\cm\kits\cm-wheels
 Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
+
+### Store Format Run
+
+A later run went from cm-kit 0.10.0 to 0.11.0, the first kit whose store has a format number and migrations. The install took the kit wheel and the `kit-core` wheel from `C:\cm\kits\cm-wheels` with no package index.
+
+```text
+Successfully installed cm-kit-0.11.0 kit-core-0.2.0
+cm 0.11.0
+```
+
+Both workspaces' stores were of format 1, as cm-kit 0.10.0 made them. In `C:\cm\projects\cm-workspace`, Store Tables ran in PowerShell, with the token set, since that workspace reads its repositories' settings from the server.
+
+```text
+record.db is format 1; cm-kit writes format 2
+Would run migration 2, later keys, which changes tables
+Dry run: nothing changed. Run cm workspace upgrade to make these changes
+Backed up to C:\cm\projects\cm-workspace\backups\20261116-085240
+Ran migration 2, later keys
+record.db is format 2
+```
+
+The store's keys were the later ones already, so migration 2 changed no key, and the upgrade printed no count of keys. In `C:\cm\projects\proto-workspace` no upgrade was run first. The first `cm record create` brought the store forward itself, since no migration would change a key.
+
+```text
+record.db exists; brought forward
+Backed up to C:\cm\projects\proto-workspace\backups\20261116-085300
+record.db exists; nothing changed
+record.db is format 2, the latest; nothing to upgrade
+```
+
+Each table's row count was read from the store's file before the install and after the upgrade, and none changed. The one table more is `kit_migration`, with a row for each migration. Migration 1 has no kit and no time, since an earlier kit made the tables. `cm change list` in the second workspace read as before.
 
 ## Check
 

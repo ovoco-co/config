@@ -13,7 +13,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore.formats import FormatFault
 from kitcore.lock import LockTimeout, WorkspaceLock
+from kitcore.pin import BadPin
 
 from cmkit import (
     __version__,
@@ -26,6 +28,7 @@ from cmkit import (
     settings_split,
     table,
 )
+from cmkit import pin as pin_module
 from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, NoWorkItemType, ServerError, Unreachable
 from cmkit.change import listing as change_listing
@@ -99,7 +102,11 @@ COMMANDS = [
     ("settings split [--repository <name>] [--dry-run]", "split the settings file in three"),
     ("settings show --repository <name>", "show a repository's settings and their files"),
     ("settings check", "audit each repository's settings against the app's"),
-    ("workspace upgrade [--dry-run]", "back up the store and move it to the latest format"),
+    (
+        "workspace upgrade [--kit <version>] [--dry-run]",
+        "back up, move the store to the latest format, and pin the kit",
+    ),
+    ("workspace environment", "build the environment of the kit the workspace pins"),
     ("record resume [--run]", "list the steps done and name the next, or run it"),
     ("record restart [--yes] [--dry-run]", "empty the store's rows and the output folder"),
     ("record create", "create the record store in the workspace folder"),
@@ -331,8 +338,16 @@ def _commands_text() -> str:
     return "\n".join(lines)
 
 
+class _Parser(argparse.ArgumentParser):
+    """A parser that takes each option by its whole name alone, as the pinned run reads it."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        kwargs["allow_abbrev"] = False
+        super().__init__(*args, **kwargs)
+
+
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="cm",
         description=DESCRIPTION,
         epilog=_commands_text(),
@@ -463,11 +478,17 @@ def _parser() -> argparse.ArgumentParser:
     workspace_noun = nouns.add_parser("workspace", help="the workspace folder and its upgrade")
     workspace_verbs = workspace_noun.add_subparsers(dest="verb", metavar="<verb>", required=True)
     upgrading = workspace_verbs.add_parser(
-        "upgrade", help="back up the store and move it to the latest format"
+        "upgrade", help="back up, move the store to the latest format, and pin the kit"
     )
     upgrading.add_argument(
         "--dry-run", action="store_true", help="list each change and leave the workspace as it is"
     )
+    upgrading.add_argument("--kit", help="the cm-kit version to upgrade to, from the wheel folder")
+    upgrading.add_argument("--wheels", help="the wheel folder; default the local file's kit.wheels")
+    building = workspace_verbs.add_parser(
+        "environment", help="build the environment of the kit the workspace pins"
+    )
+    building.add_argument("--wheels", help="the wheel folder; default the local file's kit.wheels")
     pipeline = nouns.add_parser("pipeline", help="the steps a pipeline runs")
     pipeline_verbs = pipeline.add_subparsers(dest="verb", metavar="<verb>", required=True)
     gate_parser = pipeline_verbs.add_parser(
@@ -1192,8 +1213,16 @@ def _record_create(args: argparse.Namespace) -> tuple[int, str]:
 
 def _workspace_upgrade(args: argparse.Namespace) -> tuple[int, str]:
     folder = _settings(args).folder
+    if args.kit:
+        code = pin_module.upgrade_to(folder, args.kit, args.wheels, args.dry_run)
+        if code is not None:
+            return code, ""
     result = store.upgrade(folder, args.dry_run)
     return 0, store.upgrade_text(workspace_module.store(folder), result)
+
+
+def _workspace_environment(args: argparse.Namespace) -> tuple[int, str]:
+    return pin_module.environment(settings.workspace_folder(args.workspace), args.wheels)
 
 
 def _record_join(args: argparse.Namespace) -> tuple[int, str]:
@@ -1547,13 +1576,26 @@ def _pipeline_runs(args: argparse.Namespace) -> tuple[int, str]:
     return (1 if pipeline_atc.flagged(rows) else 0), table.render(rows, as_json=args.json)
 
 
+def _local_lines(folder: Path) -> dict[str, Any]:
+    """Return the local file's tables, so the split keeps its wheel folder and workspaces."""
+    path = workspace_module.local_file(folder)
+    if not path.is_file():
+        return {}
+    try:
+        return tomllib.loads(path.read_bytes().decode("utf-8-sig"))
+    except tomllib.TOMLDecodeError as error:
+        raise Failure(f"{path} cannot be read: {error}") from error
+
+
 def _settings_split(args: argparse.Namespace) -> tuple[int, str]:
     folder = settings.workspace_folder(args.workspace)
     path = workspace_module.settings_file(folder)
     if not path.is_file():
         raise Failure(f"No settings file: {path}")
     try:
-        found = settings_split.split(path.read_bytes().decode("utf-8-sig"), args.repository)
+        found = settings_split.split(
+            path.read_bytes().decode("utf-8-sig"), args.repository, _local_lines(folder)
+        )
     except settings_split.SplitRefused as error:
         raise Failure(str(error)) from error
     files = {
@@ -1596,6 +1638,8 @@ def _settings_check(args: argparse.Namespace) -> tuple[int, str]:
             app, SettingsClient(collection, token), settings_check.newest_tag(folder)
         )
         found = settings_check.faults(app, facts, datetime.now(UTC).date().isoformat())
+        kit_faults, workspaces = pin_module.check(folder)
+        found += kit_faults
     except (CredentialRefused, Unreachable, ServerError, settings_check.BadListing) as error:
         raise Failure(str(error)) from error
     as_of = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1606,7 +1650,8 @@ def _settings_check(args: argparse.Namespace) -> tuple[int, str]:
     code = settings_check.exit_code(found)
     if args.json:
         return code, settings_check.text(found, as_json=True)
-    return code, f"{settings_check.text(found)}\nEvidence: {evidence}"
+    shown = pin_module.listed_text(workspaces)
+    return code, f"{settings_check.text(found)}\n\nWorkspaces:\n{shown}\nEvidence: {evidence}"
 
 
 def _settings_show(args: argparse.Namespace) -> tuple[int, str]:
@@ -2331,6 +2376,7 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("record", "manual"): _record_manual,
     ("record", "export"): _record_export,
     ("workspace", "upgrade"): _workspace_upgrade,
+    ("workspace", "environment"): _workspace_environment,
 }
 
 
@@ -2369,6 +2415,10 @@ def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
 
 def main(argv: list[str] | None = None) -> int:
     """Run the kit and return its exit code."""
+    typed = list(sys.argv[1:] if argv is None else argv)
+    pinned = pin_module.dispatch(typed)
+    if pinned is not None:
+        return pinned
     parser = _parser()
     args = parser.parse_args(argv)
     if not args.noun or not args.verb:
@@ -2378,7 +2428,6 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
-    typed = list(sys.argv[1:] if argv is None else argv)
     if any(not word.isprintable() or _surrogate(word) for word in typed):
         print("An argument is not text the kit can read", file=sys.stderr)
         return 2
@@ -2396,6 +2445,9 @@ def main(argv: list[str] | None = None) -> int:
         store.StoreBusy,
         store.ScopedWrite,
         store.UpgradeNeeded,
+        store.PinFault,
+        BadPin,
+        FormatFault,
         LockTimeout,
         settings.SettingMissing,
         settings.BadSettingsFile,

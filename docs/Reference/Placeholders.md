@@ -179,7 +179,10 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |
 | `<restore-folder>` | The folder a backup is put back in, where that is another folder than the first workspace folder | You |
 | `<upgrade-backup>` | The folder `cm workspace upgrade` copied the store into, which it names after `Backed up to` | The command's output |
-| `<earlier-version>` | The version of the kit installed before an upgrade, such as `0.10.0` | `cm --version` before the upgrade |
+| `<earlier-version>` | The version of the kit installed before an upgrade, such as `0.11.0` | `cm --version` before the upgrade |
+| `<other-workspace>` | A short name for another workspace folder of the lead's, in the `workspaces` section of `cm-local.toml`, such as `proto` | You |
+| `<other-workspace-folder>` | That workspace's folder, written with forward slashes | You |
+| `<kit-version>` | The cm-kit version an upgrade moves a workspace to, such as `0.12.0` | The name of the later `cm_kit` wheel in the wheel folder |
 | `<index-address>` | The address of your own package index | The pipeline engineer |
 | `<column>` | A column's name, in a message about a sheet | The command's output, or a message of the kit |
 | `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it in the settings file |

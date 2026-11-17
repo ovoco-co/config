@@ -22,7 +22,8 @@ steps:
 
   - script: |
       python3 -m venv $(CM_ENV)
-      $(CM_ENV)/bin/pip install --no-index --find-links <wheel-folder> cm-kit
+      python3 -c "<pin-script>" > $(Agent.TempDirectory)/cm-kit.txt || exit 1
+      $(CM_ENV)/bin/pip install --no-index --find-links <wheel-folder> -r $(Agent.TempDirectory)/cm-kit.txt
     displayName: Install the kit from the wheel folder
 
   - script: $(CM_ENV)/bin/cm pipeline link --pull-request $(System.PullRequest.PullRequestId)
@@ -43,7 +44,7 @@ steps:
     inputs:
       PathtoPublish: $(Build.SourcesDirectory)/output/evidence
       ArtifactName: cm-evidence
-"""
+"""  # noqa: E501
 
 
 MEDIA = """trigger:
@@ -73,7 +74,8 @@ steps:
 
   - script: |
       python3 -m venv $(CM_ENV)
-      $(CM_ENV)/bin/pip install --no-index --find-links <wheel-folder> cm-kit
+      python3 -c "<pin-script>" > $(Agent.TempDirectory)/cm-kit.txt || exit 1
+      $(CM_ENV)/bin/pip install --no-index --find-links <wheel-folder> -r $(Agent.TempDirectory)/cm-kit.txt
     displayName: Install the kit from the wheel folder
 
   - script: $(CM_ENV)/bin/cm pipeline release-check
@@ -89,11 +91,28 @@ steps:
     inputs:
       PathtoPublish: $(Build.SourcesDirectory)/output/evidence
       ArtifactName: cm-evidence
-"""
+"""  # noqa: E501
 
+
+# The line that names the kit to install: cm-kit at the version workspace.toml pins, else the
+# newest in the wheel folder. {pin} is the path of workspace.toml.
+REQUIREMENT_SCRIPT = (
+    "import pathlib,tomllib;p=pathlib.Path(r'{pin}');"
+    "line='cm-kit=='+tomllib.loads(p.read_text(encoding='utf-8-sig'))['kit']['version']"
+    " if p.is_file() else 'cm-kit';print(line)"
+)
+TEMPLATE = TEMPLATE.replace(
+    "<pin-script>", REQUIREMENT_SCRIPT.replace("{pin}", "$(CM_WORKSPACE)/workspace.toml")
+)
+MEDIA = MEDIA.replace(
+    "<pin-script>", REQUIREMENT_SCRIPT.replace("{pin}", "$(CM_WORKSPACE)/workspace.toml")
+)
 
 WINDOWS = (
     ("python3 -m venv", "py -m venv"),
+    ("python3 -c", "py -c"),
+    ("$(Agent.TempDirectory)/cm-kit.txt", "$(Agent.TempDirectory)\\cm-kit.txt"),
+    ("$(CM_WORKSPACE)/workspace.toml", "$(CM_WORKSPACE)\\workspace.toml"),
     ("$(Agent.TempDirectory)/cm-env", "$(Agent.TempDirectory)\\cm-env"),
     ("$(CM_ENV)/bin/", "$(CM_ENV)\\Scripts\\"),
 )
@@ -175,8 +194,9 @@ stages:
                   - ${{ step }}
 
           - script: |
-              py -m venv $(CM_ENV)
-              $(CM_ENV)\\Scripts\\pip install --no-index --find-links ${{ parameters.wheelFolder }} cm-kit
+              py -m venv $(CM_ENV) || exit /b 1
+              py -c "<pin-script-windows>" > $(Agent.TempDirectory)\\cm-kit.txt || exit /b 1
+              $(CM_ENV)\\Scripts\\pip install --no-index --find-links ${{ parameters.wheelFolder }} -r $(Agent.TempDirectory)\\cm-kit.txt
             displayName: Install the kit from the wheel folder
 
           - script: $(CM_ENV)\\Scripts\\cm pipeline link --pull-request $(System.PullRequest.PullRequestId)
@@ -199,6 +219,9 @@ stages:
               PathtoPublish: $(CM_WORKSPACE)/output/evidence
               ArtifactName: cm-evidence
 """  # noqa: E501
+COMPLIANCE = COMPLIANCE.replace(
+    "<pin-script-windows>", REQUIREMENT_SCRIPT.replace("{pin}", "$(CM_WORKSPACE)\\workspace.toml")
+)
 
 
 def compliance(evidence_root: str = "") -> str:

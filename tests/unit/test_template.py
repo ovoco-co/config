@@ -7,7 +7,11 @@ def test_template_prints_the_definition_with_its_steps_and_placeholders() -> Non
     text = template.render()
     assert "cm pipeline link --pull-request $(System.PullRequest.PullRequestId)" in text
     assert "cm pipeline gate --commit $(Build.SourceVersion)" in text
-    assert "pip install --no-index --find-links <wheel-folder> cm-kit" in text
+    assert (
+        "pip install --no-index --find-links <wheel-folder> -r $(Agent.TempDirectory)/cm-kit.txt"
+        in text
+    )
+    assert "$(CM_WORKSPACE)/workspace.toml" in text
     assert "name: <agent-pool>" in text
     assert "CM_TOKEN: $(cm-token)" in text
 
@@ -44,7 +48,11 @@ def test_template_publishes_the_evidence_folder_with_the_build_artifact_task() -
 def test_the_windows_form_calls_py_and_the_scripts_folder_and_keeps_the_same_steps() -> None:
     text = template.render("windows")
     assert "py -m venv $(CM_ENV)" in text and "python3" not in text
-    assert "$(CM_ENV)\\Scripts\\pip install --no-index --find-links <wheel-folder> cm-kit" in text
+    assert (
+        "$(CM_ENV)\\Scripts\\pip install --no-index --find-links <wheel-folder>"
+        " -r $(Agent.TempDirectory)\\cm-kit.txt" in text
+    )
+    assert "$(CM_WORKSPACE)\\workspace.toml" in text
     assert (
         "$(CM_ENV)\\Scripts\\cm pipeline link --pull-request $(System.PullRequest.PullRequestId)"
         in text
@@ -97,7 +105,8 @@ def test_the_compliance_stage_runs_the_kits_steps_after_the_teams_and_atcs() -> 
     assert "${{ if eq(parameters.runsAtc, true) }}" in text
     assert "${{ if ne(parameters.runsAtc, true) }}" in text
     assert text.index("${{ each step in parameters.steps }}") < gate
-    assert "--find-links ${{ parameters.wheelFolder }} cm-kit" in text
+    assert "--find-links ${{ parameters.wheelFolder }} -r" in text
+    assert "$(CM_WORKSPACE)\\workspace.toml" in text
 
 
 def test_the_extending_pipeline_names_the_stage_at_the_settings_tag() -> None:

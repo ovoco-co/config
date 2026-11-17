@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kitcore import backup as backup_module
+from kitcore import pin as kitpin
 from kitcore.formats import Formats, LaterFormat
 from kitcore.lock import WorkspaceLock
 from kitcore.migrations import Migration, Migrations
@@ -157,6 +158,8 @@ class Upgrade:
     backup: Path | None = None
     dry_run: bool = False
     after: int = 0
+    pin: str = ""
+    pin_from: str = ""
 
     @property
     def pending(self) -> tuple[str, ...]:
@@ -165,8 +168,8 @@ class Upgrade:
 
     @property
     def nothing(self) -> bool:
-        """Return whether the store was already at the latest format with every column."""
-        return not (self.migrations or self.tables or self.columns)
+        """Return whether the store was at the latest format with every column, and pinned."""
+        return not (self.migrations or self.tables or self.columns or self.pin)
 
 
 # The record types whose key an earlier kit's store has otherwise, and the number an earlier
@@ -319,7 +322,11 @@ def _backup(folder: Path, at: datetime) -> Path:
     """Copy the store and the settings files into a new folder under backups; return it."""
     return backup_module.backup(
         workspace_module.store(folder),
-        [workspace_module.settings_file(folder), workspace_module.local_file(folder)],
+        [
+            workspace_module.settings_file(folder),
+            workspace_module.local_file(folder),
+            workspace_module.workspace_file(folder),
+        ],
         workspace_module.backups(folder),
         at.astimezone(),
     )
@@ -348,6 +355,8 @@ def create(folder: Path, owners: Mapping[str, str] | None = None) -> Created | E
         with closing(sqlite3.connect(path)) as db:
             _record_tables(db, {})
             MIGRATIONS.record_all(db, _stamp(_now()))
+        if not workspace_module.workspace_file(folder).exists():
+            _write_pin(folder)
         return Created(len(types.RECORD_TYPES))
     with closing(connect(folder)) as db:
         made = None
@@ -422,20 +431,73 @@ def upgrade(folder: Path, dry_run: bool, wait: float = 30.0) -> Upgrade:
     workspace as it was. Outcomes: the Upgrade; NoStore or NotAStore; LockTimeout where another
     run kept the lock past the wait.
     """
+    pin, pin_from = _pin_change(folder)
     if dry_run:
         with closing(connect(folder)) as db, closing(sqlite3.connect(":memory:")) as copy:
             db.backup(copy)
-            return replace(_bring_forward(copy, ""), dry_run=True)
+            moved = replace(_bring_forward(copy, ""), dry_run=True)
+            return replace(moved, pin=pin, pin_from=pin_from)
     with (
         closing(connect(folder)) as db,
         WorkspaceLock(workspace_module.lock_file(folder), timeout=wait),
     ):
-        if not _has_work(db):
-            version = MIGRATIONS.format_of(db)
+        work = _has_work(db)
+        version = MIGRATIONS.format_of(db)
+        if not work and not pin:
             return Upgrade(version, after=version)
         at = _now()
         made = _backup(folder, at)
-        return replace(_bring_forward(db, _stamp(at)), backup=made)
+        if pin:
+            _write_pin(folder)
+        try:
+            moved = _bring_forward(db, _stamp(at)) if work else Upgrade(version, after=version)
+        except BaseException:
+            if pin:
+                _put_pin_back(folder, made)
+            raise
+        return replace(moved, backup=made, pin=pin, pin_from=pin_from)
+
+
+class PinFault(Exception):
+    """The workspace's pin names another kit or a later version; the message says which."""
+
+
+def _write_pin(folder: Path) -> None:
+    kitpin.write(
+        workspace_module.workspace_file(folder),
+        kitpin.Pin("cm-kit", __version__),
+        workspace_module.FORMATS,
+    )
+
+
+def _put_pin_back(folder: Path, made: Path) -> None:
+    """Put back the pin the backup copied, or remove the pin where the workspace had none."""
+    copied = workspace_module.workspace_file(made)
+    target = workspace_module.workspace_file(folder)
+    if copied.is_file():
+        shutil.copy2(copied, target)
+    else:
+        target.unlink(missing_ok=True)
+
+
+def _pin_change(folder: Path) -> tuple[str, str]:
+    """Return the version the upgrade pins, "" where the pin is this kit's, and the pin before.
+
+    Outcomes: the change; PinFault for a pin of another kit or of a later cm-kit; BadPin or a
+    format fault for a pin that cannot be read.
+    """
+    current = kitpin.read(workspace_module.workspace_file(folder), workspace_module.FORMATS)
+    if current is None:
+        return __version__, ""
+    if current.kit != "cm-kit":
+        raise PinFault(f"{folder} runs {current.kit}, not cm-kit, by its workspace.toml")
+    if kitpin.same_version(current.version, __version__):
+        return "", ""
+    if kitpin.version_key(current.version) > kitpin.version_key(__version__):
+        raise PinFault(
+            f"{folder} runs cm-kit {current.version}, later than this kit, {__version__}"
+        )
+    return __version__, current.version
 
 
 def upgrade_text(path: Path, result: Upgrade) -> str:
@@ -451,6 +513,8 @@ def upgrade_text(path: Path, result: Upgrade) -> str:
             lines.append(f"Would run migration {m.number}, {m.name}, which {does}")
         lines += [f"Would add table {t}" for t in result.tables]
         lines += [f"Would add column {c}" for c in result.columns]
+        if result.pin:
+            lines.append(f"Would pin cm-kit {result.pin} in workspace.toml{_from(result)}")
         lines.append("Dry run: nothing changed. Run cm workspace upgrade to make these changes")
         return "\n".join(lines)
     lines.append(f"Backed up to {result.backup}")
@@ -461,7 +525,13 @@ def upgrade_text(path: Path, result: Upgrade) -> str:
     lines += [f"Added table {t}" for t in result.tables]
     lines += [f"Added column {c}" for c in result.columns]
     lines.append(f"{name} is format {result.after}")
+    if result.pin:
+        lines.append(f"Pinned cm-kit {result.pin} in workspace.toml{_from(result)}")
     return "\n".join(lines)
+
+
+def _from(result: Upgrade) -> str:
+    return f", from {result.pin_from}" if result.pin_from else ""
 
 
 def rekey(db: sqlite3.Connection, name: str, keep: bool = False) -> bool:

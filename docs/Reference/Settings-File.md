@@ -18,7 +18,8 @@ The settings of the app and of each repository are kept in these files. The kit 
 | --- | --- | --- | --- |
 | `settings.toml` | The top of the settings repository, which the lead's workspace folder is a clone of | The configuration management group | The app's settings, which each repository shares, and the list of repositories |
 | `cm-repository.toml` | The top of each repository's integration branch | The repository's team | The repository's own lines and a policy for each kind of branch |
-| `cm-local.toml` | The lead's workspace folder, left out of the settings repository | The lead | The values true on the lead's computer alone: the clones, the manual's lines, and the warehouse certificate |
+| `cm-local.toml` | The lead's workspace folder, left out of the settings repository | The lead | The values true on the lead's computer alone, such as the clones and the wheel folder. Local File, below, lists them |
+| `workspace.toml` | The top of the settings repository, beside `settings.toml` | The kit, by `cm workspace upgrade` | The cm-kit version the workspace and the builds run. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md) |
 
 A `settings.toml` with a `repositories` section is the app's file. The kit then reads each listed repository's `cm-repository.toml` from that repository's integration branch on the server. It reads it the same way on the lead's computer and in a build. So a command needs the server, and the token the `work_tracking` section's `token_variable` line names. A build of any branch reads the file from the integration branch, whichever branch it builds.
 
@@ -34,6 +35,7 @@ A settings file opens with a format line, such as `format = 2`, above its first 
 | The app's `settings.toml` | 2 |
 | `cm-local.toml` | 1 |
 | `cm-repository.toml` | 1 |
+| `workspace.toml` | 1 |
 
 The kit writes the format line in the files `cm start` and `cm settings split` make. A file with no format line is read as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it.
 
@@ -156,9 +158,17 @@ kit-env = "<kit-env>"
 
 [warehouse]
 certificate = "<database-certificate>"
+
+[kit]
+wheels = "<wheel-folder>"
+
+[workspaces]
+<other-workspace> = "<other-workspace-folder>"
 ```
 
 The `clones` section gives each repository's clone, as the `clone` line of its table does. The `manual` section is the Manual Section. The `certificate` line is the Certificate Line of the Warehouse Section.
+
+The `wheels` line of the `kit` section is the wheel folder. The kit builds a workspace's environment from it, and `cm settings check` checks the installed wheels against it. The `workspaces` section names each other workspace folder of the lead's, under a short name. `cm settings check` reports the pin of each one. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 ### Package Sections
 

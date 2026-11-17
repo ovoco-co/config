@@ -39,6 +39,22 @@ cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone 
 
 Where the kit made the workspace folder, it shows `Made` and the folder. The folder is there already where First Filled Manual on [Kits](Kits.md) wrote your copy into it. The kit then shows `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md).
 
+### Workspace Pin
+
+The kit also writes `workspace.toml` in the workspace folder. It names the cm-kit version the workspace runs, its pin. Each later `cm` command in the folder runs that version. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md).
+
+Name the wheel folder in `cm-local.toml`, so the kit can build a workspace's environment from it. Name each other workspace folder of yours too, so `cm settings check` reports its pin. Open `cm-local.toml` in a text editor, add these lines at the end, and save it. `<other-workspace>` is a short name for another workspace folder, and `<other-workspace-folder>` is its folder. Leave out the `workspaces` section where you have one workspace folder.
+
+```toml
+[kit]
+wheels = "<wheel-folder>"
+
+[workspaces]
+<other-workspace> = "<other-workspace-folder>"
+```
+
+Write each folder with forward slashes, such as `C:/cm/kits/cm-wheels`. The file is the computer's own, and no repository has it.
+
 ### Repositories In The Settings File
 
 The settings file has a table for each repository under `code.repositories`, with the same lines for each. The `default` line names the default repository where there are two or more.
@@ -332,10 +348,10 @@ cd <workspace-folder>
 Copy-Item settings.toml output\settings-before-split.toml
 Copy-Item output\settings-split\settings.toml settings.toml -Force
 Copy-Item output\settings-split\cm-local.toml cm-local.toml -Force
-Set-Content -Path .gitignore -Encoding ascii -Value "/*`n!/settings.toml`n!/.gitignore"
+Set-Content -Path .gitignore -Encoding ascii -Value "/*`n!/settings.toml`n!/workspace.toml`n!/.gitignore"
 git init -b main
 git remote add origin <collection>/<project>/_git/<settings-repository>
-git add settings.toml .gitignore
+git add settings.toml workspace.toml .gitignore
 git commit -m "The app settings of the project's repositories"
 git push -u origin main
 git tag -a settings-1 -m "The first settings of the joined layout"
@@ -349,17 +365,17 @@ cd <workspace-folder>
 cp settings.toml output/settings-before-split.toml
 cp output/settings-split/settings.toml settings.toml
 cp output/settings-split/cm-local.toml cm-local.toml
-printf '/*\n!/settings.toml\n!/.gitignore\n' > .gitignore
+printf '/*\n!/settings.toml\n!/workspace.toml\n!/.gitignore\n' > .gitignore
 git init -b main
 git remote add origin <collection>/<project>/_git/<settings-repository>
-git add settings.toml .gitignore
+git add settings.toml workspace.toml .gitignore
 git commit -m "The app settings of the project's repositories"
 git push -u origin main
 git tag -a settings-1 -m "The first settings of the joined layout"
 git push origin settings-1
 ```
 
-Git shows `* [new branch] main -> main`, then `* [new tag] settings-1 -> settings-1`. The store, the output folder, and `cm-local.toml` stay in the folder and out of the repository.
+Git shows `* [new branch] main -> main`, then `* [new tag] settings-1 -> settings-1`. The repository has `workspace.toml`, so a build installs the cm-kit version the tag pins. The store, the output folder, the environments, and `cm-local.toml` stay in the folder and out of the repository.
 
 ### Settings Reviewer
 

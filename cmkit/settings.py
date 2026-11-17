@@ -1613,19 +1613,49 @@ def _settings_project(app: dict[str, Any], entries: dict[str, dict[str, Any]]) -
 
 
 def _local_placement(data: dict[str, Any]) -> None:
-    """Refuse a line of the local file outside its clones, manual, and certificate."""
+    """Refuse a line of the local file outside its own sections and lines."""
     for section, lines in data.items():
-        if section in ("clones", "manual"):
+        if section in ("clones", "manual", "workspaces"):
             continue
         keys = list(lines) if isinstance(lines, dict) else [""]
         for line in keys:
-            if (section, line) == ("warehouse", "certificate"):
+            if (section, line) in (("warehouse", "certificate"), ("kit", "wheels")):
                 continue
             if section in KNOWN:
                 raise BadSettingsFile(
                     f"{section}.{line} belongs in {SETTINGS_FILE}, not {LOCAL_FILE}"
                 )
             raise BadSettingsFile(f"{LOCAL_FILE} has no line {section}.{line}")
+
+
+def _read_local(folder: Path) -> dict[str, Any]:
+    """Return the local file's tables, checked for lines that belong elsewhere; {} with no file."""
+    path = workspace_module.local_file(folder)
+    if not path.is_file():
+        return {}
+    local = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "local")
+    _local_placement(local)
+    return local
+
+
+def local_kit(folder: Path) -> tuple[str, dict[str, str]]:
+    """Return the local file's wheel folder and the workspaces it names, each folder as text.
+
+    Outcomes: the folder, "" where it names none, and each named workspace's folder;
+    BadSettingsFile for a line that is not text or does not belong in the local file.
+    """
+    local = _read_local(folder)
+    kit = local.get("kit", {})
+    wheels = kit.get("wheels", "") if isinstance(kit, dict) else ""
+    if not isinstance(wheels, str):
+        raise BadSettingsFile(f"{LOCAL_FILE} kit.wheels has to be a folder's path")
+    named = local.get("workspaces", {})
+    if not isinstance(named, dict):
+        raise BadSettingsFile(f"{LOCAL_FILE} workspaces has to be a table of folders")
+    for name, value in named.items():
+        if not isinstance(value, str) or not value.strip():
+            raise BadSettingsFile(f"{LOCAL_FILE} workspaces.{name} has to be a folder's path")
+    return wheels.strip(), {str(n): str(v).strip() for n, v in named.items()}
 
 
 def repository_placement(name: str, data: dict[str, Any]) -> list[tuple[str, str]]:
@@ -1886,15 +1916,7 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
     _app_placement(app)
     entries = _entries(app)
     settings_repository, settings_branch, refuse = _settings_section(app)
-    local_path = workspace_module.local_file(folder)
-    local = (
-        _formatted(
-            _toml(local_path.read_bytes().decode("utf-8-sig"), local_path), str(local_path), "local"
-        )
-        if local_path.is_file()
-        else {}
-    )
-    _local_placement(local)
+    local = _read_local(folder)
     files: dict[str, dict[str, Any] | None] = {}
     policies: dict[str, dict[str, BranchPolicy]] = {}
     for name, entry in entries.items():

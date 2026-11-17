@@ -29,6 +29,7 @@ DECISIONS = frozenset(
 DECISION_NOTE = "a person's decision; no load brings it back"
 NOTES = {
     "cm-decisions.json": "the gate reads it into the store",
+    workspace_module.WORKSPACE_FILE: "the kit version the workspace runs",
 }
 STORE_FILES = {store.STORE_FILE + end for end in ("", "-journal", "-wal", "-shm")}
 QUESTION = "Empty these? Type yes to go on: "

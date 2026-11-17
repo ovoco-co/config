@@ -78,6 +78,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Parentless Bug | A Bug with no parent work item. It is a change in its own right |
 | Peer review report | The list of completed pull requests with whether another person approved each |
 | Personal access token | A secret text Azure DevOps Server issues to a person, which a program sends in place of a password. Its scopes limit what the program can do |
+| Pin | The cm-kit version a workspace runs, named in `workspace.toml` in the workspace folder. In the settings repository it is also the version the builds install |
 | Plugin | ATC's word for a part of ATC that reads one format of file or writes one report. The repository's `atc_config.yaml` lists the plugins the repository uses, each on a `plugin_id` line, and ATC's messages name them, as in `no plugins configured`. [ATC Configuration](ATC-Configuration.md) lists them |
 | Pointer file | The few lines of text Git Large File Storage leaves in a folder in place of a large file. [Server Connection](../Troubleshooting/Server-Connection.md) says more under Large Files |
 | Promotion | The customer's decision to promote a release. The lead records it with the name of the person who decided |
@@ -120,12 +121,13 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Unknown key | The key -1, of the row named `Unknown` in each dimension. A fact whose Name no dimension row has takes it, so the fact is kept |
 | Unverified | The test trace's state for a requirement that no test case names. `failing` is its state for a requirement with a test whose latest result is not a pass, and `verified` for one whose tests each passed |
 | Update | A change installed on a site system on top of its release |
-| Upgrade backup | The copy of the store and the settings files the kit makes in the workspace's `backups` folder before it changes the store's tables |
+| Upgrade backup | The copy of the store, the settings files, and `workspace.toml` the kit makes in the workspace's `backups` folder before it changes the store's tables |
 | Warehouse | The tables in SQL Server that your dashboards read, being the dimensions, the facts, and the load control table. Warehouse on [Reports](../User-Guide/Reports.md) says more |
 | Wheel | The file the kit is installed from. The wheel folder has it beside the wheels of the packages the kit installs with, which [Kits](../Installation/Kits.md) lists |
 | Work tracking server | Azure DevOps Server, where the team's work items, repositories, and pipelines are |
 | Work under a change | A Story, a Task, or a Bug whose parents lead up to a Feature. The Feature is its change |
 | Workspace folder | The folder with the settings file, the store, and the output folder. Record Store on [Records](../User-Guide/Records.md) says more |
+| Workspace environment | The folder `envs\cm-kit-<version>` in the workspace folder, a Python environment with the pinned cm-kit version installed from the wheel folder |
 | Workspace lock | The file `cm.lock` in the workspace folder. Each command takes it shared while it runs, and `cm workspace upgrade` takes it alone |
 
 ## Roles

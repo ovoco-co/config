@@ -252,7 +252,7 @@ mkdir -p <workspace-folder>/output && cp -r <backup-folder>/output/. <workspace-
 
 The commands print no line. Where the workspace's `settings.toml` was lost too, copy the backup's `settings.toml` the same way as `record.db`.
 
-The kit also copies the store into the workspace's `backups` folder before `cm workspace upgrade` changes it, and before a command adds tables or columns or runs a migration. Each copy is a folder named for its time, such as `backups\20261116-093005`, with `record.db` and the settings files. To put the store back as it was before an upgrade, copy that folder's `record.db` the same way. See Earlier Kit on [Upgrades](Upgrades.md).
+The kit also copies the store into the workspace's `backups` folder before `cm workspace upgrade` changes it, and before a command adds tables or columns or runs a migration. Each copy is a folder named for its time, such as `backups\20261116-093005`, with `record.db`, the settings files, and `workspace.toml`. To put the workspace back as it was before an upgrade, copy that folder's `record.db` and `workspace.toml` the same way. See Earlier Kit on [Upgrades](Upgrades.md).
 
 ### ATC Evidence Store
 

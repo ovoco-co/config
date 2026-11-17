@@ -31,7 +31,9 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 | `settings.toml` | You, with `cm record start`. You add the sections a later page gives. The kit reads it and leaves it unchanged |
 | `record.db` | The kit. This file is the store |
 | `cm.lock` | The kit. Each command opens it to hold the workspace lock. It stays empty. See Store Lock |
-| `backups` | The kit, before it changes the store's tables. A folder for each copy, named for its time, such as `backups\20261116-093005`, with `record.db` and the settings files. See Store Format |
+| `workspace.toml` | The kit, when it makes the store and on `cm workspace upgrade`. It names the cm-kit version the workspace runs. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md) |
+| `envs` | `cm workspace environment` and `cm workspace upgrade --kit`. A folder for each cm-kit version the workspace ran, such as `envs\cm-kit-0.12.0`, with that version installed |
+| `backups` | The kit, before it changes the store's tables. A folder for each copy, named for its time, such as `backups\20261116-093005`, with `record.db`, the settings files, and `workspace.toml`. See Store Format |
 | `output/reports` | Each load you run that wrote to the store. The load keeps its report here as a JSON file named for the loader and the time, such as `code-<time>.json`, where `<time>` is when the load ran. The file has the figures of the lines the load printed, in the form the load prints with `--json`. `cm pipeline collect` keeps its report here the same way, as `collect-<time>.json`. The scans load is the exception and keeps none, and the loads the gate runs put their reports in the gate's evidence file. A command whose page says it writes a CSV file writes the file here |
 | `output/transfers` | The transfer request. One manifest file for a transfer |
 | `output/cameo` | `cm record model`. The model files for a modeling tool |

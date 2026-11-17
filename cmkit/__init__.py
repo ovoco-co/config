@@ -1,3 +1,3 @@
 """cm-kit keeps the configuration management record from the systems developers already use."""
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"

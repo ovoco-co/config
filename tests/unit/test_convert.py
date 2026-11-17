@@ -86,7 +86,11 @@ def test_a_conversion_records_the_change_requests_and_writes_no_file(tmp_path: P
     assert first.converted == ["TST-0001", "TST-0002"]
     assert second.unchanged == ["TST-0001", "TST-0002"]
     assert [r[0] for r in rows(tmp_path)] == ["TST-0001", "TST-0002"]
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["record.db", "settings.toml"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "record.db",
+        "settings.toml",
+        "workspace.toml",
+    ]
 
 
 def test_the_report_has_a_line_for_each_list_and_none_for_files(tmp_path: Path) -> None:

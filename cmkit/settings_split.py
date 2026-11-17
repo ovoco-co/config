@@ -103,12 +103,13 @@ def _repositories(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return found
 
 
-def split(text: str, wanted: str | None = None) -> Split:
+def split(text: str, wanted: str | None = None, kept: dict[str, Any] | None = None) -> Split:
     """Return the app's file, the local file, and each repository's file a single file makes.
 
     Outcomes: the app's file with each repository's project, integration branch, and its
     lines inline, so a repository not yet moved keeps working; the local file with the clones,
-    the manual lines, and the certificate; one repository file each, with its lines and a draft
+    the manual lines, the certificate, and the wheel folder and workspaces of the local file
+    given; one repository file each, with its lines and a draft
     policy for its integration branch, its release branches, and its feature branches; the
     pull requests to make. SplitRefused for the app's file or a repository the file lacks.
     """
@@ -153,6 +154,9 @@ def split(text: str, wanted: str | None = None) -> Split:
         local["manual"] = manual
     if certificate:
         local["warehouse"] = {"certificate": certificate}
+    for section in ("kit", "workspaces"):
+        if isinstance((kept or {}).get(section), dict):
+            local[section] = dict((kept or {})[section])
     for section in [s for s, v in app.items() if isinstance(v, dict) and not v]:
         app.pop(section)
     default = code.get("default") or next(iter(tables))

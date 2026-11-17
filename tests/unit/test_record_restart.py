@@ -201,6 +201,7 @@ def test_the_list_keeps_the_person_files_and_not_sqlites(tmp_path: Path) -> None
         ("cm-decisions.json", "the gate reads it into the store"),
         ("installs.csv", ""),
         ("settings.toml", ""),
+        ("workspace.toml", "the kit version the workspace runs"),
     ]
 
 
@@ -331,6 +332,7 @@ def test_after_emptying_the_folder_holds_the_kept_entries_the_store_and_the_outp
         "output",
         "record.db",
         "settings.toml",
+        "workspace.toml",
     ]
 
 

@@ -203,7 +203,9 @@ Git Bash:
 cm --workspace <workspace-folder> settings check
 ```
 
-The kit shows `No fault: each repository's settings agree with the app's` and exits 0. Where it finds a fault, it shows a table with the columns `Repository`, `Fault`, `Line`, and `Detail`, and exits 1. The last line names the evidence file it wrote.
+The kit shows `No fault: each repository's settings agree with the app's` and exits 0. Where it finds a fault, it shows a table with the columns `Repository`, `Fault`, `Line`, and `Detail`, and exits 1. A table `Workspaces:` follows. It lists this workspace and each workspace the `workspaces` section of `cm-local.toml` names, with the cm-kit version it pins and whether its environment is built. The last line names the evidence file it wrote.
+
+The audit also checks the installed kit against the wheel folder the line `kit.wheels` in `cm-local.toml` names. It compares each file of each installed wheel with its copy in the folder by SHA-256. It checks the environment that runs the audit and the environment of each listed workspace. `pip` and `setuptools` come with Python's `venv` and are left out. In the table these faults name the wheel or the workspace in the `Repository` column.
 
 | Fault | Cause | Fix |
 | --- | --- | --- |
@@ -217,6 +219,12 @@ The kit shows `No fault: each repository's settings agree with the app's` and ex
 | `Empty group` | A reviewer group has no person in it, its nested groups counted, so a pull request it must approve waits | Add a person to the group |
 | `Ambiguous group` | A reviewer group's name matches groups in more than one project | Name the group in full in the app's file, as `[<project>]\<group>` |
 | `Changed pipeline` | A build ran another revision of its pipeline, or another compliance stage tag, than the build before it on the same branch | Read the pipeline's history on the server, and check that the change was approved |
+| `Not checked`, on the line `kit.wheels` | `cm-local.toml` names no wheel folder, or the folder it names is not there | Add the line `kit.wheels`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
+| `Changed wheel` | A file of an installed wheel differs from its copy in the wheel folder | Read the files the detail names, then build the environment again. See Pinned Kit on [Upgrades](Upgrades.md) |
+| `Not in wheel folder` | A package is installed that has no wheel of its name and version in the wheel folder | Uninstall it, or add its wheel to the folder by a change |
+| `No pin` | The workspace has no `workspace.toml`, so it runs whichever kit is typed | Run `cm workspace upgrade` in it |
+| `No environment` | The workspace pins a version whose environment is not built | Run `cm workspace environment` in it |
+| `Bad pin` | The workspace's `workspace.toml` cannot be read, or is of a later format | Read the detail, and correct the file |
 | `Earlier tag` | The repository's pipeline file names an earlier tag of the settings repository than the newest | Move its tag. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md) |
 
 A fault the team agreed to keep for a time is listed in the app's file, under `settings`, with its reason, its approval, and its end day. The audit then shows it as `expected` until that day. See Settings Section on [Settings File](../Reference/Settings-File.md).

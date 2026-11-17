@@ -35,9 +35,15 @@ With `--run`, it prints `Running:` and the command, then what that command print
 
 ## Workspace Upgrade
 
-`cm workspace upgrade` prints `Backed up to` and the backup folder, such as `<workspace-folder>\backups\20261116-093005`. A line for each migration it ran follows, such as `Ran migration 2, later keys`, with the count of keys it changed where it changed any. A line `Added table` or `Added column` follows for each table or column it added, and last `record.db is format` with the store's format. On a store at the latest format it prints `record.db is format`, the format, and `the latest; nothing to upgrade`.
+`cm workspace upgrade` prints `Backed up to` and the backup folder, such as `<workspace-folder>\backups\20261116-093005`. A line for each migration it ran follows, such as `Ran migration 2, later keys`, with the count of keys it changed where it changed any. A line `Added table` or `Added column` follows for each table or column it added, then `record.db is format` with the store's format. Where it changed the pin, the last line is `Pinned cm-kit`, the version, and `in workspace.toml`, then `from` and the version before where there was one. Where the store and the pin need no change, it prints `record.db is format`, the format, and `the latest; nothing to upgrade`.
 
-With `--dry-run` the first line is `record.db is format`, the store's format, then `cm-kit writes format` and the kit's. A line `Would run migration` follows for each migration, with its number, its name, and `which only adds` or `which changes tables`. A line `Would add table` or `Would add column` follows for each one, and the last line is `Dry run: nothing changed. Run cm workspace upgrade to make these changes`.
+With `--dry-run` the first line is `record.db is format`, the store's format, then `cm-kit writes format` and the kit's. A line `Would run migration` follows for each migration, with its number, its name, and `which only adds` or `which changes tables`. A line `Would add table` or `Would add column` follows for each one, and `Would pin cm-kit` for the pin. The last line is `Dry run: nothing changed. Run cm workspace upgrade to make these changes`.
+
+With `--kit`, a first line `Built`, the environment's folder, and `with cm-kit` and the version shows where the kit built the environment. The lines after it are that version's upgrade.
+
+## Workspace Environment
+
+`cm workspace environment` prints `Built`, the environment's folder, `with cm-kit`, the version, and `from` with the wheel folder. Where the environment was built before, the first line is the folder, then `is built with cm-kit` and the version. The next line is `Each installed wheel matches its copy in` and the wheel folder. Where a wheel differs, a line names it instead, with its version and `changed` and the files that differ, or `not in the folder`.
 
 ## Load Report
 
@@ -301,7 +307,7 @@ The server records a vote as a number.
 
 ## Settings Audit
 
-`cm settings check` shows `No fault: each repository's settings agree with the app's`, or a table with the columns `Repository`, `Fault`, `Line`, and `Detail`, a row for each fault. A fault the app's file lists reads its kind and `(expected)`. The last line is `Evidence:` and the path of the file it wrote. With `--json` it prints the faults and the exit code.
+`cm settings check` shows `No fault: each repository's settings agree with the app's`, or a table with the columns `Repository`, `Fault`, `Line`, and `Detail`, a row for each fault. A fault the app's file lists reads its kind and `(expected)`. A table `Workspaces:` follows, with the columns `Workspace`, `Folder`, `Kit`, and `Environment`. The last line is `Evidence:` and the path of the file it wrote. With `--json` it prints the faults and the exit code.
 
 ## Joined Settings
 
