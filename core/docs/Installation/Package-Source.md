@@ -1,8 +1,8 @@
 # Package Source
 
-Learn where the Python packages of the kits come from, and check that a wheel folder has what an install needs. A wheel folder is a folder of wheel files, the files Python installs a package from. The configuration management lead or the pipeline engineer reads this page before [Kits](Kits.md), and comes back to it when a folder lacks a package. Before Kits, read Wheel Folders and do Package Index. A wheel folder is absent until Kits builds it. Run the list, Dependencies, and Folder Check on a folder after its build.
+Learn where the kits' Python packages come from, and check that a wheel folder has what an install needs. A wheel folder is a folder of wheel files, the files Python installs a package from. The configuration management lead or the pipeline engineer reads this page before [Kits](Kits.md), and comes back to it when a folder lacks a package. After this page, you know which folder each install reads, and you can prove a folder is complete before an install or a transfer.
 
-The `Bash:` blocks are for Git Bash on Windows, where `py` starts Python.
+Before Kits, read Wheel Folders and do Package Index. A wheel folder is absent until Kits builds it. Do Dependencies and Folder Check on a folder after its build.
 
 ## Wheel Folders
 
@@ -30,7 +30,7 @@ Git Bash:
 ls <wheel-folder>
 ```
 
-The list has the kit's own wheel, such as `cm_kit-0.2.0-py3-none-any.whl`, and one wheel for each package the kit needs. A name that ends in `none-any.whl` installs on any computer. A name with `win_amd64` in it installs on 64-bit Windows alone. A name with a tag such as `cp314` in it installs with that Python version alone, here Python 3.14.
+The list has the kit's own wheel, such as `cm_kit-0.2.0-py3-none-any.whl`, and one wheel for each package the kit needs. A name that ends in `none-any.whl` installs on any computer. A name with `win_amd64` in it installs on 64-bit Windows alone. A name with a tag such as `cp314` in it installs with that Python version alone, which for `cp314` is Python 3.14.
 
 ## Package Index
 
@@ -52,7 +52,7 @@ Git Bash:
 py -m pip config list
 ```
 
-The command prints no line where no setting names an index. A line that starts `global.index-url` gives the index `pip` asks when a command names none. A line that starts `:env:.index-url` comes from the variable `PIP_INDEX_URL`, and `:env:.cert` from `PIP_CERT`.
+The command shows no line where no setting names an index. A line that starts `global.index-url` gives the index `pip` asks when a command names none. A line that starts `:env:.index-url` comes from the variable `PIP_INDEX_URL`, and `:env:.cert` from `PIP_CERT`.
 
 ## Dependencies
 
@@ -72,7 +72,7 @@ Git Bash:
 py -m pip download --only-binary=:all: --find-links <wheel-folder> --dest <wheel-folder> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
 ```
 
-The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit kit-core pyOpenSSL cryptography cffi pycparser python-tds`. The command prints `File was already downloaded` for a wheel the folder had. For CMDB-kit, give `<cmdb-wheel-folder>` and `cmdb_kit-<version>-py3-none-any.whl`. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
+The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit kit-core pyOpenSSL cryptography cffi pycparser python-tds`. The command shows `File was already downloaded` for a wheel the folder had. For CMDB-kit, give `<cmdb-wheel-folder>` and `cmdb_kit-<version>-py3-none-any.whl`. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
 
 ### Index Of Its Own
 
@@ -117,7 +117,7 @@ py -m pip install --dry-run --ignore-installed --no-index --find-links <cmdb-whe
 Each command's last line starts `Would install` and names the kit with each package it needs.
 
 ```text
-Would install cffi-2.1.1 cm-kit-0.2.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Would install cffi-2.1.1 cm-kit-0.12.5 cryptography-50.0.2 kit-core-0.5.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
 
 A folder that lacks a package ends with `No matching distribution found for` and the package's name. Download the package under Dependencies, and check again.
@@ -156,7 +156,7 @@ pyopenssl-26.4.0-py3-none-any.whl
 python_tds-1.17.1-py3-none-any.whl
 ```
 
-`py -m pip config list` printed no line. The download of Dependencies, given the four wheels by `cm_kit-*.whl`, stopped at once.
+`py -m pip config list` showed no line. The download of Dependencies, given the four wheels by `cm_kit-*.whl`, stopped at once.
 
 ```text
 ERROR: Cannot install cm-kit 0.1.0 (from C:\cm\kits\cm-wheels\cm_kit-0.1.0-py3-none-any.whl) and cm-kit 0.2.0 (from C:\cm\kits\cm-wheels\cm_kit-0.2.0-py3-none-any.whl) because these package versions have conflicting dependencies.
@@ -179,6 +179,13 @@ Folder Check ended with `Would install` for both folders, and the check at `--py
 ```text
 Would install cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 Would install cffi-2.1.1 cmdb-kit-0.3.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+```
+
+On Nov 17, 2026, with cm-kit 0.12.5 and CMDB-kit 0.3.5 in the folders, Folder Check in PowerShell named `kit-core` among cm-kit's packages.
+
+```text
+Would install cffi-2.1.1 cm-kit-0.12.5 cryptography-50.0.2 kit-core-0.5.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Would install cffi-2.1.1 cmdb-kit-0.3.5 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
 
 The same download and checks in Git Bash gave the same last lines.

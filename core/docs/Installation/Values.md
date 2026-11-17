@@ -1,10 +1,12 @@
 # Values
 
-Gather the values the Installation and Configuration pages ask for before you start, so no page stops while you wait for a person's answer. A command in this manual has placeholders in angle brackets for your own values. You type each value once, in a settings file, and the kit then writes a copy of the manual with the value in each command, ready to copy and paste. The configuration management lead does this first, in each domain, and asks each person the table names.
+Gather the values the Installation and Configuration pages ask for before you start, so no page waits on a person's answer. The configuration management lead does this first, on Alpha and on Bravo, and asks each person the table names. After this page, you have each value or the name of the person who owes it, and you know where each one goes.
+
+A command in this manual has placeholders in angle brackets, such as `<project>`, for your own values. You type each value once, in a settings file. The kit then writes a copy of the manual with your value in each command, ready to copy and paste. See [Filled Manuals](Filled-Manuals.md).
 
 ## Values From Other People
 
-The table has each value that stays the same from one run to the next, in the order the pages use them. The third column names the person who gives the value. Ask for each one now. A page whose value is still missing can wait, and the pages before it go on.
+The table lists the values that stay the same from one run to the next, in the order the pages use them. The third column names the person who gives the value, and the fourth names the first page that uses it. Ask for each one now. Where an answer is still missing, go on with the pages before the one that uses it.
 
 | Placeholder | Value | Given by | First used on |
 | --- | --- | --- | --- |
@@ -48,7 +50,7 @@ The table has each value that stays the same from one run to the next, in the or
 
 ## Folders
 
-A folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, needs no answer. The kit fills each one from the default folder layout, where every folder is under `C:\cm`. See Folder Layout on [Computer](Computer.md). Where you keep a folder elsewhere, give it a line in the `manual` section of the settings file. See Settings File Lines, below.
+A folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, needs no answer. The kit fills it from the default folder layout, with each folder under `C:\cm`. See Folder Layout on [Computer](Computer.md). Where you keep a folder elsewhere, give it a line in the `manual` section of the settings file. See Settings File Lines.
 
 ## Settings File Lines
 
@@ -60,7 +62,7 @@ A value reaches the filled manual from one of three places.
 | The `manual` section of the settings file | A value no other section has, and a folder you keep outside the default layout |
 | The terminal | A token or a password, which goes in no file. See [Tokens](Tokens.md). |
 
-These lines of the `manual` section hold the values that the Kits and Upgrades pages ask for on each install. Add them once [Workspaces](Workspaces.md) has made the settings file, under the `[manual]` line the kit wrote, with your value inside each pair of quotation marks. Missing Values on [Filled Manuals](Filled-Manuals.md) gives the other lines.
+The Kits and Upgrades pages ask for the values on these lines of the `manual` section. No other section of the settings file has them. Add the lines once [Workspaces](Workspaces.md) has made the settings file, under the `[manual]` line the kit wrote. Type your value inside each pair of quotation marks. For the other lines, see Missing Values on [Filled Manuals](Filled-Manuals.md).
 
 ```toml
 [manual]
@@ -75,11 +77,43 @@ Then fill the manual again. See [Filled Manuals](Filled-Manuals.md).
 
 ## Values For Each Run
 
-These placeholders stand for a value that differs each time, so they stay placeholders in the filled manual, and you type the value into the command: `<agent>`, `<agent-package>`, `<arrival-folder>`, `<artifact-folder>`, `<atc-package-folder>`, `<branch>`, `<classification>`, `<day>`, `<direction>`, `<email-address>`, `<file>`, `<id>`, `<items-folder>`, `<manifest-file>`, `<manifest-file-name>`, `<media>`, `<name>`, `<outcome>`, `<person>`, `<pipeline-file>`, `<plan-reference>`, `<pool-id>`, `<reason>`, `<reference>`, `<requester>`, `<requirement-file>`, `<reviewer>`, `<sha>`, `<sql-password>`, `<tag>`, `<token>`.
+These placeholders stand for a value that differs each time you run a command. They stay placeholders in the filled manual, and you type the value into the command. [Placeholders](../Reference/Placeholders.md) says what each one is.
+
+- `<agent>`.
+- `<agent-package>`.
+- `<arrival-folder>`.
+- `<artifact-folder>`.
+- `<atc-package-folder>`.
+- `<branch>`.
+- `<classification>`.
+- `<day>`.
+- `<direction>`.
+- `<email-address>`.
+- `<file>`.
+- `<id>`.
+- `<items-folder>`.
+- `<manifest-file>`.
+- `<manifest-file-name>`.
+- `<media>`.
+- `<name>`.
+- `<outcome>`.
+- `<person>`.
+- `<pipeline-file>`.
+- `<plan-reference>`.
+- `<pool-id>`.
+- `<reason>`.
+- `<reference>`.
+- `<requester>`.
+- `<requirement-file>`.
+- `<reviewer>`.
+- `<sha>`.
+- `<sql-password>`.
+- `<tag>`.
+- `<token>`.
 
 ## Command Path
 
-The commands `cm`, `cmdb`, `atc`, and `atc-lab` are on the path of a terminal once Command Path on [Kits](Kits.md) is done. Until then, a page gives each command by its full path.
+Once you do Command Path on [Kits](Kits.md), a terminal finds the kits' commands by name. These are `cm`, `cmdb`, `atc`, and `atc-lab`. Until then, a page gives each command by its full path.
 
 ## Examples
 

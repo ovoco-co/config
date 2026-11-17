@@ -1,6 +1,8 @@
 # Filled Manuals
 
-Write a copy of each kit's manual with your values in place of each placeholder, so each later command is copied and pasted as it stands. cm-kit's copy has the Installation, Configuration, and Maintenance parts, and cm-kit fills them from cm-kit's settings file, the CMDB-kit and ATC commands on those pages among them. CMDB-kit's copy has CMDB-kit's own record work. The configuration management lead does this after [Workspaces](Workspaces.md), and again after a later page adds a section to a settings file or a value changes. The fill needs no password. In the app's workspace, it reads the repositories' settings from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it needs no token and no server.
+Write a copy of the manual with your values in place of each placeholder, so you can copy and paste each later command as it stands. The configuration management lead does this after [Workspaces](Workspaces.md), and again after a later page adds a section to a settings file or a value changes. After this page, you follow the rest of the setup from the filled copy.
+
+cm-kit fills its copy from cm-kit's settings file. That copy has each part of the manual that cm-kit and `kit-core` keep, with the CMDB-kit and ATC commands on those pages. CMDB-kit fills a copy of its own pages from its own settings file. The fill needs no password. In the app's workspace, it reads the repositories' settings from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it needs no token and no server.
 
 A first copy of cm-kit's manual came from the default folder layout, before the workspace was started. See cm-kit on [Kits](Kits.md). The fill on this page replaces it with a copy that has the settings file's values.
 
@@ -31,7 +33,7 @@ docs-folder = "<kit-repository>\\docs"
 
 A wheel folder, an environment, or a workspace you keep outside the layout takes a line the same way. Its name is the folder's placeholder, such as `wheel-folder` or `cmdb-env`. Folder Layout on [Computer](Computer.md) has each one.
 
-Give a line too to each value [Kits](Kits.md) and [Upgrades](../Maintenance/Upgrades.md) take that is the same on each install, so their filled commands need no typing: the Python version ATC runs on, ATC's release and your build, and the additions' package name, as ATC's wheel folder names them.
+Give a line too to each value that [Kits](Kits.md) and [Upgrades](../Maintenance/Upgrades.md) take and that is the same on each install, so their filled commands need no typing. These are the Python version ATC runs on, ATC's release, your build, and the additions' package name, as ATC's wheel folder names them.
 
 ```toml
 python-version = "<python-version>"
@@ -76,7 +78,7 @@ Git Bash:
 cmdb --workspace <cmdb-workspace-folder> manual <cmdb-kit-folder>/docs
 ```
 
-The command prints the count of pages and of blocks it filled, then the `Values unused` line, the lines that name what it left, and last the folder it wrote, `output\manual` in CMDB-kit's workspace.
+The command shows the count of pages and of blocks it filled, then the `Values unused` line, the lines that name what it left, and last the folder it wrote, `output\manual` in CMDB-kit's workspace.
 
 ## Filled Copies
 

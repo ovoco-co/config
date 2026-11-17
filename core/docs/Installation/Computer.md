@@ -1,6 +1,6 @@
 # Computer
 
-Get a Windows computer ready for the kits and ATC. You install the programs the kits rely on, check that a terminal finds them, set up Git and PowerShell, make the folders the work goes in, and clone the kits and each repository. The configuration management lead does this once on each computer that runs the kits. On Alpha this is the first page. On Bravo it comes after the receiver copied and checked the files of the first transfer, since the installers are among them. See [Closed Network](Closed-Network.md). A developer does the programs, Git, and the repository's clone, and needs no kit. A build agent is set up on [Build Agent](../Configuration/Build-Agent.md).
+Get a Windows computer ready for the kits and ATC. The configuration management lead does this once on each computer that runs the kits. After this page, a terminal finds Python and Git, PowerShell runs the kits' scripts, and the folders and clones are in place. On Alpha this is the first page. On Bravo it comes after the receiver copied and checked the files of the first transfer, since the installers are among them. See [Closed Network](Closed-Network.md). A developer does the programs, Git, and the repository's clone, and needs no kit. A build agent is set up on [Build Agent](../Configuration/Build-Agent.md).
 
 ## Values
 
@@ -53,7 +53,7 @@ The manuals take these folders as the default. A folder placeholder that no line
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
 | `C:\cm\agent` | The build agent, on the computer that runs one. A short path, since a build makes deep folders under it | `<agent-folder>` |
 | `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
-| `C:\cm\dml` | The definitive media library, as Release Kinds on [Releases](../User-Guide/Releases.md) lays it out. CMDB-kit's settings file names it in its `library` section | `<dml-folder>` |
+| `C:\cm\dml` | The definitive media library, where each release's media is kept. CMDB-kit's settings file names it in its `library` section. See Release Kinds on [Releases](../User-Guide/Releases.md) | `<dml-folder>` |
 
 ## Program Install
 
@@ -61,7 +61,7 @@ The manuals take these folders as the default. A folder placeholder that no line
 
 Run the Python installer, then the Git for Windows installer. On Bravo, the installers are in the arrival folder of the first transfer. Close the terminals that were open and open a PowerShell window or a Git Bash window. A terminal that was open during an install does not find the programs.
 
-The Python installer installs for your account alone unless you choose Install for all users, and it needs no administrator for that. Its install shows in the list `py -0p` prints, with the folder it went to.
+The Python installer installs for your account alone unless you choose Install for all users, and it needs no administrator for that. `py -0p` then lists the install, with the folder it went to.
 
 An install for your account alone registers Python for your account alone. Another account, such as a service account, then finds no Python with `py`. Where the kits or the build agent run under a service account, install Python for all users. Select Customize installation, then select Install Python for all users under Advanced Options. The installer then asks for an administrator's approval. See Service Account on [Accounts](Accounts.md).
 
@@ -83,7 +83,7 @@ Git Bash:
 py --version
 ```
 
-The command prints `Python`, then the version, which has to be 3.12 or later.
+The command shows `Python`, then the version, which has to be 3.12 or later.
 
 ### Git
 
@@ -99,7 +99,7 @@ Git Bash:
 git --version
 ```
 
-The command prints `git version`, then the version, which ends in `.windows.` and a number.
+The command shows `git version`, then the version, which ends in `.windows.` and a number.
 
 ### Git Large File Storage
 
@@ -115,7 +115,7 @@ Git Bash:
 git lfs version
 ```
 
-The command prints a line that starts `git-lfs/`, then the version.
+The command shows a line that starts `git-lfs/`, then the version.
 
 ## Sign-In
 
@@ -133,7 +133,7 @@ Git Bash:
 git config --get credential.helper
 ```
 
-The command prints `manager`.
+The command shows `manager`.
 
 ## Git Identity
 
@@ -153,7 +153,7 @@ git config --global user.name "<name>"
 git config --global user.email "<email-address>"
 ```
 
-The commands print no line.
+The commands show no line.
 
 ## Execution Policy
 
@@ -173,9 +173,9 @@ Git Bash:
 powershell.exe -NoProfile -Command "Get-ExecutionPolicy"
 ```
 
-The command prints the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to Folders. With `Restricted` or `AllSigned` it refuses the script, and you allow your own scripts, as the rest of this section gives.
+The command shows the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to Folders. With `Restricted` or `AllSigned` it refuses the script. Allow your own scripts under Your Own Scripts.
 
-The policy in force comes from the first of five scopes that sets one. `Get-ExecutionPolicy -List` prints each scope with its policy. `MachinePolicy` and `UserPolicy` come from the company's group policy, `Process` lasts for one window, `CurrentUser` is your account's, and `LocalMachine` is the computer's. A scope higher in the list wins over a lower one.
+The policy in force comes from the first of five scopes that sets one. `Get-ExecutionPolicy -List` shows each scope with its policy. `MachinePolicy` and `UserPolicy` come from the company's group policy, `Process` lasts for one window, `CurrentUser` is your account's, and `LocalMachine` is the computer's. A scope higher in the list wins over a lower one.
 
 ### Your Own Scripts
 
@@ -193,7 +193,7 @@ Git Bash:
 powershell.exe -NoProfile -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned"
 ```
 
-The command prints no line, and `Get-ExecutionPolicy` then prints `RemoteSigned`. Where a scope above `CurrentUser` sets a policy, Windows saves your account's policy and still keeps the one above. It answers that your shell keeps its current effective execution policy, and names it. Then work in one of the ways under Execution Policy By Window.
+The command shows no line, and `Get-ExecutionPolicy` then shows `RemoteSigned`. Where a scope above `CurrentUser` sets a policy, Windows saves your account's policy and still keeps the one above. It answers that your shell keeps its current effective execution policy, and names it. Then work in one of the ways under Execution Policy By Window.
 
 ## Folders
 
@@ -211,7 +211,7 @@ Git Bash:
 mkdir -p /c/cm/kits /c/cm/env /c/cm/projects /c/cm/evidence <dml-folder>
 ```
 
-PowerShell lists the folders. Bash prints no line.
+PowerShell lists the folders. Bash shows no line.
 
 ## Clones
 
@@ -237,7 +237,7 @@ git clone <cmdb-kit-address> <cmdb-kit-folder>
 git clone <additions-address> <additions-clone>
 ```
 
-Git prints `Cloning into` and the folder for each.
+Git shows `Cloning into` and the folder for each.
 
 ### ATC Source
 
@@ -257,7 +257,7 @@ git clone <atc-mirror> <atc-source>
 git -C <atc-source> tag -l "v<atc-release>*"
 ```
 
-Git prints `Cloning into` and the folder, then the tag list names `v<atc-release>` and `v<atc-build>`. Where `v<atc-build>` is missing from the list, the address is not the one the README of your additions gives.
+Git shows `Cloning into` and the folder, then the tag list names `v<atc-release>` and `v<atc-build>`. Where `v<atc-build>` is missing from the list, the address is not the one the README of your additions gives.
 
 ATC keeps its pictures in Git Large File Storage, and a mirror can lack one. The clone then ends with `smudge filter lfs failed` and `Clone succeeded, but checkout failed`, and the folder has no files. The build needs no picture. Keep the pointer files and check the files out again.
 
@@ -279,7 +279,7 @@ git -C <atc-source> checkout -f HEAD
 git -C <atc-source> status
 ```
 
-The second command prints `Updated Git hooks.` and `Git LFS initialized.` The last prints `nothing to commit, working tree clean`.
+The second command shows `Updated Git hooks.` and `Git LFS initialized.` The last shows `nothing to commit, working tree clean`.
 
 Where you have a copy of ATC's source already, fetch the tags into it in place of the clone, then list them.
 
@@ -297,13 +297,13 @@ git -C <atc-source> fetch <atc-mirror> --tags
 git -C <atc-source> tag -l "v<atc-release>*"
 ```
 
-The fetch prints `[new tag]` and the tag for each tag your copy lacked, and the list names `v<atc-release>` and `v<atc-build>`.
+The fetch shows `[new tag]` and the tag for each tag your copy lacked, and the list names `v<atc-release>` and `v<atc-build>`.
 
 ### Repositories
 
 Do this on both networks.
 
-Clone each of the team's repositories, once for each, with its name in place of `<repository>`. `<projects-folder>` is the folder of the clones and the workspaces, `C:\cm\projects` in the default layout. The kit reads each, and the builds check each out. A clone is for the tasks that work in the repository's files on this computer: the delivery bundle is made from it, the decisions file is committed in it, and the developer's and the pipeline engineer's work is committed in it. The loads and the reports read the server and the workspace folder, and no clone.
+Clone each of the team's repositories, once for each, with its name in place of `<repository>`. `<projects-folder>` is the folder of the clones and the workspaces, `C:\cm\projects` in the default layout. The kit reads each, and the builds check each out. A clone is for the tasks that work in the repository's files on this computer. The delivery bundle is made from it. The decisions file, the developer's work, and the pipeline engineer's work are committed in it. The loads and the reports read the server and the workspace folder, and no clone.
 
 PowerShell:
 
@@ -317,7 +317,7 @@ Git Bash:
 git clone <collection>/<project>/_git/<repository> <projects-folder>/<repository>
 ```
 
-Git prints `Cloning into`, then the clone's folder, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also prints a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, and the clone keeps no token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+Git shows `Cloning into`, then the clone's folder, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also shows a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, and the clone keeps no token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
 Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout under Developer Work on [Development](../User-Guide/Development.md).
 
@@ -339,9 +339,9 @@ Git Bash:
 source <kit-env>/Scripts/activate
 ```
 
-The PowerShell command prints no line, and `<kit-env>\Scripts\Activate.ps1` then runs in that window. In Git Bash the prompt gains the environment's name in brackets.
+The PowerShell command shows no line, and `<kit-env>\Scripts\Activate.ps1` then runs in that window. In Git Bash the prompt gains the environment's name in brackets.
 
-The other way needs no script. Run a kit by its full path, such as `<kit-env>\Scripts\cm` in place of `cm`, or `<cmdb-env>\Scripts\cmdb` in place of `cmdb`. That file is a program, and the policy governs scripts alone. `<kit-env>\Scripts\cm --version` prints the kit's version in a window whose policy is `Restricted`.
+The other way needs no script. Run a kit by its full path, such as `<kit-env>\Scripts\cm` in place of `cm`, or `<cmdb-env>\Scripts\cmdb` in place of `cmdb`. That file is a program, and the policy governs scripts alone. `<kit-env>\Scripts\cm --version` shows the kit's version in a window whose policy is `Restricted`.
 
 ## Examples
 
@@ -357,7 +357,7 @@ Run as administrator, the same installer exited 0. `py -0p` then listed the all-
  -V:3.14 *        C:\Python314\python.exe
 ```
 
-The Git for Windows installer, run as administrator, exited 0. The folders and the clones were there already. The checks of each section then ran in a PowerShell window and in Git Bash, and the two windows printed the same lines.
+The Git for Windows installer, run as administrator, exited 0. The folders and the clones were there already. The checks of each section then ran in a PowerShell window and in Git Bash, and the two windows showed the same lines.
 
 ```text
 PS C:\cm> py --version
@@ -372,7 +372,7 @@ PS C:\cm> Get-ExecutionPolicy
 RemoteSigned
 ```
 
-`Get-ExecutionPolicy -List` showed `RemoteSigned` for `CurrentUser` and `Undefined` for the four other scopes. The command of Folders listed the five folders, which were there already, and changed none. Bash's `mkdir -p` printed no line. `git -C <atc-source> tag -l "v6.13.0*"` listed `v6.13.0`, `v6.13.0+local.1`, and `v6.13.0+local.2`.
+`Get-ExecutionPolicy -List` showed `RemoteSigned` for `CurrentUser` and `Undefined` for the four other scopes. The command of Folders listed the five folders, which were there already, and changed none. Bash's `mkdir -p` showed no line. `git -C <atc-source> tag -l "v6.13.0*"` listed `v6.13.0`, `v6.13.0+local.1`, and `v6.13.0+local.2`.
 
 The steps of Execution Policy By Window ran in a window started with `powershell.exe -ExecutionPolicy Restricted`, which sets the `Process` scope.
 
@@ -388,9 +388,9 @@ RemoteSigned
 
 `Activate.ps1` then ran, and `Get-Command cm` named `C:\cm\env\kit-env\Scripts\cm.exe`. In Git Bash, `source /c/cm/env/kit-env/Scripts/activate` set `VIRTUAL_ENV` to `/c/cm/env/kit-env`.
 
-The check of the repository's clone, in `C:\cm\projects\CM-System`, printed `On branch DevMaster` and `Your branch is behind 'origin/DevMaster' by 1 commit, and can be fast-forwarded.` In `C:\cm\projects\Route-Planner`, whose branch `Route-Planner-Dev` was checked out without a branch on the server to follow, it printed the branch and `nothing to commit, working tree clean`, with no line about the server. `git branch -u origin/Route-Planner-Dev` printed `branch 'Route-Planner-Dev' set up to track 'origin/Route-Planner-Dev'.`, and the check then printed `Your branch is behind 'origin/Route-Planner-Dev' by 1 commit, and can be fast-forwarded.`
+The check of the repository's clone, in `C:\cm\projects\CM-System`, showed `On branch DevMaster` and `Your branch is behind 'origin/DevMaster' by 1 commit, and can be fast-forwarded.` In `C:\cm\projects\Route-Planner`, whose branch `Route-Planner-Dev` was checked out without a branch on the server to follow, it showed the branch and `nothing to commit, working tree clean`, with no line about the server. `git branch -u origin/Route-Planner-Dev` showed `branch 'Route-Planner-Dev' set up to track 'origin/Route-Planner-Dev'.`, and the check then showed `Your branch is behind 'origin/Route-Planner-Dev' by 1 commit, and can be fast-forwarded.`
 
-Your Own Scripts ran from an account policy set to `Restricted`, in windows with no `Process` policy. The command printed no line and exited 0, and a window opened afterward printed `RemoteSigned`. The Bash block did the same in Git Bash. Run from a window whose `Process` scope was `Bypass`, the command saved the account's policy and exited 1 with the override message.
+Your Own Scripts ran from an account policy set to `Restricted`, in windows with no `Process` policy. The command showed no line and exited 0, and a window opened afterward showed `RemoteSigned`. The Bash block did the same in Git Bash. Run from a window whose `Process` scope was `Bypass`, the command saved the account's policy and exited 1 with the override message.
 
 ```text
 Set-ExecutionPolicy : Windows PowerShell updated your execution policy successfully, but the setting is overridden by
@@ -398,9 +398,9 @@ a policy defined at a more specific scope.  Due to the override, your shell will
 execution policy of Bypass. Type "Get-ExecutionPolicy -List" to view your execution policy settings.
 ```
 
-The two commands of Git Identity, given the name and address the account had, printed no line in PowerShell and in Git Bash. `git config --global --get user.name` and `git config --global --get user.email` then printed them, one line each.
+The two commands of Git Identity, given the name and address the account had, showed no line in PowerShell and in Git Bash. `git config --global --get user.name` and `git config --global --get user.email` then showed them, one line each.
 
-The clone commands of Kits, run where the clones were already, each stopped with `fatal: destination path` and the folder, then `already exists and is not an empty directory.` The fetch of ATC Source's tags from `<atc-mirror>` stopped in a window with no sign-in to that server. With `GCM_INTERACTIVE=never` set, Git printed `Cannot prompt because user interactivity has been disabled.` and `could not read Username`, and exited 128. The tag list of the copy then named `v6.13.0`, `v6.13.0+local.1`, and `v6.13.0+local.2`.
+The clone commands of Kits, run where the clones were already, each stopped with `fatal: destination path` and the folder, then `already exists and is not an empty directory.` The fetch of ATC Source's tags from `<atc-mirror>` stopped in a window with no sign-in to that server. With `GCM_INTERACTIVE=never` set, Git showed `Cannot prompt because user interactivity has been disabled.` and `could not read Username`, and exited 128. The tag list of the copy then named `v6.13.0`, `v6.13.0+local.1`, and `v6.13.0+local.2`.
 
 The clone of Repositories ran for a repository the computer had no clone of, in PowerShell.
 
@@ -419,7 +419,7 @@ Git asked for no password. The folder was deleted and the Bash block cloned it a
 
 ## Check
 
-Open a PowerShell window you have not used, and a Git Bash window. In each, `py --version`, `git --version`, and `git lfs version` print a version. `C:\cm` has the folders `kits`, `env`, `projects`, and `evidence`. On Alpha, `C:\cm\kits` has the clones of cm-kit, CMDB-kit, the additions, and ATC's source. This command in the repository's clone prints the branch you are on.
+Open a PowerShell window you have not used, and a Git Bash window. In each, `py --version`, `git --version`, and `git lfs version` show a version. `C:\cm` has the folders `kits`, `env`, `projects`, and `evidence`. On Alpha, `C:\cm\kits` has the clones of cm-kit, CMDB-kit, the additions, and ATC's source. This command in the repository's clone shows the branch you are on.
 
 PowerShell:
 
@@ -433,20 +433,20 @@ Git Bash:
 git -C <projects-folder>/<repository> status
 ```
 
-Git prints `On branch`, then the branch's name, then whether the clone is up to date with the server. A branch that follows no branch on the server gets no line about the server. Run `git branch -u origin/<branch>` in the clone, with the branch's name in place of `<branch>`, to make it follow the server's branch. Git prints `set up to track` and the server's branch.
+Git shows `On branch`, then the branch's name, then whether the clone is up to date with the server. A branch that follows no branch on the server gets no line about the server. Run `git branch -u origin/<branch>` in the clone, with the branch's name in place of `<branch>`, to make it follow the server's branch. Git shows `set up to track` and the server's branch.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `py is not recognized`, or `py: command not found` in Git Bash | Python is absent, was installed without the launcher, or the terminal was open during the install | Open a terminal after the install. Run the installer again and select the `py` launcher |
-| `py --version` prints a version before 3.12 | An earlier Python is the one the launcher starts | Install Python 3.12 or later. `py -0p` lists the versions the launcher finds |
+| `py --version` shows a version before 3.12 | An earlier Python is the one the launcher starts | Install Python 3.12 or later. `py -0p` lists the versions the launcher finds |
 | `Error 1310. Error writing to file:`, then `python314.dll` in the all-users Python's folder, and exit code 1603 | The computer has an all-users Python of that version, and the installer, run without administrator rights, updates it too. A program that runs from one of its environments also stops the install | Close the programs that run from that Python's environments, and run the installer as administrator |
 | `No installed Python found!`, from `py` run as another account, such as the build agent's service account | Python was installed for one account alone, so it is registered for that account alone | Install Python for all users. See Installers. On a build agent, see Python Registration on [Build Agent](../Configuration/Build-Agent.md) |
 | `git is not recognized` | Git is absent, or the terminal was open during the install | Open a terminal after the install |
 | The Git for Windows installer asks `Do you really want to downgrade`, or a silent run leaves the installed Git as it was | A later Git for Windows is installed | Keep the later version, or uninstall it from Settings, then Apps, and run the earlier installer |
 | `git: 'lfs' is not a git command` | Git Large File Storage is absent | Run the Git for Windows installer again with Git LFS selected |
-| `git config --get credential.helper` prints no line | Git has no credential helper, so it asks for a user name and password | Run `git config --global credential.helper manager` |
+| `git config --get credential.helper` shows no line | Git has no credential helper, so it asks for a user name and password | Run `git config --global credential.helper manager` |
 | `Activate.ps1 cannot be loaded because running scripts is disabled on this system` | The execution policy is `Restricted` | Set the policy for your account under Execution Policy, or use a way under Execution Policy By Window |
 | `Set-ExecutionPolicy` answers that the setting is overridden by a policy defined at a more specific scope, or that access is denied | A policy for the whole computer is set | Use a way under Execution Policy By Window |
 | The Bash blocks of a page fail in a window that `bash` opened from PowerShell | That `bash` is the Windows Subsystem for Linux, which is another computer as far as paths and programs go | Open Git Bash from the Start menu |

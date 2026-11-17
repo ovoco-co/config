@@ -44,7 +44,7 @@ def test_the_package_states_the_version_once_and_the_build_reads_it() -> None:
     assert "version" not in project["project"]
     assert project["project"]["dynamic"] == ["version"]
     assert project["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "cmkit.__version__"}
-    assert cmkit.__version__ == "0.12.5"
+    assert cmkit.__version__ == "0.12.6"
 
 
 def test_record_create_makes_the_store_and_exits_0(

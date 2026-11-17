@@ -1,6 +1,6 @@
 # Tokens
 
-Give the kits the credentials they sign in with. cm-kit signs in to Azure DevOps Server with a personal access token, a password the server makes for your account with the scopes you choose and a day it ends. CMDB-kit signs in to the CM database with Windows sign-in on Alpha, and on Bravo with a SQL login where the lab's SQL Server takes one. With either sign-in, a `certificate` line in a settings file has the kit encrypt the connection and check the SQL Server's certificate. See Server Certificate on [CM Database](../Configuration/CM-Database.md). The configuration management lead does this after [Accounts](Accounts.md), in each domain, on that domain's server. A token can do no more than the account that made it, and [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the server.
+Give the kits the credentials they sign in with. cm-kit signs in to Azure DevOps Server with a personal access token, a password the server makes for your account with the scopes you choose and a day it ends. CMDB-kit signs in to the CM database with Windows sign-in on Alpha, and on Bravo with a SQL login where the lab's SQL Server takes one. With either sign-in, a `certificate` line in a settings file has the kit encrypt the connection and check the SQL Server's certificate. See Server Certificate on [CM Database](../Configuration/CM-Database.md). The configuration management lead does this after [Accounts](Accounts.md), in each domain, on that domain's server. After this page, a terminal has the token and the password the kits read, and a check proves the server takes the token. A token can do no more than the account that made it, and [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the server.
 
 Make a token for one kind of work, with the scopes that work needs and no more, and set it in the terminal before that work. Server Project needs the widest token, and the loads and the reports the narrowest.
 
@@ -66,7 +66,7 @@ Git Bash:
 export <token-variable>=<token>
 ```
 
-The command prints no line. The variable lasts until you close the terminal.
+The command shows no line. The variable lasts until you close the terminal.
 
 ## Token Check
 
@@ -86,7 +86,7 @@ Git Bash:
 [ -n "$<token-variable>" ] && echo set
 ```
 
-PowerShell prints `True`, and Bash prints `set`.
+PowerShell shows `True`, and Bash shows `set`.
 
 ### Server
 
@@ -106,7 +106,7 @@ cd <workspace-folder>
 cm record fields Feature
 ```
 
-The kit prints a table with the headings `Field`, `Reference name`, and `Allowed values`, and a row for each field of the type. A token with only the Code scope is checked with `cm record load code --dry-run`, whose second line reads `Dry run: nothing written`.
+The kit shows a table with the headings `Field`, `Reference name`, and `Allowed values`, and a row for each field of the type. A token with only the Code scope is checked with `cm record load code --dry-run`, whose second line reads `Dry run: nothing written`.
 
 ## CMDB-kit Password
 
@@ -127,7 +127,7 @@ Git Bash:
 read -rs CMDB_PASSWORD && export CMDB_PASSWORD
 ```
 
-The command prints no line after the prompt. In PowerShell the first line reads the password without showing it, and the second puts its text in the variable. A mistyped password shows when a command signs in. `cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Set the variable again.
+The command shows no line after the prompt. In PowerShell the first line reads the password without showing it, and the second puts its text in the variable. A mistyped password shows when a command signs in. `cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Set the variable again.
 
 Where CMDB-kit's settings file has a `rebuild_user` line, a backup and a rebuild sign in as that login, so set its password too, in `CMDB_REBUILD_PASSWORD` unless a `rebuild_password_variable` line names another.
 
@@ -144,7 +144,7 @@ Git Bash:
 read -rs CMDB_REBUILD_PASSWORD && export CMDB_REBUILD_PASSWORD
 ```
 
-The command prints no line after the prompt.
+The command shows no line after the prompt.
 
 ## Token For Your Account
 
@@ -164,7 +164,7 @@ Git Bash:
 [ -n "$<token-variable>" ] && echo set
 ```
 
-In a window opened after you set the variable, PowerShell prints `True`, and Bash prints `set`.
+In a window opened after you set the variable, PowerShell shows `True`, and Bash shows `set`.
 
 ## Examples
 
@@ -172,7 +172,7 @@ On the development computer, the server's Personal Access Tokens page listed the
 
 ![The Personal Access Tokens page under User settings, with New Token above a list of tokens and their scopes, status, organization, and expiry](../../src/setup/examples/screenshots/personal-access-tokens-page.png)
 
-The token checks ran in the system's workspace, `C:\cm\projects\cm-workspace`, with the token in `CM_TOKEN`. PowerShell printed `True` and Git Bash printed `set`.
+The token checks ran in the system's workspace, `C:\cm\projects\cm-workspace`, with the token in `CM_TOKEN`. PowerShell showed `True` and Git Bash showed `set`.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm record fields Feature
@@ -186,7 +186,7 @@ Dry run: nothing written
 ...
 ```
 
-With the variable removed from the window, `Test-Path Env:CM_TOKEN` printed `False`, and `cm record fields Feature` printed `Environment variable CM_TOKEN is not set` and exited 2.
+With the variable removed from the window, `Test-Path Env:CM_TOKEN` showed `False`, and `cm record fields Feature` showed `Environment variable CM_TOKEN is not set` and exited 2.
 
 The system's CMDB-kit workspace signs in with the SQL login `cmdbkit`. With a wrong value in `CMDB_PASSWORD`, and then with none, `cmdb tables check` exited 2.
 
@@ -201,7 +201,7 @@ A token was made under New Token for each row of Scopes, signed in to the server
 
 ![The Success dialog after Create, with the token's name, the box with its text hidden in this picture, a copy button, and the warning that the server will not show it again](../../src/setup/examples/screenshots/new-token-created-dialog.png)
 
-Each row's commands passed with its token. For the policy rows and the pipeline row, the table first gave too few scopes. `cm pipeline policies` and `cm pipeline policies --write` with Code and Build alone printed `refused the credential (401)` and exited 2. With Identity (Read) added, each read its rows. `cm pipeline create` with Code (Read) and Build (Read and execute) alone printed the same, and with Agent Pools (Read) added it read the pipeline, its trigger, and its pool. The table gives the scopes that passed. The rows for a release ran in the workspace of the project `Proto`. With Build (Read) alone, `cm release sbom Release-8.1.0-ER-B13 --dry-run` read the build's bill of materials. With Code (Read) alone, `cm release design-audit Release-8.1.0-ER-B10 --database Planner` read one added column and exited 0.
+Each row's commands passed with its token. For the policy rows and the pipeline row, the table first gave too few scopes. `cm pipeline policies` and `cm pipeline policies --write` with Code and Build alone showed `refused the credential (401)` and exited 2. With Identity (Read) added, each read its rows. `cm pipeline create` with Code (Read) and Build (Read and execute) alone showed the same, and with Agent Pools (Read) added it read the pipeline, its trigger, and its pool. The table gives the scopes that passed. The rows for a release ran in the workspace of the project `Proto`. With Build (Read) alone, `cm release sbom Release-8.1.0-ER-B13 --dry-run` read the build's bill of materials. With Code (Read) alone, `cm release design-audit Release-8.1.0-ER-B10 --database Planner` read one added column and exited 0.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm record load people
@@ -212,15 +212,15 @@ Changed: 0
 No longer on the server: 0
 ```
 
-The calendar of Custom defined offers no day before today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it printed `http://172.25.224.1/DefaultCollection refused the credential (401)` and exited 2.
+The calendar of Custom defined offers no day before today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it showed `http://172.25.224.1/DefaultCollection refused the credential (401)` and exited 2.
 
-The prompts of CMDB-kit Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash showed no prompt and no characters. With the right passwords, `cmdb tables check` printed `CM: ready` and exited 0. With a mistyped password, it printed the `Login failed` line above and exited 2.
+The prompts of CMDB-kit Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash showed no prompt and no characters. With the right passwords, `cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
 
-For Token For Your Account, a token with Work Items (Read) and Code (Read) was set as `CM_TOKEN` in the Environment Variables dialog, under User variables. The New User Variable dialog had the boxes Variable name and Variable value. The window that was open before printed `False`. A window opened afterward from the desktop printed `True` in PowerShell and `set` in Git Bash, and `cm record fields Feature` printed the fields. The variable was then deleted and each token made for the run revoked.
+For Token For Your Account, a token with Work Items (Read) and Code (Read) was set as `CM_TOKEN` in the Environment Variables dialog, under User variables. The New User Variable dialog had the boxes Variable name and Variable value. The window that was open before showed `False`. A window opened afterward from the desktop showed `True` in PowerShell and `set` in Git Bash, and `cm record fields Feature` showed the fields. The variable was then deleted and each token made for the run revoked.
 
 ## Check
 
-The token check prints the Feature type's fields, and each variable check prints `True` or `set`. On Bravo, `cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and prints the database's name and whether its tables are ready.
+The token check shows the Feature type's fields, and each variable check shows `True` or `set`. On Bravo, `cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and shows the database's name and whether its tables are ready.
 
 ## Troubleshooting
 

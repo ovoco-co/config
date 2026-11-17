@@ -396,15 +396,16 @@ OUTLINE = "Outline.md"
 
 
 def folders(docs: Path, others: Sequence[Path] = ()) -> list[Path]:
-    """Return the folders of the manual's pages: the docs folder, kit-core's beside it, others.
+    """Return the folders of the manual's pages: the docs folder, the module folders, others.
 
-    Outcomes: the docs folder; then `core/docs` beside it where the kit repository has one;
-    then each other folder given, such as CMDB-kit's or atcv1's pages.
+    Outcomes: the docs folder; then `core/docs` and `platform/docs` beside it, each where the
+    kit repository has it; then each other folder given, such as CMDB-kit's or atcv1's pages.
     """
     found = [docs]
-    core = docs.parent / "core" / "docs"
-    if core.is_dir():
-        found.append(core)
+    for module in ("core", "platform"):
+        folder = docs.parent / module / "docs"
+        if folder.is_dir():
+            found.append(folder)
     return [*found, *others]
 
 
@@ -428,8 +429,12 @@ def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path]
     Outcomes: the copy, from the docs folder, kit-core's folder beside it, and each other folder
     given, with the default repository's values, and a whole copy for each other repository the
     settings file lists, under the copy's repositories folder. Refused for a folder that is no
-    manual, for the filled copy given as the docs folder, and for a page two folders share.
+    manual, for the filled copy given as the docs folder, for another kit's folder that is not
+    there, and for a page two folders share.
     """
+    for other in others:
+        if not other.is_dir():
+            raise Refused(f"No folder {other}; give the other kit's docs folder")
     roots = folders(docs, others)
     if not any((root / HOME).is_file() for root in roots):
         raise Refused(f"{docs} has no {HOME}; give the kit's docs folder")

@@ -334,7 +334,7 @@ def test_the_dml_folder_fills_from_the_default_layout(tmp_path: Path) -> None:
 
 
 def test_each_default_folder_matches_the_folder_layout_table() -> None:
-    page = Path(__file__).parents[2] / "docs" / "Installation" / "Computer.md"
+    page = Path(__file__).parents[2] / "core" / "docs" / "Installation" / "Computer.md"
     rows = {}
     for line in page.read_text().splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
@@ -474,6 +474,18 @@ def test_the_pages_of_kit_core_beside_the_docs_folder_are_filled_too(tmp_path: P
     assert not (out / "Outline.md").exists()
 
 
+def test_the_pages_of_the_platform_module_beside_the_docs_folder_are_filled_too(
+    tmp_path: Path,
+) -> None:
+    repository = tmp_path / "repository"
+    root = docs(repository)
+    platform = repository / "platform" / "docs" / "Configuration"
+    platform.mkdir(parents=True)
+    (platform / "Platform.md").write_text("# Platform\n\nThe platform section.\n")
+    report = manual.build(workspace(tmp_path), root)
+    assert (report.folder / "Configuration" / "Platform.md").read_text().startswith("# Platform")
+
+
 def test_a_folder_given_with_the_other_kits_pages_is_filled_too(tmp_path: Path) -> None:
     root = docs(tmp_path / "docs")
     other = tmp_path / "cmdb-kit-docs" / "User-Guide" / "CMDB-kit"
@@ -481,6 +493,14 @@ def test_a_folder_given_with_the_other_kits_pages_is_filled_too(tmp_path: Path) 
     (other / "Records.md").write_text("# Records\n")
     report = manual.build(workspace(tmp_path), root, [tmp_path / "cmdb-kit-docs"])
     assert (report.folder / "User-Guide" / "CMDB-kit" / "Records.md").is_file()
+
+
+def test_a_folder_given_with_the_other_kits_pages_that_is_not_there_is_refused(
+    tmp_path: Path,
+) -> None:
+    root = docs(tmp_path / "docs")
+    with pytest.raises(manual.Refused, match="No folder .*missing-docs; give the other kit's docs"):
+        manual.build(workspace(tmp_path), root, [tmp_path / "missing-docs"])
 
 
 def test_one_page_path_in_two_folders_is_refused(tmp_path: Path) -> None:

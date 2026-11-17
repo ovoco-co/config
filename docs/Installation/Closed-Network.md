@@ -50,7 +50,7 @@ In a browser, download the Python installer for Windows at Bravo's Python versio
 
 ### Kit Wheel Folders And Manuals
 
-Copy cm-kit's and CMDB-kit's wheel folders, which [Kits](Kits.md) built, and each kit's `docs` folder, which is its manual. Bravo installs the kits from the wheel folders, and fills the manuals from the `docs` folders. Then download into each copy the packages the kits install with, at Bravo's Python version. The kits' own wheels end in `none-any.whl` and install at any Python version. One of the packages, `cffi`, has a wheel for each Python version. Where Bravo's version is Alpha's, the copies have the wheels already, and the download prints `File was already downloaded` for each.
+Copy cm-kit's and CMDB-kit's wheel folders, which [Kits](Kits.md) built, and the folders of each kit's manual. cm-kit's manual is in two folders, `docs` and `core\docs`, the pages of `kit-core`. Bravo installs the kits from the wheel folders, and fills the manuals from the `docs` folders. Then download into each copy the packages the kits install with, at Bravo's Python version. The kits' own wheels end in `none-any.whl` and install at any Python version. One of the packages, `cffi`, has a wheel for each Python version. Where Bravo's version is Alpha's, the copies have the wheels already, and the download prints `File was already downloaded` for each.
 
 PowerShell:
 
@@ -58,6 +58,7 @@ PowerShell:
 Copy-Item -Recurse <wheel-folder> <items-folder>\cm-wheels
 Copy-Item -Recurse <cmdb-wheel-folder> <items-folder>\cmdb-wheels
 Copy-Item -Recurse <kit-repository>\docs <items-folder>\cm-kit-docs
+Copy-Item -Recurse <kit-repository>\core\docs <items-folder>\cm-kit-core-docs
 Copy-Item -Recurse <cmdb-kit-folder>\docs <items-folder>\cmdb-kit-docs
 py -m pip download -d <items-folder>\cm-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
 py -m pip download -d <items-folder>\cmdb-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
@@ -69,6 +70,7 @@ Git Bash:
 cp -r <wheel-folder> <items-folder>/cm-wheels
 cp -r <cmdb-wheel-folder> <items-folder>/cmdb-wheels
 cp -r <kit-repository>/docs <items-folder>/cm-kit-docs
+cp -r <kit-repository>/core/docs <items-folder>/cm-kit-core-docs
 cp -r <cmdb-kit-folder>/docs <items-folder>/cmdb-kit-docs
 py -m pip download -d <items-folder>/cm-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
 py -m pip download -d <items-folder>/cmdb-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
@@ -226,7 +228,7 @@ Copy the contents of `<items-folder>` and the manifest file to the media, and th
 
 Do this on Bravo.
 
-On Bravo, copy the files from the media into `<arrival-folder>`, such as `C:\cm\arrival\first`, keeping their folders, and put the manifest file in that folder too. `<arrival-folder>` then has the folders `installers`, `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, `cmdb-kit-docs`, `agent`, and `sbom`, and the manifest.
+On Bravo, copy the files from the media into `<arrival-folder>`, such as `C:\cm\arrival\first`, keeping their folders, and put the manifest file in that folder too. `<arrival-folder>` then has the folders `installers`, `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, `cm-kit-core-docs`, `cmdb-kit-docs`, `agent`, and `sbom`, and the manifest.
 
 ### Manifest Hash Check
 

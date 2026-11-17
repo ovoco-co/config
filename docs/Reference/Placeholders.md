@@ -131,6 +131,16 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<name>` | A person's name. After `--by` it is the person who decided the thing or made the record. After `--received-by` or `--authorized-by` it is the person that option names. In a message of the link step, it is a branch's name. In a message about a package, it is the module's name | You |
 | `<package>` | The name of a package that adds a module to `cm`, such as `cm-kit-platform`. In a message of `cm`, the package the message is about | The package's maintainer |
 | `<package-wheel-folder>` | The folder of a package's wheel | The package's maintainer |
+| `<platform-records-folder>` | The folder of the platform's CMDB-kit records, such as the data folder of a clone of the platform repository | The platform maintainer |
+| `<platform-baseline>` | A platform baseline's Name | `cm platform list` |
+| `<platform-repository>` | The platform repository's name on the server | The configuration management lead |
+| `<data-folder>` | The folder of the platform's records, from the top of the platform repository | The platform maintainer |
+| `<fielded-system>` | The Name of the fielded platform's System record | The platform maintainer |
+| `<lab-system>` | The Name of the lab's System record | The platform maintainer |
+| `<program-ccb>` | The program office's change board, which approves a Class I change | The configuration management lead |
+| `<chief-engineer>` | The program office's chief engineer, who concurs with a Class II change | The configuration management lead |
+| `<issm>` | The lab's information system security manager | The platform maintainer |
+| `<isso>` | The lab's information system security officer | The platform maintainer |
 | `<range>` | The cm-kit versions a package works with, as `>=0.9.1,<1.0` | The package |
 | `<services-file>` | The path of the CSV file with the shared services | CMDB-kit's exchange, through the configuration management lead |
 | `<service>` | The name of a shared service | The command's output, or a message of the kit |
@@ -245,6 +255,7 @@ The kit prints these in its output. Where the table says so, you type the value 
 
 | Placeholder | Value |
 | --- | --- |
+| `<line>` | The name of a line of a settings file section, which the message names |
 | `<version>` | The kit's version, or in a message about a package, the package's version |
 | `<core-version>` | The version of `kit-core`, the core the kits share, in the name of its wheel |
 | `<n>` | A format number, in a message about a file's format line |

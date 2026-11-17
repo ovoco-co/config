@@ -28,6 +28,8 @@ def _assembled() -> Path:
 
 DOCS = _assembled()
 PAGES = sorted(DOCS.rglob("*.md"))
+PLATFORM_DOCS = SOURCE.parent / "platform" / "docs"
+PLATFORM_PAGES = {DOCS / p.relative_to(PLATFORM_DOCS) for p in PLATFORM_DOCS.rglob("*.md")}
 HOME = DOCS / "Manual.md"
 PARTS = (
     "Introduction",
@@ -222,6 +224,8 @@ def test_every_cm_command_in_a_command_block_is_one_the_kit_has() -> None:
     parser = cli._parser()
     unknown: list[str] = []
     for page in PAGES:
+        if page in PLATFORM_PAGES:
+            continue
         for language, _, lines in blocks(page):
             if language not in LABEL:
                 continue

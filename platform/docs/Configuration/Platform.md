@@ -1,6 +1,6 @@
-# Configuration
+# Platform
 
-Give the package the two Systems and the authorities in the app's settings file, and the folder of the platform's records in the platform repository's own file. The configuration management lead writes the app's section. The platform team writes the repository's section, through its own pull request.
+Give the platform module the two Systems and the authorities in the app's settings file, and the folder of the platform's records in the platform repository's own file. The configuration management lead writes the app's section. The platform team writes the repository's section, through its own pull request. After this page, `cm platform list` and `cm platform show` read the platform's baselines. See [Platform Baselines](../User-Guide/Platform/Platform-Baselines.md).
 
 ## Platform Section
 
@@ -29,7 +29,7 @@ isso = "<isso>"
 
 ## Repository Section
 
-The platform repository is one of the app's repositories. Add it to the app's `repositories` section, with its project and its integration branch, by the settings repository's pull request. See Repositories In The Settings File on [Workspaces](../../docs/Installation/Workspaces.md).
+The platform repository is one of the app's repositories. Add it to the app's `repositories` section, with its project and its integration branch, by the settings repository's pull request. See Repositories In The Settings File on [Workspaces](../Installation/Workspaces.md).
 
 ```toml
 [repositories.<platform-repository>]
@@ -37,7 +37,7 @@ project = "<project>"
 integration_branch = "<integration-branch>"
 ```
 
-The platform team then writes the repository's own `cm-repository.toml` at the top of its integration branch, through its own pull request. It needs the folder of the platform's CMDB-kit records, relative to the top of the repository, and a policy for the integration branch and for the feature branches, as each repository's file has. See Repository File on [Repositories](../../docs/Configuration/Repositories.md).
+The platform team then writes the repository's own `cm-repository.toml` at the top of its integration branch, through its own pull request. It needs the folder of the platform's CMDB-kit records, relative to the top of the repository, and a policy for the integration branch and for the feature branches, as each repository's file has. See Repository File on [Repositories](Repositories.md).
 
 ```toml
 [platform]
@@ -73,4 +73,4 @@ retires = "When its pull request completes."
 | `cm-repository.toml of <repository>: platform.data_folder has to be relative to the top of the repository` | The data folder is written from the drive or the root | Write it from the top of the repository, such as `cmdb` |
 | `cm-repository.toml of <platform-repository> has no policy for its integration branch` | The repository's file lacks the integration branch's policy | Add the `branch_policies` table. See Repository Section |
 | `cm-repository.toml of <platform-repository> has no policy for its feature branches` | The repository's file lacks the feature branches' policy | Add it. See Repository Section |
-| `Settings file has no section platform` | The package is not installed where `cm` runs | Install it. See Package Install on [Installation](Installation.md) |
+| `Settings file has no section platform` | The package is not installed where `cm` runs | Install it. See Platform Module on [Kits](../Installation/Kits.md) |

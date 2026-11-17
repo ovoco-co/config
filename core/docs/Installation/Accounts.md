@@ -1,6 +1,6 @@
 # Accounts
 
-Name the accounts the kits sign in through, and choose how each kit signs in to SQL Server. The kits sign in to two servers. On Azure DevOps Server, a command signs in with the token of the person who runs it, which [Tokens](Tokens.md) makes. On SQL Server, a kit signs in one of two ways, with the Windows account it runs as or with a SQL login and its password, and each domain uses the way its server takes. The configuration management lead does this once for each domain, after [Filled Manuals](Filled-Manuals.md), with the site's account administrators and the DBA group.
+Name the accounts the kits sign in through, and choose how each kit signs in to SQL Server. The kits sign in to two servers. On Azure DevOps Server, a command signs in with the token of the person who runs it, which [Tokens](Tokens.md) makes. On SQL Server, a kit signs in one of two ways, with the Windows account it runs as or with a SQL login and its password, and each domain uses the way its server takes. The configuration management lead does this once for each domain, after [Filled Manuals](Filled-Manuals.md), with the site's account administrators and the DBA group. After this page, each kit's settings file says how it signs in to SQL Server, and each account that runs a kit has a login there.
 
 ## Service Account
 
@@ -20,7 +20,7 @@ Each kit signs in to SQL Server one of two ways. The settings file of each kit s
 
 | Way | Signs in as | Password | Use it where |
 | --- | --- | --- | --- |
-| Windows sign-in | The Windows account the kit runs as: your own in your terminal, and the service account in a build or a scheduled check | None | The server knows the domain's Windows accounts, as Alpha's does |
+| Windows sign-in | The Windows account the kit runs as. That is your own account in your terminal, and the service account in a build or a scheduled check | None | The server knows the domain's Windows accounts, as Alpha's does |
 | SQL login | A login that SQL Server itself keeps, `<sql-user>` | In a variable of the terminal, and in no file | The server takes SQL logins, as a lab's server on Bravo can |
 
 cm-kit states the sign-in in the `warehouse` section of its settings file, which [CM Database](../Configuration/CM-Database.md) adds under Warehouse Settings. CMDB-kit states it in the `database` section of its own settings file, which [Workspaces](Workspaces.md) writes under CMDB-kit Workspace. Give both kits the same way on one domain.
@@ -45,7 +45,7 @@ name = "<cm-database>"
 authentication = "windows"
 ```
 
-The DBA group gives a login on the server, and a user in the CM database, to each Windows account that runs a kit: yours, each other person's who runs the kits, and the service account.
+The DBA group gives a login on the server, and a user in the CM database, to each Windows account that runs a kit. These are your account, the account of each other person who runs the kits, and the service account.
 
 ### SQL Login
 
@@ -111,7 +111,7 @@ cmdb --workspace <cmdb-workspace-folder> tables check
 cm warehouse tables check
 ```
 
-Each command prints the database's name. It then prints `ready`, or the statements the database lacks where the tables are not built yet. The statements start with `lacks:` or `describes otherwise:`. Either answer shows the kit signed in. A sign-in that fails prints `Cannot reach`, the database, and the server.
+Each command shows the database's name. It then shows `ready`, or the statements the database lacks where the tables are not built yet. The statements start with `lacks:` or `describes otherwise:`. Either answer shows the kit signed in. A sign-in that fails shows `Cannot reach`, the database, and the server.
 
 ## Examples
 
@@ -134,17 +134,17 @@ PS C:\cm\projects\cm-workspace> cm warehouse tables check
 CM: ready
 ```
 
-With `CM_WAREHOUSE_PASSWORD` removed from the window, `cm warehouse tables check` printed `Cannot reach CM on localhost:1433: CM_WAREHOUSE_PASSWORD is not set` and exited 2. Git Bash printed the same lines.
+With `CM_WAREHOUSE_PASSWORD` removed from the window, `cm warehouse tables check` showed `Cannot reach CM on localhost:1433: CM_WAREHOUSE_PASSWORD is not set` and exited 2. Git Bash showed the same lines.
 
 Windows sign-in ran on a second CM database, `CM_TEST`, with the account that was signed in to Windows. Its cm-kit `warehouse` section and its CMDB-kit `database` section each had `authentication = "windows"` and no `user` line. With neither password variable set, `cmdb tables check` and `cm warehouse tables check` each showed `CM_TEST: ready` and exited 0, in PowerShell and in Git Bash.
 
-That SQL Server had a certificate signed by an authority made on the development computer, which stood in for the company's. A `certificate` line in each section named that authority's file, and the server line named the server as the certificate's subject does. Each check printed `ready`. With the file of another authority, each check exited 2.
+That SQL Server had a certificate signed by an authority made on the development computer, which stood in for the company's. A `certificate` line in each section named that authority's file, and the server line named the server as the certificate's subject does. Each check showed `ready`. With the file of another authority, each check exited 2.
 
 ```text
 Cannot reach CM_TEST on <sql-server>:1433: [('SSL routines', '', 'certificate verify failed')]. Check that <database-certificate> is the certificate of the authority that signed the server's certificate, and that the server line, <sql-server>, is the name on the server's certificate
 ```
 
-With a file that was not there, CMDB-kit printed `No certificate file:` and the path. cm-kit printed the same after `Cannot reach CM_TEST on <sql-server>:1433:`. With the right file and `localhost` on the server line, each check exited 2 with `'X509' object has no attribute 'get_extension'` in the message.
+With a file that was not there, CMDB-kit showed `No certificate file:` and the path. cm-kit showed the same after `Cannot reach CM_TEST on <sql-server>:1433:`. With the right file and `localhost` on the server line, each check exited 2 with `'X509' object has no attribute 'get_extension'` in the message.
 
 ## Troubleshooting
 

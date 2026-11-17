@@ -1,6 +1,7 @@
 """The platform package: its module, its settings sections, and its list and show of baselines."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -199,3 +200,26 @@ def test_show_refuses_a_baseline_of_no_platform_kind(
     run = ["--workspace", str(folder), "platform", "show", "Product 6.0", "--from", str(data)]
     assert cli.main(run) == 2
     assert "Product 6.0 is no platform baseline" in capsys.readouterr().err
+
+
+def test_each_cm_command_on_the_module_s_pages_is_one_cm_has_with_the_module() -> None:
+    parser = cli._parser()
+    unknown: list[str] = []
+    fence = re.compile(r"^\s*```(\w*)\s*$")
+    for page in sorted((PACKAGE_ROOT / "docs").rglob("*.md")):
+        language = None
+        for line in page.read_text().splitlines():
+            found = fence.match(line)
+            if found:
+                language = None if language is not None else found.group(1)
+                continue
+            if language not in ("powershell", "bash") or not line.strip().startswith("cm "):
+                continue
+            command = re.split(r"\s[|>]\s", line.strip())[0]
+            argv = [re.sub(r"<[^>]+>", "1", word) for word in command.split()[1:]]
+            try:
+                parser.parse_args(argv)
+            except SystemExit as stop:
+                if stop.code not in (0, None):
+                    unknown.append(f"{page.name}: {line.strip()}")
+    assert unknown == []

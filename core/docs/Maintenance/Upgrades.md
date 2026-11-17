@@ -549,14 +549,15 @@ Run `cm settings check` again. It shows no row with `Earlier tag`.
 
 ## Bravo
 
-Move the wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
+Move the wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, `cm-kit-core-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
 
-Where the additions changed, do ATC Pipeline for Bravo's repositories first. In Later Additions, type the `atc-wheels` folder of the arrival folder in place of `<additions-clone>\dist`. Then copy the wheel folders into place. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). Copy the contents of each manual's folder into its `docs` folder.
+Where the additions changed, do ATC Pipeline for Bravo's repositories first. In Later Additions, type the `atc-wheels` folder of the arrival folder in place of `<additions-clone>\dist`. Then copy the wheel folders into place. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). Copy the contents of each manual folder into the folder it came from on Alpha.
 
 PowerShell:
 
 ```powershell
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs\* <kit-repository>\docs
+Copy-Item -Recurse -Force <arrival-folder>\cm-kit-core-docs\* <kit-repository>\core\docs
 Copy-Item -Recurse -Force <arrival-folder>\cmdb-kit-docs\* <cmdb-kit-folder>\docs
 ```
 
@@ -564,10 +565,11 @@ Git Bash:
 
 ```bash
 cp -r <arrival-folder>/cm-kit-docs/. <kit-repository>/docs
+cp -r <arrival-folder>/cm-kit-core-docs/. <kit-repository>/core/docs
 cp -r <arrival-folder>/cmdb-kit-docs/. <cmdb-kit-folder>/docs
 ```
 
-The commands show no line, and each `docs` folder has `Manual.md` at its top. Then do the install commands of System Install with Bravo's folders, and Workspace Upgrade in each of Bravo's workspace folders. Do CM Tables where the model changed, and Settings Tag with Bravo's settings repository.
+The commands show no line. `<kit-repository>\core\docs` and `<cmdb-kit-folder>\docs` each have `Manual.md` at their top. Then do the install commands of System Install with Bravo's folders, and Workspace Upgrade in each of Bravo's workspace folders. Do CM Tables where the model changed, and Settings Tag with Bravo's settings repository.
 
 ## Earlier Kit
 
@@ -673,4 +675,4 @@ Route-Planner moved to the tag the same way, and the builds of both integration 
 | `couldn't find remote ref HEAD`, from the fetch of ATC's tags | `<atc-mirror>` is a bundle file or a repository with no `HEAD` | Run `git -C <atc-source> fetch <atc-mirror> "refs/tags/*:refs/tags/*"` |
 | `fatal: could not read Username for`, then the remote's address and `terminal prompts disabled` | The clone's `origin` asks for a sign-in the terminal cannot give | Pull from a remote your account reads with no sign-in, and name that remote and its branch after `pull` |
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
-| A folder named `cm-kit-docs` or `cmdb-kit-docs` inside `docs` on Bravo | The manual's folder was copied in place of its contents | Delete that folder, and copy the contents. See Bravo |
+| A folder named `cm-kit-docs`, `cm-kit-core-docs`, or `cmdb-kit-docs` inside a `docs` folder on Bravo | The manual's folder was copied in place of its contents | Delete that folder, and copy the contents. See Bravo |

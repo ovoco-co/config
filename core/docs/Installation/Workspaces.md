@@ -1,6 +1,6 @@
 # Workspaces
 
-Make each kit's workspace folder and write its settings file, then open a terminal for the work in both. A workspace folder is the folder a kit reads its settings file from and writes its records in. cm-kit's workspace has its settings file and its store, `record.db`. CMDB-kit's workspace has its settings file, its copy of the model, and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
+Make each kit's workspace folder and write its settings file, then open a terminal for the work in both. A workspace folder is the folder a kit reads its settings file from and writes its records in. cm-kit's workspace has its settings file and its store, `record.db`. CMDB-kit's workspace has its settings file, its copy of the model, and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, each kit finds its workspace folder and settings file, and the next step of the setup. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
 
 ## Values
 
@@ -171,7 +171,7 @@ Git Bash:
 cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
 ```
 
-The command prints `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. Where it wrote lines into the `manual` section, they follow. Then comes each list it kept with its count of values, then a line that starts `Kept`, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists and no other record, and `AGENTS.md`, the rules Codex reads.
+The command shows `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. Where it wrote lines into the `manual` section, they follow. Then comes each list it kept with its count of values, then a line that starts `Kept`, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists and no other record, and `AGENTS.md`, the rules Codex reads.
 
 Then turn on Windows sign-in. Open `<cmdb-workspace-folder>\settings.toml` and add `authentication = "windows"` under `[database]`, with no `user` line. The section then reads like this.
 
@@ -200,7 +200,7 @@ Git Bash:
 cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
 ```
 
-The command prints what it prints on Alpha. A settings file with a SQL login needs no `authentication` line.
+The command shows the same lines as on Alpha. A settings file with a SQL login needs no `authentication` line.
 
 ### Port
 
@@ -224,7 +224,7 @@ Git Bash:
 cmdb --workspace <cmdb-workspace-folder> tables plan
 ```
 
-The command prints the database's name with the count of its tables and link tables in `cm`, and exits 0.
+The command shows the database's name with the count of its tables and link tables in `cm`, and exits 0.
 
 ### One Terminal For Both Workspaces
 
@@ -264,7 +264,7 @@ cmdb tables plan
 cmdb tables check
 ```
 
-`tables plan` prints the database's name with the count of its tables and link tables in `cm`. `tables check` prints the database's name and `ready` once [CM Database](../Configuration/CM-Database.md) has built the tables, and otherwise what the database lacks.
+`tables plan` shows the database's name with the count of its tables and link tables in `cm`. `tables check` shows the database's name and `ready` once [CM Database](../Configuration/CM-Database.md) has built the tables, and otherwise what the database lacks.
 
 ## New Terminal
 
@@ -282,7 +282,7 @@ Git Bash:
 export PATH="<kit-env>/Scripts:<cmdb-env>/Scripts:<atc-env>/Scripts:$PATH"
 ```
 
-The command prints no line.
+The command shows no line.
 
 Set the token for the work at hand. See Token on [Tokens](Tokens.md). On Bravo, where CMDB-kit signs in with a SQL login, set its password. See CMDB-kit Password on Tokens. A token set for your account needs no command.
 
@@ -659,7 +659,7 @@ Not seen from this folder: Deployment Gate; Developer Computers; ATC Files For A
 Other work in the store: Transfers 3, Warehouse, Map rows 18, Component lists 4
 ```
 
-`cm record resume --run` showed `Running: cm status changes`, then the report and the file it wrote, and exited 0. The next listing named `cm status approved`. `cmdb resume` showed two `Done:` lines and `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`, then `Walk that section of the manual`. With `--run` it added `This step is not one cmdb command; walk Record Collection, Schema Fit, under Site Paperwork`, and exited 2. Git Bash printed the same lines.
+`cm record resume --run` showed `Running: cm status changes`, then the report and the file it wrote, and exited 0. The next listing named `cm status approved`. `cmdb resume` showed two `Done:` lines and `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`, then `Walk that section of the manual`. With `--run` it added `This step is not one cmdb command; walk Record Collection, Schema Fit, under Site Paperwork`, and exited 2. Git Bash showed the same lines.
 
 ### Fresh Folders
 
@@ -681,7 +681,7 @@ Wrote settings.toml
   manual.clone-folder: C:\cm\projects\Proto
 ```
 
-Then came `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and the command that fills the manual. The same command again printed `is already started; nothing changed` and exited 0. With `--repository Proto=DevMaster --name Proto` added, the kit refused, named each value that differed, and exited 2.
+Then came `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and the command that fills the manual. The same command again showed `is already started; nothing changed` and exited 0. With `--repository Proto=DevMaster --name Proto` added, the kit refused, named each value that differed, and exited 2.
 
 ```text
 settings.toml differs from the values given; nothing changed
@@ -689,9 +689,9 @@ workspace.name: the file has proto-workspace, start was given Proto
 code.integration_branch: the file has main, start was given DevMaster
 ```
 
-In Git Bash, in a new empty folder, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it printed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
+In Git Bash, in a new empty folder, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it showed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
 
-CMDB-kit's start in PowerShell, with no `--user`, printed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` printed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built from an earlier copy of the model, so the check listed the table descriptions it lacks.
+CMDB-kit's start in PowerShell, with no `--user`, showed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` showed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built from an earlier copy of the model, so the check listed the table descriptions it lacks.
 
 ```text
 CM:
@@ -699,13 +699,13 @@ CM:
   ...
 ```
 
-In Git Bash, in an empty folder, the start with `--user cmdbkit` wrote `user: cmdbkit, given`, and asked for no password. Run again, it printed `is already started; the folder is left as it was` and exited 0. With `--network south` it printed `differs from the values given`, then `workspace.network: "north" in the folder, "south" given`, and exited 2.
+In Git Bash, in an empty folder, the start with `--user cmdbkit` wrote `user: cmdbkit, given`, and asked for no password. Run again, it showed `is already started; the folder is left as it was` and exited 0. With `--network south` it showed `differs from the values given`, then `workspace.network: "north" in the folder, "south" given`, and exited 2.
 
 ## Check
 
-Run each start command again. cm-kit prints the folder and `is already started; nothing changed`. CMDB-kit prints `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
+Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. CMDB-kit shows `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
 
-`cm record status` prints its table, `cmdb tables plan` prints the database's name, and both `resume` commands name a next page or print that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
+`cm record status` shows its table, `cmdb tables plan` shows the database's name, and both `resume` commands name a next page or print that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
 
 Each listing's `Next:` line names the page after the one you did. Once each page is done, cm-kit's last line reads `Each step of the walk is done`, or `Each step of the walk is done, with findings open` where a row reads `findings`, and CMDB-kit's reads `Every step is done`.
 
@@ -737,7 +737,7 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a number with no quotation marks |
 | `No settings file: <path>` | A later command runs in another folder | Go to the workspace folder, or name it with `--workspace` |
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
-| `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each new terminal | In PowerShell, `$env:CMDB_WORKSPACE` prints the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
+| `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each new terminal | In PowerShell, `$env:CMDB_WORKSPACE` shows the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
 | `Environment variable CM_TOKEN is not set` | The terminal has no token | Set the token. See Tokens. |
 | `CMDB_PASSWORD is not set`, from `cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See CMDB-kit Password on Tokens. |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
