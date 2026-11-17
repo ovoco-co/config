@@ -43,7 +43,7 @@ With `--kit`, a first line `Built`, the environment's folder, and `with cm-kit` 
 
 ## Workspace Environment
 
-`cm workspace environment` prints `Built`, the environment's folder, `with cm-kit`, the version, and `from` with the wheel folder. Where the environment was built before, the first line is the folder, then `is built with cm-kit` and the version. The next line is `Each installed wheel matches its copy in` and the wheel folder. Where a wheel differs, a line names it instead, with its version and `changed` and the files that differ, or `not in the folder`.
+`cm workspace environment` prints `Built`, the environment's folder, `with cm-kit` and the version, each module package it installed beside the kit, and `from` with the wheel folder. Where the environment was built before, the first line is the folder, then `is built with cm-kit` and the version. The next line is `Each installed wheel matches its copy in` and the wheel folder. Where a wheel differs, a line names it instead, with its version and `changed` and the files that differ, or `not in the folder`.
 
 ## Load Report
 

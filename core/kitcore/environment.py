@@ -4,7 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from importlib.metadata import Distribution, distributions
 from pathlib import Path
 
@@ -30,8 +30,10 @@ def _tail(error: subprocess.CalledProcessError) -> str:
     return text[-1] if text else f"exit {error.returncode}"
 
 
-def build(env: Path, wheels: Path, requirement: str, python: str = sys.executable) -> None:
-    """Build an environment and install a requirement into it from a wheel folder alone.
+def build(
+    env: Path, wheels: Path, requirement: str | Sequence[str], python: str = sys.executable
+) -> None:
+    """Build an environment and install requirements into it from a wheel folder alone.
 
     Outcomes: the environment built; BuildFailed where the environment cannot be made or the
     requirement cannot be installed, with the folder removed.
@@ -52,15 +54,19 @@ def build(env: Path, wheels: Path, requirement: str, python: str = sys.executabl
         "--no-index",
         "--find-links",
         str(wheels),
-        requirement,
+        *([requirement] if isinstance(requirement, str) else requirement),
     ]
     try:
         subprocess.run(install, check=True, capture_output=True, text=True)
     except subprocess.CalledProcessError as error:
         shutil.rmtree(env, ignore_errors=True)
         raise BuildFailed(
-            f"{requirement} could not be installed from {wheels}: {_tail(error)}"
+            f"{_named(requirement)} could not be installed from {wheels}: {_tail(error)}"
         ) from error
+
+
+def _named(requirement: str | Sequence[str]) -> str:
+    return requirement if isinstance(requirement, str) else ", ".join(requirement)
 
 
 def run(program: Path, arguments: list[str], variables: Mapping[str, str]) -> int:

@@ -150,20 +150,21 @@ def test_the_environment_needs_a_wheel_folder(
     assert "kit.wheels" in err and "--wheels" in err
 
 
-def _built(monkeypatch: pytest.MonkeyPatch, calls: list[tuple[Path, Path, str]]) -> None:
-    def build(env: Path, wheels: Path, requirement: str) -> None:
+def _built(monkeypatch: pytest.MonkeyPatch, calls: list[tuple[Path, Path, object]]) -> None:
+    def build(env: Path, wheels: Path, requirement: object) -> None:
         calls.append((env, wheels, requirement))
         pin_module.program(env).parent.mkdir(parents=True)
         pin_module.program(env).write_text("")
 
     monkeypatch.setattr(kitenv, "build", build)
     monkeypatch.setattr(pin_module, "_findings", lambda wheels, envs: [])
+    monkeypatch.setattr(pin_module, "module_packages", lambda: [])
 
 
 def test_the_environment_is_built_from_the_wheel_folder(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls: list[tuple[Path, Path, str]] = []
+    calls: list[tuple[Path, Path, object]] = []
     _built(monkeypatch, calls)
     pinned(tmp_path, OTHER)
     wheels = tmp_path / "wheels"
@@ -171,7 +172,7 @@ def test_the_environment_is_built_from_the_wheel_folder(
     code, out, _ = run(tmp_path, capsys, "workspace", "environment", "--wheels", str(wheels))
     assert code == 0
     env = pin_module.environment_of(tmp_path, OTHER)
-    assert calls == [(env, wheels, f"cm-kit=={OTHER}")]
+    assert calls == [(env, wheels, [f"cm-kit=={OTHER}"])]
     assert f"Built {env} with cm-kit {OTHER} from {wheels}" in out
     code, out, _ = run(tmp_path, capsys, "workspace", "environment", "--wheels", str(wheels))
     assert len(calls) == 1
@@ -181,7 +182,7 @@ def test_the_environment_is_built_from_the_wheel_folder(
 def test_the_wheel_folder_comes_from_the_local_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls: list[tuple[Path, Path, str]] = []
+    calls: list[tuple[Path, Path, object]] = []
     _built(monkeypatch, calls)
     pinned(tmp_path, OTHER)
     wheels = tmp_path / "wheels"
@@ -265,7 +266,7 @@ def test_upgrade_refuses_a_pin_of_another_kit(
 def test_upgrade_to_a_kit_runs_that_versions_upgrade(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls: list[tuple[Path, Path, str]] = []
+    calls: list[tuple[Path, Path, object]] = []
     store.create(tmp_path)
     wheels = tmp_path / "wheels"
     wheels.mkdir()
@@ -290,7 +291,7 @@ def test_upgrade_to_a_kit_runs_that_versions_upgrade(
 def test_upgrade_to_a_kit_builds_its_environment_first(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls: list[tuple[Path, Path, str]] = []
+    calls: list[tuple[Path, Path, object]] = []
     _built(monkeypatch, calls)
     store.create(tmp_path)
     wheels = tmp_path / "wheels"
@@ -298,7 +299,7 @@ def test_upgrade_to_a_kit_builds_its_environment_first(
     code, out, _ = run(
         tmp_path, capsys, "workspace", "upgrade", "--kit", OTHER, "--wheels", str(wheels)
     )
-    assert calls == [(pin_module.environment_of(tmp_path, OTHER), wheels, f"cm-kit=={OTHER}")]
+    assert calls == [(pin_module.environment_of(tmp_path, OTHER), wheels, [f"cm-kit=={OTHER}"])]
     assert f"Built {pin_module.environment_of(tmp_path, OTHER)}" in out
 
 
@@ -505,8 +506,9 @@ def test_the_check_names_a_pin_it_cannot_read(tmp_path: Path) -> None:
 def test_a_build_that_fails_stops_the_environment_command(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def fail(env: Path, wheels: Path, requirement: str) -> None:
-        raise kitenv.BuildFailed(f"{requirement} could not be installed from {wheels}: none")
+    def fail(env: Path, wheels: Path, requirement: list[str]) -> None:
+        named = ", ".join(requirement)
+        raise kitenv.BuildFailed(f"{named} could not be installed from {wheels}: none")
 
     monkeypatch.setattr(kitenv, "build", fail)
     pinned(tmp_path, OTHER)
@@ -628,3 +630,31 @@ def test_the_check_names_a_workspace_of_another_kit(tmp_path: Path) -> None:
     (listed,) = pin_module.listed(tmp_path, {})
     assert [f.kind for f in pin_module.faults(tmp_path, [], [listed])] == ["Bad pin"]
     assert "runs cmdb-kit, not cm-kit" in listed.problem
+
+
+def test_the_environment_takes_the_modules_installed_beside_the_kit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[Path, Path, object]] = []
+
+    def build(env: Path, wheels: Path, requirements: object) -> None:
+        calls.append((env, wheels, requirements))
+        pin_module.program(env).parent.mkdir(parents=True)
+        pin_module.program(env).write_text("")
+
+    monkeypatch.setattr(kitenv, "build", build)
+    monkeypatch.setattr(pin_module, "_findings", lambda wheels, envs: [])
+    monkeypatch.setattr(pin_module, "module_packages", lambda: ["cm-kit-platform"])
+    pinned(tmp_path, OTHER)
+    code, out, _ = run(tmp_path, capsys, "workspace", "environment", "--wheels", str(tmp_path))
+    assert code == 0
+    assert calls[0][2] == [f"cm-kit=={OTHER}", "cm-kit-platform"]
+    assert "with cm-kit 0.99.0, cm-kit-platform from" in out
+
+
+def test_the_module_packages_are_those_cm_loads(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cmkit import extensions
+
+    module = extensions.Module("platform", "", "cm-kit-platform", "0.1.0", object())
+    monkeypatch.setattr(extensions, "load", lambda: [module])
+    assert pin_module.module_packages() == ["cm-kit-platform"]

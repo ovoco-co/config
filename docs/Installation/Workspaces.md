@@ -79,7 +79,7 @@ Git Bash:
 cm --workspace <workspace-folder> workspace environment
 ```
 
-The kit shows `Built`, the environment's folder, and the version. Then it shows `Each installed wheel matches its copy in` and the wheel folder. Build it again after a new clone of the workspace or a restore. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
+The kit installs the pinned cm-kit version and each module package installed beside the kit you typed, such as `cm-kit-platform`. It shows `Built`, the environment's folder, the version, and each module package. Then it shows `Each installed wheel matches its copy in` and the wheel folder. Build it again after a new clone of the workspace or a restore. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
 
 ### Repositories In The Settings File
 

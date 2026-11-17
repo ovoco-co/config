@@ -143,12 +143,21 @@ def _finding_lines(findings: list[kitwheels.Finding], wheels: Path) -> list[str]
     ]
 
 
+def module_packages() -> list[str]:
+    """Return the package of each module cm loads beside the kit, such as cm-kit-platform."""
+    from cmkit import extensions
+
+    return sorted({module.package for module in extensions.load()})
+
+
 def _build(env: Path, wheels: Path, version: str) -> str:
+    modules = module_packages()
     try:
-        kitenv.build(env, wheels, f"{KIT}=={version}")
+        kitenv.build(env, wheels, [f"{KIT}=={version}", *modules])
     except kitenv.BuildFailed as error:
         raise Failure(str(error)) from error
-    return f"Built {env} with {KIT} {version} from {wheels}"
+    named = ", ".join([f"{KIT} {version}", *modules])
+    return f"Built {env} with {named} from {wheels}"
 
 
 def _pin_or_failure(folder: Path) -> kitpin.Pin | None:

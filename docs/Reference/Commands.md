@@ -321,7 +321,7 @@ It returns these exit codes.
 
 ### `cm workspace environment`
 
-It builds the environment of the version the workspace pins. The environment is the folder `envs\cm-kit-<version>` in the workspace folder. The kit makes it with Python's `venv` and installs that cm-kit version into it from the wheel folder alone. Where the environment is built, it leaves it as it is. Then it checks each installed wheel against its copy in the wheel folder. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
+It builds the environment of the version the workspace pins. The environment is the folder `envs\cm-kit-<version>` in the workspace folder. The kit makes it with Python's `venv` and installs that cm-kit version into it from the wheel folder alone, with each module package installed beside the kit you typed, such as `cm-kit-platform`. Where the environment is built, it leaves it as it is. Then it checks each installed wheel against its copy in the wheel folder. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 It returns these exit codes.
 

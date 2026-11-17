@@ -83,3 +83,15 @@ def test_a_built_environment_lists_what_it_installed(
     environment.build(env, wheels, "demo-kit")
     names = {d.metadata["Name"] for d in environment.installed(env)}
     assert "demo-kit" in names
+
+
+def test_an_environment_installs_each_requirement_given(
+    tmp_path: Path, make_wheel: Callable[..., Path]
+) -> None:
+    wheels = tmp_path / "wheels"
+    make_wheel(wheels, "demo-kit", "1.0.0")
+    make_wheel(wheels, "demo-module", "2.0.0")
+    env = tmp_path / "env"
+    environment.build(env, wheels, ["demo-kit==1.0.0", "demo-module"])
+    names = {d.metadata["Name"] for d in environment.installed(env)}
+    assert {"demo-kit", "demo-module"} <= names
