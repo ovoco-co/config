@@ -822,7 +822,7 @@ INFO: There are no quality gates defined, so this check passes by default.
 Added the commit to 0 CSV reports.
 ```
 
-The pull request was completed, and the lead tagged the merge `Release-8.1.0-ER-B14`. The pipeline file then named the test area's evidence store, so build 2018 of `DevMaster` stored its run there, and the lead's workspace read no build of B14. After the file named the system's store, builds 2106 to 2108 of `DevMaster` stored their runs in it, and the lead tagged that commit `Release-8.1.0-ER-B15`. After the tag load and the collect, the test trace showed the requirement with the test's result.
+The pull request was completed, and the lead tagged the merge `Release-8.1.0-ER-B14`. The pipeline file then named another evidence store, so build 2018 of `DevMaster` stored its run there, and the lead's workspace read no build of B14. After the file named the system's store, builds 2106 to 2108 of `DevMaster` stored their runs in it, and the lead tagged that commit `Release-8.1.0-ER-B15`. After the tag load and the collect, the test trace showed the requirement with the test's result.
 
 ```text
 PS C:\cm\projects\proto-workspace> cm status test-trace Release-8.1.0-ER-B15

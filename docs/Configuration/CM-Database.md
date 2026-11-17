@@ -343,7 +343,7 @@ It prints `1` where the login has the permission in that database, and `0` where
 
 ## Later Changes
 
-Build the warehouse tables again, from Plan The Warehouse Tables, after CMDB-kit adds or changes a CM table a dimension reads. See also Store And Tables on [Upgrades](../Maintenance/Upgrades.md).
+Build the warehouse tables again, from Plan The Warehouse Tables, after CMDB-kit adds or changes a CM table a dimension reads. See also CM Tables on [Upgrades](../Maintenance/Upgrades.md).
 
 ## Examples
 
@@ -369,7 +369,7 @@ The lead's login for the design databases, `PROTO_DESIGN` and `PROTO_DELIVERED`,
 
 ### Certificate
 
-The computer's SQL Server has a certificate for the name `172.25.224.1`, signed by an authority made for the test area, which stands in for the company's. Windows does not keep that authority among its trusted roots, so the step with its name showed the exception and saved no file. In Git Bash the same step with the name of a root Windows does keep, `Trustwave Global`, showed that root's full name and saved its file.
+The computer's SQL Server has a certificate for the name `172.25.224.1`, signed by an authority made on the development computer, which stands in for the company's. Windows does not keep that authority among its trusted roots, so the step with its name showed the exception and saved no file. In Git Bash the same step with the name of a root Windows does keep, `Trustwave Global`, showed that root's full name and saved its file.
 
 ```text
 CN=Trustwave Global Certification Authority, O="Trustwave Holdings, Inc.", L=Chicago, S=Illinois, C=US

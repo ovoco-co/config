@@ -13,4 +13,3 @@ The pages of this part take a new Windows account to both kits, ATC, and their w
 | [Accounts](Installation/Accounts.md) | The service account, and the two ways a kit signs in to SQL Server. |
 | [Tokens](Installation/Tokens.md) | The credentials the kits sign in with. |
 | [Closed Network](Installation/Closed-Network.md) | The files Bravo installs from, gathered on Alpha and moved by a transfer. |
-| [Test Area](Installation/Test-Area.md) | A test area beside the system, with its own workspaces, database, and project. |

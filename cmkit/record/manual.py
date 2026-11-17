@@ -191,8 +191,6 @@ LAYOUT: Values = {
     "cmdb-wheel-folder": "C:\\cm\\kits\\cmdb-wheels",
     "dml-folder": "C:\\cm\\dml",
     "agent-folder": "C:\\cm\\agent",
-    "test-wheel-folder": "C:\\cm-test\\kits\\cm-wheels",
-    "test-atc-wheel-folder": "C:\\cm-test\\kits\\atc-wheels",
 }
 
 

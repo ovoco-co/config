@@ -28,10 +28,6 @@ The table has each value that stays the same from one run to the next, in the or
 | `<cm-database>` | The name of the CM database, where CMDB-kit keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
 | `<sql-user>` | The name of a SQL login, for a command that signs in to SQL Server | The database designer, or the DBA group for a design database, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
 | `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and prints the variable's name alone | The configuration management lead, from the settings file | [Tokens](Tokens.md) |
-| `<test-project>` | The test area's project on the server | The project administrator | [Test Area](Test-Area.md) |
-| `<test-repository>` | The code repository of the test area's project | The project administrator | [Test Area](Test-Area.md) |
-| `<test-integration-branch>` | The branch the test area's pull requests complete into | The project administrator | [Test Area](Test-Area.md) |
-| `<test-cm-database>` | The test area's CM database | The DBA group | [Test Area](Test-Area.md) |
 | `<pipeline>` | The name of the pipeline that validates pull requests into the integration branch. See the server's Pipelines page. | The pipeline engineer, and the lead writes it in the settings file | [Server Project](../Configuration/Server-Project.md) |
 | `<scripts-folder>` | A folder of the repository a database's scripts are in, from the top of the repository, as the `designs` section's `folders` line names it | The DBA group, and the lead writes it in the settings file | [Server Project](../Configuration/Server-Project.md) |
 | `<decision-group>` | The name of the server group whose vote approves a pull request that changes `cm-decisions.json`, the chief engineer's group | The project administrator, on the team's decision, and the lead writes it in the settings file | [Server Project](../Configuration/Server-Project.md) |

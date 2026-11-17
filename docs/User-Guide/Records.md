@@ -31,7 +31,7 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 | `settings.toml` | You, with `cm record start`. You add the sections a later page gives. The kit reads it and leaves it unchanged |
 | `record.db` | The kit. This file is the store |
 | `cm.lock` | The kit. Each command opens it to hold the workspace lock. It stays empty. See Store Lock |
-| `workspace.toml` | The kit, when it makes the store and on `cm workspace upgrade`. It names the cm-kit version the workspace runs. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md) |
+| `workspace.toml` | The kit, when it makes the store and on `cm workspace upgrade`. It names the cm-kit version the workspace runs. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 | `envs` | `cm workspace environment` and `cm workspace upgrade --kit`. A folder for each cm-kit version the workspace ran, such as `envs\cm-kit-0.12.0`, with that version installed |
 | `backups` | The kit, before it changes the store's tables. A folder for each copy, named for its time, such as `backups\20261116-093005`, with `record.db`, the settings files, and `workspace.toml`. See Store Format |
 | `output/reports` | Each load you run that wrote to the store. The load keeps its report here as a JSON file named for the loader and the time, such as `code-<time>.json`, where `<time>` is when the load ran. The file has the figures of the lines the load printed, in the form the load prints with `--json`. `cm pipeline collect` keeps its report here the same way, as `collect-<time>.json`. The scans load is the exception and keeps none, and the loads the gate runs put their reports in the gate's evidence file. A command whose page says it writes a CSV file writes the file here |
@@ -52,7 +52,7 @@ The store is one file, `record.db`. It is a SQLite database with one table for a
 
 The store has a format number, the number of the last migration it had. A migration is one numbered change to the store's tables, such as one that gives a record type a later key. The store lists each migration it had in its table `kit_migration`, with the kit version that ran it and when.
 
-A later kit reads a store of an earlier format. Before it changes the store's tables, the kit copies the store into the workspace's `backups` folder. A command adds the tables and columns the store lacks itself. A migration that would change a key the store has waits for `cm workspace upgrade`. Until then a command that writes a record type whose key changes stops and names the upgrade. Those record types are the governance decisions, the gate's flags, and the problem declarations. Other commands read and write as before. An earlier kit refuses a store of a later format. See Store Tables on [Upgrades](../Maintenance/Upgrades.md).
+A later kit reads a store of an earlier format. Before it changes the store's tables, the kit copies the store into the workspace's `backups` folder. A command adds the tables and columns the store lacks itself. A migration that would change a key the store has waits for `cm workspace upgrade`. Until then a command that writes a record type whose key changes stops and names the upgrade. Those record types are the governance decisions, the gate's flags, and the problem declarations. Other commands read and write as before. An earlier kit refuses a store of a later format. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md).
 
 #### One Store For A Network
 

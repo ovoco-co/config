@@ -136,16 +136,9 @@ CM: ready
 
 With `CM_WAREHOUSE_PASSWORD` removed from the window, `cm warehouse tables check` printed `Cannot reach CM on localhost:1433: CM_WAREHOUSE_PASSWORD is not set` and exited 2. Git Bash printed the same lines.
 
-Windows sign-in ran in the test area, on the test CM database, with the account that was signed in to Windows. Its cm-kit `warehouse` section and its CMDB-kit `database` section each had `authentication = "windows"` and no `user` line. With neither password variable set, each check printed the database's name and `ready`, and exited 0, in PowerShell and in Git Bash.
+Windows sign-in ran on a second CM database, `CM_TEST`, with the account that was signed in to Windows. Its cm-kit `warehouse` section and its CMDB-kit `database` section each had `authentication = "windows"` and no `user` line. With neither password variable set, `cmdb tables check` and `cm warehouse tables check` each showed `CM_TEST: ready` and exited 0, in PowerShell and in Git Bash.
 
-```text
-PS C:\cm-test\cm-workspace> cmdb --workspace C:\cm-test\cmdb-workspace tables check
-CM_TEST: ready
-PS C:\cm-test\cm-workspace> cm warehouse tables check
-CM_TEST: ready
-```
-
-That SQL Server had a certificate signed by an authority made for the test area, which stood in for the company's. A `certificate` line in each section named that authority's file, and the server line named the server as the certificate's subject does. Each check printed `ready`. With the file of another authority, each check exited 2.
+That SQL Server had a certificate signed by an authority made on the development computer, which stood in for the company's. A `certificate` line in each section named that authority's file, and the server line named the server as the certificate's subject does. Each check printed `ready`. With the file of another authority, each check exited 2.
 
 ```text
 Cannot reach CM_TEST on <sql-server>:1433: [('SSL routines', '', 'certificate verify failed')]. Check that <database-certificate> is the certificate of the authority that signed the server's certificate, and that the server line, <sql-server>, is the name on the server's certificate

@@ -445,7 +445,7 @@ Where the pipeline has a checkout step of its own, add `clean: true` to that one
 
 The checkout step cleans the agent's folder, so the build starts with no store and no evidence of an earlier build.
 
-The install step installs the cm-kit version that `workspace.toml` at the top of the repository pins. With no `workspace.toml` it installs the highest version in the wheel folder. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md).
+The install step installs the cm-kit version that `workspace.toml` at the top of the repository pins. With no `workspace.toml` it installs the highest version in the wheel folder. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 The gate step fails the build when the gate exits 1, or 2 where it could not judge, so the deploy step is skipped. The gate names the folder of its evidence in the pipeline variable `cmGateEvidence`. The publish step runs where that variable is set, so it keeps the evidence of a build the gate stopped too. A gate that could not judge writes no evidence and sets no variable, and the publish step is skipped.
 
@@ -647,7 +647,7 @@ Make a pipeline for each report, with its values, such as a release tag or an it
 | Change | Action |
 | --- | --- |
 | The build's token nears its expiry | Make a new token for the same account. Open each repository's pipeline, select Edit, then Variables, and replace the value of `cm-token` |
-| A later version of the kit | Build its wheel and add it to the agent's folder beside the earlier ones. A build installs the version `workspace.toml` pins, so the version changes when the pin does. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md) |
+| A later version of the kit | Build its wheel and add it to the agent's folder beside the earlier ones. A build installs the version `workspace.toml` pins, so the version changes when the pin does. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 | The settings file changes | Change the copy in each repository by a pull request of its own, and the lead's copy with it, so the copies stay the same |
 | The team adds a repository | Add its table to the settings file, fill the manual again, and do this page's Bravo steps for it. Then bring the settings file's new lines to each other repository's copy. See Repository Added Later on [Workspaces](../Installation/Workspaces.md). |
 | A build failed at the link step or the gate, and the cause is put right | Queue the build again from the pull request's page, since the Build policy reads the last build |

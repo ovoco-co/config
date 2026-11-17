@@ -11,11 +11,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<kit-repository>` | The folder your copy of the kit's repository is in | You |
 | `<projects-folder>` | The folder your clones and the workspace folder go in, side by side | You |
 | `<wheel-folder>` | The folder the kit's wheel is copied to and installed from | You |
-| `<test-wheel-folder>` | The test area's folder the kit's wheel is copied to, which the test project's builds install from | You |
-| `<test-atc-wheel-folder>` | The test area's folder of ATC's wheels and the additions' wheel, which the test project's builds install from | The pipeline engineer |
-| `<test-project>` | The test area's project on the server | The project administrator |
-| `<test-repository>` | The code repository of the test area's project | The project administrator |
-| `<test-integration-branch>` | The branch the test area's pull requests complete into | The project administrator |
 | `<kit-env>` | The folder of the virtual environment the kit is installed in | You |
 | `<python-version>` | A version of Python, such as `3.14` | You |
 | `<all-users-python>` | The `python.exe` of a Python installed for all users, such as `C:\Python314\python.exe`. In Git Bash, the same with forward slashes, such as `/c/Python314/python.exe` | You |
@@ -206,7 +201,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<rehearsal-folder>` | cm-kit's rehearsal workspace, apart from the system's | The configuration management lead |
 | `<rehearsal-cmdb-folder>` | CMDB-kit's rehearsal workspace, apart from the system's | The configuration management lead |
 | `<rehearsal-database>` | The CM database a rehearsal rebuilds, such as Alpha's Dev database | The database designer |
-| `<test-cm-database>` | The test area's CM database | The DBA group |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
 | `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheels of the packages it installs with | You |

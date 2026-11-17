@@ -1,6 +1,6 @@
 # Scheduled Checks
 
-Have the computer load the work items and the code and run the branch check each morning, so a commit with no approved change is found on the day it appears, and report a failed run. The configuration management lead sets this up once in each domain, after [ATC](ATC.md), and after [Test Area](../Installation/Test-Area.md) on Alpha. The check runs as a task of Windows Task Scheduler, under the kits' service account, whether or not a person is signed in. A check reads the store, so the script loads it first.
+Have the computer load the work items and the code and run the branch check each morning, so a commit with no approved change is found on the day it appears, and report a failed run. The configuration management lead sets this up once in each domain, after [ATC](ATC.md). The check runs as a task of Windows Task Scheduler, under the kits' service account, whether or not a person is signed in. A check reads the store, so the script loads it first.
 
 ## Before You Begin
 
@@ -297,7 +297,7 @@ To run another check on the schedule, add its command to the script after the lo
 | `Environment variable CM_TOKEN is not set`, in the load report | The service account has no token variable | Give it the token. See Schedule. |
 | `refused the credential (401)` | The token expired | Renew it, for the service account too. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | `record.db is in use by another run` | A person ran a command while the script was writing | Let the next scheduled run go ahead |
-| `record.db is format 1; cm-kit`, then the version, `writes format 2`, in the load report | A later kit was installed, and the store waits for its upgrade | Run `cm workspace upgrade` in the workspace. See Store Tables on [Upgrades](../Maintenance/Upgrades.md) |
+| `record.db is format 1; cm-kit`, then the version, `writes format 2`, in the load report | A later kit was installed, and the store waits for its upgrade | Run `cm workspace upgrade` in the workspace. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md) |
 | `cm.lock is in use by another run` | `cm workspace upgrade` was running when the task started | Let the next scheduled run go ahead |
 | `ERROR: The user name or password is incorrect.`, from `schtasks` | The service account's password was typed wrong | Run the command again |
 | `WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.`, from `schtasks /Create` | The service account lacks the right Log on as a batch job | Give it the right. See Service Account Rights. |

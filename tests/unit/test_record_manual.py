@@ -315,13 +315,6 @@ def test_a_folder_placeholder_with_no_manual_line_fills_from_the_default_layout(
     assert "evidence-store" not in common
 
 
-def test_the_test_areas_wheel_folders_fill_from_the_default_layout(tmp_path: Path) -> None:
-    common, bash = manual.values(workspace(tmp_path))
-    assert common["test-wheel-folder"] == "C:\\cm-test\\kits\\cm-wheels"
-    assert common["test-atc-wheel-folder"] == "C:\\cm-test\\kits\\atc-wheels"
-    assert bash["test-wheel-folder"] == "/c/cm-test/kits/cm-wheels"
-
-
 def test_a_manual_line_wins_over_the_default_layout(tmp_path: Path) -> None:
     common, _ = manual.values(workspace(tmp_path, '[manual]\nprojects-folder = "D:\\\\work"\n'))
     assert common["projects-folder"] == "D:\\work"

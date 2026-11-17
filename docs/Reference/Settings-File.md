@@ -19,7 +19,7 @@ The settings of the app and of each repository are kept in these files. The kit 
 | `settings.toml` | The top of the settings repository, which the lead's workspace folder is a clone of | The configuration management group | The app's settings, which each repository shares, and the list of repositories |
 | `cm-repository.toml` | The top of each repository's integration branch | The repository's team | The repository's own lines and a policy for each kind of branch |
 | `cm-local.toml` | The lead's workspace folder, left out of the settings repository | The lead | The values true on the lead's computer alone, such as the clones and the wheel folder. Local File, below, lists them |
-| `workspace.toml` | The top of the settings repository, beside `settings.toml` | The kit, by `cm workspace upgrade` | The cm-kit version the workspace and the builds run. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md) |
+| `workspace.toml` | The top of the settings repository, beside `settings.toml` | The kit, by `cm workspace upgrade` | The cm-kit version the workspace and the builds run. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 
 A `settings.toml` with a `repositories` section is the app's file. The kit then reads each listed repository's `cm-repository.toml` from that repository's integration branch on the server. It reads it the same way on the lead's computer and in a build. So a command needs the server, and the token the `work_tracking` section's `token_variable` line names. A build of any branch reads the file from the integration branch, whichever branch it builds.
 

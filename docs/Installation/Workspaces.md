@@ -41,7 +41,17 @@ Where the kit made the workspace folder, it shows `Made` and the folder. The fol
 
 ### Workspace Pin
 
-The kit also writes `workspace.toml` in the workspace folder. It names the cm-kit version the workspace runs, its pin. Each later `cm` command in the folder runs that version. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md).
+The kit also writes `workspace.toml` in the workspace folder. It names the cm-kit version the workspace runs, its pin, and the kit writes it again when an upgrade moves the workspace to a later version.
+
+```toml
+format = 1
+
+[kit]
+name = "cm-kit"
+version = "0.12.0"
+```
+
+The pinned version runs from an environment of the workspace's own, the folder `envs\cm-kit-<version>` in the workspace folder. When you type a `cm` command, the kit reads the pin. Where the pin names another version than the one you typed, the kit runs the command with the `cm` of that environment. So upgrading the kit for one workspace changes no other. A workspace with no `workspace.toml` runs the kit you typed. The environments are not in the settings repository and not in the backups, since the wheel folder builds them again.
 
 Name the wheel folder in `cm-local.toml`, so the kit can build a workspace's environment from it. Name each other workspace folder of yours too, so `cm settings check` reports its pin. Open `cm-local.toml` in a text editor, add these lines at the end, and save it. `<other-workspace>` is a short name for another workspace folder, and `<other-workspace-folder>` is its folder. Leave out the `workspaces` section where you have one workspace folder.
 
@@ -54,6 +64,22 @@ wheels = "<wheel-folder>"
 ```
 
 Write each folder with forward slashes, such as `C:/cm/kits/cm-wheels`. The file is the computer's own, and no repository has it.
+
+Then build the workspace's environment from the wheel folder alone, with no package index.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> workspace environment
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> workspace environment
+```
+
+The kit shows `Built`, the environment's folder, and the version. Then it shows `Each installed wheel matches its copy in` and the wheel folder. Build it again after a new clone of the workspace or a restore. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
 
 ### Repositories In The Settings File
 
@@ -713,7 +739,7 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `CMDB_PASSWORD is not set`, from `cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See CMDB-kit Password on Tokens. |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Settings file <workspace-folder>/settings.toml is not valid TOML` | A line added by hand has a fault | Correct the line the message names |
-| `Run: cm record create` on cm-kit Workspace | The folder has no store, or the store lacks a table a later kit adds | Run `cm record create`. See Store Tables on [Upgrades](../Maintenance/Upgrades.md). |
+| `Run: cm record create` on cm-kit Workspace | The folder has no store, or the store lacks a table a later kit adds | Run `cm record create`. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). |
 | `Next: cm-kit's manual, Workspaces, under CMDB-kit Workspace: no settings.toml` | CMDB-kit looked in another folder than its workspace | Set `CMDB_WORKSPACE`. |
 | `output/manual/Manual.md is older than settings.toml; fill it again` | The filled copy was written before the workspace was started, or before a change to the settings file. Either kit shows the line | Fill that kit's manual again. See [Filled Manuals](Filled-Manuals.md). |
 | `not checked:` and the reason | CMDB-kit's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of CMDB-kit's settings file. See [Tokens](Tokens.md). |

@@ -331,16 +331,7 @@ Result: intact
 
 `sbom-tool-win-x64.exe version` in the items folder's `sbom` folder printed `4.1.5`, in PowerShell and in Git Bash.
 
-A second transfer of the same items folder ran with the Bash blocks, in Git Bash, between two workspaces. The test area's cm-kit workspace, `C:\cm-test\cm-workspace`, whose network is `south`, stood for Alpha's. The workspace of another install, `C:\cm\projects\proto-workspace`, stood for Bravo's. The computer had no media drive. The folder `C:\cm\transfer\bravo\DVD-123` stood for the media, and `C:\cm\transfer\bravo\south-2` was the arrival folder. The dry run printed `Transfer south-2 to request` and `Dry run: nothing written`. The request, the approval, and the manifest's hash followed.
-
-```text
-Transfer south-2 requested
-...
-Manifest: C:\cm-test\cm-workspace\output\transfers\transfer-south-2.json
-Transfer south-2 approved by Agent Three
-Manifest: C:\cm-test\cm-workspace\output\transfers\transfer-south-2.json
-8e7221206e2956cc77238c276c4eff451af92ec28b1fbec9f4cb9f502fc5efcc */c/cm-test/cm-workspace/output/transfers/transfer-south-2.json
-```
+A second transfer of the same items folder ran with the Bash blocks, in Git Bash, between two cm-kit workspaces. The first, whose network is `south`, stood for Alpha's, and `C:\cm\projects\proto-workspace` stood for Bravo's. The computer had no media drive. The folder `C:\cm\transfer\bravo\DVD-123` stood for the media, and `C:\cm\transfer\bravo\south-2` was the arrival folder. The dry run showed `Transfer south-2 to request` and `Dry run: nothing written`. The request showed `Transfer south-2 requested`, the approval `Transfer south-2 approved by Agent Three`, and each named the manifest `transfer-south-2.json`, whose hash was sent.
 
 `cp -r` copied the items folder and the manifest to the media folder, then from the media folder to the arrival folder. The manifest's hash there was the one sent. The receive ran in Bravo's workspace, exited 0, and ended with `Result: intact`. Then `cm transfer list` showed the transfer in each workspace.
 

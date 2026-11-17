@@ -14,7 +14,7 @@ The wheel folders are the one source of packages for the kits. An install reads 
 | `<cmdb-wheel-folder>` | CMDB-kit's wheel, and the wheels of the same packages | Your CMDB-kit environment |
 | `<atc-wheel-folder>` | ATC's wheels, the additions' wheel, and the wheels of the packages they need | ATC's environment, and the ATC pipeline's install step |
 
-A package gets into a folder on Alpha alone, by a build or a download. See [Kits](Kits.md). Bravo has no package index, so its folders arrive by a recorded transfer. See [Closed Network](Closed-Network.md). The test area has wheel folders of its own. See [Test Area](Test-Area.md).
+A package gets into a folder on Alpha alone, by a build or a download. See [Kits](Kits.md). Bravo has no package index, so its folders arrive by a recorded transfer. See [Closed Network](Closed-Network.md).
 
 List a folder to see its wheels, once [Kits](Kits.md) has built it.
 

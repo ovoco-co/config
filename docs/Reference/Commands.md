@@ -16,7 +16,7 @@ These options go between `cm` and the module, as in `cm --json record status`.
 
 A command exits 2 with a message when the settings file is missing or has a fault, when the store is missing, in use, or unreadable, and when a file or folder it needs cannot be read or written. The tables give the other causes.
 
-A command in a workspace folder whose `workspace.toml` pins another cm-kit version runs in that version's environment. The kit you typed passes the whole command to the `cm` of `envs\cm-kit-<version>` in the workspace folder, and exits with its exit code. `cm workspace environment` and `cm workspace upgrade --kit` run in the kit you typed. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md).
+A command in a workspace folder whose `workspace.toml` pins another cm-kit version runs in that version's environment. The kit you typed passes the whole command to the `cm` of `envs\cm-kit-<version>` in the workspace folder, and exits with its exit code. `cm workspace environment` and `cm workspace upgrade --kit` run in the kit you typed. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 A command in a workspace folder with a store takes the workspace lock while it runs. The lock is the file `cm.lock` in the folder. Commands share it, so they run together as before. `cm workspace upgrade` takes it alone, so an upgrade waits for the commands running to finish, and a command waits for an upgrade. Either waits up to 30 seconds.
 
@@ -26,7 +26,7 @@ A command in a workspace folder with a store takes the workspace lock while it r
 | --- | --- | --- |
 | An option's name, or `An argument`, then `needs a value` | The value after that option, or an argument, is blank | Give the value |
 | `cm.lock is in use by another run` | An upgrade ran in the workspace for more than 30 seconds, or a command ran while an upgrade waited to start | Wait for it to finish, and run the command again |
-| `record.db is format 1; cm-kit`, then the version, `writes format 2` | The command writes a record type whose key a waiting migration changes, such as a governance decision, the gate's flags, or a problem declaration | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Format on [Upgrades](../Maintenance/Upgrades.md) |
+| `record.db is format 1; cm-kit`, then the version, `writes format 2` | The command writes a record type whose key a waiting migration changes, such as a governance decision, the gate's flags, or a problem declaration | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Format on [Records](../User-Guide/Records.md) |
 | The workspace folder, then `runs cm-kit`, the version, and `whose environment is not built` | The workspace pins a version whose environment is not in `envs` | Run `cm workspace environment` |
 | `This pinned run is cm-kit`, then two versions | The environment of the pinned version has another version installed | Delete the environment's folder in `envs`, and run `cm workspace environment` |
 | `workspace.toml is format`, then a number | The pin was written by a later kit | Install the cm-kit release that wrote it |
@@ -77,7 +77,7 @@ It returns these exit codes.
 
 ### `cm record create`
 
-It creates `record.db` in the workspace folder at the store's latest format. On a store the kit made before, it brings the store to the latest format and adds the tables and columns the store lacks. It first copies the store into `backups\<time>`, and shows that folder after `Backed up to`. Where the store has each table and column at the latest format, it makes no copy. Where a migration would change the key of a record type the store has, the command adds the tables and columns alone, leaves the keys, and shows a line that names `cm workspace upgrade`. See Store Format on [Upgrades](../Maintenance/Upgrades.md).
+It creates `record.db` in the workspace folder at the store's latest format. On a store the kit made before, it brings the store to the latest format and adds the tables and columns the store lacks. It first copies the store into `backups\<time>`, and shows that folder after `Backed up to`. Where the store has each table and column at the latest format, it makes no copy. Where a migration would change the key of a record type the store has, the command adds the tables and columns alone, leaves the keys, and shows a line that names `cm workspace upgrade`. See Store Format on [Records](../User-Guide/Records.md).
 
 It returns these exit codes.
 
@@ -307,9 +307,9 @@ It returns these exit codes.
 
 ### `cm workspace upgrade`
 
-It moves the workspace to the kit that runs it. It waits for the workspace lock, so it starts only when no other command runs in the workspace folder. It copies `record.db`, `settings.toml`, `cm-local.toml`, and `workspace.toml` into `backups\<time>` in the workspace folder. Then it runs each migration the store lacks, in order, and adds the tables and columns the store lacks. A migration is one numbered change to the store's tables. Last, it writes the kit's version into `workspace.toml`, the pin, and makes the file where the folder has none. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md).
+It moves the workspace to the kit that runs it. It waits for the workspace lock, so it starts only when no other command runs in the workspace folder. It copies `record.db`, `settings.toml`, `cm-local.toml`, and `workspace.toml` into `backups\<time>` in the workspace folder. Then it runs each migration the store lacks, in order, and adds the tables and columns the store lacks. A migration is one numbered change to the store's tables. Last, it writes the kit's version into `workspace.toml`, the pin, and makes the file where the folder has none. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
-It shows the backup folder first. A line follows for each migration it ran, and for each table and column it added. Then it gives the store's format, and the version it pinned with the version before. Where the store needs no table, column, or migration, and the pin is the same version, it shows `nothing to upgrade` and makes no copy. With `--dry-run` it lists each change and leaves the workspace as it was. See Store Format on [Upgrades](../Maintenance/Upgrades.md).
+It shows the backup folder first. A line follows for each migration it ran, and for each table and column it added. Then it gives the store's format, and the version it pinned with the version before. Where the store needs no table, column, or migration, and the pin is the same version, it shows `nothing to upgrade` and makes no copy. With `--dry-run` it lists each change and leaves the workspace as it was. See Store Format on [Records](../User-Guide/Records.md).
 
 `--kit <version>` upgrades the workspace to that cm-kit version from the wheel folder. The kit builds that version's environment where the workspace has none, then runs that version's `cm workspace upgrade` in it, with `--dry-run` where you gave it. `<version>` is a cm-kit version in the wheel folder, such as `0.12.0`. A version earlier than the pin is refused. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`.
 
@@ -321,7 +321,7 @@ It returns these exit codes.
 
 ### `cm workspace environment`
 
-It builds the environment of the version the workspace pins. The environment is the folder `envs\cm-kit-<version>` in the workspace folder. The kit makes it with Python's `venv` and installs that cm-kit version into it from the wheel folder alone. Where the environment is built, it leaves it as it is. Then it checks each installed wheel against its copy in the wheel folder. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`. See Pinned Kit on [Upgrades](../Maintenance/Upgrades.md).
+It builds the environment of the version the workspace pins. The environment is the folder `envs\cm-kit-<version>` in the workspace folder. The kit makes it with Python's `venv` and installs that cm-kit version into it from the wheel folder alone. Where the environment is built, it leaves it as it is. Then it checks each installed wheel against its copy in the wheel folder. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 It returns these exit codes.
 
