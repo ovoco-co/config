@@ -288,6 +288,8 @@ The server records a vote as a number.
 
 `cm pipeline release-check` prints `Release check of`, the tag, and the release it compares with, then a row for each finding in the layout of the findings list, or `No finding`. A `Baseline:` line follows, `confirmed by` with the person and the time, or `not confirmed` or `withdrawn`. Where the folder has a decisions file, a `Decisions:` line names what it read. The next line is the verdict: `The release may ship`, `The release may not ship:` with the count of findings open or overdue, or `The baseline is not confirmed; the release may not ship`. The last line starts with `Evidence:` and gives the path of the evidence file, `release-check-<tag>-<time>-<run>.json`, with the findings, the confirmation, and the verdict.
 
+`cm pipeline decisions` prints `Took cm-decisions.json from`, the integration branch, `of`, and the repository. Where the integration branch has no decisions file, it prints the branch, `of`, the repository, and `has no cm-decisions.json`.
+
 ## Link Result
 
 `cm pipeline link` prints one line.

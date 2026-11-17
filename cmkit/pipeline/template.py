@@ -182,10 +182,6 @@ stages:
           - checkout: settings
             path: cm-settings
 
-          - script: |
-              if exist "$(Build.SourcesDirectory)\\cm-decisions.json" copy /Y "$(Build.SourcesDirectory)\\cm-decisions.json" "$(CM_WORKSPACE)\\"
-            displayName: Bring the repository's decisions file to the settings
-
           - ${{ if eq(parameters.runsAtc, true) }}:
               - template: ../steps/atc-windows.yml
                 parameters:
@@ -207,6 +203,12 @@ stages:
             env:
               CM_TOKEN: $(cm-token)
               SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+          - script: $(CM_ENV)\\Scripts\\cm pipeline decisions
+            displayName: Take the decisions file from the integration branch
+            condition: and(succeeded(), eq(variables['System.PullRequest.PullRequestId'], ''))
+            env:
+              CM_TOKEN: $(cm-token)
 
           - script: $(CM_ENV)\\Scripts\\cm pipeline gate --commit $(Build.SourceVersion)
             displayName: Stop the build when the change is not approved

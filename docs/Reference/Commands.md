@@ -353,6 +353,15 @@ It returns these exit codes.
 - Exit 1 when a finding is open or overdue, or the baseline is not confirmed or is withdrawn.
 - Exit 2 when it has no tag, the tag is not in the store, or the decisions file is not one the kit wrote.
 
+### `cm pipeline decisions`
+
+It writes the repository's `cm-decisions.json` into the workspace folder from the repository's integration branch on the server, so the gate reads the integration branch's control day and acceptances on any branch it judges. A release branch has no decisions file of its own. Where the integration branch has no `cm-decisions.json`, it removes the copy in the workspace folder. `--repository <repository>` names the repository. Without it, in a build, it reads the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable. The compliance stage runs it before the gate.
+
+It returns these exit codes.
+
+- Exit 0 when it wrote the file or found none to write.
+- Exit 2 when the workspace has no app's settings file, or the server refused the read.
+
 ### `cm pipeline link --pull-request <id>`
 
 It links the pull request to the change its source branch names. It reads the pull request in one repository. `--repository <repository>` names it. Without it, in a build, it reads the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. With `--dry-run` it prints the link it would add.
@@ -1208,7 +1217,7 @@ It returns these exit codes.
 
 ### `cm governance settle <commit>`
 
-It proposes an acceptance of a commit the rule flags on the integration branch. With `--report` and `--until <report-end-day>` in place of the commit, it proposes a report period from today through that day, in which the gate reports a flagged commit and does not stop. The end day can be today or later, and no further ahead than the settings file's `report_period_days` line allows. With `--from <from-commit>` and `--through <through-commit>` in place of the commit, it proposes one acceptance of the flagged commits of a run: the commits the `--through` commit reaches that the `--from` commit does not, with the `--from` commit. The run reads each commit's history from the server, so it needs the token. Each commit of the run that passes is left out of the acceptance and keeps its status.
+It proposes an acceptance of a commit the rule flags on the integration branch, or on a release branch or a protected branch the gate judges. The acceptance belongs to the integration branch, whose acceptances the gate reads on each branch it judges. With `--report` and `--until <report-end-day>` in place of the commit, it proposes a report period from today through that day, in which the gate reports a flagged commit and does not stop. The end day can be today or later, and no further ahead than the settings file's `report_period_days` line allows. With `--from <from-commit>` and `--through <through-commit>` in place of the commit, it proposes one acceptance of the flagged commits of a run: the commits the `--through` commit reaches that the `--from` commit does not, with the `--from` commit. The run reads each commit's history from the server, so it needs the token. Each commit of the run that passes is left out of the acceptance and keeps its status.
 
 A proposal takes these options, each required unless the table says otherwise.
 
@@ -1382,6 +1391,7 @@ These commands send requests to the server, so they need a personal access token
 | `cm record load people` | Identity (Read). The run that proved it used a token with full access |
 | `cm intake create` | Work Items (Read and write) and Code (Read and write). It makes a Feature and a branch |
 | `cm pipeline link` | Work Items (Read and write) and Code (Read). It writes the link on the work item |
+| `cm pipeline decisions` | Code (Read). It reads `cm-decisions.json` on the integration branch |
 | `cm pipeline gate` | Work Items (Read) and Code (Read), for the two loads it runs. With `--no-load` it needs Code (Read) alone in the app's workspace, and no token with a single settings file |
 | `cm release design-audit` | Code (Read), to fetch a commit the clone lacks. With a clone that has each commit, it needs no token with a single settings file |
 | `cm pipeline policies` | Code (Read) and Build (Read), for the policies and the pipeline's name, and Identity (Read), for the reviewer groups' names. With `--write`, Code (Read and write), and the account needs `Edit policies` on the repository |

@@ -254,3 +254,24 @@ def test_the_policy_check_of_a_repository_with_no_branching_lines_reads_one_gate
     FakeClient.prepare = prepare
     assert list(checked(tmp_path, "", capsys)) == ["Gate step"]
     assert "branch_names" not in FakeClient.made[-1].reader.calls
+
+
+def test_a_commit_pushed_to_a_release_branch_is_accepted_and_then_passes(tmp_path: Path) -> None:
+    from cmkit.governance import acceptance
+
+    s = workspace(tmp_path, ONE)
+    reader = server("main")
+    assert gate.run(s, reader, tmp_path, PUSHED, load=True).exit == 1
+    fields = acceptance.Fields(
+        "minor",
+        "Pushed before the branch had a policy",
+        "No policy",
+        "A policy",
+        "Lead",
+        "2026-12-01",
+    )
+    proposal = acceptance.propose(s, tmp_path, [PUSHED[:8]], fields, "Dana Lead", "T1", False)
+    assert [r["Commit"] for r in proposal.rows] == [PUSHED[:8]]
+    acceptance.decide(s, tmp_path, proposal.id, "approved", "Chief", "", "T2", False)
+    result = gate.run(s, reader, tmp_path, PUSHED, load=True)
+    assert (result.exit, result.row["Status"], result.branch) == (0, "accepted", "main")

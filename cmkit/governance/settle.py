@@ -1,6 +1,7 @@
 """Acceptance of a commit on the branch, and the file a build reads."""
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -51,6 +52,27 @@ def matching(db: Any, repository: str, branch: str, commit: str) -> list[str]:
             (branch, repository, f"{commit}%"),
         )
     ]
+
+
+def gated(db: Any, settings: settings_module.Settings, commit: str) -> tuple[list[str], str]:
+    """Return the commits that start with the commit given, and the branch the gate judges them on.
+
+    The integration branch comes first, then each release branch and protected branch of the
+    repository's scheme, as the gate looks.
+    """
+    from cmkit import branching
+
+    repository = settings.require_repository()
+    branch = settings.integration_branch
+    found = matching(db, repository, branch, commit)
+    if found:
+        return found, branch
+    scheme = branching.of(settings, repository)
+    for other in scheme.gated_branches(listing.branches_kept(db, repository)):
+        found = matching(db, repository, other, commit)
+        if found:
+            return found, other
+    return [], branch
 
 
 def unfound(commit: str, found: list[str], branch: str) -> str:
@@ -272,6 +294,26 @@ def export(settings: settings_module.Settings, folder: Path, at: str, repository
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(body, indent=2))
     return path
+
+
+Reader = Callable[[str, str, str, str], str | None]
+
+
+def take(settings: settings_module.Settings, folder: Path, read: Reader) -> str:
+    """Write the repository's decisions file from its integration branch into the folder.
+
+    A build reads the decisions from the integration branch, never from the branch it builds,
+    since a release branch has no decisions file of its own. Outcomes: the file written, or a
+    copy in the folder removed where the integration branch has none.
+    """
+    branch = settings.integration_branch
+    text = read(settings.project or "", settings.repository or "", "/" + IN_A_BUILD, branch)
+    path = folder / IN_A_BUILD
+    if text is None:
+        path.unlink(missing_ok=True)
+        return f"{branch} of {settings.repository} has no {IN_A_BUILD}"
+    path.write_text(text, encoding="utf-8")
+    return f"Took {IN_A_BUILD} from {branch} of {settings.repository}"
 
 
 def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:

@@ -40,6 +40,7 @@ from cmkit.excerpt import command as excerpt_command
 from cmkit.governance import approvals as governance_approvals
 from cmkit.governance import command as governance_command
 from cmkit.governance import measures as governance_measures
+from cmkit.governance import settle
 from cmkit.install import command as install_command
 from cmkit.intake import convert, create, export, listing
 from cmkit.pipeline import atc as pipeline_atc
@@ -514,6 +515,12 @@ def _parser() -> argparse.ArgumentParser:
         "--repository",
         help="the pull request's repository; default BUILD_REPOSITORY_NAME in a build",
     )
+    taken = pipeline_verbs.add_parser(
+        "decisions", help="take the decisions file from the integration branch"
+    )
+    taken.add_argument(
+        "--repository", help="the build's repository; default BUILD_REPOSITORY_NAME in a build"
+    )
     audited = pipeline_verbs.add_parser("audit", help="audit the completed pull requests")
     made = pipeline_verbs.add_parser("create", help="make the pull request pipeline")
     made.add_argument("--branch", required=True, help="the branch with cm-pipeline.yml")
@@ -717,7 +724,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     ruled.add_argument("--dry-run", action="store_true", help="check, write nothing")
     settled = governance_verbs.add_parser(
-        "settle", help="accept a commit on a repository's integration branch"
+        "settle", help="accept a commit the gate judges in a repository"
     )
     settled.add_argument(
         "named", nargs="?", metavar="commit", help="the commit, or an acceptance such as A-1"
@@ -1521,6 +1528,19 @@ def _pipeline_link(args: argparse.Namespace) -> tuple[int, str]:
     )
 
 
+def _pipeline_decisions(args: argparse.Namespace) -> tuple[int, str]:
+    found = _settings(args)
+    server = settings.app_server(found.folder)
+    if server is None:
+        raise Failure(
+            "cm pipeline decisions reads the integration branch through the server, so the"
+            " workspace needs the app's settings file"
+        )
+    collection, variable = server
+    client = SettingsClient(collection, os.environ.get(variable, ""))
+    return 0, settle.take(found, found.folder, client.file_text)
+
+
 def _project_setup(args: argparse.Namespace) -> tuple[int, str]:
     return project_setup.command(_settings(args), args.write, args.json)
 
@@ -2263,6 +2283,7 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("pipeline", "gate"): _pipeline_gate,
     ("pipeline", "release-check"): _pipeline_release_check,
     ("pipeline", "link"): _pipeline_link,
+    ("pipeline", "decisions"): _pipeline_decisions,
     ("pipeline", "audit"): _pipeline_audit,
     ("pipeline", "policies"): _pipeline_policies,
     ("pipeline", "create"): _pipeline_create,

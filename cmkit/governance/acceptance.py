@@ -117,15 +117,46 @@ def run(reader: Reach, project: str, repository_id: str, start: str, through: st
 
 
 def _wholes(db: Any, settings: settings_module.Settings, commits: list[str]) -> list[str]:
-    branch = settings.integration_branch
+    return [whole for whole, _ in _wholes_on(db, settings, commits)]
+
+
+def _wholes_on(
+    db: Any, settings: settings_module.Settings, commits: list[str]
+) -> list[tuple[str, str]]:
+    """Return each commit given, whole, with the branch the gate judges it on."""
     found = []
     for commit in commits:
-        named = settle.matching(db, settings.require_repository(), branch, commit)
+        named, branch = settle.gated(db, settings, commit)
         problem = settle.unfound(commit, named, branch)
         if problem:
             raise settle.Refused(problem)
-        found.append(named[0])
+        found.append((named[0], branch))
     return found
+
+
+def _judged(
+    settings: settings_module.Settings,
+    folder: Path,
+    db: Any,
+    commits: list[str],
+    integration: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Return the gate's rows by short commit.
+
+    The rows are the integration branch's, and each other branch's the gate judges one of the
+    commits on.
+    """
+    judged = dict(
+        integration
+        if integration is not None
+        else {r["Commit"]: r for r in listing.rows(settings, folder)}
+    )
+    others = {settle.gated(db, settings, c)[1] for c in commits if c[:8] not in judged} - {
+        settings.integration_branch
+    }
+    for other in sorted(others):
+        judged |= {r["Commit"]: r for r in listing.rows_on(settings, folder, other)}
+    return judged
 
 
 def _next_id(db: Any) -> str:
@@ -209,11 +240,12 @@ def propose(
         _check_until(until, today or date.today().isoformat(), settings.report_period_days)
     line = listing.line_of(settings)
     branch = line.branch
-    judged = {r["Commit"]: r for r in listing.rows(settings, folder)}
+    integration = {r["Commit"]: r for r in listing.rows(settings, folder)}
     with store.connect(folder) as db:
         store.require_later_keys(db)
         ready(db)
         wholes = _wholes(db, settings, commits)
+        judged = _judged(settings, folder, db, wholes, integration)
         for commit in wholes:
             held = _covering(db, line, commit)
             if held:
@@ -294,7 +326,15 @@ def _record(db: Any, line: listing.Line, identifier: str) -> dict[str, Any]:
 def _changed(
     settings: settings_module.Settings, folder: Path, db: Any, line: listing.Line, identifier: str
 ) -> list[str]:
-    judged = {r["Commit"]: r["Status"] for r in listing.rows(settings, folder)}
+    held = [
+        str(c)
+        for (c,) in db.execute(
+            "SELECT commit_id FROM commit_acceptance"
+            f" WHERE {listing.ON_LINE} AND acceptance_id = ?",
+            (*line, identifier),
+        )
+    ]
+    judged = {c: r["Status"] for c, r in _judged(settings, folder, db, held).items()}
     return [
         f"{str(c)[:8]} reads {judged.get(str(c)[:8], 'off the branch')}, proposed {was}"
         for c, was in db.execute(

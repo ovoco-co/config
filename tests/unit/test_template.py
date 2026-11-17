@@ -135,9 +135,9 @@ def test_a_repository_that_runs_no_atc_says_so_to_the_stage() -> None:
     assert yaml.safe_load(text)["extends"]["parameters"]["runsAtc"] is False
 
 
-def test_the_compliance_stage_brings_the_decisions_file_and_keeps_the_evidence() -> None:
+def test_the_compliance_stage_takes_the_decisions_file_and_keeps_the_evidence() -> None:
     text = template.compliance()
-    assert '"$(Build.SourcesDirectory)\\cm-decisions.json" "$(CM_WORKSPACE)\\"' in text
+    assert "cm pipeline decisions" in text
     assert "PathtoPublish: $(CM_WORKSPACE)/output/evidence" in text
 
 

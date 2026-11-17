@@ -437,27 +437,33 @@ The install ends with `Successfully installed` and the earlier kit's version.
 
 ## Examples
 
-On Nov 16, 2026 the system on the development computer went from cm-kit 0.11.0 to 0.12.0, in PowerShell. The wheels went into `C:\cm\kits\cm-wheels`, and the install took the kit wheel and the `kit-core` wheel from it with no package index.
+On Nov 16, 2026 the system on the development computer went from cm-kit 0.12.1 to 0.12.2, in PowerShell, with the platform module installed beside the kit. Wheels built cm-kit 0.12.2, `kit-core` 0.5.0, and `cm-kit-platform` 0.1.0 from the clone, and System Install put them in `C:\cm\kits\cm-wheels` and in the kit's environment.
 
 ```text
-Successfully installed cm-kit-0.12.0 kit-core-0.3.0
-cm 0.12.0
+Successfully installed cm-kit-platform-0.1.0
+cm 0.12.2
 ```
 
-In `C:\cm\projects\cm-workspace` the workspace had no pin yet, so `cm workspace upgrade` ran in the installed kit and wrote the pin. The environment command then built the workspace's own environment.
+In `C:\cm\projects\proto-workspace`, pinned at 0.12.1, Workspace Upgrade built the workspace's 0.12.2 environment and pinned the platform module with the kit.
 
 ```text
 record.db is format 2; cm-kit writes format 2
-Would pin cm-kit 0.12.0 in workspace.toml
+Would pin cm-kit 0.12.2 with cm-kit-platform 0.1.0 in workspace.toml, from 0.12.1
 Dry run: nothing changed. Run cm workspace upgrade to make these changes
-Backed up to C:\cm\projects\cm-workspace\backups\20261116-192757
+Built C:\cm\projects\proto-workspace\envs\cm-kit-0.12.2 with cm-kit 0.12.2, cm-kit-platform 0.1.0 from C:\cm\kits\cm-wheels
+Backed up to C:\cm\projects\proto-workspace\backups\20261116-233146
 record.db is format 2
-Pinned cm-kit 0.12.0 in workspace.toml
-Built C:\cm\projects\cm-workspace\envs\cm-kit-0.12.0 with cm-kit 0.12.0 from C:\cm\kits\cm-wheels
-Each installed wheel matches its copy in C:\cm\kits\cm-wheels
+Pinned cm-kit 0.12.2 with cm-kit-platform 0.1.0 in workspace.toml, from 0.12.1
 ```
 
-`C:\cm\projects\proto-workspace` gave the same lines with its own backup folder. A second upgrade in each showed `record.db is format 2, the latest; nothing to upgrade`. `cm settings check` then listed both workspaces at `cm-kit 0.12.0` with their environments built.
+`C:\cm\projects\cm-workspace` gave the same lines with its own backup folder. In Settings Tag, the settings repository took the pin and the compliance stage by a pull request, and the merge was tagged `settings-9`. Data-Viewer's pull request then moved its pipeline file to the tag, and its build installed the pinned versions and linked the pull request to its change.
+
+```text
+Successfully installed cffi-2.1.1 cm-kit-0.12.2 cm-kit-platform-0.1.0 cryptography-50.0.2 kit-core-0.5.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Pull request 1769 is linked to 4555 by hand; its change is 4555
+```
+
+Route-Planner moved to the tag the same way, and the builds of both integration branches after the merges passed. `cm settings check` then listed both workspaces at `cm-kit 0.12.2` with their environments built.
 
 ## Check
 
