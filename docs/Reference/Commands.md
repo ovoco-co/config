@@ -1,6 +1,6 @@
 # Commands
 
-The kit's commands are grouped by module. Each command has a section of its own, headed by the command as you type it. The section says what the command does and which options it takes, then lists its exit codes. A command is `cm`, then the module, then a verb. [Reports](Reports.md) explains what a command prints, and [Exit Codes](Exit-Codes.md) explains what each code means in general.
+The kit's commands are grouped by module. Each command has a section of its own, headed by the command as you type it. The section says what the command does and which options it takes, then lists its exit codes. A command is `cm`, then the module, then a verb. [Reports](Reports.md) explains what a command shows, and [Exit Codes](Exit-Codes.md) explains what each code means in general.
 
 ## Options For Any Command
 
@@ -9,10 +9,10 @@ These options go between `cm` and the module, as in `cm --json record status`.
 | Option | Effect |
 | --- | --- |
 | `--workspace <workspace-folder>` | Uses that folder as the workspace folder. Without the option, the kit uses the folder in the `CM_WORKSPACE` environment variable, or else the folder the terminal is in |
-| `--json` | Prints the result as JSON, for a command that has a JSON form. [Reports](Reports.md) says which do |
+| `--json` | Shows the result as JSON, for a command that has a JSON form. [Reports](Reports.md) says which do |
 | `--project <project>` | Reports on one project alone. The command reads the repositories of that project in the app's list, and the store shows it only their records and the work items under the project's area path. A command that writes the store refuses the option. `<project>` is the project's name on the server |
-| `--version` | Prints the kit's version and exits |
-| `--help` | Prints what the kit is and its commands, and exits. After a module or a verb, it prints that module's or verb's options |
+| `--version` | Shows the kit's version and exits |
+| `--help` | Shows what the kit is and its commands, and exits. After a module or a verb, it shows that module's or verb's options |
 
 A command exits 2 with a message when the settings file is missing or has a fault, when the store is missing, in use, or unreadable, and when a file or folder it needs cannot be read or written. The tables give the other causes.
 
@@ -39,13 +39,13 @@ A command in a workspace folder with a store takes the workspace lock while it r
 | `The load is done, but its report file could not be written` | The load wrote the store, and the copy of its report under `output/reports` could not be made | Read the report on the screen, and correct the folder's permissions |
 | `The report file could not be written, so the load wrote nothing` | `cm install expect` could not save its report under `output/reports`, and left the store as it was | Correct the folder's permissions, and load the sheet again |
 
-`cm` alone prints the help, then `cm needs a command, such as cm record status` on standard error, and exits 2. A module with no verb after it, such as `cm record`, is a usage fault and exits 2 too. `cm --help` prints the help and exits 0.
+`cm` alone shows the help, then `cm needs a command, such as cm record status` on standard error, and exits 2. A module with no verb after it, such as `cm record`, is a usage fault and exits 2 too. `cm --help` shows the help and exits 0.
 
 ## Record
 
 ### `cm record start`
 
-It writes `settings.toml` from the values and creates `record.db`, each where it is absent. On a started folder it compares the file's lines with the values given and leaves the folder as it was. [Reports](Reports.md) lists the lines it prints.
+It writes `settings.toml` from the values and creates `record.db`, each where it is absent. On a started folder it compares the file's lines with the values given and leaves the folder as it was. [Reports](Reports.md) lists the lines it shows.
 
 `--clone <clone-folder>`, given once for each repository, reads the collection, the project, and the repository from the clone's `origin`, and the integration branch from `origin`'s default branch. The first clone's repository is the default, and each clone is in the first clone's project. `--repository <name>=<integration-branch>`, given once for each repository with no clone, names that repository and its branch. Each repository gets a table under `code.repositories`, with a `default` line where there are two or more. A new settings file takes the folder's name as the workspace's name and `local` as its network. It also gets a `manual` section with the kit's environment, the kit's folder where the kit runs from a clone of its repository, and the clone. It takes `--name <workspace-name>`, `--network <network>`, `--collection <collection> --project <project>`, `--token-variable <token-variable>`, `--repository <repository> --integration-branch <integration-branch>`, and `--dry-run` where you need them, and a value given wins over one read or defaulted.
 
@@ -67,7 +67,7 @@ It returns these exit codes.
 
 ### `cm record restart`
 
-It lists the record types with rows, the output folder's entries, and the files it keeps, asks, then deletes the rows of each record type and the output folder's contents. It keeps `settings.toml` and the other files in the workspace folder. It takes `--yes` to empty without the question and `--dry-run` to print the list alone.
+It lists the record types with rows, the output folder's entries, and the files it keeps, asks, then deletes the rows of each record type and the output folder's contents. It keeps `settings.toml` and the other files in the workspace folder. It takes `--yes` to empty without the question and `--dry-run` to show the list alone.
 
 It returns these exit codes.
 
@@ -86,7 +86,7 @@ It returns these exit codes.
 
 ### `cm record status`
 
-It prints the row count of the record types.
+It shows the row count of the record types.
 
 It returns these exit codes.
 
@@ -104,7 +104,7 @@ It returns these exit codes.
 
 ### `cm record types`
 
-It prints the record types with their fields. With `--markdown` it prints the Records page of this manual.
+It shows the record types with their fields. With `--markdown` it shows the Records page of this manual.
 
 It returns these exit codes.
 
@@ -122,7 +122,7 @@ It returns these exit codes.
 
 ### `cm record fields <work-item-type>`
 
-It prints the fields of a work item type on the server, each with its reference name. The `intake.fields` and `service` lines of the settings file use the reference names. For a field with a fixed list of values, the row gives the values the list allows.
+It shows the fields of a work item type on the server, each with its reference name. The `intake.fields` and `service` lines of the settings file use the reference names. For a field with a fixed list of values, the row gives the values the list allows.
 
 It returns these exit codes.
 
@@ -162,7 +162,7 @@ It returns these exit codes.
 
 ### `cm record load work-items`
 
-It loads the project's work items and their state history, each revision with its iteration path, area path, story points, severity, and state category, the states of each work item type with their categories, and the project's iterations with their days. With `--dry-run` it prints the report and leaves the store unchanged. With `--reload` it reads the revisions of each work item again, including those the store has, and fills each value that differs on a revision the store has, as a store loaded before the kit kept a value needs. Its report counts the revisions it filled as `filled`. It reads each repository, so it refuses `--repository`, which is for the files load.
+It loads the project's work items and their state history, each revision with its iteration path, area path, story points, severity, and state category, the states of each work item type with their categories, and the project's iterations with their days. With `--dry-run` it shows the report and leaves the store unchanged. With `--reload` it reads the revisions of each work item again, including those the store has, and fills each value that differs on a revision the store has, as a store loaded before the kit kept a value needs. Its report counts the revisions it filled as `filled`. It reads each repository, so it refuses `--repository`, which is for the files load.
 
 It returns these exit codes.
 
@@ -172,7 +172,7 @@ It returns these exit codes.
 
 ### `cm record load tags`
 
-It loads the tags of each repository the settings file names and the commits each reaches. With `--dry-run` it prints the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads each repository, so it refuses `--repository`, which is for the files load.
+It loads the tags of each repository the settings file names and the commits each reaches. With `--dry-run` it shows the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads each repository, so it refuses `--repository`, which is for the files load.
 
 It returns these exit codes.
 
@@ -182,7 +182,7 @@ It returns these exit codes.
 
 ### `cm record load files`
 
-It loads the files each commit on the default repository's integration branch changed, a commit once. Where the `code` section has a `clone` line, it also reads each commit's line counts from the clone, fetching a commit the clone lacks, a commit once. With `--dry-run` it prints the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads the default repository, or with `--repository <repository>` the one named, with that repository's `clone` line.
+It loads the files each commit on the default repository's integration branch changed, a commit once. Where the `code` section has a `clone` line, it also reads each commit's line counts from the clone, fetching a commit the clone lacks, a commit once. With `--dry-run` it shows the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads the default repository, or with `--repository <repository>` the one named, with that repository's `clone` line.
 
 It returns these exit codes.
 
@@ -192,7 +192,7 @@ It returns these exit codes.
 
 ### `cm record load objectives <sheet>`
 
-It reads the PI objectives from the release train's sheet, a CSV file whose layout [Status Files](Status-Files.md) gives, and keeps them as one load, with its time, beside the earlier loads. A row with an empty required cell, a `Committed` other than yes or no, a business value that is not a whole number from 1 to 10, or an objective named again for its increment and team is skipped and named, and the load then writes no row. With `--dry-run` it prints the report and leaves the store unchanged. It refuses `--reload` with exit 2, and the other loaders refuse a sheet. It reads no repository, so it refuses `--repository`, which is for the files load.
+It reads the PI objectives from the release train's sheet, a CSV file whose layout [Status Files](Status-Files.md) gives, and keeps them as one load, with its time, beside the earlier loads. A row with an empty required cell, a `Committed` other than yes or no, a business value that is not a whole number from 1 to 10, or an objective named again for its increment and team is skipped and named, and the load then writes no row. With `--dry-run` it shows the report and leaves the store unchanged. It refuses `--reload` with exit 2, and the other loaders refuse a sheet. It reads no repository, so it refuses `--repository`, which is for the files load.
 
 It returns these exit codes.
 
@@ -202,7 +202,7 @@ It returns these exit codes.
 
 ### `cm record load people`
 
-It loads the accounts that are direct members of the project's groups on the server, each with its display name, its unique name, and those groups. A team's group is one of the project's groups. It reports the accounts added, changed, and no longer on the server since the load before it, and deletes from the store an account the server no longer has in a group. It only reads the server. With `--dry-run` it prints the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads no repository, so it refuses `--repository`, which is for the files load.
+It loads the accounts that are direct members of the project's groups on the server, each with its display name, its unique name, and those groups. A team's group is one of the project's groups. It reports the accounts added, changed, and no longer on the server since the load before it, and deletes from the store an account the server no longer has in a group. It only reads the server. With `--dry-run` it shows the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads no repository, so it refuses `--repository`, which is for the files load.
 
 It returns these exit codes.
 
@@ -211,7 +211,7 @@ It returns these exit codes.
 
 ### `cm record load code`
 
-It loads the commits and pull requests of each repository's integration branch. With `--dry-run` it prints the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads each repository, so it refuses `--repository`, which is for the files load.
+It loads the commits and pull requests of each repository's integration branch. With `--dry-run` it shows the report and leaves the store unchanged. It refuses `--reload` with exit 2, since only the work item load reads again what the store has. It reads each repository, so it refuses `--repository`, which is for the files load.
 
 It returns these exit codes.
 
@@ -223,7 +223,7 @@ It returns these exit codes.
 
 ### `cm intake convert <export-folder>`
 
-It reads the export and records its change requests in the store. With the `intake.categories` section, it also records each change request's category, `ER` or `DR`, from its CR Type. It writes no file. With `--dry-run` it prints the report and writes no row.
+It reads the export and records its change requests in the store. With the `intake.categories` section, it also records each change request's category, `ER` or `DR`, from its CR Type. It writes no file. With `--dry-run` it shows the report and writes no row.
 
 It also records the repository each change request is work on. `--repository <repository>` names it. Without the option, it is the repository whose clone the export folder is in, by the `clone` line of that repository's table. A change request converted again with neither keeps the repository it has. One converted with neither from its first conversion has no repository recorded.
 
@@ -245,7 +245,7 @@ It returns these exit codes.
 
 ### `cm intake list`
 
-It prints the change requests with their Feature and approval. With the `atc.requirements` line it also says whether ATC's requirement file is there for a change request.
+It shows the change requests with their Feature and approval. With the `atc.requirements` line it also says whether ATC's requirement file is there for a change request.
 
 It returns these exit codes.
 
@@ -256,7 +256,7 @@ It returns these exit codes.
 
 ### `cm change list`
 
-It prints the commits on each repository's integration branch, each with its change and its status, under a line with the repository's name and its branch. With one repository, it prints its branch with no such line. With `--repository <repository>`, it prints that repository's integration branch alone. With `--json` and several repositories, each row has two more entries, `Repository` and `Branch`. The repository is one the settings file lists under `code.repositories`, and its capital letters need not match the settings file's.
+It shows the commits on each repository's integration branch, each with its change and its status, under a line with the repository's name and its branch. With one repository, it shows its branch with no such line. With `--repository <repository>`, it shows that repository's integration branch alone. With `--json` and several repositories, each row has two more entries, `Repository` and `Branch`. The repository is one the settings file lists under `code.repositories`, and its capital letters need not match the settings file's.
 
 It returns these exit codes.
 
@@ -266,7 +266,7 @@ It returns these exit codes.
 
 ### `cm change show <change-id>`
 
-It prints one change with its pull requests, votes, and commits, then the files its commits on the integration branch altered, each once with its latest change. It names each of those commits whose files `cm record load files` has not read.
+It shows one change with its pull requests, votes, and commits, then the files its commits on the integration branch altered, each once with its latest change. It names each of those commits whose files `cm record load files` has not read.
 
 It returns these exit codes.
 
@@ -337,7 +337,7 @@ It returns these exit codes.
 
 It judges a commit of one repository, on its integration branch, or on a release branch or a protected branch of its branching scheme. See Branching Section on [Settings File](Settings-File.md). `--repository <repository>` names the repository, from the settings file's `code` section or its `code.repositories` section. Without it, in a build, the gate judges the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. It makes the store where the folder has none. It reads the decisions from `cm-decisions.json` where the folder has that file. It runs the work item load, and the code load for that repository alone, which for the gate also reads each protected branch. It then judges the commit and each commit beneath it, and writes the evidence file and a gate run record. A commit on a release branch or a protected branch is judged by the same rule, with the integration branch's control point and acceptances, and the report names its branch on a line `Branch:`. The merge commit of a promotion into a release branch reads `promotion`, which passes. A repository with no branching lines is judged on its integration branch alone. `--commit <sha>` names the commit. Without it the gate reads the commit from the `BUILD_SOURCEVERSION` environment variable, which a build sets. With `--no-load` the gate skips the loads and judges the one commit from that repository's rows in the store.
 
-Through the end day of an approved report period, a gate that would exit 1 exits 0. It prints `Reported, not stopped:` with the period's acceptance and end day, and its evidence file names the mode `report`. From the day after the end day it exits 1 on a flagged commit again, and prints that the period ended. With `--stop` it stops on a flagged commit inside a period too, which the deployment gate uses.
+Through the end day of an approved report period, a gate that would exit 1 exits 0. It shows `Reported, not stopped:` with the period's acceptance and end day, and its evidence file names the mode `report`. From the day after the end day it exits 1 on a flagged commit again, and shows that the period ended. With `--stop` it stops on a flagged commit inside a period too, which the deployment gate uses.
 
 It returns these exit codes.
 
@@ -366,7 +366,7 @@ It returns these exit codes.
 
 ### `cm pipeline link --pull-request <id>`
 
-It links the pull request to the change its source branch names. It reads the pull request in one repository. `--repository <repository>` names it. Without it, in a build, it reads the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. With `--dry-run` it prints the link it would add.
+It links the pull request to the change its source branch names. It reads the pull request in one repository. `--repository <repository>` names it. Without it, in a build, it reads the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. With `--dry-run` it shows the link it would add.
 
 Where the branch names no change, it posts the finding as a comment on the pull request, with what to fix, and shows `Comments posted:` and the count. The comment ends with the finding's identity, a digest of the step, the file, and the step's key, hidden from the reader. A finding whose thread is on the pull request already, open or closed, is not posted again. A run posts at most the settings section's `comment_limit` comments, and one more gives the count left out. In a build it posts as the build's identity, from the `SYSTEM_ACCESSTOKEN` variable. A post the server refuses shows `Comments not posted:` and the reason, and leaves the exit code as it is.
 
@@ -378,7 +378,7 @@ It returns these exit codes.
 
 ### `cm pipeline audit`
 
-It prints each completed pull request into the default repository's integration branch with its approvals, each approver's role as the `code` section's `team_lead_group` and `project_lead_group` lines name the groups, and its findings, and writes the list as a CSV file. With `--repository <repository>` it reads that repository, which a `code` section names, and its integration branch, in place of the `code` section's. With the `evidence_store` line of the `atc` section in the settings file, it also prints the result of each pull request's latest ATC run.
+It shows each completed pull request into the default repository's integration branch with its approvals, each approver's role as the `code` section's `team_lead_group` and `project_lead_group` lines name the groups, and its findings, and writes the list as a CSV file. With `--repository <repository>` it reads that repository, which a `code` section names, and its integration branch, in place of the `code` section's. With the `evidence_store` line of the `atc` section in the settings file, it also shows the result of each pull request's latest ATC run.
 
 It returns these exit codes.
 
@@ -388,9 +388,9 @@ It returns these exit codes.
 
 ### `cm pipeline policies`
 
-It reads the branch policies of the settings file's project and, for each repository the settings file names, compares those that cover its integration branch with the `policies` section. See [Settings File](Settings-File.md). Each repository's Build row names its own pipeline, the one the `build` line of its table names. It prints a row for each stated policy and for each other policy on the branch, and writes the rows to an evidence file. It also reads the gate step of the repository's pipeline file. One row, `Gate step`, is for the integration branch. A row `Gate step on <branch>` follows for each branch of the server that the repository's branching scheme names as a release branch or as protected. Without `--write` it changes no policy on the server.
+It reads the branch policies of the settings file's project and, for each repository the settings file names, compares those that cover its integration branch with the `policies` section. See [Settings File](Settings-File.md). Each repository's Build row names its own pipeline, the one the `build` line of its table names. It shows a row for each stated policy and for each other policy on the branch, and writes the rows to an evidence file. It also reads the gate step of the repository's pipeline file. One row, `Gate step`, is for the integration branch. A row `Gate step on <branch>` follows for each branch of the server that the repository's branching scheme names as a release branch or as protected. Without `--write` it changes no policy on the server.
 
-With `--write` it adds each stated policy that reads `absent`, on and required, on the integration branch alone, and prints it as `added`. It changes or deletes no policy the branch has, so a policy that reads `different` stays as it is on the server. A build whose pipeline the project lacks, and a required reviewer whose group it lacks, stay `absent`, and the row names what to make first.
+With `--write` it adds each stated policy that reads `absent`, on and required, on the integration branch alone, and shows it as `added`. It changes or deletes no policy the branch has, so a policy that reads `different` stays as it is on the server. A build whose pipeline the project lacks, and a required reviewer whose group it lacks, stay `absent`, and the row names what to make first.
 
 It returns these exit codes.
 
@@ -400,7 +400,7 @@ It returns these exit codes.
 
 ### `cm pipeline collect`
 
-It reads each run record under ATC's evidence store and writes one ATC run record for it, once. For a run with a bundle file, it also reads the run's exports and writes the run's evidence, once. With `--reload` it reads the evidence of each run the store has again and replaces that run's evidence rows, so a change to the `atc` section of the settings file reaches the stored runs. With `--dry-run` it prints the report and leaves the store unchanged, and the two options work together.
+It reads each run record under ATC's evidence store and writes one ATC run record for it, once. For a run with a bundle file, it also reads the run's exports and writes the run's evidence, once. With `--reload` it reads the evidence of each run the store has again and replaces that run's evidence rows, so a change to the `atc` section of the settings file reaches the stored runs. With `--dry-run` it shows the report and leaves the store unchanged, and the two options work together.
 
 It returns these exit codes.
 
@@ -410,7 +410,7 @@ It returns these exit codes.
 
 ### `cm pipeline runs`
 
-It prints the ATC runs, newest first, with the result of each. With `--verify` it works out the checksum of each file of each run again and prints `intact`, `altered`, or `missing`.
+It shows the ATC runs, newest first, with the result of each. With `--verify` it works out the checksum of each file of each run again and shows `intact`, `altered`, or `missing`.
 
 It returns these exit codes.
 
@@ -420,9 +420,9 @@ It returns these exit codes.
 
 ### `cm pipeline template`
 
-It prints the pipeline definition for a Linux agent. With `--agent windows` it prints the form for a Windows agent. With `--media` it prints the media build's definition, which a release tag starts, with the release check before the place of the media steps.
+It shows the pipeline definition for a Linux agent. With `--agent windows` it shows the form for a Windows agent. With `--media` it shows the media build's definition, which a release tag starts, with the release check before the place of the media steps.
 
-Where the workspace has the app's settings file, the file extends the compliance stage of the settings repository at `<settings-tag>`, with `runsAtc` from the repository's own file. With `--compliance` it prints the compliance stage itself, for the settings repository, with the evidence store the `atc` section names. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
+Where the workspace has the app's settings file, the file extends the compliance stage of the settings repository at `<settings-tag>`, with `runsAtc` from the repository's own file. With `--compliance` it shows the compliance stage itself, for the settings repository, with the evidence store the `atc` section names. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
 
 The definition's `trigger` names the integration branch. Where the workspace has a settings file whose branching scheme names release branches or protected branches for the repository, the `trigger` names each of those items too, so a merge into such a branch starts a build that runs the gate. `--repository <repository>` names the repository whose scheme is read. Without it the default repository's is.
 
@@ -433,7 +433,7 @@ It returns these exit codes.
 
 ### `cm pipeline create --branch <branch>`
 
-It reads `cm-pipeline.yml` on the branch of the default repository, or the file `--file <pipeline-file>` names, and the agent pool the file names. With `--repository <repository>` it reads the file on the branch of that repository, which a `code` section names, and makes that repository's pipeline. Where the file names the pool by a variable, such as `$(agentPool)`, it reads the variable's value in the file's `variables` section. It prints a row for the repository's pipeline, which is the one its line in the `policies.builds` section names, else the one the `policies` section's `build` line names, a row for the pipeline's trigger, and a row for the pipeline's right to use the pool. The trigger row reads `present` where the pipeline starts a build from the branches the file's `trigger` lines name, and `different` where the pipeline's own branch trigger overrides them. With `--name <pipeline-name>` it reads and makes the pipeline of that name in place of the `policies` section's, such as the media build's. With `--write` it makes the pipeline on the file, with that trigger, and grants it the pool, each where it reads `absent`, and adds the trigger to a pipeline on the file that lacks it. A pipeline of that name on another file or another repository reads `different`, and the command leaves it and its trigger as they are.
+It reads `cm-pipeline.yml` on the branch of the default repository, or the file `--file <pipeline-file>` names, and the agent pool the file names. With `--repository <repository>` it reads the file on the branch of that repository, which a `code` section names, and makes that repository's pipeline. Where the file names the pool by a variable, such as `$(agentPool)`, it reads the variable's value in the file's `variables` section. It shows a row for the repository's pipeline, which is the one its line in the `policies.builds` section names, else the one the `policies` section's `build` line names, a row for the pipeline's trigger, and a row for the pipeline's right to use the pool. The trigger row reads `present` where the pipeline starts a build from the branches the file's `trigger` lines name, and `different` where the pipeline's own branch trigger overrides them. With `--name <pipeline-name>` it reads and makes the pipeline of that name in place of the `policies` section's, such as the media build's. With `--write` it makes the pipeline on the file, with that trigger, and grants it the pool, each where it reads `absent`, and adds the trigger to a pipeline on the file that lacks it. A pipeline of that name on another file or another repository reads `different`, and the command leaves it and its trigger as they are.
 
 It returns these exit codes.
 
@@ -445,11 +445,11 @@ It returns these exit codes.
 
 ### `cm project setup`
 
-It reads the process the settings file's project is on, and prints a row for each item the settings file needs on it. The rows are the work item types the `change_types`, `feature_type`, `request_type`, and `change_type` lines name, and Bug. They are the approved state and the withdrawn states on each type a change can be. They are the fields the `intake.fields`, `design_document_field`, `requirement_field`, `service_field`, and `change_field` lines name, each on its type. Last comes the rule that limits the move into the approved state to the group the `approver_group` line names. Each row reads `present`, `absent`, or `different`. The first line names the process and the projects on it, since a change to the process reaches each of them.
+It reads the process the settings file's project is on, and shows a row for each item the settings file needs on it. The rows are the work item types the `change_types`, `feature_type`, `request_type`, and `change_type` lines name, and Bug. They are the approved state and the withdrawn states on each type a change can be. They are the fields the `intake.fields`, `design_document_field`, `requirement_field`, `service_field`, and `change_field` lines name, each on its type. Last comes the rule that limits the move into the approved state to the group the `approver_group` line names. Each row reads `present`, `absent`, or `different`. The first line names the process and the projects on it, since a change to the process reaches each of them.
 
 A Groups table follows, with a row for each group the settings file names and a row for its membership of the project's Contributors group. The groups are the ones the `approver_group`, `team_lead_group`, `project_lead_group`, and `tag_groups` lines name, and the group of each `policies.required_reviewers` section. Then a Repository permissions table gives, on each repository the settings file names, the permissions the tag groups, the project's build service, and Contributors need. It also reads `different` where Contributors, Build Administrators, Project Administrators, or the build service has `Create tag`, and where a group or person other than the collection's own administrators and service accounts has `Force push`. It reads `held` for each such group or person with `Bypass policies when pushing` or `Bypass policies when completing pull requests`. A `held` row lists the holder and does not change the exit code.
 
-With `--write` it adds each item that reads `absent` and that it can add, and prints it as `added`. It makes the groups first, each in the project with a description that names its settings line, and adds each to Contributors. It gives each absent permission on the repository and keeps the holder's others. It makes a field named `Custom.<Name>` as a text field, and puts it on the type's form in a group named Configuration management. It leaves each item the server has as it is, and takes no right away. A rule that names another group reads `different`, and stays. A rule whose group the project lacks, and a field whose reference name does not start with `Custom.`, stay `absent`.
+With `--write` it adds each item that reads `absent` and that it can add, and shows it as `added`. It makes the groups first, each in the project with a description that names its settings line, and adds each to Contributors. It gives each absent permission on the repository and keeps the holder's others. It makes a field named `Custom.<Name>` as a text field, and puts it on the type's form in a group named Configuration management. It leaves each item the server has as it is, and takes no right away. A rule that names another group reads `different`, and stays. A rule whose group the project lacks, and a field whose reference name does not start with `Custom.`, stay `absent`.
 
 It returns these exit codes.
 
@@ -462,7 +462,7 @@ It returns these exit codes.
 
 ### `cm status changes`
 
-It prints the change status report and writes it as a CSV file. `--type <type>` lists the changes of one work item type. `--state <state>` lists the changes in one state.
+It shows the change status report and writes it as a CSV file. `--type <type>` lists the changes of one work item type. `--state <state>` lists the changes in one state.
 
 It returns these exit codes.
 
@@ -471,7 +471,7 @@ It returns these exit codes.
 
 ### `cm status approved`
 
-It prints the approved changes report and writes it as a CSV file. `--iteration <iteration-path>` lists only the approved changes whose iteration path is the one given or below it.
+It shows the approved changes report and writes it as a CSV file. `--iteration <iteration-path>` lists only the approved changes whose iteration path is the one given or below it.
 
 It returns these exit codes.
 
@@ -480,7 +480,7 @@ It returns these exit codes.
 
 ### `cm status planned --iteration <iteration-path>`
 
-It prints the changes planned for an iteration and writes them as a CSV file: each Feature, and each Bug with no parent, whose iteration path is the one given or below it, with its state and its iteration path. It takes no repository, so it lists the changes of each area.
+It shows the changes planned for an iteration and writes them as a CSV file: each Feature, and each Bug with no parent, whose iteration path is the one given or below it, with its state and its iteration path. It takes no repository, so it lists the changes of each area.
 
 It returns these exit codes.
 
@@ -490,7 +490,7 @@ It returns these exit codes.
 
 ### `cm status design-documents`
 
-It prints each Feature, in a state the `withdrawn_states` line does not name, that names no design document in the field the `design_document_field` line names, and writes them as a CSV file.
+It shows each Feature, in a state the `withdrawn_states` line does not name, that names no design document in the field the `design_document_field` line names, and writes them as a CSV file.
 
 It returns these exit codes.
 
@@ -566,7 +566,7 @@ It returns these exit codes.
 
 ### `cm status predictability --pi <increment> [--area <area-path>]`
 
-It reads the PI objectives of the increment's latest load in the warehouse, and prints a row for each team and one for the program. A row counts the committed objectives and the uncommitted ones. It gives the business value planned for the committed objectives and the value achieved by all of them, and their share, which is the predictability. It writes the rows as a CSV file. With `--area`, it counts only the team whose area path is the one given and the teams under it. [Work Metrics](Work-Metrics.md) gives the rule under PI Predictability.
+It reads the PI objectives of the increment's latest load in the warehouse, and shows a row for each team and one for the program. A row counts the committed objectives and the uncommitted ones. It gives the business value planned for the committed objectives and the value achieved by all of them, and their share, which is the predictability. It writes the rows as a CSV file. With `--area`, it counts only the team whose area path is the one given and the teams under it. [Work Metrics](Work-Metrics.md) gives the rule under PI Predictability.
 
 It returns these exit codes.
 
@@ -606,7 +606,7 @@ It returns these exit codes.
 
 ### `cm status evidence <deliverable>`
 
-It prints the state of each piece of a deliverable's evidence, and writes them as an evidence file. With `--contract <contract>` it reads the deliverable on that contract, and with `--contract all` on any contract. Without the option it reads the contract the settings file names under `[document]`, or any contract where it names none. With `--order <order>` it reads the deliverable on that delivery order.
+It shows the state of each piece of a deliverable's evidence, and writes them as an evidence file. With `--contract <contract>` it reads the deliverable on that contract, and with `--contract all` on any contract. Without the option it reads the contract the settings file names under `[document]`, or any contract where it names none. With `--order <order>` it reads the deliverable on that delivery order.
 
 It returns these exit codes.
 
@@ -616,7 +616,7 @@ It returns these exit codes.
 
 ### `cm status reviews`
 
-It prints the peer review report and writes it as a CSV file. It reads the default repository's pull requests, or with `--repository <repository>` the one named.
+It shows the peer review report and writes it as a CSV file. It reads the default repository's pull requests, or with `--repository <repository>` the one named.
 
 It returns these exit codes.
 
@@ -626,7 +626,7 @@ It returns these exit codes.
 
 ### `cm status unimplemented <tag>`
 
-It prints the requirements that the ATC runs of a release found no code for, and writes the list as a CSV file.
+It shows the requirements that the ATC runs of a release found no code for, and writes the list as a CSV file.
 
 It returns these exit codes.
 
@@ -636,7 +636,7 @@ It returns these exit codes.
 
 ### `cm status test-trace <tag>`
 
-It prints each requirement of a release with the tests that verify it and their results, and writes a CSV file for each table.
+It shows each requirement of a release with the tests that verify it and their results, and writes a CSV file for each table.
 
 It returns these exit codes.
 
@@ -646,7 +646,7 @@ It returns these exit codes.
 
 ### `cm status requirements-trace <tag>`
 
-It prints each change a release installs with the requirements its work items name. A row also has the design elements ATC traced the requirement to, and the pull requests that delivered the change. Writes the table as a CSV file.
+It shows each change a release installs with the requirements its work items name. A row also has the design elements ATC traced the requirement to, and the pull requests that delivered the change. Writes the table as a CSV file.
 
 It returns these exit codes.
 
@@ -656,7 +656,7 @@ It returns these exit codes.
 
 ### `cm status matrix <tag>`
 
-It prints the traceability matrix of a release, with one row for a change and three lists under it, and writes a CSV file for each.
+It shows the traceability matrix of a release, with one row for a change and three lists under it, and writes a CSV file for each.
 
 It returns these exit codes.
 
@@ -666,7 +666,7 @@ It returns these exit codes.
 
 ### `cm status requirement-changes <tag>`
 
-It prints each requirement file the release's commits changed, with the change request of each commit, then each change request the release installs, with its category, its requirement reference as the export wrote it, and the parents its requirement names in the ATC run of the release's build. It writes a CSV file for each table.
+It shows each requirement file the release's commits changed, with the change request of each commit, then each change request the release installs, with its category, its requirement reference as the export wrote it, and the parents its requirement names in the ATC run of the release's build. It writes a CSV file for each table.
 
 It returns these exit codes.
 
@@ -676,7 +676,7 @@ It returns these exit codes.
 
 ### `cm status parents [<tag>]`
 
-It prints, for each specification the settings file names, the requirements with their parent paragraphs, then the requirements that lack one, then the parents that name no listed specification, and writes a CSV file for each table. With `<tag>` it reads the ATC run of that release's build. Without it, it reads the run of the highest build number among the builds of a branch of the default repository, or with `--repository <repository>` of that repository.
+It shows, for each specification the settings file names, the requirements with their parent paragraphs, then the requirements that lack one, then the parents that name no listed specification, and writes a CSV file for each table. With `<tag>` it reads the ATC run of that release's build. Without it, it reads the run of the highest build number among the builds of a branch of the default repository, or with `--repository <repository>` of that repository.
 
 It returns these exit codes.
 
@@ -689,7 +689,7 @@ It returns these exit codes.
 
 ### `cm release list`
 
-It prints the tags as releases, with the type and the earlier release of each.
+It shows the tags as releases, with the type and the earlier release of each.
 
 It returns these exit codes.
 
@@ -699,9 +699,9 @@ It returns these exit codes.
 
 ### `cm release contents <tag>`
 
-It prints the changes a release installs and writes them as a CSV file. `--since <earlier-tag>` names the release to compare with.
+It shows the changes a release installs and writes them as a CSV file. `--since <earlier-tag>` names the release to compare with.
 
-With `--files`, it prints one row per change and file the change's commits in the release altered, each file once with its latest change and the commit that made it, and writes that list as the CSV file. It adds a line for each of the release's commits whose files `cm record load files` has not read.
+With `--files`, it shows one row per change and file the change's commits in the release altered, each file once with its latest change and the commit that made it, and writes that list as the CSV file. It adds a line for each of the release's commits whose files `cm record load files` has not read.
 
 It returns these exit codes.
 
@@ -724,7 +724,7 @@ It returns these exit codes.
 
 ### `cm release media <tag> <media-folder>`
 
-It records the files of a release's media, each with its size and SHA-256 hash, in place of an earlier record. With `--dry-run` it prints the files and writes no record.
+It records the files of a release's media, each with its size and SHA-256 hash, in place of an earlier record. With `--dry-run` it shows the files and writes no record.
 
 It returns these exit codes.
 
@@ -743,7 +743,7 @@ It returns these exit codes.
 
 ### `cm release scans <tag> <scans-file>`
 
-It makes the release's scan results equal to the sheet, to the counts in a scanner's SARIF file, or to both. A sheet with a skipped row is not loaded. One sheet and any number of SARIF files can follow the tag, and the kit loads them together. `--scanned-on <day>` gives the day of the scan for each run in a SARIF file that has no end time. With `--dry-run` it prints the report and leaves the store unchanged.
+It makes the release's scan results equal to the sheet, to the counts in a scanner's SARIF file, or to both. A sheet with a skipped row is not loaded. One sheet and any number of SARIF files can follow the tag, and the kit loads them together. `--scanned-on <day>` gives the day of the scan for each run in a SARIF file that has no end time. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -799,7 +799,7 @@ It returns these exit codes.
 
 ### `cm release svd <tag>`
 
-It writes the release's Software Version Description under `output/reports`, from the store, the files of the settings file's `svd.sections_folder`, and the `svd` section. It prints each value with the record it came from.
+It writes the release's Software Version Description under `output/reports`, from the store, the files of the settings file's `svd.sections_folder`, and the `svd` section. It shows each value with the record it came from.
 
 It returns these exit codes.
 
@@ -831,7 +831,7 @@ It returns these exit codes.
 
 ### `cm release design <tag> --database <database> --side designed|delivered`
 
-It reads the design of one of the two databases the settings file's `designs.<database>` section names, from SQL Server's own list of the database's objects, and keeps it as the reading of that database, side, and tag, in place of an earlier one. With `--dry-run` it reads the design and prints the counts, and the store stays as it was.
+It reads the design of one of the two databases the settings file's `designs.<database>` section names, from SQL Server's own list of the database's objects, and keeps it as the reading of that database, side, and tag, in place of an earlier one. With `--dry-run` it reads the design and shows the counts, and the store stays as it was.
 
 It returns these exit codes.
 
@@ -867,7 +867,7 @@ With `--since <earlier-tag>`, it audits the commits since that release in place 
 
 ### `cm release status <tag>`
 
-It prints the state of the release's scans, media, bill of materials, baseline confirmation, problem declaration, and promotion, and with the `evidence_store` line of the `atc` section the result of its ATC run.
+It shows the state of the release's scans, media, bill of materials, baseline confirmation, problem declaration, and promotion, and with the `evidence_store` line of the `atc` section the result of its ATC run.
 
 It returns these exit codes.
 
@@ -880,7 +880,7 @@ It returns these exit codes.
 
 ### `cm install expect <sheet-file>`
 
-It makes the store's record of what the site systems should run equal to the sheet. With `--dry-run` it prints the report and leaves the store unchanged.
+It makes the store's record of what the site systems should run equal to the sheet. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -890,7 +890,7 @@ It returns these exit codes.
 
 ### `cm install report <table-file>`
 
-It writes each install in the table once. With `--dry-run` it prints the report and leaves the store unchanged.
+It writes each install in the table once. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -900,7 +900,7 @@ It returns these exit codes.
 
 ### `cm install list`
 
-It prints the installs, newest first. `--site <site>` lists one site's installs.
+It shows the installs, newest first. `--site <site>` lists one site's installs.
 
 It returns these exit codes.
 
@@ -908,7 +908,7 @@ It returns these exit codes.
 
 ### `cm install compare`
 
-It prints the site systems whose latest install differs from what they should run, and writes them as a CSV file. With `--all` it lists the matching site systems too.
+It shows the site systems whose latest install differs from what they should run, and writes them as a CSV file. With `--all` it lists the matching site systems too.
 
 It returns these exit codes.
 
@@ -921,7 +921,7 @@ It returns these exit codes.
 
 ### `cm document register <revisions-file>`
 
-It writes each approved revision in the sheet once, with the SHA-256 checksum of its file. With `--dry-run` it prints the report and leaves the store unchanged.
+It writes each approved revision in the sheet once, with the SHA-256 checksum of its file. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -931,7 +931,7 @@ It returns these exit codes.
 
 ### `cm document verify`
 
-It works out the checksum of each registered file again and prints `intact`, `altered`, or `missing`.
+It works out the checksum of each registered file again and shows `intact`, `altered`, or `missing`.
 
 It returns these exit codes.
 
@@ -940,7 +940,7 @@ It returns these exit codes.
 
 ### `cm document reviews <reviews-file>`
 
-It writes each review in the sheet once. With `--dry-run` it prints the report and leaves the store unchanged.
+It writes each review in the sheet once. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -950,7 +950,7 @@ It returns these exit codes.
 
 ### `cm document list`
 
-It prints the registered revisions with the state of their reviews. With `--latest` it prints the latest revision of each document.
+It shows the registered revisions with the state of their reviews. With `--latest` it shows the latest revision of each document.
 
 It returns these exit codes.
 
@@ -959,7 +959,7 @@ It returns these exit codes.
 
 ### `cm document cdrls <cdrls-file>`
 
-It makes the store's CDRL list equal to the sheet CMDB-kit's exchange writes, with the CDRLs of every contract. It tells a CDRL by its contract, delivery order, and number. With `--dry-run` it prints the report and leaves the store unchanged.
+It makes the store's CDRL list equal to the sheet CMDB-kit's exchange writes, with the CDRLs of every contract. It tells a CDRL by its contract, delivery order, and number. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -969,7 +969,7 @@ It returns these exit codes.
 
 ### `cm document submissions <submissions-file>`
 
-It makes the store's record of the deliverables equal to the sheet. Once the CDRL list is loaded, it skips a deliverable not on it, and a deliverable whose number is on more than one contract or delivery order where the row does not say which. With `--dry-run` it prints the report and leaves the store unchanged.
+It makes the store's record of the deliverables equal to the sheet. Once the CDRL list is loaded, it skips a deliverable not on it, and a deliverable whose number is on more than one contract or delivery order where the row does not say which. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -988,7 +988,7 @@ It returns these exit codes.
 
 ### `cm document bundles`
 
-It prints the bundles with the state of each file.
+It shows the bundles with the state of each file.
 
 It returns these exit codes.
 
@@ -997,7 +997,7 @@ It returns these exit codes.
 
 ### `cm document deliveries`
 
-It prints the status of each deliverable and the government's decision, and writes them as a CSV file. With `--contract <contract>` it lists that contract's deliverables, and with `--contract all` every contract's. Without the option it lists the contract the settings file names under `[document]`, or every contract where it names none.
+It shows the status of each deliverable and the government's decision, and writes them as a CSV file. With `--contract <contract>` it lists that contract's deliverables, and with `--contract all` every contract's. Without the option it lists the contract the settings file names under `[document]`, or every contract where it names none.
 
 It returns these exit codes.
 
@@ -1010,7 +1010,7 @@ It returns these exit codes.
 
 ### `cm transfer request <items-folder>`
 
-It records a transfer of the folder's files, each with its size and SHA-256 hash, and writes the manifest. `--direction <direction>`, `--requester <requester>`, `--reviewer <reviewer>`, `--media <media>`, and `--classification <classification>` are required. With `--dry-run` it prints the items and writes no record and no file.
+It records a transfer of the folder's files, each with its size and SHA-256 hash, and writes the manifest. `--direction <direction>`, `--requester <requester>`, `--reviewer <reviewer>`, `--media <media>`, and `--classification <classification>` are required. With `--dry-run` it shows the items and writes no record and no file.
 
 It returns these exit codes.
 
@@ -1028,7 +1028,7 @@ It returns these exit codes.
 
 ### `cm transfer receive <manifest-file> <arrival-folder> --received-by <name>`
 
-It compares each arrived file with the manifest and records the transfer with both hashes and the name `--received-by` gives, the person who checked the files. With `--dry-run` it prints the comparison and leaves the store unchanged.
+It compares each arrived file with the manifest and records the transfer with both hashes and the name `--received-by` gives, the person who checked the files. With `--dry-run` it shows the comparison and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -1038,7 +1038,7 @@ It returns these exit codes.
 
 ### `cm transfer receipt <items-folder>`
 
-It records software received from another organization, each file with its size and SHA-256 hash. `--sender <sender>`, `--received-by <name>`, and `--accepted-against <agreement>` are required. `--check <check>` records an intake check and can be given more than once. `--exception <exception>` records an exception, and then `--authorized-by <name>` is required. With `--dry-run` it prints the items and writes no record.
+It records software received from another organization, each file with its size and SHA-256 hash. `--sender <sender>`, `--received-by <name>`, and `--accepted-against <agreement>` are required. `--check <check>` records an intake check and can be given more than once. `--exception <exception>` records an exception, and then `--authorized-by <name>` is required. With `--dry-run` it shows the items and writes no record.
 
 It returns these exit codes.
 
@@ -1047,7 +1047,7 @@ It returns these exit codes.
 
 ### `cm transfer receipts`
 
-It prints the receipts, newest first. `--reference <reference>` prints one receipt's files with their hashes.
+It shows the receipts, newest first. `--reference <reference>` shows one receipt's files with their hashes.
 
 It returns these exit codes.
 
@@ -1056,7 +1056,7 @@ It returns these exit codes.
 
 ### `cm transfer list`
 
-It prints the transfers this store has, newest first.
+It shows the transfers this store has, newest first.
 
 It returns these exit codes.
 
@@ -1064,7 +1064,7 @@ It returns these exit codes.
 
 ### `cm transfer show <reference>`
 
-It prints one transfer's facts and its items with their hashes.
+It shows one transfer's facts and its items with their hashes.
 
 It returns these exit codes.
 
@@ -1076,7 +1076,7 @@ It returns these exit codes.
 
 ### `cm excerpt map <map-file>`
 
-It makes the store's file to component map equal to the sheet. With `--dry-run` it prints the report and leaves the store unchanged.
+It makes the store's file to component map equal to the sheet. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -1086,7 +1086,7 @@ It returns these exit codes.
 
 ### `cm excerpt interfaces <interfaces-file>`
 
-It makes the store's interfaces equal to the sheet. With `--dry-run` it prints the report and leaves the store unchanged.
+It makes the store's interfaces equal to the sheet. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -1096,7 +1096,7 @@ It returns these exit codes.
 
 ### `cm excerpt components <change-id>`
 
-It prints the components and interfaces a change touched, writes their names to a CSV file, and records that the list was produced.
+It shows the components and interfaces a change touched, writes their names to a CSV file, and records that the list was produced.
 
 It returns these exit codes.
 
@@ -1115,7 +1115,7 @@ It returns these exit codes.
 
 ### `cm excerpt check <tag>`
 
-It prints each change a release installs with the state of its component list. `--since <earlier-tag>` names the release to compare with.
+It shows each change a release installs with the state of its component list. `--since <earlier-tag>` names the release to compare with.
 
 It returns these exit codes.
 
@@ -1128,7 +1128,7 @@ It returns these exit codes.
 
 ### `cm service register <services-file>`
 
-It makes the store's register of shared services equal to the sheet. With `--dry-run` it prints the report and leaves the store unchanged.
+It makes the store's register of shared services equal to the sheet. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 
@@ -1138,7 +1138,7 @@ It returns these exit codes.
 
 ### `cm service list`
 
-It prints the services, in order of name.
+It shows the services, in order of name.
 
 It returns these exit codes.
 
@@ -1146,7 +1146,7 @@ It returns these exit codes.
 
 ### `cm service support`
 
-It prints the services whose support ended, or ends within 90 days of the day of the last register load. `--days <days>` sets another count of days.
+It shows the services whose support ended, or ends within 90 days of the day of the last register load. `--days <days>` sets another count of days.
 
 It returns these exit codes.
 
@@ -1156,7 +1156,7 @@ It returns these exit codes.
 
 ### `cm service impact <service>`
 
-It prints each service that depends on the service, directly or through another, with the path.
+It shows each service that depends on the service, directly or through another, with the path.
 
 It returns these exit codes.
 
@@ -1165,7 +1165,7 @@ It returns these exit codes.
 
 ### `cm service requests`
 
-It prints the service requests and service changes the work item load stored, each with the service it names and a finding.
+It shows the service requests and service changes the work item load stored, each with the service it names and a finding.
 
 It returns these exit codes.
 
@@ -1178,7 +1178,7 @@ It returns these exit codes.
 
 ### `cm governance findings <tag>`
 
-It prints each commit the release's audit flags with its owner, due date, and disposition, and says whether the release may ship. It prints the findings that the last database design audit and design comparison of each database kept for the release too. `--since <earlier-tag>` names the release to compare with.
+It shows each commit the release's audit flags with its owner, due date, and disposition, and says whether the release may ship. It shows the findings that the last database design audit and design comparison of each database kept for the release too. `--since <earlier-tag>` names the release to compare with.
 
 It returns these exit codes.
 
@@ -1189,7 +1189,7 @@ It returns these exit codes.
 
 ### `cm governance assign <tag> <commit>`
 
-It records a finding's owner and due date. In place of `<commit>`, give a design finding's id, as the findings list prints it. `--owner <owner>` and `--due <day>` are required. `--since <earlier-tag>` as above. With `--dry-run` it checks the finding and writes no record.
+It records a finding's owner and due date. In place of `<commit>`, give a design finding's id, as the findings list shows it. `--owner <owner>` and `--due <day>` are required. `--since <earlier-tag>` as above. With `--dry-run` it checks the finding and writes no record.
 
 It returns these exit codes.
 
@@ -1199,7 +1199,7 @@ It returns these exit codes.
 
 ### `cm governance accept <tag> <commit>`
 
-It records a person's acceptance of a finding. In place of `<commit>`, give a design finding's id, as the findings list prints it. `--by <name>` and `--reason <reason>` are required. With `--withdraw` it removes the acceptance. `--since <earlier-tag>` and `--dry-run` as above.
+It records a person's acceptance of a finding. In place of `<commit>`, give a design finding's id, as the findings list shows it. `--by <name>` and `--reason <reason>` are required. With `--withdraw` it removes the acceptance. `--since <earlier-tag>` and `--dry-run` as above.
 
 It returns these exit codes.
 
@@ -1209,7 +1209,7 @@ It returns these exit codes.
 
 ### `cm governance control`
 
-It prints the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--withdraw`, `--by`, and `--reason`, and no day, commit, or tag, it withdraws the branch's control commit or control release. The record stays, marked with who withdrew it, when, and why, and the branch's commits read as they did before that control point. With `--dry-run` it checks the day, the commit, or the withdrawal and writes no record. Without `--repository <repository>`, it prints each repository's control change, each under a line with the repository's name and its branch, and it records on the default repository's integration branch. With `--repository`, it works on the integration branch of that repository, which a `code` section names.
+It shows the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, in place of an earlier one. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--withdraw`, `--by`, and `--reason`, and no day, commit, or tag, it withdraws the branch's control commit or control release. The record stays, marked with who withdrew it, when, and why, and the branch's commits read as they did before that control point. With `--dry-run` it checks the day, the commit, or the withdrawal and writes no record. Without `--repository <repository>`, it shows each repository's control change, each under a line with the repository's name and its branch, and it records on the default repository's integration branch. With `--repository`, it works on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
@@ -1249,7 +1249,7 @@ It returns these exit codes.
 
 ### `cm governance settled`
 
-It prints the acceptances of the integration branch: each one's identifier, classification, disposition, what it covers, the owner and due day of its corrective action, the action's state, `open`, `overdue` past its due day, or `closed`, and who withdrew it. A table of the commits an earlier version of the kit accepted on their own follows, where there are any. Without `--repository <repository>` it prints each repository's acceptances, each under a line with the repository's name and its branch, and with it the acceptances of that repository's integration branch alone, which a `code` section names.
+It shows the acceptances of the integration branch: each one's identifier, classification, disposition, what it covers, the owner and due day of its corrective action, the action's state, `open`, `overdue` past its due day, or `closed`, and who withdrew it. A table of the commits an earlier version of the kit accepted on their own follows, where there are any. Without `--repository <repository>` it shows each repository's acceptances, each under a line with the repository's name and its branch, and with it the acceptances of that repository's integration branch alone, which a `code` section names.
 
 It returns these exit codes.
 
@@ -1258,7 +1258,7 @@ It returns these exit codes.
 
 ### `cm governance measures <tag>`
 
-It prints the governance measures of the commits a release adds since the release before it, by the question each answers. `--trend` in place of the tag prints, for each release of the repository the store has, oldest first, its flagged commits and its findings, then their mean and standard deviation. The days to settle count from the first time the kit judged a commit flagged, in the branch list, a gate, a release audit, or an approval in this workspace folder, to the first time after that it read the commit as passing. Without `--repository <repository>` it works on the default repository's integration branch, and with it on the integration branch of that repository, which a `code` section names.
+It shows the governance measures of the commits a release adds since the release before it, by the question each answers. `--trend` in place of the tag shows, for each release of the repository the store has, oldest first, its flagged commits and its findings, then their mean and standard deviation. The days to settle count from the first time the kit judged a commit flagged, in the branch list, a gate, a release audit, or an approval in this workspace folder, to the first time after that it read the commit as passing. Without `--repository <repository>` it works on the default repository's integration branch, and with it on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
@@ -1285,7 +1285,7 @@ It returns these exit codes.
 
 ### `cm governance approvals`
 
-It prints the approvals the store has, newest first. `--kind <kind>` lists one kind. See Approvals List on [Reports](Reports.md) for the kinds.
+It shows the approvals the store has, newest first. `--kind <kind>` lists one kind. See Approvals List on [Reports](Reports.md) for the kinds.
 
 It returns these exit codes.
 
@@ -1298,7 +1298,7 @@ These commands read the `warehouse` section of the settings file, and none reads
 
 ### `cm warehouse tables plan`
 
-It prints the warehouse's tables, planned from the columns of the CM tables.
+It shows the warehouse's tables, planned from the columns of the CM tables.
 
 It returns these exit codes.
 
@@ -1327,7 +1327,7 @@ It returns these exit codes.
 
 ### `cm warehouse tables apply`
 
-It drops each index the plan replaces, creates what the warehouse database lacks, and sets its descriptions. With `--dry-run` it prints the script and runs none.
+It drops each index the plan replaces, creates what the warehouse database lacks, and sets its descriptions. With `--dry-run` it shows the script and runs none.
 
 It returns these exit codes.
 
@@ -1336,7 +1336,7 @@ It returns these exit codes.
 
 ### `cm warehouse tables drop`
 
-It drops each table the plan names that the warehouse database has, the facts first, then the dimensions, then the load control table, in one transaction, and drops no other table. `--confirm` takes the warehouse database's name, typed back, and the drop refuses unless the settings file's `warehouse` section has `rebuildable = true`. With `--dry-run` it prints the script and runs none.
+It drops each table the plan names that the warehouse database has, the facts first, then the dimensions, then the load control table, in one transaction, and drops no other table. `--confirm` takes the warehouse database's name, typed back, and the drop refuses unless the settings file's `warehouse` section has `rebuildable = true`. With `--dry-run` it shows the script and runs none.
 
 It returns these exit codes.
 
@@ -1345,7 +1345,7 @@ It returns these exit codes.
 
 ### `cm warehouse dimensions`
 
-It brings each dimension to its CM table in one transaction. It opens a row for a new record, closes a changed record's row and opens its next, and retires the row of a record that is gone. It records the run in `load_control`, under the settings file's network. With `--dry-run` it prints each row it would open, close, and retire, and leaves the warehouse as it was.
+It brings each dimension to its CM table in one transaction. It opens a row for a new record, closes a changed record's row and opens its next, and retires the row of a record that is gone. It records the run in `load_control`, under the settings file's network. With `--dry-run` it shows each row it would open, close, and retire, and leaves the warehouse as it was.
 
 It returns these exit codes.
 
@@ -1354,7 +1354,7 @@ It returns these exit codes.
 
 ### `cm warehouse facts --from <records-folder>`
 
-It loads the facts from the record export in the folder, and the iterations and area paths with them, in one transaction. Each install's site, site system, and release join the dimension row in effect on the install's day. Each row gets the network the export's manifest names. It records the run in `load_control`, under the export's network, with the export's time. With `--dry-run` it prints each row it would add or change, and leaves the warehouse as it was.
+It loads the facts from the record export in the folder, and the iterations and area paths with them, in one transaction. Each install's site, site system, and release join the dimension row in effect on the install's day. Each row gets the network the export's manifest names. It records the run in `load_control`, under the export's network, with the export's time. With `--dry-run` it shows each row it would add or change, and leaves the warehouse as it was.
 
 It returns these exit codes.
 
@@ -1364,7 +1364,7 @@ It returns these exit codes.
 
 ### `cm warehouse control`
 
-It prints the warehouse's load control table, a row for each loader in each workspace and network, with its last run, its watermark, and what the run reported. It reads the warehouse and leaves it as it was.
+It shows the warehouse's load control table, a row for each loader in each workspace and network, with its last run, its watermark, and what the run reported. It reads the warehouse and leaves it as it was.
 
 It returns these exit codes.
 

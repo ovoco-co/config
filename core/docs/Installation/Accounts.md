@@ -10,7 +10,7 @@ The service account is the Windows account the kits run as when no person runs t
 | --- | --- | --- |
 | The build agent | The agent's Windows service, so each step of a build is the account's | [Build Agent](../Configuration/Build-Agent.md) |
 | The scheduled checks | The task of Windows Task Scheduler, whether or not a person is signed in | [Scheduled Checks](../Configuration/Scheduled-Checks.md) |
-| The loads of a build, on Alpha | The sign-in to the CM database, with Windows sign-in | [CM Database](../Configuration/CM-Database.md) |
+| The loads of a build, on Alpha | The sign-in to the CM database, with Windows sign-in | [Warehouse](../Configuration/Warehouse.md) |
 
 Ask the account administrators for the account's name and its password. You type the password when you configure the agent's service and when you make the scheduled task, and it goes in no file. The account has its own token variable, since a task that runs as the account reads the account's variables and not yours. See Schedule on Scheduled Checks.
 
@@ -23,7 +23,7 @@ Each kit signs in to SQL Server one of two ways. The settings file of each kit s
 | Windows sign-in | The Windows account the kit runs as. That is your own account in your terminal, and the service account in a build or a scheduled check | None | The server knows the domain's Windows accounts, as Alpha's does |
 | SQL login | A login that SQL Server itself keeps, `<sql-user>` | In a variable of the terminal, and in no file | The server takes SQL logins, as a lab's server on Bravo can |
 
-cm-kit states the sign-in in the `warehouse` section of its settings file, which [CM Database](../Configuration/CM-Database.md) adds under Warehouse Settings. CMDB-kit states it in the `database` section of its own settings file, which [Workspaces](Workspaces.md) writes under CMDB-kit Workspace. Give both kits the same way on one domain.
+cm-kit states the sign-in in the `warehouse` section of its settings file, which [Warehouse](../Configuration/Warehouse.md) adds under Warehouse Settings. CMDB-kit states it in the `database` section of its own settings file, which [Workspaces](Workspaces.md) writes under CMDB-kit Workspace. Give both kits the same way on one domain.
 
 ### Windows Sign-In
 
@@ -67,7 +67,7 @@ name = "<cm-database>"
 user = "<sql-user>"
 ```
 
-Each kit reads the login's password from a variable of the terminal. cm-kit reads `CM_WAREHOUSE_PASSWORD`, and CMDB-kit reads `CMDB_PASSWORD`, unless a `password_variable` line names another. See Password on [CM Database](../Configuration/CM-Database.md), and CMDB-kit Password on [Tokens](Tokens.md).
+Each kit reads the login's password from a variable of the terminal. cm-kit reads `CM_WAREHOUSE_PASSWORD`, and CMDB-kit reads `CMDB_PASSWORD`, unless a `password_variable` line names another. See Password on [Warehouse](../Configuration/Warehouse.md), and CMDB-kit Password on [Tokens](Tokens.md).
 
 ### Company Certificate
 
@@ -77,7 +77,7 @@ Where the SQL Server asks for an encrypted connection, as a company's server oft
 certificate = "<database-certificate>"
 ```
 
-Server Certificate on [CM Database](../Configuration/CM-Database.md) saves the file from Windows, which keeps the certificate among its trusted root authorities.
+Server Certificate on [CM Tables](../Configuration/CM-Tables.md) saves the file from Windows, which keeps the certificate among its trusted root authorities.
 
 ### Rights
 
@@ -85,8 +85,8 @@ The DBA group decides the login's rights in the CM database. The table names the
 
 | Work | Right it needs | Where the login lacks it |
 | --- | --- | --- |
-| Building the CM tables and the warehouse's tables | The right to create tables in the database | The kit writes a script, and a DBA runs it. See CM Tables on [CM Database](../Configuration/CM-Database.md). |
-| A backup with CMDB-kit | The right to back up the database, and to create a database, which verifying the backup needs | The `rebuild_user` line of CMDB-kit's settings file names a login that has them, or the DBA group makes the backup. See [Backups And Restores](../Maintenance/Backups-And-Restores.md). |
+| Building the CM tables and the warehouse's tables | The right to create tables in the database | The kit writes a script, and a DBA runs it. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). |
+| A backup with CMDB-kit | The right to back up the database, and to create a database, which verifying the backup needs | The `rebuild_user` line of CMDB-kit's settings file names a login that has them, or the DBA group makes the backup. See [Backups](../Maintenance/Backups.md). |
 | A rebuild of a rehearsal database, or of the warehouse | The right to drop and create the tables | The `rebuild_user` line names a login for rebuilds. See [Rehearsals](../Maintenance/Rehearsals.md) and [Warehouse Rebuild](../Maintenance/Warehouse-Rebuild.md). |
 
 ## Groups
@@ -95,7 +95,7 @@ The kits read approvals and votes from groups of the server's project, such as t
 
 ## Check
 
-Run each kit's check of its tables. Each check signs in to the database first, so it proves the sign-in. CMDB-kit's check runs once [Workspaces](Workspaces.md) has written the `database` section. cm-kit's check runs once [CM Database](../Configuration/CM-Database.md) has written the `warehouse` section. Until then it shows `Settings file names no warehouse.server`, so come back to it from that page.
+Run each kit's check of its tables. Each check signs in to the database first, so it proves the sign-in. CMDB-kit's check runs once [Workspaces](Workspaces.md) has written the `database` section. cm-kit's check runs once [Warehouse](../Configuration/Warehouse.md) has written the `warehouse` section. Until then it shows `Settings file names no warehouse.server`, so come back to it from that page.
 
 PowerShell:
 
@@ -151,7 +151,7 @@ With a file that was not there, CMDB-kit showed `No certificate file:` and the p
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Cannot reach <cm-database> on <sql-server>:<sql-port>` | The server did not answer, refused the sign-in, or has no such database | Check the `server` line and the port. Ask the DBA group whether the account or the login has a user in the database |
-| `Settings file names no warehouse.server` | cm-kit's settings file has no `warehouse` section yet | Do Warehouse Settings on [CM Database](../Configuration/CM-Database.md), then run the check again |
+| `Settings file names no warehouse.server` | cm-kit's settings file has no `warehouse` section yet | Do Warehouse Settings on [Warehouse](../Configuration/Warehouse.md), then run the check again |
 | `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set`, or `CMDB_PASSWORD is not set` | The section names a SQL login, and the terminal has no password for it | Set the variable. See SQL Login. |
 | `Settings file warehouse.authentication has to be sql or windows` | The `authentication` line has another value | Write `sql` or `windows` |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate, then check that the line names that file. See Company Certificate. |

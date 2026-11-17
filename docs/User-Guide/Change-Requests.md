@@ -65,7 +65,7 @@ Git Bash:
 cm record fields Feature | grep -i <text>
 ```
 
-The kit prints the rows that have the word. A row has the field's name as the form shows it, then its reference name. A field your project added has a reference name such as `Custom.ChangeRequestNumber`. Where no row is the field you were told, the Feature type lacks it, and [Server Requirements](../Reference/Server-Requirements.md) says how a field is added.
+The kit shows the rows that have the word. A row has the field's name as the form shows it, then its reference name. A field your project added has a reference name such as `Custom.ChangeRequestNumber`. Where no row is the field you were told, the Feature type lacks it, and [Server Requirements](../Reference/Server-Requirements.md) says how a field is added.
 
 ### Intake Sections
 
@@ -141,7 +141,7 @@ Git Bash:
 cm intake convert <export-folder> --dry-run
 ```
 
-The kit prints the conversion report with the line `Dry run: nothing written`. The `Converted` line lists the change requests it would record. The `Skipped` line lists the documents it leaves out, with the reason for each. See Report Lines.
+The kit shows the conversion report with the line `Dry run: nothing written`. The `Converted` line lists the change requests it would record. The `Skipped` line lists the documents it leaves out, with the reason for each. See Report Lines.
 
 ### Conversion
 
@@ -159,7 +159,7 @@ Git Bash:
 cm intake convert <export-folder>
 ```
 
-The kit records the change requests in the store and prints the report. It writes no file.
+The kit records the change requests in the store and shows the report. It writes no file.
 
 The kit also records the repository each change request is work on. It takes the repository whose clone the export folder is in, by the `clone` line of that repository's table in the settings file. For an export kept in another place, add `--repository <repository>` to the command. `<repository>` is the name of the repository's table in the settings file. A change request converted again with neither keeps the repository it has. `cm intake create` then makes each change request's branch in its own repository alone. See Features.
 
@@ -181,11 +181,11 @@ Git Bash:
 cm intake create --dry-run
 ```
 
-The kit prints one line for a change request. The line reads `to create`, or `found` with a Feature's id where a Feature on the server has the number already. It ends `branch to create` where the real run makes the branch in this repository. A line with no `branch` words is a change request the real run makes no branch for here. See Features.
+The kit shows one line for a change request. The line reads `to create`, or `found` with a Feature's id where a Feature on the server has the number already. It ends `branch to create` where the real run makes the branch in this repository. A line with no `branch` words is a change request the real run makes no branch for here. See Features.
 
-The dry run checks each field's name and not its values. A Feature field that takes a fixed list of values, such as the field for the CR Type, refuses a value outside its list on the real run alone, and the Features before that one are made by then. So compare the export's values for such a field with the field's list before you create. `cm record fields Feature` prints the list in its `Allowed values` column, the values divided by semicolons.
+The dry run checks each field's name and not its values. A Feature field that takes a fixed list of values, such as the field for the CR Type, refuses a value outside its list on the real run alone, and the Features before that one are made by then. So compare the export's values for such a field with the field's list before you create. `cm record fields Feature` shows the list in its `Allowed values` column, the values divided by semicolons.
 
-The dry run also checks the `intake.fields` section against the Feature type's fields. Where the value on a line is not the reference name of one of them, the kit prints a message that starts `Settings file intake.fields` in place of the report, one line for each wrong line, and exits 2 with no Feature and no branch made and the store as it was. The real run makes the same check before it makes a Feature. The Troubleshooting table has each message with its fix. Correct the settings file and run the dry run again before you go on.
+The dry run also checks the `intake.fields` section against the Feature type's fields. Where the value on a line is not the reference name of one of them, the kit shows a message that starts `Settings file intake.fields` in place of the report, one line for each wrong line, and exits 2 with no Feature and no branch made and the store as it was. The real run makes the same check before it makes a Feature. The Troubleshooting table has each message with its fix. Correct the settings file and run the dry run again before you go on.
 
 ### Features
 
@@ -221,7 +221,7 @@ cm intake create --repository <repository>
 
 This run finds the Features the first run made, and makes the branches of the change requests recorded as work on the repository you name. Such a line reads `found` with the Feature's id and `branch created`. A change request of another repository gets no branch on this run, and its line has the same reason.
 
-The kit prints the line `Create Features`, then one line for a change request. The line reads `created` with the new Feature's id and `branch created`, or it reads `found` with the Feature's id. Where the server refuses a Feature, the line reads `refused` with the server's reason, and the command exits 2 after it handled the other change requests.
+The kit shows the line `Create Features`, then one line for a change request. The line reads `created` with the new Feature's id and `branch created`, or it reads `found` with the Feature's id. Where the server refuses a Feature, the line reads `refused` with the server's reason, and the command exits 2 after it handled the other change requests.
 
 ### Features For The Product Owner
 
@@ -259,7 +259,7 @@ Git Bash:
 cm intake list
 ```
 
-The kit prints a table with one row for a change request, with the Feature's id in the `Feature` column. The `Approved by` and `Approved at` columns fill in after the product owner approves the Feature on the server and the work item load has run. See Work Item Load on [Records](Records.md). That part of the check comes after the approval, so run the list again then.
+The kit shows a table with one row for a change request, with the Feature's id in the `Feature` column. The `Approved by` and `Approved at` columns fill in after the product owner approves the Feature on the server and the work item load has run. See Work Item Load on [Records](Records.md). That part of the check comes after the approval, so run the list again then.
 
 Where the settings file has the `atc.requirements` line, the table has the column `Requirement file`. The column reads `found` where ATC's file for the change request is in the folder the line names. ATC names the file by the document's `Formal Number`, or by the key in `[#...]` on its title line where it has none, followed by `.req.md`. The column reads `missing` where the file is not there. That folder is the requirements folder of the configuration management lead's clone, so the column says what the branch that clone checked out has. A file that is still on your branch reads `missing` until the lead checks that branch out, or until the branch's pull request completes and the lead's clone has the integration branch. Where the table lacks the column, ask the lead to add the line, and tell the lead the repository's requirements folder, since repositories name it differently. See ATC Runs on [Change Control](Change-Control.md).
 
@@ -300,7 +300,7 @@ git fetch origin
 git switch -c <branch> origin/<integration-branch>
 ```
 
-Git prints the branches it fetched, or no line when your clone has them. Then it prints that the branch is set up to track `origin/<integration-branch>`, and `Switched to a new branch` with the branch's name.
+Git shows the branches it fetched, or no line when your clone has them. Then it shows that the branch is set up to track `origin/<integration-branch>`, and `Switched to a new branch` with the branch's name.
 
 Where the switch leaves no `atc_config.yaml` in your clone, the pipeline engineer's pull request that adds ATC has yet to complete, and this task comes after it. A branch made from the integration branch before then lacks the pipeline definition too, and fails its pull request build. Wait for that pull request. Where your work cannot wait, make your branch from the pipeline engineer's branch, with its name in place of `<integration-branch>`. Your pull request then has the pipeline engineer's commits too until theirs completes, and the team lead completes theirs first.
 
@@ -322,7 +322,7 @@ mkdir -p requirements/cr-exports
 cp <export-folder>/*.md requirements/cr-exports/
 ```
 
-PowerShell lists the folder. Bash prints no line. ATC reads a requirement from a file whose name ends in `.req.md`, so it reads none of the export documents as requirements.
+PowerShell lists the folder. Bash shows no line. ATC reads a requirement from a file whose name ends in `.req.md`, so it reads none of the export documents as requirements.
 
 ### Converter
 
@@ -354,7 +354,7 @@ generic:
 | `requirement_id_regex` | Matches a requirement reference in the export. `<requirement-id-pattern>` is a regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` for identifiers like `SRS-0101`. A reference the pattern does not match yields no trace link |
 | `unallocated_id_regex` | Matches a reference to a requirement that has no number yet. `<unallocated-id-pattern>` is a regular expression for that form, such as `SRS-NEW\\b` |
 
-Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. The kit's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then prints the conversion's report in that step's log on each run. [ATC](../Configuration/ATC.md) lists the variable.
+Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. The kit's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then shows the conversion's report in that step's log on each run. [ATC](../Configuration/ATC.md) lists the variable.
 
 ### Converter Run
 
@@ -374,7 +374,7 @@ export ATC_CHANGE_REQUEST_EXPORT=./requirements/cr-exports
 atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1 --pipeline_id 1 generic_plugins -t custom -n "Change requests to requirements"
 ```
 
-ATC prints its banner, then a `Writing output file` line for each change request, then its report. The report's lines are in the table.
+ATC shows its banner, then a `Writing output file` line for each change request, then its report. The report's lines are in the table.
 
 | Line | Meaning |
 | --- | --- |
@@ -399,7 +399,7 @@ Git Bash:
 cp atc_output/change-requests/<number>.req.md <requirements-folder>/
 ```
 
-The command prints no line.
+The command shows no line.
 
 ### Requirement Files Completed
 
@@ -436,7 +436,7 @@ atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1
 atc-lab --configuration_file atc_config.yaml --branch <branch> --build_id hand-1 --pipeline_id 1 pre_build
 ```
 
-`validate` ends with `Issues to address: 0`. `pre_build` exits 0, and its log has a line that the Markdown Requirements plugin discovered your requirement files. It can also print `WARNING: GitCommandError: Unable to extract author information from`, then a file's name, for a file no commit has yet. The warning reports no fault. The commit comes after this check, under Commit, and the pull request's build, which reads committed files, prints no such line. Where `pre_build` exits 1, each line that starts `ERROR` names a file and a requirement in it, with the rule it breaks. The table under Troubleshooting gives the fix.
+`validate` ends with `Issues to address: 0`. `pre_build` exits 0, and its log has a line that the Markdown Requirements plugin discovered your requirement files. It can also show `WARNING: GitCommandError: Unable to extract author information from`, then a file's name, for a file no commit has yet. The warning reports no fault. The commit comes after this check, under Commit, and the pull request's build, which reads committed files, shows no such line. Where `pre_build` exits 1, each line that starts `ERROR` names a file and a requirement in it, with the rule it breaks. The table under Troubleshooting gives the fix.
 
 ### Commit
 
@@ -458,11 +458,11 @@ git commit -m "Add the change requests of the export and their requirements"
 git push -u origin <branch>
 ```
 
-Git prints the commit's line and the push's lines. The run's output in `atc_output` stays out of the commit.
+Git shows the commit's line and the push's lines. The run's output in `atc_output` stays out of the commit.
 
 ### Pull Request
 
-Open a pull request into the integration branch on the server. See Pull Request under Branch And Pull Request on [Development](Development.md). In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done. See Definition Of Done under Branch And Pull Request on [Development](Development.md). A requirement file has no unit test, so the `pre_build` run under Requirements Check is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then prints that the pull request is linked by hand, and its change is that Feature.
+Open a pull request into the integration branch on the server. See Pull Request under Branch And Pull Request on [Development](Development.md). In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done. See Definition Of Done under Branch And Pull Request on [Development](Development.md). A requirement file has no unit test, so the `pre_build` run under Requirements Check is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then shows that the pull request is linked by hand, and its change is that Feature.
 
 ### Shared Branch
 
@@ -474,7 +474,7 @@ Complete the pull request after the owner approved the Feature it links. A pull 
 
 ### Result Of The Requirement Files
 
-`git status --short` lists no file under the requirements folder. `pre_build` exits 0 on the branch. The pull request's build runs ATC with your requirement files. Its `Adapt artifacts` step prints the requirements plugin's `discovered` line with the count of requirement files in the folder, and names no file. Compare the count with the same line in the last build of the integration branch. It is higher by the files you added.
+`git status --short` lists no file under the requirements folder. `pre_build` exits 0 on the branch. The pull request's build runs ATC with your requirement files. Its `Adapt artifacts` step shows the requirements plugin's `discovered` line with the count of requirement files in the folder, and names no file. Compare the count with the same line in the last build of the integration branch. It is higher by the files you added.
 
 ## Examples
 
@@ -509,7 +509,7 @@ TST-0001: found 1460, branch created
 | `Skipped:` names a document with `is in no line of intake.categories` | The `intake.categories` section has no line for the document's CR Type, the value of the field `category_field` names | Add the line, with `ER` or `DR`, and convert again. A change request the store had from an earlier conversion stays in the store with no category until then |
 | `Settings file intake.categories."<cr-type>" has to be ER or DR` | A line of the section has another value | Write `ER` or `DR` |
 | `Settings file names no intake.category_field; the intake.categories section maps its values` | The categories section is there and the `category_field` line is not | Add the line to the `intake` section |
-| `cm intake create` prints `skipped (no category)` and exits 1 | The categories section is there, and the change request has no category. Its CR Type has no line, or the export was not converted since the section was added | Add the line, convert the export again, and run `cm intake create` again |
+| `cm intake create` shows `skipped (no category)` and exits 1 | The categories section is there, and the change request has no category. Its CR Type has no line, or the export was not converted since the section was added | Add the line, convert the export again, and run `cm intake create` again |
 | `Branch <integration-branch> is not in <repository>` | The repository has no branch with the name on the `integration_branch` line | Correct the line in the settings file |
 | A line of the create report ends `its work is on` and a repository's name, then `run with --repository` and the name | The conversion recorded the change request as work on that repository. The kit made or found its Feature, and made no branch | Run `cm intake create --repository <repository>` with that name. See Features. |
 | `Settings file names no repository <unnamed-repository>; list it under code.repositories` | The name given to `--repository` is the name of no repository's table in the settings file | Correct the name, or ask the configuration management lead to add the repository's table |

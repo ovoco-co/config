@@ -1,12 +1,12 @@
 # Questions
 
-The questions people ask are under the role that usually asks each one. A row gives the command that answers the question, the page that walks through it, and the place in the output where the answer is. The configuration management lead or an analyst runs the commands. A person who runs no kit command, such as the product owner or a developer, asks the lead for the answer. [Commands](Commands.md) gives the options of a command, and [Reports](Reports.md) explains the columns it prints.
+The questions people ask are under the role that usually asks each one. A row gives the command that answers the question, the page that walks through it, and the place in the output where the answer is. The configuration management lead or an analyst runs the commands. A person who runs no kit command, such as the product owner or a developer, asks the lead for the answer. [Commands](Commands.md) gives the options of a command, and [Reports](Reports.md) explains the columns it shows.
 
 ## Fresh Answers
 
 A command on this page reads the store, so its answer is as old as the last load. `cm status metrics`, `cm status commitment`, `cm status problems`, `cm status pareto`, `cm status screening`, and `cm status predictability` read the warehouse, so their answer is as old as the last facts load, which the first line of each gives. Run the loads first. See Work Item Load on [Records](../User-Guide/Records.md) and Branch List on [Change Control](../User-Guide/Change-Control.md). Record Store on [Records](../User-Guide/Records.md) lists the loads and the collect in one sequence under Record Update. A report's first line starts with `As of` and gives the time of the oldest of the loads it reads, which [Glossary](Glossary.md) defines under As of.
 
-Many answers are in the exit code, which is the number a command hands back when it ends. [Exit Codes](Exit-Codes.md) shows how to print it in each shell. In the tables, exit 0 means no row needs a person to act, and exit 1 means a row does.
+Many answers are in the exit code, which is the number a command hands back when it ends. [Exit Codes](Exit-Codes.md) shows how to show it in each shell. In the tables, exit 0 means no row needs a person to act, and exit 1 means a row does.
 
 ## Values In The Commands
 
@@ -25,7 +25,7 @@ Type your own value in place of a name in angle brackets.
 | `<site>` | The name of a site |
 | `<copy-folder>` | The folder or drive a copy of the media is on |
 | `<deliverable>` | A deliverable's identifier, as the submissions sheet spells it |
-| `<reference>` | A transfer's or a receipt's reference, as the transfer list or the receipt list prints it |
+| `<reference>` | A transfer's or a receipt's reference, as the transfer list or the receipt list shows it |
 | `<service>` | The name of a shared service |
 | `<days>` | A count of days |
 
@@ -43,7 +43,7 @@ Type your own value in place of a name in angle brackets.
 | Did the commits on the integration branch come from approved changes? | `cm change list` | Branch List on [Change Control](../User-Guide/Change-Control.md) | The `Status` column, which is the last one. The command exits 0 when the rows read `authorized`, `before control`, or `accepted`, and 1 when a row reads another status |
 | From which day does the rule govern the branch? | `cm governance control` | Control Change on [Governance](../User-Guide/Governance.md) | The line `Control:`, which names the control point. It reads `none` where no control point is recorded or the one recorded is withdrawn |
 | Which flagged commits are accepted, and is each corrective action done? | `cm governance settled` | Acceptance on [Governance](../User-Guide/Governance.md) | One row for each acceptance, with its disposition, what it covers, and its action's owner, due day, and state. With none, the one line reads `No acceptance on` and the branch's name |
-| Which decisions do the builds read? | `cm governance control`, then `cm governance decisions` | Decisions File on [Governance](../User-Guide/Governance.md) | The first prints the branch's policy in effect. The second writes the decisions file and prints its path after `Decisions file:`. A build has the answer once that file is in the repository as `cm-decisions.json` |
+| Which decisions do the builds read? | `cm governance control`, then `cm governance decisions` | Decisions File on [Governance](../User-Guide/Governance.md) | The first shows the branch's policy in effect. The second writes the decisions file and shows its path after `Decisions file:`. A build has the answer once that file is in the repository as `cm-decisions.json` |
 | How well does the team follow the rule? | `cm governance measures <tag>`, and `--trend` | Status Reports on [Reports](../User-Guide/Reports.md) | One row for each measure, by the question it answers. The trend gives each release's flagged commits and findings, with their mean and standard deviation |
 | Who approved what, and when? | `cm governance approvals` | Baseline Audit on [Releases](../User-Guide/Releases.md) | One row for an approval, newest first. The `Kind` column says what was approved, and `Approved by` says who did |
 | Does each change request have its Feature and its requirement file? | `cm intake list` | Change Request Export on [Change Requests](../User-Guide/Change-Requests.md) | The `Feature` column is blank until the Feature is made. The `Requirement file` column reads `found` or `missing`. The list has that column where the settings file's `atc.requirements` line names the folder |
@@ -118,7 +118,7 @@ Type your own value in place of a name in angle brackets.
 | Question | Command | Page | Reading the answer |
 | --- | --- | --- | --- |
 | How often does the integration branch fail, and how long does it stay broken? | `cm status engineering --iteration '<iteration-path>'` | Engineering Metrics on [Metrics](../User-Guide/Metrics.md) | The `Build health` rows, the share of builds that passed, and the `Time to restore` rows, in hours. A line `Failed and not restored` names a build the branch has not passed since |
-| Would a build of this commit stop at the gate? | `cm pipeline gate --commit <sha>` | Gate on [Change Control](../User-Guide/Change-Control.md) | The `Status` column of the row, and the rows under `Flagged commits beneath it:` where that line is printed. The command exits 0 when a build would go on and 1 when it would stop. It runs the loads, so it needs the token |
+| Would a build of this commit stop at the gate? | `cm pipeline gate --commit <sha>` | Gate on [Change Control](../User-Guide/Change-Control.md) | The `Status` column of the row, and the rows under `Flagged commits beneath it:` where that line is shown. The command exits 0 when a build would go on and 1 when it would stop. It runs the loads, so it needs the token |
 | Did the kit read a tag as a release, and of which type? | `cm release list` | Release Tag on [Releases](../User-Guide/Releases.md) | The row with the tag's name under `Tag`. The `Type` column has the release type, and is blank for a tag that fits no form in the settings file. The command exits 1 when a tag fits none |
 | Which release came before this one? | `cm release list` | Release Audit on [Releases](../User-Guide/Releases.md) | The `Previous` column, which is blank for a release with no tag before it |
 | Did a tag move, or leave the server, after it was loaded? | `cm record load tags` | Release Audit on [Releases](../User-Guide/Releases.md) | The `Moved tags` line and the `Absent from the server` line, which read `none` when no tag did. The load exits 1 when either names a tag. It reads the server, so it needs the token |
@@ -142,7 +142,7 @@ Type your own value in place of a name in angle brackets.
 | Question | Command | Page | Reading the answer |
 | --- | --- | --- | --- |
 | Is this commit tied to an approved change? | `cm change list` | Branch And Pull Request on [Development](../User-Guide/Development.md) | Find the row by the first eight characters of the commit's id under `Commit`. The `Status` column reads `authorized` when it is |
-| Which change is this work item under? | `cm change show <work-item>` | Branch List on [Change Control](../User-Guide/Change-Control.md) | For a Story, a Task, or a Bug under a Feature, the one line names the work item's type and ends with `its change is`, then the change's id. The command exits 1 for that line. For a change, the command prints the change itself |
+| Which change is this work item under? | `cm change show <work-item>` | Branch List on [Change Control](../User-Guide/Change-Control.md) | For a Story, a Task, or a Bug under a Feature, the one line names the work item's type and ends with `its change is`, then the change's id. The command exits 1 for that line. For a change, the command shows the change itself |
 | Does the build link this pull request to its change? | `cm pipeline link --pull-request <id> --dry-run` | [Pipelines](../Configuration/Pipelines.md), under Check | A line that reads `is linked to` or `Would link` means it does. The line `Branch`, then the branch's name, then `names no work item` means you add the link by hand, and the command exits 1. It reads the server, so it needs the token |
 | Did this pull request's build pass ATC? | `cm pipeline runs` | ATC Runs on [Change Control](../User-Guide/Change-Control.md) | The row whose `Branch` column reads `pull request`, then the pull request's id. Its `Result` column has the answer |
 

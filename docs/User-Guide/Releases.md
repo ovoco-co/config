@@ -12,9 +12,9 @@ Release treats each tag in the store as a release. It lists the releases, lists 
 
 Release reads each tag in the store as a release, and Record's tag load writes the tags. See Tag.
 
-- The list command prints one row for a tag, with its release type and the release before it. See Earlier Release. The release type comes from the tag's name, by the types in your settings file. See Types In The Settings File.
+- The list command shows one row for a tag, with its release type and the release before it. See Earlier Release. The release type comes from the tag's name, by the types in your settings file. See Types In The Settings File.
 - The contents command lists the changes a release installs. What a release adds is the commits its tag reaches that the earlier release's tag does not, and the command lists the change behind those commits, with its change request, its state, and its approval.
-- The audit command judges those same commits with Change's rule and prints the status of each. It exits 1 when a commit on the branch has a status that does not pass. [Reports](../Reference/Reports.md) lists the statuses under Branch List. It writes an evidence file and a release audit record, so the result stays with the release. It judges a release on its repository's integration branch. See Off Branch Commits. It refuses, with exit 2, a tag whose repository the settings file does not name, and a tag whose branch has no commit in the store. A repository taken out of the settings file keeps the tags it had, so `cm release list` still lists them, and the audit of one of them is refused. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section what the audit reads for that branch, and [Reports](../Reference/Reports.md) says under Release Audit how its report names the repository.
+- The audit command judges those same commits with Change's rule and shows the status of each. It exits 1 when a commit on the branch has a status that does not pass. [Reports](../Reference/Reports.md) lists the statuses under Branch List. It writes an evidence file and a release audit record, so the result stays with the release. It judges a release on its repository's integration branch. See Off Branch Commits. It refuses, with exit 2, a tag whose repository the settings file does not name, and a tag whose branch has no commit in the store. A repository taken out of the settings file keeps the tags it had, so `cm release list` still lists them, and the audit of one of them is refused. [Settings File](../Reference/Settings-File.md) says under Code Repositories Section what the audit reads for that branch, and [Reports](../Reference/Reports.md) says under Release Audit how its report names the repository.
 - The media command records the files of a release's media with a hash of each.
 - The verify command checks a copy of the media against that record.
 - The scans command loads the count of findings each scan tool reported, from a sheet a person fills in or from the tool's own SARIF file.
@@ -86,7 +86,7 @@ The post and final releases share the `Formal` line, and the version in the tag'
 
 ### Earlier Release
 
-The kit works out the release before a release from history. It looks at the tags whose marked commit this release's tag reaches. Among them it takes the one that reaches the most commits, which is the nearest. It passes over a tag on the same commit as this release's tag, since such a tag reaches the same commits and is no earlier release. You can name another earlier release with `--since`. The kit accepts a tag on the same commit there. The release then adds no commits, and the audit prints `(no rows)` and passes with `commits 0`.
+The kit works out the release before a release from history. It looks at the tags whose marked commit this release's tag reaches. Among them it takes the one that reaches the most commits, which is the nearest. It passes over a tag on the same commit as this release's tag, since such a tag reaches the same commits and is no earlier release. You can name another earlier release with `--since`. The kit accepts a tag on the same commit there. The release then adds no commits, and the audit shows `(no rows)` and passes with `commits 0`.
 
 A release with no tag before it in its history is compared with the start of the repository.
 
@@ -260,7 +260,7 @@ This section needs the following.
 
 - `Create tag` on the repository, which [Server Requirements](../Reference/Server-Requirements.md) lists under Tags. Your account has it through the build engineers' group or the configuration management group. The server refuses a tag from another account, with `TF401027: You need the Git 'CreateTag' permission to perform this action`.
 - The release the tag is for: its version and its kind, such as the fourth engineering build of 1.0.0. The configuration management lead says which when the release is due.
-- For the steps from a clone, a clone of the repository and Git on your computer, your own name and email address in the clone's Git settings, and a credential for the push. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). `git config user.name` and `git config user.email` print the name and address. The tag records them as its tagger.
+- For the steps from a clone, a clone of the repository and Git on your computer, your own name and email address in the clone's Git settings, and a credential for the push. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). `git config user.name` and `git config user.email` show the name and address. The tag records them as its tagger.
 
 ### Tags Already There
 
@@ -336,7 +336,7 @@ pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
 git -c http.extraHeader="Authorization: Basic $pair" fetch origin
 ```
 
-Git prints the branches it brought up to date, or no line where the clone had them.
+Git shows the branches it brought up to date, or no line where the clone had them.
 
 Make the tag on the commit. `<tag>` is the tag's name, and `<sha>` is the commit's id, which you chose earlier. For the newest commit of the integration branch, use `origin/<integration-branch>` as the id. The `-a` option makes an annotated tag, which records who made it and when, as the server's form does. The `-m` option gives the tag its message, and this command uses the tag's name as the message.
 
@@ -352,7 +352,7 @@ Git Bash:
 git tag -a <tag> <sha> -m <tag>
 ```
 
-The command prints no line.
+The command shows no line.
 
 Push the tag, with the same header as the fetch.
 
@@ -368,7 +368,7 @@ Git Bash:
 git -c http.extraHeader="Authorization: Basic $pair" push origin <tag>
 ```
 
-Git prints `* [new tag]` with the tag's name. In a repository that keeps large files with Git Large File Storage, Git first prints `Locking support detected on remote "origin"` and a `git config` line that offers to turn the locking on. Those lines ask for no action.
+Git shows `* [new tag]` with the tag's name. In a repository that keeps large files with Git Large File Storage, Git first shows `Locking support detected on remote "origin"` and a `git config` line that offers to turn the locking on. Those lines ask for no action.
 
 ### Notice To The Lead
 
@@ -380,7 +380,7 @@ Where the settings file's `code` section has a `release_branch` line, the final 
 
 ### Maintenance Release
 
-A maintenance release fixes a problem found after a final release, and is tagged on the release branch the settings file's `code` section names on its `release_branch` line, such as `main`. Its tag has the final form with one added to the third part of the version, such as `Release-1.0.1-FR-B1` after `Release-1.0.0-FR-B2`. The fix comes to the release branch as a hotfix: a branch made from the release branch, and a pull request into it that links the fix's approved change. Make the Feature and the branch, with the release branch in place of the integration branch where it makes the branch. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). Complete the hotfix with a squash merge. Tag the release branch's head after the hotfix pull request is completed, with the commands from a clone and that branch's commit.
+A maintenance release fixes a problem found after a final release, and is tagged on the release branch the settings file's `code` section names on its `release_branch` line, such as `main`. Its tag has the final form with one added to the third part of the version, such as `Release-1.0.1-FR-B1` after `Release-1.0.0-FR-B2`. The fix comes to the release branch as a hotfix: a branch made from the release branch, and a pull request into it that links the fix's approved change. Make the Feature and the branch, with the release branch in place of the integration branch where it makes the branch. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Complete the hotfix with a squash merge. Tag the release branch's head after the hotfix pull request is completed, with the commands from a clone and that branch's commit.
 
 Merge the release branch back into the integration branch by a pull request that links the same change, completed with Merge (no fast forward), so the integration branch has the fix too. Where the release branch has no policy, the merge back's review is the hotfix's review. Where the settings file's branching scheme protects the release branch, the hotfix's own pull request needs an approval and a linked work item as well. See Branching Scheme on [Repositories](../Configuration/Repositories.md). Until that pull request is completed, the release audit reads the hotfix's commit `not merged back`, a finding. The unit test audit lists the merge back with its review, as it lists any pull request into the integration branch.
 
@@ -473,7 +473,7 @@ Git Bash:
 cm record load files
 ```
 
-The kit prints a load report after each.
+The kit shows a load report after each.
 
 The files load reads the default repository. For a release of another repository, run it again with that repository's name. `<repository>` is the name of the repository's table in the settings file.
 
@@ -489,7 +489,7 @@ Git Bash:
 cm record load files --repository <repository>
 ```
 
-The kit prints the load report, with the count of commits it read.
+The kit shows the load report, with the count of commits it read.
 
 Load the tags.
 
@@ -505,7 +505,7 @@ Git Bash:
 cm record load tags
 ```
 
-The kit prints the load report. Its `Read` line counts the tags on the server, and its `New` line counts the tags and the commits it wrote. Where the settings file has a `code.repositories` section, the load reads each repository's tags, and the `Read` line counts each repository's apart. See Tag Load Report on [Reports](../Reference/Reports.md). The `Moved tags` and `Absent from the server` lines read `none`. The load also keeps, for each work item a completed pull request links, the earliest release whose tag reaches a commit those pull requests brought, which the problem reports read as its fixed in release.
+The kit shows the load report. Its `Read` line counts the tags on the server, and its `New` line counts the tags and the commits it wrote. Where the settings file has a `code.repositories` section, the load reads each repository's tags, and the `Read` line counts each repository's apart. See Tag Load Report on [Reports](../Reference/Reports.md). The `Moved tags` and `Absent from the server` lines read `none`. The load also keeps, for each work item a completed pull request links, the earliest release whose tag reaches a commit those pull requests brought, which the problem reports read as its fixed in release.
 
 ### Releases
 
@@ -523,7 +523,7 @@ Git Bash:
 cm release list
 ```
 
-The kit prints one row for a tag, with its type in the `Type` column and the release before it in the `Previous` column. A tag with a blank type fits none of your forms. Where your settings file states forms and a tag fits none, the command exits 1.
+The kit shows one row for a tag, with its type in the `Type` column and the release before it in the `Previous` column. A tag with a blank type fits none of your forms. Where your settings file states forms and a tag fits none, the command exits 1.
 
 The list has the tags made before the kit too. Begin the audits with the first release due after the kit. An earlier tag needs no audit. Its commits were made before the rule, and read `before control` once the control day is recorded. For a tag on another branch, the audit reads the commits of that branch `off branch`.
 
@@ -593,7 +593,7 @@ Git Bash:
 cm release audit <tag> --since <earlier-tag>
 ```
 
-To compare the release with the changes planned for its increment, add `--iteration` with the increment's iteration path, `<iteration-path>`. See [Placeholders](../Reference/Placeholders.md). The requirements developer gives you the path, which is the iteration the increment's Features are planned in on the server. Where the team plans no increment by iteration, leave `--iteration` out, and the audit prints no `Plan:` line. Keep the quotes, since a path has a backslash and often a space.
+To compare the release with the changes planned for its increment, add `--iteration` with the increment's iteration path, `<iteration-path>`. See [Placeholders](../Reference/Placeholders.md). The requirements developer gives you the path, which is the iteration the increment's Features are planned in on the server. Where the team plans no increment by iteration, leave `--iteration` out, and the audit shows no `Plan:` line. Keep the quotes, since a path has a backslash and often a space.
 
 PowerShell:
 
@@ -679,7 +679,7 @@ Git Bash:
 cm release audit <tag>
 ```
 
-The kit prints one row for a commit the release adds, then a `Result` line. A result of `pass` means no commit is a finding. Where you audited or checked the release's database design, list the findings anyway, since a design finding is not in this result.
+The kit shows one row for a commit the release adds, then a `Result` line. A result of `pass` means no commit is a finding. Where you audited or checked the release's database design, list the findings anyway, since a design finding is not in this result.
 
 Where the release delivers an increment, also compare it with the increment's plan and list its files, with `cm release audit <tag> --iteration '<iteration-path>'` and `cm release contents <tag> --files`. See Release Audit. The requirements developer gives you the iteration path. Give the `Plan:` lines and the files list to the chief engineer, since the list of findings does not include them. Where the team plans no increment by iteration, leave the comparison out and tell the chief engineer so.
 
@@ -699,7 +699,7 @@ Git Bash:
 cm governance findings <tag>
 ```
 
-The kit prints one row for a commit the audit flags, with `open` in the `Disposition` column. Where you audited or checked the release's database design, it prints a row for each difference found too, with the difference's id in the `Commit` column. The last line reads `The release may not ship`, with the count of findings that are open or overdue.
+The kit shows one row for a commit the audit flags, with `open` in the `Disposition` column. Where you audited or checked the release's database design, it shows a row for each difference found too, with the difference's id in the `Commit` column. The last line reads `The release may not ship`, with the count of findings that are open or overdue.
 
 ### Owners And Due Days
 
@@ -725,7 +725,7 @@ Git Bash:
 cm governance assign <tag> <commit> --owner <owner> --due <day>
 ```
 
-The kit prints `Finding` with the commit and the tag. Then it gives the owner and the due date.
+The kit shows `Finding` with the commit and the tag. Then it gives the owner and the due date.
 
 ### Settlement
 
@@ -757,7 +757,7 @@ Git Bash:
 cm governance accept <tag> <commit> --by <name> --reason <reason>
 ```
 
-The kit prints `Finding`, the commit, the tag, and `accepted by` with the name.
+The kit shows `Finding`, the commit, the tag, and `accepted by` with the name.
 
 ### Findings After Settlement
 
@@ -795,7 +795,7 @@ Git Bash:
 cm release confirm <tag> --by <name> --reason <reason>
 ```
 
-The kit prints `Baseline of`, the tag, `confirmed, by`, the name, and the commit. While a finding is open or overdue, it prints that the release may not ship with the count and the findings, leaves the store as it was, and exits 1. Where the tag is moved later, the confirmation reads withdrawn, and you confirm the release again. A release with no finding reads `The release may ship` at once, and still needs the confirmation, since the media build's release check and the promotion stop without it. Then declare the problems the release ships with. See Known Problems.
+The kit shows `Baseline of`, the tag, `confirmed, by`, the name, and the commit. While a finding is open or overdue, it shows that the release may not ship with the count and the findings, leaves the store as it was, and exits 1. Where the tag is moved later, the confirmation reads withdrawn, and you confirm the release again. A release with no finding reads `The release may ship` at once, and still needs the confirmation, since the media build's release check and the promotion stop without it. Then declare the problems the release ships with. See Known Problems.
 
 ### Audit Inputs
 
@@ -825,7 +825,7 @@ The first release of a repository reaches the commit that started the repository
 
 ### Readiness
 
-The findings are about the commits of the release and the approvals behind them, and the kit prints `The release may ship` on those alone. A release is ready when several commands agree, and Decisions on [Governance](Governance.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
+The findings are about the commits of the release and the approvals behind them, and the kit shows `The release may ship` on those alone. A release is ready when several commands agree, and Decisions on [Governance](Governance.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
 
 Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them. See [Trace Reports](Trace-Reports.md). Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. Decisions on [Governance](Governance.md) lists each report with the question it answers, under Trace Reports In An Audit.
 
@@ -845,7 +845,7 @@ Git Bash:
 cm governance approvals
 ```
 
-The kit prints a row for each approved change, each acceptance, and each confirmed baseline, with the person and the time.
+The kit shows a row for each approved change, each acceptance, and each confirmed baseline, with the person and the time.
 
 ### Withdrawn Acceptance
 
@@ -908,7 +908,7 @@ Git Bash:
 cm governance close <tag> --by <name> --reason <reason>
 ```
 
-The kit prints `Release`, the tag, the branch, `is closed at commit`, and the first eight characters of the commit its tag marks. Where findings were accepted at the audit, a line names the acceptance the close made of them.
+The kit shows `Release`, the tag, the branch, `is closed at commit`, and the first eight characters of the commit its tag marks. Where findings were accepted at the audit, a line names the acceptance the close made of them.
 
 ### Code Load After A Close
 
@@ -964,7 +964,7 @@ Git Bash:
 cm change list
 ```
 
-A commit the release's commit reaches reads `closed` where its own status does not pass, and `closed` passes. A commit after the release is judged by the rule, the same as any commit. `cm governance control` prints the line `Closed release:` with the tag and its commit.
+A commit the release's commit reaches reads `closed` where its own status does not pass, and `closed` passes. A commit after the release is judged by the rule, the same as any commit. `cm governance control` shows the line `Closed release:` with the tag and its commit.
 
 In each build, the gate checks that the closed release's commit is still on the integration branch and that its tag still marks that commit on the server. Where either fails, the gate stops the build and its log names the release. Each tag load names a closed release whose tag moved, on its line `Closed releases whose tag moved:`, and exits 1.
 
@@ -1229,7 +1229,7 @@ Git Bash:
 cm release exception <tag> --by <name> --reference <reference>
 ```
 
-The kit prints `Scan exception for`, the tag, `recorded, by`, and the name. The `Scans` row of the status then reads `exception`, and its `Detail` cell has the count of findings, the name, and the reference.
+The kit shows `Scan exception for`, the tag, `recorded, by`, and the name. The `Scans` row of the status then reads `exception`, and its `Detail` cell has the count of findings, the name, and the reference.
 
 ```text
 Scans              exception          5 findings; exception by Security Manager: Exception memo 12
@@ -1277,7 +1277,7 @@ Git Bash:
 cm release promote <tag> --by <name> --decision <decision>
 ```
 
-The kit prints `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it prints `The baseline of`, the tag, `is not confirmed; confirm it with cm release confirm first`, leaves the store as it was, and exits 1. Confirm it, then record the decision. See Baseline Audit. Decisions on [Governance](Governance.md) lists under Release Readiness the readings a release needs together.
+The kit shows `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it shows `The baseline of`, the tag, `is not confirmed; confirm it with cm release confirm first`, leaves the store as it was, and exits 1. Confirm it, then record the decision. See Baseline Audit. Decisions on [Governance](Governance.md) lists under Release Readiness the readings a release needs together.
 
 Print the state again.
 

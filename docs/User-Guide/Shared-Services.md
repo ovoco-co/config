@@ -17,7 +17,7 @@ The register of shared services is a sheet the configuration management lead kee
 - The list command lists the services in the register.
 - The support command lists the services whose support ended, and those whose support ends within a number of days. It exits 1 when it lists one, so a scheduled job can report it.
 - The impact command takes a service. It lists each service that depends on that service, directly or through another service, with the path between them. Read it before a service changes.
-- People ask for a service and change a service on the work tracking server, in work items. The settings file names the work item type of a request, the type of a change, and the field that names the service. Record's work item load reads that field. The requests command prints those work items in the terminal, with a finding for each that needs a person. It flags a work item that names no service or a service the register lacks. Where the settings file lists the members of the change board, it also flags a service change that a person outside the board moved to the approved state.
+- People ask for a service and change a service on the work tracking server, in work items. The settings file names the work item type of a request, the type of a change, and the field that names the service. Record's work item load reads that field. The requests command shows those work items in the terminal, with a finding for each that needs a person. It flags a work item that names no service or a service the register lacks. Where the settings file lists the members of the change board, it also flags a service change that a person outside the board moved to the approved state.
 
 ### Commands
 
@@ -73,11 +73,11 @@ Git Bash:
 cm service register <services-file> --dry-run
 ```
 
-The kit prints a report with the line `Dry run: nothing written`. The `Added`, `Changed`, and `Removed` lines name the services that differ from the last sheet you loaded. The `Skipped` line and the `Unknown dependencies` line read `none`.
+The kit shows a report with the line `Dry run: nothing written`. The `Added`, `Changed`, and `Removed` lines name the services that differ from the last sheet you loaded. The `Skipped` line and the `Unknown dependencies` line read `none`.
 
 ### Whole Register
 
-The sheet is the whole register. A service you leave off the sheet is removed from the store by the next load, and the report names it on its `Removed` line. A sheet with a skipped row, or with no rows, is not loaded. The kit prints `Nothing written` and leaves the store as it was. A sheet whose one fault is an unknown dependency is loaded, and the load exits 1.
+The sheet is the whole register. A service you leave off the sheet is removed from the store by the next load, and the report names it on its `Removed` line. A sheet with a skipped row, or with no rows, is not loaded. The kit shows `Nothing written` and leaves the store as it was. A sheet whose one fault is an unknown dependency is loaded, and the load exits 1.
 
 ### Load
 
@@ -95,7 +95,7 @@ Git Bash:
 cm service register <services-file>
 ```
 
-The kit prints the report again, without the dry run line.
+The kit shows the report again, without the dry run line.
 
 ### Services With Support Ending
 
@@ -127,7 +127,7 @@ Git Bash:
 cm service support --days 365
 ```
 
-`cm service support` exits 0 and prints `(no rows)` when no service is near the end of its support. It exits 1 when it lists a service. A row reads `ended` or `ends soon` in its `Support` column.
+`cm service support` exits 0 and shows `(no rows)` when no service is near the end of its support. It exits 1 when it lists a service. A row reads `ended` or `ends soon` in its `Support` column.
 
 ### Register List
 
@@ -145,7 +145,7 @@ Git Bash:
 cm service list
 ```
 
-The kit prints one row for a service, in order of name.
+The kit shows one row for a service, in order of name.
 
 ## Service Request
 
@@ -185,7 +185,7 @@ Git Bash:
 cm record load work-items
 ```
 
-The kit prints the load report.
+The kit shows the load report.
 
 The lead lists the requests and changes.
 
@@ -201,7 +201,7 @@ Git Bash:
 cm service requests
 ```
 
-The kit prints one row for a service request or a service change, with the service it names, its state, and a finding. The last line, `File:`, gives the CSV file the kit wrote under `output/reports`, which you keep with the day's reports.
+The kit shows one row for a service request or a service change, with the service it names, its state, and a finding. The last line, `File:`, gives the CSV file the kit wrote under `output/reports`, which you keep with the day's reports.
 
 Your request has a row with `request` in the `Kind` column, the service's name in the `Service` column, and an empty `Finding` column.
 
@@ -238,7 +238,7 @@ Git Bash:
 cm service impact <service>
 ```
 
-The kit prints one row for a service that depends on yours, with its criticality and the path from it to your service. It prints `(no rows)` when no service depends on yours.
+The kit shows one row for a service that depends on yours, with its criticality and the path from it to your service. It shows `(no rows)` when no service depends on yours.
 
 ### Change Record
 

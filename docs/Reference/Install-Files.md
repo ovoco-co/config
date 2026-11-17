@@ -19,7 +19,7 @@ North,Planner 2,Release-1.0.0-FR-B2,
 | `Release` | The release the system should run |
 | `Updates` | The updates the system should have, with a semicolon between them. Leave it empty for none |
 
-The kit skips a row with an empty `Site`, `System`, or `Release`, and a row that repeats a site system from a row above it. A sheet with a skipped row is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run prints `A real run would write nothing: correct the skipped rows first` in its place.
+The kit skips a row with an empty `Site`, `System`, or `Release`, and a row that repeats a site system from a row above it. A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
 
 ## Install Table
 

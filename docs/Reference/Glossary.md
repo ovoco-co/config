@@ -9,14 +9,14 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Acceptance | A record that a flagged commit or a run of them, or a report period, departs from the rule with the chief engineer's approval. It has an identifier, `A-` and a number, a classification, a cause, and a corrective action. It is the team's own disposition on its development line |
 | Accepted commit | A flagged commit on the integration branch that an approved or closed acceptance covers. It reads `accepted` and passes |
 | Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. Rule on [Change Control](../User-Guide/Change-Control.md) says more |
-| As of | The time of the oldest of the latest runs of the loads a status report reads. The report describes the store as of that time. The kit prints a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the printed day can be the day after the computer's own |
+| As of | The time of the oldest of the latest runs of the loads a status report reads. The report describes the store as of that time. The kit shows a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the showed day can be the day after the computer's own |
 | ATC | The traceability tool your builds run. ATC Runs on [Change Control](../User-Guide/Change-Control.md) says more |
 | ATC export | A file ATC writes in a run with what it found of one kind, such as the verification of each requirement. The collect reads the exports of a run into the store |
 | Baseline | A set of approved items at a known point. The kit's baseline is a release. Decisions on [Governance](../User-Guide/Governance.md) says more |
 | Batch | The files of one transfer, approved together |
 | Blocking category | A category of scan finding that stops a release. The settings file names them |
-| Branch check | The list `cm change list` prints, read before integration testing |
-| Branch list | The table of commits the branch check prints |
+| Branch check | The list `cm change list` shows, read before integration testing |
+| Branch list | The table of commits the branch check shows |
 | Bundle | One file with a repository's source and history as of a tag, which Git writes and can clone from |
 | Bundle file | The file ATC's store step writes beside a run's exports. It names each export file of the run. Its name ends `warehouse-export-bundle.export.json` |
 | Capability | A thing the kit is able to do, in the kit's model, which a module serves |
@@ -32,10 +32,10 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Configuration item | A part of the product, or a document or tool, that you control under its own number |
 | Closed release | A release whose audit is decided, closed as the team's internal baseline. The commits its commit reaches read `closed` where their own status does not pass, and the gate judges only the commits after it |
 | Control change | The record of the control day, with who decided it and why. It is no change in the sense of a Feature |
-| Control commit | The commit the rule governs a branch from: the last commit converted from Subversion, which the conversion prints when it pushes the branch, or the commit of a release audited before the kit |
-| Control day | The first day the rule governs the integration branch. Commits authored before it read `before control`. The chief engineer decides it, and `cm governance control` prints the day the store has |
+| Control commit | The commit the rule governs a branch from: the last commit converted from Subversion, which the conversion shows when it pushes the branch, or the commit of a release audited before the kit |
+| Control day | The first day the rule governs the integration branch. Commits authored before it read `before control`. The chief engineer decides it, and `cm governance control` shows the day the store has |
 | Controlled document | A document with an identifier, whose approved revisions are registered |
-| Conversion | The one-time move of a Subversion history to Git, done with a script outside the kit. When it pushes a branch, it prints the branch's last converted commit |
+| Conversion | The one-time move of a Subversion history to Git, done with a script outside the kit. When it pushes a branch, it shows the branch's last converted commit |
 | Converted commit | A commit of the history converted from Subversion, one the branch's control commit reaches. It reads `converted` and passes |
 | Customer's tracker | The system the customer files change requests in. The kit reads its exports and has no connection to it |
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type names no test case |
@@ -47,7 +47,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Design element | A part of the design, written in ATC's files, that a requirement traces to |
 | Dimension | A table of the warehouse with the configuration items of one type, keeping each version of an item with the dates it was in effect. Warehouse on [Reports](../User-Guide/Reports.md) says more |
 | Disposition | The state of a finding, which is open, overdue, accepted, or resolved. For a review comment, the author's answer that settles it |
-| Dry run | A run with `--dry-run`. It prints what the command would do and changes no file, store, or server |
+| Dry run | A run with `--dry-run`. It shows what the command would do and changes no file, store, or server |
 | Equivalence class | An entry in the `Equivalence Class` column of a test case's inputs table or expected outputs table. The examples in this manual give one value there, and ATC's own documents also show a condition such as `> 9.9`. A sub-case uses values from those tables |
 | Evidence file | The file a gate run, a release audit, or `cm status evidence` writes under `output/evidence`. Rule on [Change Control](../User-Guide/Change-Control.md) says more |
 | Evidence store | The folder ATC's store step keeps each run in, with a run record |
@@ -59,7 +59,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Framework view | A view of the Unified Architecture Framework, which the kit's model names for each module |
 | Gate | The pipeline step that judges the commit a build is made from and the commits of the branch beneath it, and exits 1 to stop the build |
 | Hash | A SHA-256 checksum of a file, as the Transfer module names it |
-| HLR | A high level requirement, in ATC's words. The trace reports print it in a requirement's `Type` column |
+| HLR | A high level requirement, in ATC's words. The trace reports show it in a requirement's `Type` column |
 | Intake check | A check you require of software received from outside, such as a virus scan |
 | Integration branch | The branch pull requests complete into, and the one builds are made from. Each repository has one, and the settings file names it |
 | Interface | A named connection between two components, as the architecture model names it |
@@ -91,7 +91,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Release | A build you ship, marked by a tag in the repository. Release Kinds on [Releases](../User-Guide/Releases.md) says more |
 | Release audit | The check of each commit a release adds against the rule, which `cm release audit` runs |
 | Release type | The kind of a release, read from its tag's name by the forms the settings file states |
-| Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command printed, and a load's report is a JSON file |
+| Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command showed, and a load's report is a JSON file |
 | Report period | An acceptance whose effectivity is a period ending on a day. Through that day the gate reports a flagged commit and the build goes on. From the next day the gate stops the build on a flagged commit again |
 | Reporting schedule | The set of days on which the status reports and the checks are run. The configuration management lead sets it |
 | Requirement file | A file of requirements that ATC reads, ending in `.req.md`, in which each requirement has the safety and security lines. ATC's conversion of a change request export writes one for each change request, named by the request's number, and the kit checks that the file is there. A requirement file a developer writes follows the repository's own naming |
@@ -135,7 +135,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Role | Part in the work |
 | --- | --- |
 | Configuration management lead | Sets up the kits, runs the loads, checks the branch, and keeps the CM database with CMDB-kit |
-| Analyst | Runs the loads and the checks with the lead, prints the status reports, and gives the lead each result |
+| Analyst | Runs the loads and the checks with the lead, shows the status reports, and gives the lead each result |
 | Project manager | Reads the monthly status report, which has the change status report in it |
 | Requirements developer | Takes the export from the customer's tracker, runs the intake commands, and reads the parents report of a release |
 | Product owner | Approves a change by moving its Feature or Bug to the approved state |

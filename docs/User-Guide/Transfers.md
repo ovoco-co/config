@@ -22,7 +22,7 @@ The sending network runs the request and approve commands, and the receiving net
 - The receipt command records software that another organization sent. It lists each received file with its hash, and records the sender, the intake checks made, and what the software was accepted against. An exception to the checks is recorded with the person who authorized it.
 - The receipts command lists the receipts.
 - The list command lists the transfers the store has, both sent and received.
-- The show command prints one transfer with the hashes of its items.
+- The show command shows one transfer with the hashes of its items.
 
 ### Manifest
 
@@ -52,7 +52,7 @@ A network with no server of your team's, which only receives transfers and recei
 | `cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement>` | Records software received from another organization |
 | `cm transfer receipts` | Lists the receipts |
 | `cm transfer list` | Lists the transfers this store has, sent and received |
-| `cm transfer show <reference>` | Prints one transfer with the hashes of its items |
+| `cm transfer show <reference>` | Shows one transfer with the hashes of its items |
 
 The steps are under Transfer and Receipt. [Transfer Files](../Reference/Transfer-Files.md) shows the layout of the manifest.
 
@@ -86,7 +86,7 @@ Git Bash:
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
 ```
 
-The kit prints the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash. Check that the list has the files you mean to move and no others.
+The kit shows the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash. Check that the list has the files you mean to move and no others.
 
 | Placeholder | Value to type |
 | --- | --- |
@@ -130,11 +130,11 @@ Git Bash:
 cm transfer approve <reference> --agent <agent>
 ```
 
-The kit prints `Transfer <reference> approved by <agent>` and the path of the manifest.
+The kit shows `Transfer <reference> approved by <agent>` and the path of the manifest.
 
 ### Manifest Hash
 
-Work out the hash of the manifest file once the agent approved the batch, and send it to the person who receives the media by another channel than the media, such as a message on the receiving network. A person who could alter the files on the media could alter the manifest too, and the hash sent apart shows whether the manifest arrived as it left. `<manifest-file>` is the path of the manifest the approval printed.
+Work out the hash of the manifest file once the agent approved the batch, and send it to the person who receives the media by another channel than the media, such as a message on the receiving network. A person who could alter the files on the media could alter the manifest too, and the hash sent apart shows whether the manifest arrived as it left. `<manifest-file>` is the path of the manifest the approval showed.
 
 PowerShell:
 
@@ -148,7 +148,7 @@ Git Bash:
 sha256sum <manifest-file>
 ```
 
-The command prints the manifest's hash, and the Bash command prints the file's name after it.
+The command shows the manifest's hash, and the Bash command shows the file's name after it.
 
 ### Media Copy
 
@@ -210,7 +210,7 @@ Git Bash:
 echo "<manifest-hash>  <manifest-file>" | sha256sum -c
 ```
 
-PowerShell prints `True` where the two are the same and `False` where they differ. Bash prints the file's name and `OK`, or `FAILED` and a warning, and exits 1. The Bash line has two spaces between the hash and the path. `Get-FileHash` alone prints the hash in capitals, so keep `.ToLower()` when you compare by eye with a hash from Bash.
+PowerShell shows `True` where the two are the same and `False` where they differ. Bash shows the file's name and `OK`, or `FAILED` and a warning, and exits 1. The Bash line has two spaces between the hash and the path. `Get-FileHash` alone shows the hash in capitals, so keep `.ToLower()` when you compare by eye with a hash from Bash.
 
 Stop where the two differ, and report it to the data transfer agent before you check the files.
 
@@ -230,7 +230,7 @@ Git Bash:
 cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
 ```
 
-The kit prints `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`. The record keeps your name, and `cm transfer show` prints it on the line `Received by`.
+The kit shows `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`. The record keeps your name, and `cm transfer show` shows it on the line `Received by`.
 
 ### People
 
@@ -341,7 +341,7 @@ Git Bash:
 cm transfer receipt <items-folder> --sender <sender> --received-by <name> --accepted-against <agreement> --check <check> --dry-run
 ```
 
-The kit prints the reference the receipt would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash.
+The kit shows the reference the receipt would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash.
 
 | Placeholder | Value to type |
 | --- | --- |
@@ -404,7 +404,7 @@ Git Bash:
 cm transfer receipts
 ```
 
-The kit prints one row for a receipt, newest first, with the sender, the checks, and the count of files.
+The kit shows one row for a receipt, newest first, with the sender, the checks, and the count of files.
 
 To see a receipt's files with their hashes, name the receipt. `<reference>` is the value in the `Receipt` column.
 
@@ -424,7 +424,7 @@ cm transfer receipts --reference <reference>
 
 On the development computer, the lead's workspace `C:\cm\projects\cm-workspace` was the sending network's folder, with the network name `north`. The folder `C:\cm\transfer\bravo` played the media and the receiving network. The receiving side has no workspace of its own there, so the receive ran in the sending folder, as People allows. Each step ran in PowerShell with the installed kit.
 
-The items folder, `C:\cm\transfer\Release-Route-Planner-2.4.0-ER-B1`, had the release's copy from the library. Release Delivery's Media section names the files of such a copy. The dry run printed `Transfer north-1 to request` and `Dry run: nothing written`, then the rows. The request listed each file with its path under the items folder. The release's long report names are shortened here.
+The items folder, `C:\cm\transfer\Release-Route-Planner-2.4.0-ER-B1`, had the release's copy from the library. Release Delivery's Media section names the files of such a copy. The dry run showed `Transfer north-1 to request` and `Dry run: nothing written`, then the rows. The request listed each file with its path under the items folder. The release's long report names are shortened here.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm transfer request C:\cm\transfer\Release-Route-Planner-2.4.0-ER-B1 --direction "north to bravo" --requester "Requester One" --reviewer "Reviewer Two" --media "DVD-119" --classification "unclassified"
@@ -439,7 +439,7 @@ SHA256SUMS.txt                            657    a4b83fb7d168b9ae0458de59f5228e4
 Manifest: C:\cm\projects\cm-workspace\output\transfers\transfer-north-1.json
 ```
 
-Before the approval, `cm transfer show north-1` printed empty `Agent` and `Approved at` lines and `State: requested`. The agent approved, and the requester worked out the manifest's hash.
+Before the approval, `cm transfer show north-1` showed empty `Agent` and `Approved at` lines and `State: requested`. The agent approved, and the requester worked out the manifest's hash.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm transfer approve north-1 --agent "Agent Three"
@@ -466,7 +466,7 @@ SHA256SUMS.txt                            657    a4b83fb7d168...   a4b83fb7d168.
 Result: intact
 ```
 
-The hashes are shortened here. The kit prints each in full. `cm transfer list` then showed `north-1` as `received` with `intact`, and `cm transfer show north-1` named the manifest in the arrival folder on its `Manifest` line.
+The hashes are shortened here. The kit shows each in full. `cm transfer list` then showed `north-1` as `received` with `intact`, and `cm transfer show north-1` named the manifest in the arrival folder on its `Manifest` line.
 
 A second transfer, `north-2`, moved release `Release-8.1.0-ER-B10` of the library in Bash, with the kit's wheel installed in WSL and the same workspace. One file was changed in the arrival folder before the check, to see a file altered on the way. The rows of the files that read `intact` are left out here.
 

@@ -30,7 +30,7 @@ Git Bash:
 cm record manual <docs-folder>
 ```
 
-The command prints the count of pages and blocks it filled. Open the filled page, `output\manual\Reference\System-Map.md` in the workspace folder, and trace a change by it. Fill the manual again after a change to the settings file, and the page follows.
+The command shows the count of pages and blocks it filled. Open the filled page, `output\manual\Reference\System-Map.md` in the workspace folder, and trace a change by it. Fill the manual again after a change to the settings file, and the page follows.
 
 ## Change Request
 

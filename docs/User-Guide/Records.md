@@ -16,11 +16,11 @@ Record keeps no configuration item number. A configuration item's number is CMDB
 - The resume command reads the workspace folder against the order of [User Guide](../User-Guide.md), lists the steps it shows done, and names the next step with its command.
 - The restart command empties the store's rows and the output folder in place, keeping the settings file, so the steps start again from the first.
 - The create command makes the store, or brings an earlier store to the latest format and adds the tables and columns it lacks. See Store.
-- The status command prints the row count of the record types.
+- The status command shows the row count of the record types.
 - The load command reads the server and writes what it records. See Loads.
 - The model command writes the kit's modules and record types as files a modeling tool imports.
 - The manual command writes a copy of this manual with your values beside each command.
-- The types command prints the record types with their fields.
+- The types command shows the record types with their fields.
 
 ### Workspace Folder
 
@@ -34,7 +34,7 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 | `workspace.toml` | The kit, when it makes the store and on `cm workspace upgrade`. It names the cm-kit version the workspace runs. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 | `envs` | `cm workspace environment` and `cm workspace upgrade --kit`. A folder for each cm-kit version the workspace ran, such as `envs\cm-kit-0.12.0`, with that version installed |
 | `backups` | The kit, before it changes the store's tables. A folder for each copy, named for its time, such as `backups\20261116-093005`, with `record.db`, the settings files, and `workspace.toml`. See Store Format |
-| `output/reports` | Each load you run that wrote to the store. The load keeps its report here as a JSON file named for the loader and the time, such as `code-<time>.json`, where `<time>` is when the load ran. The file has the figures of the lines the load printed, in the form the load prints with `--json`. `cm pipeline collect` keeps its report here the same way, as `collect-<time>.json`. The scans load is the exception and keeps none, and the loads the gate runs put their reports in the gate's evidence file. A command whose page says it writes a CSV file writes the file here |
+| `output/reports` | Each load you run that wrote to the store. The load keeps its report here as a JSON file named for the loader and the time, such as `code-<time>.json`, where `<time>` is when the load ran. The file has the figures of the lines the load showed, in the form the load shows with `--json`. `cm pipeline collect` keeps its report here the same way, as `collect-<time>.json`. The scans load is the exception and keeps none, and the loads the gate runs put their reports in the gate's evidence file. A command whose page says it writes a CSV file writes the file here |
 | `output/transfers` | The transfer request. One manifest file for a transfer |
 | `output/cameo` | `cm record model`. The model files for a modeling tool |
 | `output/manual` | `cm record manual`. A copy of this manual with your values |
@@ -68,7 +68,7 @@ The kit lets one command write to the store at a time. A command that starts whi
 
 #### Store Backup
 
-Copy `record.db` to a safe place on a schedule. The loads from the server can be run again, and the sheets can be loaded again. The decisions people recorded with a command are in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository, and so is the checksum taken when a revision was first registered. An acceptance of a finding or a transfer's approval that is lost with the store cannot be loaded again. [Backups And Restores](../Maintenance/Backups-And-Restores.md) gives the steps.
+Copy `record.db` to a safe place on a schedule. The loads from the server can be run again, and the sheets can be loaded again. The decisions people recorded with a command are in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository, and so is the checksum taken when a revision was first registered. An acceptance of a finding or a transfer's approval that is lost with the store cannot be loaded again. [Backups](../Maintenance/Backups.md) gives the steps.
 
 #### Shared Folder
 
@@ -76,7 +76,7 @@ The workspace folder can be on the computer's own disk, or reached through a Win
 
 ### Loads
 
-A load reads the server and writes what the server records, once. A second load of an unchanged server adds no row but the one in the load run record that counts the load, so a load is safe to repeat. A load prints a report.
+A load reads the server and writes what the server records, once. A second load of an unchanged server adds no row but the one in the load run record that counts the load, so a load is safe to repeat. A load shows a report.
 
 The work item load writes a row for a revision of a work item, and a row when a work item changes state, with the person who changed it and the time. The approval of a change is one of those state changes. When a work item changes on the server, the next load adds a row for its new revision, and the rows of its earlier revisions stay.
 
@@ -116,7 +116,7 @@ cm record load files
 cm pipeline collect
 ```
 
-Each command prints its report. [Reports](../Reference/Reports.md) explains the lines. A workspace without ATC leaves out the collect.
+Each command shows its report. [Reports](../Reference/Reports.md) explains the lines. A workspace without ATC leaves out the collect.
 
 A load exits 1 when its report names an item for a person to look at, such as a work item deleted on the server or a tag that moved. The record is loaded all the same. A load that exits 2 did not run, and its message says why.
 
@@ -148,7 +148,7 @@ Some records come from a sheet you keep, such as the sheet of what the sites sho
 | Reviews sheet | `cm document reviews` | Writes the reviews the store lacks. For a review it has, it replaces the counts that differ |
 | Install table | `cm install report` | Writes the installs the store lacks. For an install it has, it replaces the cells that differ |
 
-Where a load makes the store equal to the sheet, a row you delete from the sheet leaves the store. A sheet of that kind is not loaded at all when it has a skipped row or no rows. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was.
+Where a load makes the store equal to the sheet, a row you delete from the sheet leaves the store. A sheet of that kind is not loaded at all when it has a skipped row or no rows. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was.
 
 Where a load writes the rows the store lacks, the store keeps a row after the sheet drops it. A sheet of that kind with a skipped row still has its other rows written, and the load exits 1.
 
@@ -180,7 +180,7 @@ A decision a person records with a command, such as the acceptance of a finding 
 | `cm record resume` | Lists the steps done and names the next |
 | `cm record restart` | Empties the store's rows and the output folder |
 | `cm record create` | Makes the store, or adds the table of a record type the store lacks |
-| `cm record status` | Prints the row count of the record types |
+| `cm record status` | Shows the row count of the record types |
 | `cm record load work-items` | Loads the work items and their state history |
 | `cm record load code` | Loads the commits and pull requests of each repository's integration branch |
 | `cm record load tags` | Loads each repository's tags and the commits each reaches |
@@ -188,7 +188,7 @@ A decision a person records with a command, such as the acceptance of a finding 
 | `cm record load people` | Loads the accounts in the project's groups, and names the accounts added, changed, and no longer on the server |
 | `cm record model` | Writes the kit's modules and record types for a modeling tool |
 | `cm record manual <docs-folder>` | Writes a copy of the manual with your values beside each command |
-| `cm record types` | Prints the record types with their fields |
+| `cm record types` | Shows the record types with their fields |
 
 The steps are under [Workspaces](../Installation/Workspaces.md), Next Step, [Rehearsals](../Maintenance/Rehearsals.md), Work Item Load, [Upgrades](../Maintenance/Upgrades.md), [People Sync](../Maintenance/People-Sync.md), Model Export, and [Filled Manuals](../Installation/Filled-Manuals.md).
 
@@ -238,7 +238,7 @@ Git Bash:
 export <token-variable>=<token>
 ```
 
-The command prints no line. The variable lasts until you close the terminal, so set it again in each terminal you open.
+The command shows no line. The variable lasts until you close the terminal, so set it again in each terminal you open.
 
 ### Dry Run
 
@@ -256,7 +256,7 @@ Git Bash:
 cm record load work-items --dry-run
 ```
 
-The kit prints the load report. Its second line reads `Dry run: nothing written`. The `Read` line counts the work items the server returned, by type, and the project's iterations as `iteration`.
+The kit shows the load report. Its second line reads `Dry run: nothing written`. The `Read` line counts the work items the server returned, by type, and the project's iterations as `iteration`.
 
 ### Load
 
@@ -274,7 +274,7 @@ Git Bash:
 cm record load work-items
 ```
 
-The kit prints the load report again, without the dry run line, and writes a copy under `output/reports`. [Reports](../Reference/Reports.md) explains the report's lines. One load serves the branch check, the unit test audit, and the status reports you run in the same session.
+The kit shows the load report again, without the dry run line, and writes a copy under `output/reports`. [Reports](../Reference/Reports.md) explains the report's lines. One load serves the branch check, the unit test audit, and the status reports you run in the same session.
 
 ### Status
 
@@ -359,9 +359,9 @@ Git Bash:
 cm record resume
 ```
 
-The kit prints a table with a row for each step the folder shows done, in the order Installation, Configuration, and the User Guide give them. A step is a page of Installation or Configuration, or a section of a chapter of the User Guide. The `Step` column names it by the page's or the section's heading, such as `Kits` or `Work Item Load`. The `Shown by` column says what in the folder shows it, such as the time of the latest load. A row whose `State` is `findings` is a step whose check found rows for you to act on, such as a commit with no approved change. The walk goes on past it, and the row names the section to read.
+The kit shows a table with a row for each step the folder shows done, in the order Installation, Configuration, and the User Guide give them. A step is a page of Installation or Configuration, or a section of a chapter of the User Guide. The `Step` column names it by the page's or the section's heading, such as `Kits` or `Work Item Load`. The `Shown by` column says what in the folder shows it, such as the time of the latest load. A row whose `State` is `findings` is a step whose check found rows for you to act on, such as a commit with no approved change. The walk goes on past it, and the row names the section to read.
 
-Under the table the kit prints these lines for the first step not done. `Next:` has the step's name. `Page:` has the page to open and the section of it, such as `Records, under Work Item Load`, and, where you have made the filled copy of the manual, the page's path in that copy. See [Filled Manuals](../Installation/Filled-Manuals.md). `Run:` has the step's command where the kit has one. A release step's command has the newest tag in place of `<tag>`.
+Under the table the kit shows these lines for the first step not done. `Next:` has the step's name. `Page:` has the page to open and the section of it, such as `Records, under Work Item Load`, and, where you have made the filled copy of the manual, the page's path in that copy. See [Filled Manuals](../Installation/Filled-Manuals.md). `Run:` has the step's command where the kit has one. A release step's command has the newest tag in place of `<tag>`.
 
 The walk has the release steps of every kind of release. Where the settings file's `release.leave_out` section names steps for the newest tag's type, the walk shows each of them with the state `left out` and `not taken by <type> releases`, and `Next:` names the step after it. Release Kinds on [Releases](Releases.md) says under Order Of Work which steps each kind usually takes, and [Settings File](../Reference/Settings-File.md) gives the section under Release Steps Left Out. Without the section, `Next:` can name a step the release in hand does not take, such as Scans And Promotion for an engineering release.
 
@@ -387,7 +387,7 @@ Git Bash:
 cm record resume --run
 ```
 
-The kit prints `Running:` and the command, then what that command prints. Where the next step needs a value from you, or is done on the server's web pages or in a repository, the kit prints the page and runs no command.
+The kit shows `Running:` and the command, then what that command shows. Where the next step needs a value from you, or is done on the server's web pages or in a repository, the kit shows the page and runs no command.
 
 ### Listing After Each Step
 
@@ -426,7 +426,7 @@ The line `Other work in the store` comes after the walk. It names the work of [U
 | `Map rows` | The rows of the file to component map, which File To Component Map on [Model Excerpts](Model-Excerpts.md) loads. The interfaces are not counted |
 | `Component lists` | The component lists produced, and after `marks` the components marked as not affected |
 
-A folder set up with `--name` and `--network` alone, such as the folder of a network that only receives transfers, has no server, and its walk has one step, cm-kit Workspace. The kit prints that row and `This folder has no server; the walk is for a folder with one`, then the other work in its store, and exits 0.
+A folder set up with `--name` and `--network` alone, such as the folder of a network that only receives transfers, has no server, and its walk has one step, cm-kit Workspace. The kit shows that row and `This folder has no server; the walk is for a folder with one`, then the other work in its store, and exits 0.
 
 ## Model Export
 
@@ -452,7 +452,7 @@ Git Bash:
 cm record model
 ```
 
-The kit prints the paths of the files it wrote under `output/cameo` in the workspace folder. They are `elements.csv`, `relations.csv`, and `model.xmi`.
+The kit shows the paths of the files it wrote under `output/cameo` in the workspace folder. They are `elements.csv`, `relations.csv`, and `model.xmi`.
 
 ### Delivery To The Modeler
 

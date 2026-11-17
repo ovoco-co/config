@@ -178,7 +178,7 @@ CMDB-kit records one Account Access for an account, and no group. So a `joined` 
 
 ## Examples
 
-On the development computer, the load ran in the workspace of the project `Proto`, `C:\cm\projects\proto-workspace`, whose store had no account yet. The project had two accounts. The server gives the computer's name as their domain, written `EXAMPLE` here. The dry run listed both under `Added` and wrote no file, and the load printed the same lines.
+On the development computer, the load ran in the workspace of the project `Proto`, `C:\cm\projects\proto-workspace`, whose store had no account yet. The project had two accounts. The server gives the computer's name as their domain, written `EXAMPLE` here. The dry run listed both under `Added` and wrote no file, and the load showed the same lines.
 
 ```text
 Load people, 2026-11-14T16:06:30Z to 2026-11-14T16:06:31Z

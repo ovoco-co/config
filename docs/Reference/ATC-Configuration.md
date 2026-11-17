@@ -196,7 +196,7 @@ ATC calls a file it traces an artifact. The `adaption` section has one entry for
 
 | Line | Value |
 | --- | --- |
-| `name` | A name you choose. ATC prints it in the log and in the validation summary |
+| `name` | A name you choose. ATC shows it in the log and in the validation summary |
 | `plugin_id` | The reader, from the table below |
 | `skip_validation_failures` | With `false`, a file that breaks a rule of its format stops the run. Keep `false` for each type except test results |
 | `available_locally` | Keep `true`. ATC then reads the files from the checkout |
@@ -220,7 +220,7 @@ ATC calls a file it traces an artifact. The `adaption` section has one entry for
 
 The example on this page ran with the requirements, design elements, source code, test cases, JSON test procedures, and JUnit test results entries. The other identifiers are ATC's own and were not run for this page.
 
-Leave out an artifact type the repository does not use. ATC prints `There appear to be no plugins configured for` and the type's name as a warning, and goes on.
+Leave out an artifact type the repository does not use. ATC shows `There appear to be no plugins configured for` and the type's name as a warning, and goes on.
 
 ### Source Code Traces
 
@@ -255,7 +255,7 @@ The entry under `generic.custom` is a plugin of your additions. In a pull reques
 
 A value that starts with `$` is the name of an environment variable, and the plugin reads the variable when it runs. The pipeline sets each variable on the step that runs the plugin. `token_env_variable` is the name of the variable with the token, so the file has no token in it.
 
-The pipeline step that posts the status asks for the plugin by the name `ADO gate status`. Keep that name. Without this section the step prints `There appear to be no plugins configured for CUSTOM plugins`, exits 0, and posts no status.
+The pipeline step that posts the status asks for the plugin by the name `ADO gate status`. Keep that name. Without this section the step shows `There appear to be no plugins configured for CUSTOM plugins`, exits 0, and posts no status.
 
 ## Reports
 
@@ -307,7 +307,7 @@ A gate that counts fails when the count is greater than its threshold. A gate th
 | `CHILDLESS_REQUIREMENTS` | The count of requirements with no child |
 | `CODE_COVERAGE_PERCENT` | The code coverage percentage |
 
-The example on this page ran the first three. With a failing test in the results file, `post_build` printed these lines and exited 1.
+The example on this page ran the first three. With a failing test in the results file, `post_build` showed these lines and exited 1.
 
 ```text
 WARNING: The ALL tests passing percentage (50.0) is less than the configured threshold (100.0).
@@ -325,7 +325,7 @@ quality_gates:
         requirement_type: "LLR"
 ```
 
-On the development computer, a pull request deleted the trace comments of one low level requirement. Without the gate, its build passed. The Implementation Report showed `Unimplemented Requirements` 1, and the Traceability Gaps Report had a row for the requirement. With the gate, `post_build` printed this line and exited 1.
+On the development computer, a pull request deleted the trace comments of one low level requirement. Without the gate, its build passed. The Implementation Report showed `Unimplemented Requirements` 1, and the Traceability Gaps Report had a row for the requirement. With the gate, `post_build` showed this line and exited 1.
 
 ```text
 ERROR: The number of unimplemented LLR requirements (1) is higher than the configured threshold (0.0).
@@ -333,7 +333,7 @@ ERROR: The number of unimplemented LLR requirements (1) is higher than the confi
 
 A gate in the file stops the build. ATC has no setting for a gate that reports and does not stop. To watch a measure without stopping builds on it, leave its gate out of the file and read the measure in the Traceability Gaps Report and in the export file whose name ends in `traceability-summary.export.json`.
 
-An empty list, written `quality_gates: []`, checks no gate. ATC then prints `There are no quality gates defined, so this check passes by default`.
+An empty list, written `quality_gates: []`, checks no gate. ATC then shows `There are no quality gates defined, so this check passes by default`.
 
 ## Run Identity
 
@@ -363,7 +363,7 @@ Run ATC as `atc-lab`. It takes the arguments `atc` takes and passes them on. Bef
 
 | Command | Work |
 | --- | --- |
-| `version` | Prints the ATC version. It reads no configuration and needs no Git |
+| `version` | Shows the ATC version. It reads no configuration and needs no Git |
 | `validate` | Checks the configuration file and runs no plugin |
 | `pre_build` | Reads the artifacts that are there before the build, checks each against the rules of its format, and writes each type as a JSON file |
 | `post_build --skip_publish` | Reads the test results and the code coverage, works out the trace measures and the authorship, writes the reports, and checks the quality gates. `--skip_publish` stops ATC from sending the measures to a metrics service |
@@ -392,10 +392,10 @@ Each row here passed `validate` or exited 0 in a run for this page while it left
 
 | Setting | What happens | What to do |
 | --- | --- | --- |
-| A folder in `directory_paths` that is mistyped or missing | `validate` reports no issue. `pre_build` prints `did not extract any artifacts. Skipping it` for the plugin and exits 0, and the gates pass on an empty run | Read the `discovered` lines of `pre_build`, which give the count of files each plugin found |
+| A folder in `directory_paths` that is mistyped or missing | `validate` reports no issue. `pre_build` shows `did not extract any artifacts. Skipping it` for the plugin and exits 0, and the gates pass on an empty run | Read the `discovered` lines of `pre_build`, which give the count of files each plugin found |
 | ATC run from a folder below the top of the repository | Each plugin finds 0 files, and the run exits 0 | Run from the top of the repository |
-| `test_type` of `TESTS_PASSING_PERCENT` set to `RBUT` or another one type | ATC prints `found no test summary data for specified type RBUT` and passes the gate with a test failing | Set `test_type: "ALL"` |
-| No test results in the results folder | ATC prints `found zero total tests for specified type ALL` and passes the gate | Have the test run write its results before `post_build` |
+| `test_type` of `TESTS_PASSING_PERCENT` set to `RBUT` or another one type | ATC shows `found no test summary data for specified type RBUT` and passes the gate with a test failing | Set `test_type: "ALL"` |
+| No test results in the results folder | ATC shows `found zero total tests for specified type ALL` and passes the gate | Have the test run write its results before `post_build` |
 | A `plugin_id` that starts with `lab.` on a computer without your additions | `validate` reports `unrecognized plugin_id` and exits 1 | Install the additions beside ATC |
 | The `generic.custom` section left out | The pull request gets no ATC status, and no step fails | Keep the section, with the name `ADO gate status` |
 | `include_authors` left out | The authorship export is empty | Add the line under `command_data` |

@@ -29,7 +29,7 @@ The table lists the values that stay the same from one run to the next, in the o
 | `<sql-server>` | The name of the SQL Server the warehouse is on, as the settings file's `warehouse.server` gives it | The database designer, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
 | `<cm-database>` | The name of the CM database, where CMDB-kit keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
 | `<sql-user>` | The name of a SQL login, for a command that signs in to SQL Server | The database designer, or the DBA group for a design database, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
-| `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and prints the variable's name alone | The configuration management lead, from the settings file | [Tokens](Tokens.md) |
+| `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and shows the variable's name alone | The configuration management lead, from the settings file | [Tokens](Tokens.md) |
 | `<pipeline>` | The name of the pipeline that validates pull requests into the integration branch. See the server's Pipelines page. | The pipeline engineer, and the lead writes it in the settings file | [Server Project](../Configuration/Server-Project.md) |
 | `<scripts-folder>` | A folder of the repository a database's scripts are in, from the top of the repository, as the `designs` section's `folders` line names it | The DBA group, and the lead writes it in the settings file | [Server Project](../Configuration/Server-Project.md) |
 | `<decision-group>` | The name of the server group whose vote approves a pull request that changes `cm-decisions.json`, the chief engineer's group | The project administrator, on the team's decision, and the lead writes it in the settings file | [Server Project](../Configuration/Server-Project.md) |
@@ -45,8 +45,8 @@ The table lists the values that stay the same from one run to the next, in the o
 | `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement that has no number yet, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference | [ATC](../Configuration/ATC.md) |
 | `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it in the settings file | [ATC](../Configuration/ATC.md) |
 | `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`. Where the file names a folder for each level, it is the high level one | The pipeline engineer, and the lead writes it in the settings file | [ATC](../Configuration/ATC.md) |
-| `<authority-name>` | The name of the authority that signed the SQL Server's certificate. Windows lists it among the trusted root authorities | The DBA group | [CM Database](../Configuration/CM-Database.md) |
-| `<database-certificate>` | The file of the certificate of the authority that signed the SQL Server's certificate, in Base-64 form | The database designer saves it, and the lead writes it in the settings file | [CM Database](../Configuration/CM-Database.md) |
+| `<authority-name>` | The name of the authority that signed the SQL Server's certificate. Windows lists it among the trusted root authorities | The DBA group | [CM Tables](../Configuration/CM-Tables.md) |
+| `<database-certificate>` | The file of the certificate of the authority that signed the SQL Server's certificate, in Base-64 form | The database designer saves it, and the lead writes it in the settings file | [CM Tables](../Configuration/CM-Tables.md) |
 
 ## Folders
 

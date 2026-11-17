@@ -14,15 +14,15 @@ A report describes the store as of its last load. Its first line gives that time
 
 The trace commands put what ATC found in a build beside the kit's record of a release. The kit works out no trace of its own, and each trace in these reports is one ATC wrote. ATC Runs on [Change Control](Change-Control.md) says more.
 
-- The changes command prints the change status report, which has one row for a change, which is a Feature, or a Bug with no parent. The row names the change request the change came from. It gives the change's state, with the time the change entered that state and the days since. It gives the approver and the time of the approval for an approved change. It counts the completed pull requests and the commits on the integration branch that are tied to the change.
-- The approved command prints the approved changes report, which lists the changes in the approved state, oldest approval first. The product owner reads it to see the approved work that waits.
-- The reviews command prints the peer review report, which has one row for a completed pull request into the integration branch. It counts the approving votes from people other than the person who opened the pull request, and the votes that read waiting for the author or rejected. Its last column is the review result. The command exits 1 when a pull request was completed without an approval from another person.
+- The changes command shows the change status report, which has one row for a change, which is a Feature, or a Bug with no parent. The row names the change request the change came from. It gives the change's state, with the time the change entered that state and the days since. It gives the approver and the time of the approval for an approved change. It counts the completed pull requests and the commits on the integration branch that are tied to the change.
+- The approved command shows the approved changes report, which lists the changes in the approved state, oldest approval first. The product owner reads it to see the approved work that waits.
+- The reviews command shows the peer review report, which has one row for a completed pull request into the integration branch. It counts the approving votes from people other than the person who opened the pull request, and the votes that read waiting for the author or rejected. Its last column is the review result. The command exits 1 when a pull request was completed without an approval from another person.
 - The metrics command counts an iteration's work from the warehouse, for one team by its area path or for the whole program. The work metrics give the velocity, the burndown and burnup by day, the cycle time and lead time, the cumulative flow, the work by type, and the defect rate by severity. Each figure comes with the rule it was counted by.
 - The engineering command counts, for each repository and the program, the share of pull requests another person reviewed and their review time, the share of integration builds that passed and the time to restore a failed one, and the requirements test coverage beside the statement coverage.
 - The delivery command counts the releases of each type and the share a defect was found in, the days from a release's tag to each install, and the share of deliverables submitted on time and accepted.
 - The release-quality command counts the releases' blocking security findings beside the share scanned, their database design findings beside the share read, and the share of site systems at the expected release. [Work Metrics](../Reference/Work-Metrics.md) gives the measurement specification of each metric these commands count.
 - The commitment command lists the Features a program increment committed to, with the story points of their children planned, now, and done, and the Features its iteration has that it did not commit.
-- The predictability command prints a row for each team and one for the program from the increment's PI objectives. A row gives the business value planned for the committed objectives and the value achieved, and their share, which is the predictability.
+- The predictability command shows a row for each team and one for the program from the increment's PI objectives. A row gives the business value planned for the committed objectives and the value achieved, and their share, which is the predictability.
 - The problems command lists the problems with their releases and age.
 - The Pareto command counts the problems by Cause, largest first.
 - The screening command screens the open problems for non-conformance and corrective action.
@@ -37,26 +37,26 @@ The trace commands put what ATC found in a build beside the kit's record of a re
 
 | Command | Result |
 | --- | --- |
-| `cm status changes` | Prints the change status report |
-| `cm status approved` | Prints the approved changes report |
-| `cm status planned --iteration <iteration-path>` | Prints the changes planned for an iteration, and exits 1 when it plans none |
-| `cm status design-documents` | Prints the Features that name no design document, and exits 1 when it lists one |
+| `cm status changes` | Shows the change status report |
+| `cm status approved` | Shows the approved changes report |
+| `cm status planned --iteration <iteration-path>` | Shows the changes planned for an iteration, and exits 1 when it plans none |
+| `cm status design-documents` | Shows the Features that name no design document, and exits 1 when it lists one |
 | `cm status lines --release <tag>` | Counts the lines of code a release changed, and exits 1 when a commit's lines are not counted. `--period <from>:<to>` in place of `--release` counts a period |
-| `cm status metrics --iteration <iteration-path> [--area <area-path>]` | Prints the work metrics of an iteration from the warehouse, and exits 1 when a finished work item lacks a value the metrics count. `--period <from>:<to>` in place of `--iteration` counts a period |
-| `cm status engineering --iteration <iteration-path> [--repository <repository>]` | Prints the engineering metrics from the warehouse, and exits 1 for a pull request no other person reviewed or a failed build not restored. It takes `--period` too |
-| `cm status delivery --period <from>:<to>` | Prints the release and delivery metrics from the warehouse, and exits 1 for a late, overdue, or unaccepted deliverable. It takes `--iteration` too |
-| `cm status release-quality --period <from>:<to>` | Prints the release quality metrics from the warehouse, and exits 1 when a release has a blocking finding. It takes `--iteration` too |
-| `cm status problems [--area <area-path>]` | Prints the problems with their state, priority, and releases from the warehouse, and exits 1 when a problem lacks a Board Priority or a found in release |
-| `cm status pareto [--release <release>] [--area <area-path>]` | Prints the problems counted by Cause from the warehouse, and exits 1 when a problem has no Cause |
-| `cm status predictability --pi <increment> [--area <area-path>]` | Prints each team's PI predictability from the objectives in the warehouse, and exits 1 when an objective has no achieved value after the increment's end |
+| `cm status metrics --iteration <iteration-path> [--area <area-path>]` | Shows the work metrics of an iteration from the warehouse, and exits 1 when a finished work item lacks a value the metrics count. `--period <from>:<to>` in place of `--iteration` counts a period |
+| `cm status engineering --iteration <iteration-path> [--repository <repository>]` | Shows the engineering metrics from the warehouse, and exits 1 for a pull request no other person reviewed or a failed build not restored. It takes `--period` too |
+| `cm status delivery --period <from>:<to>` | Shows the release and delivery metrics from the warehouse, and exits 1 for a late, overdue, or unaccepted deliverable. It takes `--iteration` too |
+| `cm status release-quality --period <from>:<to>` | Shows the release quality metrics from the warehouse, and exits 1 when a release has a blocking finding. It takes `--iteration` too |
+| `cm status problems [--area <area-path>]` | Shows the problems with their state, priority, and releases from the warehouse, and exits 1 when a problem lacks a Board Priority or a found in release |
+| `cm status pareto [--release <release>] [--area <area-path>]` | Shows the problems counted by Cause from the warehouse, and exits 1 when a problem has no Cause |
+| `cm status predictability --pi <increment> [--area <area-path>]` | Shows each team's PI predictability from the objectives in the warehouse, and exits 1 when an objective has no achieved value after the increment's end |
 | `cm status screening [--since <day>] [--area <area-path>]` | Screens the open problems for non-conformance and corrective action from the warehouse, and exits 1 when one screens `yes` or `undetermined` |
-| `cm status commitment --pi <increment> [--area <area-path>]` | Prints the commitment of a program increment from the warehouse, and exits 1 when a Feature in its iteration names no increment or has no category |
-| `cm status evidence <deliverable>` | Prints the evidence behind a deliverable, and exits 1 on a gap |
-| `cm status reviews` | Prints the peer review report, and exits 1 for a pull request without an approval from another person |
+| `cm status commitment --pi <increment> [--area <area-path>]` | Shows the commitment of a program increment from the warehouse, and exits 1 when a Feature in its iteration names no increment or has no category |
+| `cm status evidence <deliverable>` | Shows the evidence behind a deliverable, and exits 1 on a gap |
+| `cm status reviews` | Shows the peer review report, and exits 1 for a pull request without an approval from another person |
 | `cm status unimplemented <tag>` | Lists the requirements a release leaves with no code, and exits 1 when it lists one |
 | `cm status test-trace <tag>` | Lists each requirement of a release with its tests and results, and exits 1 for one that is failing or unverified |
 | `cm status requirements-trace <tag>` | Follows each change of a release to its requirements and design elements |
-| `cm status matrix <tag>` | Prints the traceability matrix of a release |
+| `cm status matrix <tag>` | Shows the traceability matrix of a release |
 | `cm status requirement-changes <tag>` | Lists the requirement files a release changed with their change requests, and exits 1 when a file changed under no change request |
 | `cm status parents <tag>` | Lists each requirement's parent paragraph in a specification, as the release's build has it. Without the tag it reads the branch's build of the highest number |
 
@@ -70,7 +70,7 @@ Status owns the report files under `output/reports` whose names start with `stat
 
 Print a status report from the store and get it as a file. The configuration management lead or an analyst does this on the reporting schedule, which is the set of days the lead sets for the reports, or when a reader asks for one. An analyst who ran a report gives the lead the file. The lead gives it to its reader, whom [Exchanges](../Reference/Exchanges.md) names on its Status reports row. Status Reports describes the reports, and [Reports](../Reference/Reports.md) explains their columns.
 
-For the monthly status report, which the project manager reads, take the change status report from this page. Where you deliver documents under a contract, also take the list of deliverables from Deliverables on [Documents](Documents.md), which `cm document deliveries` prints.
+For the monthly status report, which the project manager reads, take the change status report from this page. Where you deliver documents under a contract, also take the list of deliverables from Deliverables on [Documents](Documents.md), which `cm document deliveries` shows.
 
 This section needs the following.
 
@@ -166,7 +166,7 @@ The report reads the default repository. For another, add `--repository` with it
 
 ### Features With No Design Document
 
-Where your Features name their design documents, print the Features that name none. The settings file's `design_document_field` line names the field, and the work item load reads it. See [Settings File](../Reference/Settings-File.md).
+Where your Features name their design documents, show the Features that name none. The settings file's `design_document_field` line names the field, and the work item load reads it. See [Settings File](../Reference/Settings-File.md).
 
 PowerShell:
 
@@ -218,7 +218,7 @@ The files load and the count read the default repository. For another, add `--re
 
 ### Governance Measures
 
-For each release since the last report, print its governance measures, and the trend across the releases. `<tag>` is the release's tag.
+For each release since the last report, show its governance measures, and the trend across the releases. `<tag>` is the release's tag.
 
 PowerShell:
 
@@ -234,13 +234,13 @@ cm governance measures <tag>
 cm governance measures --trend
 ```
 
-The first prints `Governance measures of`, the tag, and the release before it, then a row for each measure, by the question it answers. The second prints each release's flagged commits and findings, then their mean and standard deviation. [Reports](../Reference/Reports.md) gives each row under Governance Measures.
+The first shows `Governance measures of`, the tag, and the release before it, then a row for each measure, by the question it answers. The second shows each release's flagged commits and findings, then their mean and standard deviation. [Reports](../Reference/Reports.md) gives each row under Governance Measures.
 
 The measures read the default repository. For another, add `--repository` with its name.
 
 ### Report Files
 
-The folder `output/reports` in the workspace folder has a file for each status report you ran, named `status-`, then the report's name, then the time of the run. A report run twice in the same second gets `-2` at the end of the second file's name. Open one in a spreadsheet or a reporting tool. Its first row is the column names, and its last column, `As of`, gives the time of the load the report describes. `cm governance measures` prints its rows in the terminal and writes no file.
+The folder `output/reports` in the workspace folder has a file for each status report you ran, named `status-`, then the report's name, then the time of the run. A report run twice in the same second gets `-2` at the end of the second file's name. Open one in a spreadsheet or a reporting tool. Its first row is the column names, and its last column, `As of`, gives the time of the load the report describes. `cm governance measures` shows its rows in the terminal and writes no file.
 
 ### Exit Codes
 
@@ -260,7 +260,7 @@ The warehouse is the schema `wh` in the CM database, the SQL Server database whe
 
 #### Load Transaction
 
-Each load runs in one transaction. When the server refuses a statement part way through a load, the kit rolls the load back, and every table is as it was before the load. A second load of the same records changes no dimension or fact row, and records its run in `load_control`. A dry run prints what a load would change and leaves the tables as they were.
+Each load runs in one transaction. When the server refuses a statement part way through a load, the kit rolls the load back, and every table is as it was before the load. A second load of the same records changes no dimension or fact row, and records its run in `load_control`. A dry run shows what a load would change and leaves the tables as they were.
 
 ### Dimension History
 
@@ -301,23 +301,23 @@ A fact names an item by its Name, as an install names its site system. The load 
 
 ### Unknown Key
 
-Each dimension has a row with the key -1, named `Unknown`. The first load that is not a dry run adds it. A fact whose Name no dimension row has takes -1, so the fact is kept and the dashboards still count it. The fact load prints each such Name. Have the item added in CMDB-kit and the CM tables written again, then run the dimension load and the fact load again. The fact then takes the item's key, and the fact load counts it as changed.
+Each dimension has a row with the key -1, named `Unknown`. The first load that is not a dry run adds it. A fact whose Name no dimension row has takes -1, so the fact is kept and the dashboards still count it. The fact load shows each such Name. Have the item added in CMDB-kit and the CM tables written again, then run the dimension load and the fact load again. The fact then takes the item's key, and the fact load counts it as changed.
 
 ### Commands
 
 | Command | Result |
 | --- | --- |
-| `cm warehouse tables plan` | Prints the warehouse's tables, planned from the CM tables |
+| `cm warehouse tables plan` | Shows the warehouse's tables, planned from the CM tables |
 | `cm warehouse tables script` | Writes the script of what the warehouse database lacks, to run by hand |
 | `cm warehouse tables check` | Reports the tables and columns the warehouse database lacks, and the columns whose description or data type differs from the plan |
 | `cm warehouse tables apply` | Creates what the warehouse database lacks and sets the descriptions |
 | `cm warehouse tables drop --confirm <warehouse-database>` | Drops the warehouse's tables, to build them again, where the settings file marks the warehouse rebuildable |
 | `cm warehouse dimensions` | Brings the dimensions to the CM tables |
 | `cm warehouse facts --from <records-folder>` | Loads the facts from the record export, and the iterations and area paths with them |
-| `cm warehouse control` | Prints the load control table, with each loader's last run |
+| `cm warehouse control` | Shows the load control table, with each loader's last run |
 | `cm warehouse settings --server <sql-server> --cm-database <cm-database>` | Adds the `warehouse` section to the settings file |
 
-The steps are under [CM Database](../Configuration/CM-Database.md) and Warehouse. [Warehouse Tables](../Reference/Warehouse-Tables.md) lists the columns, and [Reports](../Reference/Reports.md) says what each command prints.
+The steps are on [Warehouse](../Configuration/Warehouse.md). [Warehouse Tables](../Reference/Warehouse-Tables.md) lists the columns, and [Reports](../Reference/Reports.md) says what each command shows.
 
 ### Records
 
@@ -348,11 +348,11 @@ Git Bash:
 cm record export --type work_item --type work_item_state --type install --type iteration --type work_item_release --type pi_objective --type pull_request --type pull_request_vote --type atc_run --type atc_measure --type tag --type submission --type release_scan --type design_finding --type design_object --type site_expected
 ```
 
-The kit prints a table with the columns `Record type`, `File`, and `Rows`, one row for a file in the order [Records](../Reference/Records.md) lists the types. Then it prints `Wrote` and the path of `manifest.json`.
+The kit shows a table with the columns `Record type`, `File`, and `Rows`, one row for a file in the order [Records](../Reference/Records.md) lists the types. Then it shows `Wrote` and the path of `manifest.json`.
 
 ### Export Check
 
-Count the records in the store, and compare each count with the `Rows` the export printed.
+Count the records in the store, and compare each count with the `Rows` the export showed.
 
 PowerShell:
 
@@ -366,7 +366,7 @@ Git Bash:
 cm record status
 ```
 
-The kit prints a table with the columns `Record type` and `Rows`, one row for each record type. The rows of the types you exported equal the `Rows` the export printed.
+The kit shows a table with the columns `Record type` and `Rows`, one row for each record type. The rows of the types you exported equal the `Rows` the export showed.
 
 ### Warehouse On This Network
 
@@ -380,7 +380,7 @@ Where the warehouse is on another network, the reviewer reads each file and `man
 
 Move the folder with Transfer on [Transfers](Transfers.md). Type `output/records` in place of its `<items-folder>`. The transfer lists the export's `manifest.json` as one of its files. The transfer writes a manifest of its own, `transfer-` with the transfer's reference, under `output/transfers`. Under Receiving Network Copy on that page, put that file in another place than the folder the export arrives in, and type its path in place of `<manifest-file>`, so the warehouse load finds the export's files alone. Export no more between the request and the copy to the media: an export writes a new `manifest.json`, and Files Check on that page reports it `altered`. To send a newer export, make a new request.
 
-On the warehouse's network, the fact load prints for each fact table the count of rows it read, added, changed, and left unchanged, and refuses the export when a file it loads differs from its manifest entry.
+On the warehouse's network, the fact load shows for each fact table the count of rows it read, added, changed, and left unchanged, and refuses the export when a file it loads differs from its manifest entry.
 
 ### Warehouse Load
 
@@ -392,7 +392,7 @@ One warehouse can have the facts of both networks. Each row has the network of t
 
 This section needs the following.
 
-- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`. See [CM Database](../Configuration/CM-Database.md). The loads need the rights to read the CM tables, and to read, add, and change the rows of the warehouse's tables. Adding the unknown row also needs the right to alter the warehouse's tables. A warehouse built by an earlier kit can lack tables or columns that [Warehouse Tables](../Reference/Warehouse-Tables.md) lists, such as `fact_atc_measure`. Build them. See Tables Built under Warehouse Tables on [CM Database](../Configuration/CM-Database.md). The build changes no row the warehouse has.
+- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`. See [CM Tables](../Configuration/CM-Tables.md). The loads need the rights to read the CM tables, and to read, add, and change the rows of the warehouse's tables. Adding the unknown row also needs the right to alter the warehouse's tables. A warehouse built by an earlier kit can lack tables or columns that [Warehouse Tables](../Reference/Warehouse-Tables.md) lists, such as `fact_atc_measure`. Build them. See Tables Built under Warehouse Tables on [CM Tables](../Configuration/CM-Tables.md). The build changes no row the warehouse has.
 - CMDB-kit's `cmdb records load` run since the configuration items last changed, so the CM tables have them. Once CMDB-kit's cutover is recorded, which makes the CM database the master record, its `cmdb sets amend` writes the CM tables in place of the load. CMDB-kit's manual covers both.
 - The record export, in `<records-folder>`. `<records-folder>` is the folder the export is in. Where you exported, it is `output/records` under the workspace folder. Where the export came from the other network, it is the folder `cm transfer receive` checked. `cm record export` writes it. See Record Export. [Record Export Files](../Reference/Record-Export-Files.md) shows its files.
 
@@ -412,7 +412,7 @@ Git Bash:
 cm warehouse dimensions --dry-run
 ```
 
-The kit prints a line for each dimension, such as `dim_site: 2 opened, 1 closed, 0 retired, 40 unchanged`. Then it prints a line for each row it would change, such as `dim_site: open North Field`, `close`, or `retire` with the Name. Its last line is `Dry run: nothing written`.
+The kit shows a line for each dimension, such as `dim_site: 2 opened, 1 closed, 0 retired, 40 unchanged`. Then it shows a line for each row it would change, such as `dim_site: open North Field`, `close`, or `retire` with the Name. Its last line is `Dry run: nothing written`.
 
 Load the dimensions. The whole load is one transaction, with one time from SQL Server for each row it changes.
 
@@ -428,7 +428,7 @@ Git Bash:
 cm warehouse dimensions
 ```
 
-The kit prints the line for each dimension, with the counts of the rows it opened, closed, retired, and left unchanged.
+The kit shows the line for each dimension, with the counts of the rows it opened, closed, retired, and left unchanged.
 
 ### Facts
 
@@ -480,7 +480,7 @@ The kit shows the line for each fact and for each of the two dimensions it reads
 
 ### Missing Items
 
-Have an item added for each Name the load printed. The person who keeps the CMDB adds the item in CMDB-kit and writes the CM tables again, with `cmdb records load`, or with `cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install that names no site, system, or release, correct the install report and load it again with Site Comparison on [Sites](Sites.md). Then export, and load the facts again.
+Have an item added for each Name the load showed. The person who keeps the CMDB adds the item in CMDB-kit and writes the CM tables again, with `cmdb records load`, or with `cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install that names no site, system, or release, correct the install report and load it again with Site Comparison on [Sites](Sites.md). Then export, and load the facts again.
 
 ### Workspace Folder For Each Project
 
@@ -490,7 +490,7 @@ The kit knows a fact by its network, its workspace, and its number, so the facts
 
 ### Result
 
-Load the dimensions and the facts a second time, with the same export. Each dimension's line shows `0 opened, 0 closed, 0 retired`, those of the facts load among them, and each fact's line `0 added, 0 changed`. The kit exits 0, or 1 while a Name it printed still joins no dimension row.
+Load the dimensions and the facts a second time, with the same export. Each dimension's line shows `0 opened, 0 closed, 0 retired`, those of the facts load among them, and each fact's line `0 added, 0 changed`. The kit exits 0, or 1 while a Name it showed still joins no dimension row.
 
 Read the load control table with `cm warehouse control`. See Load Control on [Warehouse Tables](../Reference/Warehouse-Tables.md). It has a row for `dimensions` in the settings file's workspace and network and a row for `facts` in the export's, each with the time the load last ran to its end. The `facts` row's watermark is the time of the export it loaded. Where the warehouse also has the other network's facts, that network has its own `facts` row.
 
@@ -534,7 +534,7 @@ dim_area_path: 0 opened, 0 closed, 0 retired, 4 unchanged
 Dry run: nothing written
 ```
 
-The lines with 0 read are left out here. After the counts, the dry run printed a line for each row it would add or change, such as `fact_pi_objective: add PI 26.4 CM-System\Route-Planner Give the turn points of a route 2026-11-11 22:45:04`. The load wrote the same counts, and a second load read `0 added, 0 changed` on each line. `cm warehouse control` then had the `dimensions` row under the network and workspace of `proto-workspace`, and the `facts` row under those of the export. The Message column is shortened here.
+The lines with 0 read are left out here. After the counts, the dry run showed a line for each row it would add or change, such as `fact_pi_objective: add PI 26.4 CM-System\Route-Planner Give the turn points of a route 2026-11-11 22:45:04`. The load wrote the same counts, and a second load read `0 added, 0 changed` on each line. `cm warehouse control` then had the `dimensions` row under the network and workspace of `proto-workspace`, and the `facts` row under those of the export. The Message column is shortened here.
 
 ```text
 Loader      Network  Workspace   Last run              Watermark             Message
@@ -563,7 +563,7 @@ facts       north    CM System   2026-11-14T16:08:37Z  2026-11-14T16:07:44Z  fac
 | `<path> has <entry>, which no export wrote; move it out of the folder` | `output/records` has a file or folder that no earlier export listed in its `manifest.json`, or a `manifest.json` no export wrote | Move the file or folder away |
 | `No settings file: <path>` | The terminal is in another folder than the workspace folder | Change to the workspace folder |
 | `No record store: <path>; run cm record create` | The workspace folder has no store | Run `cm record create`, then the loads |
-| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check` | The warehouse's tables differ from the plan, or still have an index the plan replaces, such as the identity index of a warehouse built before the `network` column | Run the check, then build what it lists. See [CM Database](../Configuration/CM-Database.md). |
+| `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check` | The warehouse's tables differ from the plan, or still have an index the plan replaces, such as the identity index of a warehouse built before the `network` column | Run the check, then build what it lists. See [Warehouse](../Configuration/Warehouse.md). |
 | A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table that a dimension reads | Have CMDB-kit build its tables, then plan again |
 | `No manifest: <records-folder>/manifest.json` | The folder is not a record export | Give the folder `cm record export` wrote, or the one `cm transfer receive` checked |
 | `manifest.json: not JSON`, or `manifest.json: not the manifest of a record export` | The folder's `manifest.json` is another file | Give the folder `cm record export` wrote |
@@ -574,5 +574,5 @@ facts       north    CM System   2026-11-14T16:08:37Z  2026-11-14T16:07:44Z  fac
 | `<file>: lacks the field <field>` | The export came from a kit that writes other fields | Install the same version of the kit on both networks |
 | `<file>: <field> <value> is not a whole number`, `is not a time`, or `is not a day` | A value in the export is not of its field's kind | Correct the record, export again, and load again |
 | The first line of a statement, then the server's reason | The server refused a statement, and the load changed no row | Read the reason. For a missing right, grant it to the sign-in on the server |
-| `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set`, or the same with `<warehouse-database>` | The terminal has no password for a SQL login | Set the password. See Warehouse Settings on [CM Database](../Configuration/CM-Database.md). |
+| `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set`, or the same with `<warehouse-database>` | The terminal has no password for a SQL login | Set the password. See Warehouse Settings on [Warehouse](../Configuration/Warehouse.md). |
 | `Cannot reach <cm-database> on <sql-server>:<sql-port>:`, or the same with `<warehouse-database>`, then the server's reason, other than the line above | The server is down or blocked, the database is absent, or the server refused the sign-in | Check the server's name and port in the settings file, and the password variable |

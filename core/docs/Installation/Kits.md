@@ -168,7 +168,7 @@ rm -rf <atc-source>/atc.egg-info release-wheel build-wheel
 git -C <atc-source> worktree prune
 ```
 
-The commands print no line. Where ATC is installed in `.venv`, delete `.venv` too, and make it again under Build Environment. Then build again under ATC Wheels.
+The commands show no line. Where ATC is installed in `.venv`, delete `.venv` too, and make it again under Build Environment. Then build again under ATC Wheels.
 
 ### Additions Wheel
 
@@ -528,7 +528,7 @@ export PYTHONUTF8=1
 cd <additions-clone>
 ```
 
-The commands print no line. Where the build agent runs by hand, not as a service, start it in a window of its own and leave the window open while builds run. See [Build Agent](../Configuration/Build-Agent.md).
+The commands show no line. Where the build agent runs by hand, not as a service, start it in a window of its own and leave the window open while builds run. See [Build Agent](../Configuration/Build-Agent.md).
 
 ## Release Alone
 

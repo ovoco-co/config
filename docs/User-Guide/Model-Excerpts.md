@@ -52,7 +52,7 @@ This section needs the following.
 - These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
 - For Components Of A Change, the record loaded. See Excerpt. Those loads need a token.
 - The names of the product's components and interfaces, as the architecture model spells them.
-- A folder for the map sheet and the interfaces sheet. Keep them where you keep your controlled files, with the team's other sheets. See [Backups And Restores](../Maintenance/Backups-And-Restores.md). The kit reads a sheet from the path you give it and does not change it.
+- A folder for the map sheet and the interfaces sheet. Keep them where you keep your controlled files, with the team's other sheets. See [Backups](../Maintenance/Backups.md). The kit reads a sheet from the path you give it and does not change it.
 
 ### Map Rows
 
@@ -86,7 +86,7 @@ Git Bash:
 cm excerpt map <map-file> --dry-run
 ```
 
-The kit prints the report and leaves the store unchanged.
+The kit shows the report and leaves the store unchanged.
 
 ### Map Load
 
@@ -104,7 +104,7 @@ Git Bash:
 cm excerpt map <map-file>
 ```
 
-The kit prints a report. The `Kept` line counts the rows now in the store, and the `Skipped` line reads `none`.
+The kit shows a report. The `Kept` line counts the rows now in the store, and the `Skipped` line reads `none`.
 
 ### Interfaces
 
@@ -129,7 +129,7 @@ Git Bash:
 cm excerpt interfaces <interfaces-file>
 ```
 
-The kit prints a report with the same lines.
+The kit shows a report with the same lines.
 
 ### Components Of A Change
 
@@ -149,7 +149,7 @@ cm excerpt components <change-id>
 
 The `Unmapped files` line reads `none`. This is the command the configuration management lead runs on Excerpt. It records the change's component list as produced and writes the names file, so tell the lead you ran it. The lead takes the list to the team lead, and then to the systems engineering lead. See Excerpt.
 
-The sheet is the whole map. A row you delete from the sheet leaves the store at the next load, and the files it covered then fall to a later row or become unmapped. The interfaces sheet is the whole list of interfaces the same way, so an interface you add by hand to the exchange's sheet leaves the store at the next load of a fresh write. An interface spelled otherwise in the exchange's sheet is a second interface. A sheet with a skipped row, or with no rows, is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was.
+The sheet is the whole map. A row you delete from the sheet leaves the store at the next load, and the files it covered then fall to a later row or become unmapped. The interfaces sheet is the whole list of interfaces the same way, so an interface you add by hand to the exchange's sheet leaves the store at the next load of a fresh write. An interface spelled otherwise in the exchange's sheet is a second interface. A sheet with a skipped row, or with no rows, is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was.
 
 ## Excerpt
 
@@ -189,7 +189,7 @@ Git Bash:
 cm record load code
 ```
 
-The kit prints a load report after each.
+The kit shows a load report after each.
 
 Load the files the commits changed.
 
@@ -205,7 +205,7 @@ Git Bash:
 cm record load files
 ```
 
-The kit prints a report. Its `New` line counts the commits it read and the files it wrote. A commit read by an earlier load is left alone.
+The kit shows a report. Its `New` line counts the commits it read and the files it wrote. A commit read by an earlier load is left alone.
 
 ### Component List
 
@@ -223,11 +223,11 @@ Git Bash:
 cm excerpt components <change-id>
 ```
 
-The kit prints a table with a row for a component, with the count of files the change touched in it, then a row for an interface that has one of those components on either side. The table's `Note` column is empty until a component is marked, and then reads `not affected:`, the team lead's reason, and the team lead's name in parentheses. Under the table, the `Unmapped files` line reads `none`, and the `File` line gives the path of the names file.
+The kit shows a table with a row for a component, with the count of files the change touched in it, then a row for an interface that has one of those components on either side. The table's `Note` column is empty until a component is marked, and then reads `not affected:`, the team lead's reason, and the team lead's name in parentheses. Under the table, the `Unmapped files` line reads `none`, and the `File` line gives the path of the names file.
 
 ### Review
 
-Have the team lead read the list. Where the team lead is not at your screen, save the printed table from the terminal and send it. Where the team lead finds a component or an interface the change does not affect, mark it. `<component>` is the component's or the interface's name, as the list spells it, `<reason>` is the team lead's reason, and `<name>` is the team lead's name. Put quotation marks round a value with a space in it.
+Have the team lead read the list. Where the team lead is not at your screen, save the showed table from the terminal and send it. Where the team lead finds a component or an interface the change does not affect, mark it. `<component>` is the component's or the interface's name, as the list spells it, `<reason>` is the team lead's reason, and `<name>` is the team lead's name. Put quotation marks round a value with a space in it.
 
 PowerShell:
 
@@ -241,7 +241,7 @@ Git Bash:
 cm excerpt mark <change-id> <component> --reason <reason> --by <name>
 ```
 
-The kit prints the name as the map or the interfaces sheet spells it, then `marked as not affected by change`, then the id. Capital letters in the name you type do not matter. A second mark of the same name on the same change takes the place of the first, with its reason and name, and the line ends with `in place of the mark by`, the first mark's name, and its reason.
+The kit shows the name as the map or the interfaces sheet spells it, then `marked as not affected by change`, then the id. Capital letters in the name you type do not matter. A second mark of the same name on the same change takes the place of the first, with its reason and name, and the line ends with `in place of the mark by`, the first mark's name, and its reason.
 
 ### List After The Review
 
@@ -259,7 +259,7 @@ Git Bash:
 cm excerpt components <change-id>
 ```
 
-The kit prints the table again, with the marked row's `Note` filled in, and the `File` line gives the path of a names file that leaves that row out. A marked component brings in no interface, and a marked interface stays on the list with its reason.
+The kit shows the table again, with the marked row's `Note` filled in, and the `File` line gives the path of a names file that leaves that row out. A marked component brings in no interface, and a marked interface stays on the list with its reason.
 
 ### Names File
 
@@ -281,7 +281,7 @@ Git Bash:
 cm excerpt check <tag>
 ```
 
-The kit prints one row for a change the release installs. The command exits 0 when each row reads `produced` in the `Excerpt` column.
+The kit shows one row for a change the release installs. The command exits 0 when each row reads `produced` in the `Excerpt` column.
 
 | Excerpt | Meaning | Next action |
 | --- | --- | --- |

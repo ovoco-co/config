@@ -1,6 +1,6 @@
 # Pipelines
 
-Make the pipelines each domain runs. A pipeline is a set of steps the server runs on a build agent, from a pipeline file in a repository. On Bravo, where the development is, the pull request build links each pull request to its Feature and, in a build of the integration branch, runs the gate, which stops a build whose commit has no approved change. The media build of a release tag runs the release check, which stops it while the release may not ship, and writes the bill of materials. Each of those builds has a section on this page. On Alpha, which has no development, the pipelines are the loads and the reports. The pipeline engineer does this, with the configuration management lead, after [CM Database](CM-Database.md), on the pool [Build Agent](Build-Agent.md) set up.
+Make the pipelines each domain runs. A pipeline is a set of steps the server runs on a build agent, from a pipeline file in a repository. On Bravo, where the development is, the pull request build links each pull request to its Feature and, in a build of the integration branch, runs the gate, which stops a build whose commit has no approved change. The media build of a release tag runs the release check, which stops it while the release may not ship, and writes the bill of materials. Each of those builds has a section on this page. On Alpha, which has no development, the pipelines are the loads and the reports. The pipeline engineer does this, with the configuration management lead, after [CM Tables](CM-Tables.md), on the pool [Build Agent](Build-Agent.md) set up.
 
 Each pipeline comes in as a setup change: a Feature the product owner approves, a branch named by its id, and a pull request another account approves.
 
@@ -16,7 +16,7 @@ Each section of this page needs these. A section that needs more says so at its 
 
 ## Each Repository
 
-Do the Bravo sections from Feature And Branch to Pull Request Pipeline once for each repository the settings file lists, in that repository's clone. Each repository gets its own pipeline file, its own pipeline, and its own policies on its integration branch.
+Do the Bravo sections from Feature Branch to Pull Request Pipeline once for each repository the settings file lists, in that repository's clone. Each repository gets its own pipeline file, its own pipeline, and its own policies on its integration branch.
 
 On this page `<repository>`, `<clone-folder>`, `<integration-branch>`, and `<pipeline>` are the values of the repository you are setting up. The filled manual has the default repository's values in place, and a filled copy for each other repository has that repository's. See [Filled Manuals](../Installation/Filled-Manuals.md). So follow this page in the repository's own copy.
 
@@ -29,7 +29,7 @@ On this page `<repository>`, `<clone-folder>`, `<integration-branch>`, and `<pip
 
 Keep the build's account off the settings file's `approvers` line. Where the team keeps no account for builds, use your own token for both and replace it when the team makes one. Note the day the build's token expires, since each build fails from that day until the variable has a new token.
 
-## Feature And Branch
+## Feature Branch
 
 Do this on Bravo.
 
@@ -59,7 +59,7 @@ git fetch origin
 git checkout -b <id> origin/<integration-branch>
 ```
 
-Git prints `Switched to a new branch '<id>'` and `branch '<id>' set up to track 'origin/<integration-branch>'`. `git branch --show-current` then prints `<id>`.
+Git shows `Switched to a new branch '<id>'` and `branch '<id>' set up to track 'origin/<integration-branch>'`. `git branch --show-current` then shows `<id>`.
 
 ## Pipeline File
 
@@ -67,7 +67,7 @@ Git prints `Switched to a new branch '<id>'` and `branch '<id>' set up to track 
 
 Do this on Bravo.
 
-Where the repository has a pipeline file or a settings file at its top already, read them before you write yours, so the lines another team added stay. The command lists the top's files, then prints the settings file the integration branch has.
+Where the repository has a pipeline file or a settings file at its top already, read them before you write yours, so the lines another team added stay. The command lists the top's files, then shows the settings file the integration branch has.
 
 PowerShell:
 
@@ -83,11 +83,11 @@ git ls-tree --name-only origin/<integration-branch>
 git show origin/<integration-branch>:settings.toml
 ```
 
-The first lists the files and folders at the top of the branch. The second prints the settings file, or `fatal: path 'settings.toml' does not exist in 'origin/<integration-branch>'` where the branch has none.
+The first lists the files and folders at the top of the branch. The second shows the settings file, or `fatal: path 'settings.toml' does not exist in 'origin/<integration-branch>'` where the branch has none.
 
 ### File
 
-Write the pull request build's file, `cm-pipeline.yml`, at the top of the clone. The kit prints it, in the form for a Windows agent. Where the repository is to run ATC, write the ATC pipeline from [ATC](ATC.md) in its place later. The file's steps install the kit on the agent, link a pull request to its Feature, and, in a build of the integration branch, run the gate and keep its evidence.
+Write the pull request build's file, `cm-pipeline.yml`, at the top of the clone. The kit shows it, in the form for a Windows agent. Where the repository is to run ATC, write the ATC pipeline from [ATC](ATC.md) in its place later. The file's steps install the kit on the agent, link a pull request to its Feature, and, in a build of the integration branch, run the gate and keep its evidence.
 
 PowerShell:
 
@@ -101,7 +101,7 @@ Git Bash:
 cm pipeline template --agent windows > cm-pipeline.yml
 ```
 
-The command prints no line. Where the clone has a `cm-decisions.json` file at its top, leave it. The gate reads it. See Acceptance on [Governance](../User-Guide/Governance.md).
+The command shows no line. Where the clone has a `cm-decisions.json` file at its top, leave it. The gate reads it. See Acceptance on [Governance](../User-Guide/Governance.md).
 
 ### Placeholders
 
@@ -175,7 +175,7 @@ git commit -m "Add the pull request pipeline"
 git push -u origin <id>
 ```
 
-Git prints the branch it sent, ending with `branch '<id>' set up to track 'origin/<id>'`.
+Git shows the branch it sent, ending with `branch '<id>' set up to track 'origin/<id>'`.
 
 ## Pull Request Pipeline
 
@@ -201,7 +201,7 @@ cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.ym
 cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.yml --write
 ```
 
-The first prints a row for the pipeline, a row named `Trigger from the file`, and a row for the pool, each `absent`, and exits 1. The second prints each row `added`, and exits 0.
+The first shows a row for the pipeline, a row named `Trigger from the file`, and a row for the pool, each `absent`, and exits 1. The second shows each row `added`, and exits 0.
 
 ### Build Token
 
@@ -255,9 +255,9 @@ A template under `pull_request_template/branches/` and named for a branch applie
 
 The server fills the description only for a pull request made in its web portal. A pull request made another way, such as by a script that calls the server, starts with no description.
 
-### Feature And Branch
+### Feature Branch
 
-Make a Feature for the templates, such as `Add the pull request templates to <repository>`, and ask the product owner to approve it, as Feature And Branch at the top of this page does for the pull request build. Make the Feature alone, since this branch starts from another branch. `<id>` is the Feature's id.
+Make a Feature for the templates, such as `Add the pull request templates to <repository>`, and ask the product owner to approve it, as Feature Branch at the top of this page does for the pull request build. Make the Feature alone, since this branch starts from another branch. `<id>` is the Feature's id.
 
 Make a branch named by the Feature's id from the default branch, since the server reads the templates from that branch alone. The branch's name lets the pull request build link the pull request to its Feature.
 
@@ -397,9 +397,9 @@ The gate loads the work items and the branch. It shows the commit's row, ending 
 
 The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, `converted`, `promotion`, or `closed`. It exits 1 when one of them has another status. Settle a flagged commit before you add the gate to the pipeline. See Acceptance on [Governance](../User-Guide/Governance.md).
 
-### Feature And Branch
+### Feature Branch
 
-Make a Feature for this change, such as `Stop the deploy on an unapproved change`, and a branch named by its id, in the clone of the repository that has the deploying pipeline's file. Feature And Branch, at the top of this page, has the steps. Go on from here on the branch `<id>`.
+Make a Feature for this change, such as `Stop the deploy on an unapproved change`, and a branch named by its id, in the clone of the repository that has the deploying pipeline's file. Feature Branch, at the top of this page, has the steps. Go on from here on the branch `<id>`.
 
 ### Variables
 
@@ -511,9 +511,9 @@ Have a collection administrator install the SBOM Tool extension, whose publisher
 
 On the server, open Collection settings, then Extensions. Select Browse local extensions, then Manage extensions, then Upload extension. Choose the `.vsix` file, then install the extension in the collection.
 
-### Feature And Branch
+### Feature Branch
 
-Make a Feature for the media build, such as `Run the release check in the media build`, and a branch named by its id. Feature And Branch, at the top of this page, has the steps. Go on from here with the terminal in the clone's folder, on the branch `<id>`.
+Make a Feature for the media build, such as `Run the release check in the media build`, and a branch named by its id. Feature Branch, at the top of this page, has the steps. Go on from here with the terminal in the clone's folder, on the branch `<id>`.
 
 ### Pipeline File
 
@@ -630,15 +630,13 @@ Each row reads `added`, or `present` where the server had it already. With the p
 
 Give the pipeline the `cm-token` variable with the build's token. See Build Token under Pull Request Pipeline. Where the pipeline has the variable already, keep it, unless the build's token changed.
 
-## Load And Report Pipelines
-
-### Load Pipeline
+## Load Pipeline
 
 Do this on Alpha.
 
 Make the pipeline that runs the loads in order: the work items, then the code, the tags, and the files, then `cm pipeline collect`. No kit has this pipeline's file yet. Until it has, the loads run on a schedule. See [Scheduled Checks](Scheduled-Checks.md).
 
-### Report Pipelines
+## Report Pipelines
 
 Make a pipeline for each report, with its values, such as a release tag or an iteration path, as parameters, so the CM team and the operations team start a report from its Run button. No kit has these pipelines' files yet.
 
@@ -677,7 +675,7 @@ tests
 workflow_control
 ```
 
-`cm pipeline template --agent windows --repository Workflow-Control` printed the file the repository has, apart from the three placeholders. The repository's file names `Workflow-Control-Dev` under `trigger`, the pool `Windows`, and the wheel folder `C:\cm\kits\cm-wheels`. The repository's `settings.toml` was the same as the workspace's, apart from the paths of the lead's computer.
+`cm pipeline template --agent windows --repository Workflow-Control` showed the file the repository has, apart from the three placeholders. The repository's file names `Workflow-Control-Dev` under `trigger`, the pool `Windows`, and the wheel folder `C:\cm\kits\cm-wheels`. The repository's `settings.toml` was the same as the workspace's, apart from the paths of the lead's computer.
 
 `cm pipeline create` read each row `present`, and exited 0. With `--write` it read the same rows, made no change on the server, and exited 0.
 
@@ -741,7 +739,7 @@ Evidence: C:\cm\projects\proto-workspace\output\evidence\release-check-Release-8
 
 A first pull request build was brought into `legacy-converted`, a repository of the `Proto` project with no pipeline, from the workspace `C:\cm\projects\proto-workspace`. That settings file names one repository on the `code` section's lines, so the repository went in on a line under `code.repositories`, with its integration branch `master`, and its pipeline on a line under `policies.builds`. See [Settings File](../Reference/Settings-File.md).
 
-Feature 3859 had the title and the description of Feature And Branch, and the branch `3859` came from `origin/master`. Repository's Own Files listed `README.txt`, `Planner`, `atc_config.yaml`, and the ATC folders, and `git show` stopped with `fatal: path 'settings.toml' does not exist in 'origin/master'`. `cm pipeline template --agent windows --repository legacy-converted` wrote the same lines in Windows PowerShell and in Git Bash. The settings file has `token_variable = "ADO_PAT"`, so `ADO_PAT` took the place of `CM_TOKEN`.
+Feature 3859 had the title and the description of Feature Branch, and the branch `3859` came from `origin/master`. Repository's Own Files listed `README.txt`, `Planner`, `atc_config.yaml`, and the ATC folders, and `git show` stopped with `fatal: path 'settings.toml' does not exist in 'origin/master'`. `cm pipeline template --agent windows --repository legacy-converted` wrote the same lines in Windows PowerShell and in Git Bash. The settings file has `token_variable = "ADO_PAT"`, so `ADO_PAT` took the place of `CM_TOKEN`.
 
 `cm pipeline create` read each row `absent` and exited 1, in both shells. With `--write` it read each row `added` and exited 0.
 
@@ -770,7 +768,7 @@ Evidence: C:\cm\agent\_work\8\s\output\evidence\gate-ae4e1a39-20261114-212844-1.
 
 The product owner approved the Feature, and the next build, 2137, read the commit `authorized` and deployed.
 
-The build's token was set on an existing `cm-token` with OK, then Save, and the page showed `Changes applied to the pipeline for all runs`. Keep this value secret was selected and could not be cleared. A pull request build with that token, 2164, printed `Pull request 1529 linked to 3857 (Feature)`.
+The build's token was set on an existing `cm-token` with OK, then Save, and the page showed `Changes applied to the pipeline for all runs`. Keep this value secret was selected and could not be cleared. A pull request build with that token, 2164, showed `Pull request 1529 linked to 3857 (Feature)`.
 
 ## Check
 
@@ -790,7 +788,7 @@ Git Bash:
 cm pipeline link --pull-request <id> --repository <repository> --dry-run
 ```
 
-The kit prints `Would link pull request <id> to <work-item>` for a pull request with no link yet, and `Pull request <id> is linked to <work-item> already` for one the build linked. For a pull request a person linked to work under a change, it prints `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`.
+The kit shows `Would link pull request <id> to <work-item>` for a pull request with no link yet, and `Pull request <id> is linked to <work-item> already` for one the build linked. For a pull request a person linked to work under a change, it shows `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`.
 
 The pages the later steps point to have checks of their own.
 
@@ -823,7 +821,7 @@ The step `Write the software bill of materials` ends with no warning. A warning 
 | `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by the id of work under a change, and the pull request has no link | The developer links the pull request. See Branch And Pull Request on [Development](../User-Guide/Development.md). |
 | `answered 404 for`, then an address with `pullrequests` and `TF401180`, from `cm pipeline link` | The pull request is in another repository than the default one | Add `--repository <repository>` |
 | `Branch <name> names no work item` | The pull request's source branch is not named by a change's id | Link the pull request by hand, and queue the build again from the pull request's page. See Branch And Pull Request on [Development](../User-Guide/Development.md). |
-| `Branch <id> of repository <repository> has no <pipeline-file>` | The push did not run, or the file is not at the top of the clone | Push again, and check that `git ls-files <pipeline-file>` prints the name |
+| `Branch <id> of repository <repository> has no <pipeline-file>` | The push did not run, or the file is not at the top of the clone | Push again, and check that `git ls-files <pipeline-file>` shows the name |
 | The pool row reads `different` with `the file names no agent pool` | The file still has its placeholder for the pool | Replace it, commit, push, and run the create again |
 | The pool row reads `absent` with `the project has no agent pool` | The project lacks the pool | Add it under Project settings, then Agent pools, then Add pool, choosing the existing pool |
 | `This pipeline needs permission to access a resource before this run can continue` | The pipeline has no permission for the pool | Run the create with `--write` again, which gives the pool |

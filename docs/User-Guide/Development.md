@@ -62,13 +62,13 @@ git fetch origin
 git grep -n "filter=lfs" origin/<integration-branch> -- "*.gitattributes"
 ```
 
-The fetch prints the branches it brought from the server, or no line where your clone has them. Where the branch has large files, the second command prints a line for each kind, such as this one for image files.
+The fetch shows the branches it brought from the server, or no line where your clone has them. Where the branch has large files, the second command shows a line for each kind, such as this one for image files.
 
 ```text
 origin/<integration-branch>:.gitattributes:1:*.png filter=lfs diff=lfs merge=lfs -text
 ```
 
-Where it prints no line, the branch has no large file, and you go on to the checkout. Where it prints a line, run these two commands in the clone before the checkout.
+Where it shows no line, the branch has no large file, and you go on to the checkout. Where it shows a line, run these two commands in the clone before the checkout.
 
 PowerShell:
 
@@ -84,7 +84,7 @@ git config lfs.fetchexclude "*"
 git lfs install --skip-smudge --local
 ```
 
-The first command prints no line. The second prints `Updated Git hooks.` and `Git LFS initialized.` A checkout or a merge in the clone then ends without waiting. It leaves each large file as a pointer file, which is a few lines of text that stand for the file. The setting stays with the clone. [Server Connection](../Troubleshooting/Server-Connection.md) says more under Large Files, and gives the command that fetches the files themselves under Real Files.
+The first command shows no line. The second shows `Updated Git hooks.` and `Git LFS initialized.` A checkout or a merge in the clone then ends without waiting. It leaves each large file as a pointer file, which is a few lines of text that stand for the file. The setting stays with the clone. [Server Connection](../Troubleshooting/Server-Connection.md) says more under Large Files, and gives the command that fetches the files themselves under Real Files.
 
 #### Checkout Commands
 
@@ -104,9 +104,9 @@ git branch -r
 git checkout <change-id>
 ```
 
-`git branch -r` lists the branches the server has, each with `origin/` before its name. The checkout prints `Switched to a new branch`, then the id, and `set up to track`, then `origin/` and the id. `git status` then starts with `On branch` and the id.
+`git branch -r` lists the branches the server has, each with `origin/` before its name. The checkout shows `Switched to a new branch`, then the id, and `set up to track`, then `origin/` and the id. `git status` then starts with `On branch` and the id.
 
-Where the checkout prints `did not match any file(s) known to git`, the server has no branch of that name. Ask the requirements developer whether the Feature has its branch, or work on a branch of your own.
+Where the checkout shows `did not match any file(s) known to git`, the server has no branch of that name. Ask the requirements developer whether the Feature has its branch, or work on a branch of your own.
 
 #### Start Of Work Merge
 
@@ -124,7 +124,7 @@ Git Bash:
 git merge origin/<integration-branch>
 ```
 
-Git prints `Already up to date.` when your branch has the integration branch's commits. Otherwise it prints the files the merge brought in, and the word `Fast-forward` where your branch had no commit of its own. The merge is in your clone alone. You push it later with your own commits. See Integration Branch Changes.
+Git shows `Already up to date.` when your branch has the integration branch's commits. Otherwise it shows the files the merge brought in, and the word `Fast-forward` where your branch had no commit of its own. The merge is in your clone alone. You push it later with your own commits. See Integration Branch Changes.
 
 Where the requirement file for your change is on the requirements developer's branch and that branch's pull request has yet to complete, ATC Files For A Change on [ATC Files](ATC-Files.md) says under Requirement File On Another Branch when to merge that branch too.
 
@@ -183,7 +183,7 @@ Branch And Pull Request shows how to add the link to a pull request that is open
 
 Other people's work reaches the integration branch while you do yours. Bring it into your branch at the start of your work. See Start Of Work Merge under Branch Checkout. Bring it in again before you open the pull request, and again before the pull request is completed, so the build tests your work together with theirs.
 
-Where the repository has large files, do Large File Setting under Branch Checkout before the first merge. Without the setting, a merge can print `Updating files: 100%` and then wait, with no prompt, while Git tries to sign in for a large file. Press Ctrl+C in the window, and do the fix under Stopped Merge on [Server Connection](../Troubleshooting/Server-Connection.md).
+Where the repository has large files, do Large File Setting under Branch Checkout before the first merge. Without the setting, a merge can show `Updating files: 100%` and then wait, with no prompt, while Git tries to sign in for a large file. Press Ctrl+C in the window, and do the fix under Stopped Merge on [Server Connection](../Troubleshooting/Server-Connection.md).
 
 `<branch>` is your branch, and `<integration-branch>` is the branch pull requests complete into.
 
@@ -203,9 +203,9 @@ git checkout <branch>
 git merge origin/<integration-branch>
 ```
 
-Git prints `Already up to date.` when your branch has the integration branch's commits, or the files the merge changed. Where it prints `CONFLICT`, open each file it names, settle the lines both sides changed, and commit.
+Git shows `Already up to date.` when your branch has the integration branch's commits, or the files the merge changed. Where it shows `CONFLICT`, open each file it names, settle the lines both sides changed, and commit.
 
-A branch of yours can have another pull request's commits in it, such as the requirement files' branch merged in. When that pull request completes as a squash, the integration branch gets one new commit with the same changes, and the server marks your pull request `conflicts`. This merge then prints `CONFLICT` for each file both sides changed in the same place. Open each file. Where your branch's version has both sides' lines, keep it. Where your branch has no line of its own in the file, keep the integration branch's version. Then commit.
+A branch of yours can have another pull request's commits in it, such as the requirement files' branch merged in. When that pull request completes as a squash, the integration branch gets one new commit with the same changes, and the server marks your pull request `conflicts`. This merge then shows `CONFLICT` for each file both sides changed in the same place. Open each file. Where your branch's version has both sides' lines, keep it. Where your branch has no line of its own in the file, keep the integration branch's version. Then commit.
 
 The merge is in your clone until you push. Push when your work is ready for the pull request's build, and not at the start of your work. Make the last merge and its push before you ask for the review, since the reviewers vote after your last push. After that push, check the item of the definition of done on the merge, since a completed pull request's description accepts no edit the audit reads. Where your branch has another pull request's commits, that pull request completes first, and your last merge brings its squash in. The team lead sets the order. See Team Lead on [Roles](../Introduction/Roles.md).
 
@@ -382,7 +382,7 @@ Git Bash:
 git fetch origin
 ```
 
-The command prints the branches it fetched, or no line when your clone has them. A repository can keep large files in Git Large File Storage, and the checkout under Your Branch can then wait with no prompt. Developer Work shows under Large File Setting how to tell, and gives the setting to make first.
+The command shows the branches it fetched, or no line when your clone has them. A repository can keep large files in Git Large File Storage, and the checkout under Your Branch can then wait with no prompt. Developer Work shows under Large File Setting how to tell, and gives the setting to make first.
 
 ### Your Branch
 
@@ -400,7 +400,7 @@ Git Bash:
 git checkout -b <branch> origin/<integration-branch>
 ```
 
-Git prints that the branch is set up to track `origin/<integration-branch>`, and `Switched to a new branch` with the branch's name.
+Git shows that the branch is set up to track `origin/<integration-branch>`, and `Switched to a new branch` with the branch's name.
 
 ### Commit
 
@@ -408,7 +408,7 @@ Do the work and commit it. ATC Files For A Change on [ATC Files](ATC-Files.md) g
 
 ### Push
 
-Push the branch. First check that `git log -1` prints your commit. The server accepts a push of a branch with no commit of its own, and a pull request completed from such a branch has no commit for the kit to tie to the change, so each later unit test audit reads it `no commit brought`.
+Push the branch. First check that `git log -1` shows your commit. The server accepts a push of a branch with no commit of its own, and a pull request completed from such a branch has no commit for the kit to tie to the change, so each later unit test audit reads it `no commit brought`.
 
 PowerShell:
 
@@ -422,7 +422,7 @@ Git Bash:
 git push -u origin <branch>
 ```
 
-Git prints `* [new branch]` and the branch's name. Where it prints `! [remote rejected]` and `TF402455`, the server refused the push, and the Troubleshooting table has the row. A line that reads `Locking support detected on remote` is advice from Git Large File Storage and no fault, and [Server Connection](../Troubleshooting/Server-Connection.md) has its row under Git.
+Git shows `* [new branch]` and the branch's name. Where it shows `! [remote rejected]` and `TF402455`, the server refused the push, and the Troubleshooting table has the row. A line that reads `Locking support detected on remote` is advice from Git Large File Storage and no fault, and [Server Connection](../Troubleshooting/Server-Connection.md) has its row under Git.
 
 ### Pull Request
 
@@ -489,17 +489,17 @@ Git Bash:
 git checkout <change-id>
 ```
 
-Git prints `Switched to a new branch`, then the id, and `set up to track`, then `origin/` and the id. Where the clone has the branch already, it prints `Switched to branch`, then the id.
+Git shows `Switched to a new branch`, then the id, and `set up to track`, then `origin/` and the id. Where the clone has the branch already, it shows `Switched to branch`, then the id.
 
 ### Result
 
-The pull request's Overview page shows your work item under Work items. The build's link step prints a line like this one, where `<id>` is the pull request's id, `<work-item>` is your work item, and `<change-id>` is the Feature or Bug above it.
+The pull request's Overview page shows your work item under Work items. The build's link step shows a line like this one, where `<id>` is the pull request's id, `<work-item>` is your work item, and `<change-id>` is the Feature or Bug above it.
 
 ```text
 Pull request <id> is linked to <work-item> by hand; its change is <change-id>
 ```
 
-For a pull request from the feature branch, which Feature Branch describes, the step adds the link itself. It prints the first of these lines on the build that adds the link, and the second on a later build, where the link is there already.
+For a pull request from the feature branch, which Feature Branch describes, the step adds the link itself. It shows the first of these lines on the build that adds the link, and the second on a later build, where the link is there already.
 
 ```text
 Pull request <id> linked to <work-item> (Feature)
@@ -531,7 +531,7 @@ The work item appears under Work items.
 
 Queue the pull request's build again. In the list of checks at the top of the Overview page, select Re-queue beside the build.
 
-The build's link step prints `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`, and the step passes. In that line `<id>` is the pull request's id, `<work-item>` is the work item you linked, and `<change-id>` is the Feature or Bug above it.
+The build's link step shows `Pull request <id> is linked to <work-item> by hand; its change is <change-id>`, and the step passes. In that line `<id>` is the pull request's id, `<work-item>` is the work item you linked, and `<change-id>` is the Feature or Bug above it.
 
 ### Completed Pull Request
 
@@ -681,7 +681,7 @@ SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Orders') AND name 
 ROLLBACK TRANSACTION;
 ```
 
-The query prints `Region`, and the rollback leaves the database as it was. Apply the script to neither database yet. A script applied before the merge puts a change into the design database that the integration branch does not have.
+The query shows `Region`, and the rollback leaves the database as it was. Apply the script to neither database yet. A script applied before the merge puts a change into the design database that the integration branch does not have.
 
 ### Commit
 
@@ -701,7 +701,7 @@ git add <scripts-folder>
 git commit -m "<message>"
 ```
 
-Git prints a line with your branch's name and the start of the commit's id, then the count of files changed.
+Git shows a line with your branch's name and the start of the commit's id, then the count of files changed.
 
 ### Pull Request
 
@@ -753,7 +753,7 @@ The `designs.Planner` section named the folder `Planner/database` and the design
 
 `Artist` created Feature 3752, `Keep each operator's range ring color`, with the description's items, and linked the change it serves, Feature 2121, as `Related`. As the product owner, `Artist` moved it to `Approved`. `Artist` then made the branch in the clone `C:\cm\projects\Proto` and wrote the script `Planner/database/004-add-range-ring-color.sql`, the folder's next number. The script adds `RangeRingColor`, `varchar(16)`, not null, with the default `Green` for the existing rows.
 
-The proving run ran the script in a transaction on `PROTO_DESIGN` with `sqlcmd`. The query printed `RangeRingColor` before the rollback, and found no such column after it.
+The proving run ran the script in a transaction on `PROTO_DESIGN` with `sqlcmd`. The query showed `RangeRingColor` before the rollback, and found no such column after it.
 
 ```text
 PS C:\cm\projects\Proto> git checkout -b dba-3752-ring-color origin/DevMaster

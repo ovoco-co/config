@@ -30,7 +30,7 @@ tests/*,Viewer Tests,<other-repository>
 docs/*,Documentation,
 ```
 
-The kit skips a row of the map sheet with an empty `Pattern` or `Component` cell. A sheet with a skipped row is not loaded. The kit prints `Nothing written: correct the skipped rows and load the sheet again`, or on a dry run `A real run would write nothing: correct the skipped rows first`, names the row, and leaves the store as it was. The interfaces sheet is treated the same way.
+The kit skips a row of the map sheet with an empty `Pattern` or `Component` cell. A sheet with a skipped row is not loaded. The kit shows `Nothing written: correct the skipped rows and load the sheet again`, or on a dry run `A real run would write nothing: correct the skipped rows first`, names the row, and leaves the store as it was. The interfaces sheet is treated the same way.
 
 ## Interfaces Sheet
 

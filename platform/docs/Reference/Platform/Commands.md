@@ -29,7 +29,7 @@ Options:
 
 Exit codes:
 
-- 0: the list is printed.
+- 0: the list is shown.
 - 2: the folder is absent, the settings file lacks the Platform Section, or a record file is not a list.
 
 ### `cm platform show <platform-baseline>`

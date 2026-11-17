@@ -33,8 +33,8 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 | `HTTP_1_1_REQUIRED` on a clone, a push, or a Git Large File Storage call | The server refuses the later version of the protocol that Git tries first | In the clone, run `git config http.version HTTP/1.1`. For a clone, add `-c http.version=HTTP/1.1` after `git clone` |
 | `TF200016: The following project does not exist` | The project's name in the clone's address is wrong, as it is after a project is renamed | Run `git remote set-url origin <collection>/<project>/_git/<repository>` in the clone |
 | A clone or a pull stops at `Filtering content` and does not end, or fails with a message about `smudge` | The repository keeps large files in Git Large File Storage, and the server does not have them | Do the fix under Large Files. A switch of branches that stopped on the filter leaves the clone half switched. `git checkout -- .` and then `git clean -fd` put it back, and `GIT_LFS_SKIP_SMUDGE=1` before the switch command lets it through |
-| A clone, a merge, a checkout, or a pull prints `Updating files: 100%` and does not end, with no prompt | The repository keeps large files in Git Large File Storage, which is waiting to sign in to the server for them, and the terminal shows no prompt | Press Ctrl+C in the terminal, then do the fix under Stopped Merge |
-| A switch of branches or a checkout prints `warning: use of unencrypted HTTP remote URLs is not recommended` again and again, and does not end | Git Large File Storage asks Git Credential Manager to sign in for each large file over plain HTTP, and the manager has no way to show its sign-in window, as in a terminal a script started | Press Ctrl+C in the terminal, and put the clone back. See Stopped Merge. Then run the command again with the token, with `-c http.extraHeader` after `git`. See Token For Git. |
+| A clone, a merge, a checkout, or a pull shows `Updating files: 100%` and does not end, with no prompt | The repository keeps large files in Git Large File Storage, which is waiting to sign in to the server for them, and the terminal shows no prompt | Press Ctrl+C in the terminal, then do the fix under Stopped Merge |
+| A switch of branches or a checkout shows `warning: use of unencrypted HTTP remote URLs is not recommended` again and again, and does not end | Git Large File Storage asks Git Credential Manager to sign in for each large file over plain HTTP, and the manager has no way to show its sign-in window, as in a terminal a script started | Press Ctrl+C in the terminal, and put the clone back. See Stopped Merge. Then run the command again with the token, with `-c http.extraHeader` after `git`. See Token For Git. |
 | `error: The following untracked working tree files would be overwritten by merge:`, then a file's name, such as `.gitattributes` | A merge you stopped had written that file to your folder before it stopped | Delete the file and merge again. See Stopped Merge under Large Files. |
 | `Unable to create`, then a path that ends in `index.lock`, then `File exists` | A Git command in the clone was stopped before it ended, such as a merge that waited on a large file, and its lock file is still there | See that no Git command is running in the clone, then delete the file `index.lock` in the clone's `.git` folder. Stopped Merge has the command |
 | A push ends with `Locking support detected on remote "origin". Consider enabling it with:` and a `git config` command | The server has file locking for large files, and the clone has no `lfs.locksverify` setting. The line is advice, and the push went through | In the clone, run `git config lfs.locksverify true` to have Git Large File Storage check the locks on each push, or `git config lfs.locksverify false` to leave the check out. Either setting stops the line |
@@ -70,7 +70,7 @@ Git Bash:
 curl -s -o /dev/null -w '%{http_code}\n' -u ":$<token-variable>" "<collection>/_apis/projects?api-version=7.0"
 ```
 
-With a good token, PowerShell prints the names of the collection's projects and Bash prints `200`. With a token the server refuses, PowerShell prints an error with the line `TF400813: Resource not available for anonymous access. Client authentication required.` and Bash prints `401`. A token that passes here and fails in a kit command lacks the scope that command needs.
+With a good token, PowerShell shows the names of the collection's projects and Bash shows `200`. With a token the server refuses, PowerShell shows an error with the line `TF400813: Resource not available for anonymous access. Client authentication required.` and Bash shows `401`. A token that passes here and fails in a kit command lacks the scope that command needs.
 
 On a Windows computer whose account the server knows, you can also ask with your Windows account and no token. This tells you whether the server knows your account.
 
@@ -86,7 +86,7 @@ Git Bash:
 curl -s -o /dev/null -w '%{http_code}\n' --ntlm -u : "<collection>/_apis/projects?api-version=7.0"
 ```
 
-PowerShell prints the project names, and Git Bash prints `200`. An answer of `401` means the server refuses your Windows account, and the server's administrator has to add you to the project.
+PowerShell shows the project names, and Git Bash shows `200`. An answer of `401` means the server refuses your Windows account, and the server's administrator has to add you to the project.
 
 ## Token For Git
 
@@ -106,7 +106,7 @@ pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
 git -c http.extraHeader="Authorization: Basic $pair" clone <collection>/<project>/_git/<repository>
 ```
 
-Git prints `Cloning into '<repository>'...`, then its progress, and asks for no password. The header belongs to the one command, and the clone does not keep it. Put the same `-c` option after `git` on a later fetch, pull, or push in that clone.
+Git shows `Cloning into '<repository>'...`, then its progress, and asks for no password. The header belongs to the one command, and the clone does not keep it. Put the same `-c` option after `git` on a later fetch, pull, or push in that clone.
 
 ## Plain HTTP Warning
 
@@ -124,7 +124,7 @@ Git Bash:
 git config credential.allowUnsafeRemotes true
 ```
 
-The command prints no line, and a fetch in that clone then prints no warning. With `--global` after `git config`, the setting covers your clones on the computer. The setting hides the warning, and the connection stays as it was. A server reached over plain `http` sends your work unencrypted, and moving it to `https` is the server administrator's decision.
+The command shows no line, and a fetch in that clone then shows no warning. With `--global` after `git config`, the setting covers your clones on the computer. The setting hides the warning, and the connection stays as it was. A server reached over plain `http` sends your work unencrypted, and moving it to `https` is the server administrator's decision.
 
 ## Trusted Certificate
 
@@ -144,7 +144,7 @@ Git Bash:
 git config --global http.sslCAInfo <certificate-file>
 ```
 
-The commands print no line. Git then accepts the server's certificate.
+The commands show no line. Git then accepts the server's certificate.
 
 The kit on Windows trusts two of the computer's stores, Trusted Root Certification Authorities, `Root`, and Intermediate Certification Authorities, `CA`. A certificate in either store lets the kit reach the server, so to take a certificate away, take it out of both. List the copies of the server's certificate in the two stores.
 
@@ -176,7 +176,7 @@ Git Bash:
 export SSL_CERT_FILE=<certificate-file>
 ```
 
-The command prints no line, and the kit's command then reaches the server. The variable lasts until you close the terminal. Use it on Windows where the authority is not among the trusted roots yet, or where the certificate is in neither store. Git does not read `SSL_CERT_FILE`, so Git needs its own setting above. In a build step, Git reads the file from the `GIT_SSL_CAINFO` environment variable.
+The command shows no line, and the kit's command then reaches the server. The variable lasts until you close the terminal. Use it on Windows where the authority is not among the trusted roots yet, or where the certificate is in neither store. Git does not read `SSL_CERT_FILE`, so Git needs its own setting above. In a build step, Git reads the file from the `GIT_SSL_CAINFO` environment variable.
 
 To try the file with Git on Windows before the authority is among the trusted roots, name the file and Git's other way of checking certificates in the one command. `git -c http.sslBackend=openssl -c http.sslCAInfo=<certificate-file> ls-remote <collection>/<project>/_git/<repository>` lists the repository's branches.
 
@@ -196,7 +196,7 @@ Git Bash:
 export NO_PROXY=<server>
 ```
 
-The command prints no line, and the kit and Git then reach the server. The variable lasts until you close the terminal. Where Git alone is sent to a proxy, by an `http.proxy` line in its settings, `git config --global --get http.proxy` prints that line's value, and `git config --global --unset http.proxy` removes it.
+The command shows no line, and the kit and Git then reach the server. The variable lasts until you close the terminal. Where Git alone is sent to a proxy, by an `http.proxy` line in its settings, `git config --global --get http.proxy` shows that line's value, and `git config --global --unset http.proxy` removes it.
 
 ## Large Files
 
@@ -236,7 +236,7 @@ git config lfs.fetchexclude "*"
 git lfs install --skip-smudge --local
 ```
 
-The first command prints no line. The second prints `Updated Git hooks.` and `Git LFS initialized.` A pull in that clone then leaves the pointer files as they are. The kit reads commits and file names from the server, so it works the same with pointer files.
+The first command shows no line. The second shows `Updated Git hooks.` and `Git LFS initialized.` A pull in that clone then leaves the pointer files as they are. The kit reads commits and file names from the server, so it works the same with pointer files.
 
 ### Real Files
 
@@ -256,13 +256,13 @@ pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
 git -c lfs.fetchexclude= -c http.extraHeader="Authorization: Basic $pair" lfs pull
 ```
 
-The command exits 0, and each large file in your folder is then the file itself. To check, run `git lfs ls-files` in the clone. It prints a line for each large file, with `*` before the name of a file your folder has and `-` before the name of one that is still a pointer file.
+The command exits 0, and each large file in your folder is then the file itself. To check, run `git lfs ls-files` in the clone. It shows a line for each large file, with `*` before the name of a file your folder has and `-` before the name of one that is still a pointer file.
 
 ### Stopped Merge
 
-A merge, a checkout, or a pull in a clone you have can stop on the same files. Git prints `Updating files: 100%` and then waits, with no prompt, while Git Large File Storage tries to sign in to the server. Press Ctrl+C in the terminal to end the command.
+A merge, a checkout, or a pull in a clone you have can stop on the same files. Git shows `Updating files: 100%` and then waits, with no prompt, while Git Large File Storage tries to sign in to the server. Press Ctrl+C in the terminal to end the command.
 
-The stopped command can leave its lock file in the clone's `.git` folder. The next Git command in the clone then prints these lines and exits 1. `<clone-folder>` is the clone's folder.
+The stopped command can leave its lock file in the clone's `.git` folder. The next Git command in the clone then shows these lines and exits 1. `<clone-folder>` is the clone's folder.
 
 ```text
 error: Unable to create '<clone-folder>/.git/index.lock': File exists.
@@ -288,9 +288,9 @@ Git Bash:
 rm .git/index.lock
 ```
 
-The command prints no line. Then run the two commands under Large Files that keep the pointer files, and run your command again.
+The command shows no line. Then run the two commands under Large Files that keep the pointer files, and run your command again.
 
-A merge you stopped can leave a file in your folder that it started to write. The next merge then prints these lines and exits 1.
+A merge you stopped can leave a file in your folder that it started to write. The next merge then shows these lines and exits 1.
 
 ```text
 error: The following untracked working tree files would be overwritten by merge:
@@ -315,7 +315,7 @@ rm .gitattributes
 git merge origin/<integration-branch>
 ```
 
-The merge prints the files it changed and exits 0. A large file it brought in is a pointer file in your folder, which is a few lines of text that start with `version https://git-lfs.github.com/spec/v1`.
+The merge shows the files it changed and exits 0. A large file it brought in is a pointer file in your folder, which is a few lines of text that start with `version https://git-lfs.github.com/spec/v1`.
 
 ## Examples
 
@@ -334,9 +334,9 @@ Git through the dead proxy refused the same way, with the proxy's address after 
 fatal: unable to access 'http://172.25.224.1/DefaultCollection/CM-System/_git/Data-Viewer/': Failed to connect to 172.25.224.1 port 80 via 127.0.0.1 after 2076 ms: Could not connect to server
 ```
 
-The commands of Token Check printed the collection's projects in PowerShell and `200` in Git Bash with the token. With a made-up token, PowerShell printed `TF400813: Resource not available for anonymous access. Client authentication required.` and Git Bash printed `401`. The check with the Windows account printed the same projects in PowerShell, and `200` in Git Bash.
+The commands of Token Check showed the collection's projects in PowerShell and `200` in Git Bash with the token. With a made-up token, PowerShell showed `TF400813: Resource not available for anonymous access. Client authentication required.` and Git Bash showed `401`. The check with the Windows account showed the same projects in PowerShell, and `200` in Git Bash.
 
-The server also answers at an `https` address, with a certificate it signed itself, which is among the computer's trusted roots. `git ls-remote` with `http.sslBackend=schannel` listed the branches of `Data-Viewer` with no file. With `http.sslBackend=openssl` it printed `SSL certificate OpenSSL verify result: self-signed certificate (18)`.
+The server also answers at an `https` address, with a certificate it signed itself, which is among the computer's trusted roots. `git ls-remote` with `http.sslBackend=schannel` listed the branches of `Data-Viewer` with no file. With `http.sslBackend=openssl` it showed `SSL certificate OpenSSL verify result: self-signed certificate (18)`.
 
 The messages of a wrong line came from the same workspace, with one line of its settings file changed for each run and set back after it. Each command exited 2.
 
@@ -349,11 +349,11 @@ The messages of a wrong line came from the same workspace, with one line of its 
 | `project` with a project the server lacks, from `cm record fields Feature` | `Project CM-Systems has no work item type Feature` |
 | The same, from `cm record load work-items --dry-run` | `answered 404`, then the address and `TF200016: The following project does not exist: CM-Systems` |
 
-With the proxy `127.0.0.1:9` set in the Windows settings and no proxy variable, the kit printed the same `[WinError 10061]` message as with `HTTP_PROXY`. With `NO_PROXY` naming the server, it printed the fields. The Windows setting was then put back.
+With the proxy `127.0.0.1:9` set in the Windows settings and no proxy variable, the kit showed the same `[WinError 10061]` message as with `HTTP_PROXY`. With `NO_PROXY` naming the server, it showed the fields. The Windows setting was then put back.
 
 Tokens made on the server's Tokens page told the two answers apart. A token that lacked a scope, a token whose day was past, and a made-up token each gave `(401)`. The token of the project lead's account, which is not in Project Administrators, gave `(403)` on `cm project setup --write`.
 
-With `http.sslBackend=openssl` and no file, `git ls-remote` over `https` printed `self-signed certificate (18)`. After `git config --global http.sslCAInfo` named the server's certificate in Git Bash, the same command listed the branches. The setting was then removed. The kit, with `SSL_CERT_FILE` naming a file without that certificate, still reached the `https` address, since Windows trusts it.
+With `http.sslBackend=openssl` and no file, `git ls-remote` over `https` showed `self-signed certificate (18)`. After `git config --global http.sslCAInfo` named the server's certificate in Git Bash, the same command listed the branches. The setting was then removed. The kit, with `SSL_CERT_FILE` naming a file without that certificate, still reached the `https` address, since Windows trusts it.
 
 The server's certificate, `CN=` and the server's name, was in `Root` and in `CA` of the computer. With it taken out of `Root` alone, the kit still reached `https://<server-address>/DefaultCollection`. With it taken out of both, the kit stopped and exited 2.
 
@@ -371,9 +371,9 @@ fatal: sample.bin: smudge filter lfs failed
 warning: Clone succeeded, but checkout failed.
 ```
 
-`git lfs logs last` in that clone named `LFS object not found: [404]`. The clone with `GIT_LFS_SKIP_SMUDGE` set ended with `Updating files: 100% (23/23), done.`, and `sample.bin` was a pointer file. A merge of that branch, in a clone with no token header, printed the plain HTTP warning again and again and did not end. Git opened a prompt for `Username for 'http://172.25.224.1'`. The merge was ended after two minutes, and it left `.git/index.lock` and an untracked `.gitattributes`. The next merge stopped on the lock file with the lines under Stopped Merge. After `rm .git/index.lock`, a merge with the untracked file printed the `untracked working tree files would be overwritten by merge` lines. Deleting the file let the merge through, with `sample.bin` as a pointer file.
+`git lfs logs last` in that clone named `LFS object not found: [404]`. The clone with `GIT_LFS_SKIP_SMUDGE` set ended with `Updating files: 100% (23/23), done.`, and `sample.bin` was a pointer file. A merge of that branch, in a clone with no token header, showed the plain HTTP warning again and again and did not end. Git opened a prompt for `Username for 'http://172.25.224.1'`. The merge was ended after two minutes, and it left `.git/index.lock` and an untracked `.gitattributes`. The next merge stopped on the lock file with the lines under Stopped Merge. After `rm .git/index.lock`, a merge with the untracked file showed the `untracked working tree files would be overwritten by merge` lines. Deleting the file let the merge through, with `sample.bin` as a pointer file.
 
-The two commands of Large Files printed no line, then `Updated Git hooks.` and `Git LFS initialized.`, in PowerShell and in Git Bash. In the clone with both branches merged, the command of Real Files fetched the one file the server had, and exited 2 for the other.
+The two commands of Large Files showed no line, then `Updated Git hooks.` and `Git LFS initialized.`, in PowerShell and in Git Bash. In the clone with both branches merged, the command of Real Files fetched the one file the server had, and exited 2 for the other.
 
 ```text
 [6010b6ccc0578e98fbb25f834eb3849be4c795ae1b5ec78ddb5a6893dbf5bfaa] LFS object not found: [404] LFS object not found
@@ -381,7 +381,7 @@ The two commands of Large Files printed no line, then `Updated Git hooks.` and `
 6010b6ccc0 - sample.bin
 ```
 
-A push from a clone with no `lfs.locksverify` setting ended with the locking line. After `git config lfs.locksverify true`, the next push printed no such line. The branches were deleted after the run.
+A push from a clone with no `lfs.locksverify` setting ended with the locking line. After `git config lfs.locksverify true`, the next push showed no such line. The branches were deleted after the run.
 
 ```text
 Locking support detected on remote "origin". Consider enabling it with:

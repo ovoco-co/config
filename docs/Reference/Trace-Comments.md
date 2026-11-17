@@ -162,7 +162,7 @@ atc-lab -c atc_config.yaml -p 1 adapt -t source_code
 
 It exits 0, and near the end of its output is the line `All source code traces were validated successfully!!`.
 
-That command accepts an identifier no requirement file has. To see each requirement with the function that implements it, build the trace and read ATC's list of implementations. The first command reads each type of file in the repository and writes the trace under the build name `local`. The second prints the list.
+That command accepts an identifier no requirement file has. To see each requirement with the function that implements it, build the trace and read ATC's list of implementations. The first command reads each type of file in the repository and writes the trace under the build name `local`. The second shows the list.
 
 PowerShell:
 
@@ -181,7 +181,7 @@ for f in glob.glob('atc_output/*/local/exports/atc/TRACE_METRICS/*-implementatio
         print(r['requirement_id'], r['status'], r['source_function'], r['source_start_line'])"
 ```
 
-The list has a row for each requirement. PowerShell prints it as a table, and Bash prints the same values with spaces between them.
+The list has a row for each requirement. PowerShell shows it as a table, and Bash shows the same values with spaces between them.
 
 ```text
 requirement_id status      source_function source_start_line
@@ -215,4 +215,4 @@ On the development computer, ATC 6.13.0 read the clone of the repository `Proto`
 | FORTRAN | `recursive subroutine recursive_form(n)` | `good_f` |
 | FORTRAN | `FUNCTION UPPER_FORM()` | `good_f` |
 
-The check printed `All source code traces were validated successfully!!` and exited 0. The traces read `ORPHAN`, since no requirement file has their identifiers. The Ada file named `forms.ads` was not read, and its trace was in no list. A VB.NET file whose one function was `Public Overloads Function` was refused with `ATCVR-SRT-0003: Missing Function or Missing Function Justification`, and the check exited 1. The branch was then deleted.
+The check showed `All source code traces were validated successfully!!` and exited 0. The traces read `ORPHAN`, since no requirement file has their identifiers. The Ada file named `forms.ads` was not read, and its trace was in no list. A VB.NET file whose one function was `Public Overloads Function` was refused with `ATCVR-SRT-0003: Missing Function or Missing Function Justification`, and the check exited 1. The branch was then deleted.

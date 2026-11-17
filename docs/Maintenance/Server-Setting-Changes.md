@@ -159,7 +159,7 @@ Git Bash:
 cm pipeline create --branch <integration-branch> --repository <repository>
 ```
 
-A repository whose pipeline file is not `cm-pipeline.yml`, such as one with ATC, takes `--file <pipeline-file>` too. `<pipeline-file>` is the file's name, such as `azure-pipelines-atc-windows.yml`. Without it the command prints that the branch has no `cm-pipeline.yml`, and exits 2.
+A repository whose pipeline file is not `cm-pipeline.yml`, such as one with ATC, takes `--file <pipeline-file>` too. `<pipeline-file>` is the file's name, such as `azure-pipelines-atc-windows.yml`. Without it the command shows that the branch has no `cm-pipeline.yml`, and exits 2.
 
 The command shows a row for the pipeline, a row for its trigger, and a row for its agent pool, and each reads `present`.
 
@@ -170,13 +170,13 @@ Trigger from the file    present
 Agent pool <agent-pool>  present
 ```
 
-The kit reads no pipeline variable. Change a variable on the server, under Pipelines, the pipeline, Edit, then Variables. The build's token, `cm-token`, is a variable of each pipeline. See Pipeline on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md) for the pool, the token, and the settings file's copy.
+The kit reads no pipeline variable. Change a variable on the server, under Pipelines, the pipeline, Edit, then Variables. The build's token, `cm-token`, is a variable of each pipeline. See [Pipeline Changes](Pipeline-Changes.md) for the pool, the token, and the settings file's copy.
 
 A change to a pipeline file comes in by a pull request. The `Gate step` row of `cm pipeline policies` reads `absent` or `continues on error` where that change took the gate out of the build.
 
 ## Shared Settings
 
-The builds read the app's settings from the settings repository at the tag their pipeline file names. After the app's file changes, tag the settings repository, and move each repository's tag by a pull request. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md). Fill the manual again where a `manual` line or a repository changed. See [Filled Manuals](../Installation/Filled-Manuals.md).
+The builds read the app's settings from the settings repository at the tag their pipeline file names. After the app's file changes, tag the settings repository, and move each repository's tag by a pull request. See Settings Tag on [Upgrades](Upgrades.md). Fill the manual again where a `manual` line or a repository changed. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ## Pull Request Audit
 
@@ -230,7 +230,7 @@ Proto       Build Engineers                          Read                       
 ...
 ```
 
-`cm pipeline policies` read each row `present`, with the gate step in `/azure-pipelines-atc-windows.yml`, and exited 0. `cm pipeline create --branch DevMaster` printed `Branch DevMaster of repository Proto has no cm-pipeline.yml` and exited 2. With `--file azure-pipelines-atc-windows.yml` it read the pipeline, its trigger, and its pool.
+`cm pipeline policies` read each row `present`, with the gate step in `/azure-pipelines-atc-windows.yml`, and exited 0. `cm pipeline create --branch DevMaster` showed `Branch DevMaster of repository Proto has no cm-pipeline.yml` and exited 2. With `--file azure-pipelines-atc-windows.yml` it read the pipeline, its trigger, and its pool.
 
 ```text
 Part                      Result   Detail

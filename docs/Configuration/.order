@@ -3,6 +3,7 @@ Repositories
 Build-Agent
 Pipelines
 ATC
-CM-Database
+CM-Tables
+Warehouse
 Platform
 Scheduled-Checks

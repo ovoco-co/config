@@ -53,7 +53,7 @@ mkdir -p <release-folder>/build
 cp -r <media-folder>/. <release-folder>/build/
 ```
 
-PowerShell prints a `Directory:` listing for the new folder. The `build` folder has the media's files alone.
+PowerShell shows a `Directory:` listing for the new folder. The `build` folder has the media's files alone.
 
 ### File List
 
@@ -71,7 +71,7 @@ Git Bash:
 cm release media <tag> <release-folder>/build --dry-run
 ```
 
-The kit prints `Media of`, the tag, and `to record`, then the line `Dry run: nothing written`, then a header row, `Item`, `Size`, and `Hash`, and one row for a file with its size and its hash.
+The kit shows `Media of`, the tag, and `to record`, then the line `Dry run: nothing written`, then a header row, `Item`, `Size`, and `Hash`, and one row for a file with its size and its hash.
 
 ### Record
 
@@ -169,7 +169,7 @@ Git Bash:
 python -m zipfile -c <release-folder>/<zip-file> <release-folder>/build
 ```
 
-The command makes the zip and prints no line. The zip has the folder `build` with the media's files in it.
+The command makes the zip and shows no line. The zip has the folder `build` with the media's files in it.
 
 ### Hash File
 
@@ -189,7 +189,7 @@ Git Bash:
 (cd <release-folder> && sha256sum <zip-file> $(ls -d *.bundle *-lfs.tar reports/* docs/* 2>/dev/null) > SHA256SUMS.txt)
 ```
 
-The commands write the file and print no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it. See Media Check.
+The commands write the file and show no line. `SHA256SUMS.txt` has one line for a file, with the file's hash, two spaces, and its name. A receiver checks the files against it. See Media Check.
 
 ### Library Items
 
@@ -217,7 +217,7 @@ python -m zipfile -e <copy-folder>/<zip-file> <extract-folder>
 cm release verify <tag> <extract-folder>/build
 ```
 
-The extract command prints no line. The kit prints one row for a file, with its recorded hash under `Hash before`, its hash on the copy under `Hash after`, and a result. The last line reads `Result: intact`.
+The extract command shows no line. The kit shows one row for a file, with its recorded hash under `Hash before`, its hash on the copy under `Hash after`, and a result. The last line reads `Result: intact`.
 
 ### Media Check
 
@@ -232,7 +232,7 @@ The extract command prints no line. The kit prints one row for a file, with its 
 
 Recording the media of a tag again replaces the earlier record of that tag.
 
-The receiver checks the files against `SHA256SUMS.txt`, in the folder the copy's files are in, `<copy-folder>`. The Bash command prints each file's name, a colon, and `OK`, and the PowerShell command prints the name with `OK` or `FAILED`.
+The receiver checks the files against `SHA256SUMS.txt`, in the folder the copy's files are in, `<copy-folder>`. The Bash command shows each file's name, a colon, and `OK`, and the PowerShell command shows the name with `OK` or `FAILED`.
 
 PowerShell:
 
@@ -281,7 +281,7 @@ cm release sbom <tag> --dry-run
 cm release sbom <tag>
 ```
 
-The kit reads the newest completed build of the tag that kept the file, and prints `Bill of materials of`, the tag, and `recorded`, or `to record` with `Dry run: nothing written` on a dry run. Then it prints `Source:` with the build's number and id, the artifact, and the file's path. Then come `SHA-256:`, `Format:` with `SPDX 2.2` or `SPDX 2.3`, `Created:`, `Creators:`, and `Packages:` with the count and a table of the packages. `Files:` gives the count of files, and `Advisories:` the count of advisories, with a table of them where the file has any. The package the document describes, `yes` in the `Described` column, is the release itself.
+The kit reads the newest completed build of the tag that kept the file, and shows `Bill of materials of`, the tag, and `recorded`, or `to record` with `Dry run: nothing written` on a dry run. Then it shows `Source:` with the build's number and id, the artifact, and the file's path. Then come `SHA-256:`, `Format:` with `SPDX 2.2` or `SPDX 2.3`, `Created:`, `Creators:`, and `Packages:` with the count and a table of the packages. `Files:` gives the count of files, and `Advisories:` the count of advisories, with a table of them where the file has any. The package the document describes, `yes` in the `Described` column, is the release itself.
 
 ```text
 Bill of materials of Release-8.1.0-ER-B10 recorded
@@ -335,7 +335,7 @@ cm release media <tag> <media-folder>
 cm release sbom <tag> --media
 ```
 
-The comparison prints `Bill of materials of`, the tag, and `against the media`, then `No difference` and `Result: matches the media`, and exits 0. Where the media is not recorded, the kit shows `No media is recorded for`, the tag, and `run cm release media`, and exits 2.
+The comparison shows `Bill of materials of`, the tag, and `against the media`, then `No difference` and `Result: matches the media`, and exits 0. Where the media is not recorded, the kit shows `No media is recorded for`, the tag, and `run cm release media`, and exits 2.
 
 The bill of materials and the media artifact come from one build, so a media record made from that build's `media` artifact reads `No difference`. A row shows where the recorded folder is not that build's output, such as a folder with the bundle copied into it, a copy that lacks a file, or a file from another build.
 
@@ -368,7 +368,7 @@ Git Bash:
 cm release sbom <tag> --compare <earlier-tag>
 ```
 
-The kit prints `Bill of materials of`, the tag, `against`, and the earlier tag, then a row for each package added, removed, or changed in version, or `No difference`. It leaves out the package the document describes, which is the release itself. The comparison has no result line, and exits 0 with rows or without them.
+The kit shows `Bill of materials of`, the tag, `against`, and the earlier tag, then a row for each package added, removed, or changed in version, or `No difference`. It leaves out the package the document describes, which is the release itself. The comparison has no result line, and exits 0 with rows or without them.
 
 ```text
 Bill of materials of Release-8.1.0-ER-B8 against Release-8.1.0-ER-B7
@@ -398,7 +398,7 @@ cm release values <release-values-file>
 cm release sbom <tag> --check
 ```
 
-The check prints `Bill of materials of`, the tag, and `against the CMDB`, then a row for each difference, or `No difference`, and the result. With no difference the result reads `Result: matches the CMDB`, and the check exits 0.
+The check shows `Bill of materials of`, the tag, and `against the CMDB`, then a row for each difference, or `No difference`, and the result. With no difference the result reads `Result: matches the CMDB`, and the check exits 0.
 
 ```text
 Bill of materials of Release-8.1.0-ER-B8 against the CMDB
@@ -454,7 +454,7 @@ Git Bash:
 cm release values <release-values-file> --dry-run
 ```
 
-The kit prints `Release values to load from` and the path, `Dry run: nothing written`, the count of rows read, a line for each tag with its count of rows, and `Skipped: none`. A skipped row is named with its line and the reason. Ask the CMDB's owner for a sheet the exchange wrote again, since the kit loads no sheet with a skipped row.
+The kit shows `Release values to load from` and the path, `Dry run: nothing written`, the count of rows read, a line for each tag with its count of rows, and `Skipped: none`. A skipped row is named with its line and the reason. Ask the CMDB's owner for a sheet the exchange wrote again, since the kit loads no sheet with a skipped row.
 
 Load the sheet.
 
@@ -488,7 +488,7 @@ Git Bash:
 cm release svd <tag>
 ```
 
-The kit prints `Software Version Description of` and the tag, then a line for each value with the record it came from, such as `DocNumber: EXT0000599, from Information.documentNumber`. The last line reads `Wrote` and the full path of the document, which is under `output/reports` in the workspace folder.
+The kit shows `Software Version Description of` and the tag, then a line for each value with the record it came from, such as `DocNumber: EXT0000599, from Information.documentNumber`. The last line reads `Wrote` and the full path of the document, which is under `output/reports` in the workspace folder.
 
 ```text
 Software Version Description of Release-8.1.0-ER-B10
@@ -549,7 +549,7 @@ pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
 git -c http.extraHeader="Authorization: Basic $pair" -C <clone-folder> fetch --tags origin
 ```
 
-Git prints the tags it brought, or no line where the clone had them, and asks for no password.
+Git shows the tags it brought, or no line where the clone had them, and asks for no password.
 
 ### Dry Run
 
@@ -567,7 +567,7 @@ Git Bash:
 cm document bundle <tag> --repository <clone-folder> --dry-run
 ```
 
-The kit prints `Bundle of`, the tag, and `to build`, then `Dry run: nothing written`, then the path of the file under `output/bundles` in the workspace folder. Where the tag has files kept with Git Large File Storage, it prints the `Outside the bundle:` lines as well.
+The kit shows `Bundle of`, the tag, and `to build`, then `Dry run: nothing written`, then the path of the file under `output/bundles` in the workspace folder. Where the tag has files kept with Git Large File Storage, it shows the `Outside the bundle:` lines as well.
 
 ### Bundle
 
@@ -585,11 +585,11 @@ Git Bash:
 cm document bundle <tag> --repository <clone-folder>
 ```
 
-The kit has Git write the bundle and verify it. It prints `Bundle of`, the tag, and `built`, then the file's path and its SHA-256 checksum. Where the tag has files kept with Git Large File Storage, the kit prints `Outside the bundle:` and their paths. The Large Files section gives the steps for them.
+The kit has Git write the bundle and verify it. It shows `Bundle of`, the tag, and `built`, then the file's path and its SHA-256 checksum. Where the tag has files kept with Git Large File Storage, the kit shows `Outside the bundle:` and their paths. The Large Files section gives the steps for them.
 
 ### Delivery
 
-Copy the bundle file to the folder or the disc you hand over. Put it beside the media folder, not inside it. The media record lists the media's files alone, so a copy of the media with the bundle in it reads `not listed` in the check of Media. Give the bundle's checksum, which the build printed, to the person who receives it. That person works out the checksum of the file they received and compares the two. In PowerShell `Get-FileHash <bundle-file>` prints it, and in Bash `sha256sum <bundle-file>` does. Capital and small letters do not matter in the comparison.
+Copy the bundle file to the folder or the disc you hand over. Put it beside the media folder, not inside it. The media record lists the media's files alone, so a copy of the media with the bundle in it reads `not listed` in the check of Media. Give the bundle's checksum, which the build showed, to the person who receives it. That person works out the checksum of the file they received and compares the two. In PowerShell `Get-FileHash <bundle-file>` shows it, and in Bash `sha256sum <bundle-file>` does. Capital and small letters do not matter in the comparison.
 
 ### Large Files
 
@@ -613,7 +613,7 @@ git -C <clone-folder> lfs fetch origin <tag>
 tar -cf <objects-file> -C <clone-folder>/.git/lfs objects
 ```
 
-The fetch prints `Fetching reference`, then the tag, and ends. The `tar` command prints no line.
+The fetch shows `Fetching reference`, then the tag, and ends. The `tar` command shows no line.
 
 Where the fetch repeats a warning about sign-in and does not end, stop it with Ctrl+C. Git Large File Storage has found no sign-in for the server, as happens with a server reached over `http`. Run the fetch again with your token in a header, as the first fetch of this section does. `<token-variable>` is the variable your token is in.
 
@@ -659,7 +659,7 @@ tar -xf <objects-file> -C <new-folder>/.git/lfs
 git -C <new-folder> lfs checkout
 ```
 
-Git prints `Checking out LFS objects`, and each large file in the new folder has its full contents. `git -C <new-folder> status` then reports no change.
+Git shows `Checking out LFS objects`, and each large file in the new folder has its full contents. `git -C <new-folder> status` then reports no change.
 
 Without these steps, the clone under Result stops with `smudge filter lfs failed` on a computer that has Git Large File Storage, and leaves pointer files on one that lacks it.
 
@@ -683,7 +683,7 @@ Git Bash:
 cm document bundles
 ```
 
-The kit prints one row for a bundle, with the tag, the commit the tag marks, and `intact` in the `Result` column. The command exits 1 when a bundle file reads `altered` or `missing`.
+The kit shows one row for a bundle, with the tag, the commit the tag marks, and `intact` in the `Result` column. The command exits 1 when a bundle file reads `altered` or `missing`.
 
 To try the bundle, clone from it into a new folder. `<bundle-file>` is the path of the bundle, and `<new-folder>` is a folder that does not exist yet. The `--branch` option names the tag, since the bundle has the tag and no branch.
 
@@ -699,7 +699,7 @@ Git Bash:
 git clone --branch <tag> <bundle-file> <new-folder>
 ```
 
-Git prints `Cloning into`, then a note that the folder is at the tag and on no branch. The new folder has the source as of the tag.
+Git shows `Cloning into`, then a note that the folder is at the tag and on no branch. The new folder has the source as of the tag.
 
 Building the bundle of a tag again replaces the file and the record. The kit names the file by the tag, with a dash in place of a slash. Where that gives the filename of another tag's bundle, the kit refuses and names the other tag.
 

@@ -1,10 +1,10 @@
 # Metrics
 
-This chapter prints the metrics the program reports, from the warehouse. The configuration management lead or an analyst prints them at the end of each iteration and each program increment, and gives the files to the team leads, the product owners, and the customer. [Work Metrics](../Reference/Work-Metrics.md) says what each metric counts, and Warehouse on [Reports](Reports.md) covers the loads the metrics read.
+This chapter shows the metrics the program reports, from the warehouse. The configuration management lead or an analyst shows them at the end of each iteration and each program increment, and gives the files to the team leads, the product owners, and the customer. [Work Metrics](../Reference/Work-Metrics.md) says what each metric counts, and Warehouse on [Reports](Reports.md) covers the loads the metrics read.
 
 ## Before You Begin
 
-- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. See [CM Database](../Configuration/CM-Database.md). Each command needs the right to read the warehouse's tables.
+- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. See [Warehouse](../Configuration/Warehouse.md). Each command needs the right to read the warehouse's tables.
 - The rights and the token the loads need, which Release Audit on [Releases](Releases.md), Work Item Load on [Records](Records.md), and Warehouse on [Reports](Reports.md) give.
 
 ## Work Metrics
@@ -166,7 +166,7 @@ The first line names the period and the iterations whose days overlap it. The da
 
 ### Data Checks
 
-Take the lines the data checks print to their owners.
+Take the lines the data checks show to their owners.
 
 - A line `Completed without another person's review` names each pull request completed with no approval from anyone but its author. Give it to the chief engineer, who has it reviewed. Run `cm pipeline audit`. See Unit Test Audit on [Change Control](Change-Control.md). Its row of the pull request names who completed it, and the page says under Completed Without Review what to do next.
 - A line `Completed with its policy bypassed` names each pull request whose completion overrode the branch's policies. Give it to the chief engineer.
@@ -243,7 +243,7 @@ cm status delivery --iteration '<iteration-path>'
 
 ### Data Checks
 
-Take the lines the data checks print to their owners.
+Take the lines the data checks show to their owners.
 
 - A line `Late:` or `Overdue:` names a deliverable submitted after its due day, or not yet submitted. Give it to the document's owner, and correct the submissions sheet where it is wrong. See Deliverables on [Documents](Documents.md).
 - A line `Not accepted:` names a decision that sent a deliverable back. Give it to the document's owner for the next revision.
@@ -271,7 +271,7 @@ This section needs the following.
 
 ### Warehouse Update
 
-Check the warehouse's tables. See Increment Reports. A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`. See Tables Built under Warehouse Tables on [CM Database](../Configuration/CM-Database.md).
+Check the warehouse's tables. See Increment Reports. A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`. See Tables Built under Warehouse Tables on [Warehouse](../Configuration/Warehouse.md).
 
 Load the records the metrics read, export them, and load the facts into the warehouse, so the metrics read them as they stand.
 
@@ -321,7 +321,7 @@ cm status release-quality --iteration '<iteration-path>'
 
 ### Data Checks
 
-Take the lines the data checks print to their owners.
+Take the lines the data checks show to their owners.
 
 - A line `Blocking findings:` names a release whose scans have findings that stop it. Give it to the chief engineer and the information system security officer, and record the scan results and any decision. See Scans And Promotion on [Releases](Releases.md). An exception the customer recorded lets the release ship, which `cm release status` shows, and leaves the findings counted here, since they are in the release. The line and the exit 1 recur for each period whose days include the release's tag day.
 - A line `Not scanned:` names a release with no scan result. Have the scans run, and load their results.
@@ -378,7 +378,7 @@ Git Bash:
 cm warehouse tables check
 ```
 
-Where it lists lines that start `lacks:` or `describes otherwise:`, build them, with `cm warehouse tables apply`, and run the check again. See [CM Database](../Configuration/CM-Database.md). It then reads `ready`. A `describes otherwise:` line is a description of a table or a column, which the apply sets.
+Where it lists lines that start `lacks:` or `describes otherwise:`, build them, with `cm warehouse tables apply`, and run the check again. See [Warehouse](../Configuration/Warehouse.md). It then reads `ready`. A `describes otherwise:` line is a description of a table or a column, which the apply sets.
 
 Load the work items, export the records, and load the facts into the warehouse. See Work Metrics. A load reads only the work items that changed since the last load, so the first time you produce the commitment, give `--reload` to `cm record load work-items`, in its dry run and in its load. See Work Item Load on [Records](Records.md). The reload adds the new revisions and fills the increment and the change request type of the revisions the store has. Later loads need no `--reload`.
 
@@ -474,7 +474,7 @@ The report is the dry run's, without its `Dry run` line. The store keeps this lo
 
 ### Warehouse Update With Objectives
 
-Check the warehouse's tables. A warehouse built before the kit kept the objectives lacks their table. See Warehouse Tables on [CM Database](../Configuration/CM-Database.md).
+Check the warehouse's tables. A warehouse built before the kit kept the objectives lacks their table. See Warehouse Tables on [Warehouse](../Configuration/Warehouse.md).
 
 Export the records with the `pi_objective` type among the types Warehouse on [Reports](Reports.md) names, and load the facts. See Warehouse on [Reports](Reports.md).
 
@@ -666,7 +666,7 @@ Git Bash:
 cm status screening --since <day> --area '<area-path>'
 ```
 
-The report is the one Screening Of Open Problems prints, with `area` and the area path in place of `all areas`, and its own two CSV files.
+The report is the one Screening Of Open Problems shows, with `area` and the area path in place of `all areas`, and its own two CSV files.
 
 ### Screenings
 
@@ -686,7 +686,7 @@ The command exits 0 when every screening reads `no`, and 1 when one reads `yes` 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [CM Database](../Configuration/CM-Database.md). |
+| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [Warehouse](../Configuration/Warehouse.md). |
 | `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Facts under Warehouse on [Reports](Reports.md). |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `Iteration <iteration-path> is not in the warehouse's dim_iteration` | The path is misspelled, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |

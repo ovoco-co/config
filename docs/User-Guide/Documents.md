@@ -35,7 +35,7 @@ A controlled document has an identifier, and an approved revision of it is regis
 | `cm document list` | Lists the registered revisions with the state of their reviews |
 | `cm document cdrls <cdrls-file>` | Loads the CDRL list CMDB-kit's exchange writes |
 | `cm document submissions <submissions-file>` | Loads the sheet of deliverables due and submitted |
-| `cm document deliveries` | Prints the status of each deliverable of a contract, or of every contract |
+| `cm document deliveries` | Shows the status of each deliverable of a contract, or of every contract |
 | `cm document bundle <tag> --repository <clone-folder>` | Builds a Git bundle of a release tag for delivery |
 | `cm document bundles` | Lists the bundles and checks each file |
 
@@ -81,7 +81,7 @@ Git Bash:
 cm document register <revisions-file> --dry-run
 ```
 
-The kit prints a report with the line `Dry run: nothing written`. The `New` line counts the revisions the store lacks. The `Skipped` line reads `none`, or names a row by its line number with the reason.
+The kit shows a report with the line `Dry run: nothing written`. The `New` line counts the revisions the store lacks. The `Skipped` line reads `none`, or names a row by its line number with the reason.
 
 ### Load
 
@@ -99,7 +99,7 @@ Git Bash:
 cm document register <revisions-file>
 ```
 
-The kit prints the report again, without the dry run line. It has read each new revision's file and kept its checksum.
+The kit shows the report again, without the dry run line. It has read each new revision's file and kept its checksum.
 
 ### Library Copies
 
@@ -117,7 +117,7 @@ Git Bash:
 cm document verify
 ```
 
-The kit prints one row for a registered revision, with `intact` in the `Result` column.
+The kit shows one row for a registered revision, with `intact` in the `Result` column.
 
 Load the sheet again. The `New` line reads 0, the `Already registered` line counts the revisions, and the `Changed` line reads `none`.
 
@@ -162,7 +162,7 @@ Git Bash:
 cm document reviews <reviews-file>
 ```
 
-The kit prints a report. The `New` line counts the reviews it wrote, and the `Already loaded` line counts the ones it had.
+The kit shows a report. The `New` line counts the reviews it wrote, and the `Already loaded` line counts the ones it had.
 
 ### Revisions And Their Reviews
 
@@ -180,7 +180,7 @@ Git Bash:
 cm document list
 ```
 
-The kit prints one row for a registered revision, with the count of its reviewers, the comments still open, and the review state. The `Reviewers` column counts the people who reviewed the revision. A reviewer with a later row counts once, so a revision with two reviewers reads `2`. The `Open comments` and `Review state` columns give the state of the review.
+The kit shows one row for a registered revision, with the count of its reviewers, the comments still open, and the review state. The `Reviewers` column counts the people who reviewed the revision. A reviewer with a later row counts once, so a revision with two reviewers reads `2`. The `Open comments` and `Review state` columns give the state of the review.
 
 A revision whose reviews are complete reads `reviewed` in the `Review state` column. `cm document list` exits 0 when each row reads `reviewed`, and 1 when a row has one of the states in this table.
 
@@ -205,7 +205,7 @@ cm document list --latest
 
 ## Deliverables
 
-Load the sheet of deliverables due and submitted, with the government's decision on each, and print the status of each. The data manager does this when a deliverable is submitted, when the government's decision on one arrives, and before the monthly status report. Document Control describes the module, and [Document Files](../Reference/Document-Files.md) shows the sheet's layout.
+Load the sheet of deliverables due and submitted, with the government's decision on each, and show the status of each. The data manager does this when a deliverable is submitted, when the government's decision on one arrives, and before the monthly status report. Document Control describes the module, and [Document Files](../Reference/Document-Files.md) shows the sheet's layout.
 
 This section needs the following.
 
@@ -259,7 +259,7 @@ Git Bash:
 cm document submissions <submissions-file>
 ```
 
-The kit prints a report. The `CDRL list` line gives the count of CDRLs each deliverable was checked against. The `Kept` line counts the rows now in the store, and the `Skipped` line reads `none`.
+The kit shows a report. The `CDRL list` line gives the count of CDRLs each deliverable was checked against. The `Kept` line counts the rows now in the store, and the `Skipped` line reads `none`.
 
 ### Delivery Status
 
@@ -304,7 +304,7 @@ The row of the deliverable you submitted reads `submitted`, or `late` where the 
 
 The `Registered` column reads `yes` where the revision delivered is in the register, and `no` otherwise. For a `no` on a submitted row, register the revision. See Document Revision.
 
-The sheet is the whole record of the deliverables. A row you delete from the sheet leaves the store at the next load. A sheet with a skipped row, or with no rows, is not loaded. The kit prints `Nothing written` and leaves the store as it was.
+The sheet is the whole record of the deliverables. A row you delete from the sheet leaves the store at the next load. A sheet with a skipped row, or with no rows, is not loaded. The kit shows `Nothing written` and leaves the store as it was.
 
 The kit works out `due` and `overdue` against the day the sheet was last loaded, by this computer's own clock, so load the sheet on the day you read the status. The `As of` line shows the load's time in UTC, then the day on this computer's clock that the statuses go by. After an evening load the UTC time can show the next day's date while that day is still today, so a deliverable due today reads `due`.
 

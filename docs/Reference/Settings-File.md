@@ -501,7 +501,7 @@ The person who set up the Feature's fields on the server decides which server fi
 
 `cm intake create` reads the Feature type's fields from the server before it makes a Feature, on a dry run and on a real run. It stops, with exit code 2, where the value on a line is not the reference name of a field on that type. It has then made no Feature, and the store is as it was before the command. Its message starts `Settings file intake.fields` and names the line and the value.
 
-| A wrong name on a line | What the kit prints |
+| A wrong name on a line | What the kit shows |
 | --- | --- |
 | The value is a field's name as the Feature's form shows it | The line, then `is the name the Feature form shows; type the reference name` and the reference name to type |
 | The value is a reference name the Feature type lacks | The line, then `the Feature type has no field with the reference name` and the value |
@@ -595,7 +595,7 @@ Without the section, `cm release list` shows a blank type for the tags.
 
 ## Release Steps Left Out
 
-The section name is `release.leave_out`. A line gives a release type's name, as the `release.types` section names it, and a list of the steps of the walk a release of that type does not take, spelled as `cm record resume` prints them. A settings file written for an earlier version of the kit may name a step by the title its page had then, such as `Record And Verify Media`, and the kit reads that name too. Release Kinds on [Releases](../User-Guide/Releases.md) says under Order Of Work which steps each kind of release usually takes, and your plan decides. When the newest tag is of a type that has a line, `cm record resume` shows each step on the line as `not taken by <type> releases` and names the next step after it. A type with no line takes every step.
+The section name is `release.leave_out`. A line gives a release type's name, as the `release.types` section names it, and a list of the steps of the walk a release of that type does not take, spelled as `cm record resume` shows them. A settings file written for an earlier version of the kit may name a step by the title its page had then, such as `Record And Verify Media`, and the kit reads that name too. Release Kinds on [Releases](../User-Guide/Releases.md) says under Order Of Work which steps each kind of release usually takes, and your plan decides. When the newest tag is of a type that has a line, `cm record resume` shows each step on the line as `not taken by <type> releases` and names the next step after it. A type with no line takes every step.
 
 ```toml
 [release.leave_out]
@@ -672,13 +672,13 @@ The kit reads a backslash and a forward slash as the same divider, in the folder
 
 Capitals count. A folder written `c:/agent` does not fit a path ATC wrote as `C:\agent`, so write the drive letter and each folder name with ATC's capitals.
 
-A path fits a folder when the path starts with the folder and a divider. The kit uses the first folder on the line that fits. The collect's report counts the paths that fit no folder on its `Source paths not made relative` line, and the kit prints no list of the folder each path fits. [Trace Reports](../User-Guide/Trace-Reports.md) shows how to list the paths as ATC wrote them.
+A path fits a folder when the path starts with the folder and a divider. The kit uses the first folder on the line that fits. The collect's report counts the paths that fit no folder on its `Source paths not made relative` line, and the kit shows no list of the folder each path fits. [Trace Reports](../User-Guide/Trace-Reports.md) shows how to list the paths as ATC wrote them.
 
 A path that starts at no drive and no root is relative, and the kit keeps it as it is.
 
 ## Warehouse Section
 
-The section name is `warehouse`. The `cm warehouse` commands need it, and no other command reads it. It names the SQL Server, the CM database whose CM tables the dimensions read, and how the kit signs in. [CM Database](../Configuration/CM-Database.md) adds it under Warehouse Settings on CM Database, and its later steps use it.
+The section name is `warehouse`. The `cm warehouse` commands need it, and no other command reads it. It names the SQL Server, the CM database whose CM tables the dimensions read, and how the kit signs in. Warehouse Settings on [Warehouse](../Configuration/Warehouse.md) adds it, and the later steps of that page use it.
 
 | Line | Value | Default |
 | --- | --- | --- |
@@ -724,7 +724,7 @@ password_variable = "<password-variable>"
 
 ### Certificate Line
 
-Add the `certificate` line where the SQL Server asks for an encrypted connection, as a company's server often does. The line works with either way of signing in. `<database-certificate>` is the file of your company's root certificate. See Server Certificate on [CM Database](../Configuration/CM-Database.md).
+Add the `certificate` line where the SQL Server asks for an encrypted connection, as a company's server often does. The line works with either way of signing in. `<database-certificate>` is the file of your company's root certificate. See Server Certificate on [CM Tables](../Configuration/CM-Tables.md).
 
 ```toml
 [warehouse]
@@ -781,7 +781,7 @@ kit-env = "C:\\work\\kit-env"
 
 ## Output Section
 
-The section name is `output`. The folder is a name or a path under the workspace folder. The printed pipeline definition publishes `output/evidence`, so a settings file used in a build keeps the default, or the path in the definition's publish step is changed with it.
+The section name is `output`. The folder is a name or a path under the workspace folder. The showed pipeline definition publishes `output/evidence`, so a settings file used in a build keeps the default, or the path in the definition's publish step is changed with it.
 
 | Line | Value | Default |
 | --- | --- | --- |

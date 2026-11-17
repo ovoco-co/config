@@ -11,7 +11,7 @@ The pages of this part are catalogs. Look a command, a settings line, a report, 
 | [Settings File](Reference/Settings-File.md) | The lines of `settings.toml`, with the default of each |
 | [Commands](Reference/Commands.md) | The kit's commands with their options and exit codes |
 | [Exit Codes](Reference/Exit-Codes.md) | The meaning of the code a command returns |
-| [Reports](Reference/Reports.md) | What a command prints, line by line and column by column |
+| [Reports](Reference/Reports.md) | What a command shows, line by line and column by column |
 | [Records](Reference/Records.md) | The record types in the store, with their fields and the module that owns each |
 | [System Map](Reference/System-Map.md) | Each stage of a change from its change request to the warehouse, with its folder, its commands, and the tables they fill |
 | [ATC Configuration](Reference/ATC-Configuration.md) | The lines of `atc_config.yaml`, the file that tells ATC where a repository keeps its files and which quality gates to check |

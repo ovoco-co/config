@@ -72,7 +72,7 @@ The kit skips a row with an empty `Deliverable`, `Document`, `Revision`, or `Due
 
 Once the CDRL list is loaded, the kit finds each row's CDRL by its number, and by the contract and delivery order where the row gives them. A row whose number is on one CDRL of the list takes that CDRL's contract and delivery order, so you can leave `Contract` and `Delivery Order` empty for it. The kit skips a row that matches no CDRL. It also skips a row whose number is on more than one contract or delivery order, where the row does not say which, and names each contract and order the number is on.
 
-A sheet with a skipped row is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run prints `A real run would write nothing: correct the skipped rows first` in its place.
+A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
 
 ## CDRL Sheet
 
@@ -97,4 +97,4 @@ A001,Report Record of Meeting Minutes,DI-ADMN-81505,FAKE-26D2047,FAKE-26F0001,Ow
 | `Charge Code` | The charge code the deliverable's work is charged to. The column is optional |
 | `DID Revision` | The revision of the data item description. The column is optional |
 
-The kit tells one CDRL from another by its contract, delivery order, and number together, so two contracts can each have an `A001`. It matches each of the three without case or outer spaces. It skips a row with no `CDRL`, and a row that repeats the contract, delivery order, and number of a row above it. A sheet with a skipped row is not loaded, and the kit prints the lines the Submissions Sheet section gives for one.
+The kit tells one CDRL from another by its contract, delivery order, and number together, so two contracts can each have an `A001`. It matches each of the three without case or outer spaces. It skips a row with no `CDRL`, and a row that repeats the contract, delivery order, and number of a row above it. A sheet with a skipped row is not loaded, and the kit shows the lines the Submissions Sheet section gives for one.

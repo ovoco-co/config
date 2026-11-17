@@ -36,7 +36,7 @@ pair=$(printf ':%s' "$<token-variable>" | base64 -w0)
 git -c http.extraHeader="Authorization: Basic $pair" fetch origin --tags
 ```
 
-Git prints `* [new tag]` with the tag's name, or no line where the clone had the tag.
+Git shows `* [new tag]` with the tag's name, or no line where the clone had the tag.
 
 ### Scripts Of The Release
 
@@ -54,7 +54,7 @@ Git Bash:
 git diff --name-only <earlier-tag> <tag> -- <scripts-folder>
 ```
 
-Git prints one path a line, from the top of the repository, in name order. A release that brought no script prints no line, and the database is at the tag as it is. Go on to the notice to the lead, at the end of this section.
+Git shows one path a line, from the top of the repository, in name order. A release that brought no script shows no line, and the database is at the tag as it is. Go on to the notice to the lead, at the end of this section.
 
 ### Scripts At The Tag
 
@@ -72,7 +72,7 @@ Git Bash:
 git ls-tree -r --name-only <tag> -- <scripts-folder>
 ```
 
-Git prints one path a line, in name order.
+Git shows one path a line, in name order.
 
 ### Password
 
@@ -90,11 +90,11 @@ Git Bash:
 export SQLCMDPASSWORD='<sql-password>'
 ```
 
-The command prints no line. The variable lasts as long as the terminal window.
+The command shows no line. The variable lasts as long as the terminal window.
 
 ### Scripts Applied
 
-Apply each script the list printed, in name order, from its text at the tag. `<script>` is a path from the list. Name order is the order the scripts run in, since Database Change on [Development](Development.md) numbers each file for it.
+Apply each script the list showed, in name order, from its text at the tag. `<script>` is a path from the list. Name order is the order the scripts run in, since Database Change on [Development](Development.md) numbers each file for it.
 
 PowerShell:
 
@@ -108,7 +108,7 @@ Git Bash:
 git show <tag>:<script> | sqlcmd -S <design-server>,<sql-port> -U <sql-user> -d <delivered-database>
 ```
 
-`sqlcmd` prints no line for a statement that succeeds. A line that starts `Msg` is the server's refusal of a statement, and Troubleshooting lists the ones to expect.
+`sqlcmd` shows no line for a statement that succeeds. A line that starts `Msg` is the server's refusal of a statement, and Troubleshooting lists the ones to expect.
 
 ### Objects Read Back
 
@@ -118,7 +118,7 @@ Read the object each script makes, in the delivered database, with the tool you 
 SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Orders') AND name = 'Region';
 ```
 
-The query prints `Region`.
+The query shows `Region`.
 
 ### Comment On Each Feature
 
@@ -144,7 +144,7 @@ Drop the objects those scripts made, in reverse name order, with the tool you ru
 DROP TABLE dbo.Orders;
 ```
 
-The tool prints no line for a statement that succeeds. For a column, a key, a function, or a procedure the script added, drop that object alone.
+The tool shows no line for a statement that succeeds. For a column, a key, a function, or a procedure the script added, drop that object alone.
 
 #### Notice To The Lead
 
@@ -156,7 +156,7 @@ Apply the release's scripts again, from the start of Release Scripts, and write 
 
 ### Result
 
-The lead's reading of the delivered database at the tag prints the counts with the release's objects among them. The lead's comparison prints `<database> at <tag>: the design and delivered databases are the same`, and from the second release the lead reads, the audit lists each change of the release with its Feature's id under `Requested by`. Each script's Feature has the comment that says the script was applied at the tag.
+The lead's reading of the delivered database at the tag shows the counts with the release's objects among them. The lead's comparison shows `<database> at <tag>: the design and delivered databases are the same`, and from the second release the lead reads, the audit lists each change of the release with its Feature's id under `Requested by`. Each script's Feature has the comment that says the script was applied at the tag.
 
 ## Design Comparison
 
@@ -166,7 +166,7 @@ This section needs the following.
 
 - The release's tag in the store. Release Audit on [Releases](Releases.md) shows the tag load. That load needs a token.
 - A `designs` section in the settings file for the database. The section names the SQL Server and the two databases, and says how the kit signs in. The DBA group gives you the server's name, its port, and the two databases' names, and you and the group agree the login's name. See DBA Group on [Roles](../Introduction/Roles.md). [Settings File](../Reference/Settings-File.md) gives the section under Designs Section.
-- A sign-in that can open both databases and see their objects. The DBA group gives the login the `VIEW DEFINITION` permission on each database. See Design Databases on [CM Database](../Configuration/CM-Database.md).
+- A sign-in that can open both databases and see their objects. The DBA group gives the login the `VIEW DEFINITION` permission on each database. See Design Databases on [CM Tables](../Configuration/CM-Tables.md).
 - The DBA group's word that the delivered database is at the release's tag. The group applies the release's scripts to it at the tag and tells you. See Release Scripts. A reading taken before that lacks the release's changes, and the audit then reads each of them `not shown`.
 
 ### Password
@@ -185,7 +185,7 @@ Git Bash:
 export CM_DESIGN_PASSWORD='<sql-password>'
 ```
 
-The command prints no line. The variable lasts as long as the terminal window.
+The command shows no line. The variable lasts as long as the terminal window.
 
 ### Dry Run
 
@@ -221,7 +221,7 @@ Git Bash:
 cm release design <tag> --database <database> --side designed
 ```
 
-The kit prints the counts, then `Kept`. Where the store has a reading of that database, side, and tag, the last line reads `Replaced the earlier reading` in place of `Kept`.
+The kit shows the counts, then `Kept`. Where the store has a reading of that database, side, and tag, the last line reads `Replaced the earlier reading` in place of `Kept`.
 
 ### Delivered Database
 
@@ -239,7 +239,7 @@ Git Bash:
 cm release design <tag> --database <database> --side delivered
 ```
 
-The kit prints the counts, then `Kept`.
+The kit shows the counts, then `Kept`.
 
 ### Comparison
 
@@ -257,7 +257,7 @@ Git Bash:
 cm release design-check <tag> --database <database>
 ```
 
-Where the two databases have the same design, the kit prints `<database> at <tag>: the design and delivered databases are the same`. Otherwise it prints the count of differences, then one row for each difference. The last line reads `Evidence:` and the path of the evidence file under `output/evidence`.
+Where the two databases have the same design, the kit shows `<database> at <tag>: the design and delivered databases are the same`. Otherwise it shows the count of differences, then one row for each difference. The last line reads `Evidence:` and the path of the evidence file under `output/evidence`.
 
 `cm release design-check` exits 0 when the two databases have the same design, and 1 when they differ. Both commands exit 2 for each message under Troubleshooting.
 
@@ -275,7 +275,7 @@ The comparison reads each object's kind, table, and name, and a column's type wi
 
 ### Notice To The DBA Group
 
-Once both readings print `Kept`, tell the DBA group that the readings at the tag are kept, so the group applies the next scripts.
+Once both readings show `Kept`, tell the DBA group that the readings at the tag are kept, so the group applies the next scripts.
 
 ## Design Audit
 
@@ -302,7 +302,7 @@ Git Bash:
 cm release design-audit <tag> --database <database>
 ```
 
-The first line reads `<database> from <earlier-tag> to <tag>:`, then the counts, as in `2 changes, 0 not requested, 0 not shown`. Where the release changed the design, a table of the changes follows, then the lists the last table under Result describes, where they have rows. A release that did not change the design prints `0 changes, 0 not requested, 0 not shown` and no table. The last line reads `Evidence:` and the path of the evidence file, `output/evidence/design-audit-<database>-<tag>-` and the time, ending `.json`.
+The first line reads `<database> from <earlier-tag> to <tag>:`, then the counts, as in `2 changes, 0 not requested, 0 not shown`. Where the release changed the design, a table of the changes follows, then the lists the last table under Result describes, where they have rows. A release that did not change the design shows `0 changes, 0 not requested, 0 not shown` and no table. The last line reads `Evidence:` and the path of the evidence file, `output/evidence/design-audit-<database>-<tag>-` and the time, ending `.json`.
 
 ### First Audited Release
 
@@ -339,7 +339,7 @@ Each change not requested and each request not shown is a finding of the release
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `fatal: bad revision '<tag>'`, or `fatal: Not a valid object name <tag>` | The clone lacks the tag | Fetch the tags, and check the tag's name with the lead. See Release Scripts. |
-| `fatal: path '<script>' does not exist in '<tag>'` | The path is not a file at the tag, or the release deleted the file | Type the path as the list printed it. Leave out a file the release deleted |
+| `fatal: path '<script>' does not exist in '<tag>'` | The path is not a file at the tag, or the release deleted the file | Type the path as the list showed it. Leave out a file the release deleted |
 | `Msg 2714`, then `There is already an object named` and the object's name | The script was applied to the database before | Read the Feature's comments for the earlier application, and leave the script out |
 | `Msg 208`, then `Invalid object name` and the object's name | The script changes a table that a script later in name order makes | Apply the script that makes the table, then this one, and have the files renamed through a pull request so that name order is the order they run in |
 | `Login failed for user`, then the login's name | The password is wrong, or `SQLCMDPASSWORD` is not set | Set the variable. See Release Scripts. |
@@ -350,7 +350,7 @@ Each change not requested and each request not shown is a finding of the release
 | `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password. See Password under Design Comparison. |
 | `Cannot reach <design-database> on <design-server>:<sql-port>: no answer within 15 seconds` | The server is down or blocked, or listens on another port | Check the server's name and its port in the section |
 | `Cannot reach <design-database> on <design-server>:<sql-port>:`, then the server's reason, such as `Login failed` | The database is absent, or the login cannot open it | Check the database's name in the section, and have the DBA group give the login access |
-| `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, then read it again. See Design Databases on [CM Database](../Configuration/CM-Database.md). |
+| `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, then read it again. See Design Databases on [CM Tables](../Configuration/CM-Tables.md). |
 | `No designed reading of <database> at <tag>`, or `No delivered reading` | The comparison needs both readings of the tag | Read the side the message names |
 | `Settings file names no designs.<database>.folders` | The section does not name the scripts' folders | Add the `folders` line |
 | `Settings file names no clone for <repository>; add a clone line to its table under code.repositories` | The table of the repository the tag is in has no `clone` line | Add the line, with the folder of that repository's clone. See Code Repositories Section on [Settings File](../Reference/Settings-File.md). |

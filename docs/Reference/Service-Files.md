@@ -22,7 +22,7 @@ Database,K. Osei,server-4,2019,2026-12-01,,High
 | `Depends On` | The services this one needs, with a semicolon between them. Leave it empty for none |
 | `Criticality` | How much you depend on the service, in your words. You can leave it empty |
 
-The kit skips a row with an empty `Service` or `Owner`, and a row whose date is written another way. Where a later row names a service again, the kit skips the later row, also where the first row was skipped for another fault. A sheet with a skipped row is not loaded. The kit prints `Nothing written: correct the skipped rows and load the sheet again`, or on a dry run `A real run would write nothing: correct the skipped rows first`, names the row, and leaves the store as it was.
+The kit skips a row with an empty `Service` or `Owner`, and a row whose date is written another way. Where a later row names a service again, the kit skips the later row, also where the first row was skipped for another fault. A sheet with a skipped row is not loaded. The kit shows `Nothing written: correct the skipped rows and load the sheet again`, or on a dry run `A real run would write nothing: correct the skipped rows first`, names the row, and leaves the store as it was.
 
 ## Dependencies
 

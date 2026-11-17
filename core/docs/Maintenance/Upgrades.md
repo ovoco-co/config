@@ -224,7 +224,7 @@ A branch made before the move keeps the earlier file until it takes the integrat
 
 ### Definition
 
-Do this in `<repository-clone>`. Make a Feature and a branch named by its id. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). Then copy the later definition over the pipeline's file, keeping the file's name. `<pipeline-file>` is that file, such as `azure-pipelines-atc-windows.yml`.
+Do this in `<repository-clone>`. Make a Feature and a branch named by its id. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Then copy the later definition over the pipeline's file, keeping the file's name. `<pipeline-file>` is that file, such as `azure-pipelines-atc-windows.yml`.
 
 PowerShell:
 
@@ -372,7 +372,7 @@ cmdb tables plan
 cmdb tables script
 ```
 
-The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the later model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Database](../Configuration/CM-Database.md). Then check the tables.
+The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the later model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
 
 PowerShell:
 
@@ -386,7 +386,7 @@ Git Bash:
 cmdb tables check
 ```
 
-The check shows the database's name and `ready`. Then check the warehouse's tables against the plan, and create what they lack. See Warehouse Tables on CM Database.
+The check shows the database's name and `ready`. Then check the warehouse's tables against the plan, and create what they lack. See Warehouse Tables on [Warehouse](../Configuration/Warehouse.md).
 
 ## Settings Tag
 
@@ -472,7 +472,7 @@ cm settings check
 
 The check shows a row for each product repository whose `ref:` line names an earlier tag. The `Fault` column reads `Earlier tag`, and the `Detail` column names its tag and the newest, such as `settings-9, newest settings-10`. It can show other faults too. See Settings Audit on [Monitoring](Monitoring.md).
 
-Move each repository the rows name. In `<repository-clone>`, make a Feature and a branch named by its id. See Feature And Branch on [Pipelines](../Configuration/Pipelines.md). Then change the tag on the `ref:` line. `<pipeline-file>` is the file with the `ref:` line, such as `cm-pipeline.yml`.
+Move each repository the rows name. In `<repository-clone>`, make a Feature and a branch named by its id. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Then change the tag on the `ref:` line. `<pipeline-file>` is the file with the `ref:` line, such as `cm-pipeline.yml`.
 
 PowerShell:
 
@@ -663,7 +663,7 @@ Route-Planner moved to the tag the same way, and the builds of both integration 
 | The version, then `is earlier than the pin` | `--kit` names an earlier version than the workspace pins | Go back with Earlier Kit |
 | `cm.lock is in use by another run`, from `cm workspace upgrade` | A command ran in the workspace for 30 seconds or more, such as a load or the scheduled checks | Wait for it to finish, and run the upgrade again |
 | `record.db is format`, then `reads`, the formats, and `Install the cm-kit release that wrote it` | An earlier kit opened a store a later kit upgraded | Run the command in the workspace's pinned kit, or go back with Earlier Kit |
-| `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | See Troubleshooting on [CM Database](../Configuration/CM-Database.md) |
+| `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | See Troubleshooting on [CM Tables](../Configuration/CM-Tables.md) |
 | `CMDB_PASSWORD is not set`, from `cmdb tables script` or `cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal has no password | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md) |
 | `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab` | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Later Additions |
 | `Cannot find path`, naming `steps\atc-windows.yml`, from the copy in Step Template | `$lab` is not set in this terminal, or the additions have no step template | Run the second line of Later Additions again. Where the error stays, the additions predate the step template, and the settings repository has none to change |

@@ -244,7 +244,7 @@ export CMDB_WORKSPACE=<cmdb-workspace-folder>
 cd <workspace-folder>
 ```
 
-The commands print no line, and the terminal is in cm-kit's workspace.
+The commands show no line, and the terminal is in cm-kit's workspace.
 
 ### Tables Check
 
@@ -264,7 +264,7 @@ cmdb tables plan
 cmdb tables check
 ```
 
-`tables plan` shows the database's name with the count of its tables and link tables in `cm`. `tables check` shows the database's name and `ready` once [CM Database](../Configuration/CM-Database.md) has built the tables, and otherwise what the database lacks.
+`tables plan` shows the database's name with the count of its tables and link tables in `cm`. `tables check` shows the database's name and `ready` once [CM Tables](../Configuration/CM-Tables.md) has built the tables, and otherwise what the database lacks.
 
 ## New Terminal
 
@@ -326,7 +326,7 @@ cmdb resume --run
 
 cm-kit shows `Running:` and the command, then what that command shows. Where its next page needs a value from you, or is done on the server's web pages or in a repository, it shows the page and runs no command. CMDB-kit does the same for one `cmdb` command with no placeholder. For a step done in Excel or with Codex, or with a placeholder, it shows `This step is not one cmdb command` with the page and section to do, and exits 2.
 
-The CM tables build and the records load each have a dry run. To see what they would change first, run them from [CM Database](../Configuration/CM-Database.md), not with `--run`.
+The CM tables build and the records load each have a dry run. To see what they would change first, run them from [CM Tables](../Configuration/CM-Tables.md), not with `--run`.
 
 Run both listings again after each page, until the next page is one you are not ready for.
 
@@ -456,7 +456,7 @@ git commit -m "The compliance stage and the ATC step template"
 git push -u origin <id>
 ```
 
-Git shows `* [new branch]` and the branch's name. Bring it in by a pull request a member of the configuration management group approves, then tag the merge. See Settings Tag on [Agent And Pipeline Changes](../Maintenance/Agent-And-Pipeline-Changes.md). Then require the stage of each pipeline that reads the settings repository.
+Git shows `* [new branch]` and the branch's name. Bring it in by a pull request a member of the configuration management group approves, then tag the merge. See Tag under Settings Tag on [Upgrades](../Maintenance/Upgrades.md). Then require the stage of each pipeline that reads the settings repository.
 
 PowerShell:
 
@@ -705,7 +705,7 @@ In Git Bash, in an empty folder, the start with `--user cmdbkit` wrote `user: cm
 
 Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. CMDB-kit shows `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
 
-`cm record status` shows its table, `cmdb tables plan` shows the database's name, and both `resume` commands name a next page or print that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
+`cm record status` shows its table, `cmdb tables plan` shows the database's name, and both `resume` commands name a next page or show that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
 
 Each listing's `Next:` line names the page after the one you did. Once each page is done, cm-kit's last line reads `Each step of the walk is done`, or `Each step of the walk is done, with findings open` where a row reads `findings`, and CMDB-kit's reads `Every step is done`.
 

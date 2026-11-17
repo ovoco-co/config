@@ -32,7 +32,7 @@ Git Bash:
 cm record fields <work-item-type>
 ```
 
-The kit prints a row for each field of the type, with the field's name as a person sees it under `Field` and its reference name under `Reference name`. A type has many fields, so print only the rows that have a word of your field's name. `<text>` is that word, such as `Requirement`.
+The kit shows a row for each field of the type, with the field's name as a person sees it under `Field` and its reference name under `Reference name`. A type has many fields, so show only the rows that have a word of your field's name. `<text>` is that word, such as `Requirement`.
 
 PowerShell:
 
@@ -46,7 +46,7 @@ Git Bash:
 cm record fields <work-item-type> | grep -i <text>
 ```
 
-The kit prints the rows that have the word, whatever its capitals. The field is there when a row has your field's name in the first column. The text beside it in the second column is the value for the `requirement_field` line. A type that prints no such row lacks the field. Where no type has it, ask the project administrator which field your team uses.
+The kit shows the rows that have the word, whatever its capitals. The field is there when a row has your field's name in the first column. The text beside it in the second column is the value for the `requirement_field` line. A type that shows no such row lacks the field. Where no type has it, ask the project administrator which field your team uses.
 
 On a work item, the field's value is the requirements as ATC spells them, divided by commas or semicolons. Capitals make no difference.
 
@@ -70,9 +70,9 @@ Git Bash:
 grep -rhE --include='*implementation*.export.json' '"source_path": ".+"' <evidence-store> | sort -u
 ```
 
-The command prints a line for each source file's path in the stored runs, such as `"source_path": "/project/source_code/View.cs",`. A line ends with a comma, as it does in ATC's file, and Bash prints it with the spaces ATC's file has in front of it. The folder to give is the front part of a path, down to the top folder of the repository. A Windows path has each backslash twice in these lines, and you write it once in the settings file. The kit prints no list of the folder each path fits. The collect's `Source paths not made relative` line counts the paths that fit no folder.
+The command shows a line for each source file's path in the stored runs, such as `"source_path": "/project/source_code/View.cs",`. A line ends with a comma, as it does in ATC's file, and Bash shows it with the spaces ATC's file has in front of it. The folder to give is the front part of a path, down to the top folder of the repository. A Windows path has each backslash twice in these lines, and you write it once in the settings file. The kit shows no list of the folder each path fits. The collect's `Source paths not made relative` line counts the paths that fit no folder.
 
-The command shows the paths of the agents that have a stored run. An agent whose first build is not stored prints no line here. Ask the pipeline engineer for the folder that agent checks the repository out to, and add it to the `sources_folders` line with the others. After that agent's first run is collected, read the `Source paths not made relative` line of the run's block. A count of 0 means the folder fits. Where the count is above 0, list the paths again, correct the line, and read the stored runs again.
+The command shows the paths of the agents that have a stored run. An agent whose first build is not stored shows no line here. Ask the pipeline engineer for the folder that agent checks the repository out to, and add it to the `sources_folders` line with the others. After that agent's first run is collected, read the `Source paths not made relative` line of the run's block. A count of 0 means the folder fits. Where the count is above 0, list the paths again, correct the line, and read the stored runs again.
 
 ### Specifications
 
@@ -124,7 +124,7 @@ Git Bash:
 cat settings.toml
 ```
 
-The command prints the file. Where a line in square brackets comes after the `[atc]` line, use the editor, since lines added at the end would join that later section. Otherwise add the lines, with your own values in place of the ones in angle brackets.
+The command shows the file. Where a line in square brackets comes after the `[atc]` line, use the editor, since lines added at the end would join that later section. Otherwise add the lines, with your own values in place of the ones in angle brackets.
 
 PowerShell:
 
@@ -152,7 +152,7 @@ sources_folders = ["<sources-folder>"]
 EOF
 ```
 
-The command prints no line, and the file ends with the lines of the block. The empty first line of the block starts the added lines on a line of their own where the file's last line has no line end. In PowerShell the line `'@` has to start at the left edge, with no space before it.
+The command shows no line, and the file ends with the lines of the block. The empty first line of the block starts the added lines on a line of their own where the file's last line has no line end. In PowerShell the line `'@` has to start at the left edge, with no space before it.
 
 In Windows PowerShell use `Add-Content -Encoding UTF8` and not `>>` or `Out-File -Append`. Those two add the lines in another encoding, and the kit then refuses the file as not valid TOML.
 
@@ -198,7 +198,7 @@ Git Bash:
 cm record load tags
 ```
 
-The kit prints a load report after each. The work item load reads the requirement field with the work items. Its `Read` line then ends with `work_item_field` and the count of field values the server returned, and its `New` line ends with the count of those values the store lacked. A `work_item_field` count of 0 on the `Read` line means no work item has the field filled in, or the `requirement_field` line names another field. Record Store on [Records](Records.md) gives these loads and the collect as one sequence under Record Update.
+The kit shows a load report after each. The work item load reads the requirement field with the work items. Its `Read` line then ends with `work_item_field` and the count of field values the server returned, and its `New` line ends with the count of those values the store lacked. A `work_item_field` count of 0 on the `Read` line means no work item has the field filled in, or the `requirement_field` line names another field. Record Store on [Records](Records.md) gives these loads and the collect as one sequence under Record Update.
 
 ### ATC Runs
 
@@ -216,7 +216,7 @@ Git Bash:
 cm pipeline collect
 ```
 
-For each run it loads, the kit prints a block that starts `Evidence of`, then the run's folder. The `Written` line counts the rows of each kind. Look at these lines of the block for the release's build.
+For each run it loads, the kit shows a block that starts `Evidence of`, then the run's folder. The `Written` line counts the rows of each kind. Look at these lines of the block for the release's build.
 
 | Line | Reading |
 | --- | --- |
@@ -278,7 +278,7 @@ Git Bash:
 cm status test-trace <tag>
 ```
 
-The kit prints its tables, each with its file. The first gives each requirement its state, `verified`, `failing`, or `unverified`, with a row for each of its tests. It lists each requirement the release's build has, whether or not a change of the release names it. [Reports](../Reference/Reports.md) explains the columns under Test Trace, with the values ATC writes in them, such as `HLR` and `RBUT`.
+The kit shows its tables, each with its file. The first gives each requirement its state, `verified`, `failing`, or `unverified`, with a row for each of its tests. It lists each requirement the release's build has, whether or not a change of the release names it. [Reports](../Reference/Reports.md) explains the columns under Test Trace, with the values ATC writes in them, such as `HLR` and `RBUT`.
 
 A build whose run reads `passed` in the run list can have requirements that read `failing` or `unverified` here. ATC Runs on [Change Control](Change-Control.md) explains why under Run Result.
 
@@ -334,7 +334,7 @@ Git Bash:
 cm status parents <tag>
 ```
 
-The second line starts with the tag and names the run the report read, which is the run of the release's build. The kit prints a table for each specification, then the requirements that lack a parent paragraph, then the parents that name no listed specification. Each table has its file, and the file's name has the tag in it.
+The second line starts with the tag and names the run the report read, which is the run of the release's build. The kit shows a table for each specification, then the requirements that lack a parent paragraph, then the parents that name no listed specification. Each table has its file, and the file's name has the tag in it.
 
 The last table has a row for each parent that fits no prefix in the settings file, with its requirement. The `Parent is a requirement` column reads `yes` where the parent is another requirement of the same build. Such a requirement traces up to a requirement, and it belongs on no specification's table. A blank there means the parent is written with a prefix the settings file lacks, or names a requirement the build does not have.
 
@@ -370,7 +370,7 @@ Git Bash:
 cm status requirement-changes <tag>
 ```
 
-The load prints its report, with `commit_scan` and `commit_file` on its `New` line. The second line of the check starts with the tag and counts the requirement files the release changed, the files changed under no change request, the change requests the release installs, and those not in the run. The kit prints the table `Requirement Files Changed`, then the table `Change Requests Of The Release`, each with its file. [Reports](../Reference/Reports.md) explains the columns under Requirement Changes.
+The load shows its report, with `commit_scan` and `commit_file` on its `New` line. The second line of the check starts with the tag and counts the requirement files the release changed, the files changed under no change request, the change requests the release installs, and those not in the run. The kit shows the table `Requirement Files Changed`, then the table `Change Requests Of The Release`, each with its file. [Reports](../Reference/Reports.md) explains the columns under Requirement Changes.
 
 The command exits 1 while a file reads `no change request` or a change request reads `not in the run`. Requirement Change Rows says who gets each row.
 
@@ -386,7 +386,7 @@ A specification's table in the parents report reads `(no rows)` when no parent i
 | Each row reads `yes` under `Parent is a requirement` | Each parent is another requirement, and none fits a prefix you gave | Ask the requirements developer whether such a parent, as `spec110-3-2-1` at level `SYSTEM`, is a paragraph of the specification. Where it is, add its prefix to the specification's line, and the parent moves to the specification's table. Otherwise leave the prefixes as they are |
 | `(no rows)` | Each parent the build names fits a prefix of another specification, or no requirement names a parent | Leave the prefixes as they are, and ask the requirements developer the same question |
 
-After a change to the `atc.specifications` section, read the stored runs again with `cm pipeline collect --reload`, as the steps show, then print the parents report again.
+After a change to the `atc.specifications` section, read the stored runs again with `cm pipeline collect --reload`, as the steps show, then show the parents report again.
 
 The count of rows in the last table is the figure on the line `Parents that name no listed specification` in the collect's block for the same run.
 
@@ -407,7 +407,7 @@ A derived requirement stays in the table with `states no parent`, since the kit 
 
 ### Matrix Lists
 
-The traceability matrix exits 1 while a list under it has a row. A row of `Requirements With No Test Case` or of `Changes That Name No Requirement` goes to the developer who did the change in the row's `Change` column. That developer wrote the change's requirements and tests in the repository. See ATC Files For A Change on [ATC Files](ATC-Files.md). Send the list's file, and print the matrix again after the work is done.
+The traceability matrix exits 1 while a list under it has a row. A row of `Requirements With No Test Case` or of `Changes That Name No Requirement` goes to the developer who did the change in the row's `Change` column. That developer wrote the change's requirements and tests in the repository. See ATC Files For A Change on [ATC Files](ATC-Files.md). Send the list's file, and show the matrix again after the work is done.
 
 | List | Cause of a row | What the developer does | The row leaves when |
 | --- | --- | --- | --- |
@@ -509,6 +509,6 @@ The record's `implementation_file` reads `RangeRingView.cs`, and its `missing_fu
 | `is not valid TOML: Cannot declare`, then `atc` and `twice` | The file has the `[atc]` line twice | Open the file, move the lines under the second `[atc]` line up under the first, and delete the second `[atc]` line |
 | The collect's `Source paths not made relative` line stays above 0 after a reload | A path ATC wrote fits no folder on the `sources_folders` line. A folder is written with other capitals than ATC wrote, or an agent's folder is missing from the list | List the paths as ATC wrote them, and correct the line. Then reload |
 | `Settings file atc.sources_folders has to be a list in square brackets`, or the same for a line of `atc.specifications` | The line has one value with no brackets | Write the value in square brackets |
-| `Settings file has no line`, then another section's name and `requirement_field`, or `Settings file manual.sources_folders has to be text in quotation marks`, or the same for another section's name | The lines were added at the end of a file whose last section is not `[atc]`, so they joined that section, which prints one message or the other | Open the file in a text editor and move the `requirement_field` and `sources_folders` lines up under the `evidence_store` line |
+| `Settings file has no line`, then another section's name and `requirement_field`, or `Settings file manual.sources_folders has to be text in quotation marks`, or the same for another section's name | The lines were added at the end of a file whose last section is not `[atc]`, so they joined that section, which shows one message or the other | Open the file in a text editor and move the `requirement_field` and `sources_folders` lines up under the `evidence_store` line |
 | `is not valid TOML: Cannot overwrite a value`, then a line number | The `atc` section has the `requirement_field` line or the `sources_folders` line twice, since the block's line was added under a section that had it | Open the file in a text editor and delete the added copy of the line |
 | `is not valid TOML: Invalid statement`, then a line number at the end of the file | The lines were added with `>>` or `Out-File -Append` in Windows PowerShell, which write them in another encoding | Open the file in a text editor, delete what was added at its end, and save the file as UTF-8. Then add the lines with the command of this page |

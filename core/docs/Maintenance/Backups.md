@@ -1,6 +1,6 @@
-# Backups And Restores
+# Backups
 
-Copy the system's records to a safe place, and put a copy back when a record is lost or damaged. The CM database has CMDB-kit's records and, in the schema `wh`, the warehouse, so a backup of the database covers both. cm-kit's store, `record.db`, has the decisions recorded with a command, which no load makes again, and the workspace's evidence files and transfer manifests are written once. The configuration management lead does this on a schedule, after each transfer request and each receipt, and before each CMDB-kit amend, which refuses until the database has a full backup since its last write.
+Copy the system's records to a safe place. The CM database has CMDB-kit's records and, in the schema `wh`, the warehouse, so a backup of the database covers both. cm-kit's store, `record.db`, has the decisions recorded with a command, which no load makes again, and the workspace's evidence files and transfer manifests are written once. The configuration management lead does this on a schedule, after each transfer request and each receipt, and before each CMDB-kit amend, which refuses until the database has a full backup since its last write. After this page, a checked copy of each record is in a backup folder, ready for [Restores](Restores.md).
 
 ## Before You Begin
 
@@ -27,7 +27,7 @@ Git Bash:
 cmdb backup
 ```
 
-The command prints the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of CMDB-kit's settings file names, or the server's default backup folder. Keep the printed path and the time with your records, since your computer may not read that folder.
+The command shows the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of CMDB-kit's settings file names, or the server's default backup folder. Keep the path it shows and the time with your records, since your computer may not read that folder.
 
 ### Alpha
 
@@ -53,7 +53,7 @@ Git Bash:
 mkdir -p <backup-folder>/output
 ```
 
-PowerShell prints the folder it made, and Bash prints no line.
+PowerShell shows the folder it made, and Bash shows no line.
 
 ### Store And Settings File
 
@@ -71,7 +71,7 @@ Git Bash:
 cp <workspace-folder>/record.db <workspace-folder>/settings.toml <backup-folder>
 ```
 
-The command prints no line, and the backup folder has both files.
+The command shows no line, and the backup folder has both files.
 
 ### Evidence Files And Transfer Manifests
 
@@ -89,11 +89,11 @@ Git Bash:
 for f in evidence transfers; do if [ -d <workspace-folder>/output/$f ]; then cp -r <workspace-folder>/output/$f <backup-folder>/output; fi; done
 ```
 
-The command prints no line.
+The command shows no line.
 
 ### Report Files
 
-A load's report file describes one load and is written once. A CSV report can be made again by its command, but with another time in its name and in its `As of` column. Where a report was filed with an audit or a release, keep it with that audit's records. To keep the others as they were printed, copy the folder.
+A load's report file describes one load and is written once. A CSV report can be made again by its command, but with another time in its name and in its `As of` column. Where a report was filed with an audit or a release, keep it with that audit's records. To keep the others as they were shown, copy the folder.
 
 PowerShell:
 
@@ -107,7 +107,7 @@ Git Bash:
 if [ -d <workspace-folder>/output/reports ]; then cp -r <workspace-folder>/output/reports <backup-folder>/output; fi
 ```
 
-The command prints no line.
+The command shows no line.
 
 ### ATC Evidence Store
 
@@ -157,7 +157,7 @@ The `--workspace` option names the folder a command reads, and it comes before t
 
 ### File Copies
 
-Compare each file under `evidence` and `transfers` in the workspace with the backup's, by its SHA-256 hash. A hash is a short text worked out from a file's contents, and files with the same hash have the same contents. In PowerShell the first line makes a short command, `$list`, which prints the hash and the name of each file under the two folders of the folder you give it.
+Compare each file under `evidence` and `transfers` in the workspace with the backup's, by its SHA-256 hash. A hash is a short text worked out from a file's contents, and files with the same hash have the same contents. In PowerShell the first line makes a short command, `$list`, which shows the hash and the name of each file under the two folders of the folder you give it.
 
 PowerShell:
 
@@ -224,132 +224,6 @@ The kit shows one row for a run, and the copy is good when each row reads `intac
 
 The check covers the runs the copied `record.db` has. A run that ATC stored after your last `cm pipeline collect` is in the copy and is not checked, so run `cm pipeline collect` before the backup.
 
-## Restore
-
-Put a backup's copy back where a record is lost or damaged. A restore needs the backup folder, `<backup-folder>`, with `record.db`, `settings.toml`, its `output` folder, and `atc-evidence-store` where the domain runs ATC. The configuration management lead does this, with the DBA group for the CM database, when a record is lost, and on a copy to prove the backups, on the schedule your site sets for restore tests. Stop each kit command in the workspaces first.
-
-### CM Database
-
-Before CMDB-kit's cutover is recorded, the data files in CMDB-kit's workspace are the master record, so build the database again from them, and no restore is needed. See Database on [Rehearsals](Rehearsals.md). After the cutover the database is the master record. The DBA group restores it from the backup file `cmdb backup` printed, or from their own backup, in SQL Server Management Studio. The warehouse is in the same database, in the schema `wh`, so the restore takes the warehouse back to the backup's day too. Load the warehouse again after it, where the record exports since the backup are at hand. See [Warehouse Rebuild](Warehouse-Rebuild.md), from the load of the dimensions.
-
-### cm-kit Store
-
-Put the store and the files written once back over the workspace they came from. Copy `record.db`, then the backup's `output` folder into the workspace's.
-
-PowerShell:
-
-```powershell
-Copy-Item -Force <backup-folder>\record.db <workspace-folder>
-New-Item -ItemType Directory -Force <workspace-folder>\output | Out-Null; Copy-Item -Recurse -Force <backup-folder>\output\* <workspace-folder>\output
-```
-
-Git Bash:
-
-```bash
-cp <backup-folder>/record.db <workspace-folder>
-mkdir -p <workspace-folder>/output && cp -r <backup-folder>/output/. <workspace-folder>/output
-```
-
-The commands print no line. Where the workspace's `settings.toml` was lost too, copy the backup's `settings.toml` the same way as `record.db`.
-
-The kit also copies the store into the workspace's `backups` folder before `cm workspace upgrade` changes it, and before a command adds tables or columns or runs a migration. Each copy is a folder named for its time, such as `backups\20261116-093005`, with `record.db`, the settings files, and `workspace.toml`. To put the workspace back as it was before an upgrade, copy that folder's `record.db` and `workspace.toml` the same way. See Earlier Kit on [Upgrades](Upgrades.md).
-
-### ATC Evidence Store
-
-Where ATC's evidence store was lost too, copy the backup's `atc-evidence-store` folder back to the path the `evidence_store` line of the settings file names.
-
-PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force <evidence-store> | Out-Null; Copy-Item -Recurse -Force <backup-folder>\atc-evidence-store\* <evidence-store>
-```
-
-Git Bash:
-
-```bash
-mkdir -p <evidence-store> && cp -r <backup-folder>/atc-evidence-store/. <evidence-store>
-```
-
-The command prints no line.
-
-### Another Folder
-
-Where the first workspace is gone, or its disk is not to be written over, put the copy in a new folder, `<restore-folder>`. Make it with its `output` folder, and copy the store, the settings file, and the `output` folder into it.
-
-PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force <restore-folder>\output
-Copy-Item <backup-folder>\record.db, <backup-folder>\settings.toml <restore-folder>
-Copy-Item -Recurse -Force <backup-folder>\output\* <restore-folder>\output
-```
-
-Git Bash:
-
-```bash
-mkdir -p <restore-folder>/output
-cp <backup-folder>/record.db <backup-folder>/settings.toml <restore-folder>
-cp -r <backup-folder>/output/. <restore-folder>/output
-```
-
-PowerShell shows the folder it made, and the other commands show no line. The backup has no `inputs` folder and none of your sheets, so copy them from where you keep your controlled files. A backup made without the settings file lacks it, so take the file from where you keep your controlled files, and put it in the new folder beside `record.db`.
-
-Where the domain runs ATC, decide where ATC's evidence store goes. The `evidence_store` line of the copied `settings.toml` still names the path the first folder used.
-
-| The path on the `evidence_store` line | What to do |
-| --- | --- |
-| A full path that this computer can open, with the runs in it | Leave the line and copy no store. The new folder reads the runs where they are |
-| A full path that is gone, that this computer cannot open, or that is not to be written over | Copy the backup's store into the new folder and change the line, with the commands below |
-| A path with no drive, such as `atc-evidence` | The same. The kit reads such a path from the new folder, which has no store in it yet |
-
-Copy the store into a folder named `atc-evidence` in the new folder, and make the line read `evidence_store = "atc-evidence"`.
-
-PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force <restore-folder>\atc-evidence | Out-Null; Copy-Item -Recurse -Force <backup-folder>\atc-evidence-store\* <restore-folder>\atc-evidence
-(Get-Content -Encoding UTF8 <restore-folder>\settings.toml) -replace '^evidence_store = .*$', 'evidence_store = "atc-evidence"' | Set-Content -Encoding UTF8 <restore-folder>\settings.toml
-```
-
-Git Bash:
-
-```bash
-mkdir -p <restore-folder>/atc-evidence && cp -r <backup-folder>/atc-evidence-store/. <restore-folder>/atc-evidence
-sed -i 's|^evidence_store = .*$|evidence_store = "atc-evidence"|' <restore-folder>/settings.toml
-```
-
-The commands print no line. Tell the pipeline engineer where the store is, so the builds' store step writes there. The new folder takes the place of the first, since a network has one store. Point the people who run commands, the scheduled task of [Scheduled Checks](../Configuration/Scheduled-Checks.md), and the `CM_WORKSPACE` variable at it, and run no command in the first folder from here on.
-
-## Restore Check
-
-### Store Check
-
-Read the store you put back, check the ATC runs, and run one load, with the token set. A load that runs to its report shows the folder reads its settings file, reaches the server, and writes its store. Use `<restore-folder>` in place of `<workspace-folder>` after a restore to another folder. The `--workspace` option comes before the `CM_WORKSPACE` variable where your terminal still has that set to the first folder.
-
-PowerShell:
-
-```powershell
-cm --workspace <workspace-folder> record status
-cm --workspace <workspace-folder> pipeline runs --verify
-cm --workspace <workspace-folder> record load work-items
-```
-
-Git Bash:
-
-```bash
-cm --workspace <workspace-folder> record status
-cm --workspace <workspace-folder> pipeline runs --verify
-cm --workspace <workspace-folder> record load work-items
-```
-
-The kit prints the row counts of the store you put back, a row for each run with `intact` in the `Evidence` column, and the load report. Its `New` line counts the work items and states the server has and the store you put back lacks.
-
-### Loads After A Restore
-
-Run the loads and load your sheets, so the store has what changed since the copy. A decision recorded with a command after the copy was made is gone, and the person who made it records it again. The control day and the accepted commits are in the decisions file on the integration branch, so check them against it with `cm governance control` and `cm governance settled`.
-
-The kit numbers a transfer and a receipt by counting the ones the store has. After an older store is put back, the next one gets a number given out before the loss. Where the store is older than a manifest under `output/transfers`, the next transfer request stops, and its message names the manifest that is there already. Restore a later copy, or move that manifest away once you are sure of what it is. Copy the store after each transfer request and receipt, so the store you put back has them all.
-
 ## Examples
 
 On the development computer, the system's two cm-kit workspaces were backed up in Windows PowerShell. They were `C:\cm\projects\cm-workspace` and `C:\cm\projects\proto-workspace`. The backup folder of the day was `C:\cm\backups\2026-11-14`, with a folder for each workspace in it. Both workspaces name the same evidence store, `C:\cm\evidence`, so one copy of it went into `C:\cm\backups\2026-11-14\atc-evidence-store`.
@@ -360,7 +234,7 @@ On the development computer, the system's two cm-kit workspaces were backed up i
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T155847.bak, verified
 ```
 
-Each workspace had an `evidence` folder and a `reports` folder, and neither had a `transfers` folder. So the file comparison compared the evidence files alone. The store comparison and the file comparison printed no line for either workspace.
+Each workspace had an `evidence` folder and a `reports` folder, and neither had a `transfers` folder. So the file comparison compared the evidence files alone. The store comparison and the file comparison showed no line for either workspace.
 
 For the ATC check, the check folder of each workspace was a folder in the backup folder, such as `C:\cm\backups\2026-11-14\check-cm-workspace`. Its `settings.toml` named the copied store.
 
@@ -392,7 +266,7 @@ The second workspace's comparison showed no line.
 
 Later the same day the system's second workspace, `C:\cm\projects\proto-workspace`, was backed up, put back, and checked again. Git Bash ran the Bash blocks, and Windows PowerShell ran the restores a second time. The backup folder was `C:\cm\backups\2026-11-14-121\proto-workspace`.
 
-`cm pipeline collect` ran first and found no new run. The copies printed no line, and each exited 0. The store comparison and the file comparison printed no line. The check folder's `settings.toml` named the copied store, and `pipeline runs --verify` exited 0 with each of 55 runs `intact`.
+`cm pipeline collect` ran first and found no new run. The copies showed no line, and each exited 0. The store comparison and the file comparison showed no line. The check folder's `settings.toml` named the copied store, and `pipeline runs --verify` exited 0 with each of 55 runs `intact`.
 
 ```text
 evidence_store = "C:/cm/backups/2026-11-14-121/proto-workspace/atc-evidence-store"
@@ -401,33 +275,17 @@ Stored at             Repository  Build  Branch               Commit    Result  
 2026-11-14T16:50:39Z  Proto       2108   DevMaster            0b5f9314  passed  6.13.0+local.2  30     intact
 ```
 
-`cmdb backup`, run in Git Bash in CMDB-kit's workspace, printed the same line as in PowerShell.
+`cmdb backup`, run in Git Bash in CMDB-kit's workspace, showed the same line as in PowerShell.
 
 ```text
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T210225.bak, verified
 ```
 
-The restore of cm-kit Store and of ATC Evidence Store put the copy back over the workspace and over `C:\cm\evidence`, first in PowerShell and then in Git Bash. Each command printed no line. Restore Check then read 226 work items, each of 55 runs `intact`, and a load that found the work items added on the server since the copy's last load.
-
-```text
-Load work-items, 2026-11-14T21:02:49Z to 2026-11-14T21:02:50Z
-Read: Epic 2, Feature 23, User Story 13, Bug 3, Issue 1, iteration 10, work_item_field 10
-New: work_item 7, work_item_state 2, iteration 0, work_item_field 0
-Parents absent from the store: none
-Absent from the server: none
-```
-
-For Another Folder, the workspace folder was moved out of the way, as a lost workspace would be, and the backup was put into a new folder at the same path. This ran in PowerShell, then again in Git Bash. The store went into the new folder's `atc-evidence`, and the settings file's line read `evidence_store = "atc-evidence"`. Restore Check gave the same counts, the same 55 runs `intact`, and the same `New` line. `cm governance control` read the control day as 2026-10-12, and `cm governance settled` printed `No acceptance on DevMaster`.
-
-The new folder lacked the `inputs` and `svd` folders and the workspace's notes, which the backup does not copy. They were moved back from the first folder. The two load reports of the earlier restore checks were in the first folder alone, since a restore to another folder does not have them. They were moved back too. The `evidence_store` line was set back to `C:/cm/evidence`, and the new folder's `atc-evidence` copy and the check folder were deleted.
-
 ## Check
 
-`cmdb backup` printed `verified`, or the DBA group gave the time of their backup. The store comparison and the file comparison print no line, and the ATC check reads each run `intact`.
+`cmdb backup` showed `verified`, or the DBA group gave the time of their backup. The store comparison and the file comparison show no line, and the ATC check reads each run `intact`.
 
 Keep your sheets where you keep your controlled files, since the kit does not write them. Copy a delivery bundle that has been given to a receiver, since a bundle built again takes the place of the first on record.
-
-`cm record status` prints the row counts, each ATC run reads `intact`, and a load runs to its report. After the loads, the branch list reads as it did before the loss, apart from the decisions recorded again.
 
 ## Troubleshooting
 
@@ -440,6 +298,3 @@ Keep your sheets where you keep your controlled files, since the kit does not wr
 | `No folder:`, then a path that ends `atc-evidence-store` | The check folder's `evidence_store` line names a folder that is not there | Correct the path, or copy the evidence store to the backup |
 | `is not valid TOML: Unescaped`, then a backslash | The `evidence_store` path has backslashes inside double quotation marks | Write the path with forward slashes |
 | `record.db is not a record store` | The copy was cut short | Copy the file again from the backup |
-| A manifest's path, then `is there already` | The store was put back from a copy older than that manifest | Restore a later copy of the store, or move the manifest away |
-| `No folder:`, then the path of the first evidence store | The new folder's `evidence_store` line still names the first store, which this computer cannot open | Copy the backup's store into the new folder and change the line. See Restore. |
-| `No settings file:`, then the new folder's path | The backup was made without `settings.toml` | Copy it from the backup, or from where you keep your controlled files |

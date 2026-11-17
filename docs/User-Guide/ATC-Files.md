@@ -65,9 +65,9 @@ Git Bash:
 atc-lab -c atc_config.yaml -p 1 adapt -t requirements
 ```
 
-ATC prints a line for each folder and file it reads. The command exits 0, and near the end of its output is the line `All requirements were validated successfully!`. ATC prints that line once for each entry under `adaption`, `requirements` in `atc_config.yaml`. A repository with an entry for its high level requirements and an entry for its low level requirements prints it twice. Where the command prints a line with `ERROR`, it exits 1. Correct what the line names and run the command again.
+ATC shows a line for each folder and file it reads. The command exits 0, and near the end of its output is the line `All requirements were validated successfully!`. ATC shows that line once for each entry under `adaption`, `requirements` in `atc_config.yaml`. A repository with an entry for its high level requirements and an entry for its low level requirements shows it twice. Where the command shows a line with `ERROR`, it exits 1. Correct what the line names and run the command again.
 
-Near the top of its output, ATC prints a line with `Branch:` and a name, as in `Branch: main`. ATC does not read that name from Git. It prints the `branch` line under `command_data` in `atc_config.yaml`, and `main` where the file has no such line. So this check and the later checks on this page can print `Branch: main` while you are on another branch. Each check reads the files in your folder whichever name it prints. Refused Commit Or Failed Run says more under Build Checks.
+Near the top of its output, ATC shows a line with `Branch:` and a name, as in `Branch: main`. ATC does not read that name from Git. It shows the `branch` line under `command_data` in `atc_config.yaml`, and `main` where the file has no such line. So this check and the later checks on this page can show `Branch: main` while you are on another branch. Each check reads the files in your folder whichever name it shows. Refused Commit Or Failed Run says more under Build Checks.
 
 Once the check passes, write the identifier in the change's requirement field, with the change's requirement before it. See Requirement Field.
 
@@ -301,9 +301,9 @@ validate source code traces..............................................Passed
  create mode 100644 tests/RouteFilterTests.cs
 ```
 
-The brackets have your branch's name and the first characters of the commit's id. Git prints a `create mode` line for each file the commit adds, so a commit with `.pre-commit-config.yaml` in it has a line for that file too, and a higher count of files.
+The brackets have your branch's name and the first characters of the commit's id. Git shows a `create mode` line for each file the commit adds, so a commit with `.pre-commit-config.yaml` in it has a line for that file too, and a higher count of files.
 
-Where a check prints `Failed`, Git makes no commit. Refused Commit Or Failed Run shows how to find the message, and the tables under Troubleshooting list each message with its fix.
+Where a check shows `Failed`, Git makes no commit. Refused Commit Or Failed Run shows how to find the message, and the tables under Troubleshooting list each message with its fix.
 
 ### Trace Lists
 
@@ -321,9 +321,9 @@ Git Bash:
 atc-lab -c atc_config.yaml -i local --pipeline_id 1 metrics -t trace_metrics
 ```
 
-The command prints a line for each folder and file it reads, and ends with exit code 0. Among its lines are some marked `WARNING` that start `There appear to be no plugins configured for`, each with the name of a type of artifact, and each with the line `No plugin instances are configured.` under it. They are normal. Each one names a type of file that `atc_config.yaml` has no entry for, and ATC goes on past it.
+The command shows a line for each folder and file it reads, and ends with exit code 0. Among its lines are some marked `WARNING` that start `There appear to be no plugins configured for`, each with the name of a type of artifact, and each with the line `No plugin instances are configured.` under it. They are normal. Each one names a type of file that `atc_config.yaml` has no entry for, and ATC goes on past it.
 
-Then print the requirements with the code that implements them.
+Then show the requirements with the code that implements them.
 
 PowerShell:
 
@@ -340,7 +340,7 @@ for f in glob.glob('atc_output/*/local/exports/atc/TRACE_METRICS/*-implementatio
         print(r['requirement_id'], r['status'], r['source_function'], r['source_start_line'])"
 ```
 
-Your low level requirement reads `POPULATED`, with the function your trace comment is in. PowerShell prints a table, and Bash prints the same values with spaces between them.
+Your low level requirement reads `POPULATED`, with the function your trace comment is in. PowerShell shows a table, and Bash shows the same values with spaces between them.
 
 ```text
 requirement_id status      source_function source_start_line
@@ -359,7 +359,7 @@ The list has a row for each requirement in the repository, so it has rows for ot
 | Your low level requirement reads `UNPOPULATED` | No trace comment names it. Correct the identifier in your start comment and your end comment |
 | A `POPULATED` row's function is the name of a call or a constructor inside the block | `function_regex` matched that line. See Function Name on [Trace Comments](../Reference/Trace-Comments.md). Where the trace is yours, move the call out of the block or close the block above it. Where it is another change's, leave the row and tell the team lead |
 
-Then print the requirements with their tests.
+Then show the requirements with their tests.
 
 PowerShell:
 
@@ -479,7 +479,7 @@ This section needs the following.
 
 ### Failed Check
 
-Find the check that failed. Git prints one line for each check, and `Failed` on the one that stopped the commit. The lines under it are that check's output.
+Find the check that failed. Git shows one line for each check, and `Failed` on the one that stopped the commit. The lines under it are that check's output.
 
 ```text
 [WARNING] Unstaged files detected.
@@ -502,9 +502,9 @@ validate source code traces..............................................Passed
 [INFO] Restored changes from .cache/pre-commit/patch1791884751-26755.
 ```
 
-The lines that start with `[WARNING]` and `[INFO]` are from `pre-commit`, and they show only where your folder has changes you did not stage. `pre-commit` sets those changes aside in the file it names while the checks run, and puts them back after. They report no fault. The file is in the folder `.cache/pre-commit` in your home folder, and `pre-commit` prints its whole path.
+The lines that start with `[WARNING]` and `[INFO]` are from `pre-commit`, and they show only where your folder has changes you did not stage. `pre-commit` sets those changes aside in the file it names while the checks run, and puts them back after. They report no fault. The file is in the folder `.cache/pre-commit` in your home folder, and `pre-commit` shows its whole path.
 
-ATC prints the date and the time before each of its lines, and the whole path of a file. The example leaves both out. The lines marked `DEBUG` report no fault, and neither do the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
+ATC shows the date and the time before each of its lines, and the whole path of a file. The example leaves both out. The lines marked `DEBUG` report no fault, and neither do the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
 
 ATC's lines use the word plugin. A plugin is the part of ATC that reads one format of file, such as the requirement files, and `atc_config.yaml` lists the plugins your repository uses. The `CRITICAL` line of the example says that one of them found a fault in a file.
 
@@ -539,7 +539,7 @@ Git Bash:
 git grep -n "RequirementSourceStart CR1001-LLR-1"
 ```
 
-Git prints the file, the line's number, and the line, as in `source_code/RouteFilter.cs:7:`, then the comment. Search for `RequirementSourceEnd` the same way for a message that reads `not found for closing statement`.
+Git shows the file, the line's number, and the line, as in `source_code/RouteFilter.cs:7:`, then the comment. Search for `RequirementSourceEnd` the same way for a message that reads `not found for closing statement`.
 
 ### Checks Again
 
@@ -557,7 +557,7 @@ Git Bash:
 pre-commit run --all-files
 ```
 
-It prints the same lines a commit prints, and exits 1 while a check fails. When each line ends in `Passed`, it exits 0.
+It shows the same lines a commit shows, and exits 1 while a check fails. When each line ends in `Passed`, it exits 0.
 
 ### One Check Alone
 
@@ -575,7 +575,7 @@ Git Bash:
 pre-commit run atc-validate-requirements --all-files
 ```
 
-It prints the line of that check alone, with its output where it fails.
+It shows the line of that check alone, with its output where it fails.
 
 ### Second Commit
 
@@ -595,9 +595,9 @@ git add low_level_requirements
 git commit -m "CR1001: drop a route above the selected threat level"
 ```
 
-Each check prints `Passed`, and Git records the commit.
+Each check shows `Passed`, and Git records the commit.
 
-Where your correction returns the file to what the last commit has, Git has no change left to record. The checks print `Passed`, then Git prints `nothing to commit, working tree clean` and exits 1. Your branch is as it was before the refused commit, and the task is done.
+Where your correction returns the file to what the last commit has, Git has no change left to record. The checks show `Passed`, then Git shows `nothing to commit, working tree clean` and exits 1. Your branch is as it was before the refused commit, and the task is done.
 
 ### Build Checks
 
@@ -625,9 +625,9 @@ Git Bash:
 export PYTHONPATH=$PWD
 ```
 
-The command prints no line, and the setting lasts as long as the terminal window.
+The command shows no line, and the setting lasts as long as the terminal window.
 
-The build runs `validate` in the step named `Validate the configuration`. A good log of that step ends with `Issues to address: 0`. In PowerShell, set `PYTHONUTF8` first. ATC prints a check mark in its summary, and without the variable Windows PowerShell cannot write the mark to a pipe or a file. The table under Stops Before ATC Starts has the message.
+The build runs `validate` in the step named `Validate the configuration`. A good log of that step ends with `Issues to address: 0`. In PowerShell, set `PYTHONUTF8` first. ATC shows a check mark in its summary, and without the variable Windows PowerShell cannot write the mark to a pipe or a file. The table under Stops Before ATC Starts has the message.
 
 PowerShell:
 
@@ -642,7 +642,7 @@ Git Bash:
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 validate
 ```
 
-It prints a summary with a check mark beside each quality gate and each plugin, ends with these lines, and exits 0. The count is of the plugins your file has.
+It shows a summary with a check mark beside each quality gate and each plugin, ends with these lines, and exits 0. The count is of the plugins your file has.
 
 ```text
   Issues to address: 0
@@ -650,7 +650,7 @@ It prints a summary with a check mark beside each quality gate and each plugin, 
 ============================================================
 ```
 
-The build then runs `pre_build`. A fault in a file stops it there, and the step's log has the same `ERROR` lines a refused commit prints, then these.
+The build then runs `pre_build`. A fault in a file stops it there, and the step's log has the same `ERROR` lines a refused commit shows, then these.
 
 ```text
 ERROR: System exit called while adapting artifact type REQUIREMENTS. 1
@@ -673,7 +673,7 @@ atc-lab -c atc_config.yaml -b <branch> -i local -p 1 pre_build
 
 It exits 1 while the fault is there, and 0 once the files are right. Correct the file, commit, and push. The push starts the build again.
 
-Near the top of its output, ATC prints a line with `Branch:` and a name. ATC does not read that name from Git. It prints the name after `-b`. Without `-b` it prints the `branch` line under `command_data` in `atc_config.yaml`, and where the file has no such line it prints `main`. So a command without `-b` can print `Branch: main` while you are on another branch. ATC writes the name into the files of the run, and the checks read the files in your folder whichever name it prints.
+Near the top of its output, ATC shows a line with `Branch:` and a name. ATC does not read that name from Git. It shows the name after `-b`. Without `-b` it shows the `branch` line under `command_data` in `atc_config.yaml`, and where the file has no such line it shows `main`. So a command without `-b` can show `Branch: main` while you are on another branch. ATC writes the name into the files of the run, and the checks read the files in your folder whichever name it shows.
 
 A build can also stop after the tests, at a quality gate. A quality gate is a threshold ATC checks the build's trace measures against, and the gates are in `atc_config.yaml` under `quality_gates`. [ATC Configuration](../Reference/ATC-Configuration.md) lists them. The step's log ends with lines like these, which name the gate's measure and each item that failed it.
 
@@ -700,9 +700,9 @@ Git Bash:
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 post_build --skip_publish
 ```
 
-It prints a line such as `The orphan count quality gate passed!` for each gate that passes, and exits 0 when each one does. It exits 1 when a gate fails. Where `atc_config.yaml` has the line `quality_gates: []`, your repository checks no gate. ATC then prints `There are no quality gates defined, so this check passes by default.` and exits 0, which is normal for such a repository.
+It shows a line such as `The orphan count quality gate passed!` for each gate that passes, and exits 0 when each one does. It exits 1 when a gate fails. Where `atc_config.yaml` has the line `quality_gates: []`, your repository checks no gate. ATC then shows `There are no quality gates defined, so this check passes by default.` and exits 0, which is normal for such a repository.
 
-`pre_build` and `post_build` both print lines marked `WARNING` that start `There appear to be no plugins configured for`. They are normal, and a good run has them too. Each one names a type of artifact or a report that `atc_config.yaml` leaves out, and ATC goes on past it. A warning about a type of artifact ends with the word `artifacts` and has the line `No plugin instances are configured.` under it. A warning about a report ends with the word `reports` and has no such line under it. `post_build` prints the warnings about reports.
+`pre_build` and `post_build` both show lines marked `WARNING` that start `There appear to be no plugins configured for`. They are normal, and a good run has them too. Each one names a type of artifact or a report that `atc_config.yaml` leaves out, and ATC goes on past it. A warning about a type of artifact ends with the word `artifacts` and has the line `No plugin instances are configured.` under it. A warning about a report ends with the word `reports` and has no such line under it. `post_build` shows the warnings about reports.
 
 ```text
 WARNING: There appear to be no plugins configured for MANUAL_VERIFICATIONS artifacts
@@ -710,7 +710,7 @@ WARNING: No plugin instances are configured.
 WARNING: There appear to be no plugins configured for TRACEABILITY_REPORT reports.
 ```
 
-A `post_build` without `--skip_publish` also prints lines marked `ERROR` that name Loki, a server that collects logs. They ask for no action. `atc_config.yaml` names no Loki server, so ATC keeps the run's records in the clone and goes on. The command still exits 0.
+A `post_build` without `--skip_publish` also shows lines marked `ERROR` that name Loki, a server that collects logs. They ask for no action. `atc_config.yaml` names no Loki server, so ATC keeps the run's records in the clone and goes on. The command still exits 0.
 
 ```text
 ERROR: The Grafana Loki endpoint was not configured in the configuration file. Export data will not be uploaded.
@@ -737,7 +737,7 @@ Each line is one report, such as `atc_output\<atc-project>\local\reports\IMPLEME
 
 To tell whether the build takes test results, look in `atc_config.yaml` under `adaption` for an entry named `test_results`. Its `directory_paths` line names the folder the build's test step writes the results to. A run on your computer has results only where you run the tests into that folder, so a gate on test results reads differently here than in the build.
 
-Where the file has no `test_results` entry, the build takes no test results. `post_build` then prints `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings. You then have no tests to run for ATC on your computer. The kit's test trace then shows each test of your requirement with no result, which reads `UNSPECIFIED` or blank. See Run Result under ATC Runs on [Change Control](Change-Control.md). The pipeline engineer adds a test step to the build. See ATC Pipeline on [ATC](../Configuration/ATC.md).
+Where the file has no `test_results` entry, the build takes no test results. `post_build` then shows `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings. You then have no tests to run for ATC on your computer. The kit's test trace then shows each test of your requirement with no result, which reads `UNSPECIFIED` or blank. See Run Result under ATC Runs on [Change Control](Change-Control.md). The pipeline engineer adds a test step to the build. See ATC Pipeline on [ATC](../Configuration/ATC.md).
 
 | Line in the log | Cause | Fix |
 | --- | --- | --- |
@@ -760,7 +760,7 @@ Git Bash:
 git commit --no-verify -m "Work in progress on CR1001"
 ```
 
-Git records the commit and prints no check lines. The pull request build still reads each file. A fault you committed this way stops the build at `pre_build`, and the build fails until a later commit corrects it. See [Build Checks](#build-checks). You learn of it after a push and a build, not at the commit.
+Git records the commit and shows no check lines. The pull request build still reads each file. A fault you committed this way stops the build at `pre_build`, and the build fails until a later commit corrects it. See [Build Checks](#build-checks). You learn of it after a push and a build, not at the commit.
 
 To take the check out of a clone, uninstall it. Your commits then run with no check until you install it again.
 
@@ -776,11 +776,11 @@ Git Bash:
 pre-commit uninstall
 ```
 
-It prints `pre-commit uninstalled`. `pre-commit install` puts the check back.
+It shows `pre-commit uninstalled`. `pre-commit install` puts the check back.
 
 ### Result
 
-`pre-commit run --all-files` prints `Passed` on each line and exits 0, and your commit is in `git log`. In PowerShell, `$LASTEXITCODE` has the exit code after a command. In Bash, `echo $?` prints it.
+`pre-commit run --all-files` shows `Passed` on each line and exits 0, and your commit is in `git log`. In PowerShell, `$LASTEXITCODE` has the exit code after a command. In Bash, `echo $?` shows it.
 
 The checks pass on some mistakes, which the last table under Troubleshooting lists. Read the two lists under Trace Lists to find those before you push. See ATC Files For A Change.
 
@@ -815,7 +815,7 @@ validate design elements.................................................Passed
  5 files changed, 127 insertions(+)
 ```
 
-The push and pull request 1471 started build 2017. Its step `Adapt artifacts` ran `pre_build`, which read each type of file and ended `Finished adapting pre-build artifacts.` Its step `Run the tests` built and ran each procedure's test program and printed `RingCountStopsAtTen: pass` and `tests: 8, failed: 0`. Its step `Build trace metrics, reports, and quality gates` ran `post_build`.
+The push and pull request 1471 started build 2017. Its step `Adapt artifacts` ran `pre_build`, which read each type of file and ended `Finished adapting pre-build artifacts.` Its step `Run the tests` built and ran each procedure's test program and showed `RingCountStopsAtTen: pass` and `tests: 8, failed: 0`. Its step `Build trace metrics, reports, and quality gates` ran `post_build`.
 
 ```text
 INFO: There are no quality gates defined, so this check passes by default.
@@ -838,7 +838,7 @@ The command exited 1, since six requirements read `unverified`.
 
 ### Stops Before ATC Starts
 
-`atc-lab` prints these as plain lines and exits 2, except where the row says the command exits 1. Those messages are ATC's own, printed before it reads a file, and `atc-lab` exits with ATC's code.
+`atc-lab` shows these as plain lines and exits 2, except where the row says the command exits 1. Those messages are ATC's own, showed before it reads a file, and `atc-lab` exits with ATC's code.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
@@ -876,7 +876,7 @@ The command exited 1, since six requirements read `unverified`.
 | `ATCVR-REQ-0032: Lack of Safety Relevant Parent` | `Safety Relevant` is `Yes` and the requirement above reads `No` | Correct the value. A safety relevant requirement has a parent that reads `Yes` too |
 | `ATCVR-REQ-0003: Duplicate ID`, then an identifier | Another requirement has the same identifier. ATC names both files | Give yours an identifier of its own |
 | A requirement and its file, then `has a duplicate 'Verification Method' field. Check that there are no missing Markdown headers.` | The requirement has the same field on a second line. The field in the message is the one in your file | Delete the second line. The message also tells you to look for a heading that is missing above a later requirement |
-| `ATCVR-CF-0001 - A custom field`, then a name in parentheses, then `specified in the configuration does not exist` | `atc_config.yaml` lists that field under `allowed_custom_fields`, and the requirement has no line for it. ATC prints the same message for another type of artifact that lacks a field its list names | Add the line, written the way the neighboring files write it |
+| `ATCVR-CF-0001 - A custom field`, then a name in parentheses, then `specified in the configuration does not exist` | `atc_config.yaml` lists that field under `allowed_custom_fields`, and the requirement has no line for it. ATC shows the same message for another type of artifact that lacks a field its list names | Add the line, written the way the neighboring files write it |
 
 ### Test Cases
 
@@ -898,7 +898,7 @@ The command exited 1, since six requirements read `unverified`.
 
 ### Test Procedures
 
-The rows name the lines of a test source file. A test procedure file has the same lines without the `@`, and ATC prints the same messages for it. [ATC Artifacts](../Reference/ATC-Artifacts.md) says under Test Procedure Files what each line is.
+The rows name the lines of a test source file. A test procedure file has the same lines without the `@`, and ATC shows the same messages for it. [ATC Artifacts](../Reference/ATC-Artifacts.md) says under Test Procedure Files what each line is.
 
 | Message | Cause | Fix |
 | --- | --- | --- |

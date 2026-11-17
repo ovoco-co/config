@@ -1,6 +1,6 @@
 # Monitoring
 
-Watch the system for the signs that it is healthy, and act on the first sign that it is not. The configuration management lead reads the kit's signs, the pipeline engineer the build agent's, and the server's administrator the server's. The kits send no alert of their own, so a person reads these signs, or your site's monitoring reads them.
+Watch the system for the signs that it is healthy, and act on the first sign that it is not. The configuration management lead reads the kit's signs, the pipeline engineer the build agent's, and the server's administrator the server's. The kits send no alert of their own, so a person reads these signs, or your site's monitoring reads them. After this page, you know where each sign is, what a healthy reading looks like, and which page puts a bad one right.
 
 ## Signs
 
@@ -8,7 +8,8 @@ Watch the system for the signs that it is healthy, and act on the first sign tha
 | --- | --- | --- |
 | The scheduled check | Its last result is `0`, and a load report has this morning's time | Scheduled Check |
 | The record store | `cm record status` lists the record types with their row counts | Record Store |
-| The server and the token | `cm pipeline policies` reads the server and exits 0 | Server And Token |
+| The server | `cm pipeline policies` reads the server and exits 0 | Server |
+| The token | The same run reads the server with the token | Token |
 | The token's day | The token's row on the server shows a day still ahead | Token Day |
 | The build agent | The agent's service reads `Running`, and its row on the server reads Online | Build Agent |
 | The server's job agent | The service `TFSJobAgent` reads `Running` | Server Job Agent |
@@ -61,9 +62,9 @@ work_item_state           291
 
 A count that fell since the last reading needs a reason, such as a workspace emptied for a rehearsal. A command that stops with `in use by another run` met a load that was writing. Run it again after the load.
 
-## Server And Token
+## Server
 
-Read the branch policies. One run shows that the server answers, that the token is good, and that each repository's gate step is in its build.
+Read the branch policies. One run shows that the server answers and that each repository's gate step is in its build.
 
 PowerShell:
 
@@ -79,7 +80,9 @@ cm pipeline policies
 
 The first line reads `As of` and the time the kit read the server. Each stated policy and each `Gate step` row reads `present`, and the command exits 0. The last line names the evidence file. A row that reads another result is a setting changed on the server. See [Server Setting Changes](Server-Setting-Changes.md).
 
-A command that exits 2 with `refused the credential (401)` or `Could not reach` did not read the server. See [Server Connection](../Troubleshooting/Server-Connection.md), which has a token check that uses no part of the kit.
+## Token
+
+The same run proves the token. A run that reads the server and exits 0 used a good token. A command that exits 2 with `refused the credential (401)` or `Could not reach` did not read the server. Check the token with no part of the kit. See Token Check on [Server Connection](../Troubleshooting/Server-Connection.md). Renew an expired token. See [Token Renewal](Token-Renewal.md).
 
 ## Token Day
 
@@ -159,7 +162,7 @@ Stored at             Repository    Build  Branch                Commit    Resul
 2026-11-11T22:53:00Z  <repository>  1838   <integration-branch>  a10c28fc  passed  <atc-build>  31     intact
 ```
 
-A run that reads `altered` or `missing` makes the command exit 1. Restore the store from its copy. See ATC Evidence Store, under Restore, on [Backups And Restores](Backups-And-Restores.md).
+A run that reads `altered` or `missing` makes the command exit 1. Restore the store from its copy. See Evidence Store Restore on [Restores](Restores.md).
 
 ### Disk
 
@@ -225,7 +228,7 @@ The audit also checks the installed kit against the wheel folder the line `kit.w
 | `No pin` | The workspace has no `workspace.toml`, so it runs whichever kit is typed | Run `cm workspace upgrade` in it |
 | `No environment` | The workspace pins a version whose environment is not built | Run `cm workspace environment` in it |
 | `Bad pin` | The workspace's `workspace.toml` cannot be read, or is of a later format | Read the detail, and correct the file |
-| `Earlier tag` | The repository's pipeline file names an earlier tag of the settings repository than the newest | Move its tag. See Settings Tag on [Agent And Pipeline Changes](Agent-And-Pipeline-Changes.md) |
+| `Earlier tag` | The repository's pipeline file names an earlier tag of the settings repository than the newest | Move its tag. See Settings Tag on [Upgrades](Upgrades.md) |
 
 A fault the team agreed to keep for a time is listed in the app's file, under `settings`, with its reason, its approval, and its end day. The audit then shows it as `expected` until that day. See Settings Section on [Settings File](../Reference/Settings-File.md).
 
@@ -327,5 +330,5 @@ The task's last result reads `0`, and the reports folder has this morning's load
 | `There is not enough space on the disk.`, from a build's store step or a copy into the store | The evidence store's drive is full | Have the drive made larger, or the store moved to a larger one. See Disk. |
 | A request to queue a build with the scheduled check's token answers `401` | That token has read scopes alone | Queue builds with a token that has the scope Build (Read and execute). See [Tokens](../Installation/Tokens.md). |
 | `Cannot find any service with service name 'TFSJobAgent'` | The computer is not the one that runs the server | Run the command on the server's computer |
-| A run reads `altered` or `missing` | A file of the run changed, or is gone from the store | Restore the store. See ATC Evidence Store, under Restore, on [Backups And Restores](Backups-And-Restores.md). |
+| A run reads `altered` or `missing` | A file of the run changed, or is gone from the store | Restore the store. See Evidence Store Restore on [Restores](Restores.md). |
 | `cm pipeline runs --verify` exits 2 | The settings file lacks the `evidence_store` line | Add the line. See Settings File on [ATC](../Configuration/ATC.md). |

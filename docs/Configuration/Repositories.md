@@ -1,6 +1,6 @@
 # Repositories
 
-Give each of the team's repositories the same setup, so the kit reads each one the same way. A team that keeps each version line of its product in a repository of its own has several repositories. Each one gets a table in the settings file, an integration branch, a clone, a pull request pipeline, and its own policies and decisions. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md), and again when the team adds a repository.
+Give each of the team's repositories the same setup, so the kit reads each one the same way. A team that keeps each version line of its product in a repository of its own has several repositories. Each one gets a table in the settings file, an integration branch, a clone, a pull request pipeline, and its own policies and decisions. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md), and again when the team adds a repository. After this page, each repository has its settings, its policies, and a filled copy of the manual, and the kit reads it like the others.
 
 A team with one repository has one table, which `cm record start` wrote, and skips this page.
 
@@ -60,13 +60,13 @@ cm record load code
 cm record load tags
 ```
 
-The kit prints each load's report. A tag name that two repositories have is refused, and the store stays as it was, so give each repository's tags names of their own, such as names with the product and the version in them.
+The kit shows each load's report. A tag name that two repositories have is refused, and the store stays as it was, so give each repository's tags names of their own, such as names with the product and the version in them.
 
 ## Repository File
 
 Where the workspace is a clone of the settings repository, each repository keeps its own lines in `cm-repository.toml` at the top of its integration branch. Its team owns the file and changes it by a pull request. The repository's lead writes it from the draft `cm settings split` made, with the configuration management lead. See Settings Repository on [Workspaces](../Installation/Workspaces.md).
 
-Make a Feature for the move, and approve it. See Feature And Branch on [Pipelines](Pipelines.md). Then make a branch named by its id from the integration branch, and copy the draft into the clone.
+Make a Feature for the move, and approve it. See Feature Branch on [Pipelines](Pipelines.md). Then make a branch named by its id from the integration branch, and copy the draft into the clone.
 
 PowerShell:
 
@@ -237,7 +237,7 @@ The table names the work that is done once for each repository, and the page tha
 
 | Work | Page | For a repository after the default |
 | --- | --- | --- |
-| The pull request build, its pipeline, and its branch policy | [Pipelines](Pipelines.md), from Feature And Branch to Pull Request Pipeline | Follow the page in the repository's filled copy. `cm pipeline create` takes `--repository <repository>` |
+| The pull request build, its pipeline, and its branch policy | [Pipelines](Pipelines.md), from Feature Branch to Pull Request Pipeline | Follow the page in the repository's filled copy. `cm pipeline create` takes `--repository <repository>` |
 | The pull request templates | Pull Request Templates on Pipelines | The templates go in the repository's own default branch |
 | ATC, where the repository runs it | [ATC](ATC.md) | Follow the page in the repository's filled copy |
 | The control change of its integration branch | Control Change on [Governance](../User-Guide/Governance.md) | Give `--repository <repository>`, since a command that records reads one repository |
@@ -285,7 +285,7 @@ Control Change (CM-System)                  done      controlled from 2026-10-29
 Control Change (Data-Viewer)                done      controlled from 2026-03-22, by cm-chief
 ```
 
-The example has two repositories' rows. `cm change list` printed each repository's list under a line with its name and its integration branch, such as `Data-Viewer (Data-Viewer-Dev)`, and exited 1 for the commits that need a person.
+The example has two repositories' rows. `cm change list` showed each repository's list under a line with its name and its integration branch, such as `Data-Viewer (Data-Viewer-Dev)`, and exited 1 for the commits that need a person.
 
 The code load read each repository, as in `Read: commit in CM-System 13, pull_request in CM-System 12, commit in Route-Planner 52`, and so on for the other two. The tag load read `tag in CM-System 1, tag in Route-Planner 19, tag in Data-Viewer 22, tag in Workflow-Control 17`, refused no tag, and exited 0.
 
@@ -311,11 +311,11 @@ Folder: C:\cm\projects\cm-workspace\output\manual
 Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manual\repositories\Route-Planner, Data-Viewer in C:\cm\projects\cm-workspace\output\manual\repositories\Data-Viewer, Workflow-Control in C:\cm\projects\cm-workspace\output\manual\repositories\Workflow-Control
 ```
 
-`cm record resume` then showed the branch steps of `Workflow-Control` beside the others, and `cm change list` printed the list of each of the four repositories. The branching lines were taken out of the system's settings file again after the run.
+`cm record resume` then showed the branch steps of `Workflow-Control` beside the others, and `cm change list` showed the list of each of the four repositories. The branching lines were taken out of the system's settings file again after the run.
 
 ## Check
 
-`cm record resume` shows each branch step once for each repository, with the repository's name after the step, such as `Control Change (<repository>)`. `cm change list` prints each repository's list under a line with its name and its integration branch. `cm pipeline policies` exits 0 once each row of each repository reads `present`.
+`cm record resume` shows each branch step once for each repository, with the repository's name after the step, such as `Control Change (<repository>)`. `cm change list` shows each repository's list under a line with its name and its integration branch. `cm pipeline policies` exits 0 once each row of each repository reads `present`.
 
 ## Troubleshooting
 

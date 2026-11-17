@@ -18,14 +18,14 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<email-address>` | Your email address, which Git writes on your commits | You |
 | `<workspace-folder>` | The folder with the settings file, the store, and the output folder | You, and the lead's is the folder the settings file is in |
 | `<work-item-type>` | The name of a work item type on the server, such as `Feature` | The project administrator |
-| `<text>` | A word to look for in what a command prints, such as part of a field's name | You |
+| `<text>` | A word to look for in what a command shows, such as part of a field's name | You |
 | `<token-file>` | A file only your account can read, with the line that sets the token for a scheduled run on Linux | You |
 | `<objects-file>` | The archive of the large files delivered beside a bundle | The command's output, or a message of the kit |
 | `<workspace-name>` | The workspace's name as your team's documents give it, such as `Route Planner`. The kit writes it in its evidence files | The configuration management lead, from the settings file |
 | `<network>` | A short name for the network a workspace folder is on, such as `office`. The kit writes it in its evidence files and starts a transfer's reference with it | The configuration management lead, from the settings file |
 | `<server>` | The name of the computer that runs Azure DevOps Server | The project administrator, and the lead writes it in the settings file |
 | `<server-address>` | The name in the server's `https` address, which is the name its certificate was made for | The server's administrator |
-| `<computer>` | The name of the Windows computer you work on, as `hostname` prints it | You |
+| `<computer>` | The name of the Windows computer you work on, as `hostname` shows it | You |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file |
 | `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file |
 | `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository, and each repository's filled copy with that repository | The configuration management lead, from the settings file |
@@ -60,7 +60,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<increment-iteration-path>` | The iteration path of a program increment, as the server shows it | The configuration management lead, from the settings file |
 | `<sprint>` | The name of a sprint's iteration under its increment's iteration, such as `Sprint 1` | The project administrator |
 | `<approved-state>` | The name of the work item state that means the product owner approved a change, as the `approved_state` line of the settings file has it. The kit fills it from that line, and with `Approved` where the settings file has no such line | The project administrator, and the lead writes it in the settings file |
-| `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and prints the variable's name alone | The configuration management lead, from the settings file |
+| `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and shows the variable's name alone | The configuration management lead, from the settings file |
 | `<token>` | The text of a personal access token for the server | You |
 | `<certificate-file>` | The path of the certificate of the authority that signed the server's certificate, as a file in PEM form | The pipeline engineer |
 | `<export-folder>` | The folder of change request documents from the customer's tracker | The requirements developer |
@@ -145,12 +145,12 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<services-file>` | The path of the CSV file with the shared services | CMDB-kit's exchange, through the configuration management lead |
 | `<service>` | The name of a shared service | The command's output, or a message of the kit |
 | `<days>` | A count of days | You |
-| `<commit>` | The first eight characters of a commit's id, as an audit prints it. Among the values the kit prints, it is the same eight characters | The command's output, or a message of the kit |
-| `<from-commit>` | The first commit of a run, the oldest, as the branch list prints it | The command's output |
-| `<through-commit>` | The last commit of a run, the newest, as the branch list prints it | The command's output |
+| `<commit>` | The first eight characters of a commit's id, as an audit shows it. Among the values the kit shows, it is the same eight characters | The command's output, or a message of the kit |
+| `<from-commit>` | The first commit of a run, the oldest, as the branch list shows it | The command's output |
+| `<through-commit>` | The last commit of a run, the newest, as the branch list shows it | The command's output |
 | `<disposition>` | An acceptance's disposition: `proposed`, `approved`, `deferred`, `disapproved`, or `closed` | The command's output |
 | `<acceptance-id>` | An acceptance's identifier, `A-` and a number | The command's output |
-| `<count>` | A count the kit prints, such as the number of commits a short id matches | The command's output, or a message of the kit |
+| `<count>` | A count the kit shows, such as the number of commits a short id matches | The command's output, or a message of the kit |
 | `<owner>` | The name of the person a finding is assigned to, or who owns an acceptance's corrective action | The chief engineer, whose decision the lead records |
 | `<day>` | A day, written as year, month, and day with hyphens | You |
 | `<due-day>` | The day an acceptance's corrective action is due, as year-month-day | The chief engineer, whose decision the lead records |
@@ -218,7 +218,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
 | `<repository-clone>` | The folder of your clone of a product repository, a repository whose builds run the kit | You |
-| `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page prints | The command's output, or a message of the kit |
+| `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page shows | The command's output, or a message of the kit |
 | `<atc-project>` | The `project` line of `atc_config.yaml`, the ATC configuration file | The pipeline engineer |
 | `<atc-team>` | The `team` line of `atc_config.yaml` | The pipeline engineer |
 | `<clone-folder>` | The folder of a clone of the repository | You, and the lead writes the lead's own in the settings file |
@@ -247,11 +247,11 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<message>` | A commit message, one line that says what the commit does | You |
 | `<scripts-folder>` | A folder of the repository a database's scripts are in, from the top of the repository, as the `designs` section's `folders` line names it | The DBA group, and the lead writes it in the settings file |
 | `<delivered-database>` | The name of the delivered database on that server, as the section's `delivered` line gives it | The DBA group, and the lead writes it in the settings file |
-| `<script>` | The path of a database script from the top of the repository, as the list of a release's scripts prints it | The command's output, or a message of the kit |
+| `<script>` | The path of a database script from the top of the repository, as the list of a release's scripts shows it | The command's output, or a message of the kit |
 
-## Values The Kit Prints
+## Values The Kit Shows
 
-The kit prints these in its output. Where the table says so, you type the value back in a later command.
+The kit shows these in its output. Where the table says so, you type the value back in a later command.
 
 | Placeholder | Value |
 | --- | --- |

@@ -17,8 +17,8 @@ Alpha does its part after [Filled Manuals](Filled-Manuals.md), since the request
 | `<media>` | The name or number of the media |
 | `<classification>` | The classification of the batch |
 | `<agent>` | The name of the data transfer agent |
-| `<reference>` | The transfer's reference, which the request prints |
-| `<manifest-file>` | The path of the transfer's manifest, which the approval prints |
+| `<reference>` | The transfer's reference, which the request shows |
+| `<manifest-file>` | The path of the transfer's manifest, which the approval shows |
 | `<arrival-folder>` | On Bravo, the folder the receiver copies the files into |
 | `<name>` | On Bravo, the name of the receiver |
 
@@ -42,7 +42,7 @@ Git Bash:
 mkdir -p <items-folder>/installers <items-folder>/agent <items-folder>/sbom
 ```
 
-PowerShell lists the folders. Bash prints no line.
+PowerShell lists the folders. Bash shows no line.
 
 ### Installers
 
@@ -50,7 +50,7 @@ In a browser, download the Python installer for Windows at Bravo's Python versio
 
 ### Kit Wheel Folders And Manuals
 
-Copy cm-kit's and CMDB-kit's wheel folders, which [Kits](Kits.md) built, and the folders of each kit's manual. cm-kit's manual is in two folders, `docs` and `core\docs`, the pages of `kit-core`. Bravo installs the kits from the wheel folders, and fills the manuals from the `docs` folders. Then download into each copy the packages the kits install with, at Bravo's Python version. The kits' own wheels end in `none-any.whl` and install at any Python version. One of the packages, `cffi`, has a wheel for each Python version. Where Bravo's version is Alpha's, the copies have the wheels already, and the download prints `File was already downloaded` for each.
+Copy cm-kit's and CMDB-kit's wheel folders, which [Kits](Kits.md) built, and the folders of each kit's manual. cm-kit's manual is in two folders, `docs` and `core\docs`, the pages of `kit-core`. Bravo installs the kits from the wheel folders, and fills the manuals from the `docs` folders. Then download into each copy the packages the kits install with, at Bravo's Python version. The kits' own wheels end in `none-any.whl` and install at any Python version. One of the packages, `cffi`, has a wheel for each Python version. Where Bravo's version is Alpha's, the copies have the wheels already, and the download shows `File was already downloaded` for each.
 
 PowerShell:
 
@@ -76,11 +76,11 @@ py -m pip download -d <items-folder>/cm-wheels --platform win_amd64 --python-ver
 py -m pip download -d <items-folder>/cmdb-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
 ```
 
-The copies print no line. Each download ends with a line that starts `Successfully downloaded` and names `python-tds`, `pyOpenSSL`, and the packages `pyOpenSSL` brings. Each copy then has a `cffi` wheel with Bravo's Python version in its name, such as `cp314` for Python 3.14.
+The copies show no line. Each download ends with a line that starts `Successfully downloaded` and names `python-tds`, `pyOpenSSL`, and the packages `pyOpenSSL` brings. Each copy then has a `cffi` wheel with Bravo's Python version in its name, such as `cp314` for Python 3.14.
 
 ### ATC Wheel Folder
 
-Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The download and the try name your ATC build's wheel, whose version has a `+`, which lists the same packages as ATC's release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download prints `File was already downloaded` for each. Then try the copy with no package index, at Bravo's version.
+Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The download and the try name your ATC build's wheel, whose version has a `+`, which lists the same packages as ATC's release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download shows `File was already downloaded` for each. Then try the copy with no package index, at Bravo's version.
 
 PowerShell:
 
@@ -110,7 +110,7 @@ Download the build agent's package for Windows, at the version Bravo's server na
 
 ### SBOM Tool
 
-The media build runs Microsoft's `sbom-tool` program to write the bill of materials. On Bravo the agent cannot download it, so it has to be in the agent's tools folder, `<agent-folder>\_work\_tool\sbom-tool.exe`. See [Build Agent](../Configuration/Build-Agent.md). Where Bravo's agent has the file there already, skip this step. Otherwise download `sbom-tool-win-x64.exe` for a Windows agent from the releases of the sbom-tool project on GitHub, and save it in `<items-folder>\sbom`. The release page shows the SHA-256 hash beside each file. `sbom-tool-win-x64.exe version` prints the tool's version, such as `4.1.5`.
+The media build runs Microsoft's `sbom-tool` program to write the bill of materials. On Bravo the agent cannot download it, so it has to be in the agent's tools folder, `<agent-folder>\_work\_tool\sbom-tool.exe`. See [Build Agent](../Configuration/Build-Agent.md). Where Bravo's agent has the file there already, skip this step. Otherwise download `sbom-tool-win-x64.exe` for a Windows agent from the releases of the sbom-tool project on GitHub, and save it in `<items-folder>\sbom`. The release page shows the SHA-256 hash beside each file. `sbom-tool-win-x64.exe version` shows the tool's version, such as `4.1.5`.
 
 ### SBOM Extension
 
@@ -136,7 +136,7 @@ sha256sum <items-folder>/installers/* <items-folder>/agent/* <items-folder>/sbom
 powershell.exe -NoProfile -Command 'Get-AuthenticodeSignature <items-folder>\installers\*.exe, <items-folder>\sbom\*.exe | Format-Table Status, @{ Label = "Signer"; Expression = { $_.SignerCertificate.Subject -replace ",.*$", "" } }, Path -AutoSize'
 ```
 
-The first command prints each file's hash. PowerShell prints the hash in capitals and Bash in lower case, so compare the characters and not their case. Each hash matches the publisher's. The second command prints `Valid` for each program, with the name its signer's certificate gives after `CN=`. The signer of the Python installer is the Python Software Foundation, and of the SBOM tool Microsoft Corporation. The signer of Git for Windows is the person who publishes its releases. Delete a file whose hash differs or whose signature is not `Valid`, and download it again.
+The first command shows each file's hash. PowerShell shows the hash in capitals and Bash in lower case, so compare the characters and not their case. Each hash matches the publisher's. The second command shows `Valid` for each program, with the name its signer's certificate gives after `CN=`. The signer of the Python installer is the Python Software Foundation, and of the SBOM tool Microsoft Corporation. The signer of Git for Windows is the person who publishes its releases. Delete a file whose hash differs or whose signature is not `Valid`, and download it again.
 
 ## Transfer Request
 
@@ -160,7 +160,7 @@ cd <workspace-folder>
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
 ```
 
-The kit prints the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash.
+The kit shows the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash.
 
 ### Request
 
@@ -196,7 +196,7 @@ Git Bash:
 cm transfer approve <reference> --agent <agent>
 ```
 
-The kit prints `Transfer <reference> approved by <agent>` and the path of the manifest.
+The kit shows `Transfer <reference> approved by <agent>` and the path of the manifest.
 
 ### Manifest Hash
 
@@ -214,7 +214,7 @@ Git Bash:
 sha256sum <manifest-file>
 ```
 
-The command prints the manifest's hash, and the Bash command prints an asterisk and the file's name after it.
+The command shows the manifest's hash, and the Bash command shows an asterisk and the file's name after it.
 
 ## Media
 
@@ -246,7 +246,7 @@ Git Bash:
 sha256sum <arrival-folder>/<manifest-file-name>
 ```
 
-`<manifest-file-name>` is the manifest's filename, such as `transfer-alpha-1.json`. The command prints the hash, which matches the one sent.
+`<manifest-file-name>` is the manifest's filename, such as `transfer-alpha-1.json`. The command shows the hash, which matches the one sent.
 
 ## Bravo Setup
 
@@ -280,13 +280,13 @@ cd <workspace-folder>
 cm transfer receive <arrival-folder>/<manifest-file-name> <arrival-folder> --received-by "<name>"
 ```
 
-The kit prints `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`.
+The kit shows `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`.
 
 ## Examples
 
 On the development computer, Alpha's items folder was `C:\cm\transfer\first`. The folder `C:\cm\transfer\bravo` stood for Bravo, with the arrival folder `C:\cm\transfer\bravo\first` and Bravo's kits folder `C:\cm\transfer\bravo\kits`. Bravo's Python version was the computer's, 3.14. The files were downloaded with `curl.exe` from the addresses a browser uses.
 
-The server's list of agent packages named version 2.213.2 at `vstsagentpackage.azureedge.net`, and `curl.exe` answered `Could not resolve host` for it. The system's agent was 4.275.0, so the package came from that release's address under `download.agent.dev.azure.com`. The SBOM Tool extension was installed on the server already, at version 1.6.3.278. Its `.vsix` was downloaded anyway, and its manifest named that version. File Hashes printed the hashes, and the hashes of Git, the agent package, and the SBOM tool matched the ones their publishers list. Git Bash printed the same hashes in lower case.
+The server's list of agent packages named version 2.213.2 at `vstsagentpackage.azureedge.net`, and `curl.exe` answered `Could not resolve host` for it. The system's agent was 4.275.0, so the package came from that release's address under `download.agent.dev.azure.com`. The SBOM Tool extension was installed on the server already, at version 1.6.3.278. Its `.vsix` was downloaded anyway, and its manifest named that version. File Hashes showed the hashes, and the hashes of Git, the agent package, and the SBOM tool matched the ones their publishers list. Git Bash showed the same hashes in lower case.
 
 ```text
 Hash                                                             Path
@@ -302,9 +302,9 @@ Status Signer                        Path
  Valid CN=Microsoft Corporation      C:\cm\transfer\first\sbom\sbom-tool-win-x64.exe
 ```
 
-The downloads of Kit Wheel Folders And Manuals printed `File was already downloaded` for the 3.14 wheels the copies had, then `Successfully downloaded python-tds pyOpenSSL cryptography cffi pycparser`. ATC's download ended with `Successfully downloaded`, and the try ended with `Would install` and named `atc-6.13.0+local.2`, `atc-additions-0.2.10`, and `pre-commit`.
+The downloads of Kit Wheel Folders And Manuals showed `File was already downloaded` for the 3.14 wheels the copies had, then `Successfully downloaded python-tds pyOpenSSL cryptography cffi pycparser`. ATC's download ended with `Successfully downloaded`, and the try ended with `Would install` and named `atc-6.13.0+local.2`, `atc-additions-0.2.10`, and `pre-commit`.
 
-The request was made in the system's workspace, `C:\cm\projects\cm-workspace`, whose network is `north`. The dry run printed `Transfer north-5 to request` and `Dry run: nothing written`. A second approval of the same batch printed `Transfer north-5 is approved, not requested` and exited 2.
+The request was made in the system's workspace, `C:\cm\projects\cm-workspace`, whose network is `north`. The dry run showed `Transfer north-5 to request` and `Dry run: nothing written`. A second approval of the same batch showed `Transfer north-5 is approved, not requested` and exited 2.
 
 ```text
 Transfer north-5 requested
@@ -317,9 +317,9 @@ Transfer north-5 approved by Agent Three
 Manifest: C:\cm\projects\cm-workspace\output\transfers\transfer-north-5.json
 ```
 
-The manifest's hash was `a7fcaae7112188eb373a4946e439a681b034aa61ab697aea3f99413f06cb991c` in PowerShell and in Git Bash. The files and the manifest were copied to `C:\cm\transfer\bravo\first`, and the manifest's hash there was the one sent. Wheel Folders On Bravo on [Kits](Kits.md) copied the three wheel folders and the two manuals into `C:\cm\transfer\bravo\kits`. The system's three environments were then installed again from those folders, and printed `cm 0.4.0`, `cmdb 0.3.0`, and `ATC Version: 6.13.0+local.2`.
+The manifest's hash was `a7fcaae7112188eb373a4946e439a681b034aa61ab697aea3f99413f06cb991c` in PowerShell and in Git Bash. The files and the manifest were copied to `C:\cm\transfer\bravo\first`, and the manifest's hash there was the one sent. Wheel Folders On Bravo on [Kits](Kits.md) copied the three wheel folders and the two manuals into `C:\cm\transfer\bravo\kits`. The system's three environments were then installed again from those folders, and showed `cm 0.4.0`, `cmdb 0.3.0`, and `ATC Version: 6.13.0+local.2`.
 
-The receive ran in the same workspace, since the system has one workspace for its network. Its dry run printed `Transfer north-5 checked`, `Dry run: nothing written`, and `Result: intact`.
+The receive ran in the same workspace, since the system has one workspace for its network. Its dry run showed `Transfer north-5 checked`, `Dry run: nothing written`, and `Result: intact`.
 
 ```text
 Transfer north-5 received
@@ -331,7 +331,7 @@ Result: intact
 
 `cm transfer list` then showed `north-5` with 217 items, the state `received`, and the result `intact`.
 
-`sbom-tool-win-x64.exe version` in the items folder's `sbom` folder printed `4.1.5`, in PowerShell and in Git Bash.
+`sbom-tool-win-x64.exe version` in the items folder's `sbom` folder showed `4.1.5`, in PowerShell and in Git Bash.
 
 A second transfer of the same items folder ran with the Bash blocks, in Git Bash, between two cm-kit workspaces. The first, whose network is `south`, stood for Alpha's, and `C:\cm\projects\proto-workspace` stood for Bravo's. The computer had no media drive. The folder `C:\cm\transfer\bravo\DVD-123` stood for the media, and `C:\cm\transfer\bravo\south-2` was the arrival folder. The dry run showed `Transfer south-2 to request` and `Dry run: nothing written`. The request showed `Transfer south-2 requested`, the approval `Transfer south-2 approved by Agent Three`, and each named the manifest `transfer-south-2.json`, whose hash was sent.
 

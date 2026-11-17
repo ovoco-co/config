@@ -290,7 +290,7 @@ A row loaded before the warehouse had the `network` or the `workspace` column ha
 | `workspace` | The workspace the load ran for |
 | `last_run` | When the load last ran to its end, in UTC |
 | `watermark` | For the facts load, the time of the export it loaded. Empty for the dimension load |
-| `message` | The counts the load printed |
+| `message` | The counts the load showed |
 
 A facts load that exits 1, for a Name no dimension has, runs to its end and writes its row. Loading an older export moves the watermark of its row back to that export's time.
 
@@ -308,4 +308,4 @@ Git Bash:
 cm warehouse control
 ```
 
-The kit prints a row for each load that has run. A row names the workspace and the network the load ran for, and gives the time it ran and the counts it printed.
+The kit shows a row for each load that has run. A row names the workspace and the network the load ran for, and gives the time it ran and the counts it showed.

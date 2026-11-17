@@ -1,6 +1,6 @@
 # Server Project
 
-Set up the project on Azure DevOps Server so the kits can read the team's work from it. Two kit commands do most of the work. `cm project setup` adds the states, fields, approval rule, groups, and permissions the settings file needs, and `cm pipeline policies --write` adds the branch policies. Each first prints what the server has, without changing it, and with `--write` adds what is missing and leaves alone what is there. You add the people and take away the rights the team keeps from them on the server's web pages.
+Set up the project on Azure DevOps Server so the kits can read the team's work from it. Two kit commands do most of the work. `cm project setup` adds the states, fields, approval rule, groups, and permissions the settings file needs, and `cm pipeline policies --write` adds the branch policies. Each first shows what the server has, without changing it, and with `--write` adds what is missing and leaves alone what is there. You add the people and take away the rights the team keeps from them on the server's web pages. The configuration management lead does this with the project administrator, after [Installation](../Installation.md). After this page, the server has each state, field, group, permission, and policy the kits read, and `cm pipeline policies` shows each policy `present`.
 
 The project administrator does this once for each domain's project, with the configuration management lead, after [Tokens](../Installation/Tokens.md), before [Pipelines](Pipelines.md). Do it again when the settings file names a new state, field, group, repository, or policy. [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the project and why.
 
@@ -76,7 +76,7 @@ The first line names the process and the projects on it, such as `Process Agile 
 
 Where the first line names other projects, a state or field you add reaches them too. Where they are not to have it, give this project an inherited process of its own first, as the next paragraph gives, and run the command again.
 
-Where the command prints `uses the system process <process>, which takes no change`, give the project an inherited process. Select Collection Settings at the bottom left of the collection's home page, then Process. Select the three dots beside the process the message names, then Create inherited process, type a name such as `<project> process`, and select Create process. Then select the process the message names, open its Projects tab, select the three dots beside your project, then Change process, choose the inherited process, and select Save. Run the command again.
+Where the command shows `uses the system process <process>, which takes no change`, give the project an inherited process. Select Collection Settings at the bottom left of the collection's home page, then Process. Select the three dots beside the process the message names, then Create inherited process, type a name such as `<project> process`, and select Create process. Then select the process the message names, open its Projects tab, select the three dots beside your project, then Change process, choose the inherited process, and select Save. Run the command again.
 
 ### Project Changes
 

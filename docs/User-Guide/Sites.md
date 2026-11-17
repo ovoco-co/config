@@ -75,11 +75,11 @@ Git Bash:
 cm install expect <sheet-file> --dry-run
 ```
 
-The kit prints a report with the line `Dry run: nothing written`. The `Read` line counts the rows. The `Added`, `Changed`, and `Removed` lines name the site systems that differ from the last sheet you loaded. The `Skipped` line reads `none`, or names a row by its line number with the reason. For a sheet with a skipped row, the dry run prints `A real run would write nothing: correct the skipped rows first` and leaves out the `Added`, `Changed`, `Removed`, and `Unchanged` lines.
+The kit shows a report with the line `Dry run: nothing written`. The `Read` line counts the rows. The `Added`, `Changed`, and `Removed` lines name the site systems that differ from the last sheet you loaded. The `Skipped` line reads `none`, or names a row by its line number with the reason. For a sheet with a skipped row, the dry run shows `A real run would write nothing: correct the skipped rows first` and leaves out the `Added`, `Changed`, `Removed`, and `Unchanged` lines.
 
 ### Skipped Rows
 
-Where the `Skipped` line names a row, correct the row in the sheet, save it, and run the dry run again until the line reads `none`. A real load of a sheet with a skipped row leaves the store as it was. It prints `Nothing written: correct the skipped rows and load the sheet again` and names the row.
+Where the `Skipped` line names a row, correct the row in the sheet, save it, and run the dry run again until the line reads `none`. A real load of a sheet with a skipped row leaves the store as it was. It shows `Nothing written: correct the skipped rows and load the sheet again` and names the row.
 
 ### Load
 
@@ -97,7 +97,7 @@ Git Bash:
 cm install expect <sheet-file>
 ```
 
-The kit prints the report again, without the dry run line.
+The kit shows the report again, without the dry run line.
 
 Load the same sheet once more. The `Added`, `Changed`, and `Removed` lines read `none`, and the `Unchanged` line gives the count of site systems.
 
@@ -128,7 +128,7 @@ Git Bash:
 cm install report <table-file> --dry-run
 ```
 
-The kit prints a report with the line `Dry run: nothing written`. The `Read` line counts the rows of the table. The `New` line counts the installs the store lacks, and the `Already loaded` line counts the ones it has. The `Corrected` line names an install the store has whose other cells differ in this table, and the load replaces those cells. The `Skipped` line reads `none`, or names a row by its line number with the reason.
+The kit shows a report with the line `Dry run: nothing written`. The `Read` line counts the rows of the table. The `New` line counts the installs the store lacks, and the `Already loaded` line counts the ones it has. The `Corrected` line names an install the store has whose other cells differ in this table, and the load replaces those cells. The `Skipped` line reads `none`, or names a row by its line number with the reason.
 
 ### Skipped Rows
 
@@ -150,7 +150,7 @@ Git Bash:
 cm install report <table-file>
 ```
 
-The kit prints the report again, without the dry run line.
+The kit shows the report again, without the dry run line.
 
 ### Comparison
 
@@ -186,9 +186,9 @@ Git Bash:
 cm install list --site <site>
 ```
 
-The kit prints that site's installs, newest first.
+The kit shows that site's installs, newest first.
 
-`cm install compare` exits 0 and prints `(no rows)` when the latest install of each site system matches what it should run. It exits 1 when it lists a row. The table shows what each difference means.
+`cm install compare` exits 0 and shows `(no rows)` when the latest install of each site system matches what it should run. It exits 1 when it lists a row. The table shows what each difference means.
 
 | Difference | Meaning | Next action |
 | --- | --- | --- |

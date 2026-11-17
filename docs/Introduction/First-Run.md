@@ -122,7 +122,7 @@ Git Bash:
 cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
 ```
 
-The kit prints `Made` and the folder, then `Wrote settings.toml` with each line it wrote and where its value came from. Then it prints `Created record.db` and the next step to run. It also writes `workspace.toml`, the workspace's pin. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
+The kit shows `Made` and the folder, then `Wrote settings.toml` with each line it wrote and where its value came from. Then it shows `Created record.db` and the next step to run. It also writes `workspace.toml`, the workspace's pin. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 Go into the workspace folder.
 
@@ -168,7 +168,7 @@ Git Bash:
 cm record load work-items
 ```
 
-The kit prints a report like this one. The `Read` line counts the work items by type. The `New` line counts rows, and a work item has one row for each of its revisions, so that count is the larger.
+The kit shows a report like this one. The `Read` line counts the work items by type. The `New` line counts rows, and a work item has one row for each of its revisions, so that count is the larger.
 
 ```text
 Load work-items, 2026-10-11T17:07:10Z to 2026-10-11T17:07:10Z
@@ -192,7 +192,7 @@ Git Bash:
 cm record load code
 ```
 
-The kit prints a report whose `Read` line counts the commits and the pull requests.
+The kit shows a report whose `Read` line counts the commits and the pull requests.
 
 ## Branch List
 
@@ -210,7 +210,7 @@ Git Bash:
 cm change list
 ```
 
-The kit prints a table with one row for a commit, newest first.
+The kit shows a table with one row for a commit, newest first.
 
 The branch list has these columns. A wide table wraps in a narrow terminal, so widen the terminal or add `--json` after `cm`.
 

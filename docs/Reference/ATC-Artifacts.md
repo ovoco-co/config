@@ -306,7 +306,7 @@ A truth marker is a letter in parentheses after a value in a sub-case, with a sp
 | `(F)` | False |
 | `(X)` | A third value ATC accepts. ATC's source calls it an indeterminate state, and its documents say no more |
 
-ATC checks that a value has a marker, and it does not check which marker you wrote. A value of `T` or `F` is its own marker. Other text needs one, so a number in an expected output column is written as in `2 (T)`. Without it ATC prints `ATCVR-TC-SCP-0003`, then `INPUT parameter` or `EXPECTED_OUTPUT parameter`, the column's name, and `with no truth value`.
+ATC checks that a value has a marker, and it does not check which marker you wrote. A value of `T` or `F` is its own marker. Other text needs one, so a number in an expected output column is written as in `2 (T)`. Without it ATC shows `ATCVR-TC-SCP-0003`, then `INPUT parameter` or `EXPECTED_OUTPUT parameter`, the column's name, and `with no truth value`.
 
 ### Sub-Case Headings
 
@@ -430,7 +430,7 @@ ATC itself accepts a procedure named otherwise and passes the build, with no res
 | `@procedureId` | Test method | Result |
 | --- | --- | --- |
 | `FiltersAtTheBoundary` | `FiltersAtTheBoundary` | The build's result for the test reads `PASS` beside the requirement |
-| `CR1001-TP-1` | `FiltersAtTheBoundary` | `atc-lab` exits 2 and prints the file and line, then `the procedure CR1001-TP-1 annotates the test method FiltersAtTheBoundary; name the procedure FiltersAtTheBoundary`, then `1 procedures differ from their test methods. Name each procedure for its test method, renaming the two together, and run again.` |
+| `CR1001-TP-1` | `FiltersAtTheBoundary` | `atc-lab` exits 2 and shows the file and line, then `the procedure CR1001-TP-1 annotates the test method FiltersAtTheBoundary; name the procedure FiltersAtTheBoundary`, then `1 procedures differ from their test methods. Name each procedure for its test method, renaming the two together, and run again.` |
 
 When you rename a test, change its `@procedureId` in the same commit.
 
@@ -444,7 +444,7 @@ To see whether results reach your procedures, look in these places.
 | --- | --- |
 | `atc_config.yaml`, under `adaption`, for an entry named `test_results` | Where the file has no such entry, the build gives ATC no test results. No result reaches a procedure then, whatever its identifier is. Where it has one, its `directory_paths` line names the folder the build's test step writes the results file to |
 | A results file of a build, in that folder | The `name` of a `testcase` entry is the test's name. Where a procedure in the repository has that name as its identifier, the names tie |
-| The test trace of a build whose run was stored, which the configuration management lead prints | A procedure with a result tied to it reads `PASS` or `FAIL` under `Result`. A procedure with no result tied reads `UNSPECIFIED` or blank, and its requirement reads `failing`. [Reports](Reports.md) shows the table under Test Trace |
+| The test trace of a build whose run was stored, which the configuration management lead shows | A procedure with a result tied to it reads `PASS` or `FAIL` under `Result`. A procedure with no result tied reads `UNSPECIFIED` or blank, and its requirement reads `failing`. [Reports](Reports.md) shows the table under Test Trace |
 
 Ask the pipeline engineer where the build keeps its results file, and the configuration management lead for the test trace.
 
@@ -508,22 +508,22 @@ A repository can also have its test procedures in files of their own, whose name
 
 | Line | Rule |
 | --- | --- |
-| `globalScriptFileSourcePath` | Required. It is the path of the test's source file. The example writes it from the top of the repository, so write yours the way the other procedure files do. ATC writes the path into its record of the procedure and does not open the file, so the check passes on a path to no file. Without the line ATC prints `'globalScriptFileSourcePath' is a required property` |
+| `globalScriptFileSourcePath` | Required. It is the path of the test's source file. The example writes it from the top of the repository, so write yours the way the other procedure files do. ATC writes the path into its record of the procedure and does not open the file, so the check passes on a path to no file. Without the line ATC shows `'globalScriptFileSourcePath' is a required property` |
 | `procedureId` | The procedure's identifier, as for `@procedureId`. The example uses the test method's name. A test's result ties to the procedure where the results file names the test by this identifier. Check yourself that it is the test method's name, since `atc-lab` checks only the procedures in the test source |
 | `testSteps` | One text for each step, in the order the steps run |
 | `testCases` | One entry for each sub-case the procedure covers, with the test case after `testCaseId` and the sub-case after `subCaseId`. A procedure that covers a second sub-case of the same test case has a second entry, with the same `testCaseId`. ATC refuses an entry with no `subCaseId` |
-| `globalTestType` | Required. `RBUT` or `DBUT`, as Test Procedures above says. Without it ATC prints `ATCVR-TP-0004: Missing or Invalid Test Type` |
+| `globalTestType` | Required. `RBUT` or `DBUT`, as Test Procedures above says. Without it ATC shows `ATCVR-TP-0004: Missing or Invalid Test Type` |
 | `globalFormalTestEnvs` | Required. A list, which ATC's source calls the formal test environments. ATC refuses a file without it, with `ATCVR-TP-0006: Missing Formal Test Environments` |
-| `globalFormalTestEnvRationale` | Required. A list with one text or more. ATC's source describes it as the rationale for the choice of formal test environment. ATC accepts any text, and its own examples write `N/A`. Without the line ATC prints `ATCVR-TP-0005: Missing Formal Test Environment Rationale` |
-| `globalSupportedTestEnvs` | Required. A list, which ATC's source calls the supported test environments. Without it ATC prints `ATCVR-TP-0007: Missing Supported Test Environments` |
-| `globalSupportedSoftwareConfigs` | Required. A list, which ATC's source calls the supported software configurations. ATC accepts any text. Without the line ATC prints `ATCVR-TP-0011: Missing Supported Software Configurations` |
-| `globalSupportedAssets` | Required. A list, which ATC's source calls the supported test assets. ATC's own examples write `BENCH1` and `LINUX`, and ATC accepts any text. Without the line ATC prints `ATCVR-TP-0012: Missing Supported Assets` |
-| `globalAssumptions` | Required. A list of the assumptions of the procedures in the file. Without it ATC prints `ATCVR-TP-0008: Missing Assumptions` |
-| `globalConstraints` | Required. A list of their constraints, which can be `None`. Without it ATC prints `ATCVR-TP-0009: Missing Constraints` |
-| `globalIsAutomated` | Whether the procedures in the file are automated. It is `true` or `false` with no quotation marks, and ATC refuses `"True"` with `'True' is not of type 'boolean'`. With `false`, or without the line, ATC asks why the procedures are run by hand. It prints `ATCVR-TP-0015: Missing Non-Automated Rationale` until the file has a line such as `"globalNonAutomatedRationale": "Run by hand on the bench."` |
+| `globalFormalTestEnvRationale` | Required. A list with one text or more. ATC's source describes it as the rationale for the choice of formal test environment. ATC accepts any text, and its own examples write `N/A`. Without the line ATC shows `ATCVR-TP-0005: Missing Formal Test Environment Rationale` |
+| `globalSupportedTestEnvs` | Required. A list, which ATC's source calls the supported test environments. Without it ATC shows `ATCVR-TP-0007: Missing Supported Test Environments` |
+| `globalSupportedSoftwareConfigs` | Required. A list, which ATC's source calls the supported software configurations. ATC accepts any text. Without the line ATC shows `ATCVR-TP-0011: Missing Supported Software Configurations` |
+| `globalSupportedAssets` | Required. A list, which ATC's source calls the supported test assets. ATC's own examples write `BENCH1` and `LINUX`, and ATC accepts any text. Without the line ATC shows `ATCVR-TP-0012: Missing Supported Assets` |
+| `globalAssumptions` | Required. A list of the assumptions of the procedures in the file. Without it ATC shows `ATCVR-TP-0008: Missing Assumptions` |
+| `globalConstraints` | Required. A list of their constraints, which can be `None`. Without it ATC shows `ATCVR-TP-0009: Missing Constraints` |
+| `globalIsAutomated` | Whether the procedures in the file are automated. It is `true` or `false` with no quotation marks, and ATC refuses `"True"` with `'True' is not of type 'boolean'`. With `false`, or without the line, ATC asks why the procedures are run by hand. It shows `ATCVR-TP-0015: Missing Non-Automated Rationale` until the file has a line such as `"globalNonAutomatedRationale": "Run by hand on the bench."` |
 | `globalTags` | A list of tags for each procedure in the file, as in `"globalTags": ["planning"]`. Tags above says when ATC checks it |
 
-The lines that start with `@global` in a test source file are the same lines, and ATC prints the same messages for them. There the values have no brackets and no quotation marks, as in `/// @globalIsAutomated True`, and the reason for a procedure run by hand is a line `/// @globalNonAutomatedRationale` with the reason after it.
+The lines that start with `@global` in a test source file are the same lines, and ATC shows the same messages for them. There the values have no brackets and no quotation marks, as in `/// @globalIsAutomated True`, and the reason for a procedure run by hand is a line `/// @globalNonAutomatedRationale` with the reason after it.
 
 ATC's documents name the lines for test environments, software configurations, and assets and do not say what belongs in them. ATC compares their text with no list. `DTE` and `DEFAULT` are words ATC's own examples use for a test environment and a software configuration. Write the words the other procedures in the folder have, and ask the person who wrote those procedures what your team means by each.
 
@@ -531,7 +531,7 @@ ATC reads the `.tpw.json` files and no test source for this form, so the test so
 
 A repository can have procedure files and no test project. ATC accepts a path to a file that is not there, so you can write the procedure before the test. ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) says under ATC Files For A Change on ATC Files what to tell the reviewer then. Your own build runs the tests, and this manual has no command that runs them.
 
-The check of the type prints a line such as `Extracted 1 test procedures from 1 .tpw.json files`, which counts the procedures and the files ATC read.
+The check of the type shows a line such as `Extracted 1 test procedures from 1 .tpw.json files`, which counts the procedures and the files ATC read.
 
 ## Manual Verifications
 
@@ -619,7 +619,7 @@ Git Bash:
 atc-lab -c atc_config.yaml -p 1 adapt -t requirements
 ```
 
-ATC prints a line for each folder it reads and each file it finds. When the files are right, the command exits 0 and its output ends with lines like these. ATC prints the date and the time before each line.
+ATC shows a line for each folder it reads and each file it finds. When the files are right, the command exits 0 and its output ends with lines like these. ATC shows the date and the time before each line.
 
 ```text
 INFO: Parsed 3 .req.md files.
@@ -637,8 +637,8 @@ ERROR:   - Requirement CR1001-LLR-1 => ATCVR-REQ-0011: Missing or Invalid Verifi
 CRITICAL: One or more plugins had validation failures that were not skipped. Exiting.
 ```
 
-Go by the `ERROR` lines and the exit code. ATC prints `All requirements were validated successfully!` once for each entry under `adaption`, `requirements` in `atc_config.yaml`. So a good run of a repository with two such entries has the line twice, and a run with an `ERROR` line can still have it once, for the entry whose files are right.
+Go by the `ERROR` lines and the exit code. ATC shows `All requirements were validated successfully!` once for each entry under `adaption`, `requirements` in `atc_config.yaml`. So a good run of a repository with two such entries has the line twice, and a run with an `ERROR` line can still have it once, for the entry whose files are right.
 
-Near the top of its output ATC prints a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md).
+Near the top of its output ATC shows a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md).
 
 The command checks one type alone. It accepts a test case that names a requirement no file has, a test procedure that names a test case no file has, and a trace comment that names a requirement no file has. ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) shows the check that finds those, under Check. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) lists each message with its fix.

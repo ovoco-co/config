@@ -1,6 +1,6 @@
 # Rehearsals
 
-Empty the rehearsal workspaces and rebuild the rehearsal database, so the Installation and Configuration pages and the record work start again from the top. A rehearsal empties the workspaces you name and rebuilds the CM database that CMDB-kit's settings file names, from the data files. On Alpha, the database is the Dev database, where the kits may drop and create tables. The configuration management lead does this to rehearse the pages, or after a model change on a database that has not passed its cutover. The whole page is done on Alpha.
+Empty the rehearsal workspaces and rebuild the rehearsal database, so the Installation and Configuration pages and the record work start again from the top. A rehearsal empties the workspaces you name and rebuilds the CM database that CMDB-kit's settings file names, from the data files. On Alpha, the database is the Dev database, where the kits may drop and create tables. The configuration management lead does this to rehearse the pages, or after a model change on a database that has not passed its cutover. The whole page is done on Alpha. After this page, the workspaces you named are empty, and the database has the tables and records of the data files.
 
 ## Before You Begin
 
@@ -11,7 +11,7 @@ Empty the rehearsal workspaces and rebuild the rehearsal database, so the Instal
 
 ## Backup
 
-`cmdb rebuild` backs the database up and verifies the backup before it drops a table, so no step of its own is needed. Where the rehearsal's records are worth keeping, copy cm-kit's rehearsal store too, with `<rehearsal-folder>` as the workspace. See Copy cm-kit's Store And Settings File on [Backups And Restores](Backups-And-Restores.md).
+`cmdb rebuild` backs the database up and verifies the backup before it drops a table, so no step of its own is needed. Where the rehearsal's records are worth keeping, copy cm-kit's rehearsal store too, with `<rehearsal-folder>` as the workspace. See Copy cm-kit's Store And Settings File on [Backups](Backups.md).
 
 ## Workspaces
 
@@ -31,7 +31,7 @@ Git Bash:
 cm --workspace <rehearsal-folder> record restart --dry-run
 ```
 
-The kit prints `Rows to empty:` with a line for each record type that has rows and their count, and says where a record type keeps a person's decision. Under `Output to empty:` it prints each file and folder of the output folder but `manual`. Under `Kept:` it prints `settings.toml` and each other file in the workspace. The last line is `Dry run: nothing emptied`.
+The kit shows `Rows to empty:` with a line for each record type that has rows and their count, and says where a record type keeps a person's decision. Under `Output to empty:` it shows each file and folder of the output folder but `manual`. Under `Kept:` it shows `settings.toml` and each other file in the workspace. The last line is `Dry run: nothing emptied`.
 
 ### cm-kit Workspace
 
@@ -47,7 +47,7 @@ Git Bash:
 cm --workspace <rehearsal-folder> record restart
 ```
 
-The kit prints the same list, then `Copy the store first to keep the decisions. See Backups And Restores.` where a record type keeps a person's decision, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit prints `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer prints `Nothing emptied`, leaves the folder as it was, and exits 1.
+The kit shows the same list, then `Copy the store first to keep the decisions. See Backups And Restores.` where a record type keeps a person's decision, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit shows `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer shows `Nothing emptied`, leaves the folder as it was, and exits 1.
 
 ### CMDB-kit Dry Run
 
@@ -63,7 +63,7 @@ Git Bash:
 cmdb --workspace <rehearsal-cmdb-folder> restart --dry-run
 ```
 
-The command prints `Would empty:` and a line for each file or folder, such as `trial/types.md` and `output/scripts`, and leaves the folder as it was. It keeps the settings file and the model's schema files. It keeps the source files in `trial\files`, as they arrived. It keeps the data files of the lists `cmdb start` kept, with each value you added, and the filled manual in `output\manual`. It empties the rest of `trial`, the data files of the other types, and the rest of `output`.
+The command shows `Would empty:` and a line for each file or folder, such as `trial/types.md` and `output/scripts`, and leaves the folder as it was. It keeps the settings file and the model's schema files. It keeps the source files in `trial\files`, as they arrived. It keeps the data files of the lists `cmdb start` kept, with each value you added, and the filled manual in `output\manual`. It empties the rest of `trial`, the data files of the other types, and the rest of `output`.
 
 ### CMDB-kit Workspace
 
@@ -79,7 +79,7 @@ Git Bash:
 cmdb --workspace <rehearsal-cmdb-folder> restart
 ```
 
-The command prints the same list, then asks `Type yes to empty these:`. Type `yes` and press Enter. Another answer prints `Not emptied: the answer was not yes`, and exits 2.
+The command shows the same list, then asks `Type yes to empty these:`. Type `yes` and press Enter. Another answer shows `Not emptied: the answer was not yes`, and exits 2.
 
 ## Database
 
@@ -97,7 +97,7 @@ Git Bash:
 cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
 ```
 
-The command prints the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too, where the rehearsal goes on to the reports. See [Warehouse Rebuild](Warehouse-Rebuild.md).
+The command shows the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too, where the rehearsal goes on to the reports. See [Warehouse Rebuild](Warehouse-Rebuild.md).
 
 ## Examples
 
@@ -151,11 +151,11 @@ platform_role: added 3, changed 0, links 0
 CM: added 731, changed 0, links 0
 ```
 
-`cmdb tables check` printed `CM: ready`. With the workspace's full data files put back, the same rebuild in PowerShell ended with `CM: added 2531, changed 0, links 58`.
+`cmdb tables check` showed `CM: ready`. With the workspace's full data files put back, the same rebuild in PowerShell ended with `CM: added 2531, changed 0, links 58`.
 
 ## Check
 
-`cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cmdb --workspace <rehearsal-cmdb-folder> tables check` prints the database's name and `ready`.
+`cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cmdb --workspace <rehearsal-cmdb-folder> tables check` shows the database's name and `ready`.
 
 ## Troubleshooting
 

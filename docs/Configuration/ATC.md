@@ -21,9 +21,9 @@ A plugin is ATC's word for a part of ATC that reads one format of file or writes
 
 `pre-commit` is the tool Git starts before each commit, which runs the checks. The install puts it in the environment with ATC.
 
-## Feature And Branch
+## Feature Branch
 
-Make a Feature for this work and a branch named by its id from the integration branch. See Feature And Branch on [Pipelines](Pipelines.md). Run each later command from the top of the clone, since ATC reads its folders and the commit from the folder it runs in.
+Make a Feature for this work and a branch named by its id from the integration branch. See Feature Branch on [Pipelines](Pipelines.md). Run each later command from the top of the clone, since ATC reads its folders and the commit from the folder it runs in.
 
 ## ATC Folders
 
@@ -53,7 +53,7 @@ Git Bash:
 mkdir -p high_level_requirements low_level_requirements design_elements source_code test_cases test_procedures test_results
 ```
 
-PowerShell lists the folders it made. Bash prints no line.
+PowerShell lists the folders it made. Bash shows no line.
 
 ### Ignore File
 
@@ -71,7 +71,7 @@ Git Bash:
 echo 'atc_output/' >> .gitignore
 ```
 
-The command prints no line.
+The command shows no line.
 
 ## ATC Configuration
 
@@ -105,7 +105,7 @@ export PYTHONPATH="$PWD"
 atc-lab -c atc_config.yaml -b <branch> -i hand-1 -p 1 validate
 ```
 
-ATC prints a summary with a check mark beside each quality gate and each plugin, and ends with `Issues to address: 0`. `validate` reads the file and does not look for the folders, so a mistyped folder passes here and shows under First Run.
+ATC shows a summary with a check mark beside each quality gate and each plugin, and ends with `Issues to address: 0`. `validate` reads the file and does not look for the folders, so a mistyped folder passes here and shows under First Run.
 
 ### Pull Request
 
@@ -143,7 +143,7 @@ git commit -m "Add the ATC configuration (<id>)"
 git push -u origin <id>
 ```
 
-Git prints the branch it pushed.
+Git shows the branch it pushed.
 
 ### Converter
 
@@ -192,7 +192,7 @@ atc-lab -c atc_config.yaml -b <branch> -i hand-1 -p 1 post_build --skip_publish
 echo $?
 ```
 
-`pre_build` prints one `discovered` line for a plugin, with the count of files it found. The lines read like these, with your folders and counts.
+`pre_build` shows one `discovered` line for a plugin, with the count of files it found. The lines read like these, with your folders and counts.
 
 ```text
 INFO: Plugin 'Markdown design elements' discovered 1 DESIGN_ELEMENTS artifact file(s) in ['./design_elements'].
@@ -201,7 +201,7 @@ INFO: Plugin 'CSharp trace comments' discovered 1 SOURCE_CODE artifact file(s) i
 INFO: Plugin 'Markdown test cases' discovered 2 TEST_CASES artifact file(s) in ['./test_cases'].
 ```
 
-`pre_build` ends with `Finished adapting pre-build artifacts.` The warnings that start `There appear to be no plugins configured for` name the artifact types the configuration leaves out, and ATC goes on past them. For a folder that is empty, missing, or mistyped, it prints `did not extract any artifacts. Skipping it` and still exits 0, so compare each count with the files the folder has. `post_build` prints a line that ends `quality gate passed!` for each gate, then a line from `atc-lab`, then the exit code.
+`pre_build` ends with `Finished adapting pre-build artifacts.` The warnings that start `There appear to be no plugins configured for` name the artifact types the configuration leaves out, and ATC goes on past them. For a folder that is empty, missing, or mistyped, it shows `did not extract any artifacts. Skipping it` and still exits 0, so compare each count with the files the folder has. `post_build` shows a line that ends `quality gate passed!` for each gate, then a line from `atc-lab`, then the exit code.
 
 ```text
 INFO: The unique ID quality gate passed!
@@ -211,7 +211,7 @@ Added the commit to 1 CSV reports.
 0
 ```
 
-With no file in `test_results`, ATC prints `found zero total tests for specified type ALL` above the last gate's line, and the gate passes. The run's output is under `atc_output`. Delete that folder before another run by hand, since ATC adds a run and removes no earlier one.
+With no file in `test_results`, ATC shows `found zero total tests for specified type ALL` above the last gate's line, and the gate passes. The run's output is under `atc_output`. Delete that folder before another run by hand, since ATC adds a run and removes no earlier one.
 
 ### Git LFS Check
 
@@ -229,7 +229,7 @@ Git Bash:
 <atc-env>/Scripts/python -m lab.verify.check_lfs_pointers atc_output
 ```
 
-The check prints `lfs pointers`, then how many of the output's files are pointers, such as `0 of 28 files are Git LFS pointers`, and exits 0 when no file is a pointer. It exits 1 and names each pointer it finds. A pointer file begins with `version https://git-lfs.github.com/spec/v1`.
+The check shows `lfs pointers`, then how many of the output's files are pointers, such as `0 of 28 files are Git LFS pointers`, and exits 0 when no file is a pointer. It exits 1 and names each pointer it finds. A pointer file begins with `version https://git-lfs.github.com/spec/v1`.
 
 ### Model Pull
 
@@ -257,7 +257,7 @@ Git Bash:
 mkdir -p <evidence-store>
 ```
 
-PowerShell lists the folder. Bash prints no line. Give the service account Modify on the folder's Properties, Security tab.
+PowerShell lists the folder. Bash shows no line. Give the service account Modify on the folder's Properties, Security tab.
 
 ### Path
 
@@ -298,7 +298,7 @@ lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__f
 cp "$lab/pipeline/azure-pipelines-atc-windows.yml" .
 ```
 
-The commands print no line. Where the first prints `ModuleNotFoundError: No module named 'lab'`, the Python it ran is not ATC's environment's.
+The commands show no line. Where the first shows `ModuleNotFoundError: No module named 'lab'`, the Python it ran is not ATC's environment's.
 
 ### Pipeline Values
 
@@ -510,7 +510,7 @@ cm pipeline collect
 cm pipeline runs --verify
 ```
 
-The dry run's first line reads `Collect ATC runs` and the time, its second `Dry run: nothing written`, and its `New` line counts the runs a collect would write. The collect prints the same without the dry run line, with a block that starts `Evidence of` for each run whose evidence it loaded, and keeps its report in `output/reports`, in a file named `collect-` and the time. `runs --verify` prints one row for a run, newest first, with `intact` in the `Evidence` column. The lead collects again after later builds. See ATC Runs on [Change Control](../User-Guide/Change-Control.md).
+The dry run's first line reads `Collect ATC runs` and the time, its second `Dry run: nothing written`, and its `New` line counts the runs a collect would write. The collect shows the same without the dry run line, with a block that starts `Evidence of` for each run whose evidence it loaded, and keeps its report in `output/reports`, in a file named `collect-` and the time. `runs --verify` shows one row for a run, newest first, with `intact` in the `Evidence` column. The lead collects again after later builds. See ATC Runs on [Change Control](../User-Guide/Change-Control.md).
 
 ## Developer Computers
 
@@ -672,7 +672,7 @@ repos:
         always_run: true
 ```
 
-An entry for a name that `atc_config.yaml` lacks checks no file. ATC reads no file for that type and exits 0, so the check prints `Passed` all the same. `test_results` and `code_coverage` under `adaption` get no entry, since a build writes those files.
+An entry for a name that `atc_config.yaml` lacks checks no file. ATC reads no file for that type and exits 0, so the check shows `Passed` all the same. `test_results` and `code_coverage` under `adaption` get no entry, since a build writes those files.
 
 ### Commit Check
 
@@ -690,7 +690,7 @@ Git Bash:
 pre-commit install
 ```
 
-It prints `pre-commit installed at .git\hooks\pre-commit`.
+It shows `pre-commit installed at .git\hooks\pre-commit`.
 
 ### First Check Run
 
@@ -708,7 +708,7 @@ Git Bash:
 pre-commit run --all-files
 ```
 
-It prints one line for each entry of the file, in the file's order, so count the lines against the entries. In a repository whose files are right, each line ends in `Passed`, and the command exits 0. A file with each entry that Hook File shows gives these lines, and a file with fewer entries gives fewer.
+It shows one line for each entry of the file, in the file's order, so count the lines against the entries. In a repository whose files are right, each line ends in `Passed`, and the command exits 0. A file with each entry that Hook File shows gives these lines, and a file with fewer entries gives fewer.
 
 ```text
 validate requirements....................................................Passed
@@ -758,7 +758,7 @@ To try the store before a pipeline exists, run the store script on the output of
 
 | Placeholder | Value |
 | --- | --- |
-| `<atc-package-folder>` | The folder your additions are installed in, which `<atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"` prints. See Pipeline File under ATC Pipeline |
+| `<atc-package-folder>` | The folder your additions are installed in, which `<atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"` shows. See Pipeline File under ATC Pipeline |
 | `<pipeline-name>` | A name you make up for the pipeline |
 | `<branch>` | The branch you are on |
 
@@ -776,7 +776,7 @@ Git Bash:
 bash <atc-package-folder>/evidence/store_evidence.sh --evidence-root <evidence-store> --evidence-output atc_output --source-repository <repository> --team-project <project> --definition-id 1 --definition-name <pipeline-name> --build-id hand-1 --build-number hand-1 --job-attempt 1 --job-status Succeeded --branch <branch> --commit-hash <sha> --is-protected-branch false --branch-protection unmeasured --atc-version <atc-build>
 ```
 
-`--build-id` and `--definition-id` are the values the ATC run had after `-i` and `-p`. `<repository>` and `<project>` are the names on the server. `<sha>` is the commit's id, which `git rev-parse HEAD` prints, and `<atc-build>` is the version `atc-lab version` prints. On Windows, write `<evidence-store>` with forward slashes. The script prints lines like these, with your paths and counts.
+`--build-id` and `--definition-id` are the values the ATC run had after `-i` and `-p`. `<repository>` and `<project>` are the names on the server. `<sha>` is the commit's id, which `git rev-parse HEAD` shows, and `<atc-build>` is the version `atc-lab version` shows. On Windows, write `<evidence-store>` with forward slashes. The script shows lines like these, with your paths and counts.
 
 ```text
 evidence root: <evidence-store>
@@ -806,7 +806,7 @@ Git Bash:
 <atc-env>/Scripts/python -m lab.verify.verify_evidence_set <evidence-store>/<repository>/<project>/1/hand-1
 ```
 
-It exits 0 for a run that matches its record. It exits 1 and prints a line that starts `disagrees:` for an export file whose build differs from the folder's, which is what a stored set of mixed runs gives.
+It exits 0 for a run that matches its record. It exits 1 and shows a line that starts `disagrees:` for an export file whose build differs from the folder's, which is what a stored set of mixed runs gives.
 
 On Windows, the script exits 1 for a run that matches its record. It compares the folder's paths, written with backslashes, with the record's, written with forward slashes. So it lists each file twice, as matching and as `unlisted`, under `digests`. A `digests` line whose two counts are the same, with no other fault, is a run that matches its record. `cm pipeline runs --verify` checks the same checksums and reads the run `intact`.
 
@@ -865,7 +865,7 @@ The checks run with no `PYTHONPATH` set, also in a repository whose `atc_config.
 
 The `id` and the `name` are yours to word. The `id` is the name you give `pre-commit run` to run one check, and the `name` is the text at the start of the check's line. The text after `--artifact_type` is ATC's name for the type, which [ATC Artifacts](../Reference/ATC-Artifacts.md) lists under File Types with what each type is.
 
-When your repository gets a type of file it did not have, such as its first design element, add the type's entry to the hook file in the change that adds the type to `atc_config.yaml`. For a type that `atc_config.yaml` lacks, ATC prints `There appear to be no plugins configured for` and the type's name, and exits 0.
+When your repository gets a type of file it did not have, such as its first design element, add the type's entry to the hook file in the change that adds the type to `atc_config.yaml`. For a type that `atc_config.yaml` lacks, ATC shows `There appear to be no plugins configured for` and the type's name, and exits 0.
 
 ## After A Restart
 
@@ -903,9 +903,9 @@ INFO: Plugin 'Markdown test cases' discovered 1 TEST_CASES artifact file(s) in [
 INFO: Plugin 'JSON test procedures' discovered 1 TEST_PROCEDURES artifact file(s) in ['./test_procedures'].
 ```
 
-`post_build` passed each gate, with no file in `test_results`, and exited 0. The LFS check with `python` alone stopped with `No module named 'lab'`, since the kits' path line puts cm-kit's Python first. With the Python of ATC's environment it printed `lfs pointers   0 of 28 files are Git LFS pointers` and exited 0. The clone had an `atc_output` folder from an earlier run by hand, which ATC added to, so the folder was deleted after the run. See Run By Hand.
+`post_build` passed each gate, with no file in `test_results`, and exited 0. The LFS check with `python` alone stopped with `No module named 'lab'`, since the kits' path line puts cm-kit's Python first. With the Python of ATC's environment it showed `lfs pointers   0 of 28 files are Git LFS pointers` and exited 0. The clone had an `atc_output` folder from an earlier run by hand, which ATC added to, so the folder was deleted after the run. See Run By Hand.
 
-The clone's hook file has entries for `requirements`, `test_cases`, `test_procedures`, `source_code`, and `design_elements`, the types under `adaption` that developers write. `pre-commit run --all-files` printed a line for each, and exited 0.
+The clone's hook file has entries for `requirements`, `test_cases`, `test_procedures`, `source_code`, and `design_elements`, the types under `adaption` that developers write. `pre-commit run --all-files` showed a line for each, and exited 0.
 
 ```text
 validate requirements....................................................Passed
@@ -940,7 +940,7 @@ Skipped: none
 
 Account Path ran on the development computer's account, with `<atc-env>` as `C:\cm\env\atc-env`. The account's path then began with `C:\cm\env\atc-env\Scripts`. Run a second time, the command left the path as it was, with the folder in it once.
 
-Before the command, a commit in the `Proto` clone from a terminal whose path lacked the environment printed ``Executable `atc-lab` not found`` under each check. After it, Windows Explorer started a command file, as a program started outside the terminal. `where atc-lab` in it found `C:\cm\env\atc-env\Scripts\atc-lab.exe`, and `where python` found `C:\Python314\python.exe` first, from the computer's path. The command file staged a requirement file with its `Verification Method` line deleted and committed it. The check refused the commit, and `git commit` exited 1.
+Before the command, a commit in the `Proto` clone from a terminal whose path lacked the environment showed ``Executable `atc-lab` not found`` under each check. After it, Windows Explorer started a command file, as a program started outside the terminal. `where atc-lab` in it found `C:\cm\env\atc-env\Scripts\atc-lab.exe`, and `where python` found `C:\Python314\python.exe` first, from the computer's path. The command file staged a requirement file with its `Verification Method` line deleted and committed it. The check refused the commit, and `git commit` exited 1.
 
 ```text
 validate requirements....................................................Failed
@@ -952,7 +952,7 @@ CRITICAL: One or more plugins had validation failures that were not skipped. Exi
 validate test cases......................................................Passed
 ```
 
-Store By Hand ran in the `Proto` clone, on a branch at commit `fbb1ac5d`, into the system's evidence store, `C:/cm/evidence`. The clone had an `atc_output` folder from an earlier run, so it was deleted first, and `pre_build` and `post_build` ran again. The store script wrote the run under `Proto/Proto/1/hand-1` and printed `files stored: 29`. The check script printed `29 of 29 files match, 29 unlisted` and exited 1, in Windows PowerShell and in Git Bash. A collect in the `Proto` project's workspace loaded the run as a build named `hand-1`, and `cm pipeline runs --verify` read it `intact` and exited 0.
+Store By Hand ran in the `Proto` clone, on a branch at commit `fbb1ac5d`, into the system's evidence store, `C:/cm/evidence`. The clone had an `atc_output` folder from an earlier run, so it was deleted first, and `pre_build` and `post_build` ran again. The store script wrote the run under `Proto/Proto/1/hand-1` and showed `files stored: 29`. The check script showed `29 of 29 files match, 29 unlisted` and exited 1, in Windows PowerShell and in Git Bash. A collect in the `Proto` project's workspace loaded the run as a build named `hand-1`, and `cm pipeline runs --verify` read it `intact` and exited 0.
 
 ```text
 Stored at             Repository  Build   Branch               Commit    Result  ATC version     Files  Evidence
@@ -961,9 +961,9 @@ Stored at             Repository  Build   Branch               Commit    Result 
 
 ### First Setup Of A Repository
 
-The steps from Feature And Branch through Settings File ran on the repository `legacy-converted` of the project `Proto`, which had an `atc_config.yaml` from its import and no ATC pipeline. The work was in Git Bash, with `validate` also in PowerShell, in the clone `C:\cm\projects\legacy-converted`.
+The steps from Feature Branch through Settings File ran on the repository `legacy-converted` of the project `Proto`, which had an `atc_config.yaml` from its import and no ATC pipeline. The work was in Git Bash, with `validate` also in PowerShell, in the clone `C:\cm\projects\legacy-converted`.
 
-Feature 3872 and its branch came first. `mkdir -p` printed no line, since each folder was there, and `test_results` was made empty. The ignore line went into a new `.gitignore`. The configuration got the example's `metadata` and `command_data` lines, with `branch` and `is_protected_branch` taken out, and the `generic.custom` section. In Git Bash, `validate` stopped with a traceback that ended in `encodings\cp1252.py`, and with `PYTHONUTF8` set it passed.
+Feature 3872 and its branch came first. `mkdir -p` showed no line, since each folder was there, and `test_results` was made empty. The ignore line went into a new `.gitignore`. The configuration got the example's `metadata` and `command_data` lines, with `branch` and `is_protected_branch` taken out, and the `generic.custom` section. In Git Bash, `validate` stopped with a traceback that ended in `encodings\cp1252.py`, and with `PYTHONUTF8` set it passed.
 
 ```text
   [generic.custom]
@@ -975,7 +975,7 @@ Feature 3872 and its branch came first. `mkdir -p` printed no line, since each f
 
 `git status --short` listed `A  .gitignore` and `M  atc_config.yaml`. Pull request 1535 passed its build and was completed.
 
-For the ATC pipeline, Feature 3873 and its branch came from the integration branch after that merge. The copy of the definition printed no line. The trigger was set to `master`, `atcVenv` to the repository's own folder, and `evidenceRoot` to `C:\cm\evidence`. The kit's steps, the gate, and the evidence step went in where the page puts them. The settings file's line for the repository's build named `legacy-converted ATC build`, and its copy went to the clone without the path lines. `cm pipeline create` with `--file azure-pipelines-atc-windows.yml` read each row `absent`, then with `--write` each row `added`. `cm-token` was set as a secret and `atcWheels` as `C:\cm\kits\atc-wheels`. `cm pipeline policies --write` added the ATC build's requirement, and read the earlier one as `not stated`.
+For the ATC pipeline, Feature 3873 and its branch came from the integration branch after that merge. The copy of the definition showed no line. The trigger was set to `master`, `atcVenv` to the repository's own folder, and `evidenceRoot` to `C:\cm\evidence`. The kit's steps, the gate, and the evidence step went in where the page puts them. The settings file's line for the repository's build named `legacy-converted ATC build`, and its copy went to the clone without the path lines. `cm pipeline create` with `--file azure-pipelines-atc-windows.yml` read each row `absent`, then with `--write` each row `added`. `cm-token` was set as a secret and `atcWheels` as `C:\cm\kits\atc-wheels`. `cm pipeline policies --write` added the ATC build's requirement, and read the earlier one as `not stated`.
 
 ```text
 legacy-converted  Build legacy-converted ATC build           added
@@ -990,7 +990,7 @@ Environment variable ADO_PAT is not set
 ##[error]PowerShell exited with code '1'.
 ```
 
-With `ADO_PAT` in place of `CM_TOKEN` in each `env` block, build 2181 passed. Its link step printed `Pull request 1536 is linked to 3873 already`, since the pull request was opened with the Feature linked, and `validate` printed `Issues to address: 0`. The pull request was completed, and the policy check then read the `Gate step` row `present`. Once the earlier requirement was deleted, the check showed the ATC build alone and exited 0.
+With `ADO_PAT` in place of `CM_TOKEN` in each `env` block, build 2181 passed. Its link step showed `Pull request 1536 is linked to 3873 already`, since the pull request was opened with the Feature linked, and `validate` showed `Issues to address: 0`. The pull request was completed, and the policy check then read the `Gate step` row `present`. Once the earlier requirement was deleted, the check showed the ATC build alone and exited 0.
 
 The first build of the integration branch after the merge, 2183, stopped at the gate. The two commits of the repository's import had no approved change, and the project records no control change for the repository yet. See Control Change on [Governance](../User-Guide/Governance.md).
 
@@ -1031,7 +1031,7 @@ git add <requirement-file>
 git commit -m "Try the commit check"
 ```
 
-Git prints the check that failed, then ATC's lines, and makes no commit. The lines that matter are these. ATC prints the date and the time before each of its lines, and the whole path of your file. It also prints lines marked `DEBUG` and many marked `INFO`, which report no fault. The requirement it names is the one whose line you deleted.
+Git shows the check that failed, then ATC's lines, and makes no commit. The lines that matter are these. ATC shows the date and the time before each of its lines, and the whole path of your file. It also shows lines marked `DEBUG` and many marked `INFO`, which report no fault. The requirement it names is the one whose line you deleted.
 
 ```text
 validate requirements....................................................Failed
@@ -1052,11 +1052,11 @@ Your output has a line for each other entry of your hook file too, under these.
 
 `git commit` exits 1, and `git log` shows no commit named `Try the commit check`. Your change is still staged.
 
-The checks read what you staged. Where your folder also has changes you did not stage, `pre-commit` sets them aside while the checks run and puts them back after. It prints `[WARNING] Unstaged files detected.` and `[INFO] Stashing unstaged files to`, then a file's path, above the checks. Below them it prints `[INFO] Restored changes from` and the same path. The file is a patch with your changes in it. `pre-commit` writes it to the folder `.cache\pre-commit` in your home folder. `git status --short` then lists the files you had not staged as it did before the commit.
+The checks read what you staged. Where your folder also has changes you did not stage, `pre-commit` sets them aside while the checks run and puts them back after. It shows `[WARNING] Unstaged files detected.` and `[INFO] Stashing unstaged files to`, then a file's path, above the checks. Below them it shows `[INFO] Restored changes from` and the same path. The file is a patch with your changes in it. `pre-commit` writes it to the folder `.cache\pre-commit` in your home folder. `git status --short` then lists the files you had not staged as it did before the commit.
 
-Where `pre-commit` prints `[WARNING] Stashed changes conflicted with hook auto-fixes... Rolling back fixes...` in place of `Restored changes from`, it could not read the patch file back, and its `pre-commit.log` in the same folder reads `can't open patch`. The changes you did not stage are then gone from your folder. Make them again, the `.gitignore` line of the setup among them. The Troubleshooting table has the row. Staging each changed file before a commit keeps the changes out of the stash. See the start of this section.
+Where `pre-commit` shows `[WARNING] Stashed changes conflicted with hook auto-fixes... Rolling back fixes...` in place of `Restored changes from`, it could not read the patch file back, and its `pre-commit.log` in the same folder reads `can't open patch`. The changes you did not stage are then gone from your folder. Make them again, the `.gitignore` line of the setup among them. The Troubleshooting table has the row. Staging each changed file before a commit keeps the changes out of the stash. See the start of this section.
 
-Once `pre-commit` printed `Restored changes from`, it reads the patch file no more. Where the folder still has files whose names start with `patch`, you can delete them. Leave the folder's other files, which `pre-commit` uses.
+Once `pre-commit` showed `Restored changes from`, it reads the patch file no more. Where the folder still has files whose names start with `patch`, you can delete them. Leave the folder's other files, which `pre-commit` uses.
 
 Put the requirement file back as it was.
 
@@ -1072,7 +1072,7 @@ Git Bash:
 git restore --staged --worktree <requirement-file>
 ```
 
-`git status --short` does not list the file. Your next commit prints `Passed` for each check, and Git records it.
+`git status --short` does not list the file. Your next commit shows `Passed` for each check, and Git records it.
 
 ## Troubleshooting
 

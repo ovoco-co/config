@@ -27,7 +27,7 @@ cm platform list --from <platform-records-folder>
 cm platform list --from <platform-records-folder> --kind lab
 ```
 
-The kit prints a row for each platform baseline, fielded ones first. A baseline that names another in `supersedes` reads `out-of-band`, and each other reads `quarterly`. A Baseline of another product is left out.
+The kit shows a row for each platform baseline, fielded ones first. A baseline that names another in `supersedes` reads `out-of-band`, and each other reads `quarterly`. A Baseline of another product is left out.
 
 ## Baseline Contents
 
@@ -45,7 +45,7 @@ Git Bash:
 cm platform show <platform-baseline> --from <platform-records-folder>
 ```
 
-The kit prints the baseline's kind, its state, and its version. It then prints the install procedures it names among its documents, and each member with the software it is a version of and its version number. The last line names the board decision that approved it, or `none recorded`.
+The kit shows the baseline's kind, its state, and its version. It then shows the install procedures it names among its documents, and each member with the software it is a version of and its version number. The last line names the board decision that approved it, or `none recorded`.
 
 ## Troubleshooting
 

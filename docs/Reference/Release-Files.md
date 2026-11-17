@@ -19,7 +19,7 @@ Static scan,II,2,2026-10-10
 | `Findings` | The count of findings the tool reported in that category, as a whole number. Write 0 for none |
 | `Scanned On` | The day of the scan, written as year, month, and day with hyphens |
 
-The kit skips a row with an empty cell, a count that is no whole number, a date written another way, and a row that repeats a tool and category from a row above it. A sheet with a skipped row is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run prints `A real run would write nothing: correct the skipped rows first` in its place.
+The kit skips a row with an empty cell, a count that is no whole number, a date written another way, and a row that repeats a tool and category from a row above it. A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
 
 ## Scanner File
 
@@ -76,9 +76,9 @@ Release-1.0,document,SRS-1,A,SRS,Information.revision
 | `Name` | The value's name, such as `DocNumber`, for a field. The component's name, the supplied product's name, or the document's number, for the other parts |
 | `Value` | The value, for a field. The supplied product's version, for a supplied part. The document's revision, for a document |
 | `Detail` | The document's type and title, for a document. The supplied product's origin, such as `COTS`, `GOTS`, `Co-Contractor`, or `Transitive`, for a supplied part. Empty for the other parts |
-| `Record` | The record and attribute the value came from in the CMDB, such as `Information.documentNumber`. The command prints it beside each value |
+| `Record` | The record and attribute the value came from in the CMDB, such as `Information.documentNumber`. The command shows it beside each value |
 
-The kit skips a row with no `Tag`, `Part`, or `Name`, and a row whose `Part` is another word. A sheet with a skipped row is not loaded. The kit names the row, prints `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run prints `A real run would write nothing: correct the skipped rows first` in its place.
+The kit skips a row with no `Tag`, `Part`, or `Name`, and a row whose `Part` is another word. A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
 
 ## Software Bill Of Materials File
 
