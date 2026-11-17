@@ -2,7 +2,7 @@
 
 import re
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -392,20 +392,56 @@ def page(
 COPIES = "repositories"
 
 
-def build(settings: settings_module.Settings, docs: Path) -> Report:
+OUTLINE = "Outline.md"
+
+
+def folders(docs: Path, others: Sequence[Path] = ()) -> list[Path]:
+    """Return the folders of the manual's pages: the docs folder, kit-core's beside it, others.
+
+    Outcomes: the docs folder; then `core/docs` beside it where the kit repository has one;
+    then each other folder given, such as CMDB-kit's or atcv1's pages.
+    """
+    found = [docs]
+    core = docs.parent / "core" / "docs"
+    if core.is_dir():
+        found.append(core)
+    return [*found, *others]
+
+
+def _pages(roots: list[Path]) -> list[tuple[Path, Path]]:
+    """Return each file of the folders with its path in the manual; refuse a path two share."""
+    seen: dict[Path, Path] = {}
+    for root in roots:
+        for source in sorted(p for p in root.rglob("*") if p.is_file()):
+            rest = source.relative_to(root)
+            if rest == Path(OUTLINE):
+                continue
+            if rest in seen:
+                raise Refused(f"{rest.as_posix()} is in both {seen[rest].parent} and {root}")
+            seen[rest] = root
+    return [(root / rest, rest) for rest, root in seen.items()]
+
+
+def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path] = ()) -> Report:
     """Write the filled copy of the manual under the output folder and report what it did.
 
-    Outcomes: the copy with the default repository's values, and a whole copy for each other
-    repository the settings file lists, under the copy's repositories folder.
+    Outcomes: the copy, from the docs folder, kit-core's folder beside it, and each other folder
+    given, with the default repository's values, and a whole copy for each other repository the
+    settings file lists, under the copy's repositories folder. Refused for a folder that is no
+    manual, for the filled copy given as the docs folder, and for a page two folders share.
     """
-    if not (docs / HOME).is_file():
+    roots = folders(docs, others)
+    if not any((root / HOME).is_file() for root in roots):
         raise Refused(f"{docs} has no {HOME}; give the kit's docs folder")
     out = settings.output_folder / FOLDER
     if docs.resolve() == out.resolve() or out.resolve() in docs.resolve().parents:
         raise Refused(f"{docs} is the filled copy; give the kit's docs folder")
-    report, made = _filled(settings, docs, out)
-    others = {name: settings.as_code(name) for name, _ in settings.repositories()[1:]}
-    copies = {name: _filled(on, docs, out / COPIES / name, name)[1] for name, on in others.items()}
+    listed = _pages(roots)
+    report, made = _filled(settings, listed, out)
+    repositories = {name: settings.as_code(name) for name, _ in settings.repositories()[1:]}
+    copies = {
+        name: _filled(on, listed, out / COPIES / name, name)[1] for name, on in repositories.items()
+    }
     if out.exists():
         shutil.rmtree(out)
     for target, content in [*made, *(m for listed in copies.values() for m in listed)]:
@@ -419,7 +455,10 @@ def build(settings: settings_module.Settings, docs: Path) -> Report:
 
 
 def _filled(
-    settings: settings_module.Settings, docs: Path, out: Path, repository: str = ""
+    settings: settings_module.Settings,
+    listed: list[tuple[Path, Path]],
+    out: Path,
+    repository: str = "",
 ) -> tuple[Report, list[tuple[Path, Path | str]]]:
     """Return the report of one filled copy and each file it would write under the folder.
 
@@ -433,8 +472,8 @@ def _filled(
     left: set[str] = set()
     labels = {*LABELS.values(), OTHER}
     made: list[tuple[Path, Path | str]] = []
-    for source in sorted(p for p in docs.rglob("*") if p.is_file()):
-        target = out / source.relative_to(docs)
+    for source, rest in sorted(listed, key=lambda item: item[1]):
+        target = out / rest
         if source.suffix != ".md":
             made.append((target, source))
             continue

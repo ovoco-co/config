@@ -2,16 +2,31 @@
 
 import argparse
 import re
+import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
 
 from cmkit import cli, settings
-from cmkit.record import types
+from cmkit.record import manual, types
 from cmkit.warehouse import plan
 from tests.unit.warehouse_catalog import cm_listing
 
-DOCS = Path(__file__).parent.parent.parent / "docs"
+SOURCE = Path(__file__).parent.parent.parent / "docs"
+
+
+def _assembled() -> Path:
+    """Return a folder with the manual's pages assembled as the kit assembles them."""
+    folder = Path(tempfile.mkdtemp(prefix="cm-manual-")) / "docs"
+    for source, rest in manual._pages(manual.folders(SOURCE)):
+        target = folder / rest
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    return folder
+
+
+DOCS = _assembled()
 PAGES = sorted(DOCS.rglob("*.md"))
 HOME = DOCS / "Manual.md"
 PARTS = (

@@ -122,7 +122,7 @@ Git Bash:
 cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
 ```
 
-The kit prints `Made` and the folder, `Wrote settings.toml`, and `Created record.db` followed by the count of record types.
+The kit prints `Made` and the folder, then `Wrote settings.toml` with each line it wrote and where its value came from. Then it prints `Created record.db` and the next step to run. It also writes `workspace.toml`, the workspace's pin. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 Go into the workspace folder.
 
@@ -138,7 +138,7 @@ Git Bash:
 cd <workspace-folder>
 ```
 
-Put your token in the `CM_TOKEN` environment variable, or in the variable you gave after `--token-variable`.
+Put your token in the environment variable the kit reads it from. `<token-variable>` is the variable the settings file's `token_variable` line names, which is `CM_TOKEN` unless the line names another.
 
 PowerShell:
 

@@ -1,6 +1,6 @@
 # Roles
 
-Each role the kit depends on has a section below. Your Work says what the role does. Handed To You and Handed On name what passes between the role and others. Read By The Kit says what the kit takes from the role's work. [Glossary](../Reference/Glossary.md) lists each role in its Roles table, and [Manual](../Manual.md) names each role's first page under First Page For Each Reader. [Exchanges](../Reference/Exchanges.md) describes each handoff between roles in one place.
+Each role that works with the system has a section below. Your Work says what the role does. Handed To You and Handed On name what passes between the role and others. Read By The Kit says what the kits take from the role's work. Where a section says the kit, it means cm-kit. [Glossary](../Reference/Glossary.md) lists each role in its Roles table, and [Manual](../Manual.md) names each role's first page under First Page For Each Reader. [Exchanges](../Reference/Exchanges.md) describes each handoff between roles in one place.
 
 ## Project Administrator
 
@@ -255,7 +255,7 @@ The kit reads the tag's name, which it matches against the forms the settings fi
 
 ### Your Work
 
-You run the kit. [Installation](../Installation.md) sets the system up, and [User Guide](../User-Guide.md) groups your daily pages by occasion, from loading the work to a release. [Exchanges](../Reference/Exchanges.md) lists each handoff. This table gives the ones that come to you and the ones you make.
+You run cm-kit, and you keep the CM database with CMDB-kit. [Installation](../Installation.md) sets the system up, and [User Guide](../User-Guide.md) groups your daily pages by occasion, from loading the work to a release. [Exchanges](../Reference/Exchanges.md) lists each handoff. This table gives the ones that come to you and the ones you make.
 
 | From or to | What |
 | --- | --- |
@@ -376,7 +376,7 @@ Before the merge, prove a script in a transaction you roll back, and apply it to
 
 You keep the design database, which the Database Design Description is built from, and the delivered database, which the release's scripts build. The settings file's `designs` section names both, on its `designed` and `delivered` lines, with the server they are on. You give the configuration management lead's login the right to read both. See Design Databases on [CM Database](../Configuration/CM-Database.md).
 
-Where the team has neither database yet, make both on that server, named after the database. The developer's Feature gives that name on its `Database` line, and the lead writes it after `designs.` in the settings file. The design database has `_Design` after the name and the delivered database `_Delivered`, so `Planner` has `TPS_Design` and `TPS_Delivered`, unless the lead asks for other names. Give the lead the two names with the server and its port, and the lead writes the `designs` section from them. See the Database names and server row of [Exchanges](../Reference/Exchanges.md). The definition scripts are the first database change you bring through a pull request, under the first change's Feature or under a Feature of their own. See Database Change on [Development](../User-Guide/Development.md).
+Where the team has neither database yet, make both on that server, named after the database. The developer's Feature gives that name on its `Database` line, and the lead writes it after `designs.` in the settings file. The design database has `_Design` after the name and the delivered database `_Delivered`, so `Planner` has `Planner_Design` and `Planner_Delivered`, unless the lead asks for other names. Give the lead the two names with the server and its port, and the lead writes the `designs` section from them. See the Database names and server row of [Exchanges](../Reference/Exchanges.md). The definition scripts are the first database change you bring through a pull request, under the first change's Feature or under a Feature of their own. See Database Change on [Development](../User-Guide/Development.md).
 
 ### Release Scripts
 
@@ -503,3 +503,41 @@ You give the configuration management lead each install in the install table, wh
 ### Read By The Kit
 
 The kit reads the table through the lead's load, and keeps an install record for a row. See Site Comparison on [Sites](../User-Guide/Sites.md). It knows an install by its site, system, date, and release, so a row you send again corrects the install's other cells and adds no second install. A row whose date is written another way is skipped, and the lead asks you for the correction.
+
+## Records Team
+
+### Your Work
+
+A records team is a team that keeps record types in the CM database, such as the people records or the software records. You fill in the workbook of the record types your team keeps, and return it. On the cycle the configuration management lead keeps, you confirm that your records are still right.
+
+### Handed To You
+
+- The workbook of your team's record types, from the configuration management lead, written by CMDB-kit from the records the database has.
+- The records due for your confirmation, on the lead's cycle.
+
+### Handed On
+
+You return the filled workbook to the lead, with each record your team added or corrected.
+
+### Read By The Kit
+
+CMDB-kit reads the returned workbook through the lead's run, into the data files or into a working set. It checks each record against the model before the lead loads it into the CM tables.
+
+## Platform Maintainer
+
+### Your Work
+
+You keep the platform team's records. They are the CMDB-kit records of the platform's Systems, versions, documents, and baselines, in the data folder of the platform repository. You change them by pull request. You read the platform baselines with `cm platform list` and `cm platform show`. See Platform Baselines in the platform module's pages.
+
+### Handed To You
+
+- The two Systems and the authorities the configuration management lead names in the app's settings file.
+- A baseline the program's change board or the program office approved, to record.
+
+### Handed On
+
+You bring each change to the records, and the platform repository's own file, through a pull request.
+
+### Read By The Kit
+
+cm-kit-platform reads the Baseline and Version records in the data folder the platform repository's file names. It reads the two Systems and the authorities from the app's settings file.

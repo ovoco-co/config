@@ -66,7 +66,7 @@ wheels = "<wheel-folder>"
 <other-workspace> = "<other-workspace-folder>"
 ```
 
-Write each folder with forward slashes, such as `C:/cm/kits/cm-wheels`. The file is the computer's own, and no repository has it.
+Write each folder with forward slashes, such as `C:/cm/kits/cm-wheels`. Git leaves `cm-local.toml` out of the settings repository, so it stays on this computer. Each computer that runs the kits has its own, with its own folders.
 
 Then build the workspace's environment from the wheel folder alone, with no package index.
 
@@ -579,7 +579,7 @@ Git Bash:
 cm --workspace <workspace-folder> record join <earlier-workspace>
 ```
 
-The kit shows the same lines and `Evidence:` with the evidence file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. The earlier folder is left as it was. Keep it until the loads and the reports of the next section read as before. The component map's lines follow the app's, so add the earlier map sheet's lines to the end of the app's sheet before its next load.
+The kit shows the same lines and `Evidence:` with the evidence file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. The earlier folder is left as it was. Keep it until the loads and the reports of the next section show the same counts they did before the move. The component map's lines follow the app's, so add the earlier map sheet's lines to the end of the app's sheet before its next load.
 
 ### Project Loads
 

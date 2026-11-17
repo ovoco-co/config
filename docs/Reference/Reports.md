@@ -1128,7 +1128,7 @@ With `--json` the record prints the tag, the source, and what the file states, a
 | `Added` | The site systems the store lacked, or `none`. Absent for a sheet with a skipped row, as are the `Changed`, `Removed`, and `Unchanged` lines |
 | `Changed` | The site systems whose release or updates differ from the last load, or `none` |
 | `Removed` | The site systems in the store that the sheet does not have, or `none` |
-| `Unchanged` | The count of site systems that are the same as before |
+| `Unchanged` | The count of site systems whose expected release and updates the sheet did not change |
 | `Skipped` | The rows left out, each with its line number and the reason in brackets, or `none` |
 
 ## Install Load Report
@@ -1170,7 +1170,7 @@ The latest install of a site system is the one with the latest date. Where two i
 
 ## Document Load Reports
 
-`cm document register` and `cm document reviews` print a report with these lines. `cm document submissions` and `cm document cdrls` print the first three, then `Kept` with the count of valid rows in the sheet, which are the rows in the store after a load. A sheet that was not loaded has no `Kept` line, then `Skipped`. `cm document submissions` also prints `CDRL list:` after the first lines, with the count of CDRLs it checked each deliverable against, or `not loaded; deliverables not checked`. The count takes in the CDRLs of every contract.
+`cm document register` and `cm document reviews` print a report with these lines. `cm document submissions` and `cm document cdrls` print the first three, then `Kept` with the count of valid rows in the sheet, which are the rows in the store after a load. A sheet that was not loaded has no `Kept` line, then `Skipped`. `cm document submissions` also prints `CDRL list:` after the first lines, with the count of CDRLs it checked each deliverable against, or `not loaded; deliverables not checked`. The count covers the CDRLs of every contract.
 
 | Line | Meaning |
 | --- | --- |

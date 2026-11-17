@@ -52,7 +52,7 @@ The store is one file, `record.db`. It is a SQLite database with one table for a
 
 The store has a format number, the number of the last migration it had. A migration is one numbered change to the store's tables, such as one that gives a record type a later key. The store lists each migration it had in its table `kit_migration`, with the kit version that ran it and when.
 
-A later kit reads a store of an earlier format. Before it changes the store's tables, the kit copies the store into the workspace's `backups` folder. A command adds the tables and columns the store lacks itself. A migration that would change a key the store has waits for `cm workspace upgrade`. Until then a command that writes a record type whose key changes stops and names the upgrade. Those record types are the governance decisions, the gate's flags, and the problem declarations. Other commands read and write as before. An earlier kit refuses a store of a later format. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md).
+A later kit reads a store of an earlier format. Before it changes the store's tables, the kit copies the store into the workspace's `backups` folder. A command adds the tables and columns the store lacks itself. A migration that would change a key the store has waits for `cm workspace upgrade`. Until then a command that writes a record type whose key changes stops and names the upgrade. Those record types are the governance decisions, the gate's flags, and the problem declarations. Commands that write other record types write them as usual. An earlier kit refuses a store of a later format. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md).
 
 #### One Store For A Network
 
@@ -314,7 +314,7 @@ The report's `New` line has `filled` with the count of revisions it filled. Run 
 
 ### Result
 
-Run the load again. The report's `New` line reads `work_item 0, work_item_state 0, iteration 0`, since the kit writes a fact once. The status is the same as before, apart from the `load_run` row, which counts the loads.
+Run the load again. The report's `New` line reads `work_item 0, work_item_state 0, iteration 0`, since the kit writes a fact once. The status shows the same counts as the first time, apart from the `load_run` row, which counts the loads.
 
 The load exits 0 when the `Parents absent from the store` line and the `Absent from the server` line both read `none`. It exits 1 when one of them names a work item, which [Reports](../Reference/Reports.md) explains, and when a line `States the server no longer lists:` names a state.
 
@@ -413,7 +413,7 @@ The command exits 0 when each step it checks is done or left out, and 1 while a 
 
 The line `Not seen from this folder` names steps done on the server or in a build, whose result the folder cannot show, such as the deployment gate. Check those in their own sections.
 
-The line `Other work in the store` comes after the walk. It names the work of [User Guide](../User-Guide.md) that you take up when you need it, such as transfers, each with the count of records the store has for it. Warehouse is named without a count, where the settings file has its section. The next step is always a step of the walk. The table says what each count takes in, and `cm record status` gives the count of each record type.
+The line `Other work in the store` comes after the walk. It names the work of [User Guide](../User-Guide.md) that you take up when you need it, such as transfers, each with the count of records the store has for it. Warehouse is named without a count, where the settings file has its section. The next step is always a step of the walk. The table says what each count covers, and `cm record status` gives the count of each record type.
 
 | Name | Count |
 | --- | --- |

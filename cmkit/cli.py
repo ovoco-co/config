@@ -409,6 +409,14 @@ def _parser() -> argparse.ArgumentParser:
     verbs.add_parser("model", help="write the model files for a modeling tool")
     filled = verbs.add_parser("manual", help="write the manual with your values")
     filled.add_argument("docs", metavar="<docs-folder>", help="the kit's docs folder")
+    filled.add_argument(
+        "--with",
+        dest="others",
+        action="append",
+        default=[],
+        metavar="<docs-folder>",
+        help="another kit's docs folder to add to the manual, such as CMDB-kit's",
+    )
     exported = verbs.add_parser(
         "export", help="write the records as CSV files for the warehouse, in the output folder"
     )
@@ -1070,7 +1078,7 @@ def _kit_manual_lines(clone: Path | None) -> dict[str, str]:
     if sys.prefix != sys.base_prefix:
         found["kit-env"] = sys.prefix
     kit = Path(__file__).resolve().parent.parent
-    if (kit / "docs" / "Manual.md").is_file():
+    if any((kit / folder / "Manual.md").is_file() for folder in ("docs", "core/docs")):
         found["kit-repository"] = str(kit)
         found["docs-folder"] = str(kit / "docs")
     if clone is not None:
@@ -1325,7 +1333,7 @@ def _record_manual(args: argparse.Namespace) -> tuple[int, str]:
     started = workspace_module.settings_file(folder).is_file()
     found = _settings(args) if started else settings.unstarted(folder, _kit_manual_lines(None))
     try:
-        report = manual.build(found, Path(args.docs))
+        report = manual.build(found, Path(args.docs), [Path(p) for p in args.others])
     except manual.Refused as error:
         raise Failure(str(error)) from error
     if not started:

@@ -18,7 +18,7 @@ A command exits 2 with a message when the settings file is missing or has a faul
 
 A command in a workspace folder whose `workspace.toml` pins another cm-kit version runs in that version's environment. The kit you typed passes the whole command to the `cm` of `envs\cm-kit-<version>` in the workspace folder, and exits with its exit code. `cm workspace environment` and `cm workspace upgrade --kit` run in the kit you typed. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
-A command in a workspace folder with a store takes the workspace lock while it runs. The lock is the file `cm.lock` in the folder. Commands share it, so they run together as before. `cm workspace upgrade` takes it alone, so an upgrade waits for the commands running to finish, and a command waits for an upgrade. Either waits up to 30 seconds.
+A command in a workspace folder with a store takes the workspace lock while it runs. The lock is the file `cm.lock` in the folder. Commands share it, so several commands can run in the folder at once. `cm workspace upgrade` takes it alone, so an upgrade waits for the commands running to finish, and a command waits for an upgrade. Either waits up to 30 seconds.
 
 ## Messages From Any Command
 
@@ -140,6 +140,8 @@ It returns these exit codes.
 ### `cm record manual <docs-folder>`
 
 It writes a copy of the manual under `output/manual`, with each command that has a known placeholder shown again with your values.
+
+It reads the pages of `<docs-folder>`, which is cm-kit's `docs` folder, and of the folder `core/docs` beside it, which has the pages every kit shares. `--with <docs-folder>` adds another kit's pages to the manual, such as CMDB-kit's `docs` folder, and can be given more than once. Where two folders have a page at the same place, it stops and names both folders.
 
 Where the workspace folder has no settings file, it fills the folders from the default folder layout, and makes the workspace folder where it is absent. Its first line then names the folder.
 
@@ -335,7 +337,7 @@ It returns these exit codes.
 
 It judges a commit of one repository, on its integration branch, or on a release branch or a protected branch of its branching scheme. See Branching Section on [Settings File](Settings-File.md). `--repository <repository>` names the repository, from the settings file's `code` section or its `code.repositories` section. Without it, in a build, the gate judges the repository the build checked out, which the server names in the `BUILD_REPOSITORY_NAME` environment variable, and outside a build the `code` section's. It makes the store where the folder has none. It reads the decisions from `cm-decisions.json` where the folder has that file. It runs the work item load, and the code load for that repository alone, which for the gate also reads each protected branch. It then judges the commit and each commit beneath it, and writes the evidence file and a gate run record. A commit on a release branch or a protected branch is judged by the same rule, with the integration branch's control point and acceptances, and the report names its branch on a line `Branch:`. The merge commit of a promotion into a release branch reads `promotion`, which passes. A repository with no branching lines is judged on its integration branch alone. `--commit <sha>` names the commit. Without it the gate reads the commit from the `BUILD_SOURCEVERSION` environment variable, which a build sets. With `--no-load` the gate skips the loads and judges the one commit from that repository's rows in the store.
 
-Through the end day of an approved report period, a gate that would exit 1 exits 0. It prints `Reported, not stopped:` with the period's acceptance and end day, and its evidence file names the mode `report`. From the day after the end day it stops as before, and prints that the period ended. With `--stop` it stops on a flagged commit inside a period too, which the deployment gate uses.
+Through the end day of an approved report period, a gate that would exit 1 exits 0. It prints `Reported, not stopped:` with the period's acceptance and end day, and its evidence file names the mode `report`. From the day after the end day it exits 1 on a flagged commit again, and prints that the period ended. With `--stop` it stops on a flagged commit inside a period too, which the deployment gate uses.
 
 It returns these exit codes.
 
@@ -1234,7 +1236,7 @@ A proposal takes these options, each required unless the table says otherwise.
 | `--limitations <limitations>` | What the acceptance limits, such as a release that ships with an unreviewed commit. Optional |
 | `--closure <closure>` | How and when it closes. Optional. The kit writes `When the corrective action is done` where it is absent |
 
-The kit records the acceptance as `proposed` with its identifier, `A-` and a number, and writes the list of its commits, each with its pull request, status, and date, as an evidence file. Its commits read as before until it is approved.
+The kit records the acceptance as `proposed` with its identifier, `A-` and a number, and writes the list of its commits, each with its pull request, status, and date, as an evidence file. Its commits keep the status they had until it is approved.
 
 With an acceptance's identifier in place of the commit, one of these records its disposition, each with `--by <name>`: `--approve`, `--defer`, `--disapprove`, or `--close` once its corrective action is done, each with `--reason <reason>` where the person gives one. `--approve` refuses where a commit of the acceptance reads otherwise than when it was proposed. `--reschedule` with `--due <day>` sets a new due day for the corrective action. `--withdraw` withdraws it, and keeps its record with who withdrew it and when. `--withdraw` with a commit in place of the identifier withdraws a commit an earlier version of the kit accepted on its own.
 

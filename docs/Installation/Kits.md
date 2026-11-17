@@ -300,7 +300,7 @@ Git Bash:
 <kit-env>/Scripts/cm --help
 ```
 
-The install ends with `Successfully installed` and the package with its version. `cm --help` lists the package's module among the modules, with the package's name and version after its help line, and lists the module's commands under `commands:`. Each package states the cm-kit versions it works with. Where the installed cm-kit is outside them, `cm` shows a line that names the package and leaves its module out, and each other command runs as before. Install the package's release that works with your cm-kit, or bring cm-kit to a version the package takes. To take the package off, uninstall it.
+The install ends with `Successfully installed` and the package with its version. `cm --help` lists the package's module among the modules, with the package's name and version after its help line, and lists the module's commands under `commands:`. Each package states the cm-kit versions it works with. Where the installed cm-kit is outside them, `cm` shows a line that names the package and leaves its module out. The kit's own commands still run. Install the package's release that works with your cm-kit, or bring cm-kit to a version the package takes. To take the package off, uninstall it.
 
 PowerShell:
 

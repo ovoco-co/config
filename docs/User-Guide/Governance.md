@@ -397,7 +397,7 @@ Git Bash:
 cm governance settle --from <from-commit> --through <through-commit> --by <name> --reason <reason> --classification <class> --cause <cause> --action <action> --owner <owner> --due <due-day>
 ```
 
-The kit prints `Acceptance A-1 proposed for`, the count of its commits, the branch, and your name, then a row for each commit it covers, with its pull request, status, and date. The commits of the run that pass are left out and keep their status. A line `Evidence:` names the file that keeps the list. The commits read as before until the chief engineer approves. `--description <description>`, `--limitations <limitations>`, and `--closure <closure>` add those fields, and `--dry-run` checks the proposal and leaves the store as it was.
+The kit prints `Acceptance A-1 proposed for`, the count of its commits, the branch, and your name, then a row for each commit it covers, with its pull request, status, and date. The commits of the run that pass are left out and keep their status. A line `Evidence:` names the file that keeps the list. The commits keep the status they had until the chief engineer approves. `--description <description>`, `--limitations <limitations>`, and `--closure <closure>` add those fields, and `--dry-run` checks the proposal and leaves the store as it was.
 
 ### Chief Engineer's Decision
 
@@ -419,7 +419,7 @@ The kit prints `Acceptance`, the identifier, the branch, `is approved by`, and t
 
 ### Decision For The Builds
 
-Give the decision to the builds. See Decisions File. Until the decisions file with the approved acceptance is on the integration branch, each build stops on the commits as before.
+Give the decision to the builds. See Decisions File. Until the decisions file with the approved acceptance is on the integration branch, each build still stops on those commits.
 
 ### Corrective Action
 
@@ -569,7 +569,7 @@ cm governance control
 
 The line `Report period:` names the acceptance and `until` the end day.
 
-In a build of the integration branch with a flagged commit, the gate's log prints `Reported, not stopped:` with the acceptance and the end day, the build goes on, and the gate's evidence file names the mode `report`. From the day after the end day the gate stops the build as before, and prints that the period ended. The release audit and the release's findings list judge each release as before.
+In a build of the integration branch with a flagged commit, the gate's log prints `Reported, not stopped:` with the acceptance and the end day, the build goes on, and the gate's evidence file names the mode `report`. From the day after the end day the gate stops the build on a flagged commit again, and prints that the period ended. The release audit and the release's findings list judge each release the same way with a period as without one.
 
 ## Decisions File
 

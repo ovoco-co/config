@@ -459,3 +459,58 @@ def test_the_agent_folder_fills_from_the_default_layout(tmp_path: Path) -> None:
     (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "north"\n')
     common, _ = manual.values(settings_module.load(tmp_path))
     assert common["agent-folder"] == "C:\\cm\\agent"
+
+
+def test_the_pages_of_kit_core_beside_the_docs_folder_are_filled_too(tmp_path: Path) -> None:
+    repository = tmp_path / "repository"
+    root = docs(repository)
+    core = repository / "core" / "docs" / "Maintenance"
+    core.mkdir(parents=True)
+    (core / "Upgrades.md").write_text("# Upgrades\n\nUpgrade the kit.\n")
+    (repository / "core" / "docs" / "Outline.md").write_text("# Manual Outline\n")
+    report = manual.build(workspace(tmp_path), root)
+    out = report.folder
+    assert (out / "Maintenance" / "Upgrades.md").read_text().startswith("# Upgrades")
+    assert not (out / "Outline.md").exists()
+
+
+def test_a_folder_given_with_the_other_kits_pages_is_filled_too(tmp_path: Path) -> None:
+    root = docs(tmp_path / "docs")
+    other = tmp_path / "cmdb-kit-docs" / "User-Guide" / "CMDB-kit"
+    other.mkdir(parents=True)
+    (other / "Records.md").write_text("# Records\n")
+    report = manual.build(workspace(tmp_path), root, [tmp_path / "cmdb-kit-docs"])
+    assert (report.folder / "User-Guide" / "CMDB-kit" / "Records.md").is_file()
+
+
+def test_one_page_path_in_two_folders_is_refused(tmp_path: Path) -> None:
+    repository = tmp_path / "repository"
+    root = docs(repository)
+    core = repository / "core" / "docs"
+    core.mkdir(parents=True)
+    (core / manual.HOME).write_text("# Manual\n")
+    with pytest.raises(manual.Refused, match="Manual.md is in both"):
+        manual.build(workspace(tmp_path), root)
+
+
+def test_the_command_takes_the_other_kits_folders(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    workspace(tmp_path)
+    root = docs(tmp_path / "docs")
+    other = tmp_path / "atcv1-docs" / "User-Guide" / "ATC"
+    other.mkdir(parents=True)
+    (other / "Defects.md").write_text("# Defects\n")
+    code = cli.main(
+        [
+            "--workspace",
+            str(tmp_path),
+            "record",
+            "manual",
+            str(root),
+            "--with",
+            str(other.parents[1]),
+        ]
+    )
+    assert code in (0, 1)
+    assert (tmp_path / "output" / "manual" / "User-Guide" / "ATC" / "Defects.md").is_file()

@@ -626,7 +626,7 @@ Write the description. Give each item of this table on a line of its own, so the
 | Kind | Structure, for a table, a column, or a key, or data, for rows the database starts with |
 | New table | For a table the database does not have, its name and what it is for |
 | Columns | Each column to add or change, with the table it is in, its type, and whether it allows an empty value |
-| Existing rows | What a column added to a table with rows takes in those rows |
+| Existing rows | The value a column added to a table with rows gets in those rows |
 
 ### Link To The Change
 

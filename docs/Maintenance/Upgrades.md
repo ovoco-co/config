@@ -115,7 +115,7 @@ sha256sum "$lab"/pipeline/azure-pipelines-atc*.yml
 
 In PowerShell each hash command shows a line for the Windows definition's hash, then a line for the Linux definition's. In Bash a line has the hash, then `*` and the file's path, and the Linux definition's line comes first. The install ends with `Successfully installed` and the additions' name with the later version.
 
-Where the two hashes read the same after the install as before, the definition did not change, and no repository needs it. Go on to System Install. Where a hash changed, each repository whose pipeline file came from that definition needs the later one. The comparison is with the additions your ATC environment had. Where that environment was not on the version the repositories' files came from, compare a repository's file itself, with `git diff` under Definition.
+Where both hashes are the same after the install as they were before it, the definition did not change, and no repository needs it. Go on to System Install. Where a hash changed, each repository whose pipeline file came from that definition needs the later one. The comparison is with the additions your ATC environment had. Where that environment was not on the version the repositories' files came from, compare a repository's file itself, with `git diff` under Definition.
 
 ### Repositories To Move
 

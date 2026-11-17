@@ -63,6 +63,9 @@ Exit codes:
 | --- | --- |
 | `<records-folder>` | The folder of the platform's CMDB-kit records |
 | `<platform-baseline>` | A platform baseline's Name |
+| `<platform-repository>` | The platform repository's name on the server |
+| `<project>` | The project on the server that has the platform repository |
+| `<integration-branch>` | The platform repository's integration branch |
 | `<data-folder>` | The folder of the records, from the top of the platform repository |
 | `<fielded-system>` | The Name of the fielded platform's System record |
 | `<lab-system>` | The Name of the lab's System record |

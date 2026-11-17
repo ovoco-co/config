@@ -155,7 +155,7 @@ Where a pull request's branch names no change, the link step posts the finding o
 
 The repository keeps no copy of the settings file. Its own lines are in `cm-repository.toml`. See Repository File on [Repositories](Repositories.md).
 
-A repository that still has its copy of the settings file builds as before, and the gate's step shows `Settings: this build reads a full copy of the settings file. Move it with cm settings split.` Bring the copy's lines that the lead's file lacks into the lead's file before the move.
+A repository that still has its copy of the settings file builds from that copy, and the gate's step shows `Settings: this build reads a full copy of the settings file. Move it with cm settings split.` Bring the copy's lines that the lead's file lacks into the lead's file before the move.
 
 ### Pushed Branch
 

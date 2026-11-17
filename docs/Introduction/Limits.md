@@ -24,13 +24,13 @@ The gate runs when its pipeline runs. [Pipelines](../Configuration/Pipelines.md)
 | An approval counts whenever it is given | A change approved after its work was merged reads the same as one approved before. The report shows both times, and the kit flags neither |
 | A deleted work item stays in the lead's store | Its commits keep their status there, and the load names the work item and exits 1. A build loads a store of its own from the server, without the deleted work item, so the gate reads the same commits as `unlinked` |
 | The control day is compared with a commit's author date, which the author's own computer writes | A commit can have a date before the control day whenever it was pushed, and it then passes as `before control` |
-| The gate in a build has a store of its own | It has the governance decisions only from the file `cm-decisions.json` at the top of the repository. A decision recorded in the lead's store reaches the builds when the lead writes the file again and brings it to the branch |
+| The gate in a build has a store of its own | It has the governance decisions only from the file `cm-decisions.json` on the repository's integration branch, which the compliance stage takes before the gate. A decision recorded in the lead's store reaches the builds when the lead writes the file again and brings it to the integration branch |
 | The gate takes the decisions file in place of the decisions in its store | Run in a folder that has both a store and the file, the gate replaces the store's governance decisions with the file's |
 | The decisions file reaches the branch through a pull request, and has no signature | A person who can complete a pull request can change which commits a build accepts. The review of that pull request is the control |
 | An accepted commit passes the branch check, the gate, and each release audit | The commit is still what it was. The acceptance records who allowed it and why |
 | An accepted finding lets a release ship | The commit is still what it was. The acceptance records who allowed it and why |
 
-## People And Names
+## Names
 
 A decision recorded with a command has the name that was typed after an option such as `--by`, `--agent`, `--owner`, or `--received-by`. The kit does not check who is at the keyboard. The rule that a transfer's reviewer is another person than its requester compares the typed names.
 
@@ -54,9 +54,11 @@ To read what a check recorded, Build Steps on [Change Control](../User-Guide/Cha
 
 ## Settings In The Repository
 
-In a build, the kit reads the settings file from the repository, and the pipeline definition is in the repository too. A pull request can change either one, and with it the approved state, the approvers, or the steps the build runs. The pipeline's token can write work items, and a pull request's build has it.
+A build reads the app's settings from the settings repository, at the tag its pipeline file names. It reads the repository's own file, `cm-repository.toml`, from the integration branch on the server, not from the branch it builds. So a pull request that changes `cm-repository.toml` changes no build until it completes into the integration branch. A change to the app's settings reaches a build when its pipeline file names a later tag. The settings repository takes a pull request only with the configuration management group's approval.
 
-A pull request's build runs that pull request's own copy of both files, before any review is complete. So a review does not stop the build of a changed file. What limits the harm is the token. Use a token of an account that cannot move a Feature into the approved state. An account can write work items and still be kept from that move by a rule on the Feature work item type in the process, which limits who may change the state. Where your server's process has no such rule, keep the token to an account the product owner trusts, and have the configuration management lead compare the `Approved by` column with the people who may approve. A review by the configuration management lead of each pull request that changes `settings.toml` or `cm-pipeline.yml` then keeps a changed file from reaching the integration branch.
+The pipeline file is in the repository, and a pull request's build runs that pull request's own copy of it. The server's required template check refuses a pipeline that reads the settings repository and does not extend the compliance stage. The copy can still change the team's own steps, and the parameters it passes to the stage, such as whether ATC runs. A pipeline that reads no settings repository reads `settings.toml` from the repository itself, so a pull request's build runs that pull request's own copy of the settings too.
+
+The pipeline's token can write work items, and a pull request's build has it. Use a token of an account that cannot move a Feature into the approved state. An account can write work items and still be kept from that move by a rule on the Feature work item type in the process, which limits who may change the state. Where your server's process has no such rule, keep the token to an account the product owner trusts. Then have the configuration management lead compare the `Approved by` column with the people who may approve. A review by the lead of each pull request that changes a pipeline file keeps a changed file from reaching the integration branch.
 
 ## Still To Be Proved
 

@@ -92,7 +92,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Release audit | The check of each commit a release adds against the rule, which `cm release audit` runs |
 | Release type | The kind of a release, read from its tag's name by the forms the settings file states |
 | Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command printed, and a load's report is a JSON file |
-| Report period | An acceptance whose effectivity is a period ending on a day. Through that day the gate reports a flagged commit and the build goes on, and after it the gate stops as before |
+| Report period | An acceptance whose effectivity is a period ending on a day. Through that day the gate reports a flagged commit and the build goes on. From the next day the gate stops the build on a flagged commit again |
 | Reporting schedule | The set of days on which the status reports and the checks are run. The configuration management lead sets it |
 | Requirement file | A file of requirements that ATC reads, ending in `.req.md`, in which each requirement has the safety and security lines. ATC's conversion of a change request export writes one for each change request, named by the request's number, and the kit checks that the file is there. A requirement file a developer writes follows the repository's own naming |
 | Requirements paper, design paper | Columns of the traceability matrix. The requirements paper column has the change's id, and the design paper column has the design elements ATC traced the change's requirements to. The kit keeps no other record of either paper |
@@ -134,7 +134,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 
 | Role | Part in the work |
 | --- | --- |
-| Configuration management lead | Sets up the kit, runs the loads, and checks the branch |
+| Configuration management lead | Sets up the kits, runs the loads, checks the branch, and keeps the CM database with CMDB-kit |
 | Analyst | Runs the loads and the checks with the lead, prints the status reports, and gives the lead each result |
 | Project manager | Reads the monthly status report, which has the change status report in it |
 | Requirements developer | Takes the export from the customer's tracker, runs the intake commands, and reads the parents report of a release |
@@ -148,6 +148,8 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Field service representative | Installs releases and updates at a site and reports each install |
 | Field service lead | Schedules installs and acts on the differences the site comparison lists |
 | Records owner | Registers the approved document revisions and their reviews |
+| Records team | Keeps record types in the CM database, fills in its workbook, and confirms its records on the lead's cycle |
+| Platform maintainer | Keeps the platform team's records in the platform repository, and reads the platform baselines |
 | Data manager | Submits the deliverables, records each submission, and assembles the evidence behind a deliverable |
 | Requester | Asks for a transfer and lists its files |
 | Data transfer agent | Reads a transfer's request and approves its batch |

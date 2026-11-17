@@ -102,7 +102,7 @@ The steps are under Branch List.
 
 ### Records
 
-Change reads Record's work items, states, commits, and pull requests, and prints its result. It writes no record of its own, so the store is the same after a Change command as before it. [Exchanges](../Reference/Exchanges.md) says who takes the branch check.
+Change reads Record's work items, states, commits, and pull requests, and prints its result. It writes no record, so a Change command leaves the store unchanged. [Exchanges](../Reference/Exchanges.md) says who takes the branch check.
 
 ## Build Steps
 

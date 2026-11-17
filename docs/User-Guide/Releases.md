@@ -872,7 +872,7 @@ This section needs the following.
 - The release audited, and each of its findings accepted or resolved, so its findings list reads `The release may ship`.
 - The chief engineer's decision to close it, in writing, in the form [Roles](../Introduction/Roles.md) gives under Decision Form. Where findings were accepted at the audit, the classification of the acceptance the close makes of them.
 - The release's tag annotated. See Release Tag.
-- Each build agent with the kit that reads a closed release. A build with an earlier kit reads no closed release, and stops on the flagged commits beneath it as before. Put the kit's wheel in the agent's wheel folder before the decisions file that closes a release reaches the integration branch. See [Upgrades](../Maintenance/Upgrades.md).
+- Each build agent with the kit that reads a closed release. A build with an earlier kit reads no closed release, so it still stops on the flagged commits beneath it. Put the kit's wheel in the agent's wheel folder before the decisions file that closes a release reaches the integration branch. See [Upgrades](../Maintenance/Upgrades.md).
 
 ### Findings Before A Close
 
@@ -964,11 +964,11 @@ Git Bash:
 cm change list
 ```
 
-A commit the release's commit reaches reads `closed` where its own status does not pass, and `closed` passes. A commit after the release is judged by the rule as before. `cm governance control` prints the line `Closed release:` with the tag and its commit.
+A commit the release's commit reaches reads `closed` where its own status does not pass, and `closed` passes. A commit after the release is judged by the rule, the same as any commit. `cm governance control` prints the line `Closed release:` with the tag and its commit.
 
 In each build, the gate checks that the closed release's commit is still on the integration branch and that its tag still marks that commit on the server. Where either fails, the gate stops the build and its log names the release. Each tag load names a closed release whose tag moved, on its line `Closed releases whose tag moved:`, and exits 1.
 
-A later release audit judges the commits since the release before, as before, so closing a release changes no release audit.
+A later release audit judges the commits since the release before it, so closing a release changes no release audit.
 
 ## Known Problems
 
