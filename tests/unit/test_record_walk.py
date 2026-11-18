@@ -225,7 +225,12 @@ def test_each_step_has_a_page_file_and_kind() -> None:
         ]
     )
     for step in walk.STEPS:
-        assert step.file == step.page.replace(" ", "-") + ".md"
+        name = step.page.replace(" ", "-") + ".md"
+        if step.section == walk.USER_GUIDE:
+            name = f"{walk.CHAPTERS}/{name}"
+        assert step.file == name
+        if step.section == walk.USER_GUIDE:
+            assert (Path(__file__).parents[2] / "docs" / step.section / step.file).is_file()
         assert step.kind in (walk.KIT, walk.VALUES, walk.ELSEWHERE)
         assert step.section in (walk.INSTALLATION, walk.CONFIGURATION, walk.USER_GUIDE)
     names = [step.name for step in walk.STEPS]
@@ -238,7 +243,7 @@ def test_a_step_is_named_by_its_section_of_the_page_and_placed_by_both() -> None
     assert (tag.page, tag.heading, tag.name) == ("Releases", "Release Tag", "Release Tag")
     assert (tag.place, tag.file, tag.section) == (
         "Releases, under Release Tag",
-        "Releases.md",
+        "cm-kit/Releases.md",
         "User-Guide",
     )
     tokens = by_key["S3"]

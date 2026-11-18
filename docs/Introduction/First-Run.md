@@ -222,7 +222,7 @@ The branch list has these columns. A wide table wraps in a narrow terminal, so w
 | `Approved by`, `Approved at` | Who moved the change to the approved state, and when |
 | `Status` | The kit's verdict on the commit |
 
-A commit reads `authorized` when a completed pull request brought it and that pull request is linked to a Feature or Bug that was moved into the `Approved` state. The approval stands after the change moves on to a later state. The other statuses say what is missing, and Branch List on [Change Control](../User-Guide/Change-Control.md) explains each with its fix. The command exits 1 while a row needs a person, which is usual on a first run, since the commit that started the repository reads `unauthorized`.
+A commit reads `authorized` when a completed pull request brought it and that pull request is linked to a Feature or Bug that was moved into the `Approved` state. The approval stands after the change moves on to a later state. The other statuses say what is missing, and Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md) explains each with its fix. The command exits 1 while a row needs a person, which is usual on a first run, since the commit that started the repository reads `unauthorized`.
 
 A project whose work items use another state name for approval shows `unapproved` on its rows. Name that state on an `approved_state` line, and run `cm change list` again. See [Settings File](../Reference/Settings-File.md).
 
@@ -230,7 +230,7 @@ A project whose work items use another state name for approval shows `unapproved
 
 | Task | Page |
 | --- | --- |
-| Bring customer change requests in as Features | Change Request Export on [Change Requests](../User-Guide/Change-Requests.md) |
+| Bring customer change requests in as Features | Change Request Export on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) |
 | Have a build link pull requests to their changes | [Pipelines](../Configuration/Pipelines.md) |
 | Stop a build whose commit has no approved change | [Pipelines](../Configuration/Pipelines.md) |
 

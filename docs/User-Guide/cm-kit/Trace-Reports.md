@@ -1,10 +1,10 @@
 # Trace Reports
 
-Produce the trace reports of a release from what ATC found in the release's build. The configuration management lead does this after the release is tagged and its build stored an ATC run. The integration test leader reads the test trace, and the requirements developer reads the parents report. ATC Runs on [Change Control](Change-Control.md) explains where the traces come from, and [Reports](../Reference/Reports.md) explains the columns. ATC Runs on [Change Control](Change-Control.md) covers the evidence store, which this page builds on.
+Produce the trace reports of a release from what ATC found in the release's build. The configuration management lead does this after the release is tagged and its build stored an ATC run. The integration test leader reads the test trace, and the requirements developer reads the parents report. ATC Runs on [Change Control](Change-Control.md) explains where the traces come from, and [Reports](../../Reference/Reports.md) explains the columns. ATC Runs on [Change Control](Change-Control.md) covers the evidence store, which this page builds on.
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads and for the list of fields under Requirement Field. Work Item Load on [Records](Records.md) shows how to set the variable. The collect and the report commands read no server for their records. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. With a single settings file, they need no token.
 - The release's tag on the server. See Release Tag on [Releases](Releases.md).
 - A build of the integration branch, on the commit the tag marks, that ran ATC and stored its run. The build of a pull request does not count, since it examined the merge and not the branch.
@@ -100,7 +100,7 @@ nano settings.toml
 
 The editor opens the file. Any text editor does, and these two are on most computers.
 
-The file has the `[atc]` line already, with the `evidence_store` line under it, from ATC Runs on [Change Control](Change-Control.md). Leave both as they are. A section's name is in the file once, and the kit refuses a file that has `[atc]` twice. Put the `requirement_field` line and the `sources_folders` line of this block under the `evidence_store` line, and leave out a line the section has already, since the kit refuses a file that gives a line twice. Put the `[atc.specifications]` line and its lines after the last line of the `atc` section, then save the file. [Settings File](../Reference/Settings-File.md) shows the whole section under ATC Section.
+The file has the `[atc]` line already, with the `evidence_store` line under it, from ATC Runs on [Change Control](Change-Control.md). Leave both as they are. A section's name is in the file once, and the kit refuses a file that has `[atc]` twice. Put the `requirement_field` line and the `sources_folders` line of this block under the `evidence_store` line, and leave out a line the section has already, since the kit refuses a file that gives a line twice. Put the `[atc.specifications]` line and its lines after the last line of the `atc` section, then save the file. [Settings File](../../Reference/Settings-File.md) shows the whole section under ATC Section.
 
 ```toml
 requirement_field = "<requirement-field>"
@@ -278,7 +278,7 @@ Git Bash:
 cm status test-trace <tag>
 ```
 
-The kit shows its tables, each with its file. The first gives each requirement its state, `verified`, `failing`, or `unverified`, with a row for each of its tests. It lists each requirement the release's build has, whether or not a change of the release names it. [Reports](../Reference/Reports.md) explains the columns under Test Trace, with the values ATC writes in them, such as `HLR` and `RBUT`.
+The kit shows its tables, each with its file. The first gives each requirement its state, `verified`, `failing`, or `unverified`, with a row for each of its tests. It lists each requirement the release's build has, whether or not a change of the release names it. [Reports](../../Reference/Reports.md) explains the columns under Test Trace, with the values ATC writes in them, such as `HLR` and `RBUT`.
 
 A build whose run reads `passed` in the run list can have requirements that read `failing` or `unverified` here. ATC Runs on [Change Control](Change-Control.md) explains why under Run Result.
 
@@ -314,7 +314,7 @@ Git Bash:
 cm status matrix <tag>
 ```
 
-The matrix has one row for a change. Under it are its lists, each with its file. `Requirements With No Test Case` lists the requirements a change of the release names and no others. The test trace lists each requirement of the build, so it can show more requirements with no test than this list has rows. The `Change request` cell has a number where the change came from a converted export. See Change Request Export on [Change Requests](Change-Requests.md). The `Category` cell has a value where the `intake` section of the settings file has the `category_field` line, which [Settings File](../Reference/Settings-File.md) explains.
+The matrix has one row for a change. Under it are its lists, each with its file. `Requirements With No Test Case` lists the requirements a change of the release names and no others. The test trace lists each requirement of the build, so it can show more requirements with no test than this list has rows. The `Change request` cell has a number where the change came from a converted export. See Change Request Export on [Change Requests](Change-Requests.md). The `Category` cell has a value where the `intake` section of the settings file has the `category_field` line, which [Settings File](../../Reference/Settings-File.md) explains.
 
 The command exits 1 while one of its lists has a row. Matrix Lists says who gets a row of each list and what that person does.
 
@@ -370,7 +370,7 @@ Git Bash:
 cm status requirement-changes <tag>
 ```
 
-The load shows its report, with `commit_scan` and `commit_file` on its `New` line. The second line of the check starts with the tag and counts the requirement files the release changed, the files changed under no change request, the change requests the release installs, and those not in the run. The kit shows the table `Requirement Files Changed`, then the table `Change Requests Of The Release`, each with its file. [Reports](../Reference/Reports.md) explains the columns under Requirement Changes.
+The load shows its report, with `commit_scan` and `commit_file` on its `New` line. The second line of the check starts with the tag and counts the requirement files the release changed, the files changed under no change request, the change requests the release installs, and those not in the run. The kit shows the table `Requirement Files Changed`, then the table `Change Requests Of The Release`, each with its file. [Reports](../../Reference/Reports.md) explains the columns under Requirement Changes.
 
 The command exits 1 while a file reads `no change request` or a change request reads `not in the run`. Requirement Change Rows says who gets each row.
 
@@ -390,7 +390,7 @@ After a change to the `atc.specifications` section, read the stored runs again w
 
 The count of rows in the last table is the figure on the line `Parents that name no listed specification` in the collect's block for the same run.
 
-A requirement names its parent on the `Trace Parent` line under `Relations` in its requirement file, which the requirements developer keeps in the repository. [ATC Artifacts](../Reference/ATC-Artifacts.md) shows a requirement file under Requirements.
+A requirement names its parent on the `Trace Parent` line under `Relations` in its requirement file, which the requirements developer keeps in the repository. [ATC Artifacts](../../Reference/ATC-Artifacts.md) shows a requirement file under Requirements.
 
 ### Requirements Lacking A Parent
 
@@ -403,7 +403,7 @@ The table `Requirements Lacking A Parent Paragraph` of the parents report lists 
 
 A corrected requirement leaves the table once a build that has the corrected file stored its run and you collected it. The report of a release reads the build of the commit the tag marks, so a correction made after the tag shows in `cm status parents` without the tag, and in the report of the next release.
 
-A derived requirement stays in the table with `states no parent`, since the kit lists each requirement that names no parent. The command exits 1 on each run for it. Ask the requirements developer to confirm that each row that stays in the table is a requirement recorded as derived. [ATC Artifacts](../Reference/ATC-Artifacts.md) shows a derived requirement under Requirements.
+A derived requirement stays in the table with `states no parent`, since the kit lists each requirement that names no parent. The command exits 1 on each run for it. Ask the requirements developer to confirm that each row that stays in the table is a requirement recorded as derived. [ATC Artifacts](../../Reference/ATC-Artifacts.md) shows a derived requirement under Requirements.
 
 ### Matrix Lists
 
@@ -503,7 +503,7 @@ The record's `implementation_file` reads `RangeRingView.cs`, and its `missing_fu
 | `Tag <tag> is not in the store; run cm record load tags` | The tag was made after the last tags load, or its name is typed another way | Run the load, and check the name against `cm release list` |
 | The `Requirement` cells are blank and the second line ends `The settings file names no atc.requirement_field` | The settings file lacks the line | Add the line, then load the work items again |
 | The `Requirement` cells are blank for a change you know has requirements | The field is empty on the change's work items, or the work items were loaded before the line was added | Fill the field on the server, then load the work items again |
-| `Refused:` names a run in the collect's report | The run's evidence could not be loaded, and the line gives the reason | Look the reason up under ATC Collection Report on [Reports](../Reference/Reports.md), and take it to the pipeline engineer |
+| `Refused:` names a run in the collect's report | The run's evidence could not be loaded, and the line gives the reason | Look the reason up under ATC Collection Report on [Reports](../../Reference/Reports.md), and take it to the pipeline engineer |
 | A specification's table reads `(no rows)` | No parent in the run starts with the specification's prefix. The prefix is written another way in the requirement files, or the build's requirements name no paragraph of that specification | Tell the two apart from the report's last table. See Empty Specification Table. |
 | The reports show no change after you changed `sources_folders` or the specifications | The store has the rows of each run's first collect | Run `cm pipeline collect --reload`, as the steps show |
 | `is not valid TOML: Cannot declare`, then `atc` and `twice` | The file has the `[atc]` line twice | Open the file, move the lines under the second `[atc]` line up under the first, and delete the second `[atc]` line |

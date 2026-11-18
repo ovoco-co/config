@@ -4,7 +4,7 @@ This chapter delivers a release once its audit lets it go out. The configuration
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Media
 
@@ -258,10 +258,10 @@ Record the software bill of materials a release's media build kept, then compare
 
 This section needs the following.
 
-- The media build, with the bill of materials steps. See [Pipelines](../Configuration/Pipelines.md).
-- A media build of the release's tag that passed, with the artifacts `media`, `sbom`, and `cm-evidence`. See First Release on [Pipelines](../Configuration/Pipelines.md).
-- A terminal set up for the kits, with the tags loaded. See [Workspaces](../Installation/Workspaces.md).
-- A personal access token with the scope Build (Read), in the variable the settings file's `token_variable` line names, `CM_TOKEN` by default. The kit reads the build's files with it. See [Tokens](../Installation/Tokens.md).
+- The media build, with the bill of materials steps. See [Pipelines](../../Configuration/Pipelines.md).
+- A media build of the release's tag that passed, with the artifacts `media`, `sbom`, and `cm-evidence`. See First Release on [Pipelines](../../Configuration/Pipelines.md).
+- A terminal set up for the kits, with the tags loaded. See [Workspaces](../../Installation/Workspaces.md).
+- A personal access token with the scope Build (Read), in the variable the settings file's `token_variable` line names, `CM_TOKEN` by default. The kit reads the build's files with it. See [Tokens](../../Installation/Tokens.md).
 
 ### Record
 
@@ -382,7 +382,7 @@ Where the earlier release has no bill of materials in the store, the kit shows `
 
 ### Packages Against The CMDB
 
-Load the release values sheet CMDB-kit's exchange wrote, then check the packages against it. See Software Version Description. The sheet has rows for the tag only where the CMDB's release record names the tag on its `releaseTags` line. Where the check says no release values are loaded for the tag, ask the CMDB's owner to add the tag to the release record and write the exchange again. The sheet's `component` rows name the components of the release's baseline, and its `supplied` rows the products supplied for the release's product version. [Release Files](../Reference/Release-Files.md) gives the sheet's layout.
+Load the release values sheet CMDB-kit's exchange wrote, then check the packages against it. See Software Version Description. The sheet has rows for the tag only where the CMDB's release record names the tag on its `releaseTags` line. Where the check says no release values are loaded for the tag, ask the CMDB's owner to add the tag to the release record and write the exchange again. The sheet's `component` rows name the components of the release's baseline, and its `supplied` rows the products supplied for the release's product version. [Release Files](../../Reference/Release-Files.md) gives the sheet's layout.
 
 PowerShell:
 
@@ -416,23 +416,23 @@ Result: differs from the CMDB
 
 The check exits 1 for a row, and the result reads `Result: differs from the CMDB`. Record the package in the CMDB, or take the product out of the release, then load the sheet and check again.
 
-`cm release status <tag>` has the row `Bill of materials`, `recorded`, with its source, its SHA-256, and the counts of its packages and advisories. When you write the release's Software Version Description, its section 3.1 lists the bill of materials, with its file's name, its format, and its SHA-256. See Software Version Description. [Deliverable Evidence](../Reference/Deliverable-Evidence.md) gives these as the evidence for the software bill of materials.
+`cm release status <tag>` has the row `Bill of materials`, `recorded`, with its source, its SHA-256, and the counts of its packages and advisories. When you write the release's Software Version Description, its section 3.1 lists the bill of materials, with its file's name, its format, and its SHA-256. See Software Version Description. [Deliverable Evidence](../../Reference/Deliverable-Evidence.md) gives these as the evidence for the software bill of materials.
 
 ## Software Version Description
 
-Write a release's Software Version Description. The description is the document that tells the customer which version a release is and which files it installs. It also lists the changes the release installs and the problems it ships with. The configuration management lead does this after declaring the problems and recording the media, before the chief engineer reviews the description. The kit writes it as a Markdown file in the sections of DI-IPSC-81442A, the data item description the document is prepared to. It fills each section from the records. The values of the title page and the identification come from the CMDB, through the release values sheet. The files and their hashes come from the media record. The changes come from the release's list of changes, and the problems from its declaration with each one's Proposed Fix and Workaround. The text of each section the records do not hold comes from a file you write. Where an input is absent, the kit names what is absent and where it comes from, and writes no document. [Reports](../Reference/Reports.md) explains the lines under Software Version Description.
+Write a release's Software Version Description. The description is the document that tells the customer which version a release is and which files it installs. It also lists the changes the release installs and the problems it ships with. The configuration management lead does this after declaring the problems and recording the media, before the chief engineer reviews the description. The kit writes it as a Markdown file in the sections of DI-IPSC-81442A, the data item description the document is prepared to. It fills each section from the records. The values of the title page and the identification come from the CMDB, through the release values sheet. The files and their hashes come from the media record. The changes come from the release's list of changes, and the problems from its declaration with each one's Proposed Fix and Workaround. The text of each section the records do not hold comes from a file you write. Where an input is absent, the kit names what is absent and where it comes from, and writes no document. [Reports](../../Reference/Reports.md) explains the lines under Software Version Description.
 
 This section needs the following.
 
-- The `svd` section of the settings file, with the folder of the section files, the system's name, the notices of the title page, and any section tailored out. [Settings File](../Reference/Settings-File.md) gives it under SVD Section.
-- The Proposed Fix and Workaround fields on the Bug and on each type a change can be. Once the settings file has the `svd` section, give it to the project administrator, who adds both fields with `cm project setup --write`. See [Server Project](../Configuration/Server-Project.md). That command changes the project's process, so it needs the administrator's token and rights. The engineer responsible for each problem fills in both fields on the server: the Proposed Fix with the steps being taken to correct the problem, and the Workaround with how to recognize, avoid, or correct it until then.
+- The `svd` section of the settings file, with the folder of the section files, the system's name, the notices of the title page, and any section tailored out. [Settings File](../../Reference/Settings-File.md) gives it under SVD Section.
+- The Proposed Fix and Workaround fields on the Bug and on each type a change can be. Once the settings file has the `svd` section, give it to the project administrator, who adds both fields with `cm project setup --write`. See [Server Project](../../Configuration/Server-Project.md). That command changes the project's process, so it needs the administrator's token and rights. The engineer responsible for each problem fills in both fields on the server: the Proposed Fix with the steps being taken to correct the problem, and the Workaround with how to recognize, avoid, or correct it until then.
 - The release's problems declared, and its media recorded. See Known Problems on [Releases](Releases.md). See Media.
 - The release's software bill of materials, where it has one, recorded. See Software Bill Of Materials. Section 3.1 then lists it with its SHA-256.
-- The release values sheet, `release-values.csv`, which CMDB-kit's exchange writes from the CMDB, with the release's tag on its release record. The CMDB's owner gives you the sheet. [Release Files](../Reference/Release-Files.md) shows its layout under Release Values Sheet.
+- The release values sheet, `release-values.csv`, which CMDB-kit's exchange writes from the CMDB, with the release's tag on its release record. The CMDB's owner gives you the sheet. [Release Files](../../Reference/Release-Files.md) shows its layout under Release Values Sheet.
 
 ### Section Files
 
-Make the folder the `svd` section's `sections_folder` line names, under the workspace folder. In it, write one Markdown file for each section the records do not hold, named by its number and title, such as `1.2 System Overview.md`. See Section Files on [Release Files](../Reference/Release-Files.md). Write a section's text as the data item description asks for it. A file has the section's text alone, since the kit writes each section's heading. Markdown paragraphs, lists, and tables go into the document as written. A section the program's contract tailors out needs no file once its number is on the `tailored_out` line. The files stay from one release to the next, so change only the text that changed.
+Make the folder the `svd` section's `sections_folder` line names, under the workspace folder. In it, write one Markdown file for each section the records do not hold, named by its number and title, such as `1.2 System Overview.md`. See Section Files on [Release Files](../../Reference/Release-Files.md). Write a section's text as the data item description asks for it. A file has the section's text alone, since the kit writes each section's heading. Markdown paragraphs, lists, and tables go into the document as written. A section the program's contract tailors out needs no file once its number is on the `tailored_out` line. The files stay from one release to the next, so change only the text that changed.
 
 ### Work Item Load
 
@@ -517,7 +517,7 @@ The Troubleshooting table says how to supply each one. Supply them all, then run
 
 ### Review
 
-Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. The evidence is the output of `cm release problems <tag>`, `cm release contents <tag>`, `cm release audit <tag>`, and `cm governance findings <tag>`, with the contents file and the audit's evidence file each names. See the Software Version Description row on [Deliverable Evidence](../Reference/Deliverable-Evidence.md). The kit keeps no record of the review, so keep the chief engineer's answer in your own note. See Chief Engineer on [Roles](../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
+Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. The evidence is the output of `cm release problems <tag>`, `cm release contents <tag>`, `cm release audit <tag>`, and `cm governance findings <tag>`, with the contents file and the audit's evidence file each names. See the Software Version Description row on [Deliverable Evidence](../../Reference/Deliverable-Evidence.md). The kit keeps no record of the review, so keep the chief engineer's answer in your own note. See Chief Engineer on [Roles](../../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
 
 The folder `output/reports` has a file named `svd-`, then the tag and the time, ending in `.md`. Where the release's tag is the newest, `cm record resume` lists Software Version Description done, shown by that file's name, once the steps before it are done too. The command exits 0 when it writes the document, 1 when an input is absent, and 2 when it cannot run, with the message in the Troubleshooting table.
 
@@ -529,7 +529,7 @@ This section needs the following.
 
 - Git on the computer.
 - A clone of the repository on the computer. Where you have none, make one with `git clone <collection>/<project>/_git/<repository> <clone-folder>`. The first two values are the `collection` and `project` lines of your settings file. The third is the repository's name, which is the `repository` line or the name of its table under `code.repositories`. `<clone-folder>` is a folder that does not exist yet. The branch the clone is on does not matter, since the bundle is made from the tag.
-- A personal access token with the scope Code (Read), for the fetch and the clone, where Git does not sign in with your Windows account, as on a Linux computer. Where Git signs in with your Windows account, you need no token. The token is in the variable the settings file's `token_variable` line names, `CM_TOKEN` unless it names another. [Server Connection](../Troubleshooting/Server-Connection.md) says under Token For Git how Git sends it.
+- A personal access token with the scope Code (Read), for the fetch and the clone, where Git does not sign in with your Windows account, as on a Linux computer. Where Git signs in with your Windows account, you need no token. The token is in the variable the settings file's `token_variable` line names, `CM_TOKEN` unless it names another. [Server Connection](../../Troubleshooting/Server-Connection.md) says under Token For Git how Git sends it.
 
 ### Tags
 
@@ -715,7 +715,7 @@ On the development computer, three releases of the repository `Proto` went throu
 
 The build started by each tag's push stopped at the release check, since the baseline was not yet confirmed. The lead confirmed the baseline, brought the decisions file to `DevMaster` by a pull request, and the build engineer queued the media build on the tag again. That build passed and kept its artifacts.
 
-![The Artifacts page of build 2002, with its three artifacts and their sizes](../../src/setup/examples/screenshots/media-build-artifacts.png)
+![The Artifacts page of build 2002, with its three artifacts and their sizes](../../../src/setup/examples/screenshots/media-build-artifacts.png)
 
 The bill of materials of B11 listed `requests` and the four packages it needs, at the versions the package index gave.
 
@@ -836,15 +836,15 @@ PROTO-SVD-0007  A         C:\cm\dml\proto\docs\configuration\current\PROTO-SVD-0
 | `FAILED` from the hash check, or `computed checksum did NOT match` | A file of the copy differs from the one the hash file names | Make the copy again |
 | `The file is a CycloneDX file; the kit reads SPDX 2.2 or 2.3 in JSON`, or another form after `The file is` | The file is not the bill of materials the task writes | Give the `manifest.spdx.json` file the task wrote |
 | `No build of <tag> in <project>` | The tag started no build in the settings file's project | Check that the media build's `trigger` has the tag's form, and that the tag is on the server |
-| `No completed build of <tag> kept _manifest/spdx_2.2/manifest.spdx.json`, then the builds read | The release check stopped the build before the task, or the build has no step that publishes the task's folder | Settle the release and queue the media build again on the tag, or add the publish step. See First Release and Media Build on [Pipelines](../Configuration/Pipelines.md). |
-| `Environment variable CM_TOKEN is not set`, or the variable the settings file names | The terminal has no token | Set the token. See [Tokens](../Installation/Tokens.md). |
+| `No completed build of <tag> kept _manifest/spdx_2.2/manifest.spdx.json`, then the builds read | The release check stopped the build before the task, or the build has no step that publishes the task's folder | Settle the release and queue the media build again on the tag, or add the publish step. See First Release and Media Build on [Pipelines](../../Configuration/Pipelines.md). |
+| `Environment variable CM_TOKEN is not set`, or the variable the settings file names | The terminal has no token | Set the token. See [Tokens](../../Installation/Tokens.md). |
 | `No bill of materials is recorded for <tag>; run cm release sbom <tag>` | The comparison reads a recorded bill of materials | Record it first |
 | `No release values are loaded for <tag>; run cm release values` | The check reads the release values sheet | Load the sheet CMDB-kit's exchange wrote |
 | `No media is recorded for <tag>; run cm release media` | The media comparison reads the media record | Record the media first |
 | `Give a file to record, or one of --compare, --check, and --media` | The command was given a file and a comparison, or two comparisons | Run each on its own |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags. See Release Audit on [Releases](Releases.md). |
 | `absent: DocNumber, from Information.documentNumber`, or another value with its record | The sheet has no such value for the tag, because the CMDB's record lacks it or the sheet was written before the tag was on the release record | Ask the CMDB's owner to fill in the attribute the line names and write the exchange again. Load the new sheet, then write the description again |
-| `absent: svd.system in the settings file`, or another line of the `svd` section | The settings file's `svd` section lacks the line | Add the line. See SVD Section on [Settings File](../Reference/Settings-File.md). |
+| `absent: svd.system in the settings file`, or another line of the `svd` section | The settings file's `svd` section lacks the line | Add the line. See SVD Section on [Settings File](../../Reference/Settings-File.md). |
 | `absent: svd.sections_folder in the settings file` | The settings file has no `svd` section, or the section has no `sections_folder` line | Add the section with the line |
 | `absent: section 3.6 Installation Instructions, from the file 3.6 Installation Instructions.md`, or another section | The sections folder has no file of that name, or the file is empty | Write the file in the sections folder, or put the section's number on the `tailored_out` line where the contract tailors it out |
 | `absent: the media; record it with cm release media` | The release's media is not recorded | Record it. See Media. |

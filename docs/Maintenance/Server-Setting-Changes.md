@@ -180,7 +180,7 @@ The builds read the app's settings from the settings repository at the tag their
 
 ## Pull Request Audit
 
-After a change to a reviewer group or a review policy, check that the completed pull requests still read as the team expects. Load the code first, since the audit reads the store. See Branch List on [Change Control](../User-Guide/Change-Control.md).
+After a change to a reviewer group or a review policy, check that the completed pull requests still read as the team expects. Load the code first, since the audit reads the store. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 PowerShell:
 

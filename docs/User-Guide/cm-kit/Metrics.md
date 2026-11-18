@@ -1,15 +1,15 @@
 # Metrics
 
-This chapter shows the metrics the program reports, from the warehouse. The configuration management lead or an analyst shows them at the end of each iteration and each program increment, and gives the files to the team leads, the product owners, and the customer. [Work Metrics](../Reference/Work-Metrics.md) says what each metric counts, and Warehouse on [Reports](Reports.md) covers the loads the metrics read.
+This chapter shows the metrics the program reports, from the warehouse. The configuration management lead or an analyst shows them at the end of each iteration and each program increment, and gives the files to the team leads, the product owners, and the customer. [Work Metrics](../../Reference/Work-Metrics.md) says what each metric counts, and Warehouse on [Reports](Reports.md) covers the loads the metrics read.
 
 ## Before You Begin
 
-- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. See [Warehouse](../Configuration/Warehouse.md). Each command needs the right to read the warehouse's tables.
+- The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`, as it is where the file has no `authentication` line. See [Warehouse](../../Configuration/Warehouse.md). Each command needs the right to read the warehouse's tables.
 - The rights and the token the loads need, which Release Audit on [Releases](Releases.md), Work Item Load on [Records](Records.md), and Warehouse on [Reports](Reports.md) give.
 
 ## Work Metrics
 
-Print an iteration's work metrics from the warehouse and get them as files. The metrics are velocity, burndown and burnup, cycle time and lead time, cumulative flow, work by type, and defect rate. The configuration management lead or an analyst does this at the end of each iteration, and when a reader asks for the figures of an iteration still running. The lead gives the files to the team lead, the product owner, and the customer. [Work Metrics](../Reference/Work-Metrics.md) says what each metric counts and how to read it, and [Reports](../Reference/Reports.md) explains the lines and columns under Work Metrics Report. Status Reports on [Reports](Reports.md) covers the reports read from the store.
+Print an iteration's work metrics from the warehouse and get them as files. The metrics are velocity, burndown and burnup, cycle time and lead time, cumulative flow, work by type, and defect rate. The configuration management lead or an analyst does this at the end of each iteration, and when a reader asks for the figures of an iteration still running. The lead gives the files to the team lead, the product owner, and the customer. [Work Metrics](../../Reference/Work-Metrics.md) says what each metric counts and how to read it, and [Reports](../../Reference/Reports.md) explains the lines and columns under Work Metrics Report. Status Reports on [Reports](Reports.md) covers the reports read from the store.
 
 This section needs the following.
 
@@ -88,7 +88,7 @@ Run the command again on the same warehouse and the figures are the same. The wa
 
 ## Engineering Metrics
 
-Print an iteration's engineering metrics from the warehouse and get them as a file. The metrics come in pairs. Peer review is read beside review time, build health beside time to restore, and requirements test coverage beside statement coverage. Each has a row for each repository and a row for the program. The configuration management lead or an analyst does this at the end of each iteration. The lead gives the file to the chief engineer, the build engineer, the systems engineering lead, Software Quality Assurance, and the team lead. [Work Metrics](../Reference/Work-Metrics.md) says what each metric counts and how to read it under Engineering Metrics, and [Reports](../Reference/Reports.md) explains the lines and columns under Engineering Metrics Report.
+Print an iteration's engineering metrics from the warehouse and get them as a file. The metrics come in pairs. Peer review is read beside review time, build health beside time to restore, and requirements test coverage beside statement coverage. Each has a row for each repository and a row for the program. The configuration management lead or an analyst does this at the end of each iteration. The lead gives the file to the chief engineer, the build engineer, the systems engineering lead, Software Quality Assurance, and the team lead. [Work Metrics](../../Reference/Work-Metrics.md) says what each metric counts and how to read it under Engineering Metrics, and [Reports](../../Reference/Reports.md) explains the lines and columns under Engineering Metrics Report.
 
 This section needs the following.
 
@@ -185,7 +185,7 @@ A figure that reads `none` had no pull request or build to count within the days
 
 ## Release Metrics
 
-Print a period's release and delivery metrics from the warehouse and get them as a file. Release frequency and delivery lead time are each read beside the change failure rate, and on-time delivery beside acceptance. The release metrics have a row for each release type, and the deliverable metrics a row for each contract. The configuration management lead or an analyst does this each month, and at the end of each program increment. The lead gives the release figures to the chief engineer and the field service lead, and the deliverable figures to the document owners, and the file to the customer. [Work Metrics](../Reference/Work-Metrics.md) says what each metric counts and how to read it under Release And Delivery Metrics, and [Reports](../Reference/Reports.md) explains the lines and columns under Release And Delivery Metrics Report.
+Print a period's release and delivery metrics from the warehouse and get them as a file. Release frequency and delivery lead time are each read beside the change failure rate, and on-time delivery beside acceptance. The release metrics have a row for each release type, and the deliverable metrics a row for each contract. The configuration management lead or an analyst does this each month, and at the end of each program increment. The lead gives the release figures to the chief engineer and the field service lead, and the deliverable figures to the document owners, and the file to the customer. [Work Metrics](../../Reference/Work-Metrics.md) says what each metric counts and how to read it under Release And Delivery Metrics, and [Reports](../../Reference/Reports.md) explains the lines and columns under Release And Delivery Metrics Report.
 
 This section needs the following.
 
@@ -262,16 +262,16 @@ A figure reads `none` where the days have no record of the kind it counts. For t
 
 ## Release Quality Metrics
 
-Print a period's release quality metrics from the warehouse and get them as a file. Security findings are read beside the scan coverage, database findings beside the design coverage, and the sites at the expected release beside the delivery lead time of Release Metrics. The release metrics have a row for each release type, and the sites a row for each site. The configuration management lead or an analyst does this each month, and at the end of each program increment. The lead gives the security figures to the chief engineer and the information system security officer, the database figures to the database administrator group, and the sites to the field service lead, and the file to the customer. [Work Metrics](../Reference/Work-Metrics.md) says what each metric counts and how to read it under Release Quality Metrics, and [Reports](../Reference/Reports.md) explains the lines and columns under Release Quality Metrics Report.
+Print a period's release quality metrics from the warehouse and get them as a file. Security findings are read beside the scan coverage, database findings beside the design coverage, and the sites at the expected release beside the delivery lead time of Release Metrics. The release metrics have a row for each release type, and the sites a row for each site. The configuration management lead or an analyst does this each month, and at the end of each program increment. The lead gives the security figures to the chief engineer and the information system security officer, the database figures to the database administrator group, and the sites to the field service lead, and the file to the customer. [Work Metrics](../../Reference/Work-Metrics.md) says what each metric counts and how to read it under Release Quality Metrics, and [Reports](../../Reference/Reports.md) explains the lines and columns under Release Quality Metrics Report.
 
 This section needs the following.
 
-- The settings file's `release.types` section, and the `release` section's `blocking_categories` and `blocking_levels` lines where the program sets them. See Release Metrics. See Release Section on [Settings File](../Reference/Settings-File.md).
+- The settings file's `release.types` section, and the `release` section's `blocking_categories` and `blocking_levels` lines where the program sets them. See Release Metrics. See Release Section on [Settings File](../../Reference/Settings-File.md).
 - At least one iteration of the project with days that overlap the period. See Release Metrics.
 
 ### Warehouse Update
 
-Check the warehouse's tables. See Increment Reports. A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`. See Tables Built under Warehouse Tables on [Warehouse](../Configuration/Warehouse.md).
+Check the warehouse's tables. See Increment Reports. A warehouse built by an earlier kit lacks `fact_release_scan`, `fact_design_finding`, `fact_design_reading`, and `fact_site_expected`, and the check lists them on lines that start `lacks:`. Build them with `cm warehouse tables apply`. See Tables Built under Warehouse Tables on [Warehouse](../../Configuration/Warehouse.md).
 
 Load the records the metrics read, export them, and load the facts into the warehouse, so the metrics read them as they stand.
 
@@ -341,13 +341,13 @@ A release figure reads `none` where the days have no release of the type that wa
 
 ## Increment Reports
 
-Print the Features a program increment committed to, with the story points planned, now, and done, from the warehouse, and get them as files. The configuration management lead or an analyst does this at the end of each increment, and during it when the product owner asks how the increment stands. The lead gives the files to the team lead, the product owner, and the customer. [Work Metrics](../Reference/Work-Metrics.md) says what the commitment counts and how to read it, under Increment Commitment, and [Reports](../Reference/Reports.md) explains the lines and columns under Increment Commitment Report.
+Print the Features a program increment committed to, with the story points planned, now, and done, from the warehouse, and get them as files. The configuration management lead or an analyst does this at the end of each increment, and during it when the product owner asks how the increment stands. The lead gives the files to the team lead, the product owner, and the customer. [Work Metrics](../../Reference/Work-Metrics.md) says what the commitment counts and how to read it, under Increment Commitment, and [Reports](../../Reference/Reports.md) explains the lines and columns under Increment Commitment Report.
 
 This section needs the following.
 
 - The increment's iteration on the server, with its first and last days set. A project administrator sets the days in the project's settings, under Boards, then Project configuration, then Iterations.
 - The Feature field that names the increment a Feature is planned for, such as Planned Program Increment, and the Feature field with the change request's type, such as CR Type. `cm record fields Feature` lists the Feature's fields with their reference names. See Change Request Export on [Change Requests](Change-Requests.md). Where the list lacks either field, ask a project administrator to add it to the Feature type of the project's process, and to the Feature's form. The collection's settings have the process under Process. The report counts no Feature as committed until the Feature type has both fields.
-- The settings file's `intake` section with its `category_field` line, the `intake.fields` section that maps that export field to the Feature's field, and the `intake.categories` section that maps each change request type to `ER` or `DR`. [Settings File](../Reference/Settings-File.md) gives them. Give each change request type a Feature can have a line, since a Feature whose type has none is left out of the totals as `No category`. `cm record fields Feature` lists the field's types in its `Allowed values` column.
+- The settings file's `intake` section with its `category_field` line, the `intake.fields` section that maps that export field to the Feature's field, and the `intake.categories` section that maps each change request type to `ER` or `DR`. [Settings File](../../Reference/Settings-File.md) gives them. Give each change request type a Feature can have a line, since a Feature whose type has none is left out of the totals as `No category`. `cm record fields Feature` lists the field's types in its `Allowed values` column.
 
 ### Increment In The Settings File
 
@@ -378,7 +378,7 @@ Git Bash:
 cm warehouse tables check
 ```
 
-Where it lists lines that start `lacks:` or `describes otherwise:`, build them, with `cm warehouse tables apply`, and run the check again. See [Warehouse](../Configuration/Warehouse.md). It then reads `ready`. A `describes otherwise:` line is a description of a table or a column, which the apply sets.
+Where it lists lines that start `lacks:` or `describes otherwise:`, build them, with `cm warehouse tables apply`, and run the check again. See [Warehouse](../../Configuration/Warehouse.md). It then reads `ready`. A `describes otherwise:` line is a description of a table or a column, which the apply sets.
 
 Load the work items, export the records, and load the facts into the warehouse. See Work Metrics. A load reads only the work items that changed since the last load, so the first time you produce the commitment, give `--reload` to `cm record load work-items`, in its dry run and in its load. See Work Item Load on [Records](Records.md). The reload adds the new revisions and fills the increment and the change request type of the revisions the store has. Later loads need no `--reload`.
 
@@ -430,11 +430,11 @@ Run the command again on the same warehouse and the figures are the same. The wa
 
 ### PI Predictability
 
-Load the release train's PI objectives into the store, and read each team's predictability, the business value it achieved over the value it planned, from the warehouse. The configuration management lead loads the sheet after each increment's planning, with the planned values, and again at the increment's end, with the values the business owners gave each objective. The release train engineer and each team lead read the predictability at the end, and the lead gives the file to the product owner and the customer. [Work Metrics](../Reference/Work-Metrics.md) gives the rule under PI Predictability, and [Reports](../Reference/Reports.md) explains the lines and columns under PI Predictability Report.
+Load the release train's PI objectives into the store, and read each team's predictability, the business value it achieved over the value it planned, from the warehouse. The configuration management lead loads the sheet after each increment's planning, with the planned values, and again at the increment's end, with the values the business owners gave each objective. The release train engineer and each team lead read the predictability at the end, and the lead gives the file to the product owner and the customer. [Work Metrics](../../Reference/Work-Metrics.md) gives the rule under PI Predictability, and [Reports](../../Reference/Reports.md) explains the lines and columns under PI Predictability Report.
 
 This section needs the following.
 
-- The release train's objectives sheet for the increment, a CSV file whose layout [Status Files](../Reference/Status-Files.md) gives under Objectives Sheet. `<sheet>` on this page is its path.
+- The release train's objectives sheet for the increment, a CSV file whose layout [Status Files](../../Reference/Status-Files.md) gives under Objectives Sheet. `<sheet>` on this page is its path.
 - The warehouse's tables built, and the terminal set up for the warehouse. See Before You Begin.
 - The increment in the settings file's `work_tracking.increments` section with its iteration path, and its iteration's days set on the server. The predictability names the objectives with no achieved value once that iteration's last day passed.
 
@@ -474,7 +474,7 @@ The report is the dry run's, without its `Dry run` line. The store keeps this lo
 
 ### Warehouse Update With Objectives
 
-Check the warehouse's tables. A warehouse built before the kit kept the objectives lacks their table. See Warehouse Tables on [Warehouse](../Configuration/Warehouse.md).
+Check the warehouse's tables. A warehouse built before the kit kept the objectives lacks their table. See Warehouse Tables on [Warehouse](../../Configuration/Warehouse.md).
 
 Export the records with the `pi_objective` type among the types Warehouse on [Reports](Reports.md) names, and load the facts. See Warehouse on [Reports](Reports.md).
 
@@ -524,11 +524,11 @@ The folder `output/reports` in the workspace folder has a file whose name starts
 
 Produce the problem status and the Pareto of causes from the warehouse, and get them as files. A problem is a Bug, or another work item of a type the settings file's `defect_types` line names, or a Feature of category DR. The configuration management lead or an analyst does this each month for the metrics report, and once a program increment for the Pareto. The lead gives the files to Software Quality Assurance, the team lead, and the customer.
 
-[Work Metrics](../Reference/Work-Metrics.md) says what each report counts and how to read it, under Problem Status and Pareto Of Causes. [Reports](../Reference/Reports.md) explains the lines and columns under Problem Status Report and Pareto Of Causes Report.
+[Work Metrics](../../Reference/Work-Metrics.md) says what each report counts and how to read it, under Problem Status and Pareto Of Causes. [Reports](../../Reference/Reports.md) explains the lines and columns under Problem Status Report and Pareto Of Causes Report.
 
 This section needs the following.
 
-- The Bug's and the Feature's fields for a problem's Cause, Board Priority, and Found In Release. The kit reads them from `Custom.Cause`, `Custom.BoardPriority`, and `Custom.FoundInRelease`. Where your process names them another way, add the `cause_field`, `board_priority_field`, and `found_in_release_field` lines to the settings file's `work_tracking` section with their reference names. See [Settings File](../Reference/Settings-File.md). `cm record fields Bug` lists the Bug's fields with their reference names.
+- The Bug's and the Feature's fields for a problem's Cause, Board Priority, and Found In Release. The kit reads them from `Custom.Cause`, `Custom.BoardPriority`, and `Custom.FoundInRelease`. Where your process names them another way, add the `cause_field`, `board_priority_field`, and `found_in_release_field` lines to the settings file's `work_tracking` section with their reference names. See [Settings File](../../Reference/Settings-File.md). `cm record fields Bug` lists the Bug's fields with their reference names.
 - For a Feature of category DR, the settings file's `intake.categories` section. See Increment Reports.
 
 ### Warehouse Update
@@ -618,7 +618,7 @@ A problem's `Fixed in` column names the earliest release whose tag reaches a com
 
 ### Problem Screening
 
-Screen the open problems the way the project plan requires, from the warehouse, and get the screenings as files. One screening names each non-conformance: a problem of Board Priority 1 in a release a site system runs. The other names each problem whose Cause recurs often enough to need a corrective action. Software Quality Assurance or the configuration management lead does this each month, and takes the problems that screen `yes` to the board. [Work Metrics](../Reference/Work-Metrics.md) gives the rules under Problem Screening, and [Reports](../Reference/Reports.md) explains the lines and columns under Problem Screening Report.
+Screen the open problems the way the project plan requires, from the warehouse, and get the screenings as files. One screening names each non-conformance: a problem of Board Priority 1 in a release a site system runs. The other names each problem whose Cause recurs often enough to need a corrective action. Software Quality Assurance or the configuration management lead does this each month, and takes the problems that screen `yes` to the board. [Work Metrics](../../Reference/Work-Metrics.md) gives the rules under Problem Screening, and [Reports](../../Reference/Reports.md) explains the lines and columns under Problem Screening Report.
 
 This section needs the following.
 
@@ -686,7 +686,7 @@ The command exits 0 when every screening reads `no`, and 1 when one reads `yes` 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [Warehouse](../Configuration/Warehouse.md). |
+| `Settings file names no warehouse.server` | The settings file has no `warehouse` section | Add it. See [Warehouse](../../Configuration/Warehouse.md). |
 | `No facts load has run in <warehouse-database> for workspace <workspace-name>; run cm warehouse facts` | The warehouse has no facts from this workspace | Load the facts. See Facts under Warehouse on [Reports](Reports.md). |
 | `Give --iteration or --period, one of them` | Neither option was given, or both | Give one |
 | `Iteration <iteration-path> is not in the warehouse's dim_iteration` | The path is misspelled, or the export the facts load read had no `iteration` file | Copy the path from a work item's Iteration field on the server. Where it is right, export with the `iteration` type, and load the facts again |
@@ -709,7 +709,7 @@ The command exits 0 when every screening reads `no`, and 1 when one reads `yes` 
 | `The warehouse's last facts load, <time>, is before`, then the increment's first day | The increment starts after the last facts load | Load the facts again on or after the increment's first day |
 | The first line reads `no iteration` | The `work_tracking.increments` section has no line for the increment, or names it with another spelling | Add the line. See Increment Reports. |
 | Every Feature reads `states no increment` | The load has not read the increment field, or the field's reference name is misspelled | Check the name with `cm record fields Feature`, then load with `--reload`. See Warehouse Update under Increment Reports. |
-| `<sheet> has no <column> column` | The sheet's first row lacks a column the load needs | Add the column. See [Status Files](../Reference/Status-Files.md). |
+| `<sheet> has no <column> column` | The sheet's first row lacks a column the load needs | Add the column. See [Status Files](../../Reference/Status-Files.md). |
 | `No file: <sheet>` | The path is misspelled | Give the sheet's path |
 | `Give the objectives sheet: cm record load objectives <sheet>` | No sheet was given | Give the sheet's path after `objectives` |
 | `The warehouse has no objectives of <increment>; load the sheet with cm record load objectives, export the records, and load the facts` | The objectives are not in the warehouse, or the name differs from the sheet's | Load and export as the steps give, and type the increment as the sheet gives it |

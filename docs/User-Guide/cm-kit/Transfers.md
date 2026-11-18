@@ -4,11 +4,11 @@ Transfer records a move of files from one network to another. It lists the files
 
 ## Before You Begin
 
-- A workspace folder on each network, each with its settings file and store. [Workspaces](../Installation/Workspaces.md) covers them. Go to the folder with `cd` and the folder's path before you run a command.
-- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../Installation/Workspaces.md). Where that network has no configuration management lead, the person who receives the media makes the folder.
-- The kit installed for each person who runs a step, with its environment active in that person's terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- A workspace folder on each network, each with its settings file and store. [Workspaces](../../Installation/Workspaces.md) covers them. Go to the folder with `cd` and the folder's path before you run a command.
+- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md). Where that network has no configuration management lead, the person who receives the media makes the folder.
+- The kit installed for each person who runs a step, with its environment active in that person's terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
 - Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
+- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
 ## Transfer Record
 
@@ -32,7 +32,7 @@ After a transfer, each network's store has it. The receiving store shows it as r
 
 ### Network Workspace Folder
 
-A network gets its own workspace folder. That folder has its own settings file, its own store, and its own output folder. The settings file's `collection` line gives the address of the server on that network, so a run in that folder reads that server and writes under that folder. [Workspaces](../Installation/Workspaces.md) gives the steps, which you repeat on a computer on the other network.
+A network gets its own workspace folder. That folder has its own settings file, its own store, and its own output folder. The settings file's `collection` line gives the address of the server on that network, so a run in that folder reads that server and writes under that folder. [Workspaces](../../Installation/Workspaces.md) gives the steps, which you repeat on a computer on the other network.
 
 #### Network Name
 
@@ -54,15 +54,15 @@ A network with no server of your team's, which only receives transfers and recei
 | `cm transfer list` | Lists the transfers this store has, sent and received |
 | `cm transfer show <reference>` | Shows one transfer with the hashes of its items |
 
-The steps are under Transfer and Receipt. [Transfer Files](../Reference/Transfer-Files.md) shows the layout of the manifest.
+The steps are under Transfer and Receipt. [Transfer Files](../../Reference/Transfer-Files.md) shows the layout of the manifest.
 
 ### Records
 
-Transfer owns the transfer, transfer item, receipt, and receipt item records, and the manifest files under `output/transfers`. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who asks for a transfer and who approves it.
+Transfer owns the transfer, transfer item, receipt, and receipt item records, and the manifest files under `output/transfers`. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who asks for a transfer and who approves it.
 
 ## Transfer
 
-Move a set of files from one network to the other with a record on both. The requester lists the files, the data transfer agent approves the batch, and the person who receives the media checks the files on arrival. Transfer Record describes the module, and [Transfer Files](../Reference/Transfer-Files.md) shows the layout of the manifest.
+Move a set of files from one network to the other with a record on both. The requester lists the files, the data transfer agent approves the batch, and the person who receives the media checks the files on arrival. Transfer Record describes the module, and [Transfer Files](../../Reference/Transfer-Files.md) shows the layout of the manifest.
 
 This section needs the following.
 
@@ -246,7 +246,7 @@ The steps are in that order. The sending network's folder can check its own tran
 
 ### First Transfer To A Network
 
-The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, and start the network's workspace folder. See [Kits](../Installation/Kits.md) for the install, and cm-kit Workspace on [Workspaces](../Installation/Workspaces.md) for the folder. Then check the files under Transfer. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
+The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, and start the network's workspace folder. See [Kits](../../Installation/Kits.md) for the install, and cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md) for the folder. Then check the files under Transfer. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
 
 ### Result
 
@@ -497,7 +497,7 @@ The command exited 1. The file was copied again from the media folder, and the c
 | `Transfer <reference> has no approval` | The manifest was copied to the media before the agent approved the batch | Have the agent approve it, and copy the manifest again |
 | `<manifest-file> is not a transfer manifest` | The path names another file | Give the path of the file named `transfer-`, then the reference, ending in `.json` |
 | `No file: <manifest-file>` | The path of the manifest is wrong | Correct the path |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../Installation/Kits.md). |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../../Installation/Kits.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `An exception needs --authorized-by` | The command gives an exception and no person who authorized it | Add `--authorized-by` with the person's name |
 | `--authorized-by goes with --exception` | The command names a person who authorized an exception and gives no exception | Add `--exception`, or remove the name |

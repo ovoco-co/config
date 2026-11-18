@@ -11,7 +11,7 @@ Have the computer load the work items and the code and run the branch check each
 
 ## Reporting Schedule
 
-The configuration management lead also sets the reporting schedule, the days on which the status reports are run. The script can run those reports too. Add their commands after the loads. See Status Reports on [Reports](../User-Guide/Reports.md).
+The configuration management lead also sets the reporting schedule, the days on which the status reports are run. The script can run those reports too. Add their commands after the loads. See Status Reports on [Reports](../User-Guide/cm-kit/Reports.md).
 
 ## Control Day
 
@@ -33,7 +33,7 @@ cm governance control <day> --by <name> --reason <reason> --plan <plan-reference
 cm governance control <day> --by <name> --reason <reason> --plan <plan-reference>
 ```
 
-The kit shows the branch's name, `is controlled from`, the day, and the name. A commit dated before the day reads `before control`. A commit pushed without a pull request after the day reads `unauthorized` until it is accepted. See Acceptance on [Governance](../User-Guide/Governance.md). On Bravo, bring the decision to the builds. See Decisions File on [Pipelines](Pipelines.md).
+The kit shows the branch's name, `is controlled from`, the day, and the name. A commit dated before the day reads `before control`. A commit pushed without a pull request after the day reads `unauthorized` until it is accepted. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md). On Bravo, bring the decision to the builds. See Decisions File on [Pipelines](Pipelines.md).
 
 ## Check Script
 
@@ -215,7 +215,7 @@ Git Bash:
 MSYS_NO_PATHCONV=1 schtasks /Query /TN "cm checks" /V /FO LIST | grep -E "Last Run Time|Last Result"
 ```
 
-The command shows the time of the last run and its result. Before the task's first run, `Last Run Time` reads `11/30/1999 12:00:00 AM` and `Last Result` reads `267011`, which is Windows' code for a task that has not run yet. On a result of 1, read the branch list in the newest report under `output/reports`, and act on each row that does not pass. See Branch List on [Change Control](../User-Guide/Change-Control.md). On 2, read the load's report for the reason, such as an expired token. See [Token Renewal](../Maintenance/Token-Renewal.md). Where the reports folder has no report from that run, no load could start, such as with no token in the variables of the account the task runs as.
+The command shows the time of the last run and its result. Before the task's first run, `Last Run Time` reads `11/30/1999 12:00:00 AM` and `Last Result` reads `267011`, which is Windows' code for a task that has not run yet. On a result of 1, read the branch list in the newest report under `output/reports`, and act on each row that does not pass. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md). On 2, read the load's report for the reason, such as an expired token. See [Token Renewal](../Maintenance/Token-Renewal.md). Where the reports folder has no report from that run, no load could start, such as with no token in the variables of the account the task runs as.
 
 ## Examples
 
@@ -273,7 +273,7 @@ The task was then made again to run as the service account, with `/RU` and `/RP`
 WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.
 ```
 
-The account was given Log on as a batch job with `secedit`, as an administrator. Unscheduled Run, from a window without administrator rights, showed `ERROR: Access is denied.`, and from a window run as administrator it started the task. The first run read `2` and wrote no report, since the environments under `C:\cm\env` were made from the signed-in account's Python. They were made again under Service Account Environments on Kits, and the account was given Modify on `C:\cm\projects\proto-workspace`. The next run read `1`, and wrote both load reports. Result 1 means a commit on the branch needs a person. See Branch List on [Change Control](../User-Guide/Change-Control.md).
+The account was given Log on as a batch job with `secedit`, as an administrator. Unscheduled Run, from a window without administrator rights, showed `ERROR: Access is denied.`, and from a window run as administrator it started the task. The first run read `2` and wrote no report, since the environments under `C:\cm\env` were made from the signed-in account's Python. They were made again under Service Account Environments on Kits, and the account was given Modify on `C:\cm\projects\proto-workspace`. The next run read `1`, and wrote both load reports. Result 1 means a commit on the branch needs a person. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 ```text
 Last Result:                          1

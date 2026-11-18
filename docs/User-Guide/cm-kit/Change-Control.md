@@ -1,10 +1,10 @@
 # Change Control
 
-Change ties a commit on the integration branch to the change it was made for, and says whether that change is approved. The configuration management lead or an analyst runs it before integration testing, and the integration test leader reads the result. [Traceability](../Introduction/Traceability.md) follows a change from the customer's request to a build.
+Change ties a commit on the integration branch to the change it was made for, and says whether that change is approved. The configuration management lead or an analyst runs it before integration testing, and the integration test leader reads the result. [Traceability](../../Introduction/Traceability.md) follows a change from the customer's request to a build.
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable.
 
 ## Rule
@@ -15,7 +15,7 @@ Change reads what Record loaded and applies one rule. The rule starts at a commi
 
 The rule reads links and states, which the server records. It reads no commit message, pull request title, or branch name, since a person types those freely.
 
-- The list command shows one row for a commit. The row shows the pull request, the change, the change's state, the approver, the time of the approval, and a status. [Reports](../Reference/Reports.md) explains the statuses under Branch List, and says which of them pass. The command exits 1 when a row has a status that does not pass, so a script can stop on it.
+- The list command shows one row for a commit. The row shows the pull request, the change, the change's state, the approver, the time of the approval, and a status. [Reports](../../Reference/Reports.md) explains the statuses under Branch List, and says which of them pass. The command exits 1 when a row has a status that does not pass, so a script can stop on it.
 - The show command shows one change with the pull requests tied to it, their votes, and their commits.
 
 ### Unit Of Change
@@ -40,7 +40,7 @@ The kit reports the person who made the move. To have it check the person too, l
 
 A reviewer approves a pull request by voting on it. Record's code load writes a pull request vote row for a reviewer, with the vote and whether the reviewer was required. `cm change show` shows the votes of the pull requests tied to a change, so a person can read who reviewed the work.
 
-The team lead group and the project lead group are required reviewers on a pull request into the integration branch, and their approval is the unit test audit. With the reviewer policy that [Server Requirements](../Reference/Server-Requirements.md) gives, a push to the pull request's source branch, a merge from the integration branch included, resets their votes, and they approve again. Without it the votes stay in place.
+The team lead group and the project lead group are required reviewers on a pull request into the integration branch, and their approval is the unit test audit. With the reviewer policy that [Server Requirements](../../Reference/Server-Requirements.md) gives, a push to the pull request's source branch, a merge from the integration branch included, resets their votes, and they approve again. Without it the votes stay in place.
 
 The server's branch policies decide whether a pull request has the approvals it needs to complete. The kit leaves that decision to the server and reads its outcome. A person with the permission can complete a pull request with the policies bypassed. Where an approved change is behind such a pull request, its commits read `authorized`. Where none is, they read `bypassed`, and the branch check, the gate, and the release audit stop on them. A bypass of the branch policies is no approval of the change.
 
@@ -102,7 +102,7 @@ The steps are under Branch List.
 
 ### Records
 
-Change reads Record's work items, states, commits, and pull requests, and shows its result. It writes no record, so a Change command leaves the store unchanged. [Exchanges](../Reference/Exchanges.md) says who takes the branch check.
+Change reads Record's work items, states, commits, and pull requests, and shows its result. It writes no record, so a Change command leaves the store unchanged. [Exchanges](../../Reference/Exchanges.md) says who takes the branch check.
 
 ## Build Steps
 
@@ -113,7 +113,7 @@ Pipeline is the part of the kit that a build runs. The pipeline engineer puts it
 A build runs the link step and the gate, and the other commands run from your terminal.
 
 - The link step runs in the build of a pull request. It reads the name of the pull request's source branch. Where the branch is named by the id of a Feature or a parentless Bug, the step links the pull request to that work item on the server. A developer who works on the feature branch gets the link without adding it, and Change's rule reads it later. Where a developer linked the pull request to work under a change, the step finds that link and passes. Where the pull request has no such link and its branch name is no such id, the step exits 1 and the build fails, and the developer adds the link by hand.
-- The gate runs in a build of the integration branch, and in a build of a release branch or a protected branch where the settings file's branching scheme names one. It runs Record's work item load and code load, applies Change's rule to the commit being built and to each commit of the branch beneath it, and shows the built commit's row and the rows it flags. It exits 0 when each of those commits has a status that passes, 1 when one has another status, and 2 when it could not judge. [Reports](../Reference/Reports.md) lists the statuses under Branch List. A pipeline that runs the gate before its deploy step stops on a build with a commit that has no approved change behind it. The gate writes an evidence file and a gate run record. See Evidence.
+- The gate runs in a build of the integration branch, and in a build of a release branch or a protected branch where the settings file's branching scheme names one. It runs Record's work item load and code load, applies Change's rule to the commit being built and to each commit of the branch beneath it, and shows the built commit's row and the rows it flags. It exits 0 when each of those commits has a status that passes, 1 when one has another status, and 2 when it could not judge. [Reports](../../Reference/Reports.md) lists the statuses under Branch List. A pipeline that runs the gate before its deploy step stops on a build with a commit that has no approved change behind it. The gate writes an evidence file and a gate run record. See Evidence.
 - The audit command lists each completed pull request with its approvals. It flags a pull request that was bypassed, links no change, or lacks an approval from another person. Whether a change is tested is ATC's to say. With the `evidence_store` line in the settings file, the audit has an `ATC` column, which shows the result of each pull request's latest ATC run once the runs are collected.
 - The template command shows a pipeline definition for a Windows agent. The definition has the link step, the gate, and a step that keeps the evidence with the build.
 - The collect command reads the run records ATC's store step leaves in the evidence store, and with each run the evidence ATC wrote for it. That evidence is what ATC found in the run, such as the trace from a requirement to its code and to its test.
@@ -121,7 +121,7 @@ A build runs the link step and the gate, and the other commands run from your te
 
 #### Repositories Read
 
-The link step and the gate read one repository. In a build it is the repository the build checked out, so each repository the settings file names has a pull request build of its own. See Each Repository on [Pipelines](../Configuration/Pipelines.md). Outside a build it is the `code` section's, or the one `--repository` names. The gate's code load reads that repository's commits and pull requests alone, and with `--no-load` it reads that repository's rows in the store. The audit reads the default repository, or the one `--repository` names. [Settings File](../Reference/Settings-File.md) lists the repositories each command reads.
+The link step and the gate read one repository. In a build it is the repository the build checked out, so each repository the settings file names has a pull request build of its own. See Each Repository on [Pipelines](../../Configuration/Pipelines.md). Outside a build it is the `code` section's, or the one `--repository` names. The gate's code load reads that repository's commits and pull requests alone, and with `--no-load` it reads that repository's rows in the store. The audit reads the default repository, or the one `--repository` names. [Settings File](../../Reference/Settings-File.md) lists the repositories each command reads.
 
 ### Build Store
 
@@ -179,7 +179,7 @@ ATC's store step keeps each run's reports and exports in the evidence store, wit
 
 #### Load Reports
 
-A load that wrote to the store keeps a copy of its report under `output/reports`. A report says what a load read and wrote. [Reports](../Reference/Reports.md) explains its lines and names the one load that keeps no copy.
+A load that wrote to the store keeps a copy of its report under `output/reports`. A report says what a load read and wrote. [Reports](../../Reference/Reports.md) explains its lines and names the one load that keeps no copy.
 
 ### Commands
 
@@ -192,15 +192,15 @@ A load that wrote to the store keeps a copy of its report under `output/reports`
 | `cm pipeline collect` | Reads ATC's run records and each run's evidence from the evidence store. With `--reload` it reads the evidence of each stored run again |
 | `cm pipeline runs` | Lists the ATC runs and checks their evidence |
 
-The steps are under [Pipelines](../Configuration/Pipelines.md), Gate, and Unit Test Audit.
+The steps are under [Pipelines](../../Configuration/Pipelines.md), Gate, and Unit Test Audit.
 
 ### Records
 
-Pipeline owns the gate run record, the ATC run record, and the record types of a run's evidence, whose names start with `atc_`. It also owns the evidence files whose names start with `gate-`, and the report files under `output/reports` whose names start with `pipeline-audit-`. It reads Record's records through Change's rule. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who takes the gate's verdict.
+Pipeline owns the gate run record, the ATC run record, and the record types of a run's evidence, whose names start with `atc_`. It also owns the evidence files whose names start with `gate-`, and the report files under `output/reports` whose names start with `pipeline-audit-`. It reads Record's records through Change's rule. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who takes the gate's verdict.
 
 ## Branch List
 
-List the commits on the integration branch with the change behind each one and whether that change is approved. The configuration management lead or an analyst does this before an integration test build. The lead gives the result to the integration test leader, and an analyst who ran it gives the result to the lead. See Analyst on [Roles](../Introduction/Roles.md). Rule explains how a commit is tied to a change.
+List the commits on the integration branch with the change behind each one and whether that change is approved. The configuration management lead or an analyst does this before an integration test build. The lead gives the result to the integration test leader, and an analyst who ran it gives the result to the lead. See Analyst on [Roles](../../Introduction/Roles.md). Rule explains how a commit is tied to a change.
 
 ### Loads
 
@@ -234,7 +234,7 @@ Git Bash:
 cm record load code
 ```
 
-The kit shows the load report. Its `Read` line counts the commits and the pull requests the server returned, and its `New` line counts the rows written. Where the settings file names another repository under `code.repositories`, the `Read` line counts each repository apart. [Reports](../Reference/Reports.md) explains each figure of the line under Load Report, among them the `converted_commit` figure of a branch with a recorded control commit.
+The kit shows the load report. Its `Read` line counts the commits and the pull requests the server returned, and its `New` line counts the rows written. Where the settings file names another repository under `code.repositories`, the `Read` line counts each repository apart. [Reports](../../Reference/Reports.md) explains each figure of the line under Load Report, among them the `converted_commit` figure of a branch with a recorded control commit.
 
 Then load the files each commit altered, which `cm change show` lists under `Files:`.
 
@@ -272,7 +272,7 @@ The kit shows a table with one row for a commit, newest first. The row gives the
 
 A row can read `authorized` while its `State` column reads a later state than the approved one, such as `Active` or `Closed`. An approval stands from the move into the approved state and through the states that follow. See Change Approval under Rule.
 
-A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../Introduction/Limits.md) says under Rule that an approval counts whenever it is given.
+A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../../Introduction/Limits.md) says under Rule that an approval counts whenever it is given.
 
 ### One Repository's Branch
 
@@ -290,7 +290,7 @@ Git Bash:
 cm change list --repository <repository>
 ```
 
-The kit shows the same table for that repository's integration branch alone, and exits 1 where a row is flagged. Fix a flagged row. See the table under Result. Without that repository's decisions, its rows are judged by the rule alone. See Decisions For Each Repository on [Settings File](../Reference/Settings-File.md).
+The kit shows the same table for that repository's integration branch alone, and exits 1 where a row is flagged. Fix a flagged row. See the table under Result. Without that repository's decisions, its rows are judged by the rule alone. See Decisions For Each Repository on [Settings File](../../Reference/Settings-File.md).
 
 ### One Change
 
@@ -314,13 +314,13 @@ The kit shows the change's id, type, state, and title. Under that it shows the p
 
 The `Author` column of the branch list has the commit's author, who can be another person than the one who pushed the commit to the branch. The server keeps the pushes. In the project on the server, open Repos, then Pushes, and choose the repository and the integration branch. Each push has the name of the person who pushed, the time, and its commits. Find the push that has the commit's id from the row's `Commit` column.
 
-One push can bring several commits. So where the branch list flags more than one commit, open the pushes of the branch once and read each flagged commit off that list. Commits pushed together have one push and one person. The kit keeps no record of a push, so this lookup is on the server each time. [Limits](../Introduction/Limits.md) says so under Records.
+One push can bring several commits. So where the branch list flags more than one commit, open the pushes of the branch once and read each flagged commit off that list. Commits pushed together have one push and one person. The kit keeps no record of a push, so this lookup is on the server each time. [Limits](../../Introduction/Limits.md) says so under Records.
 
 The chief engineer reads the files a pushed commit changed before deciding whether its work is reverted. A pushed commit belongs to no change, so `cm change show` does not list its files, and the server's commit page does. In the project, open Repos, then Commits, choose the integration branch, and open the commit by the id in the row's `Commit` column. The page lists the files with each one's changes. Give the chief engineer that page, the row, and the name of the person the push names. For a commit whose change the product owner will not approve, `cm change show <change-id>` lists the files under `Files:` instead.
 
 ### Commits Older Than The Rule
 
-A commit made before the branch came under control reads `unauthorized` when no completed pull request brought it, and it is no violation. The first commit of a repository is one, since it was pushed before a pull request could exist. The control day tells these commits from the others. It is the day from which the rule governs the branch, and the chief engineer decides it. See Chief Engineer on [Roles](../Introduction/Roles.md). The usual choice is the `Date` of the first commit a pull request brought, which is the oldest row of the branch list with a `Pull request` value.
+A commit made before the branch came under control reads `unauthorized` when no completed pull request brought it, and it is no violation. The first commit of a repository is one, since it was pushed before a pull request could exist. The control day tells these commits from the others. It is the day from which the rule governs the branch, and the chief engineer decides it. See Chief Engineer on [Roles](../../Introduction/Roles.md). The usual choice is the `Date` of the first commit a pull request brought, which is the oldest row of the branch list with a `Pull request` value.
 
 Print the control day the store has.
 
@@ -346,12 +346,12 @@ Each repository has a control change of its own, so a commit of a repository mad
 
 The integration test leader confirms a branch ready for integration testing from two commands. `cm change list` shows each commit came from an approved change. `cm pipeline audit` shows each merge into the branch was approved by the team lead and a project lead after its last push, with its definition of done and unit test evidence complete. See Unit Test Audit. The configuration management lead gives the integration test leader both results, with the files under `output/reports`. An analyst who ran them gives them to the lead.
 
-A branch that is ready for integration testing has a status that passes in the `Status` column of each row, and `cm change list` exits 0. [Reports](../Reference/Reports.md) lists the statuses under Branch List, and says which of them pass. The command exits 1 when a row has one of the statuses in this table, which do not pass.
+A branch that is ready for integration testing has a status that passes in the `Status` column of each row, and `cm change list` exits 0. [Reports](../../Reference/Reports.md) lists the statuses under Branch List, and says which of them pass. The command exits 1 when a row has one of the statuses in this table, which do not pass.
 
 | Status | Cause | Fix |
 | --- | --- | --- |
-| `unauthorized` | The commit reached the branch without a completed pull request | See first whether the commit is older than the rule. See Commits Older Than The Rule. Otherwise find who pushed it, and take it to the chief engineer, who accepts it. See Person Who Pushed. See Acceptance on [Governance](Governance.md). The row stays and the command exits 1 on each run until then. For a commit of another repository, [Settings File](../Reference/Settings-File.md) says under Code Repositories Section how the chief engineer accepts it |
-| `unlinked` | The pull request links no work item that leads to a change: a work item of a type the `change_types` line names, which is a Feature where the file has no line, or a parentless Bug | Add a link to work under a change, then run both loads again. See Branch And Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, name the type in the `change_types` line, and run the branch check again. See Work Tracking Section on [Settings File](../Reference/Settings-File.md). |
+| `unauthorized` | The commit reached the branch without a completed pull request | See first whether the commit is older than the rule. See Commits Older Than The Rule. Otherwise find who pushed it, and take it to the chief engineer, who accepts it. See Person Who Pushed. See Acceptance on [Governance](Governance.md). The row stays and the command exits 1 on each run until then. For a commit of another repository, [Settings File](../../Reference/Settings-File.md) says under Code Repositories Section how the chief engineer accepts it |
+| `unlinked` | The pull request links no work item that leads to a change: a work item of a type the `change_types` line names, which is a Feature where the file has no line, or a parentless Bug | Add a link to work under a change, then run both loads again. See Branch And Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, name the type in the `change_types` line, and run the branch check again. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
 | `unapproved` | The change has no approval that stands | Ask the product owner to approve it on the server, then run the work item load again. Where the owner will not approve it, take the commit to the chief engineer, as for `unauthorized`. Where the `State` column reads the approved state all the same, a person off the `approvers` line approved it |
 | `bypassed` | The pull request was completed with the branch policies bypassed, and no approved change is behind it | Read who completed it with `cm change show`, or, where the `Change` column is empty, in the peer review report of `cm status reviews` or on the server. Have the product owner approve the change, or take the row to the chief engineer |
 
@@ -373,13 +373,13 @@ It leaves these questions to other places.
 | --- | --- |
 | Which tests verify each requirement, and what was each test's latest result? | The test trace, which [Trace Reports](Trace-Reports.md) shows for a release |
 | Does a build that passed ATC have a passing test for each requirement? | ATC Runs says under Run Result why `passed` does not mean that |
-| Is there a unit test for each changed file? | The kit has no command for it. [Questions](../Reference/Questions.md) lists it under Questions With No Command. The audit reads the unit test evidence the team lead and a project lead approve, in the pull request's definition of done |
+| Is there a unit test for each changed file? | The kit has no command for it. [Questions](../../Reference/Questions.md) lists it under Questions With No Command. The audit reads the unit test evidence the team lead and a project lead approve, in the pull request's definition of done |
 
 This section needs the following.
 
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads under Unit Test Audit. Work Item Load on [Records](Records.md) shows how to set the variable.
 - For the `ATC` column, the `atc` section in the settings file and ATC's runs collected into the store. ATC Runs gives the steps.
-- The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done. See [Pipelines](../Configuration/Pipelines.md). Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them. See [Settings File](../Reference/Settings-File.md).
+- The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done. See [Pipelines](../../Configuration/Pipelines.md). Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them. See [Settings File](../../Reference/Settings-File.md).
 
 ### Loads
 
@@ -413,7 +413,7 @@ A vote counts for a group only where the server recorded the group on the vote, 
 
 A row that reads `self-approved` or `no approval` is a pull request that is completed, and its work can be in a release. The server accepts no vote on a completed pull request. So the row stays in each later audit, and `cm pipeline audit` exits 1 on each run. The row is the record that the pull request was completed that way.
 
-The kit records no review made after a pull request is completed, and it has no command that clears the row. The acceptances the kit records are for the commits the branch check and the release audit flag. Rule lists them under Recorded Decisions, and [Limits](../Introduction/Limits.md) names this limit under Records.
+The kit records no review made after a pull request is completed, and it has no command that clears the row. The acceptances the kit records are for the commits the branch check and the release audit flag. Rule lists them under Recorded Decisions, and [Limits](../../Introduction/Limits.md) names this limit under Records.
 
 Ask the person in the `Completed by` column why the pull request was completed without the review. Have another person read the merged work. Then write a note of the review yourself, since the note is the one record of it. Where one person opens and completes every pull request, every row reads `self-approved` or `no approval`, and the audit exits 1 on each run until another person reviews the pull requests. The notes record the later readings and clear no row.
 
@@ -441,7 +441,7 @@ A pull request that was reviewed and linked has an empty `Finding` column. `cm p
 | Finding | Meaning | Next action |
 | --- | --- | --- |
 | `policies bypassed` | The pull request was completed with the branch policies bypassed | Ask the person in the `Completed by` column why. The audit names any bypass, also where the change is approved and the branch list reads `authorized` |
-| `no change linked` | The pull request links no work item that leads to a change, which is a work item of a type the `change_types` line names, a Feature where the file has no line, or a parentless Bug | Link it to work under a change. See Branch And Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, the configuration management lead names the type in the `change_types` line. See Work Tracking Section on [Settings File](../Reference/Settings-File.md). |
+| `no change linked` | The pull request links no work item that leads to a change, which is a work item of a type the `change_types` line names, a Feature where the file has no line, or a parentless Bug | Link it to work under a change. See Branch And Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, the configuration management lead names the type in the `change_types` line. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
 | `self-approved` | The one approval is from the person who opened the pull request | Have another person review the merged work. See Completed Without Review. |
 | `more than one change:`, then ids | Its linked work items lead to more than one change | Remove the links to work under the wrong change, then run both loads again. A pull request is for one change |
 | `no approval` | The pull request was completed with no approving vote | Have another person review the merged work. See Completed Without Review. |
@@ -459,7 +459,7 @@ In that column, `passed` means the build job succeeded and the quality gates in 
 
 Under the table the audit shows `Not completed:` with the count of pull requests into the integration branch that are still active and the count that were abandoned, where there is one. Neither is in the table, since neither changed the branch.
 
-A row lists every finding it has, in the order of the table above, joined by `; `. A pull request that links no change and also has no approval reads `no change linked; no approval`. Run the code load before the audit, so each row has the findings from `more than one change` to `unit test evidence missing`. [Reports](../Reference/Reports.md) says under Unit Test Audit where the load reads them from.
+A row lists every finding it has, in the order of the table above, joined by `; `. A pull request that links no change and also has no approval reads `no change linked; no approval`. Run the code load before the audit, so each row has the findings from `more than one change` to `unit test evidence missing`. [Reports](../../Reference/Reports.md) says under Unit Test Audit where the load reads them from.
 
 The audit reads each checked and each open item in the description, under the `Definition of Done` heading or elsewhere in it.
 
@@ -511,7 +511,7 @@ In PowerShell, `$LASTEXITCODE` has the exit code after the command. In Bash, `ec
 
 ### Release And Protected Branches
 
-Where the settings file's branching scheme names release branches or protected branches, the gate covers a commit on one of them too. So a fix merged into a release branch is judged as a merge into the integration branch is. See Branching Scheme on [Repositories](../Configuration/Repositories.md).
+Where the settings file's branching scheme names release branches or protected branches, the gate covers a commit on one of them too. So a fix merged into a release branch is judged as a merge into the integration branch is. See Branching Scheme on [Repositories](../../Configuration/Repositories.md).
 
 | Commit on such a branch | Status |
 | --- | --- |
@@ -540,9 +540,9 @@ Git Bash:
 cm settings show --repository <repository>
 ```
 
-The rows `branching.release_branches` and `branching.protected_branches` read `cm-repository.toml`. Where one is missing, add it to the file on the integration branch by a pull request. See Repository File on [Repositories](../Configuration/Repositories.md).
+The rows `branching.release_branches` and `branching.protected_branches` read `cm-repository.toml`. Where one is missing, add it to the file on the integration branch by a pull request. See Repository File on [Repositories](../../Configuration/Repositories.md).
 
-A repository not yet moved keeps a copy of the settings file at its top, and a build reads the copy as the branch being built has it. Without the lines, the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`. Move the repository, and the build reads its lines from the integration branch. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
+A repository not yet moved keeps a copy of the settings file at its top, and a build reads the copy as the branch being built has it. Without the lines, the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`. Move the repository, and the build reads its lines from the integration branch. See Compliance Stage on [Pipelines](../../Configuration/Pipelines.md).
 
 ## Stopped Builds
 
@@ -551,7 +551,7 @@ Learn why the gate stopped a build, send the problem to the person who can fix i
 This section needs the following.
 
 - The names of the pipelines that run the gate, from the pipeline engineer, who gives you each name when the pipeline gains the gate's step.
-- `View builds` and `Queue builds` on the pipeline, which [Server Requirements](../Reference/Server-Requirements.md) lists under Permissions.
+- `View builds` and `Queue builds` on the pipeline, which [Server Requirements](../../Reference/Server-Requirements.md) lists under Permissions.
 
 ### Build Log
 
@@ -587,12 +587,12 @@ For `unapproved`, `bypassed`, and `unlinked`, the step passes in the new build o
 | --- | --- | --- | --- |
 | `unapproved` | The commit's change has no approval that stands | The product owner | Approves the change on the server. Where the owner will not approve it, the commit goes to the chief engineer, who has the work reverted by a new pull request and accepts the commit. See Acceptance on [Governance](Governance.md). |
 | `bypassed` | The commit's pull request was completed with the branch policies bypassed, and no approved change is behind it | The product owner, once the row names a change | Approves the change on the server. Where the row's `Change` column is empty, the developer who opened the pull request adds the link first, as in the row below. Where the owner will not approve the change, the commit goes to the chief engineer as in the row above |
-| `unlinked` | The commit's pull request links no work item under a change | The developer who opened the pull request | Adds the link. See Branch And Pull Request on [Development](Development.md). Where the pull request's work items have no Feature above them, there is no change to link yet. Send the row to the configuration management lead, who has the requirements developer make a Feature. See Work Items on [Server Requirements](../Reference/Server-Requirements.md). |
+| `unlinked` | The commit's pull request links no work item under a change | The developer who opened the pull request | Adds the link. See Branch And Pull Request on [Development](Development.md). Where the pull request's work items have no Feature above them, there is no change to link yet. Send the row to the configuration management lead, who has the requirements developer make a Feature. See Work Items on [Server Requirements](../../Reference/Server-Requirements.md). |
 | `unauthorized` | The commit was pushed to the integration branch without a pull request | The configuration management lead | Finds who pushed it and takes it to the chief engineer. Where the engineer accepts it, the lead records that. See Acceptance on [Governance](Governance.md). For a commit older than the rule, the lead records the control day in its place, and brings the decisions file to the branch. See Control Change on [Governance](Governance.md). |
 
 The gate judges the commit a build is made from and each commit of its branch beneath it. After a direct push, the pushed commit stays on the branch, so each later build stops on it, and the branch check and the release audit flag it, until it is accepted.
 
-The gate reads the decisions file in the repository in each build. Under the table its log has the line `Decisions:` with the file, then a line for each part of the branch's policy in effect. See Control Day on [Reports](../Reference/Reports.md). The evidence file kept with the build records the decisions too. Where the configuration management lead's branch check flags a commit the gate passed, compare those lines with `cm governance control` in the lead's workspace: the file in the repository and the lead's store disagree. The last row of the Troubleshooting table says what to do.
+The gate reads the decisions file in the repository in each build. Under the table its log has the line `Decisions:` with the file, then a line for each part of the branch's policy in effect. See Control Day on [Reports](../../Reference/Reports.md). The evidence file kept with the build records the decisions too. Where the configuration management lead's branch check flags a commit the gate passed, compare those lines with `cm governance control` in the lead's workspace: the file in the repository and the lead's store disagree. The last row of the Troubleshooting table says what to do.
 
 Inside an approved report period, a gate that meets a flagged commit shows `Reported, not stopped:` with the period's acceptance and end day, and the build goes on. See Report Period on [Governance](Governance.md). The row still names the commit's status, so act on it as the table above gives. After the end day, the gate shows that the period ended and stops the build.
 
@@ -621,7 +621,7 @@ ATC converts the customer's change request export into requirement files, one fo
 
 The kit's Intake module reads the same export. Its work is the part ATC leaves, which is the Feature and the feature branch on the server for each change request. `cm intake convert` records the change requests in the store and writes no requirement file. With the `requirements` line of the `atc` section in the settings file, `cm intake list` says for each change request whether ATC's file is there.
 
-The requirement file ATC keeps for a change request has the safety and security lines, which say whether the requirement bears on safety and on security. The responsible engineers decide both, and write the answer on the `Safety Relevant` and `Security Relevant` lines of the requirement, as `Yes` or `No`, with a line that gives the reason for a `Yes`. The product owner reads those lines before approving the change. Where the pull request's description says the answer is the requirements developer's own reading and not the engineers', the owner asks the engineers before approving. See Product Owner on [Roles](../Introduction/Roles.md). ATC checks those lines, and the kit keeps no copy of them. [ATC Artifacts](../Reference/ATC-Artifacts.md) shows the lines under Requirements.
+The requirement file ATC keeps for a change request has the safety and security lines, which say whether the requirement bears on safety and on security. The responsible engineers decide both, and write the answer on the `Safety Relevant` and `Security Relevant` lines of the requirement, as `Yes` or `No`, with a line that gives the reason for a `Yes`. The product owner reads those lines before approving the change. Where the pull request's description says the answer is the requirements developer's own reading and not the engineers', the owner asks the engineers before approving. See Product Owner on [Roles](../../Introduction/Roles.md). ATC checks those lines, and the kit keeps no copy of them. [ATC Artifacts](../../Reference/ATC-Artifacts.md) shows the lines under Requirements.
 
 ### Pipeline
 
@@ -636,18 +636,18 @@ ATC's steps and the kit's steps go in one pipeline, in this order.
 
 This order ran in one pipeline on a Linux agent, with ATC's own pipeline definition and the kit's steps added to it. In the build of a pull request the kit linked the pull request, and ATC ran and stored its run. In the build of the integration branch ATC ran and stored its run, and the gate passed the commit. The kit then collected those runs from the evidence store and found each file intact. The unit test audit showed the pull request's ATC result, and the release status showed the ATC run of the release's commit. The same order also ran in a repository whose pull request build runs ATC on a Windows agent, with the same results.
 
-ATC's own steps and settings are on these pages. The kit's steps alone, for a pipeline without ATC, are on [Pipelines](../Configuration/Pipelines.md).
+ATC's own steps and settings are on these pages. The kit's steps alone, for a pipeline without ATC, are on [Pipelines](../../Configuration/Pipelines.md).
 
 | Page | Subject | Reader |
 | --- | --- | --- |
-| ATC Wheel Folder on [Kits](../Installation/Kits.md) | The wheel folder ATC installs from | Pipeline engineer |
-| [ATC](../Configuration/ATC.md) | The configuration file, a run of ATC by hand, and the pipeline with ATC's commands and the kit's steps | Pipeline engineer |
-| [ATC Configuration](../Reference/ATC-Configuration.md) | The lines of `atc_config.yaml` | Pipeline engineer |
-| Developer Computers on [ATC](../Configuration/ATC.md) | The install on a developer's computer, with the check before each commit | Developer |
+| ATC Wheel Folder on [Kits](../../Installation/Kits.md) | The wheel folder ATC installs from | Pipeline engineer |
+| [ATC](../../Configuration/ATC.md) | The configuration file, a run of ATC by hand, and the pipeline with ATC's commands and the kit's steps | Pipeline engineer |
+| [ATC Configuration](../../Reference/ATC-Configuration.md) | The lines of `atc_config.yaml` | Pipeline engineer |
+| Developer Computers on [ATC](../../Configuration/ATC.md) | The install on a developer's computer, with the check before each commit | Developer |
 | ATC Files For A Change on [ATC Files](ATC-Files.md) | The files ATC reads for one change | Developer |
 | Refused Commit Or Failed Run on [ATC Files](ATC-Files.md) | ATC's messages, with the cause and the fix of each | Developer |
-| [ATC Artifacts](../Reference/ATC-Artifacts.md) | The form of each file a developer writes for ATC | Developer |
-| [Trace Comments](../Reference/Trace-Comments.md) | The comment that ties code to its requirement | Developer and reviewer |
+| [ATC Artifacts](../../Reference/ATC-Artifacts.md) | The form of each file a developer writes for ATC | Developer |
+| [Trace Comments](../../Reference/Trace-Comments.md) | The comment that ties code to its requirement | Developer and reviewer |
 
 ### Evidence Store
 
@@ -727,7 +727,7 @@ Where the output folder has more than one run in it, the store step stores them 
 
 No step of the pipeline deletes a run from the store, and no run expires. Keep the evidence of a repository for as long as the repository is in use. The owner of the storage removes the evidence of a repository that is gone, after the record it supports is closed.
 
-[ATC](../Configuration/ATC.md) shows, under Store By Hand, how to store a run and check it before a pipeline exists.
+[ATC](../../Configuration/ATC.md) shows, under Store By Hand, how to store a run and check it before a pipeline exists.
 
 ### Run Evidence
 
@@ -750,7 +750,7 @@ The collect refuses the evidence of a run whose exports disagree about the run t
 
 The run list, the unit test audit, and the release status give a run's result as `passed`, `passed with issues`, or `failed`. The kit reads it from the status of the build job that ran ATC, which the store step recorded in the run record. The test trace gives each requirement a state from its tests. The two are different readings of one build.
 
-`passed` means the job succeeded. Its steps ended without an error, and each quality gate in the repository's `atc_config.yaml` passed. A quality gate is a threshold on one of ATC's measures. The configuration management lead decides which gates are in the file and the threshold of each, and [ATC Configuration](../Reference/ATC-Configuration.md) lists the gates under Quality Gates. So `passed` says the build met the gates as they are configured, and no more than that.
+`passed` means the job succeeded. Its steps ended without an error, and each quality gate in the repository's `atc_config.yaml` passed. A quality gate is a threshold on one of ATC's measures. The configuration management lead decides which gates are in the file and the threshold of each, and [ATC Configuration](../../Reference/ATC-Configuration.md) lists the gates under Quality Gates. So `passed` says the build met the gates as they are configured, and no more than that.
 
 The test trace reads the tests ATC tied to each requirement in the same run.
 
@@ -768,7 +768,7 @@ A build can read `passed` and have requirements that read `failing` or `unverifi
 | A gate's threshold lets some requirements go without a passing test | The threshold of the gate in that section |
 | The build gave ATC no test results. ATC then finds no test to fail and passes the gate on passing tests | The table `Test Results By Type` of the test trace reads 0 under `Tests`, and each test's result reads `UNSPECIFIED` |
 
-The third reason goes to the pipeline engineer. The results folder had no test results in it when ATC's `post_build` command ran. The pipeline engineer has the test run write its results before `post_build` in the row `No test results in the results folder`. See Settings That Go Wrong on [ATC Configuration](../Reference/ATC-Configuration.md). After a build with that correction stored its run, collect the runs and show the test trace again. The table `Test Results By Type` then reads above 0 under `Tests`.
+The third reason goes to the pipeline engineer. The results folder had no test results in it when ATC's `post_build` command ran. The pipeline engineer has the test run write its results before `post_build` in the row `No test results in the results folder`. See Settings That Go Wrong on [ATC Configuration](../../Reference/ATC-Configuration.md). After a build with that correction stored its run, collect the runs and show the test trace again. The table `Test Results By Type` then reads above 0 under `Tests`.
 
 The signs of the first two reasons are in `atc_config.yaml`, which is in the repository and not in the workspace folder. The file is at the top of the repository unless the pipeline names another, which the pipeline engineer knows. The kit shows no file of the repository, so read this one in one of these ways.
 
@@ -805,7 +805,7 @@ In the file, find the line `quality_gates:`. Each gate under it starts with a `g
 | No `gate_type` line reads `REQUIREMENTS_TEST_COVERAGE_PERCENT` | No gate is on the share of requirements with a test, so a build with an `unverified` requirement can read `passed` |
 | The `threshold` under one of those two gates is below 100 | The gate passes while some tests fail, or while some requirements have no test |
 
-Read the result as the answer to whether the build met its gates, and the test trace as the answer to whether each requirement has a passing test. [ATC Configuration](../Reference/ATC-Configuration.md) lists, under Settings That Go Wrong, the settings that pass a gate on an empty run.
+Read the result as the answer to whether the build met its gates, and the test trace as the answer to whether each requirement has a passing test. [ATC Configuration](../../Reference/ATC-Configuration.md) lists, under Settings That Go Wrong, the settings that pass a gate on an empty run.
 
 ### Trace Reports
 
@@ -841,8 +841,8 @@ Collect the runs ATC left in the evidence store, and check their evidence, so th
 
 This section needs the following.
 
-- ATC running in your pipeline, with its store step writing to an evidence store. See [ATC](../Configuration/ATC.md).
-- The settings file's `atc` section, which names the evidence store. See Settings File on [ATC](../Configuration/ATC.md).
+- ATC running in your pipeline, with its store step writing to an evidence store. See [ATC](../../Configuration/ATC.md).
+- The settings file's `atc` section, which names the evidence store. See Settings File on [ATC](../../Configuration/ATC.md).
 - For the audit and the release status under Verification, the work item, code, and tag loads, which need a token. Unit Test Audit and Release Audit on [Releases](Releases.md) show them, and Record Store on [Records](Records.md) gives the loads in one sequence under Record Update.
 
 ### Dry Run
@@ -874,7 +874,7 @@ The kit shows the collection report, with the store left as it was. The first li
 | `No bundle file` | Present for a run stored without a bundle file. The run has no evidence to load |
 | `Refused` | Present for a run whose evidence cannot be loaded, with the reason |
 
-Under those lines the report has a block of lines for each run whose evidence a real collect would write. A block starts `Evidence of`, then the run's folder, and its lines give the counts of the rows. [Reports](../Reference/Reports.md) explains each line under ATC Collection Report.
+Under those lines the report has a block of lines for each run whose evidence a real collect would write. A block starts `Evidence of`, then the run's folder, and its lines give the counts of the rows. [Reports](../../Reference/Reports.md) explains each line under ATC Collection Report.
 
 ### Collect
 
@@ -892,7 +892,7 @@ Git Bash:
 cm pipeline collect
 ```
 
-The kit shows the same report without the dry run line. The `New` line counts the runs the store lacked, and the `Already loaded` line counts the ones it had. For a run with a bundle file, the collect also loads the run's evidence and shows the block that starts `Evidence of`, with the count of rows it wrote. Among them are the run's measures, the numbers its code coverage and traceability summaries give, which the warehouse loads for the dashboards. [Reports](../Reference/Reports.md) explains them under ATC Collection Report. Run this again whenever you want the builds since the last time.
+The kit shows the same report without the dry run line. The `New` line counts the runs the store lacked, and the `Already loaded` line counts the ones it had. For a run with a bundle file, the collect also loads the run's evidence and shows the block that starts `Evidence of`, with the count of rows it wrote. Among them are the run's measures, the numbers its code coverage and traceability summaries give, which the warehouse loads for the dashboards. [Reports](../../Reference/Reports.md) explains them under ATC Collection Report. Run this again whenever you want the builds since the last time.
 
 The collect keeps its report in the workspace folder, as the file `output/reports/collect-<time>.json`. `<time>` is when the collect ran, as the date and the time of day in UTC. The file has the report as JSON, with the figures of the lines the collect showed. A dry run keeps no file.
 
@@ -954,7 +954,7 @@ The audit has an `ATC` column with `passed`, `passed with issues`, `failed`, or 
 
 `cm pipeline audit` exits 1 when a row has a finding. `cm pipeline runs --verify` exits 1 when a run's evidence is not intact. `cm release status` exits 1 while the `ATC` row reads `failed`.
 
-The run list's `Result` column and the release status's `ATC` row read the job's status when ATC's store step ran. With the kit's gate before the store step, a build the gate stopped reads `failed`. See [ATC](../Configuration/ATC.md). Where the gate comes after the store step, such a build reads `passed` where ATC's gates passed, and the branch check and the release audit show the stop. See Branch List and Release Audit on [Releases](Releases.md).
+The run list's `Result` column and the release status's `ATC` row read the job's status when ATC's store step ran. With the kit's gate before the store step, a build the gate stopped reads `failed`. See [ATC](../../Configuration/ATC.md). Where the gate comes after the store step, such a build reads `passed` where ATC's gates passed, and the branch check and the release audit show the stop. See Branch List and Release Audit on [Releases](Releases.md).
 
 A run that reads `passed` met the quality gates as they are configured. The test trace of the same build can still show a requirement as `failing` or `unverified`. See Run Result.
 
@@ -983,7 +983,7 @@ Decisions: cm-decisions.json
   Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
 ```
 
-![The log of the gate's step in build 1975 of release/9.117, with the promotion row, the line Branch: release/9.117, release branch, and the fix's row unapproved beneath it](../../src/setup/examples/screenshots/gate-stopped-on-a-fix-in-a-release-branch.png)
+![The log of the gate's step in build 1975 of release/9.117, with the promotion row, the line Branch: release/9.117, release branch, and the fix's row unapproved beneath it](../../../src/setup/examples/screenshots/gate-stopped-on-a-fix-in-a-release-branch.png)
 
 The same gate run from a terminal in the lead's workspace showed the same `Branch:` line and the fix's row. It also flagged seven older commits `unauthorized`, since the workspace's store lacked the control day and the acceptances the repository's decisions file had. The last row of the Troubleshooting table covers that case.
 
@@ -995,17 +995,17 @@ The product owner approved Feature 3685. The build engineer queued the pipeline 
 | --- | --- | --- |
 | `No commits of <repository> on <integration-branch> in the store; run cm record load code` | The code load has not read the branch of the repository the list reads. Without `--repository`, the message names the default repository and its integration branch. With `--repository`, the message names that repository and its branch | Run the code load |
 | `No work items in the store; run cm record load work-items` | The work item load has not run | Run it |
-| `Settings file lists no repository; add a table for each under code.repositories` | The settings file lists no repository | Add a table for each repository. See Code Repositories Section on [Settings File](../Reference/Settings-File.md). |
+| `Settings file lists no repository; add a table for each under code.repositories` | The settings file lists no repository | Add a table for each repository. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). |
 | `Settings file names no repository <unnamed-repository>; list it under code.repositories` | The name given to `--repository` is in neither section | Give a repository the settings file names |
 | `Settings file names the repository <repository> twice` | The settings file lists one repository twice, such as under a second name that differs only in capital letters | Take out the line under `code.repositories` that names the repository again |
 | `<id> is a Bug; its change is <change-id>` | The id given to `cm change show` is work under a change | Give the change's id, which the message names. Where the message ends `its change is none`, the work item is under no change, and it has to be given a parent or linked work that has one |
 | `Work item <id> is not in the store` | The id is wrong, or the work item load is out of date | Check the id, or run the work item load |
 | `No code load has run; run cm record load code` | The code load has not run | Run the code load. See Branch List. |
-| `Settings file has no section pipeline` | The settings file has a `pipeline` section, and the kit knows no section of that name | Take the section out of `settings.toml`. See Troubleshooting on [Workspaces](../Installation/Workspaces.md). |
+| `Settings file has no section pipeline` | The settings file has a `pipeline` section, and the kit knows no section of that name | Take the section out of `settings.toml`. See Troubleshooting on [Workspaces](../../Installation/Workspaces.md). |
 | The table has no `ATC` column | The settings file lacks the `evidence_store` line of the `atc` section | Add the section. See ATC Runs. |
 | `No commit: pass --commit or set BUILD_SOURCEVERSION` | The command has no `--commit` | Add `--commit <sha>` |
 | `Commit <sha> is not on <integration-branch> in the store` | The id is mistyped, or names a commit on another branch | Copy the id from `cm change list` |
-| `Commit <sha> is not on <integration-branch>, or on a release branch or a protected branch of <repository>, in the store` | The id is mistyped, or the commit is on a branch the branching scheme names neither as a release branch nor as protected | Copy the id from the branch's history on the server. For a branch the gate is to cover, add it to the scheme. See Branching Scheme on [Repositories](../Configuration/Repositories.md). |
+| `Commit <sha> is not on <integration-branch>, or on a release branch or a protected branch of <repository>, in the store` | The id is mistyped, or the commit is on a branch the branching scheme names neither as a release branch nor as protected | Copy the id from the branch's history on the server. For a branch the gate is to cover, add it to the scheme. See Branching Scheme on [Repositories](../../Configuration/Repositories.md). |
 | `Give eight characters or more of the commit` | The id given is shorter than eight characters | Copy the id from `cm change list` |
 | `Commit <sha> matches <count> commits on <integration-branch>` | The eight or more characters given begin more than one commit's id | Give more of the id |
 | `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | The terminal has no token in that variable | Set the variable, as the prerequisites say |
@@ -1021,11 +1021,11 @@ The product owner approved Feature 3685. The build engineer queued the pipeline 
 | A run's `Written` line had no `measures`, or the warehouse has no measures of a run | The run was collected by a kit that did not keep the measures, and a collect reads a run's evidence once | Run `cm pipeline collect --reload`, then export and load the facts again |
 | `Settings file names no atc.evidence_store` | The settings file lacks the `atc` section or its `evidence_store` line | Add the line |
 | `is not valid TOML: Cannot declare`, then `atc` and `twice` | The file has the `[atc]` line twice | Open the file, move the lines under the second `[atc]` line up under the first, and delete the second `[atc]` line |
-| `No folder: <evidence-store>` | The path is wrong, or the evidence store is on a drive this computer has not opened | Correct the path, or open the drive. Where this computer cannot open the folder at all, use a copy in the workspace folder. See Evidence Store on [ATC](../Configuration/ATC.md). |
+| `No folder: <evidence-store>` | The path is wrong, or the evidence store is on a drive this computer has not opened | Correct the path, or open the drive. Where this computer cannot open the folder at all, use a copy in the workspace folder. See Evidence Store on [ATC](../../Configuration/ATC.md). |
 | `Skipped:` names a `run.json` | A file of that name under the evidence store is no run record | Look at the file. ATC's store step writes each run record whole |
 | The audit's `ATC` column reads `none` for a pull request that had a build | The runs were collected before that build was stored | Collect again |
 | `No code load has run; run cm record load code` | The audit needs the pull requests | Run `cm record load code`, with the token set |
-| `Refused:` names a run | The run's evidence could not be loaded, and the line gives the reason | Look the reason up under ATC Collection Report on [Reports](../Reference/Reports.md), and take it to the pipeline engineer. The run's record is collected all the same |
+| `Refused:` names a run | The run's evidence could not be loaded, and the line gives the reason | Look the reason up under ATC Collection Report on [Reports](../../Reference/Reports.md), and take it to the pipeline engineer. The run's record is collected all the same |
 | A specification's table in the parents report is empty, or the collect's `Source paths not made relative` line stays above 0, after you added lines to the `atc` section | The runs were collected before the lines were there, and a collect reads a run's evidence once | Run `cm pipeline collect --reload` |
 | `is not valid TOML: Unescaped`, then a backslash | A Windows path is written with backslashes inside double quotation marks | Write the path with forward slashes, or in single quotation marks |
-| `is not valid TOML: Invalid statement`, then a line number at the end of the file | The lines were added with `>>` or `Out-File -Append` in Windows PowerShell, which write them in another encoding | Open the file in a text editor, delete what was added at its end, and save the file as UTF-8. Then add the lines again. See Settings File on [ATC](../Configuration/ATC.md). |
+| `is not valid TOML: Invalid statement`, then a line number at the end of the file | The lines were added with `>>` or `Out-File -Append` in Windows PowerShell, which write them in another encoding | Open the file in a text editor, delete what was added at its end, and save the file as UTF-8. Then add the lines again. See Settings File on [ATC](../../Configuration/ATC.md). |

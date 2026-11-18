@@ -185,9 +185,9 @@ Name the branches of a version in a folder, as in `release/<version>`. The serve
 
 Where the team's branch names have the work item's number inside them, add the `work_item_in_branch` line with a pattern that finds the number. The link step then links a pull request from such a branch. Without the line, a feature branch is named by the work item's number alone.
 
-The gate covers each release branch and each protected branch the scheme names, as it covers the integration branch. So a repository with a scheme needs its pipeline file to start a build on those branches. Print the file again with `cm pipeline template`, and bring it to the integration branch and, by a promotion, to each such branch. See Placeholders under Pipeline File on [Pipelines](Pipelines.md), and Release And Protected Branches on [Change Control](../User-Guide/Change-Control.md).
+The gate covers each release branch and each protected branch the scheme names, as it covers the integration branch. So a repository with a scheme needs its pipeline file to start a build on those branches. Print the file again with `cm pipeline template`, and bring it to the integration branch and, by a promotion, to each such branch. See Placeholders under Pipeline File on [Pipelines](Pipelines.md), and Release And Protected Branches on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
-After a change to the section, run the code load, then check the policies. See Record Store on [Records](../User-Guide/Records.md) and Policy Check on [Server Project](Server-Project.md). The policy check has a row `Gate step on`, then a branch, for each release branch and protected branch the server has, and the row reads `absent` until the pipeline file with the gate step is on that branch.
+After a change to the section, run the code load, then check the policies. See Record Store on [Records](../User-Guide/cm-kit/Records.md) and Policy Check on [Server Project](Server-Project.md). The policy check has a row `Gate step on`, then a branch, for each release branch and protected branch the server has, and the row reads `absent` until the pipeline file with the gate step is on that branch.
 
 ## Server Setup
 
@@ -240,7 +240,7 @@ The table names the work that is done once for each repository, and the page tha
 | The pull request build, its pipeline, and its branch policy | [Pipelines](Pipelines.md), from Feature Branch to Pull Request Pipeline | Follow the page in the repository's filled copy. `cm pipeline create` takes `--repository <repository>` |
 | The pull request templates | Pull Request Templates on Pipelines | The templates go in the repository's own default branch |
 | ATC, where the repository runs it | [ATC](ATC.md) | Follow the page in the repository's filled copy |
-| The control change of its integration branch | Control Change on [Governance](../User-Guide/Governance.md) | Give `--repository <repository>`, since a command that records reads one repository |
+| The control change of its integration branch | Control Change on [Governance](../User-Guide/cm-kit/Governance.md) | Give `--repository <repository>`, since a command that records reads one repository |
 | The decisions file its builds read | Decisions File on Pipelines | `cm governance decisions --repository <repository>` writes the file under `output\decisions\<repository>` |
 | The media build, where its releases are built into media | Media Build on Pipelines | The pipeline takes `--repository <repository>` and its own name |
 
@@ -324,4 +324,4 @@ Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manu
 | `Settings file names the repository <repository> twice` | The file has more than one table for the repository, or tables whose names differ only in capital letters | Keep one table for the repository |
 | `Settings file names no repository <repository>; list it under code.repositories` | A command's `--repository` names a repository with no table | Add the table, or correct the name |
 | A row of a repository reads `absent` in the policy check | The repository's pipeline or a policy of its branch is not made yet | Make the pipeline. See [Pipelines](Pipelines.md). Then run `cm pipeline policies --write` |
-| `cm record resume` names a control change for a repository as next | That repository's integration branch has no control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/Governance.md). |
+| `cm record resume` names a control change for a repository as next | That repository's integration branch has no control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md). |

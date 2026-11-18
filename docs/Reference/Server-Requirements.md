@@ -25,7 +25,7 @@ The `approvers` line lists the people who may approve. With the line, a move int
 
 The rule limits the move to the product owners' group. Its condition is that the current user is not a member of the group, and its action restricts the transition to the approved state. The server's interface for programs names that condition `whenCurrentUserIsNotMemberOfGroup`. [Server Project](../Configuration/Server-Project.md) sets the rule under Project Setup on Server Project. The server then refuses a move by a person outside the group, with the message `The field 'State' contains the value 'Approved' that is not in the list of supported values`.
 
-The rule limits a service change too, where the `change_type` line names Feature or Bug. A change board member outside the group cannot move the change into the approved state. Where another person moves it for the board, `cm service requests` names that person in the `Decided by` column. Service Change on [Shared Services](../User-Guide/Shared-Services.md) says what the board does then.
+The rule limits a service change too, where the `change_type` line names Feature or Bug. A change board member outside the group cannot move the change into the approved state. Where another person moves it for the board, `cm service requests` names that person in the `Decided by` column. Service Change on [Shared Services](../User-Guide/cm-kit/Shared-Services.md) says what the board does then.
 
 ## Branch Policies
 
@@ -104,7 +104,7 @@ The permission names are the server's own, as a collection on Azure DevOps Serve
 
 ## Tags
 
-Give `Create tag` on the repository to the groups the settings file's `tag_groups` line names alone, the build engineers' group and the configuration management group unless it names others. `cm project setup --write` makes the groups and gives them `Read` and `Create tag`, and reads Contributors, Build Administrators, Project Administrators, and the build service as `different` where they have `Create tag`. See [Server Project](../Configuration/Server-Project.md). Without `Create tag` the server refuses the push of a tag. See Release Tag on [Releases](../User-Guide/Releases.md). Leave `Force push (rewrite history, delete branches and tags)` unset for every group and person, so a tag stays on the commit it was made on. `cm project setup` reads a holder of it as `different`, apart from the collection's own Project Collection Administrators and Project Collection Service Accounts.
+Give `Create tag` on the repository to the groups the settings file's `tag_groups` line names alone, the build engineers' group and the configuration management group unless it names others. `cm project setup --write` makes the groups and gives them `Read` and `Create tag`, and reads Contributors, Build Administrators, Project Administrators, and the build service as `different` where they have `Create tag`. See [Server Project](../Configuration/Server-Project.md). Without `Create tag` the server refuses the push of a tag. See Release Tag on [Releases](../User-Guide/cm-kit/Releases.md). Leave `Force push (rewrite history, delete branches and tags)` unset for every group and person, so a tag stays on the commit it was made on. `cm project setup` reads a holder of it as `different`, apart from the collection's own Project Collection Administrators and Project Collection Service Accounts.
 
 ## Bypass
 

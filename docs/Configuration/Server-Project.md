@@ -253,7 +253,7 @@ Allow each pipeline to read the repositories it checks out, and no others. No ki
 
 ## Increment Iterations
 
-Make an iteration for each program increment, with an iteration for each of its sprints under it, and give each its first and last days. The kit reads the days from the server, and an iteration with no days has no metrics. See Increment Reports on [Metrics](../User-Guide/Metrics.md). The project administrator does this before the increment's planning, with the days the release train gives.
+Make an iteration for each program increment, with an iteration for each of its sprints under it, and give each its first and last days. The kit reads the days from the server, and an iteration with no days has no metrics. See Increment Reports on [Metrics](../User-Guide/cm-kit/Metrics.md). The project administrator does this before the increment's planning, with the days the release train gives.
 
 ### Layout
 
@@ -336,9 +336,9 @@ The project's settings show the same iterations, under Boards, then Project conf
 
 ### Increment In The Kit
 
-The Feature type needs the field that names a Feature's increment, such as Planned Program Increment, `Custom.PlannedProgramIncrement`. `cm project setup` adds the fields the `intake.fields` section names, such as CR Type, and not this one. Where `cm record fields Feature` lacks it, add it to the Feature type of the project's process, under Collection Settings, then Process. See Increment Reports on [Metrics](../User-Guide/Metrics.md).
+The Feature type needs the field that names a Feature's increment, such as Planned Program Increment, `Custom.PlannedProgramIncrement`. `cm project setup` adds the fields the `intake.fields` section names, such as CR Type, and not this one. Where `cm record fields Feature` lacks it, add it to the Feature type of the project's process, under Collection Settings, then Process. See Increment Reports on [Metrics](../User-Guide/cm-kit/Metrics.md).
 
-Tell the configuration management lead the increment's name and its iteration path. The lead adds the increment's line to the settings file's `work_tracking.increments` section. See Increment In The Settings File on [Metrics](../User-Guide/Metrics.md).
+Tell the configuration management lead the increment's name and its iteration path. The lead adds the increment's line to the settings file's `work_tracking.increments` section. See Increment In The Settings File on [Metrics](../User-Guide/cm-kit/Metrics.md).
 
 Then load the work items, which reads the iterations with their days.
 
@@ -389,7 +389,7 @@ Check that the server enforces the branch policies the settings file states, on 
 This section needs the following.
 
 - The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Installation/Workspaces.md) says what a terminal you open later needs. The settings file has the `work_tracking` section and the `code` section.
-- A personal access token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, with the scopes Code (Read), Build (Read), and Identity (Read). The command reads the policies, the pipeline's name, and the reviewer groups' names. Work Item Load on [Records](../User-Guide/Records.md) shows how to set the variable.
+- A personal access token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, with the scopes Code (Read), Build (Read), and Identity (Read). The command reads the policies, the pipeline's name, and the reviewer groups' names. Work Item Load on [Records](../User-Guide/cm-kit/Records.md) shows how to set the variable.
 - The settings file's `policies` section. See Policies.
 - Each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists.
 
@@ -597,7 +597,7 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 | `refused the credential (403)` on a run with `--write` | Your account lacks the right. A process change needs Project Collection Administrators, and a group, a member, or a permission needs Project Administrators | Have the right added, and run the command again. What the run added before the refusal stays |
 | `refused the credential (401)` | The token expired, or lacks a scope | Make a token with the scopes under Before You Begin, and set the variable again |
 | A tag group's `Create tag` row reads `absent` after you set Contributors to Not set | The tag group had the right through Contributors | Run `cm project setup --write`, which gives it to the tag group |
-| `The warehouse's last facts load`, a time, then `is before` a day | The increment starts after the last facts load | Run the loads again on or after the increment's first day. See Increment Reports on [Metrics](../User-Guide/Metrics.md) |
+| `The warehouse's last facts load`, a time, then `is before` a day | The increment starts after the last facts load | Run the loads again on or after the increment's first day. See Increment Reports on [Metrics](../User-Guide/cm-kit/Metrics.md) |
 | A person cannot vote, push, or tag | The person is in no group with the permission | Add the person to the group. See Groups. |
 | `The field 'State' contains the value 'Approved' that is not in the list of supported values` | The person who saved the change is outside the product owners' group | Add the person to the group, or have a product owner make the move |
 | A new pull request's `Require a merge strategy` row reads rejected | The settings file requires a squash merge, and no merge type is chosen until completion | Choose Squash commit as the merge type when you complete the pull request |
@@ -611,6 +611,6 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 | `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone from the server | Correct the line to the branch's name on the server's Branches page |
 | `<collection> answered 404 for`, then the address and `TF200016` | The server has no project of the `project` line's name | Correct the `project` line |
 | `<collection> answered 404 for`, then the address and `TF401019` | The project has no repository of a name the settings file gives | Correct the `repository` line, or the line under `code.repositories` |
-| `Environment variable <token-variable> is not set` | The token is not in the environment | Set it. See Work Item Load on [Records](../User-Guide/Records.md). |
+| `Environment variable <token-variable> is not set` | The token is not in the environment | Set it. See Work Item Load on [Records](../User-Guide/cm-kit/Records.md). |
 | `<collection> refused the credential (401)` | The token expired, or lacks a scope the command needs | Make a new token. See [Tokens](../Installation/Tokens.md). |
 | `Could not reach <collection>`, then the reason | The server is not reachable from this computer | Check the `collection` line and the network |

@@ -12,9 +12,9 @@ A customer's change request arrives as an export from the customer's tracker. Th
 
 The product owner approves a change by moving it into the approved state on the server. That move is the team's approval, which says the change is ready to work, and the server records who made it and when. A customer's change request was approved by the customer's board before it arrived. The team then splits the Feature into Stories, Tasks, and Bugs, and you work one of those. Your work item is under the Feature, so the Feature is its change.
 
-The server tells you of no change. The requirements developer gives you the Feature's id, which is also its branch's name. The same person gives you the path and the branch of the requirement file. See the rows Feature and feature branch, and Requirement files, on [Exchanges](../Reference/Exchanges.md). Your team lead gives you the Story, Task, or Bug under the Feature that you work. A Feature made from a change request has no description, so read the request's text in the requirement file or in the export document.
+The server tells you of no change. The requirements developer gives you the Feature's id, which is also its branch's name. The same person gives you the path and the branch of the requirement file. See the rows Feature and feature branch, and Requirement files, on [Exchanges](../../Reference/Exchanges.md). Your team lead gives you the Story, Task, or Bug under the Feature that you work. A Feature made from a change request has no description, so read the request's text in the requirement file or in the export document.
 
-Before you start, check that the Feature above your work item is approved. Branch And Pull Request shows under Change Above Your Work Item how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can find the change with `cm change show <work-item>`, and read its state with `cm change show <change-id>`. `<work-item>` is your work item's id, and `<change-id>` is the id of the change above it. See [Questions](../Reference/Questions.md).
+Before you start, check that the Feature above your work item is approved. Branch And Pull Request shows under Change Above Your Work Item how you reach the Feature from it on the server and read its state and its approval. The configuration management lead can find the change with `cm change show <work-item>`, and read its state with `cm change show <change-id>`. `<work-item>` is your work item's id, and `<change-id>` is the id of the change above it. See [Questions](../../Reference/Questions.md).
 
 Work on a change that is still to be approved can be reviewed and merged. Its commits then read `unapproved` in the branch check, and a build of the integration branch stops on them until the product owner approves the change.
 
@@ -84,7 +84,7 @@ git config lfs.fetchexclude "*"
 git lfs install --skip-smudge --local
 ```
 
-The first command shows no line. The second shows `Updated Git hooks.` and `Git LFS initialized.` A checkout or a merge in the clone then ends without waiting. It leaves each large file as a pointer file, which is a few lines of text that stand for the file. The setting stays with the clone. [Server Connection](../Troubleshooting/Server-Connection.md) says more under Large Files, and gives the command that fetches the files themselves under Real Files.
+The first command shows no line. The second shows `Updated Git hooks.` and `Git LFS initialized.` A checkout or a merge in the clone then ends without waiting. It leaves each large file as a pointer file, which is a few lines of text that stand for the file. The setting stays with the clone. [Server Connection](../../Troubleshooting/Server-Connection.md) says more under Large Files, and gives the command that fetches the files themselves under Real Files.
 
 #### Checkout Commands
 
@@ -183,7 +183,7 @@ Branch And Pull Request shows how to add the link to a pull request that is open
 
 Other people's work reaches the integration branch while you do yours. Bring it into your branch at the start of your work. See Start Of Work Merge under Branch Checkout. Bring it in again before you open the pull request, and again before the pull request is completed, so the build tests your work together with theirs.
 
-Where the repository has large files, do Large File Setting under Branch Checkout before the first merge. Without the setting, a merge can show `Updating files: 100%` and then wait, with no prompt, while Git tries to sign in for a large file. Press Ctrl+C in the window, and do the fix under Stopped Merge on [Server Connection](../Troubleshooting/Server-Connection.md).
+Where the repository has large files, do Large File Setting under Branch Checkout before the first merge. Without the setting, a merge can show `Updating files: 100%` and then wait, with no prompt, while Git tries to sign in for a large file. Press Ctrl+C in the window, and do the fix under Stopped Merge on [Server Connection](../../Troubleshooting/Server-Connection.md).
 
 `<branch>` is your branch, and `<integration-branch>` is the branch pull requests complete into.
 
@@ -207,7 +207,7 @@ Git shows `Already up to date.` when your branch has the integration branch's co
 
 A branch of yours can have another pull request's commits in it, such as the requirement files' branch merged in. When that pull request completes as a squash, the integration branch gets one new commit with the same changes, and the server marks your pull request `conflicts`. This merge then shows `CONFLICT` for each file both sides changed in the same place. Open each file. Where your branch's version has both sides' lines, keep it. Where your branch has no line of its own in the file, keep the integration branch's version. Then commit.
 
-The merge is in your clone until you push. Push when your work is ready for the pull request's build, and not at the start of your work. Make the last merge and its push before you ask for the review, since the reviewers vote after your last push. After that push, check the item of the definition of done on the merge, since a completed pull request's description accepts no edit the audit reads. Where your branch has another pull request's commits, that pull request completes first, and your last merge brings its squash in. The team lead sets the order. See Team Lead on [Roles](../Introduction/Roles.md).
+The merge is in your clone until you push. Push when your work is ready for the pull request's build, and not at the start of your work. Make the last merge and its push before you ask for the review, since the reviewers vote after your last push. After that push, check the item of the definition of done on the merge, since a completed pull request's description accepts no edit the audit reads. Where your branch has another pull request's commits, that pull request completes first, and your last merge brings its squash in. The team lead sets the order. See Team Lead on [Roles](../../Introduction/Roles.md).
 
 PowerShell:
 
@@ -221,13 +221,13 @@ Git Bash:
 git push
 ```
 
-On an open pull request, a push that changes the pull request's merge result starts the build again. A merge of the integration branch into your branch often leaves the merge result as it was. Such a push starts no build, and the server keeps the last build as current. With the reviewer policy that [Server Requirements](../Reference/Server-Requirements.md) gives, a push also resets the approvals already given, and the reviewers approve again. Whether a build starts or not, the unit test audit reads a vote given before the push as `approval before the last push`, so the reviewers vote after your last push. Where the server refuses the push with `TF402455`, a blocking branch policy covers the branch. The Troubleshooting table at the end of this chapter has the message and the fix.
+On an open pull request, a push that changes the pull request's merge result starts the build again. A merge of the integration branch into your branch often leaves the merge result as it was. Such a push starts no build, and the server keeps the last build as current. With the reviewer policy that [Server Requirements](../../Reference/Server-Requirements.md) gives, a push also resets the approvals already given, and the reviewers approve again. Whether a build starts or not, the unit test audit reads a vote given before the push as `approval before the last push`, so the reviewers vote after your last push. Where the server refuses the push with `TF402455`, a blocking branch policy covers the branch. The Troubleshooting table at the end of this chapter has the message and the fix.
 
 You complete your pull request as a squash once it is approved, and the kit ties the one commit it makes to your pull request.
 
 ### Review
 
-The reviewers are people other than you. The team lead and a project lead approve a pull request into the integration branch, and their approval is the unit test audit. The server does not count your own vote. See Reviewer on [Roles](../Introduction/Roles.md). When the server lists the pull request for the reviewers it names a group and no person, so tell the team lead and the project lead yourself that it waits for their votes. You complete the pull request once they approved and the build passed.
+The reviewers are people other than you. The team lead and a project lead approve a pull request into the integration branch, and their approval is the unit test audit. The server does not count your own vote. See Reviewer on [Roles](../../Introduction/Roles.md). When the server lists the pull request for the reviewers it names a group and no person, so tell the team lead and the project lead yourself that it waits for their votes. You complete the pull request once they approved and the build passed.
 
 A reviewer writes each finding as a comment on the pull request. Answer or fix each one, and mark its thread as resolved.
 
@@ -257,7 +257,7 @@ The server's branch policies then decide whether the pull request can be complet
 
 The kit's gate is a separate step. It runs in a build of the integration branch, after your pull request is completed, and stops that build when a commit on the branch has no approved change behind it. Where the team's branching scheme names release branches or protected branches, it runs the same way after a pull request into one of them.
 
-ATC also checks a commit on your workstation before the commit is made. Developer Computers on [ATC](../Configuration/ATC.md) gives the setup.
+ATC also checks a commit on your workstation before the commit is made. Developer Computers on [ATC](../../Configuration/ATC.md) gives the setup.
 
 ### Stopped Builds
 
@@ -310,9 +310,9 @@ The file `cm-decisions.json` at the top of the repository is the one file you le
 
 | Step | Page |
 | --- | --- |
-| Install Python and Git on a Windows computer, and clone the repository | [Computer](../Installation/Computer.md) |
+| Install Python and Git on a Windows computer, and clone the repository | [Computer](../../Installation/Computer.md) |
 | Check out the branch your work goes on | Branch Checkout, on this page |
-| Set up ATC on your computer | Developer Computers on [ATC](../Configuration/ATC.md) |
+| Set up ATC on your computer | Developer Computers on [ATC](../../Configuration/ATC.md) |
 | Make your branch, open the pull request, and link it | Branch And Pull Request |
 | Ask for a change to a database | Database Change |
 | Write the trace comments and the ATC files | ATC Files For A Change on [ATC Files](ATC-Files.md) |
@@ -321,7 +321,7 @@ The file `cm-decisions.json` at the top of the repository is the one file you le
 | Fix a commit ATC refused, or a failed ATC run | Refused Commit Or Failed Run on [ATC Files](ATC-Files.md) |
 | Ask for a shared service, such as a build agent | Service Request on [Shared Services](Shared-Services.md) |
 
-Rule on [Change Control](Change-Control.md) explains how the kit gets from a commit to its change, and ATC Runs on [Change Control](Change-Control.md) says what ATC does and what the kit does. [Questions](../Reference/Questions.md) lists the questions the configuration management lead can answer for you. [Exchanges](../Reference/Exchanges.md) lists what passes between you and the other roles, and [Roles](../Introduction/Roles.md) has a section for each of them.
+Rule on [Change Control](Change-Control.md) explains how the kit gets from a commit to its change, and ATC Runs on [Change Control](Change-Control.md) says what ATC does and what the kit does. [Questions](../../Reference/Questions.md) lists the questions the configuration management lead can answer for you. [Exchanges](../../Reference/Exchanges.md) lists what passes between you and the other roles, and [Roles](../../Introduction/Roles.md) has a section for each of them.
 
 ## Branch And Pull Request
 
@@ -329,8 +329,8 @@ Do your work so the kit can tie your commits to the change they were made for. A
 
 This section needs the following.
 
-- A clone of the repository, and Git on your computer. A credential for the push. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
-- `Contribute`, `Create branch`, and `Contribute to pull requests` on the repository. [Server Requirements](../Reference/Server-Requirements.md) lists them under Permissions.
+- A clone of the repository, and Git on your computer. A credential for the push. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md).
+- `Contribute`, `Create branch`, and `Contribute to pull requests` on the repository. [Server Requirements](../../Reference/Server-Requirements.md) lists them under Permissions.
 - The id of the work item you are working, which is the number beside its title on the server. It can be a Story, a Task, or a Bug under a Feature, or the Feature itself, or a Bug with no parent. Where your piece of work has no work item yet, add a Story under its Feature.
 
 ### Story Under The Feature
@@ -345,7 +345,7 @@ The Story's page shows its id beside its title. Use the Story's id as the work i
 
 Where one need reaches several repositories, one Feature stands for it, with a Story under it for each repository. Each Story has its own branch and its own pull request, in its own repository. The kit follows each pull request's Story to the Feature, so the Feature's one approval covers them, and `cm change show <change-id>` lists each pull request under the Feature.
 
-The person who approves the Feature has to count as an approver in each of the repositories. See Code Repositories Section on [Settings File](../Reference/Settings-File.md), which gives the `approvers` line of a repository's table.
+The person who approves the Feature has to count as an approver in each of the repositories. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md), which gives the `approvers` line of a repository's table.
 
 A team that reads its own area alone cannot open a Feature in another area, and cannot link a Story to it. Ask the person who made the Feature to add the Story as its child.
 
@@ -422,7 +422,7 @@ Git Bash:
 git push -u origin <branch>
 ```
 
-Git shows `* [new branch]` and the branch's name. Where it shows `! [remote rejected]` and `TF402455`, the server refused the push, and the Troubleshooting table has the row. A line that reads `Locking support detected on remote` is advice from Git Large File Storage and no fault, and [Server Connection](../Troubleshooting/Server-Connection.md) has its row under Git.
+Git shows `* [new branch]` and the branch's name. Where it shows `! [remote rejected]` and `TF402455`, the server refused the push, and the Troubleshooting table has the row. A line that reads `Locking support detected on remote` is advice from Git Large File Storage and no fault, and [Server Connection](../../Troubleshooting/Server-Connection.md) has its row under Git.
 
 ### Pull Request
 
@@ -434,7 +434,7 @@ In the form's `Work items to link` box, type your work item's id and select the 
 
 ### Definition Of Done
 
-Fill the definition of done in the pull request's description. The server put it there from the repository's template. A pull request opened another way than the server's form starts with no template text, so paste the template's items into the description first. See [Pipelines](../Configuration/Pipelines.md).
+Fill the definition of done in the pull request's description. The server put it there from the repository's template. A pull request opened another way than the server's form starts with no template text, so paste the template's items into the description first. See [Pipelines](../../Configuration/Pipelines.md).
 
 Check each item that is true, and write the unit test evidence item with your values in place of the angle brackets. On a pull request from the feature branch, the item on the linked work item is true once the build's link step added the link, so check that item after the build passes. The server accepts a description of 4000 characters at most, and the Troubleshooting table has its message, so keep the long account of what you changed for the commit messages.
 
@@ -516,7 +516,7 @@ Link a pull request to the work item it was done under, where the pull request b
 
 This section needs the following.
 
-- An open pull request into the integration branch, and `Contribute to pull requests` on the repository, which lets you edit its links. [Server Requirements](../Reference/Server-Requirements.md) lists it under Permissions.
+- An open pull request into the integration branch, and `Contribute to pull requests` on the repository, which lets you edit its links. [Server Requirements](../../Reference/Server-Requirements.md) lists it under Permissions.
 - The id of the work item the work was done under.
 
 Open the pull request on the server and stay on its Overview page.
@@ -543,14 +543,14 @@ The pull request's build passes. After the pull request is completed and the loa
 
 ## Review
 
-Review a pull request into the integration branch and give a vote the kit counts. A reviewer does this for each pull request the team asks them to read. The team lead and a project lead do it for each pull request into the integration branch, since their two approvals are the unit test audit. You run no kit command. The kit reads who voted, how, and when, and the configuration management lead reads the result in Unit Test Audit on [Change Control](Change-Control.md). [Roles](../Introduction/Roles.md) says what reaches each of the three roles.
+Review a pull request into the integration branch and give a vote the kit counts. A reviewer does this for each pull request the team asks them to read. The team lead and a project lead do it for each pull request into the integration branch, since their two approvals are the unit test audit. You run no kit command. The kit reads who voted, how, and when, and the configuration management lead reads the result in Unit Test Audit on [Change Control](Change-Control.md). [Roles](../../Introduction/Roles.md) says what reaches each of the three roles.
 
 This section needs the following.
 
-- `Contribute to pull requests` on the repository, which lets you vote. [Server Requirements](../Reference/Server-Requirements.md) lists it under Permissions.
+- `Contribute to pull requests` on the repository, which lets you vote. [Server Requirements](../../Reference/Server-Requirements.md) lists it under Permissions.
 - An account other than the one that opened the pull request and the one that pushed its last commit. The server records those votes and counts them for no policy. On a merge back, the last push is the completion of the hotfix, so the person who completed it does not approve the merge back.
 - For the DBA group's approval of a database script, membership of the group the settings file's `policies.required_reviewers` section names. The pull request's Reviewers list shows the group as required where the change has a file under the policy's path.
-- The pull request's Files page, which shows the change without a clone. `git diff` against the integration branch in a clone that fetched the branch shows the same. Where the repository runs ATC and you run its check of the trace comments yourself, a clone at the pull request's branch and `atc-lab`. See Developer Computers on [ATC](../Configuration/ATC.md). Without them, the build's `atc/quality-gates` status on the Overview page is the check.
+- The pull request's Files page, which shows the change without a clone. `git diff` against the integration branch in a clone that fetched the branch shows the same. Where the repository runs ATC and you run its check of the trace comments yourself, a clone at the pull request's branch and `atc-lab`. See Developer Computers on [ATC](../../Configuration/ATC.md). Without them, the build's `atc/quality-gates` status on the Overview page is the check.
 - For the team lead's approval or a project lead's, membership of the group the settings file names on the `team_lead_group` or `project_lead_group` line of its `code` section. The groups are `Team Leads` and `Project Leads` unless the lines name others, and the server writes a group as `[<project>]\Team Leads`. The project administrator adds you to the group. A vote from an account outside the group counts as a reviewer's, and not as the lead's. Each group needs a voter other than the author among its members. A member of both groups gives one vote, which the server counts for both, and the unit test audit then names that person as team lead and project lead.
 
 ### Linked Work Item
@@ -573,15 +573,15 @@ The item on the integration branch merge is true once the developer merged the i
 
 ### Work
 
-On the Files page, check the work. The change does what the work item asks. The unit tests are in the pull request and cover the change. The trace comments name the right requirement, and the ATC files are there, where you run ATC. [Trace Comments](../Reference/Trace-Comments.md) lists under Reviewer Checks the mistakes ATC accepts and a reviewer looks for. Where the evidence item says the test is written and not run, read the test as the plan, and check that its cases are the ones the requirement names.
+On the Files page, check the work. The change does what the work item asks. The unit tests are in the pull request and cover the change. The trace comments name the right requirement, and the ATC files are there, where you run ATC. [Trace Comments](../../Reference/Trace-Comments.md) lists under Reviewer Checks the mistakes ATC accepts and a reviewer looks for. Where the evidence item says the test is written and not run, read the test as the plan, and check that its cases are the ones the requirement names.
 
 A pull request with no code is read against its own page.
 
 | The pull request changes | What you read it against |
 | --- | --- |
 | A database script | The items of the Feature's description. See Database Change, where the group member opens the pull request. Its evidence item is the script's proving run |
-| A requirement file | Its lines, and its safety and security lines against the description's account of who answered them. See Requirements on [ATC Artifacts](../Reference/ATC-Artifacts.md). |
-| A pipeline file | The steps [ATC](../Configuration/ATC.md) gives |
+| A requirement file | Its lines, and its safety and security lines against the description's account of who answered them. See Requirements on [ATC Artifacts](../../Reference/ATC-Artifacts.md). |
+| A pipeline file | The steps [ATC](../../Configuration/ATC.md) gives |
 
 ### Build
 
@@ -603,7 +603,7 @@ Ask for a change to a database's tables or its data with a Feature on the server
 
 This section needs the following.
 
-- `Edit work items in this node` on the project's area, which lets you create a Feature. [Server Requirements](../Reference/Server-Requirements.md) lists it under Permissions.
+- `Edit work items in this node` on the project's area, which lets you create a Feature. [Server Requirements](../../Reference/Server-Requirements.md) lists it under Permissions.
 - The change you need, worked out with the DBA group where you are not sure. Description, below, lists what the DBA group needs.
 - The database's name, and the table's name for a change to a table, from the DBA group. The configuration management lead writes the same name after `designs.` in the settings file, and that section's `designed` and `delivered` lines name the two databases made from it. A table's name is in the group's definition scripts under the database's folder in the repository.
 - The id of the change your work is under, which is the Feature or the parentless Bug the code that reads the database change is made for. Branch And Pull Request says under Change Above Your Work Item how you find it.
@@ -634,7 +634,7 @@ Link the change your work is under to the Feature as a related work item, so the
 
 ### Feature Approval
 
-Save the Feature, and ask the product owner to approve it. A database change Feature has no requirement file of its own, so the owner reads the description's items and the safety and security lines of the linked change's requirement file. See Product Owner on [Roles](../Introduction/Roles.md). The product owner moves the Feature to the approved state. The settings file gives that state's name on the `approved_state` line of its `work_tracking` section. See Branch And Pull Request.
+Save the Feature, and ask the product owner to approve it. A database change Feature has no requirement file of its own, so the owner reads the description's items and the safety and security lines of the linked change's requirement file. See Product Owner on [Roles](../../Introduction/Roles.md). The product owner moves the Feature to the approved state. The settings file gives that state's name on the `approved_state` line of its `work_tracking` section. See Branch And Pull Request.
 
 ### Feature Id For The DBA Group
 
@@ -651,10 +651,10 @@ Script an approved database change in the repository and bring it to the integra
 This section needs the following.
 
 - The Feature's id, approved by the product owner.
-- Membership of the DBA group on the server, and `Contribute`, `Create branch`, and `Contribute to pull requests` on the repository. [Server Requirements](../Reference/Server-Requirements.md) lists them under Permissions. A credential for the push, with the variable your settings file's `token_variable` line names in place of `CM_TOKEN`. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+- Membership of the DBA group on the server, and `Contribute`, `Create branch`, and `Contribute to pull requests` on the repository. [Server Requirements](../../Reference/Server-Requirements.md) lists them under Permissions. A credential for the push, with the variable your settings file's `token_variable` line names in place of `CM_TOKEN`. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md).
 - A clone of the repository, and Git on your computer. Branch And Pull Request gives the branch, the push, and the link.
 - The database's folder in the repository, `<scripts-folder>`. The configuration management lead chooses it, and the lead's settings file names it on the `folders` line of the database's `designs` section. The lead gives it to the project administrator too, whose branch policy for the DBA group covers it with the path filter `/<scripts-folder>/*`, which the server's Policies page and `cm pipeline policies` show. Where the lead has not written the section yet, read the folder from that filter, without its leading slash and `/*`. Where the repository has no such folder yet, your first script makes it, and the policy covers the folder from then on.
-- The branch policy that makes the DBA group a required reviewer of the database folders. The server's Policies page names it Automatically included reviewers, and `cm pipeline policies` names it `Required reviewers`. A project administrator adds it. See Review Policies on [Server Requirements](../Reference/Server-Requirements.md).
+- The branch policy that makes the DBA group a required reviewer of the database folders. The server's Policies page names it Automatically included reviewers, and `cm pipeline policies` names it `Required reviewers`. A project administrator adds it. See Review Policies on [Server Requirements](../../Reference/Server-Requirements.md).
 
 ### Branch
 
@@ -725,7 +725,7 @@ Have another member of the DBA group review and approve the pull request. See Re
 
 Your own approval shows under Optional, beside your name, and counts for no group. Until another member approves, the DBA group's line under Required reads `0 of 1 approvals (creator excluded)`, and the Overview page reads `required reviewers must approve`. The page offers Set auto-complete in place of Complete. A completion asked for then fails with `The pull request needs to be approved by all required reviewers before it can be completed.` or `Required reviewers policy needs 1 approvals but it only has 0.`
 
-![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
+![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
 
 One person can be in the DBA group and in the team lead group or the project lead group. That person's one approval counts for each group they are in.
 
@@ -773,11 +773,11 @@ PS C:\cm\projects\Proto> git push -u origin dba-3752-ring-color
  * [new branch]      dba-3752-ring-color -> dba-3752-ring-color
 ```
 
-The repository has ATC's commit check, so the commit needed ATC's commands on the path. The first commit, made in a terminal without them, stopped with `Executable atc-lab not found` on each check. See Developer Computers on [ATC](../Configuration/ATC.md).
+The repository has ATC's commit check, so the commit needed ATC's commands on the path. The first commit, made in a terminal without them, stopped with `Executable atc-lab not found` on each check. See Developer Computers on [ATC](../../Configuration/ATC.md).
 
 `Artist` opened pull request 1490 into `DevMaster`, linked to Feature 3752, with the definition of done filled. The server added the DBA group, the team lead group, and the project lead group under Required. `Artist` approved the pull request. The DBA group's policy and the team lead group's policy still waited, each at `0 of 1 approvals (creator excluded)`.
 
-![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
+![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
 
 The page offered Set auto-complete in place of Complete. A completion asked of the server then was refused.
 
@@ -807,7 +807,7 @@ The option was cleared on each, and the check read each `present` and exited 0. 
 | `refused the credential (401)` | The pipeline's token expired. Each pull request's build fails until it is replaced | Tell the pipeline engineer |
 | The build waits and does not start | The build agent is offline | Tell the pipeline engineer |
 | `A description for a pull request must not be longer than 4000 characters.`, when the pull request is created or its description saved | The description is over the server's limit | Shorten it. Keep the definition of done and the unit test evidence item, and put the long account of the change in the commit messages |
-| `Branch <name> names no work item`, after the link is added | The linked work item has no Feature above it and is no parentless Bug | Link the pull request to a work item under the change, or give the work item its parent on the server. Where the project files its changes as work items of a type of its own, each needs a Feature, which the requirements developer makes and [Server Requirements](../Reference/Server-Requirements.md) says under Work Items. See Change Request Export on [Change Requests](Change-Requests.md). Ask the configuration management lead whether the Feature for yours is made |
+| `Branch <name> names no work item`, after the link is added | The linked work item has no Feature above it and is no parentless Bug | Link the pull request to a work item under the change, or give the work item its parent on the server. Where the project files its changes as work items of a type of its own, each needs a Feature, which the requirements developer makes and [Server Requirements](../../Reference/Server-Requirements.md) says under Work Items. See Change Request Export on [Change Requests](Change-Requests.md). Ask the configuration management lead whether the Feature for yours is made |
 | `team lead approval missing`, or `project lead approval missing` | No vote from a member of the group approved the pull request, the voter opened the pull request, or the group's name on the server is not the one the settings file names | A member of the group reads the merged work, and the configuration management lead notes it. See Unit Test Audit on [Change Control](Change-Control.md). Where you are in the group and your vote did not count, have the configuration management lead check the group's name in the settings file |
 | `approval before the last push` | The developer pushed after you approved | Read the changes of the last push, and have the lead note it |
 | `self-approved`, or `no approval` | The one approval is the developer's own, or no reviewer approved | Another person reads the merged work, and the lead notes it |
@@ -823,5 +823,5 @@ The option was cleared on each, and the check read each `present` and exited 0. 
 | `Required reviewers policy needs 1 approvals but it only has 0.`, at Complete | No member of the group other than the author approved it. The Reviewers list reads `0 of 1 approvals (creator excluded)` beside the group | Have another member of the group approve it |
 | The DBA group's line reads approved after the author's own vote, and `cm pipeline policies` reads `different` with `creatorVoteCounts true on the server` | The required reviewer policy has `Allow requestors to approve their own changes` selected, so the author's vote counts for the group | Have a project administrator open the repository's Policies page for the integration branch, select the group under Automatically included reviewers, clear `Allow requestors to approve their own changes`, and select Save. The check then reads `present` |
 | The DBA group is not among the reviewers | The branch policy does not cover the folder, or the file is outside it | Have a project administrator add the folder to the policy, or move the script into the database's folder |
-| The pull request's build fails before its first step, since the branch has no pipeline definition file | The pull request that brings the pipeline's definition file to the integration branch is open, so a branch cut from the integration branch has no pipeline file and the reviewer may not vote. See [Pipelines](../Configuration/Pipelines.md). | Merge that pull request's branch into yours, name its commit in your pull request's description, and push again. Merge the integration branch into your branch once more before your pull request completes |
+| The pull request's build fails before its first step, since the branch has no pipeline definition file | The pull request that brings the pipeline's definition file to the integration branch is open, so a branch cut from the integration branch has no pipeline file and the reviewer may not vote. See [Pipelines](../../Configuration/Pipelines.md). | Merge that pull request's branch into yours, name its commit in your pull request's description, and push again. Merge the integration branch into your branch once more before your pull request completes |
 | The audit reads your change `not requested` | The pull request does not link the Feature, or the script is outside the folders the audit reads | Link the Feature, or move the script, and audit again. See Branch And Pull Request. |

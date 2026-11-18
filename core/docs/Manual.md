@@ -29,20 +29,20 @@ Find your role in the table, and start at the page in the second column. [Roles]
 | A manager deciding whether to adopt the system | [Overview](Introduction/Overview.md) |
 | A person trying the kit on one repository | [First Run](Introduction/First-Run.md) |
 | The person who sets the system up | [Computer](Installation/Computer.md), then each page of Installation and Configuration in order |
-| Configuration management lead | [Roles](Introduction/Roles.md), then [Records](User-Guide/Records.md) and [Change Control](User-Guide/Change-Control.md) |
-| Analyst | [Records](User-Guide/Records.md), then [Reports](User-Guide/Reports.md) |
+| Configuration management lead | [Roles](Introduction/Roles.md), then [Records](User-Guide/cm-kit/Records.md) and [Change Control](User-Guide/cm-kit/Change-Control.md) |
+| Analyst | [Records](User-Guide/cm-kit/Records.md), then [Reports](User-Guide/cm-kit/Reports.md) |
 | Project administrator | [Server Project](Configuration/Server-Project.md) |
 | Pipeline engineer | [Build Agent](Configuration/Build-Agent.md), then [Pipelines](Configuration/Pipelines.md) and [ATC](Configuration/ATC.md) |
-| Requirements developer | [Change Requests](User-Guide/Change-Requests.md) |
+| Requirements developer | [Change Requests](User-Guide/cm-kit/Change-Requests.md) |
 | Product owner | Product Owner on [Roles](Introduction/Roles.md), which says how to approve a change |
-| Responsible engineer | Requirement Files on [Change Requests](User-Guide/Change-Requests.md) |
-| Developer, reviewer, team lead, or project lead | [Development](User-Guide/Development.md) |
-| Build engineer | Release Tag on [Releases](User-Guide/Releases.md), and Stopped Builds on [Change Control](User-Guide/Change-Control.md) |
-| Chief engineer | [Governance](User-Guide/Governance.md) |
-| DBA group | [Database Designs](User-Guide/Database-Designs.md) |
-| Systems engineering lead | Excerpt on [Model Excerpts](User-Guide/Model-Excerpts.md) |
-| Product security engineer or security manager | Scans And Promotion on [Releases](User-Guide/Releases.md) |
-| Field service lead or field service representative | [Sites](User-Guide/Sites.md) |
+| Responsible engineer | Requirement Files on [Change Requests](User-Guide/cm-kit/Change-Requests.md) |
+| Developer, reviewer, team lead, or project lead | [Development](User-Guide/cm-kit/Development.md) |
+| Build engineer | Release Tag on [Releases](User-Guide/cm-kit/Releases.md), and Stopped Builds on [Change Control](User-Guide/cm-kit/Change-Control.md) |
+| Chief engineer | [Governance](User-Guide/cm-kit/Governance.md) |
+| DBA group | [Database Designs](User-Guide/cm-kit/Database-Designs.md) |
+| Systems engineering lead | Excerpt on [Model Excerpts](User-Guide/cm-kit/Model-Excerpts.md) |
+| Product security engineer or security manager | Scans And Promotion on [Releases](User-Guide/cm-kit/Releases.md) |
+| Field service lead or field service representative | [Sites](User-Guide/cm-kit/Sites.md) |
 | Records team | Records Team on [Roles](Introduction/Roles.md), which says how a team's workbook comes and goes |
 | Platform maintainer | Platform Maintainer on [Roles](Introduction/Roles.md) |
 | An auditor | [Limits](Introduction/Limits.md), which says what each check covers and what it does not |

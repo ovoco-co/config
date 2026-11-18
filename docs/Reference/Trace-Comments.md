@@ -1,6 +1,6 @@
 # Trace Comments
 
-A trace comment ties a piece of source code to the requirement it implements. The developer writes a start comment and an end comment, each with the requirement's identifier, round the code a change adds or alters. ATC records the file, the function, and the lines for each pair. A reviewer looks for the mistakes ATC accepts, which the last section lists. [ATC Artifacts](ATC-Artifacts.md) covers the other files a developer writes, and ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) gives the steps for one change.
+A trace comment ties a piece of source code to the requirement it implements. The developer writes a start comment and an end comment, each with the requirement's identifier, round the code a change adds or alters. ATC records the file, the function, and the lines for each pair. A reviewer looks for the mistakes ATC accepts, which the last section lists. [ATC Artifacts](ATC-Artifacts.md) covers the other files a developer writes, and ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) gives the steps for one change.
 
 ## Form
 
@@ -24,7 +24,7 @@ namespace Planner
 - The comments go inside the function, under its first line, or round the whole function. Both forms record the function's name.
 - Code that implements more than one requirement has one pair of comments for each.
 
-ATC refuses a start comment with no end comment, with `Requirement CR1001-LLR-1 from line 7 not closed`. It refuses an end comment with no start comment, with `Requirement CR1001-LLR-1 not found for closing statement on line 9`. Neither message names the file. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) gives a search that finds it.
+ATC refuses a start comment with no end comment, with `Requirement CR1001-LLR-1 from line 7 not closed`. It refuses an end comment with no start comment, with `Requirement CR1001-LLR-1 not found for closing statement on line 9`. Neither message names the file. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) gives a search that finds it.
 
 The examples on this page use identifiers that start with a change request's number. ATC accepts an identifier in another form, so write the identifier as the requirement file has it.
 
@@ -146,7 +146,7 @@ ATC and the commit check accept each of these mistakes, so the reviewer of a pul
 
 ## Check
 
-Check the trace comments alone with this command, from the top of the repository. Developer Computers on [ATC](../Configuration/ATC.md) installs `atc-lab`. Where `atc_config.yaml` names a plugin of the repository's own, set `PYTHONPATH` to the top of the clone first, with the command under Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md).
+Check the trace comments alone with this command, from the top of the repository. Developer Computers on [ATC](../Configuration/ATC.md) installs `atc-lab`. Where `atc_config.yaml` names a plugin of the repository's own, set `PYTHONPATH` to the top of the clone first, with the command under Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md).
 
 PowerShell:
 

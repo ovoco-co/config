@@ -4,13 +4,13 @@ Intake brings a change request into the work. The requirements developer runs it
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Change Intake
 
 ### Behavior
 
-The export is a folder with one document for a change request, in the layout the kit reads. How you get that layout out of another tracker is your own step. [Export Format](../Reference/Export-Format.md) shows the layout Intake reads.
+The export is a folder with one document for a change request, in the layout the kit reads. How you get that layout out of another tracker is your own step. [Export Format](../../Reference/Export-Format.md) shows the layout Intake reads.
 
 - The convert command reads the documents and writes a change request record in the store for a change request. It writes no file. It lists a document it left out, with the reason. It also lists a change request whose requirement reference is empty, so you can have it corrected in the tracker and exported again.
 - The create command makes a Feature on the server for a change request, with the fields the settings file maps from the export. It makes the feature branch off the integration branch and names the branch by the Feature's id. It links the branch to the Feature. It makes the branch in the repository the conversion recorded for the change request, and in no other. See Features. Where a Feature with the change request's number is on the server already, the command records that Feature and creates no second one.
@@ -33,20 +33,20 @@ The steps are under Change Request Export.
 
 ### Records
 
-Intake owns the change request record. It reads Record's work item states for the approval. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who hands Intake the export and who takes the Feature from it.
+Intake owns the change request record. It reads Record's work item states for the approval. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who hands Intake the export and who takes the Feature from it.
 
 ## Change Request Export
 
-Record the change requests of an export from the customer's tracker, and make a Feature and a feature branch for each one. The requirements developer does this after an export arrives. ATC writes the requirement file of a change request from the same export, and ATC Runs on [Change Control](Change-Control.md) says how the two tools divide the work. See Requirement Files. Rule on [Change Control](Change-Control.md) explains what a change request becomes on the server, and [Export Format](../Reference/Export-Format.md) shows the layout of a document the kit reads.
+Record the change requests of an export from the customer's tracker, and make a Feature and a feature branch for each one. The requirements developer does this after an export arrives. ATC writes the requirement file of a change request from the same export, and ATC Runs on [Change Control](Change-Control.md) says how the two tools divide the work. See Requirement Files. Rule on [Change Control](Change-Control.md) explains what a change request becomes on the server, and [Export Format](../../Reference/Export-Format.md) shows the layout of a document the kit reads.
 
-`cm intake create` makes a Feature for a change request that has none on the server. A project can have its change requests on the server already, as work items of a type of its own. Where the configuration management lead names that type in the settings file's `change_types` line, the kit reads those items as changes, and `cm intake create` can make the new ones as that type with the `feature_type` line of the `intake` section. Where the line does not name it, `cm intake create` makes a Feature beside each one, and the configuration management lead settles whether the older items are closed or parented under the Features. [Settings File](../Reference/Settings-File.md) gives both lines.
+`cm intake create` makes a Feature for a change request that has none on the server. A project can have its change requests on the server already, as work items of a type of its own. Where the configuration management lead names that type in the settings file's `change_types` line, the kit reads those items as changes, and `cm intake create` can make the new ones as that type with the `feature_type` line of the `intake` section. Where the line does not name it, `cm intake create` makes a Feature beside each one, and the configuration management lead settles whether the older items are closed or parented under the Features. [Settings File](../../Reference/Settings-File.md) gives both lines.
 
 This section needs the following.
 
-- The kit installed, with its environment active in your terminal. [Kits](../Installation/Kits.md) shows both.
-- The export folder, with one document for a change request, as the tracker wrote it. You take the export from the customer's tracker, or the customer sends it to you. [Export Format](../Reference/Export-Format.md) shows the layout of a document.
-- A field on the Feature work item type for the change request's number, and one for each other export field you want copied. [Server Requirements](../Reference/Server-Requirements.md) says how a field gets its reference name.
-- `Edit work items in this node` on the project's area, and `Contribute` and `Create branch` on the repository, which let `cm intake create` make a Feature and its branch. [Server Requirements](../Reference/Server-Requirements.md) lists them under Permissions. Where the server refuses the create, the project administrator gives the permission.
+- The kit installed, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both.
+- The export folder, with one document for a change request, as the tracker wrote it. You take the export from the customer's tracker, or the customer sends it to you. [Export Format](../../Reference/Export-Format.md) shows the layout of a document.
+- A field on the Feature work item type for the change request's number, and one for each other export field you want copied. [Server Requirements](../../Reference/Server-Requirements.md) says how a field gets its reference name.
+- `Edit work items in this node` on the project's area, and `Contribute` and `Create branch` on the repository, which let `cm intake create` make a Feature and its branch. [Server Requirements](../../Reference/Server-Requirements.md) lists them under Permissions. Where the server refuses the create, the project administrator gives the permission.
 - A personal access token with the scopes Work Items (Read and write) and Code (Read and write), in the `CM_TOKEN` environment variable or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable. The convert command reads no server. `cm record fields` and `cm intake create` need the token.
 
 ### Field Reference Names
@@ -65,7 +65,7 @@ Git Bash:
 cm record fields Feature | grep -i <text>
 ```
 
-The kit shows the rows that have the word. A row has the field's name as the form shows it, then its reference name. A field your project added has a reference name such as `Custom.ChangeRequestNumber`. Where no row is the field you were told, the Feature type lacks it, and [Server Requirements](../Reference/Server-Requirements.md) says how a field is added.
+The kit shows the rows that have the word. A row has the field's name as the form shows it, then its reference name. A field your project added has a reference name such as `Custom.ChangeRequestNumber`. Where no row is the field you were told, the Feature type lacks it, and [Server Requirements](../../Reference/Server-Requirements.md) says how a field is added.
 
 ### Intake Sections
 
@@ -102,7 +102,7 @@ reference_field = "Requirement Reference"
 | `<server-number-field>` | The reference name of the Feature field the number is written to, such as `Custom.ChangeRequestNumber`, from Field Reference Names |
 | `<export-field>` and `<server-field>` | Another export field to copy to the Feature, and the reference name of the Feature field it goes to. Add a line for each field you want copied |
 
-`number_field` names the export row with the change request's number, and `reference_field` names the row with the requirement the change request is filed against. The block gives them the names `Formal Number` and `Requirement Reference`, because ATC's converter reads the rows of those names when it writes the requirement file of the same change request. See Requirement Files. With the same names, both tools read the same rows, and `cm intake list` looks for the file ATC names. [Export Format](../Reference/Export-Format.md) shows the rows in a document.
+`number_field` names the export row with the change request's number, and `reference_field` names the row with the requirement the change request is filed against. The block gives them the names `Formal Number` and `Requirement Reference`, because ATC's converter reads the rows of those names when it writes the requirement file of the same change request. See Requirement Files. With the same names, both tools read the same rows, and `cm intake list` looks for the file ATC names. [Export Format](../../Reference/Export-Format.md) shows the rows in a document.
 
 A line of the `intake.fields` section ties one export field to one field of the Feature. The name on the left is the export field as a document's field table spells it. The value on the right is the reference name of the Feature field that takes it, and not the name the form shows.
 
@@ -123,7 +123,7 @@ category_field = "<category-field>"
 "<cr-type>" = "ER"
 ```
 
-`<category-field>` is the name of the export field with the CR Type, and `<cr-type>` is one value of that field. Convert the export again after you add or change a line of the categories section. [Settings File](../Reference/Settings-File.md) gives the lines under Intake Section and Intake Categories Section. Without the categories section, keep the `category_field` line and give the CR Type field a line in the `intake.fields` section. The traceability matrix then shows the CR Type itself.
+`<category-field>` is the name of the export field with the CR Type, and `<cr-type>` is one value of that field. Convert the export again after you add or change a line of the categories section. [Settings File](../../Reference/Settings-File.md) gives the lines under Intake Section and Intake Categories Section. Without the categories section, keep the `category_field` line and give the CR Type field a line in the `intake.fields` section. The traceability matrix then shows the CR Type itself.
 
 ### Conversion Dry Run
 
@@ -225,7 +225,7 @@ The kit shows the line `Create Features`, then one line for a change request. Th
 
 ### Features For The Product Owner
 
-Hand the Features on. Give the product owner the ids on the `created` lines, for approval, and give the developers the branch names, which are the same ids. The server tells neither of them that a Feature exists. Where the settings file lists approvers, the owner is one of them, and the configuration management lead keeps that list. See Approved State on [Server Requirements](../Reference/Server-Requirements.md).
+Hand the Features on. Give the product owner the ids on the `created` lines, for approval, and give the developers the branch names, which are the same ids. The server tells neither of them that a Feature exists. Where the settings file lists approvers, the owner is one of them, and the configuration management lead keeps that list. See Approved State on [Server Requirements](../../Reference/Server-Requirements.md).
 
 A Feature that `cm intake create` makes has a title, which is the change request's number and then the document's title, and the fields the `intake.fields` section maps. Its description is the text of the document's `## Description` section, where the document has one. Where the settings file has the `atc.requirement_field` line, the command writes into that field the id of the change request's requirement, as ATC's converter names it: the document's `Formal Number`, or the key in `[#...]` on its title line where it has none.
 
@@ -239,7 +239,7 @@ A Feature that `cm intake create` makes has a title, which is the change request
 | `Other types` | The documents of another type than your change requests, such as an assessment. They are left out on purpose and need no action |
 | `Unresolved references` | The change requests that name no requirement. Ask the customer, who files the request, for the reference. The change request stays on the line until an export that names the reference is converted |
 
-[Reports](../Reference/Reports.md) has the same lines, and the columns of `cm intake list`.
+[Reports](../../Reference/Reports.md) has the same lines, and the columns of `cm intake list`.
 
 ### Result
 
@@ -273,11 +273,11 @@ The branch you make here has a name of your own, so the build's link step adds n
 
 This section needs the following.
 
-- A clone of the repository, with `atc_config.yaml` at its top. `<clone-folder>` is the clone's folder. [ATC](../Configuration/ATC.md) makes the file.
-- ATC and the team's additions installed in an environment, active in your terminal. Developer Computers on [ATC](../Configuration/ATC.md) makes the environment, and in PowerShell sets `PYTHONUTF8` under After A Restart. That page also installs the commit hook and adds a line to the clone's `.gitignore`, so where `git status --short` lists that file, name it in the first command under Commit.
-- The export folder, with one document for each change request, as the customer's tracker wrote it. `<export-folder>` is that folder. [Export Format](../Reference/Export-Format.md) shows a document's layout.
+- A clone of the repository, with `atc_config.yaml` at its top. `<clone-folder>` is the clone's folder. [ATC](../../Configuration/ATC.md) makes the file.
+- ATC and the team's additions installed in an environment, active in your terminal. Developer Computers on [ATC](../../Configuration/ATC.md) makes the environment, and in PowerShell sets `PYTHONUTF8` under After A Restart. That page also installs the commit hook and adds a line to the clone's `.gitignore`, so where `git status --short` lists that file, name it in the first command under Commit.
+- The export folder, with one document for each change request, as the customer's tracker wrote it. `<export-folder>` is that folder. [Export Format](../../Reference/Export-Format.md) shows a document's layout.
 - The identifiers of the requirements in the repository that the change requests trace to, such as the specification paragraphs in the requirements folder, and the pattern those identifiers follow, which Converter needs.
-- The responsible engineers' answer on whether each change request bears on safety and on security, as `Yes` or `No` with the reason for a `Yes`. [Roles](../Introduction/Roles.md) says under Responsible Engineer what they decide, and the configuration management lead gives you their names. Ask them before you start, and name them in the pull request's description. The product owner reads their answer in the file before approving the change.
+- The responsible engineers' answer on whether each change request bears on safety and on security, as `Yes` or `No` with the reason for a `Yes`. [Roles](../../Introduction/Roles.md) says under Responsible Engineer what they decide, and the configuration management lead gives you their names. Ask them before you start, and name them in the pull request's description. The product owner reads their answer in the file before approving the change.
 - The ids of the Features the export made, from the create report of Change Request Export. The pull request links one of them.
 
 ### Branch
@@ -354,7 +354,7 @@ generic:
 | `requirement_id_regex` | Matches a requirement reference in the export. `<requirement-id-pattern>` is a regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` for identifiers like `SRS-0101`. A reference the pattern does not match yields no trace link |
 | `unallocated_id_regex` | Matches a reference to a requirement that has no number yet. `<unallocated-id-pattern>` is a regular expression for that form, such as `SRS-NEW\\b` |
 
-Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. The kit's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then shows the conversion's report in that step's log on each run. [ATC](../Configuration/ATC.md) lists the variable.
+Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. The kit's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then shows the conversion's report in that step's log on each run. [ATC](../../Configuration/ATC.md) lists the variable.
 
 ### Converter Run
 
@@ -403,7 +403,7 @@ The command shows no line.
 
 ### Requirement Files Completed
 
-Complete each file you copied. Open it in a text editor and change the lines in the table. Keep the other lines as the converter wrote them, since they come from the export. Among them are the lines the converter writes from the export's rows, such as `Formal Number` and `CR Type`, which [Export Format](../Reference/Export-Format.md) lists under Rows ATC Reads. [ATC Artifacts](../Reference/ATC-Artifacts.md) gives the rule for each line under Requirements, and the lines a repository's own requirements add.
+Complete each file you copied. Open it in a text editor and change the lines in the table. Keep the other lines as the converter wrote them, since they come from the export. Among them are the lines the converter writes from the export's rows, such as `Formal Number` and `CR Type`, which [Export Format](../../Reference/Export-Format.md) lists under Rows ATC Reads. [ATC Artifacts](../../Reference/ATC-Artifacts.md) gives the rule for each line under Requirements, and the lines a repository's own requirements add.
 
 | Line as the converter writes it | Change it to |
 | --- | --- |
@@ -414,8 +414,8 @@ Complete each file you copied. Open it in a text editor and change the lines in 
 | `Verification Method Rationale`, with no text | Text where the method is other than `Test`. Delete the line where the method is `Test` |
 | `Body`, with no text or with the text of the document's `## Description` section | The requirement's text, as one sentence with "shall" in it. Where the description says more, shorten it to that sentence |
 | No `Software Level` line | Add a `Software Level` line with the level, such as `D`, no lower than the parent's level |
-| `Trace Parent`, then the export's reference | The identifier of the requirement in the requirements folder that the reference names. Keep the line where the reference is that identifier already. Where the folder's other files write a parent as a link, write it in their form. See Parent Links on [ATC Artifacts](../Reference/ATC-Artifacts.md). |
-| No line for a field the folder's other requirements have, such as `Data Rights` or `Export Control` | Add the line, with the words those files use. A field `atc_config.yaml` lists under `allowed_custom_fields` is required. See Requirements on [ATC Artifacts](../Reference/ATC-Artifacts.md). |
+| `Trace Parent`, then the export's reference | The identifier of the requirement in the requirements folder that the reference names. Keep the line where the reference is that identifier already. Where the folder's other files write a parent as a link, write it in their form. See Parent Links on [ATC Artifacts](../../Reference/ATC-Artifacts.md). |
+| No line for a field the folder's other requirements have, such as `Data Rights` or `Export Control` | Add the line, with the words those files use. A field `atc_config.yaml` lists under `allowed_custom_fields` is required. See Requirements on [ATC Artifacts](../../Reference/ATC-Artifacts.md). |
 | No `Relations` lines, and a second `Note` line that starts `No trace link was established` and ends with the export's reference or `empty` | The converter found no parent in the reference. Where the reference names a requirement in the requirements folder, add a `Relations` line with a `Trace Parent` line under it, as the folder's other files write them, and delete the `Note` line. Where the change request has no parent, put `Derived` at the front of the heading, add a `Derived Rationale` line that says why, and delete the `Note` line |
 
 ### Requirements Check
@@ -517,7 +517,7 @@ TST-0001: found 1460, branch created
 | A line of the create report ends `branch refused`, and its reason starts `Branch`, then the Feature's id and `refused` | The server refused the feature branch, and the reason ends with the server's status. The Feature is made, and the command exits 2 | Where the status is a permission, ask the project administrator for `Create branch` on the repository. Then run the create command again, which finds the Feature and makes its branch |
 | `<number>: refused`, then the server's reason | The server refused the Feature. A common reason is a Feature field that takes a fixed list of values, where the export's value is missing from the list | Have the list on the server and the values in the tracker brought into line, then run the create command again |
 | `Settings file intake.fields`, then a line of the section, then `is the name the Feature form shows; type the reference name` and a reference name | The line has the field's name as the Feature's form shows it, where the reference name goes. The kit stopped before it made a Feature | Type the reference name from the message on that line, in place of the form's name. Then run the create command again |
-| `Settings file intake.fields`, then a line of the section, then `the Feature type has no field with the reference name` and the value on the line | The value on the line is the reference name of no field on the Feature type. A mistyped name is the usual cause. The kit stopped before it made a Feature | Run `cm record fields Feature`, find the field, and correct the reference name on that line. Where no row is the field, the Feature type lacks it, and [Server Requirements](../Reference/Server-Requirements.md) says how a field is added. Then run the create command again |
+| `Settings file intake.fields`, then a line of the section, then `the Feature type has no field with the reference name` and the value on the line | The value on the line is the reference name of no field on the Feature type. A mistyped name is the usual cause. The kit stopped before it made a Feature | Run `cm record fields Feature`, find the field, and correct the reference name on that line. Where no row is the field, the Feature type lacks it, and [Server Requirements](../../Reference/Server-Requirements.md) says how a field is added. Then run the create command again |
 | `Settings file intake.fields`, then a line of the section, then `the server spells the reference name` and a reference name | The value on the line has other capital letters than the field's reference name on the server. The kit stopped before it made a Feature | Type the reference name as the message spells it. Then run the create command again |
 | `Project <project> has no work item type`, then a name | The `feature_type` line of the `intake` section names a work item type the project lacks | Correct the line, or remove it to have the kit make a Feature |
 | A line of the create report ends `absent fields`, then an export field's name | The document has no field of that name. The name on the left of the `intake.fields` line is spelled another way than the document's field table spells it, or the export was converted before the line was in the section | Correct the name on the line, then convert the export again. Where the document itself lacks the field, the words stay on the report line, and the kit makes the Feature without that value |

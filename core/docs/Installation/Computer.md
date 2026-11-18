@@ -53,7 +53,7 @@ The manuals take these folders as the default. A folder placeholder that no line
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
 | `C:\cm\agent` | The build agent, on the computer that runs one. A short path, since a build makes deep folders under it | `<agent-folder>` |
 | `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
-| `C:\cm\dml` | The definitive media library, where each release's media is kept. CMDB-kit's settings file names it in its `library` section. See Release Kinds on [Releases](../User-Guide/Releases.md) | `<dml-folder>` |
+| `C:\cm\dml` | The definitive media library, where each release's media is kept. CMDB-kit's settings file names it in its `library` section. See Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) | `<dml-folder>` |
 
 ## Program Install
 
@@ -319,7 +319,7 @@ git clone <collection>/<project>/_git/<repository> <projects-folder>/<repository
 
 Git shows `Cloning into`, then the clone's folder, then its progress. It asks for no password, since Git Credential Manager signs in with your Windows account. Where the server's address starts with `http`, Git also shows a warning line about it and goes on. On a computer without Git Credential Manager, pass a token in the command's header, and the clone keeps no token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
-Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout under Developer Work on [Development](../User-Guide/Development.md).
+Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout under Developer Work on [Development](../User-Guide/cm-kit/Development.md).
 
 ## Execution Policy By Window
 

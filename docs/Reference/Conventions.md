@@ -12,11 +12,11 @@ A release is a tag. The build engineers make the tag, and the tag load reads it.
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
-| Tag name | One of the team's forms, with no spaces, tildes, or colons | `release.types`, a pattern for each release type. The pattern has to fit the tag's whole name | Name under Release Tag on [Releases](../User-Guide/Releases.md) |
-| Order of the forms | The kit takes the first pattern a tag fits, so the maintenance form goes above the formal one | The order of the lines of `release.types` | Release Types under Release Audit on [Releases](../User-Guide/Releases.md) |
+| Tag name | One of the team's forms, with no spaces, tildes, or colons | `release.types`, a pattern for each release type. The pattern has to fit the tag's whole name | Name under Release Tag on [Releases](../User-Guide/cm-kit/Releases.md) |
+| Order of the forms | The kit takes the first pattern a tag fits, so the maintenance form goes above the formal one | The order of the lines of `release.types` | Release Types under Release Audit on [Releases](../User-Guide/cm-kit/Releases.md) |
 | Tag name across repositories | A name no other repository of the project has. The tag load refuses a name two repositories have | The tag's name, with the product in it | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
-| Tagged commit | A commit on the integration branch, or on a release branch. A commit on another branch reads `off branch` | The branch lines under Branches | Tag Rules on [Releases](../User-Guide/Releases.md) |
-| Kind of tag | An annotated tag, which has its tagger's name and its own time | Git, with `-a`, or the server's tag form | Tag Rules on [Releases](../User-Guide/Releases.md) |
+| Tagged commit | A commit on the integration branch, or on a release branch. A commit on another branch reads `off branch` | The branch lines under Branches | Tag Rules on [Releases](../User-Guide/cm-kit/Releases.md) |
+| Kind of tag | An annotated tag, which has its tagger's name and its own time | Git, with `-a`, or the server's tag form | Tag Rules on [Releases](../User-Guide/cm-kit/Releases.md) |
 | Taggers | The members of the tag groups alone have `Create tag` | `code.tag_groups` | Tags on [Server Requirements](Server-Requirements.md) |
 
 The example forms have these parts. A team with other forms writes its own patterns.
@@ -48,7 +48,7 @@ Capital letters matter in a branch's name, as they do in Git.
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
-| Work item link | A pull request links a work item that is a change, or one with a change above it. The build's link step writes the link from the branch's name | The server's policy Check for linked work items, which the `policies` section asks for | Branch And Pull Request on [Development](../User-Guide/Development.md) |
+| Work item link | A pull request links a work item that is a change, or one with a change above it. The build's link step writes the link from the branch's name | The server's policy Check for linked work items, which the `policies` section asks for | Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) |
 | Definition of done | The pull request's description, filled from a template file. A checked item names the unit test with the words `unit test` | `code.unit_test_evidence` for the words. The template files under Repository Files | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |
 | Reviewer count | One approval at least, from an account other than the author's | `policies.minimum_approver_count` | Policies on [Server Project](../Configuration/Server-Project.md) |
 | Merge into the integration branch | A squash merge, so a change is one commit | The server's policy Limit merge types. `policies.allow_squash` has the kit check it | Review Policies on [Server Requirements](Server-Requirements.md) |
@@ -63,7 +63,7 @@ Capital letters matter in a branch's name, as they do in Git.
 | States that end an approval | The state a change started in, and each state the line names | `work_tracking.withdrawn_states` | Approved State on [Server Requirements](Server-Requirements.md) |
 | Approver | A person's name as the server shows it | `work_tracking.approvers`, or `code.repositories.<repository>.approvers` for one repository | Approved State on [Server Requirements](Server-Requirements.md) |
 | Defect | A Bug | `work_tracking.defect_types` | Work Tracking Section on [Settings File](Settings-File.md) |
-| Type a change request becomes | A Feature | `intake.feature_type` | Change Request Export on [Change Requests](../User-Guide/Change-Requests.md) |
+| Type a change request becomes | A Feature | `intake.feature_type` | Change Request Export on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) |
 | Field added to a type | The reference name `Custom.`, then the field's name without its spaces | The project's process on the server | Work Items on [Server Requirements](Server-Requirements.md) |
 
 ## Iteration Paths
@@ -81,8 +81,8 @@ A tag marks a release alone. A sprint or an increment is an iteration path, and 
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
-| Team | An area path, as a work item's Area field shows it. A report for a team counts the work items at that path or under it | The server's areas. A report takes the path with `--area`, and the objectives sheet has it in its `Area path` column | Work Metrics on [Metrics](../User-Guide/Metrics.md) |
-| Work of a repository | An area path of the same form. The planned changes the release audit names as not delivered, and a release's declared problems, are the work items at that path or under it | `code.repositories.<repository>.area` | Plan Of One Repository under Release Audit on [Releases](../User-Guide/Releases.md) |
+| Team | An area path, as a work item's Area field shows it. A report for a team counts the work items at that path or under it | The server's areas. A report takes the path with `--area`, and the objectives sheet has it in its `Area path` column | Work Metrics on [Metrics](../User-Guide/cm-kit/Metrics.md) |
+| Work of a repository | An area path of the same form. The planned changes the release audit names as not delivered, and a release's declared problems, are the work items at that path or under it | `code.repositories.<repository>.area` | Plan Of One Repository under Release Audit on [Releases](../User-Guide/cm-kit/Releases.md) |
 
 ## Pipelines
 
@@ -121,11 +121,11 @@ The kit, the server, or ATC reads each of these files from a repository by its n
 | `cm-pipeline.yml`, or `azure-pipelines-atc-windows.yml` | The top of the repository | The server, as the pull request pipeline | Pipeline File on [Pipelines](../Configuration/Pipelines.md) |
 | `cm-repository.toml` | The top of the repository's integration branch | The kit, on the lead's computer and in a build, read from the server | Repository File on [Repositories](../Configuration/Repositories.md) |
 | `settings.toml` | The top of a repository not yet moved to the settings repository, a copy of the workspace's file | The kit's steps in a build | Compliance Stage under Pipeline File on [Pipelines](../Configuration/Pipelines.md) |
-| `cm-decisions.json` | The top of the repository, on the integration branch, and on a release branch or a protected branch by the promotion that brings it | The gate in a build, which reads the governance decisions from it | Decisions File on [Governance](../User-Guide/Governance.md) |
+| `cm-decisions.json` | The top of the repository, on the integration branch, and on a release branch or a protected branch by the promotion that brings it | The gate in a build, which reads the governance decisions from it | Decisions File on [Governance](../User-Guide/cm-kit/Governance.md) |
 | `pull_request_template.md` | The folder `.azuredevops`, on the repository's default branch | The server, for a pull request into a feature branch | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |
 | `<integration-branch>.md` | The folder `.azuredevops/pull_request_template/branches` | The server, for a pull request into the integration branch | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |
 | `atc_config.yaml` | The top of the repository | ATC | ATC Configuration on [ATC](../Configuration/ATC.md) |
-| A requirement file, with a name that ends in `.req.md` | The requirements folders `atc_config.yaml` names. A change request's file is `<number>.req.md`, where `<number>` is the change request's number | ATC. `cm intake list` looks for the file in the folder `atc.requirements` names | Requirement Files on [Change Requests](../User-Guide/Change-Requests.md) |
+| A requirement file, with a name that ends in `.req.md` | The requirements folders `atc_config.yaml` names. A change request's file is `<number>.req.md`, where `<number>` is the change request's number | ATC. `cm intake list` looks for the file in the folder `atc.requirements` names | Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) |
 | A test case file, with a name that ends in `.tc.md` | The test cases folder `atc_config.yaml` names | ATC | ATC Folders on [ATC](../Configuration/ATC.md) |
 | A test procedure file, with a name that ends in `.tpw.json` | The test procedures folder `atc_config.yaml` names | ATC | ATC Folders on [ATC](../Configuration/ATC.md) |
 | A pair of trace comments in a code file | Inside the function the requirement traces to, or round it | ATC | [Trace Comments](Trace-Comments.md) |
@@ -159,4 +159,4 @@ The manual takes one folder layout as the default, with each folder under `C:\cm
 | --- | --- | --- | --- |
 | Clone of a repository | A folder under the projects folder, named for the repository, written with forward slashes | `code.repositories.<repository>.clone` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
 | Evidence store | A root folder. ATC writes a run in a folder for its repository, then its project, then the pipeline's id, then the build's id | `atc.evidence_store`, and the `evidenceRoot` variable of ATC's pipeline | Evidence Store on [ATC](../Configuration/ATC.md) |
-| Release's folder in the definitive media library | A folder named for the release's tag, under the product's folder | CMDB-kit's settings file, which names the library | Folders under Release Kinds on [Releases](../User-Guide/Releases.md) |
+| Release's folder in the definitive media library | A folder named for the release's tag, under the product's folder | CMDB-kit's settings file, which names the library | Folders under Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) |

@@ -4,10 +4,10 @@ Document keeps the register of controlled document revisions, their reviews, and
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
-- The kit installed on your computer, with its environment active in your terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- The kit installed on your computer, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
 - The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
+- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
 ## Document Control
 
@@ -39,15 +39,15 @@ A controlled document has an identifier, and an approved revision of it is regis
 | `cm document bundle <tag> --repository <clone-folder>` | Builds a Git bundle of a release tag for delivery |
 | `cm document bundles` | Lists the bundles and checks each file |
 
-The steps are under Document Revision, Deliverables, and Delivery Bundle on [Release Delivery](Release-Delivery.md). [Document Files](../Reference/Document-Files.md) shows the layout of the sheets.
+The steps are under Document Revision, Deliverables, and Delivery Bundle on [Release Delivery](Release-Delivery.md). [Document Files](../../Reference/Document-Files.md) shows the layout of the sheets.
 
 ### Records
 
-Document owns the document revision, document review, submission, and delivery bundle records, and the report files under `output/reports` whose names start with `document-deliveries-`. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who approves a revision and who takes the delivery status.
+Document owns the document revision, document review, submission, and delivery bundle records, and the report files under `output/reports` whose names start with `document-deliveries-`. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who approves a revision and who takes the delivery status.
 
 ## Document Revision
 
-Register an approved revision of a controlled document, so the kit keeps a checksum of its file. The records owner does this when a revision is approved and its file is in the library. Document Control describes the module, and [Document Files](../Reference/Document-Files.md) shows the sheet's layout.
+Register an approved revision of a controlled document, so the kit keeps a checksum of its file. The records owner does this when a revision is approved and its file is in the library. Document Control describes the module, and [Document Files](../../Reference/Document-Files.md) shows the sheet's layout.
 
 This section needs the following.
 
@@ -129,7 +129,7 @@ A revision stays registered once loaded. So a revision you registered from a she
 
 ### Reviews
 
-Load the reviews of document revisions, and list the revisions with the state of their reviews. The records owner does this after a review closes in your review tool. Document Control describes the module, and [Document Files](../Reference/Document-Files.md) shows the sheet's layout.
+Load the reviews of document revisions, and list the revisions with the state of their reviews. The records owner does this after a review closes in your review tool. Document Control describes the module, and [Document Files](../../Reference/Document-Files.md) shows the sheet's layout.
 
 This section needs the following.
 
@@ -205,7 +205,7 @@ cm document list --latest
 
 ## Deliverables
 
-Load the sheet of deliverables due and submitted, with the government's decision on each, and show the status of each. The data manager does this when a deliverable is submitted, when the government's decision on one arrives, and before the monthly status report. Document Control describes the module, and [Document Files](../Reference/Document-Files.md) shows the sheet's layout.
+Load the sheet of deliverables due and submitted, with the government's decision on each, and show the status of each. The data manager does this when a deliverable is submitted, when the government's decision on one arrives, and before the monthly status report. Document Control describes the module, and [Document Files](../../Reference/Document-Files.md) shows the sheet's layout.
 
 This section needs the following.
 
@@ -379,7 +379,7 @@ Where a deliverable has more than one due day on the sheet, the kit reports the 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../Installation/Kits.md). |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../../Installation/Kits.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `Skipped: line 3 (no file <path>)` | The `File` cell names a file that is absent | Put the file in the library, or correct the path |
 | `Skipped: line 3 (date 10/01/2026 is not year-month-day)` | The date is written another way | Write it as `2026-10-01` |

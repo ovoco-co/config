@@ -21,7 +21,7 @@ A command that records one decision, and on a real run shows one line, shows tha
 | `Run:` | The command that does the step, with the newest tag filled in for a release step. A value in angle brackets is yours to give. Absent where the step is done on the server's web pages or in a repository |
 | `Set <token-variable> first` | The next step reads the server, and the terminal has no token |
 | `Not seen from this folder:` | The steps done elsewhere whose result the folder cannot show |
-| `Other work in the store:` | The sections of the manual outside the walk that the store has records of, each with its count, and those the settings file names a section for. The walk is the order of steps `cm record resume` checks. See Next Step on [Records](../User-Guide/Records.md). |
+| `Other work in the store:` | The sections of the manual outside the walk that the store has records of, each with its count, and those the settings file names a section for. The walk is the order of steps `cm record resume` checks. See Next Step on [Records](../User-Guide/cm-kit/Records.md). |
 
 With `--run`, it shows `Running:` and the command, then what that command shows.
 
@@ -138,7 +138,7 @@ The load exits 1 when it skipped a row.
 | --- | --- | --- |
 | `elements.csv` | `Kind`, `Name`, `View` | One for a capability, a module, or a record type. For a module, `View` names the framework view the module creates. For a record type it reads `Rs-If Resources Information Model`, and for a capability it is empty |
 | `relations.csv` | `From`, `Relation`, `To` | One for a module and the capability it serves, and one for a module and a record type it owns |
-| `model.xmi` | A UML file with no columns | The same elements and relations as packages, with a record type's fields as attributes. Model Export on [Records](../User-Guide/Records.md) describes it |
+| `model.xmi` | A UML file with no columns | The same elements and relations as packages, with a record type's fields as attributes. Model Export on [Records](../User-Guide/cm-kit/Records.md) describes it |
 
 ## Record Export
 
@@ -236,7 +236,7 @@ The command shows no report where a line of the settings file's `intake.fields` 
 | `Change` | The id of the change the pull request leads to |
 | `Type` | `Feature` or `Bug` |
 | `Title` | The change's title. The table shortens a long title and ends it with three dots. `--json` shows it whole |
-| `State` | The change's latest state. It can be a later state than the approved one, such as `Active`, on a row that reads `authorized`, since an approval stands from the move into the approved state and through the states that follow. Rule on [Change Control](../User-Guide/Change-Control.md) explains it under Change Approval |
+| `State` | The change's latest state. It can be a later state than the approved one, such as `Active`, on a row that reads `authorized`, since an approval stands from the move into the approved state and through the states that follow. Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md) explains it under Change Approval |
 | `Approved by` | The person who approved the change. Blank for an unapproved change |
 | `Approved at` | The time of the approval |
 | `Status` | The kit's verdict on the commit, from the next table |
@@ -282,7 +282,7 @@ The server records a vote as a number.
 
 ## Gate Verdict
 
-`cm pipeline gate` shows the commit's row in the layout of the branch list. For a commit on a release branch or a protected branch, a line `Branch:` follows with the branch and `release branch` or `protected branch`. Where a commit of the branch beneath it is flagged, it shows `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it shows the commit's row with more entries: `Flagged` with the flagged rows, `Branch` with the commit's branch, and `Evidence` with the path. Rule on [Change Control](../User-Guide/Change-Control.md) describes the file.
+`cm pipeline gate` shows the commit's row in the layout of the branch list. For a commit on a release branch or a protected branch, a line `Branch:` follows with the branch and `release branch` or `protected branch`. Where a commit of the branch beneath it is flagged, it shows `Flagged commits beneath it:` and a row for each such commit, in the same layout. The last line starts with `Evidence:` and gives the path of the evidence file. With `--json` it shows the commit's row with more entries: `Flagged` with the flagged rows, `Branch` with the commit's branch, and `Evidence` with the path. Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md) describes the file.
 
 ## Release Check
 
@@ -376,7 +376,7 @@ Under the table, `Not completed:` gives the count of pull requests into the inte
 
 The findings from `more than one change` to `unit test evidence missing` come from the pull request's pushes and description, which the code load reads. A row has them once a code load has read the pull request's pushes and description, and lacks them until that load.
 
-The audit reads no test. `passed` means the build job that ran ATC succeeded, and ATC Runs on [Change Control](../User-Guide/Change-Control.md) says under Run Result what that does and does not show.
+The audit reads no test. `passed` means the build job that ran ATC succeeded, and ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says under Run Result what that does and does not show.
 
 ## ATC Collection Report
 
@@ -799,7 +799,7 @@ With `--json` the result has `as_of`, `load`, `statement`, and `tables`, and eac
 
 The runs of a release are the collected runs of the commit its tag marks, leaving out the build of a pull request. Where a release has more than one, the report names each build it read.
 
-The sentence of the requirements trace and of the matrix starts with the tag, then `since` and the earlier release the kit compares it with. The report lists the changes the release adds to that earlier one. It reads `since the start` for a release with no earlier tag in its history. Such a release is compared with the start of the repository, so the report lists each change up to the tag. Where the release installs no change, the requirements trace's sentence starts `<tag> installs no change, so no change can be traced.`, with no `since` part, while the matrix's keeps its `since` part and gives `0 changes.` The requirements trace's sentence then names each part of the trace with no rows for the release, after `Parts of the trace with no rows for the release:`, and ends `The settings file names no atc.requirement_field.` where the settings file names none. Release Kinds on [Releases](../User-Guide/Releases.md) explains how the kit finds the earlier release.
+The sentence of the requirements trace and of the matrix starts with the tag, then `since` and the earlier release the kit compares it with. The report lists the changes the release adds to that earlier one. It reads `since the start` for a release with no earlier tag in its history. Such a release is compared with the start of the repository, so the report lists each change up to the tag. Where the release installs no change, the requirements trace's sentence starts `<tag> installs no change, so no change can be traced.`, with no `since` part, while the matrix's keeps its `since` part and gives `0 changes.` The requirements trace's sentence then names each part of the trace with no rows for the release, after `Parts of the trace with no rows for the release:`, and ends `The settings file names no atc.requirement_field.` where the settings file names none. Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) explains how the kit finds the earlier release.
 
 A trace report shows a requirement as ATC spells it. The requirements trace and the matrix read a change's requirements from its work items, and show each as the latest collected run that has the requirement spells it. A requirement that no collected run has is shown as the work item spells it. Such a requirement is one ATC does not know, or one whose build has not been collected.
 
@@ -829,7 +829,7 @@ A release with no collected run shows `No build of <tag> has been loaded, so the
 | `Result` | The test's latest result in ATC's words, such as `PASS` or `FAIL`. A test with no result reads `UNSPECIFIED` or blank. The paragraph under the `Tests` table lists ATC's other words |
 | `Build` | The build the result came from |
 
-The table lists each requirement the release's runs have, whether or not a change of the release names it. ATC Runs on [Change Control](../User-Guide/Change-Control.md) says under Run Result why a build that reads `passed` in the run list can have a requirement that reads `failing` or `unverified` here.
+The table lists each requirement the release's runs have, whether or not a change of the release names it. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says under Run Result why a build that reads `passed` in the run list can have a requirement that reads `failing` or `unverified` here.
 
 The table `Tests` has one row for a test, with the requirements it verifies in the `Verifies` column and, after `Result`, the columns `Status`, `Type`, `Environment`, and `Result time` from ATC's test result, then `Build`.
 
@@ -883,7 +883,7 @@ The command exits 1 while a list has a row. A row of `Requirements With No Test 
 | `Requirements With No Test Case` | Writes a test case that names the requirement, and brings it in by a pull request. Where the build does not have the requirement at all, the developer corrects its name in the work item's field |
 | `Changes That Name No Requirement` | Fills in the requirement field on the change's work items on the server. You then run `cm record load work-items` |
 
-A requirement tested through the requirements beneath it, or verified by hand with no test case, stays on the list `Requirements With No Test Case`, and the command exits 1 on each run for it. [Trace Reports](../User-Guide/Trace-Reports.md) says more under Matrix Lists.
+A requirement tested through the requirements beneath it, or verified by hand with no test case, stays on the list `Requirements With No Test Case`, and the command exits 1 on each run for it. [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md) says more under Matrix Lists.
 
 ## Requirement Changes
 
@@ -939,7 +939,7 @@ The table `Parents That Name No Listed Specification` has a row for each parent 
 
 The command exits 1 when the lacking table has a row. The last table's rows leave the exit code as it is.
 
-A row of the lacking table goes to the requirements developer, who keeps the requirement files. For `names <specification> and no paragraph`, the requirements developer writes the paragraph on the requirement's `Trace Parent` line. For `states no parent`, the requirements developer adds the parent, or records in the requirement file that the requirement is derived, which means it has no parent by decision. A derived requirement names no parent, so it stays in the table and the command exits 1 on each run for it. [Trace Reports](../User-Guide/Trace-Reports.md) says more under Requirements Lacking A Parent.
+A row of the lacking table goes to the requirements developer, who keeps the requirement files. For `names <specification> and no paragraph`, the requirements developer writes the paragraph on the requirement's `Trace Parent` line. For `states no parent`, the requirements developer adds the parent, or records in the requirement file that the requirement is derived, which means it has no parent by decision. A derived requirement names no parent, so it stays in the table and the command exits 1 on each run for it. [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md) says more under Requirements Lacking A Parent.
 
 Where the store has no run to read, the report shows `No build of <tag> has been loaded, so the report lists nothing.`, or without a tag `No build of a branch of <repository> has been loaded, so the report lists nothing.`, and no table. Where the run has no requirements, the sentence names the run and ends `has no requirements, so the report lists nothing.`, and the report has no table. The command exits 1 in both cases.
 
@@ -1483,7 +1483,7 @@ The branch list reads a commit the newest closed release reaches as `closed` whe
 | `closed_releases` | Each closed release of the branch. An entry has the release's `tag` and the `commit` its tag marked. It names who decided the close and why, the acceptance the close made, and the withdrawal where the close was withdrawn |
 | `releases` | Each release's finding records and baseline confirmation |
 
-A build refuses a file whose `workspace` and `network` are not its settings file's, and one where an entry is missing or in another form. See Acceptance on [Governance](../User-Guide/Governance.md). It refuses a file whose `accepted` names an acceptance the file does not give as approved or closed, and a `report_until` that names an acceptance the file does not give as approved. The build's log names the file and the decisions it read under `Decisions:`.
+A build refuses a file whose `workspace` and `network` are not its settings file's, and one where an entry is missing or in another form. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md). It refuses a file whose `accepted` names an acceptance the file does not give as approved or closed, and a `report_until` that names an acceptance the file does not give as approved. The build's log names the file and the decisions it read under `Decisions:`.
 
 ## Warehouse Tables
 

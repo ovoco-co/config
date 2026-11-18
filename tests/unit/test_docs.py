@@ -120,7 +120,8 @@ def test_every_page_is_listed_on_its_section_page() -> None:
 
 def test_every_page_is_in_its_folder_order_file_and_no_other_name_is() -> None:
     wrong: list[str] = []
-    for folder in [DOCS, *(DOCS / s.stem for s in SECTIONS)]:
+    folders = sorted({page.parent for page in PAGES})
+    for folder in folders:
         listed = (folder / ".order").read_text().split()
         names = sorted(p.stem for p in folder.glob("*.md"))
         if sorted(listed) != names:
@@ -136,14 +137,14 @@ def test_each_section_page_lists_its_pages_in_the_order_its_folder_gives() -> No
     wrong: list[str] = []
     for section in SECTIONS:
         text = section.read_text()
-        listed = []
+        listed: dict[Path, list[str]] = {}
         for target in re.findall(rf"^\| \[[^\]]+\]\(({section.stem}/[^)#]+)\.md\)", text, re.M):
-            name = Path(target).stem
-            if name not in listed:
-                listed.append(name)
-        order = [name for name in ordered(DOCS / section.stem) if name in listed]
-        if listed != order:
-            wrong.append(section.name)
+            folder, name = (DOCS / target).parent, Path(target).stem
+            if name not in listed.setdefault(folder, []):
+                listed[folder].append(name)
+        for folder, names in listed.items():
+            if names != [name for name in ordered(folder) if name in names]:
+                wrong.append(f"{section.name}: {folder.name}")
     assert wrong == []
 
 
@@ -423,7 +424,7 @@ def test_the_settings_file_page_gives_every_section_and_line_the_kit_knows() -> 
 def test_two_pointers_name_the_heading_their_page_has() -> None:
     server = section_of(DOCS / "Configuration" / "Server-Project.md", "Troubleshooting")
     assert "Prerequisites" not in server and "scopes under Before You Begin" in server
-    name = (DOCS / "User-Guide" / "Releases.md").read_text()
+    name = (DOCS / "User-Guide" / "cm-kit" / "Releases.md").read_text()
     assert "on Release under Tag Forms" not in name
     assert "Tag Forms under Release Kinds" in name
 

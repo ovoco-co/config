@@ -1,6 +1,6 @@
 # Warehouse Rebuild
 
-Drop the warehouse's tables, build them again, and load them from the CM tables and the record export. The configuration management lead does this on a warehouse whose rows all come from the loads, such as after CMDB-kit rebuilds the CM database, or where the tables drifted further than a create can bring back. A rebuild loses each dimension's rows of earlier states, which no load makes again, and each fact whose record export you no longer have. After this page, the warehouse has each table the plan states, loaded again from the CM tables and the export. Where a recent backup of the database will do, restore it instead. See [Restores](../Maintenance/Restores.md).
+Drop the warehouse's tables, build them again, and load them from the CM tables and the record export. The configuration management lead does this on a warehouse whose rows all come from the loads, such as after CMDB-kit rebuilds the CM database, or where the tables drifted further than a create can bring back. A rebuild loses each dimension's rows of earlier states, which no load makes again, and each fact whose record export you no longer have. After this page, the warehouse has each table the plan states, loaded again from the CM tables and the export. Where a recent backup of the database will do, restore it instead. See [Restores](Restores.md).
 
 Run no warehouse load, and let no other session run one, until Facts, below. A load into a warehouse half built writes rows the rebuild then builds over.
 
@@ -15,7 +15,7 @@ Run no warehouse load, and let no other session run one, until Facts, below. A l
 
 Back up the warehouse. The backup is the one copy of what the rebuild loses.
 
-The warehouse is in the CM database where the settings file's `warehouse` section has no `database` line. Back up the database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](../Maintenance/Backups.md). A restore of that backup takes the CM tables back to the day of the backup too, so reload the CM tables with CMDB-kit after one.
+The warehouse is in the CM database where the settings file's `warehouse` section has no `database` line. Back up the database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](Backups.md). A restore of that backup takes the CM tables back to the day of the backup too, so reload the CM tables with CMDB-kit after one.
 
 Where the warehouse has a database of its own, back it up in SQL Server Management Studio and verify the backup.
 

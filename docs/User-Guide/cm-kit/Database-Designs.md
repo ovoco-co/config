@@ -4,7 +4,7 @@ This chapter keeps a release's database design on record. A member of the DBA gr
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Release Scripts
 
@@ -13,14 +13,14 @@ Apply the database scripts a release brings to the delivered database, at the re
 This section needs the following.
 
 - The release's tag, `<tag>`, which the configuration management lead gives you when the release is tagged, and the tag of the release before, `<earlier-tag>`, whose scripts the delivered database has. Release Tag on [Releases](Releases.md) says who tags a release.
-- A clone of the repository, and Git on your computer, with a credential for the fetch. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+- A clone of the repository, and Git on your computer, with a credential for the fetch. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md).
 - The database's folder in the repository, `<scripts-folder>`. See Database Change on [Development](Development.md).
-- The delivered database, `<delivered-database>`, on the SQL Server `<design-server>` at the port `<sql-port>`, which the group named for the lead's settings file. See DBA Group on [Roles](../Introduction/Roles.md). A login that can change the database's objects, `<sql-user>`, and `sqlcmd` on your computer, which the SQL Server command line tools install.
+- The delivered database, `<delivered-database>`, on the SQL Server `<design-server>` at the port `<sql-port>`, which the group named for the lead's settings file. See DBA Group on [Roles](../../Introduction/Roles.md). A login that can change the database's objects, `<sql-user>`, and `sqlcmd` on your computer, which the SQL Server command line tools install.
 - A delivered database that has the scripts of the release before and no later script. The database takes a release's scripts at the tag and no other, so the lead's reading at each tag shows one release's changes. Where the database has this release's scripts already and the lead has no reading at the release before, Return To An Earlier Release below takes the database back before the lead reads it.
 
 ### Tag
 
-Fetch the tag from the server. The first line turns your token into the header Git sends. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). `<token-variable>` is the name of the variable your token is in, such as `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
+Fetch the tag from the server. The first line turns your token into the header Git sends. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md). `<token-variable>` is the name of the variable your token is in, such as `CM_TOKEN`. Where Git signs in with your Windows account, leave out the first line and the `-c` option.
 
 PowerShell:
 
@@ -165,8 +165,8 @@ Read the design of a database at a release, from SQL Server's own list of the da
 This section needs the following.
 
 - The release's tag in the store. Release Audit on [Releases](Releases.md) shows the tag load. That load needs a token.
-- A `designs` section in the settings file for the database. The section names the SQL Server and the two databases, and says how the kit signs in. The DBA group gives you the server's name, its port, and the two databases' names, and you and the group agree the login's name. See DBA Group on [Roles](../Introduction/Roles.md). [Settings File](../Reference/Settings-File.md) gives the section under Designs Section.
-- A sign-in that can open both databases and see their objects. The DBA group gives the login the `VIEW DEFINITION` permission on each database. See Design Databases on [CM Tables](../Configuration/CM-Tables.md).
+- A `designs` section in the settings file for the database. The section names the SQL Server and the two databases, and says how the kit signs in. The DBA group gives you the server's name, its port, and the two databases' names, and you and the group agree the login's name. See DBA Group on [Roles](../../Introduction/Roles.md). [Settings File](../../Reference/Settings-File.md) gives the section under Designs Section.
+- A sign-in that can open both databases and see their objects. The DBA group gives the login the `VIEW DEFINITION` permission on each database. See Design Databases on [CM Tables](../../Configuration/CM-Tables.md).
 - The DBA group's word that the delivered database is at the release's tag. The group applies the release's scripts to it at the tag and tells you. See Release Scripts. A reading taken before that lacks the release's changes, and the audit then reads each of them `not shown`.
 
 ### Password
@@ -279,14 +279,14 @@ Once both readings show `Kept`, tell the DBA group that the readings at the tag 
 
 ## Design Audit
 
-Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference no script asked for means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Roles](../Introduction/Roles.md) says under DBA Group who makes the databases, and a team with none skips this chapter and the design rows of Release Readiness on Decisions on [Governance](Governance.md). Design Comparison gives the readings, and Release Kinds on [Releases](Releases.md) describes the module.
+Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference no script asked for means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Roles](../../Introduction/Roles.md) says under DBA Group who makes the databases, and a team with none skips this chapter and the design rows of Release Readiness on Decisions on [Governance](Governance.md). Design Comparison gives the readings, and Release Kinds on [Releases](Releases.md) describes the module.
 
 This section needs the following.
 
 - The release's tag and the tag of the release before in the store, with the code load run. Release Audit on [Releases](Releases.md) shows both loads, which need a token.
 - A reading of the delivered database at each of the two releases. See Design Comparison. Each reading is taken after the DBA group applies that release's scripts to the delivered database at the tag and tells you, and before the group applies a later script. See Release Scripts. First Audited Release says which release the audits begin at.
-- A `folders` line in the database's `designs` section. It lists the folders of the repository that the database's scripts are in. You name the folders with the DBA group, and the project administrator covers the same folders with the required reviewers policy's path filter. See the Database folders row on [Exchanges](../Reference/Exchanges.md), and Designs Section on [Settings File](../Reference/Settings-File.md) for the line.
-- A clone of the repository on this computer, named by the `clone` line of the repository's table. See Code Repositories Section on [Settings File](../Reference/Settings-File.md). The audit reads each commit's scripts from the clone. Where the clone lacks a commit, the audit fetches it from the server with a personal access token with the scope Code (Read), in the `CM_TOKEN` environment variable or the variable the settings file's `token_variable` line names. Set the variable where the clone may be behind the server, or is a shallow clone. Work Item Load on [Records](Records.md) shows how to set it. The audit reads no database, so it needs no SQL password.
+- A `folders` line in the database's `designs` section. It lists the folders of the repository that the database's scripts are in. You name the folders with the DBA group, and the project administrator covers the same folders with the required reviewers policy's path filter. See the Database folders row on [Exchanges](../../Reference/Exchanges.md), and Designs Section on [Settings File](../../Reference/Settings-File.md) for the line.
+- A clone of the repository on this computer, named by the `clone` line of the repository's table. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). The audit reads each commit's scripts from the clone. Where the clone lacks a commit, the audit fetches it from the server with a personal access token with the scope Code (Read), in the `CM_TOKEN` environment variable or the variable the settings file's `token_variable` line names. Set the variable where the clone may be behind the server, or is a shallow clone. Work Item Load on [Records](Records.md) shows how to set it. The audit reads no database, so it needs no SQL password.
 
 Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds. See Earlier Release under Release Kinds on [Releases](Releases.md). To compare with another release, add `--since <earlier-tag>`, where `<earlier-tag>` is that release's tag.
 
@@ -350,10 +350,10 @@ Each change not requested and each request not shown is a finding of the release
 | `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The terminal has no password for a SQL login | Set the password. See Password under Design Comparison. |
 | `Cannot reach <design-database> on <design-server>:<sql-port>: no answer within 15 seconds` | The server is down or blocked, or listens on another port | Check the server's name and its port in the section |
 | `Cannot reach <design-database> on <design-server>:<sql-port>:`, then the server's reason, such as `Login failed` | The database is absent, or the login cannot open it | Check the database's name in the section, and have the DBA group give the login access |
-| `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, then read it again. See Design Databases on [CM Tables](../Configuration/CM-Tables.md). |
+| `The design of <design-database> on <design-server> has no table` | The login sees none of the database's objects, since SQL Server shows a login only the objects it has a permission on, or the database has no table | Have the DBA group give the login `VIEW DEFINITION` on the database, then read it again. See Design Databases on [CM Tables](../../Configuration/CM-Tables.md). |
 | `No designed reading of <database> at <tag>`, or `No delivered reading` | The comparison needs both readings of the tag | Read the side the message names |
 | `Settings file names no designs.<database>.folders` | The section does not name the scripts' folders | Add the `folders` line |
-| `Settings file names no clone for <repository>; add a clone line to its table under code.repositories` | The table of the repository the tag is in has no `clone` line | Add the line, with the folder of that repository's clone. See Code Repositories Section on [Settings File](../Reference/Settings-File.md). |
+| `Settings file names no clone for <repository>; add a clone line to its table under code.repositories` | The table of the repository the tag is in has no `clone` line | Add the line, with the folder of that repository's clone. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). |
 | `Settings file code.clone <clone-folder> is not a Git repository` | The folder is not a clone | Name the clone's folder |
 | `No release before <tag>; the audit compares two releases` | The release is the first tag the store has, and no `--since` names an earlier one | Audit a later release, or name the earlier release after `--since` |
 | `No delivered reading of <database> at <tag>`, or at `<earlier-tag>` | The audit needs both readings | Read the delivered database at the release the message names. Where that release is the one before the readings began, First Audited Release says what the DBA group and you do |

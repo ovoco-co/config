@@ -20,7 +20,7 @@ Each role works with the kits in its own way. [Roles](Roles.md) describes each r
 | Configuration management lead and analysts | Run the loads, the branch check, and the status reports from a terminal. The lead also keeps the CM database with `cmdb` |
 | Requirements developer | Runs the intake commands after an export from the customer's tracker, writes its requirement files with ATC's converter, and reads the parents report of a release |
 | Pipeline engineer | Puts the kit's steps in the pipeline definition |
-| Developer | Runs no cm-kit command. Where the repository runs ATC, its commit check runs `atc-lab` on the developer's files before each commit. The kit reads the pull request and the work item link that a developer's work leaves on the server. Branch And Pull Request on [Development](../User-Guide/Development.md) says what it reads |
+| Developer | Runs no cm-kit command. Where the repository runs ATC, its commit check runs `atc-lab` on the developer's files before each commit. The kit reads the pull request and the work item link that a developer's work leaves on the server. Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) says what it reads |
 | Records owner | Registers the approved document revisions and their reviews |
 | Data manager | Records the deliverable submissions |
 | Requester | Lists the files of a transfer and asks for the move |
@@ -42,22 +42,22 @@ cm-kit is built in modules. A module serves one part of the team's work, and its
 
 | Module | Chapter of the User Guide | Purpose |
 | --- | --- | --- |
-| `record` | [Records](../User-Guide/Records.md) | Keeps the store and loads it from the server |
-| `intake` | [Change Requests](../User-Guide/Change-Requests.md) | Turns a customer change request into a Feature with its branch |
-| `change` | [Change Control](../User-Guide/Change-Control.md) | Ties a commit on the integration branch to the approved change it was made for |
-| `pipeline` | [Change Control](../User-Guide/Change-Control.md) | Links a pull request to its change and stops a build whose change is unapproved |
-| `status` | [Reports](../User-Guide/Reports.md) and [Metrics](../User-Guide/Metrics.md) | Produces the status reports and the metrics from the store |
-| `release` | [Releases](../User-Guide/Releases.md) and [Release Delivery](../User-Guide/Release-Delivery.md) | Lists the releases, what each installs, and audits a release from its tag |
-| `install` | [Sites](../User-Guide/Sites.md) | Records what each site system should run and compares it with the installs reported |
-| `warehouse` | [Reports](../User-Guide/Reports.md) | Builds the warehouse the dashboards read, and loads it from the CM tables and the record export |
-| `document` | [Documents](../User-Guide/Documents.md) | Registers controlled document revisions, their reviews, and the deliverable submissions |
-| `transfer` | [Transfers](../User-Guide/Transfers.md) | Records a move of files between networks, with a hash of each file before and after |
-| `excerpt` | [Model Excerpts](../User-Guide/Model-Excerpts.md) | Lists the components and interfaces a change touched |
-| `service` | [Shared Services](../User-Guide/Shared-Services.md) | Keeps the register of shared services and checks the requests and changes made for them |
-| `governance` | [Governance](../User-Guide/Governance.md) | Records the owner and the acceptance of each audit finding, and reports the approvals |
+| `record` | [Records](../User-Guide/cm-kit/Records.md) | Keeps the store and loads it from the server |
+| `intake` | [Change Requests](../User-Guide/cm-kit/Change-Requests.md) | Turns a customer change request into a Feature with its branch |
+| `change` | [Change Control](../User-Guide/cm-kit/Change-Control.md) | Ties a commit on the integration branch to the approved change it was made for |
+| `pipeline` | [Change Control](../User-Guide/cm-kit/Change-Control.md) | Links a pull request to its change and stops a build whose change is unapproved |
+| `status` | [Reports](../User-Guide/cm-kit/Reports.md) and [Metrics](../User-Guide/cm-kit/Metrics.md) | Produces the status reports and the metrics from the store |
+| `release` | [Releases](../User-Guide/cm-kit/Releases.md) and [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md) | Lists the releases, what each installs, and audits a release from its tag |
+| `install` | [Sites](../User-Guide/cm-kit/Sites.md) | Records what each site system should run and compares it with the installs reported |
+| `warehouse` | [Reports](../User-Guide/cm-kit/Reports.md) | Builds the warehouse the dashboards read, and loads it from the CM tables and the record export |
+| `document` | [Documents](../User-Guide/cm-kit/Documents.md) | Registers controlled document revisions, their reviews, and the deliverable submissions |
+| `transfer` | [Transfers](../User-Guide/cm-kit/Transfers.md) | Records a move of files between networks, with a hash of each file before and after |
+| `excerpt` | [Model Excerpts](../User-Guide/cm-kit/Model-Excerpts.md) | Lists the components and interfaces a change touched |
+| `service` | [Shared Services](../User-Guide/cm-kit/Shared-Services.md) | Keeps the register of shared services and checks the requests and changes made for them |
+| `governance` | [Governance](../User-Guide/cm-kit/Governance.md) | Records the owner and the acceptance of each audit finding, and reports the approvals |
 | `platform` | Platform Baselines, in the platform module's pages | Lists the platform baselines and shows what each contains. It comes in the package cm-kit-platform, installed beside cm-kit |
 
-Where you run ATC, it traces requirements to code and tests, and cm-kit reads ATC's results into its own record. See ATC Runs on [Change Control](../User-Guide/Change-Control.md).
+Where you run ATC, it traces requirements to code and tests, and cm-kit reads ATC's results into its own record. See ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 In cm-kit, a record has one owner, which is the module that writes it. The other modules read it. The exceptions are `cm pipeline gate` and `cm pipeline release-check`, which take Governance's decisions from the decisions file into the store. [Exchanges](../Reference/Exchanges.md) lists what passes between the roles and which module records it.
 
@@ -85,7 +85,7 @@ Each of cm-kit and CMDB-kit runs from a folder you make, called its workspace fo
 | `envs` | The workspace's environments, one for each pinned version, built from the wheel folder |
 | `record.db` | The store, a SQLite database with what the kit loaded |
 | `backups` | The copies of the store the kit makes before it changes the store's tables |
-| `output` | The files the kit writes for you to keep or hand on, such as the reports and the evidence files. Record Store on [Records](../User-Guide/Records.md) lists its folders |
+| `output` | The files the kit writes for you to keep or hand on, such as the reports and the evidence files. Record Store on [Records](../User-Guide/cm-kit/Records.md) lists its folders |
 
 | In CMDB-kit's workspace folder | Purpose |
 | --- | --- |
@@ -94,7 +94,7 @@ Each of cm-kit and CMDB-kit runs from a folder you make, called its workspace fo
 | `output\scripts` | The scripts the kit writes to build tables |
 | `trial` | The source documents of a record collection, their numbered text, and the records drafted from them |
 
-Record Store on [Records](../User-Guide/Records.md) explains cm-kit's store, and [Settings File](../Reference/Settings-File.md) lists the lines of cm-kit's `settings.toml`. Workspace Pin on [Workspaces](../Installation/Workspaces.md) explains the pin and the environments.
+Record Store on [Records](../User-Guide/cm-kit/Records.md) explains cm-kit's store, and [Settings File](../Reference/Settings-File.md) lists the lines of cm-kit's `settings.toml`. Workspace Pin on [Workspaces](../Installation/Workspaces.md) explains the pin and the environments.
 
 ## Commands
 

@@ -1,10 +1,10 @@
 # Records
 
-Record keeps the store and loads it from the server. The configuration management lead or an analyst runs it. The other modules read what Record loads, so its loads run first. The store is the database where the kit keeps what it has read from the server. [Records](../Reference/Records.md) lists the record types and their fields.
+Record keeps the store and loads it from the server. The configuration management lead or an analyst runs it. The other modules read what Record loads, so its loads run first. The store is the database where the kit keeps what it has read from the server. [Records](../../Reference/Records.md) lists the record types and their fields.
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Record Store
 
@@ -13,7 +13,7 @@ Record keeps the store and loads it from the server. The configuration managemen
 Record keeps no configuration item number. A configuration item's number is CMDB-kit's, an alias of kind `CI Number` on the item's record, which CMDB-kit's data files and its workbooks show.
 
 - The start command writes the settings file from your values and makes the store, and a second start with the same values leaves the folder as it was.
-- The resume command reads the workspace folder against the order of [User Guide](../User-Guide.md), lists the steps it shows done, and names the next step with its command.
+- The resume command reads the workspace folder against the order of [User Guide](../../User-Guide.md), lists the steps it shows done, and names the next step with its command.
 - The restart command empties the store's rows and the output folder in place, keeping the settings file, so the steps start again from the first.
 - The create command makes the store, or brings an earlier store to the latest format and adds the tables and columns it lacks. See Store.
 - The status command shows the row count of the record types.
@@ -31,7 +31,7 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 | `settings.toml` | You, with `cm record start`. You add the sections a later page gives. The kit reads it and leaves it unchanged |
 | `record.db` | The kit. This file is the store |
 | `cm.lock` | The kit. Each command opens it to hold the workspace lock. It stays empty. See Store Lock |
-| `workspace.toml` | The kit, when it makes the store and on `cm workspace upgrade`. It names the cm-kit version the workspace runs. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
+| `workspace.toml` | The kit, when it makes the store and on `cm workspace upgrade`. It names the cm-kit version the workspace runs. See Workspace Pin on [Workspaces](../../Installation/Workspaces.md) |
 | `envs` | `cm workspace environment` and `cm workspace upgrade --kit`. A folder for each cm-kit version the workspace ran, such as `envs\cm-kit-0.12.0`, with that version installed |
 | `backups` | The kit, before it changes the store's tables. A folder for each copy, named for its time, such as `backups\20261116-093005`, with `record.db`, the settings files, and `workspace.toml`. See Store Format |
 | `output/reports` | Each load you run that wrote to the store. The load keeps its report here as a JSON file named for the loader and the time, such as `code-<time>.json`, where `<time>` is when the load ran. The file has the figures of the lines the load showed, in the form the load shows with `--json`. `cm pipeline collect` keeps its report here the same way, as `collect-<time>.json`. The scans load is the exception and keeps none, and the loads the gate runs put their reports in the gate's evidence file. A command whose page says it writes a CSV file writes the file here |
@@ -52,7 +52,7 @@ The store is one file, `record.db`. It is a SQLite database with one table for a
 
 The store has a format number, the number of the last migration it had. A migration is one numbered change to the store's tables, such as one that gives a record type a later key. The store lists each migration it had in its table `kit_migration`, with the kit version that ran it and when.
 
-A later kit reads a store of an earlier format. Before it changes the store's tables, the kit copies the store into the workspace's `backups` folder. A command adds the tables and columns the store lacks itself. A migration that would change a key the store has waits for `cm workspace upgrade`. Until then a command that writes a record type whose key changes stops and names the upgrade. Those record types are the governance decisions, the gate's flags, and the problem declarations. Commands that write other record types write them as usual. An earlier kit refuses a store of a later format. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md).
+A later kit reads a store of an earlier format. Before it changes the store's tables, the kit copies the store into the workspace's `backups` folder. A command adds the tables and columns the store lacks itself. A migration that would change a key the store has waits for `cm workspace upgrade`. Until then a command that writes a record type whose key changes stops and names the upgrade. Those record types are the governance decisions, the gate's flags, and the problem declarations. Commands that write other record types write them as usual. An earlier kit refuses a store of a later format. See Workspace Upgrade on [Upgrades](../../Maintenance/Upgrades.md).
 
 #### One Store For A Network
 
@@ -68,7 +68,7 @@ The kit lets one command write to the store at a time. A command that starts whi
 
 #### Store Backup
 
-Copy `record.db` to a safe place on a schedule. The loads from the server can be run again, and the sheets can be loaded again. The decisions people recorded with a command are in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository, and so is the checksum taken when a revision was first registered. An acceptance of a finding or a transfer's approval that is lost with the store cannot be loaded again. [Backups](../Maintenance/Backups.md) gives the steps.
+Copy `record.db` to a safe place on a schedule. The loads from the server can be run again, and the sheets can be loaded again. The decisions people recorded with a command are in the store alone, apart from the control day and the accepted commits once the decisions file is in the repository, and so is the checksum taken when a revision was first registered. An acceptance of a finding or a transfer's approval that is lost with the store cannot be loaded again. [Backups](../../Maintenance/Backups.md) gives the steps.
 
 #### Shared Folder
 
@@ -84,7 +84,7 @@ The code load reads the commits on each repository's integration branch and the 
 
 #### Record Update
 
-A report reads the store, so it describes the server as the loads found it when they last ran. Its `As of` line gives the oldest of those runs. To bring the whole record up to date, run the commands in the order of the table. The configuration management lead or an analyst does this before a report, and [Scheduled Checks](../Configuration/Scheduled-Checks.md) has the computer do it.
+A report reads the store, so it describes the server as the loads found it when they last ran. Its `As of` line gives the oldest of those runs. To bring the whole record up to date, run the commands in the order of the table. The configuration management lead or an analyst does this before a report, and [Scheduled Checks](../../Configuration/Scheduled-Checks.md) has the computer do it.
 
 | Command | Reads | Needs |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ cm record load files
 cm pipeline collect
 ```
 
-Each command shows its report. [Reports](../Reference/Reports.md) explains the lines. A workspace without ATC leaves out the collect.
+Each command shows its report. [Reports](../../Reference/Reports.md) explains the lines. A workspace without ATC leaves out the collect.
 
 A load exits 1 when its report names an item for a person to look at, such as a work item deleted on the server or a tag that moved. The record is loaded all the same. A load that exits 2 did not run, and its message says why.
 
@@ -190,7 +190,7 @@ A decision a person records with a command, such as the acceptance of a finding 
 | `cm record manual <docs-folder>` | Writes a copy of the manual with your values beside each command |
 | `cm record types` | Shows the record types with their fields |
 
-The steps are under [Workspaces](../Installation/Workspaces.md), Next Step, [Rehearsals](../Maintenance/Rehearsals.md), Work Item Load, [Upgrades](../Maintenance/Upgrades.md), [People Sync](../Maintenance/People-Sync.md), Model Export, and [Filled Manuals](../Installation/Filled-Manuals.md).
+The steps are under [Workspaces](../../Installation/Workspaces.md), Next Step, [Rehearsals](../../Maintenance/Rehearsals.md), Work Item Load, [Upgrades](../../Maintenance/Upgrades.md), [People Sync](../../Maintenance/People-Sync.md), Model Export, and [Filled Manuals](../../Installation/Filled-Manuals.md).
 
 ### Records
 
@@ -212,7 +212,7 @@ A record type has one owner, which is the module that writes it, and the other m
 | Work item field | The current value of a field the settings file has the work item load read |
 | Load run | One run of a loader |
 
-[Records](../Reference/Records.md) lists the fields and names the owner of each record type. [Exchanges](../Reference/Exchanges.md) says who produces what Record loads and who reads it.
+[Records](../../Reference/Records.md) lists the fields and names the owner of each record type. [Exchanges](../../Reference/Exchanges.md) says who produces what Record loads and who reads it.
 
 ## Work Item Load
 
@@ -220,7 +220,7 @@ Load the project's work items into the store, with the history of their states. 
 
 This section needs the following.
 
-- A personal access token for the server with the scope Work Items (Read). [Tokens](../Installation/Tokens.md) gives the steps.
+- A personal access token for the server with the scope Work Items (Read). [Tokens](../../Installation/Tokens.md) gives the steps.
 
 ### Token
 
@@ -274,7 +274,7 @@ Git Bash:
 cm record load work-items
 ```
 
-The kit shows the load report again, without the dry run line, and writes a copy under `output/reports`. [Reports](../Reference/Reports.md) explains the report's lines. One load serves the branch check, the unit test audit, and the status reports you run in the same session.
+The kit shows the load report again, without the dry run line, and writes a copy under `output/reports`. [Reports](../../Reference/Reports.md) explains the report's lines. One load serves the branch check, the unit test audit, and the status reports you run in the same session.
 
 ### Status
 
@@ -316,20 +316,20 @@ The report's `New` line has `filled` with the count of revisions it filled. Run 
 
 Run the load again. The report's `New` line reads `work_item 0, work_item_state 0, iteration 0`, since the kit writes a fact once. The status shows the same counts as the first time, apart from the `load_run` row, which counts the loads.
 
-The load exits 0 when the `Parents absent from the store` line and the `Absent from the server` line both read `none`. It exits 1 when one of them names a work item, which [Reports](../Reference/Reports.md) explains, and when a line `States the server no longer lists:` names a state.
+The load exits 0 when the `Parents absent from the store` line and the `Absent from the server` line both read `none`. It exits 1 when one of them names a work item, which [Reports](../../Reference/Reports.md) explains, and when a line `States the server no longer lists:` names a state.
 
 ## Next Step
 
-See which steps of the setup and of the work the workspace folder shows done, and which section of this manual to open next. The configuration management lead does this on coming back to a workspace folder, and after each step done for the first time, from the First Use section of [User Guide](../User-Guide.md) to the release pages. The command checks the work in the order Installation, Configuration, and the User Guide give it, which this page calls the walk. It reads the workspace folder and the terminal's environment, and without `--run` it changes no file. [Rehearsals](../Maintenance/Rehearsals.md) covers emptying the folder to start over.
+See which steps of the setup and of the work the workspace folder shows done, and which section of this manual to open next. The configuration management lead does this on coming back to a workspace folder, and after each step done for the first time, from the First Use section of [User Guide](../../User-Guide.md) to the release pages. The command checks the work in the order Installation, Configuration, and the User Guide give it, which this page calls the walk. It reads the workspace folder and the terminal's environment, and without `--run` it changes no file. [Rehearsals](../../Maintenance/Rehearsals.md) covers emptying the folder to start over.
 
 This section needs the following.
 
-- The kit installed, and its environment active in the terminal. See [Kits](../Installation/Kits.md). Without a workspace folder, the command names cm-kit Workspace as the next step.
-- The token set in the terminal, where the next step reads the server. See [Tokens](../Installation/Tokens.md).
+- The kit installed, and its environment active in the terminal. See [Kits](../../Installation/Kits.md). Without a workspace folder, the command names cm-kit Workspace as the next step.
+- The token set in the terminal, where the next step reads the server. See [Tokens](../../Installation/Tokens.md).
 
 ### Workspace Folder
 
-Go to the workspace folder. `<workspace-folder>` is the folder you made under cm-kit Workspace on [Workspaces](../Installation/Workspaces.md).
+Go to the workspace folder. `<workspace-folder>` is the folder you made under cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md).
 
 PowerShell:
 
@@ -361,9 +361,9 @@ cm record resume
 
 The kit shows a table with a row for each step the folder shows done, in the order Installation, Configuration, and the User Guide give them. A step is a page of Installation or Configuration, or a section of a chapter of the User Guide. The `Step` column names it by the page's or the section's heading, such as `Kits` or `Work Item Load`. The `Shown by` column says what in the folder shows it, such as the time of the latest load. A row whose `State` is `findings` is a step whose check found rows for you to act on, such as a commit with no approved change. The walk goes on past it, and the row names the section to read.
 
-Under the table the kit shows these lines for the first step not done. `Next:` has the step's name. `Page:` has the page to open and the section of it, such as `Records, under Work Item Load`, and, where you have made the filled copy of the manual, the page's path in that copy. See [Filled Manuals](../Installation/Filled-Manuals.md). `Run:` has the step's command where the kit has one. A release step's command has the newest tag in place of `<tag>`.
+Under the table the kit shows these lines for the first step not done. `Next:` has the step's name. `Page:` has the page to open and the section of it, such as `Records, under Work Item Load`, and, where you have made the filled copy of the manual, the page's path in that copy. See [Filled Manuals](../../Installation/Filled-Manuals.md). `Run:` has the step's command where the kit has one. A release step's command has the newest tag in place of `<tag>`.
 
-The walk has the release steps of every kind of release. Where the settings file's `release.leave_out` section names steps for the newest tag's type, the walk shows each of them with the state `left out` and `not taken by <type> releases`, and `Next:` names the step after it. Release Kinds on [Releases](Releases.md) says under Order Of Work which steps each kind usually takes, and [Settings File](../Reference/Settings-File.md) gives the section under Release Steps Left Out. Without the section, `Next:` can name a step the release in hand does not take, such as Scans And Promotion for an engineering release.
+The walk has the release steps of every kind of release. Where the settings file's `release.leave_out` section names steps for the newest tag's type, the walk shows each of them with the state `left out` and `not taken by <type> releases`, and `Next:` names the step after it. Release Kinds on [Releases](Releases.md) says under Order Of Work which steps each kind usually takes, and [Settings File](../../Reference/Settings-File.md) gives the section under Release Steps Left Out. Without the section, `Next:` can name a step the release in hand does not take, such as Scans And Promotion for an engineering release.
 
 A row for one of the pipeline engineer's steps reads `build <number>, read from the evidence store`. The build is the newest pull request build whose ATC run the folder collected, which can be a build from work done before you set up the folder.
 
@@ -413,7 +413,7 @@ The command exits 0 when each step it checks is done or left out, and 1 while a 
 
 The line `Not seen from this folder` names steps done on the server or in a build, whose result the folder cannot show, such as the deployment gate. Check those in their own sections.
 
-The line `Other work in the store` comes after the walk. It names the work of [User Guide](../User-Guide.md) that you take up when you need it, such as transfers, each with the count of records the store has for it. Warehouse is named without a count, where the settings file has its section. The next step is always a step of the walk. The table says what each count covers, and `cm record status` gives the count of each record type.
+The line `Other work in the store` comes after the walk. It names the work of [User Guide](../../User-Guide.md) that you take up when you need it, such as transfers, each with the count of records the store has for it. Warehouse is named without a count, where the settings file has its section. The next step is always a step of the walk. The table says what each count covers, and `cm record status` gives the count of each record type.
 
 | Name | Count |
 | --- | --- |
@@ -430,11 +430,11 @@ A folder set up with `--name` and `--network` alone, such as the folder of a net
 
 ## Model Export
 
-Write the kit's own model as files a modeling tool such as Cameo imports. The configuration management lead does this for the modeler, after the kit gains a module or a record type. The files name the capabilities, the modules that serve them, and the record types each module owns. [Overview](../Introduction/Overview.md) describes the modules.
+Write the kit's own model as files a modeling tool such as Cameo imports. The configuration management lead does this for the modeler, after the kit gains a module or a record type. The files name the capabilities, the modules that serve them, and the record types each module owns. [Overview](../../Introduction/Overview.md) describes the modules.
 
 This section needs the following.
 
-- The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Installation/Workspaces.md) says what a terminal you open later needs. This command needs no store. It needs no token where the settings file is a single file. In the app's workspace, it needs a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
+- The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../../Installation/Workspaces.md) says what a terminal you open later needs. This command needs no store. It needs no token where the settings file is a single file. In the app's workspace, it needs a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
 ### Files
 
@@ -500,7 +500,7 @@ Its check of the model gave one warning: the members of the package `Relations` 
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |
 | `record.db is in use by another run` | Another kit command is writing to the store | Wait for it to finish, then run the load again |
 | `States the server no longer lists:` and a type and state, such as `Bug: Triaged` | The project's process dropped or renamed a state the store has a category for. The store keeps the category it had, so earlier revisions in that state keep counting the same way | Ask the project administrator whether the state was renamed. Where the state is gone, leave it as it is |
-| `Settings file <workspace-folder>/settings.toml is not valid TOML` | The settings file has a fault | Correct the line the message names. See Troubleshooting on [Workspaces](../Installation/Workspaces.md). |
+| `Settings file <workspace-folder>/settings.toml is not valid TOML` | The settings file has a fault | Correct the line the message names. See Troubleshooting on [Workspaces](../../Installation/Workspaces.md). |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
-| `Run: cm record create` on cm-kit Workspace | The folder has no store, or the store was made by an earlier version of the kit and lacks a table or a column | Run `cm record create`. See [Upgrades](../Maintenance/Upgrades.md). |
+| `Run: cm record create` on cm-kit Workspace | The folder has no store, or the store was made by an earlier version of the kit and lacks a table or a column | Run `cm record create`. See [Upgrades](../../Maintenance/Upgrades.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |

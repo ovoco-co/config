@@ -4,7 +4,7 @@ Excerpt works out which components of the product a change touched. The configur
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Component Lists
 
@@ -35,24 +35,24 @@ The command also writes the component and interface names to a CSV file. That fi
 | `cm excerpt mark <change-id> <component>` | Marks a component as not affected by a change |
 | `cm excerpt check <tag>` | Says whether each change a release installs has its component list |
 
-The steps are under Excerpt and File To Component Map. [Excerpt Files](../Reference/Excerpt-Files.md) shows the layout of the sheets.
+The steps are under Excerpt and File To Component Map. [Excerpt Files](../../Reference/Excerpt-Files.md) shows the layout of the sheets.
 
 ### Records
 
-Excerpt owns the component map, interface, excerpt mark, and excerpt records, and the report files under `output/reports` whose names start with `excerpt-`. Record owns the commit file and commit scan records, since its loader writes them. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who takes the component list.
+Excerpt owns the component map, interface, excerpt mark, and excerpt records, and the report files under `output/reports` whose names start with `excerpt-`. Record owns the commit file and commit scan records, since its loader writes them. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who takes the component list.
 
 ## File To Component Map
 
-Load the sheet that says which component a file belongs to, and add a line for a file that fits no pattern. The database designer does this when the map is first made, when the product gains a component, and when a component list names an unmapped file. [Excerpt Files](../Reference/Excerpt-Files.md) shows the layout of the sheets.
+Load the sheet that says which component a file belongs to, and add a line for a file that fits no pattern. The database designer does this when the map is first made, when the product gains a component, and when a component list names an unmapped file. [Excerpt Files](../../Reference/Excerpt-Files.md) shows the layout of the sheets.
 
 This section needs the following.
 
-- The kit installed on your computer, with its environment active in your terminal. [Kits](../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The kit installed on your computer, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
 - The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../Installation/Tokens.md).
+- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 - For Components Of A Change, the record loaded. See Excerpt. Those loads need a token.
 - The names of the product's components and interfaces, as the architecture model spells them.
-- A folder for the map sheet and the interfaces sheet. Keep them where you keep your controlled files, with the team's other sheets. See [Backups](../Maintenance/Backups.md). The kit reads a sheet from the path you give it and does not change it.
+- A folder for the map sheet and the interfaces sheet. Keep them where you keep your controlled files, with the team's other sheets. See [Backups](../../Maintenance/Backups.md). The kit reads a sheet from the path you give it and does not change it.
 
 ### Map Rows
 
@@ -66,7 +66,7 @@ src/planner/*,Planner
 
 A pattern is the path of a file, with forward slashes and no leading slash. A `*` stands for any run of characters. The kit takes the first row that fits a file, so put a narrow pattern above a wide one.
 
-Where the project has several repositories, one pattern can fit a folder in each of them. Add a `Repository` column, and give such a row the name of its repository. The row then fits that repository's files alone. Map Sheet on [Excerpt Files](../Reference/Excerpt-Files.md) shows such a sheet.
+Where the project has several repositories, one pattern can fit a folder in each of them. Add a `Repository` column, and give such a row the name of its repository. The row then fits that repository's files alone. Map Sheet on [Excerpt Files](../../Reference/Excerpt-Files.md) shows such a sheet.
 
 The kit has no value that means no component, and a file that fits no row reads as unmapped on each change that touches it. Give the files outside the product a row whose component names what they are, such as `Pipeline And Kit Files`. Those files are the pipeline definitions, the ATC and kit configuration, and the decisions file. The component is then listed on each change that touches them. The team lead marks it as not affected where the change's product work is elsewhere. The systems engineering lead passes it over, since the model has no such component.
 
@@ -307,7 +307,7 @@ cm excerpt mark <change-id> <component> --clear
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../Installation/Kits.md). |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../../Installation/Kits.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `<map-file> has no Pattern column`, or another column | The first row of the sheet lacks that column name | Add the column name |
 | `Skipped: line 4 (no Component)`, or another line and column | That row has an empty cell | Fill in the cell |

@@ -304,7 +304,7 @@ cm record resume
 cmdb resume
 ```
 
-cm-kit shows a table with a row for each step the folder shows done. Under it, `Next:` names the first step not done. `Page:` gives the page and the section to open, with the page's path in the filled copy of the manual. `Run:` gives the step's command where the kit has one. The command exits 0 when each step is done or left out, and 1 while a step is not done or has findings. Next Step on [Records](../User-Guide/Records.md) says what each column and line means.
+cm-kit shows a table with a row for each step the folder shows done. Under it, `Next:` names the first step not done. `Page:` gives the page and the section to open, with the page's path in the filled copy of the manual. `Run:` gives the step's command where the kit has one. The command exits 0 when each step is done or left out, and 1 while a step is not done or has findings. Next Step on [Records](../User-Guide/cm-kit/Records.md) says what each column and line means.
 
 CMDB-kit shows a `Done:` line for each step done, in the order of its manual, such as `Done: cm-kit's manual, CM Database, CM Tables:` and what shows it. Then `Next:` names the page, its section after `under`, and what is missing, such as `Next: Records, Load, under Records Load:`. A step whose page is in this manual starts with `cm-kit's manual`, and a step of CMDB-kit's own manual starts with its chapter. A last line gives the command to run. Where the step is work in Excel or with Codex, that line reads `Walk that section of the manual`. The command exits 1 while a step is left, and 0 once each is done.
 

@@ -1,6 +1,6 @@
 # Limits
 
-The kit's claim is that a build has only approved changes in it. Each check covers some of a build's commits, and a person who relies on a result reads which ones below. Read Rule on [Change Control](../User-Guide/Change-Control.md) and Decisions on [Governance](../User-Guide/Governance.md) first.
+The kit's claim is that a build has only approved changes in it. Each check covers some of a build's commits, and a person who relies on a result reads which ones below. Read Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md) and Decisions on [Governance](../User-Guide/cm-kit/Governance.md) first.
 
 ## Coverage Of Each Check
 
@@ -47,10 +47,10 @@ The `approvers` line and the `board` line match a person by the name the server 
 | The gate judges from the store without loading when it is given `--no-load` | The verdict is as old as the last load |
 | A tag made without `-a` has no name from Git and no time of its own | The kit shows the account that pushed the tag and the time of the commit it marks |
 | The kit records the hashes of the media folder it is given | It does not check that the media was built from the tag |
-| The kit reads a pull request's votes from the server, and the server accepts no vote on a completed pull request | A review made after a pull request is completed is in no record of the kit. The row of the unit test audit stays, and the audit exits 1 on each run. The lead keeps a note of the later review. See Unit Test Audit on [Change Control](../User-Guide/Change-Control.md). |
-| The kit reads a commit's author and its pull request. The server alone keeps the push that brought a commit to the branch | The kit keeps no record of who pushed a commit, and the branch list shows the author. Read the person who pushed on the server. See Branch List on [Change Control](../User-Guide/Change-Control.md). |
+| The kit reads a pull request's votes from the server, and the server accepts no vote on a completed pull request | A review made after a pull request is completed is in no record of the kit. The row of the unit test audit stays, and the audit exits 1 on each run. The lead keeps a note of the later review. See Unit Test Audit on [Change Control](../User-Guide/cm-kit/Change-Control.md). |
+| The kit reads a commit's author and its pull request. The server alone keeps the push that brought a commit to the branch | The kit keeps no record of who pushed a commit, and the branch list shows the author. Read the person who pushed on the server. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md). |
 
-To read what a check recorded, Build Steps on [Change Control](../User-Guide/Change-Control.md) describes the evidence files, [Reports](../Reference/Reports.md) the lists, and [Records](../Reference/Records.md) the tables of the store.
+To read what a check recorded, Build Steps on [Change Control](../User-Guide/cm-kit/Change-Control.md) describes the evidence files, [Reports](../Reference/Reports.md) the lists, and [Records](../Reference/Records.md) the tables of the store.
 
 ## Settings In The Repository
 
@@ -67,5 +67,5 @@ The table gives what the kit as a whole is yet to prove. A page with a step that
 | Item | Page |
 | --- | --- |
 | A SARIF file written by your own scan tools. The kit read one written by another tool | [Release Files](../Reference/Release-Files.md) |
-| Typing into the long text fields of a service request's form in the browser. The test filled them in through the server's interface for programs | Service Request on [Shared Services](../User-Guide/Shared-Services.md) |
-| The import of `model.xmi` and of the CSV files into the modeling tool. The kit checked that the UML file is well formed and that each reference in it leads to an element | Model Export on [Records](../User-Guide/Records.md) |
+| Typing into the long text fields of a service request's form in the browser. The test filled them in through the server's interface for programs | Service Request on [Shared Services](../User-Guide/cm-kit/Shared-Services.md) |
+| The import of `model.xmi` and of the CSV files into the modeling tool. The kit checked that the UML file is well formed and that each reference in it leads to an element | Model Export on [Records](../User-Guide/cm-kit/Records.md) |

@@ -4,7 +4,7 @@ Service keeps the register of the shared services the team runs, such as the wor
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - An account on the work tracking server with permission to create a work item in the project.
 
 ## Service Register
@@ -29,15 +29,15 @@ The register of shared services is a sheet the configuration management lead kee
 | `cm service impact <service>` | Lists the services a change to one service reaches |
 | `cm service requests` | Lists the service requests and changes on the server, with a finding for each that needs a person |
 
-The steps are under Service Register, Service Request, and Service Change. [Service Files](../Reference/Service-Files.md) shows the layout of the sheet.
+The steps are under Service Register, Service Request, and Service Change. [Service Files](../../Reference/Service-Files.md) shows the layout of the sheet.
 
 ### Records
 
-Service owns the service record. Record owns the work item field record, since its work item load writes it. [Records](../Reference/Records.md) lists the fields, and [Settings File](../Reference/Settings-File.md) describes the `service` section. [Exchanges](../Reference/Exchanges.md) says who asks for a service and who approves a change.
+Service owns the service record. Record owns the work item field record, since its work item load writes it. [Records](../../Reference/Records.md) lists the fields, and [Settings File](../../Reference/Settings-File.md) describes the `service` section. [Exchanges](../../Reference/Exchanges.md) says who asks for a service and who approves a change.
 
 ### Sheet
 
-Load the sheet of the shared services the team runs, and see which are near the end of their support. The configuration management lead does this when a service is added, moved, or upgraded, and before the monthly status report. Service Register describes the module, and [Service Files](../Reference/Service-Files.md) shows the sheet's layout.
+Load the sheet of the shared services the team runs, and see which are near the end of their support. The configuration management lead does this when a service is added, moved, or upgraded, and before the monthly status report. Service Register describes the module, and [Service Files](../../Reference/Service-Files.md) shows the sheet's layout.
 
 This section needs the following.
 
@@ -154,12 +154,12 @@ Ask the team that runs a shared service to do work for you, in a way the configu
 This section needs the following.
 
 - The name of the service, as the register spells it. The lead can give you the list from `cm service list`.
-- For the lead's check: the workspace folder, the register loaded, and the `service` section in the settings file. Service Register and [Settings File](../Reference/Settings-File.md) cover them.
+- For the lead's check: the workspace folder, the register loaded, and the `service` section in the settings file. Service Register and [Settings File](../../Reference/Settings-File.md) cover them.
 - For the lead's load of the work items: a personal access token with the scope Work Items (Read) in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names.
 
 ### Request
 
-On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project with no work item type of its own for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`. See Service Section on [Settings File](../Reference/Settings-File.md).
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project with no work item type of its own for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`. See Service Section on [Settings File](../../Reference/Settings-File.md).
 
 Give the request a title that says what you need.
 
@@ -219,7 +219,7 @@ Make a change record for a shared service, see what the change reaches, and conf
 
 This section needs the following.
 
-- The workspace folder, with the register loaded and the `service` section in the settings file. Service Register and [Settings File](../Reference/Settings-File.md) cover them.
+- The workspace folder, with the register loaded and the `service` section in the settings file. Service Register and [Settings File](../../Reference/Settings-File.md) cover them.
 - A personal access token with the scope Work Items (Read) in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the work item load.
 
 ### Affected Services
@@ -242,7 +242,7 @@ The kit shows one row for a service that depends on yours, with its criticality 
 
 ### Change Record
 
-On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, and the change status report would list it. Where that type is Feature, the change status report lists the service change among the product's changes, and a parent does not take it off. A work item type of its own for service changes keeps them off that report. See Rule on [Change Control](Change-Control.md).
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, and the change status report would list it. Where that type is Feature, the change status report lists the service change among the product's changes, and a parent does not take it off. A work item type of its own for service changes keeps them off that report. See Rule on [Change Control](Change-Control.md).
 
 To give the work item its parent, select `Add an existing work item` under Related Work. The Add link form opens with `Parent` as the link type. Type the parent's number in the `Enter ID or search for work items` box, press Enter, and select OK. Related Work then shows the parent under `Parent`.
 
@@ -326,11 +326,11 @@ Unclassified reporting       Medium       Unclassified reporting > Configuration
 
 A request was made as an `Issue` in the project `CM-System`, on the work item form in Chrome on Windows, signed in with the Windows account. The form opened at New Work Item. The title, the tag `Configuration record store`, and the `Description` were filled in, and Save gave the request the number 3851.
 
-![The saved service request 3851, with the tag Configuration record store and its Description](../../src/setup/examples/screenshots/service-request-saved-with-its-service-tag.png)
+![The saved service request 3851, with the tag Configuration record store and its Description](../../../src/setup/examples/screenshots/service-request-saved-with-its-service-tag.png)
 
 A change was made the same way as a `Bug` with the same tag, with what changes in `Repro Steps`. `Add an existing work item` under Related Work gave it the parent 3756, an Epic named `Shared services`. Save gave it the number 3852.
 
-![The saved service change 3852, a Bug with its Repro Steps and the parent Epic 3756 under Related Work](../../src/setup/examples/screenshots/service-change-bug-saved-under-its-epic.png)
+![The saved service change 3852, a Bug with its Repro Steps and the parent Epic 3756 under Related Work](../../../src/setup/examples/screenshots/service-change-bug-saved-under-its-epic.png)
 
 A board member moved the change to `Approved`. After the work item load, the lead listed the requests and the changes.
 
@@ -361,9 +361,9 @@ The list also had each of the project's own Bugs with a tag, such as `demo`, as 
 | `Unknown dependencies: Wiki needs Mail` | A row depends on a service with no row of its own | Add a row for that service, or correct the spelling |
 | Rows of work items that are no service work, each `unknown service` | The settings file names a request or change type the team also uses for other work, such as `Bug`, and those work items have a value in the service field, such as a tag | Name a type the team keeps for service work alone, or a field that service work alone fills |
 | `No services load has run; run cm service register <file>` | The register has not been loaded | Load the sheet |
-| `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section. See [Settings File](../Reference/Settings-File.md). |
+| `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section. See [Settings File](../../Reference/Settings-File.md). |
 | `No work-items load has run; run cm record load work-items` | The work item load has not run | Run the load |
 | `Service <service> is not in the register` | The name is misspelled, or the service has no row in the register | Check the name with `cm service list` |
 | The change's row shows no `Decided by` after approval | The work items were loaded before the approval | Run the work item load again |
-| The server refuses the board member's move with `The field 'State' contains the value 'Approved' that is not in the list of supported values` | A process rule limits the move into the approved state to a group the member is outside, such as the product owners'. See Approved State on [Server Requirements](../Reference/Server-Requirements.md). | Have the project administrator add the board's members to the group, or give service changes a work item type of their own with no such rule. See Troubleshooting on [Server Project](../Configuration/Server-Project.md). Until then, the board member writes the decision as a comment, and the product owner makes the move. The change then reads `approved outside the board`. See Changes Check. |
+| The server refuses the board member's move with `The field 'State' contains the value 'Approved' that is not in the list of supported values` | A process rule limits the move into the approved state to a group the member is outside, such as the product owners'. See Approved State on [Server Requirements](../../Reference/Server-Requirements.md). | Have the project administrator add the board's members to the group, or give service changes a work item type of their own with no such rule. See Troubleshooting on [Server Project](../../Configuration/Server-Project.md). Until then, the board member writes the decision as a comment, and the product owner makes the move. The change then reads `approved outside the board`. See Changes Check. |
 | The server answers 400 for the work item load, naming a field | The `change_field` or `service_field` line names a field the server lacks | Correct the reference name of the field |

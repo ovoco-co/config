@@ -119,6 +119,7 @@ class Folder:
 INSTALLATION = "Installation"
 CONFIGURATION = "Configuration"
 USER_GUIDE = "User-Guide"
+CHAPTERS = "cm-kit"
 
 Check = Callable[[Folder], State]
 Applies = Callable[[Folder], bool]
@@ -164,8 +165,9 @@ class Step:
 
     @property
     def file(self) -> str:
-        """Return the page's file in its part's folder of the manual."""
-        return self.page.replace(" ", "-") + ".md"
+        """Return the page file in its part folder, where a User Guide chapter is in cm-kit's."""
+        name = self.page.replace(" ", "-") + ".md"
+        return f"{CHAPTERS}/{name}" if self.section == USER_GUIDE else name
 
 
 def _run(command: str, kind: str = KIT, argv: list[str] | None = None) -> State:

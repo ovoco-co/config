@@ -219,7 +219,7 @@ Run the build under Tables Built to put each right. It drops the replaced indexe
 
 #### Earlier Dimensions
 
-A warehouse built before CMDB-kit moved to the UAF model lacks dimensions the plan adds, such as `dim_system` and `dim_information`, and columns the plan adds to `dim_site`, `dim_site_system`, and `dim_product_version`. It also has each earlier dimension, such as `dim_product`, which the check lists as a table the plan does not state. Run the build under Tables Built, then load the dimensions. See Warehouse on [Reports](../User-Guide/Reports.md). The earlier dimensions stay, and no load writes to them again. [Warehouse Tables](../Reference/Warehouse-Tables.md) names the dimension that takes each one's place.
+A warehouse built before CMDB-kit moved to the UAF model lacks dimensions the plan adds, such as `dim_system` and `dim_information`, and columns the plan adds to `dim_site`, `dim_site_system`, and `dim_product_version`. It also has each earlier dimension, such as `dim_product`, which the check lists as a table the plan does not state. Run the build under Tables Built, then load the dimensions. See Warehouse on [Reports](../User-Guide/cm-kit/Reports.md). The earlier dimensions stay, and no load writes to them again. [Warehouse Tables](../Reference/Warehouse-Tables.md) names the dimension that takes each one's place.
 
 ## Later Changes
 

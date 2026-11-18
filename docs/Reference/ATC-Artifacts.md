@@ -1,6 +1,6 @@
 # ATC Artifacts
 
-A developer writes files of several types for ATC, and each has a section below with a whole example and a way to check it by hand. ATC calls an item it traces an artifact. A requirement, a test case, and a trace comment in the code are artifacts. ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) gives the steps for one change, and [Trace Comments](Trace-Comments.md) covers the comment that ties code to a requirement.
+A developer writes files of several types for ATC, and each has a section below with a whole example and a way to check it by hand. ATC calls an item it traces an artifact. A requirement, a test case, and a trace comment in the code are artifacts. ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) gives the steps for one change, and [Trace Comments](Trace-Comments.md) covers the comment that ties code to a requirement.
 
 ## File Types
 
@@ -529,7 +529,7 @@ ATC's documents name the lines for test environments, software configurations, a
 
 ATC reads the `.tpw.json` files and no test source for this form, so the test source needs no annotations. Keep the test source where the other procedures' paths point, and write its path after `globalScriptFileSourcePath`.
 
-A repository can have procedure files and no test project. ATC accepts a path to a file that is not there, so you can write the procedure before the test. ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) says under ATC Files For A Change on ATC Files what to tell the reviewer then. Your own build runs the tests, and this manual has no command that runs them.
+A repository can have procedure files and no test project. ATC accepts a path to a file that is not there, so you can write the procedure before the test. ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) says under ATC Files For A Change on ATC Files what to tell the reviewer then. Your own build runs the tests, and this manual has no command that runs them.
 
 The check of the type shows a line such as `Extracted 1 test procedures from 1 .tpw.json files`, which counts the procedures and the files ATC read.
 
@@ -639,6 +639,6 @@ CRITICAL: One or more plugins had validation failures that were not skipped. Exi
 
 Go by the `ERROR` lines and the exit code. ATC shows `All requirements were validated successfully!` once for each entry under `adaption`, `requirements` in `atc_config.yaml`. So a good run of a repository with two such entries has the line twice, and a run with an `ERROR` line can still have it once, for the entry whose files are right.
 
-Near the top of its output ATC shows a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md).
+Near the top of its output ATC shows a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md).
 
-The command checks one type alone. It accepts a test case that names a requirement no file has, a test procedure that names a test case no file has, and a trace comment that names a requirement no file has. ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) shows the check that finds those, under Check. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) lists each message with its fix.
+The command checks one type alone. It accepts a test case that names a requirement no file has, a test procedure that names a test case no file has, and a trace comment that names a requirement no file has. ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) shows the check that finds those, under Check. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) lists each message with its fix.

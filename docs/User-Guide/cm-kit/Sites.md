@@ -4,7 +4,7 @@ Install records what each site system should run and what the install reports sa
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Site Records
 
@@ -32,15 +32,15 @@ The kit knows an install by its site, system, date, and release. To correct anot
 | `cm install list` | Lists the installs, newest first |
 | `cm install compare` | Lists the site systems whose latest install differs from what they should run |
 
-The steps are under Expected Installs and Site Comparison. [Install Files](../Reference/Install-Files.md) shows the layout of the sheet and the table.
+The steps are under Expected Installs and Site Comparison. [Install Files](../../Reference/Install-Files.md) shows the layout of the sheet and the table.
 
 ### Records
 
-Install owns the site expected record and the install record. It also owns the report files under `output/reports` whose names start with `install-compare-`. [Records](../Reference/Records.md) lists the fields. [Exchanges](../Reference/Exchanges.md) says who reports an install and who takes the comparison.
+Install owns the site expected record and the install record. It also owns the report files under `output/reports` whose names start with `install-compare-`. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who reports an install and who takes the comparison.
 
 ## Expected Installs
 
-Load the sheet that says which release and updates each site system should run. The configuration management lead does this when a release or an update is assigned to a site, and when a site system is added or retired. Site Records describes the module, and [Install Files](../Reference/Install-Files.md) shows the sheet's layout.
+Load the sheet that says which release and updates each site system should run. The configuration management lead does this when a release or an update is assigned to a site, and when a site system is added or retired. Site Records describes the module, and [Install Files](../../Reference/Install-Files.md) shows the sheet's layout.
 
 This section needs the following.
 
@@ -105,12 +105,12 @@ The sheet is the whole record of what the sites should run. A site system you le
 
 ## Site Comparison
 
-Load the installs the field service representatives reported, then list the site systems that differ from what they should run. The configuration management lead does this when the monthly install reports arrive. Site Records describes the module, and [Install Files](../Reference/Install-Files.md) shows the table's layout.
+Load the installs the field service representatives reported, then list the site systems that differ from what they should run. The configuration management lead does this when the monthly install reports arrive. Site Records describes the module, and [Install Files](../../Reference/Install-Files.md) shows the table's layout.
 
 This section needs the following.
 
 - The sheet of what the sites should run, loaded. Expected Installs covers it.
-- The install table from the field service representatives' reports, saved as a CSV file. [Install Files](../Reference/Install-Files.md) gives its column names under Install Table, and says what goes in each. The `Case` column, for the service case or work order of an install, can be left out.
+- The install table from the field service representatives' reports, saved as a CSV file. [Install Files](../../Reference/Install-Files.md) gives its column names under Install Table, and says what goes in each. The `Case` column, for the service case or work order of an install, can be left out.
 
 ### Dry Run
 

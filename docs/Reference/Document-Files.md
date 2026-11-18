@@ -76,7 +76,7 @@ A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing 
 
 ## CDRL Sheet
 
-`cm document cdrls` reads this sheet. CMDB-kit's exchange writes it from the CDRL records, as `cdrls.csv`. The data manager loads it. See Deliverables on [Documents](../User-Guide/Documents.md). It has one row for a CDRL. It lists the CDRLs of each contract, whether the contract is open or closed.
+`cm document cdrls` reads this sheet. CMDB-kit's exchange writes it from the CDRL records, as `cdrls.csv`. The data manager loads it. See Deliverables on [Documents](../User-Guide/cm-kit/Documents.md). It has one row for a CDRL. It lists the CDRLs of each contract, whether the contract is open or closed.
 
 ```text
 CDRL,Title,DID,Contract,Delivery Order,Direction,CLIN,Charge Code,DID Revision

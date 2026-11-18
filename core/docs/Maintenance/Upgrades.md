@@ -352,7 +352,7 @@ The first command builds the later version's environment, `envs\cm-kit-<kit-vers
 
 The upgrade waits for the commands running in the workspace to finish. It shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-192757`. Then it shows each migration it ran, each table and column it added, and the store's format. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before. Keep the backup folder's name with your records until the next backup. Earlier Kit puts it back.
 
-The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts. See Store Format on [Records](../User-Guide/Records.md) and Workspace Pin on [Workspaces](../Installation/Workspaces.md).
+The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts. See Store Format on [Records](../User-Guide/cm-kit/Records.md) and Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 ## CM Tables
 
@@ -549,7 +549,7 @@ Run `cm settings check` again. It shows no row with `Earlier tag`.
 
 ## Bravo
 
-Move the wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, `cm-kit-core-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
+Move the wheels and each kit's manual to Bravo as a transfer, with a folder of files that has `cm-wheels`, `cmdb-wheels`, `atc-wheels`, `cm-kit-docs`, `cm-kit-core-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
 
 Where the additions changed, do ATC Pipeline for Bravo's repositories first. In Later Additions, type the `atc-wheels` folder of the arrival folder in place of `<additions-clone>\dist`. Then copy the wheel folders into place. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). Copy the contents of each manual folder into the folder it came from on Alpha.
 

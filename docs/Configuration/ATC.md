@@ -15,7 +15,7 @@ Each repository that runs ATC has its own `atc_config.yaml`, its own ATC pipelin
 
 ## Commit Check Tools
 
-`atc-lab` takes the same arguments as `atc`. It makes its own checks first, then starts ATC. It stops before ATC starts when the installed ATC is not your build, when Git is not on the path, when the pipeline id is not a whole number, when a test procedure has a tag with no value, or when a report filter does not parse. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) has its messages.
+`atc-lab` takes the same arguments as `atc`. It makes its own checks first, then starts ATC. It stops before ATC starts when the installed ATC is not your build, when Git is not on the path, when the pipeline id is not a whole number, when a test procedure has a tag with no value, or when a report filter does not parse. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) has its messages.
 
 A plugin is ATC's word for a part of ATC that reads one format of file or writes one report. The repository's `atc_config.yaml` lists the plugins the repository uses, and ATC's messages name them, as in `no plugins configured`.
 
@@ -168,7 +168,7 @@ generic:
           unallocated_id_regex: "<unallocated-id-pattern>"
 ```
 
-Bring the change in by a pull request as above. The requirements developer then runs the converter for each export. See Requirement Files on [Change Requests](../User-Guide/Change-Requests.md). The requirement tracing is on Bravo, and the way the requirement files reach Bravo's repository is the configuration management lead's to name.
+Bring the change in by a pull request as above. The requirements developer then runs the converter for each export. See Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md). The requirement tracing is on Bravo, and the way the requirement files reach Bravo's repository is the configuration management lead's to name.
 
 ## First Run
 
@@ -484,7 +484,7 @@ In Windows PowerShell use `Add-Content -Encoding UTF8` and not `>>` or `Out-File
 
 ### Trace Report Lines
 
-Where you mean to produce the trace reports of a release, set their lines of the `atc` section before the first collect. The collect reads the `sources_folders` line and the `atc.specifications` section when it loads a run's evidence, and the work item load reads the `requirement_field` line. [Trace Reports](../User-Guide/Trace-Reports.md) says what each line is and how to find its value. Do those steps, then come back here.
+Where you mean to produce the trace reports of a release, set their lines of the `atc` section before the first collect. The collect reads the `sources_folders` line and the `atc.specifications` section when it loads a run's evidence, and the work item load reads the `requirement_field` line. [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md) says what each line is and how to find its value. Do those steps, then come back here.
 
 A collect reads a run's evidence once. Where you add or change those lines after a collect, run `cm pipeline collect --reload`, which reads the evidence of each stored run again with the lines as they stand. Without the trace reports, the `evidence_store` line is enough. Where the pipeline engineer has not yet told you the agents' checkout folders for the `sources_folders` line, collect anyway, and run the reload once the line is in.
 
@@ -510,7 +510,7 @@ cm pipeline collect
 cm pipeline runs --verify
 ```
 
-The dry run's first line reads `Collect ATC runs` and the time, its second `Dry run: nothing written`, and its `New` line counts the runs a collect would write. The collect shows the same without the dry run line, with a block that starts `Evidence of` for each run whose evidence it loaded, and keeps its report in `output/reports`, in a file named `collect-` and the time. `runs --verify` shows one row for a run, newest first, with `intact` in the `Evidence` column. The lead collects again after later builds. See ATC Runs on [Change Control](../User-Guide/Change-Control.md).
+The dry run's first line reads `Collect ATC runs` and the time, its second `Dry run: nothing written`, and its `New` line counts the runs a collect would write. The collect shows the same without the dry run line, with a block that starts `Evidence of` for each run whose evidence it loaded, and keeps its report in `output/reports`, in a file named `collect-` and the time. `runs --verify` shows one row for a run, newest first, with `intact` in the `Evidence` column. The lead collects again after later builds. See ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 ## Developer Computers
 
@@ -521,11 +521,11 @@ The check goes into a clone of the repository you work in, the one with `atc_con
 A developer needs these.
 
 - Git on your computer, and a clone of the repository with an `atc_config.yaml` file at its top. `<clone-folder>` is the clone's folder. The clone is your own, in a folder of its own, since the setup writes the commit hook into the clone and your checkout changes its branch. Use no clone the kit reads, such as the one the settings file's `clone` line names. [Computer](../Installation/Computer.md) installs Python and Git and makes the clone.
-- The branch your work goes on, checked out. Developer Work on [Development](../User-Guide/Development.md) says under Branch Checkout how you learn its name, and gives the commands.
+- The branch your work goes on, checked out. Developer Work on [Development](../User-Guide/cm-kit/Development.md) says under Branch Checkout how you learn its name, and gives the commands.
 - A terminal at the top of the clone.
 - The wheel folder on your computer or on a drive it reaches, made for your computer's system and Python version. `<atc-wheel-folder>` is that folder. The pipeline engineer makes it and gives you the path, or you make it yourself. See [Kits](../Installation/Kits.md), under ATC Wheel Folder.
 
-ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) is the page for the work itself. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) lists the messages.
+ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) is the page for the work itself. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) lists the messages.
 
 The install itself is the one [Kits](../Installation/Kits.md) gives under ATC. The steps below add what a developer needs beside it.
 
@@ -733,7 +733,7 @@ The definition declares these variables. Change one in the file.
 | `atcOutput` | Each form | The folder the `output_directory` line of the configuration names, `atc_output` |
 | `fetchLfs` | Each form | `true` to fetch the files kept with Git Large File Storage |
 | `atcVenv` | Each form | The folder on the agent the build installs ATC into |
-| `changeRequestExport` | Each form | Leave it empty while the repository has no export folder, and the step that reads it then reads `skipped`. Once the requirements developer has put the folder in the repository, which is `requirements/cr-exports`, set the variable to that folder, and each build runs the conversion. See Requirement Files on [Change Requests](../User-Guide/Change-Requests.md). |
+| `changeRequestExport` | Each form | Leave it empty while the repository has no export folder, and the step that reads it then reads `skipped`. Once the requirements developer has put the folder in the repository, which is `requirements/cr-exports`, set the variable to that folder, and each build runs the conversion. See Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md). |
 | `PYTHONPATH` | Each form | The checkout folder, so ATC finds a plugin the repository keeps of its own |
 | `PYTHONUTF8` | Windows form | `1`, so ATC writes the check mark of its summary to the build's log |
 | `CM_WORKSPACE` | Each form | The kit's workspace folder |
@@ -833,7 +833,7 @@ Git Bash:
 
 The `artifact` line then compares each file of the artifact with the checksum the run recorded, in place of `not checked`. The check finds a file changed by accident, a damaged file, and a copy that stopped part way. The permissions on the store's root are what guard against a change made on purpose.
 
-ATC Runs on [Change Control](../User-Guide/Change-Control.md) lists the store script's exit codes and its messages.
+ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) lists the store script's exit codes and its messages.
 
 ## Log Of A Good Build
 
@@ -861,7 +861,7 @@ The file `.pre-commit-config.yaml` is a file of the repository. Once a developer
 
 Each entry is one check. Its `entry` line is the command the check runs, which is `atc-lab adapt` for one type of file. ATC's word for reading one type of file and checking it is adapt. `language: system` makes `pre-commit` run the `atc-lab` on your computer, so it downloads no package. `always_run: true` and `pass_filenames: false` make each check read the whole repository on each commit, because ATC checks a file against the others. `pre-commit run --all-files` reads the files as they are in your folder.
 
-The checks run with no `PYTHONPATH` set, also in a repository whose `atc_config.yaml` names report plugins of its own, since `adapt` loads no report plugin. The `validate` and `post_build` commands need the variable. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md).
+The checks run with no `PYTHONPATH` set, also in a repository whose `atc_config.yaml` names report plugins of its own, since `adapt` loads no report plugin. The `validate` and `post_build` commands need the variable. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md).
 
 The `id` and the `name` are yours to word. The `id` is the name you give `pre-commit run` to run one check, and the `name` is the text at the start of the check's line. The text after `--artifact_type` is ATC's name for the type, which [ATC Artifacts](../Reference/ATC-Artifacts.md) lists under File Types with what each type is.
 
@@ -992,7 +992,7 @@ Environment variable ADO_PAT is not set
 
 With `ADO_PAT` in place of `CM_TOKEN` in each `env` block, build 2181 passed. Its link step showed `Pull request 1536 is linked to 3873 already`, since the pull request was opened with the Feature linked, and `validate` showed `Issues to address: 0`. The pull request was completed, and the policy check then read the `Gate step` row `present`. Once the earlier requirement was deleted, the check showed the ATC build alone and exited 0.
 
-The first build of the integration branch after the merge, 2183, stopped at the gate. The two commits of the repository's import had no approved change, and the project records no control change for the repository yet. See Control Change on [Governance](../User-Guide/Governance.md).
+The first build of the integration branch after the merge, 2183, stopped at the gate. The two commits of the repository's import had no approved change, and the project records no control change for the repository yet. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md).
 
 The workspace's settings file had an `[atc]` line with `evidence_store` and `requirements` under it already, so Settings File added no line. `cat settings.toml` and `Get-Content settings.toml` each showed the section.
 
@@ -1085,7 +1085,7 @@ git restore --staged --worktree <requirement-file>
 | `Configuration file not found:` and a path | The terminal is in another folder than the top of the clone | Run from the top of the clone |
 | `unrecognized plugin_id` and a name that starts with `lab.` | The additions are missing from ATC's environment | Install them. See [Kits](../Installation/Kits.md). |
 | `did not extract any artifacts. Skipping it` for a folder that has files | The folder in `directory_paths` is mistyped, or the terminal is below the top of the clone | Correct the folder, and run from the top |
-| `is less than the configured threshold`, then `One or more quality gates failed their checks` | A quality gate failed | Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) says what each gate asks for |
+| `is less than the configured threshold`, then `One or more quality gates failed their checks` | A quality gate failed | Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) says what each gate asks for |
 | `FAIL: the pipeline variable atcWheels does not name a folder on this agent` | The pipeline has no `atcWheels` variable, or the path is wrong | Set the variable on the pipeline |
 | `No matching distribution found for` and a package's name, in `Install ATC and the additions package` | A wheel is missing from ATC's wheel folder on the agent | Copy the whole folder to the agent again |
 | `No matching distribution found for python-tds`, in `Install the kit from the wheel folder` | cm-kit's wheel folder on the agent lacks the wheel of `python-tds` | Download it into that folder. See [Kits](../Installation/Kits.md). |
@@ -1100,14 +1100,14 @@ git restore --staged --worktree <requirement-file>
 | `git is not installed or not on the path` | ATC reads the commit with Git | Install Git, or open a terminal that finds it |
 | `The pipeline ID 'abc' is not a whole number` | The value after `-p` is no whole number | Type `-p 1` for a run by hand |
 | `the filter` and an expression, then `does not parse` | ATC cannot read a report's `applied_filter` | Write the filter. See Reports on [ATC Configuration](../Reference/ATC-Configuration.md). |
-| A message from `atc-lab` about a file, before ATC starts, such as a test procedure named apart from its test method | The repository has ATC files already, and one of them breaks a rule the additions check | A developer puts the file right. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md). The first build passes once the files are right |
+| A message from `atc-lab` about a file, before ATC starts, such as a test procedure named apart from its test method | The repository has ATC files already, and one of them breaks a rule the additions check | A developer puts the file right. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md). The first build passes once the files are right |
 | `FAIL: git is not on PATH` | The agent's account finds no Git | Install Git for the account the agent runs as |
 | `has no atc-` and a wheel's name, in the step `Install ATC and the additions package` | The wheel folder lacks the build of ATC the additions name in `lab/ATC_BUILD` | Copy your build's wheel into the folder. See Put The New Build On The Agent. |
 | `The policy configuration route is absent on this server, HTTP 404` | The server does not answer the request for branch policies | Tell the people who keep the server. The build fails until the server answers |
 | `The run address is already occupied:` and an address | The evidence store has a run of this build already | Leave the stored run as it is. A build has an identifier of its own, so look for a run that was copied into the store by hand under this build's address |
 | `The set states an identifier ATC invents when no pipeline supplies one` | An ATC command ran without `--build_id` or `--pipeline_id` | Restore the options in the definition from the copy the additions install |
 | `Issues to address:` with a count above 0 | The configuration has an issue | Run `validate` on your own computer. See ATC Configuration. |
-| `One or more quality gates failed their checks` | A quality gate failed | The developer fixes the finding. Refused Commit Or Failed Run on [ATC Files](../User-Guide/ATC-Files.md) says how |
+| `One or more quality gates failed their checks` | A quality gate failed | The developer fixes the finding. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) says how |
 | `is not on <integration-branch> in the store` at the gate's step, in a build you queued by hand | The build is on another branch than the integration branch and belongs to no pull request. Its ATC run is stored all the same, and the step that keeps the gate's evidence is skipped, since the gate wrote none | Queue the build on the integration branch |
 | A message of the kit's install, link, or gate step | The kit's wheel is missing from `<wheel-folder>`, `settings.toml` is missing from the top of the repository, or the token in `cm-token` is refused | [Pipelines](Pipelines.md) lists these messages |
 | A message of the install, from `pip` or `py` | The install did not finish | [Kits](../Installation/Kits.md) lists its messages under Troubleshooting |

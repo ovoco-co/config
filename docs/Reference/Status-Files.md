@@ -1,6 +1,6 @@
 # Status Files
 
-`cm record load objectives` reads the objectives sheet, in the layout below. Increment Reports on [Metrics](../User-Guide/Metrics.md) gives the steps.
+`cm record load objectives` reads the objectives sheet, in the layout below. Increment Reports on [Metrics](../User-Guide/cm-kit/Metrics.md) gives the steps.
 
 ## Objectives Sheet
 

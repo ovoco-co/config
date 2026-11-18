@@ -34,7 +34,7 @@ The command shows the count of pages and blocks it filled. Open the filled page,
 
 ## Change Request
 
-The customer's export arrives in the export folder, one document for each change request. `cm intake convert` records each change request in the store's `change_request` table. `cm intake create` makes a Feature and a branch on the server for each one. `cm intake list` shows each change request beside its Feature. Change Request Export on [Change Requests](../User-Guide/Change-Requests.md) gives the steps.
+The customer's export arrives in the export folder, one document for each change request. `cm intake convert` records each change request in the store's `change_request` table. `cm intake create` makes a Feature and a branch on the server for each one. `cm intake list` shows each change request beside its Feature. Change Request Export on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) gives the steps.
 
 PowerShell:
 
@@ -56,7 +56,7 @@ cm intake list
 
 ## Requirement Files
 
-The requirements developer copies the export into the clone's `requirements\cr-exports` folder, and ATC's converter writes the requirement file of each change request. The completed files go in the requirements folders that `atc_config.yaml` names, and reach the integration branch by a pull request. The store has them once a build's ATC run is collected. Requirement Files on [Change Requests](../User-Guide/Change-Requests.md) gives the steps.
+The requirements developer copies the export into the clone's `requirements\cr-exports` folder, and ATC's converter writes the requirement file of each change request. The completed files go in the requirements folders that `atc_config.yaml` names, and reach the integration branch by a pull request. The store has them once a build's ATC run is collected. Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) gives the steps.
 
 PowerShell:
 
@@ -96,7 +96,7 @@ cm change list
 
 ## ATC Run
 
-Each build stores ATC's run in a folder of its own under the evidence store, named for the build. The `run.json` file in that folder is the run's record. `cm pipeline collect` reads the runs the store lacks into its ATC tables, and `cm pipeline runs --verify` checks each stored run's files. ATC Runs on [Change Control](../User-Guide/Change-Control.md) gives the steps.
+Each build stores ATC's run in a folder of its own under the evidence store, named for the build. The `run.json` file in that folder is the run's record. `cm pipeline collect` reads the runs the store lacks into its ATC tables, and `cm pipeline runs --verify` checks each stored run's files. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) gives the steps.
 
 PowerShell:
 
@@ -116,7 +116,7 @@ cm pipeline runs --verify
 
 ## Release
 
-The build engineer tags the release on the integration branch, and the tag load reads it. The release commands write their reports to `output\reports` and their evidence to `output\evidence` in the workspace folder. The media folder has the release's files, and the release values sheet has the values of its Software Version Description. `<tag>` is the release's tag. Release Audit on [Releases](../User-Guide/Releases.md), Software Version Description on [Release Delivery](../User-Guide/Release-Delivery.md), and Software Bill Of Materials on [Release Delivery](../User-Guide/Release-Delivery.md) give the steps.
+The build engineer tags the release on the integration branch, and the tag load reads it. The release commands write their reports to `output\reports` and their evidence to `output\evidence` in the workspace folder. The media folder has the release's files, and the release values sheet has the values of its Software Version Description. `<tag>` is the release's tag. Release Audit on [Releases](../User-Guide/cm-kit/Releases.md), Software Version Description on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md), and Software Bill Of Materials on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md) give the steps.
 
 PowerShell:
 
@@ -164,7 +164,7 @@ cmdb records load
 
 ## Warehouse
 
-`cm record export` writes the records the warehouse reads into the records folder. `cm warehouse dimensions` brings the dimensions to the `cm` tables, and `cm warehouse facts` loads the facts from the export. Warehouse on [Reports](../User-Guide/Reports.md) and Warehouse on [Reports](../User-Guide/Reports.md) give the steps.
+`cm record export` writes the records the warehouse reads into the records folder. `cm warehouse dimensions` brings the dimensions to the `cm` tables, and `cm warehouse facts` loads the facts from the export. Warehouse on [Reports](../User-Guide/cm-kit/Reports.md) and Warehouse on [Reports](../User-Guide/cm-kit/Reports.md) give the steps.
 
 PowerShell:
 

@@ -12,7 +12,7 @@ The installed kit has the model, with its map, `move-map.json`, in `<cmdb-env>\s
 
 ## Backup
 
-Copy CMDB-kit's whole workspace to a folder outside it, such as one named for today, and back up the CM database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](../Maintenance/Backups.md).
+Copy CMDB-kit's whole workspace to a folder outside it, such as one named for today, and back up the CM database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](Backups.md).
 
 PowerShell:
 

@@ -52,7 +52,7 @@ The kit reads the pipeline's name from the build validation policy. It reads the
 
 ### Your Work
 
-You record the customer's change requests in the kit and make a Feature and a feature branch for each one. Change Request Export on [Change Requests](../User-Guide/Change-Requests.md) has the steps. You also have ATC write a requirement file for each change request in the repository, and complete the files. Requirement Files on [Change Requests](../User-Guide/Change-Requests.md) has those steps.
+You record the customer's change requests in the kit and make a Feature and a feature branch for each one. Change Request Export on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) has the steps. You also have ATC write a requirement file for each change request in the repository, and complete the files. Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) has those steps.
 
 Before you complete the requirement files, ask the responsible engineers about safety and security. See Responsible Engineer below.
 
@@ -63,7 +63,7 @@ Where the project's change requests are on the server already as work items of a
 - The export, which you take from the customer's tracker, or which the customer sends you.
 - The project's workspace folder, from the configuration management lead, so you can add the `intake` sections to its settings file. The lead also gives you the names of the responsible engineers.
 - The reference name of each Feature field those sections name, from the project administrator.
-- The parents report's table of requirements that lack a parent paragraph, from the lead, for a release. See Requirements Lacking A Parent on [Trace Reports](../User-Guide/Trace-Reports.md).
+- The parents report's table of requirements that lack a parent paragraph, from the lead, for a release. See Requirements Lacking A Parent on [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md).
 
 ### Handed On
 
@@ -101,12 +101,12 @@ Before you approve a change, read whether its requirements bear on safety and on
 
 Open the file on the server's Files page with the branch the requirements developer named selected, or under the Files tab of the pull request the Feature links. The pull request's description names the engineers who answered. Where it says instead that the answer is the requirements developer's own reading, ask the engineers before you approve. Where their answer differs from the file's, have the requirements developer correct the file, with the rationale line a `Yes` needs, and read it again before you approve.
 
-A Feature for a database change has no requirement file of its own. Read its description, which gives the items Database Change on [Development](../User-Guide/Development.md) lists. Then read the safety and security lines of the requirement file of the change the database change serves, which the Feature links under Related.
+A Feature for a database change has no requirement file of its own. Read its description, which gives the items Database Change on [Development](../User-Guide/cm-kit/Development.md) lists. Then read the safety and security lines of the requirement file of the change the database change serves, which the Feature links under Related.
 
 ### Handed To You
 
 - A Feature to approve. The server tells you of no Feature, so people send you the ids. The requirements developer sends the ids of Features made from change requests. A developer sends the id of a Feature for a database change. The pipeline engineer sends the id of the Feature for the pipeline setup. See [Pipelines](../Configuration/Pipelines.md) and [ATC](../Configuration/ATC.md).
-- A stopped build's `unapproved` or `bypassed` row, from the build engineer. See Stopped Builds on [Change Control](../User-Guide/Change-Control.md).
+- A stopped build's `unapproved` or `bypassed` row, from the build engineer. See Stopped Builds on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 A Feature made from a change request has the request's number, its title, and the fields copied from the export, and no description. The request's text is in the requirement file, which the requirements developer names to you with its branch. A setup Feature has no requirement file. Its description says what its pull request brings, and you approve it on the description and the pull request's files.
 
@@ -114,7 +114,7 @@ A Feature made from a change request has the request's number, its title, and th
 
 Where you will not approve a change whose work is merged, the commit goes to the chief engineer, who has the work reverted and accepts the commit. Where the settings file lists the people who may approve, your name on its `approvers` line is spelled as the server shows it in the work item's History tab.
 
-The pull request that brings the requirement files to the integration branch completes after you approve the Feature it links. The person who completes it keeps that order. The server's branch policies read the pull request's link and its build, not the Feature's state. The configuration management lead can send you the approved changes report, which lists the changes in the approved state. Requirement Files on ATC Runs on [Change Control](../User-Guide/Change-Control.md) says where the file is, and Product Owner on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
+The pull request that brings the requirement files to the integration branch completes after you approve the Feature it links. The person who completes it keeps that order. The server's branch policies read the pull request's link and its build, not the Feature's state. The configuration management lead can send you the approved changes report, which lists the changes in the approved state. Requirement Files on ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says where the file is, and Product Owner on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
 
 ## Responsible Engineer
 
@@ -124,7 +124,7 @@ You decide whether a requirement bears on safety and on security.
 
 ### Handed To You
 
-Each change request the requirements developer is about to turn into a requirement file, with the export document's text. It comes before the developer starts Requirement Files on [Change Requests](../User-Guide/Change-Requests.md). The configuration management lead gives the requirements developer your name.
+Each change request the requirements developer is about to turn into a requirement file, with the export document's text. It comes before the developer starts Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md). The configuration management lead gives the requirements developer your name.
 
 ### Handed On
 
@@ -138,7 +138,7 @@ The kit reads no line of yours. ATC refuses a requirement file whose safety or s
 
 ### Your Work
 
-You run no kit command. Developer Work on [Development](../User-Guide/Development.md) follows your work from the change that asks for it to the build of the integration branch. Branch And Pull Request on [Development](../User-Guide/Development.md) and ATC Files For A Change on [ATC Files](../User-Guide/ATC-Files.md) have the steps.
+You run no kit command. Developer Work on [Development](../User-Guide/cm-kit/Development.md) follows your work from the change that asks for it to the build of the integration branch. Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) and ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) have the steps.
 
 ### Handed To You
 
@@ -153,17 +153,17 @@ A pull request that links your work item, with its definition of done filled, an
 
 ### Read By The Kit
 
-The kit reads your work from the server and the repository. It reads the pull request's link to your work item, and follows it to the change. It reads the checked and open items of the definition of done, the unit test evidence item among them. Where you run ATC, it reads, through ATC's run, the trace comments round the code and the identifiers and tags of the ATC files. Stopped Builds on [Development](../User-Guide/Development.md) says what to do when a build or the unit test audit names your pull request.
+The kit reads your work from the server and the repository. It reads the pull request's link to your work item, and follows it to the change. It reads the checked and open items of the definition of done, the unit test evidence item among them. Where you run ATC, it reads, through ATC's run, the trace comments round the code and the identifiers and tags of the ATC files. Stopped Builds on [Development](../User-Guide/cm-kit/Development.md) says what to do when a build or the unit test audit names your pull request.
 
 ## Reviewer
 
 ### Your Work
 
-You read a pull request and vote on it. Review on [Development](../User-Guide/Development.md) has the steps. The kit counts Approve and Approve with suggestions as approvals, and no other vote, and it reads who voted and when. The server does not count a vote from the account that opened the pull request, so you vote from another account than the author's.
+You read a pull request and vote on it. Review on [Development](../User-Guide/cm-kit/Development.md) has the steps. The kit counts Approve and Approve with suggestions as approvals, and no other vote, and it reads who voted and when. The server does not count a vote from the account that opened the pull request, so you vote from another account than the author's.
 
-For a release, you read its traceability matrix, which lists each requirement beside the code and the tests that trace to it. The configuration management lead gives you the matrix and says which rows stay and why. See Matrix Lists on [Trace Reports](../User-Guide/Trace-Reports.md).
+For a release, you read its traceability matrix, which lists each requirement beside the code and the tests that trace to it. The configuration management lead gives you the matrix and says which rows stay and why. See Matrix Lists on [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md).
 
-For a transfer, you read the files before they cross between networks, and the requester names you on the transfer request. Transfer on [Transfers](../User-Guide/Transfers.md) has the steps. Before a transfer of the record export, the files you read are the ones Warehouse on [Reports](../User-Guide/Reports.md) writes.
+For a transfer, you read the files before they cross between networks, and the requester names you on the transfer request. Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md) has the steps. Before a transfer of the record export, the files you read are the ones Warehouse on [Reports](../User-Guide/cm-kit/Reports.md) writes.
 
 ### Read By The Kit
 
@@ -173,11 +173,11 @@ A pull request completed with no approval from a person other than the one who o
 
 ### Your Work
 
-You and a project lead approve each pull request into the integration branch, and that approval is the unit test audit. Before you vote, read the definition of done in the description, and its unit test evidence item. Review on [Development](../User-Guide/Development.md) has the steps.
+You and a project lead approve each pull request into the integration branch, and that approval is the unit test audit. Before you vote, read the definition of done in the description, and its unit test evidence item. Review on [Development](../User-Guide/cm-kit/Development.md) has the steps.
 
 Each group needs a voter other than the pull request's author among its members. A vote from a member of both groups counts for both, and the audit then names that one person as team lead and project lead. The developer who opened the pull request completes it as a squash once it is approved. The kit reads from the server who completed it, and makes no check of that person.
 
-A developer's branch sometimes has the commits of another pull request in it, such as the pipeline setup's or the requirement files'. That other pull request completes first. The developer then merges the integration branch into their branch, pushes, and completes after the votes. See Integration Branch Changes under Developer Work on [Development](../User-Guide/Development.md).
+A developer's branch sometimes has the commits of another pull request in it, such as the pipeline setup's or the requirement files'. That other pull request completes first. The developer then merges the integration branch into their branch, pushes, and completes after the votes. See Integration Branch Changes under Developer Work on [Development](../User-Guide/cm-kit/Development.md).
 
 ### Votes That Count
 
@@ -195,9 +195,9 @@ Where your team keeps one, bring the integration branch into it with a pull requ
 | --- | --- |
 | Peer review report | A pull request completed with no approval from a person other than the one who opened it. Tell the configuration management lead how that work was reviewed, so the answer can go with the report |
 | Unit test audit | A pull request completed with the branch policies bypassed, with no change linked, or with no approval from another person. Where the settings file names ATC's evidence store, also one whose latest ATC run failed or that has no ATC run. For you to say why |
-| Component list | The components a change touched, for you to say which the change did not affect. The configuration management lead marks the ones you name. Excerpt on [Model Excerpts](../User-Guide/Model-Excerpts.md) |
+| Component list | The components a change touched, for you to say which the change did not affect. The configuration management lead marks the ones you name. Excerpt on [Model Excerpts](../User-Guide/cm-kit/Model-Excerpts.md) |
 
-The unit test audit's findings that come to you are these, each with what you do. Unit Test Audit on [Change Control](../User-Guide/Change-Control.md) says what goes in the configuration management lead's note.
+The unit test audit's findings that come to you are these, each with what you do. Unit Test Audit on [Change Control](../User-Guide/cm-kit/Change-Control.md) says what goes in the configuration management lead's note.
 
 | Finding | What you do |
 | --- | --- |
@@ -207,7 +207,7 @@ The unit test audit's findings that come to you are these, each with what you do
 | `definition of done items open`, or `unit test evidence missing` | Ask the developer why, and give the answer for the note |
 | `more than one change:`, then ids | Have the developer remove the links to work under the wrong change |
 | `policies bypassed` | Say why the pull request was completed with the policies bypassed |
-| `ATC gates failed`, or `no ATC run` | Say why the pull request was completed with its ATC run failed, or have the lead collect the runs. A pull request that brought no commit had no build, so it has no run to collect. Unit Test Audit on [Change Control](../User-Guide/Change-Control.md) |
+| `ATC gates failed`, or `no ATC run` | Say why the pull request was completed with its ATC run failed, or have the lead collect the runs. A pull request that brought no commit had no build, so it has no run to collect. Unit Test Audit on [Change Control](../User-Guide/cm-kit/Change-Control.md) |
 
 A pull request completed with the branch policies bypassed, with no approved change behind it, reads `bypassed`, and the checks stop on it. Team Lead on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
 
@@ -215,7 +215,7 @@ A pull request completed with the branch policies bypassed, with no approved cha
 
 ### Your Work
 
-You approve each pull request into the integration branch with the team lead, and the two approvals are the unit test audit. Before you vote, read the definition of done in the description, and its unit test evidence item. Review on [Development](../User-Guide/Development.md) has the steps.
+You approve each pull request into the integration branch with the team lead, and the two approvals are the unit test audit. Before you vote, read the definition of done in the description, and its unit test evidence item. Review on [Development](../User-Guide/cm-kit/Development.md) has the steps.
 
 ### Votes That Count
 
@@ -234,14 +234,14 @@ Where you approved and the vote did not count, one of these happened. You opened
 
 ### Your Work
 
-You tag each release's commit, and you act when the gate stops a build. Release Tag on [Releases](../User-Guide/Releases.md) and Stopped Builds on [Change Control](../User-Guide/Change-Control.md) have the steps.
+You tag each release's commit, and you act when the gate stops a build. Release Tag on [Releases](../User-Guide/cm-kit/Releases.md) and Stopped Builds on [Change Control](../User-Guide/cm-kit/Change-Control.md) have the steps.
 
 ### Handed To You
 
-- The commit a release is built from, which the configuration management lead names when the release is due. Where the lead named no commit, tag the head of the integration branch in the form the repository's tags follow, and tell the lead the commit and the form. See Release Tag on [Releases](../User-Guide/Releases.md).
+- The commit a release is built from, which the configuration management lead names when the release is due. Where the lead named no commit, tag the head of the integration branch in the form the repository's tags follow, and tell the lead the commit and the form. See Release Tag on [Releases](../User-Guide/cm-kit/Releases.md).
 - A build that fails at the gate's step.
 - The name of each pipeline that runs the gate, from the pipeline engineer.
-- A request for a build of the integration branch at a commit, from the lead, such as the one a tag marks, when the store has no run of that commit. See Build Of One Commit on [Change Control](../User-Guide/Change-Control.md).
+- A request for a build of the integration branch at a commit, from the lead, such as the one a tag marks, when the store has no run of that commit. See Build Of One Commit on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 ### Handed On
 
@@ -291,7 +291,7 @@ You run cm-kit, and you keep the CM database with CMDB-kit. [Installation](../In
 
 ### Shared Services
 
-The shared services the team runs are your record too. You load their register and list those near the end of support. Service Register on [Shared Services](../User-Guide/Shared-Services.md) has the steps. You also check the requests and changes on the server against the register. See Service Request on [Shared Services](../User-Guide/Shared-Services.md) and Service Change on [Shared Services](../User-Guide/Shared-Services.md). Where the project has no work item type of its own for a request or a change, you choose among its types. See Service Section on [Settings File](../Reference/Settings-File.md).
+The shared services the team runs are your record too. You load their register and list those near the end of support. Service Register on [Shared Services](../User-Guide/cm-kit/Shared-Services.md) has the steps. You also check the requests and changes on the server against the register. See Service Request on [Shared Services](../User-Guide/cm-kit/Shared-Services.md) and Service Change on [Shared Services](../User-Guide/cm-kit/Shared-Services.md). Where the project has no work item type of its own for a request or a change, you choose among its types. See Service Section on [Settings File](../Reference/Settings-File.md).
 
 ### Read By The Kit
 
@@ -309,19 +309,19 @@ You give the lead the result of each check and each report you run, with the fil
 
 | Finding | Where it shows | Who acts or decides |
 | --- | --- | --- |
-| A commit that reads `unauthorized` | The branch check. See Branch List on [Change Control](../User-Guide/Change-Control.md) | The chief engineer |
-| A commit that reads `unlinked` | The branch check | The developer, who links the pull request to work under a Feature or a parentless Bug. See Branch And Pull Request on [Development](../User-Guide/Development.md). Where the project keeps its changes as work items of another type, the configuration management lead, who names the type in the `change_types` line |
+| A commit that reads `unauthorized` | The branch check. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md) | The chief engineer |
+| A commit that reads `unlinked` | The branch check | The developer, who links the pull request to work under a Feature or a parentless Bug. See Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md). Where the project keeps its changes as work items of another type, the configuration management lead, who names the type in the `change_types` line |
 | A commit that reads `unapproved` | The branch check | The product owner, who approves the change. Where the owner will not approve it, the chief engineer |
 | A commit that reads `bypassed` | The branch check | The product owner, who approves the change, or the chief engineer. The team lead says why the pull request was completed with the policies bypassed |
-| A pull request the unit test audit flags | Unit Test Audit on [Change Control](../User-Guide/Change-Control.md) | The team lead, or the project lead for its own approval |
+| A pull request the unit test audit flags | Unit Test Audit on [Change Control](../User-Guide/cm-kit/Change-Control.md) | The team lead, or the project lead for its own approval |
 
 ## Chief Engineer
 
 ### Release Findings
 
-You decide what happens to a finding of a release audit. A finding is a commit the audit flags, or a difference in the release's database design that the design audit or the design comparison found. See Design Audit on [Database Designs](../User-Guide/Database-Designs.md).
+You decide what happens to a finding of a release audit. A finding is a commit the audit flags, or a difference in the release's database design that the design audit or the design comparison found. See Design Audit on [Database Designs](../User-Guide/cm-kit/Database-Designs.md).
 
-The configuration management lead brings you the findings list of a release. For each finding, you either have its cause fixed or accept it with a reason. The lead records an acceptance under your name with `cm governance accept`, and `cm governance findings` shows what was recorded. See Baseline Audit on [Releases](../User-Guide/Releases.md). Where the release delivers an increment, the lead also gives you the `Plan:` lines of the audit's plan comparison and the files of each change, which the findings list leaves out. An acceptance can be withdrawn, and the finding is then open again.
+The configuration management lead brings you the findings list of a release. For each finding, you either have its cause fixed or accept it with a reason. The lead records an acceptance under your name with `cm governance accept`, and `cm governance findings` shows what was recorded. See Baseline Audit on [Releases](../User-Guide/cm-kit/Releases.md). Where the release delivers an increment, the lead also gives you the `Plan:` lines of the audit's plan comparison and the files of each change, which the findings list leaves out. An acceptance can be withdrawn, and the finding is then open again.
 
 An accepted finding lets the one release ship. It does not change the branch check or the gate, which go on stopping on the commit until the commit itself is accepted.
 
@@ -331,19 +331,19 @@ You also decide the control day, which is the first day the rule governs the int
 
 The control day is the day of the first pull request's commits, which is the first day a commit reached the branch through a pull request. A commit dated before that day reads `before control`, and passes the branch check, the release audit, and the gate in a build that has the decisions file. The review reports still list its pull request. A commit dated on or after that day is judged by the rule, so the first pull request's own commits read `authorized` once their change is approved.
 
-A direct push made after the first pull request does not move the control day. Moving it later would pass that push, and every pull request commit before it, without a judgment by the rule. Accept each such push as a commit on the branch instead, and the lead records it with `cm governance settle`. The lead records the day. See Control Change on [Governance](../User-Guide/Governance.md).
+A direct push made after the first pull request does not move the control day. Moving it later would pass that push, and every pull request commit before it, without a judgment by the rule. Accept each such push as a commit on the branch instead, and the lead records it with `cm governance settle`. The lead records the day. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md).
 
 ### Pushed Commits
 
 The lead also brings you a commit pushed to the integration branch without a pull request, which the branch check and the gate report as `unauthorized`. Each build of the branch stops on that commit, and it stays on the branch whatever is done later, so you accept the commit with a reason. Where the work itself is not wanted, you also have it reverted by a new pull request.
 
-Before you decide, read the files the commit changed. A pushed commit belongs to no change, so `cm change show` does not list its files. Read them on the server's commit page. In the project, open Repos, then Commits, choose the integration branch, and open the commit whose id the branch list's `Commit` column gives. The lead brings you that page with the row. See Branch List on [Change Control](../User-Guide/Change-Control.md).
+Before you decide, read the files the commit changed. A pushed commit belongs to no change, so `cm change show` does not list its files. Read them on the server's commit page. In the project, open Repos, then Commits, choose the integration branch, and open the commit whose id the branch list's `Commit` column gives. The lead brings you that page with the row. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
-A commit whose change the product owner will not approve comes to you the same way. For that commit, `cm change show <change-id>` lists the files under `Files:`, where `<change-id>` is the number in the row's `Change` column. The lead records the acceptance under your name with `cm governance settle`, and the commit then passes the branch check, the gate, and each release audit. See Acceptance on [Governance](../User-Guide/Governance.md).
+A commit whose change the product owner will not approve comes to you the same way. For that commit, `cm change show <change-id>` lists the files under `Files:`, where `<change-id>` is the number in the row's `Change` column. The lead records the acceptance under your name with `cm governance settle`, and the commit then passes the branch check, the gate, and each release audit. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md).
 
 ### Software Version Description
 
-You review the Software Version Description before it goes. The lead gives you its evidence, which is the list of what the release contains and the audit with its open findings. See [Deliverable Evidence](../Reference/Deliverable-Evidence.md). Order Of Work on Release Kinds on [Releases](../User-Guide/Releases.md) says which kinds of release take the review. Chief Engineer on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
+You review the Software Version Description before it goes. The lead gives you its evidence, which is the list of what the release contains and the audit with its open findings. See [Deliverable Evidence](../Reference/Deliverable-Evidence.md). Order Of Work on Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) says which kinds of release take the review. Chief Engineer on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
 
 ### Decision Form
 
@@ -351,44 +351,44 @@ You run no kit command, and the lead records each decision. Give the lead each d
 
 | Decision | What you write | How the lead records it |
 | --- | --- | --- |
-| Control day | The integration branch and the day, written as year, month, and day with hyphens. Your name, the reason in a few words, and the part of the program's CM plan that names the milestone | `cm governance control <day> --by <name> --reason <reason> --plan <plan-reference>`. See Control Change on [Governance](../User-Guide/Governance.md) |
-| Control from an audited release | The tag of the last release audited before the kit, where the record of that audit is kept, and the result of comparing the tag's build with its recorded media. Your name, the reason, and the plan's part | `cm governance control --tag <control-tag> --audit <audit-reference> --by <name> --reason <reason> --plan <plan-reference>`. See Control Change on [Governance](../User-Guide/Governance.md) |
-| Fields of an acceptance | With the lead, before the lead proposes it. The classification is `minor` or `major` by the criteria of the program's CM plan. The justification says what happens without the acceptance. Then the cause, the corrective action with its owner and due day, and any limitations. For a run, its first and last commits from the branch list's `Commit` column. Whether the work stands or is reverted by a new pull request. Where it is reverted, the lead proposes the acceptance after the pull request that reverts it completes | `cm governance settle <commit>`, or `--from <from-commit> --through <through-commit>`, with the fields. See Acceptance on [Governance](../User-Guide/Governance.md) |
-| Disposition of an acceptance | The acceptance's identifier, after reading its evidence file, and whether it is approved, deferred, disapproved, or closed once its corrective action is done. Your name, and the reason where you give one | `cm governance settle <acceptance-id> --approve --by <name>`, or `--defer`, `--disapprove`, or `--close`. See Acceptance on [Governance](../User-Guide/Governance.md) |
-| New due day of a corrective action | The acceptance's identifier and the day, when you review it at a release audit | `cm governance settle <acceptance-id> --reschedule --due <due-day> --by <name>`. See Acceptance on [Governance](../User-Guide/Governance.md) |
-| Report period | Its end day, no further ahead than the settings file's `report_period_days` allows, and the acceptance's fields, its corrective action being the team's plan to meet the rule by that day | `cm governance settle --report --until <report-end-day>` with the fields, then its approval. See Report Period on [Governance](../User-Guide/Governance.md) |
-| Close of an audited release | The release's tag, once its findings list reads that it may ship. Your name, the reason, and the classification of the findings accepted at its audit | `cm governance close <tag> --by <name> --reason <reason>`. See Baseline Audit on [Releases](../User-Guide/Releases.md) |
-| Owner of a finding | The release's tag and the finding's value in the `Commit` column of the findings list. The owner's name and the due date | `cm governance assign <tag> <commit> --owner <owner> --due <day>`. See Baseline Audit on [Releases](../User-Guide/Releases.md) |
-| Acceptance of a finding | The release's tag and the finding's value in the `Commit` column. Your name and the reason | `cm governance accept <tag> <commit> --by <name> --reason <reason>`. See Baseline Audit on [Releases](../User-Guide/Releases.md) |
+| Control day | The integration branch and the day, written as year, month, and day with hyphens. Your name, the reason in a few words, and the part of the program's CM plan that names the milestone | `cm governance control <day> --by <name> --reason <reason> --plan <plan-reference>`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md) |
+| Control from an audited release | The tag of the last release audited before the kit, where the record of that audit is kept, and the result of comparing the tag's build with its recorded media. Your name, the reason, and the plan's part | `cm governance control --tag <control-tag> --audit <audit-reference> --by <name> --reason <reason> --plan <plan-reference>`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md) |
+| Fields of an acceptance | With the lead, before the lead proposes it. The classification is `minor` or `major` by the criteria of the program's CM plan. The justification says what happens without the acceptance. Then the cause, the corrective action with its owner and due day, and any limitations. For a run, its first and last commits from the branch list's `Commit` column. Whether the work stands or is reverted by a new pull request. Where it is reverted, the lead proposes the acceptance after the pull request that reverts it completes | `cm governance settle <commit>`, or `--from <from-commit> --through <through-commit>`, with the fields. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md) |
+| Disposition of an acceptance | The acceptance's identifier, after reading its evidence file, and whether it is approved, deferred, disapproved, or closed once its corrective action is done. Your name, and the reason where you give one | `cm governance settle <acceptance-id> --approve --by <name>`, or `--defer`, `--disapprove`, or `--close`. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md) |
+| New due day of a corrective action | The acceptance's identifier and the day, when you review it at a release audit | `cm governance settle <acceptance-id> --reschedule --due <due-day> --by <name>`. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md) |
+| Report period | Its end day, no further ahead than the settings file's `report_period_days` allows, and the acceptance's fields, its corrective action being the team's plan to meet the rule by that day | `cm governance settle --report --until <report-end-day>` with the fields, then its approval. See Report Period on [Governance](../User-Guide/cm-kit/Governance.md) |
+| Close of an audited release | The release's tag, once its findings list reads that it may ship. Your name, the reason, and the classification of the findings accepted at its audit | `cm governance close <tag> --by <name> --reason <reason>`. See Baseline Audit on [Releases](../User-Guide/cm-kit/Releases.md) |
+| Owner of a finding | The release's tag and the finding's value in the `Commit` column of the findings list. The owner's name and the due date | `cm governance assign <tag> <commit> --owner <owner> --due <day>`. See Baseline Audit on [Releases](../User-Guide/cm-kit/Releases.md) |
+| Acceptance of a finding | The release's tag and the finding's value in the `Commit` column. Your name and the reason | `cm governance accept <tag> <commit> --by <name> --reason <reason>`. See Baseline Audit on [Releases](../User-Guide/cm-kit/Releases.md) |
 | Withdrawal of an acceptance or a close | The acceptance's identifier, or the release's tag and the finding, or the closed release's tag, and the word that it is withdrawn | The same command with `--withdraw` |
-| Withdrawal of a control commit or a control release | The branch, your name, and the reason | `cm governance control --withdraw --by <name> --reason <reason>`. See Control Change on [Governance](../User-Guide/Governance.md) |
+| Withdrawal of a control commit or a control release | The branch, your name, and the reason | `cm governance control --withdraw --by <name> --reason <reason>`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md) |
 | Review of the Software Version Description | That the description may go with the release, or what stops it | In the lead's note. The kit keeps no record of the review |
 
 ## DBA Group
 
 ### Your Work
 
-You script each database change a developer asks for, and you review the scripts the other members of the group write. Write the script under the database's folder, and bring it through a pull request that links the Feature. Database Change on [Development](../User-Guide/Development.md) has the steps. Another member of the group approves the pull request, since the branch policy names the group as a required reviewer of the database folders, and the server does not count the author's own vote. The team lead and a project lead approve it as they do every pull request into the integration branch.
+You script each database change a developer asks for, and you review the scripts the other members of the group write. Write the script under the database's folder, and bring it through a pull request that links the Feature. Database Change on [Development](../User-Guide/cm-kit/Development.md) has the steps. Another member of the group approves the pull request, since the branch policy names the group as a required reviewer of the database folders, and the server does not count the author's own vote. The team lead and a project lead approve it as they do every pull request into the integration branch.
 
-Before the merge, prove a script in a transaction you roll back, and apply it to neither database. See Database Change on [Development](../User-Guide/Development.md). Keep the design database current with each script you merge.
+Before the merge, prove a script in a transaction you roll back, and apply it to neither database. See Database Change on [Development](../User-Guide/cm-kit/Development.md). Keep the design database current with each script you merge.
 
 ### Design And Delivered Databases
 
 You keep the design database, which the Database Design Description is built from, and the delivered database, which the release's scripts build. The settings file's `designs` section names both, on its `designed` and `delivered` lines, with the server they are on. You give the configuration management lead's login the right to read both. See Design Databases on [CM Tables](../Configuration/CM-Tables.md).
 
-Where the team has neither database yet, make both on that server, named after the database. The developer's Feature gives that name on its `Database` line, and the lead writes it after `designs.` in the settings file. The design database has `_Design` after the name and the delivered database `_Delivered`, so `Planner` has `Planner_Design` and `Planner_Delivered`, unless the lead asks for other names. Give the lead the two names with the server and its port, and the lead writes the `designs` section from them. See the Database names and server row of [Exchanges](../Reference/Exchanges.md). The definition scripts are the first database change you bring through a pull request, under the first change's Feature or under a Feature of their own. See Database Change on [Development](../User-Guide/Development.md).
+Where the team has neither database yet, make both on that server, named after the database. The developer's Feature gives that name on its `Database` line, and the lead writes it after `designs.` in the settings file. The design database has `_Design` after the name and the delivered database `_Delivered`, so `Planner` has `Planner_Design` and `Planner_Delivered`, unless the lead asks for other names. Give the lead the two names with the server and its port, and the lead writes the `designs` section from them. See the Database names and server row of [Exchanges](../Reference/Exchanges.md). The definition scripts are the first database change you bring through a pull request, under the first change's Feature or under a Feature of their own. See Database Change on [Development](../User-Guide/cm-kit/Development.md).
 
 ### Release Scripts
 
-When a release is tagged, apply the release's scripts to the delivered database, in name order, and tell the lead. Release Scripts on [Database Designs](../User-Guide/Database-Designs.md) has the steps. The lead then reads both databases at the tag, and tells you when the readings are kept. Between the tag and that message, apply no script to either database, since a reading taken after a later script credits the next release's change to this one.
+When a release is tagged, apply the release's scripts to the delivered database, in name order, and tell the lead. Release Scripts on [Database Designs](../User-Guide/cm-kit/Database-Designs.md) has the steps. The lead then reads both databases at the tag, and tells you when the readings are kept. Between the tag and that message, apply no script to either database, since a reading taken after a later script credits the next release's change to this one.
 
 Each time you apply a script, write a comment on the script's Feature that names the database and the script, and says at which commit or tag you applied it and when. The lead reads the comment where the audit says a request is `not shown`.
 
-The lead's audit of the design compares the readings at two releases, so it begins with the second release you apply scripts for, and the lead's comparison alone covers the first. To have the audit credit the first release's scripts too, take the delivered database back to the release before it and have the lead read it there. See Return To An Earlier Release on [Database Designs](../User-Guide/Database-Designs.md). The kit refuses a reading of a database with no table, so this works only where the release before leaves a table in the database.
+The lead's audit of the design compares the readings at two releases, so it begins with the second release you apply scripts for, and the lead's comparison alone covers the first. To have the audit credit the first release's scripts too, take the delivered database back to the release before it and have the lead read it there. See Return To An Earlier Release on [Database Designs](../User-Guide/cm-kit/Database-Designs.md). The kit refuses a reading of a database with no table, so this works only where the release before leaves a table in the database.
 
 ### Handed To You
 
-- A Feature the product owner approved, whose description gives the change. See Database Change on [Development](../User-Guide/Development.md).
+- A Feature the product owner approved, whose description gives the change. See Database Change on [Development](../User-Guide/cm-kit/Development.md).
 - The audit's findings, from the lead.
 
 | Finding | Meaning | What you do |
@@ -409,23 +409,23 @@ The kit reads three things from your work. It reads the scripts under the folder
 
 You extract the part of the architecture model that a change touched, as an excerpt. You run no kit command. Extract the components and interfaces the names file lists from the architecture model, in the form your modeling tool writes, and keep the excerpt with the model.
 
-Where the file names a component the model lacks, leave it out of the excerpt. Tell the configuration management lead and the database designer, who keeps the file to component map. The component for files outside the product, such as `Pipeline And Kit Files`, is one of these. See File To Component Map on [Model Excerpts](../User-Guide/Model-Excerpts.md).
+Where the file names a component the model lacks, leave it out of the excerpt. Tell the configuration management lead and the database designer, who keeps the file to component map. The component for files outside the product, such as `Pipeline And Kit Files`, is one of these. See File To Component Map on [Model Excerpts](../User-Guide/cm-kit/Model-Excerpts.md).
 
 ### Handed To You
 
-The names file of a change, from the configuration management lead, after the lead listed the change's components and the team lead read the list. See Excerpt on [Model Excerpts](../User-Guide/Model-Excerpts.md). The file is a CSV file with a `Kind` column and a `Name` column. See Names File on [Excerpt Files](../Reference/Excerpt-Files.md).
+The names file of a change, from the configuration management lead, after the lead listed the change's components and the team lead read the list. See Excerpt on [Model Excerpts](../User-Guide/cm-kit/Model-Excerpts.md). The file is a CSV file with a `Kind` column and a `Name` column. See Names File on [Excerpt Files](../Reference/Excerpt-Files.md).
 
 A `component` row names a component the change's files belong to, spelled as the file to component map spells it. An `interface` row names an interface with one of those components on a side, and gives the interface's name alone. Where you need the component on each side, ask the lead for the interfaces sheet, or read the sides in the model. The file leaves out the components the team lead marked as not affected. It names no file of the repository, so it can cross to your network.
 
 ### Read By The Kit
 
-The kit keeps the component list and the names file, and no record of the excerpt. It reads no line of yours. Decisions on [Governance](../User-Guide/Governance.md) lists the component list check among the readings that say a release is ready, and `cm excerpt check` reads whether each change has its list, not whether the excerpt is written.
+The kit keeps the component list and the names file, and no record of the excerpt. It reads no line of yours. Decisions on [Governance](../User-Guide/cm-kit/Governance.md) lists the component list check among the readings that say a release is ready, and `cm excerpt check` reads whether each change has its list, not whether the excerpt is written.
 
 ## Product Security Engineer
 
 ### Your Work
 
-You scan a release and report its findings, and you build the monthly and quarterly updates. You run no kit command. An update you build is tagged and recorded like a release. See Order Of Work under Release Kinds on [Releases](../User-Guide/Releases.md).
+You scan a release and report its findings, and you build the monthly and quarterly updates. You run no kit command. An update you build is tagged and recorded like a release. See Order Of Work under Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md).
 
 ### Handed To You
 
@@ -439,7 +439,7 @@ Where a scan tool writes a SARIF file, you can give the lead that file in place 
 
 ### Read By The Kit
 
-The kit reads the sheet or the file through the lead's load, and keeps a release scan record for a tool and a category. See Scans And Promotion on [Releases](../User-Guide/Releases.md). It records no scanner's name. `cm release status` reads `clear`, `blocked`, or `exception` from those records, and the lead can tell you which.
+The kit reads the sheet or the file through the lead's load, and keeps a release scan record for a tool and a category. See Scans And Promotion on [Releases](../User-Guide/cm-kit/Releases.md). It records no scanner's name. `cm release status` reads `clear`, `blocked`, or `exception` from those records, and the lead can tell you which.
 
 ## Security Manager
 
@@ -456,7 +456,7 @@ You name the categories of finding that stop a release, and you grant an excepti
 
 You give the lead the categories, and the lead writes them on the settings file's `blocking_categories` line. See Release Section on [Settings File](../Reference/Settings-File.md).
 
-For an exception, you give the lead, in writing, your name as the server shows it and a reference that says where the exception is written down, such as a memo's number. The lead records it with `cm release exception`. See Scans And Promotion on [Releases](../User-Guide/Releases.md). The lead can record it only while the release's scans read `blocked`. An exception stays with the release when a later scans sheet is loaded. So where a later sheet adds a blocking finding, the lead brings it to you, and where the exception still stands, you give a new reference for it, which the lead records in place of the earlier one.
+For an exception, you give the lead, in writing, your name as the server shows it and a reference that says where the exception is written down, such as a memo's number. The lead records it with `cm release exception`. See Scans And Promotion on [Releases](../User-Guide/cm-kit/Releases.md). The lead can record it only while the release's scans read `blocked`. An exception stays with the release when a later scans sheet is loaded. So where a later sheet adds a blocking finding, the lead brings it to you, and where the exception still stands, you give a new reference for it, which the lead records in place of the earlier one.
 
 ### Read By The Kit
 
@@ -470,7 +470,7 @@ You schedule the installs at the sites, and act on each difference the site comp
 
 ### Handed To You
 
-The site comparison, from the configuration management lead, after the monthly install reports are loaded. It is a CSV file with one row for a site system whose latest install differs from what the system should run. Site Comparison on [Reports](../Reference/Reports.md) gives its columns. The Check section of Site Comparison on [Sites](../User-Guide/Sites.md) says what each value of the `Difference` column means and what is done next.
+The site comparison, from the configuration management lead, after the monthly install reports are loaded. It is a CSV file with one row for a site system whose latest install differs from what the system should run. Site Comparison on [Reports](../Reference/Reports.md) gives its columns. The Check section of Site Comparison on [Sites](../User-Guide/cm-kit/Sites.md) says what each value of the `Difference` column means and what is done next.
 
 ### Handed On
 
@@ -480,7 +480,7 @@ You give the lead an answer for each row.
 - For `not installed`, say when the install is planned.
 - For `not expected`, say whether the site system goes on the sheet.
 
-Where the sheet is wrong, the lead has it corrected at its source, and loads it again. See Expected Installs on [Sites](../User-Guide/Sites.md). Where the install is wrong or late, the lead waits for the next report.
+Where the sheet is wrong, the lead has it corrected at its source, and loads it again. See Expected Installs on [Sites](../User-Guide/cm-kit/Sites.md). Where the install is wrong or late, the lead waits for the next report.
 
 ### Read By The Kit
 
@@ -502,7 +502,7 @@ You give the configuration management lead each install in the install table, wh
 
 ### Read By The Kit
 
-The kit reads the table through the lead's load, and keeps an install record for a row. See Site Comparison on [Sites](../User-Guide/Sites.md). It knows an install by its site, system, date, and release, so a row you send again corrects the install's other cells and adds no second install. A row whose date is written another way is skipped, and the lead asks you for the correction.
+The kit reads the table through the lead's load, and keeps an install record for a row. See Site Comparison on [Sites](../User-Guide/cm-kit/Sites.md). It knows an install by its site, system, date, and release, so a row you send again corrects the install's other cells and adds no second install. A row whose date is written another way is skipped, and the lead asks you for the correction.
 
 ## Records Team
 
