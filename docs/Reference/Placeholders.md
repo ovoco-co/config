@@ -131,10 +131,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<name>` | A person's name. After `--by` it is the person who decided the thing or made the record. After `--received-by` or `--authorized-by` it is the person that option names. In a message of the link step, it is a branch's name. In a message about a package, it is the module's name | You |
 | `<package>` | The name of a package that adds a module to `cm`, such as `cm-kit-platform`. In a message of `cm`, the package the message is about | The package's maintainer |
 | `<package-wheel-folder>` | The folder of a package's wheel | The package's maintainer |
-| `<platform-records-folder>` | The folder of the platform's CMDB-kit records, such as the data folder of a clone of the platform repository | The platform maintainer |
 | `<platform-baseline>` | A platform baseline's Name | `cm platform list` |
-| `<platform-repository>` | The platform repository's name on the server | The configuration management lead |
-| `<data-folder>` | The folder of the platform's records, from the top of the platform repository | The platform maintainer |
 | `<fielded-system>` | The Name of the fielded platform's System record | The platform maintainer |
 | `<lab-system>` | The Name of the lab's System record | The platform maintainer |
 | `<program-ccb>` | The program office's change board, which approves a Class I change | The configuration management lead |

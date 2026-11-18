@@ -1,6 +1,6 @@
 # Commands
 
-The module's commands, each with its options and exit codes. Each command also takes the options `cm` takes before a module, such as `--workspace` and `--json`.
+The module's commands, each with its options and exit codes. Each command also takes the options `cm` takes before a module, such as `--workspace` and `--json`. Each reads the platform's Baselines from the CM database, which the `warehouse` section of the settings names.
 
 ## Module Commands
 
@@ -11,26 +11,25 @@ Lists each platform baseline, a row for each. The Baseline List section of Platf
 PowerShell:
 
 ```powershell
-cm platform list --from <platform-records-folder>
-cm platform list --from <platform-records-folder> --kind fielded
+cm platform list
+cm platform list --kind fielded
 ```
 
 Git Bash:
 
 ```bash
-cm platform list --from <platform-records-folder>
-cm platform list --from <platform-records-folder> --kind fielded
+cm platform list
+cm platform list --kind fielded
 ```
 
 Options:
 
-- `--from <platform-records-folder>`: the folder of the CMDB-kit records.
 - `--kind fielded` or `--kind lab`: lists one kind alone.
 
 Exit codes:
 
 - 0: the list is shown.
-- 2: the folder is absent, the settings file lacks the Platform Section, or a record file is not a list.
+- 2: the settings file lacks the Platform Section or the `warehouse` section, or the CM database cannot be reached.
 
 ### `cm platform show <platform-baseline>`
 
@@ -39,20 +38,16 @@ Shows one platform baseline: its kind, its state, its version, its install proce
 PowerShell:
 
 ```powershell
-cm platform show <platform-baseline> --from <platform-records-folder>
+cm platform show <platform-baseline>
 ```
 
 Git Bash:
 
 ```bash
-cm platform show <platform-baseline> --from <platform-records-folder>
+cm platform show <platform-baseline>
 ```
-
-Options:
-
-- `--from <platform-records-folder>`: the folder of the CMDB-kit records.
 
 Exit codes:
 
 - 0: the baseline is shown.
-- 2: the Name is of no platform baseline, the folder is absent, or the settings file lacks the Platform Section.
+- 2: the Name is of no platform baseline, the settings file lacks the Platform Section or the `warehouse` section, or the CM database cannot be reached.

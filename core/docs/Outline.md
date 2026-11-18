@@ -217,8 +217,7 @@ Manual\
 │   │   ├── Warehouse Tables
 │   │   └── Later Changes
 │   ├── Platform.md                                          platform module settings                  platform
-│   │   ├── Platform Section
-│   │   └── Repository Section
+│   │   └── Platform Section
 │   ├── Scheduled-Checks.md                                  loads, checks on a schedule               kit-core
 │   │   ├── Reporting Schedule
 │   │   ├── Control Day

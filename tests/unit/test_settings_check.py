@@ -88,6 +88,26 @@ def test_an_app_line_in_a_repository_file_reads_wrong_file_naming_the_line() -> 
     assert faults[0].line == "work_tracking.approved_state"
 
 
+def test_a_retired_platform_section_in_a_repository_file_reads_retired_section() -> None:
+    body = ROUTE + '\n[platform]\ndata_folder = "cmdb"\n'
+    faults = settings_check.faults(
+        _clean_app(),
+        _facts(files={"Data-Viewer": DATA_VIEWER, "Route-Planner": body}),
+        "2026-11-15",
+    )
+    assert _kinds(faults) == [("Route-Planner", "Retired section")]
+    assert faults[0].line == "platform"
+    assert "take it out" in faults[0].detail
+
+
+def test_a_retired_section_stops_no_load_of_the_repository_file() -> None:
+    from cmkit import settings
+
+    assert settings.repository_placement("Platform", {"platform": {"data_folder": "cmdb"}}) == []
+    assert settings.retired_sections({"platform": {"data_folder": "cmdb"}}) == ["platform"]
+    assert settings.retired_sections({"repository": {"build": ""}}) == []
+
+
 def test_inline_lines_beside_a_file_read_wrong_file() -> None:
     app = _clean_app()
     app["repositories"]["Route-Planner"]["build"] = "x"  # type: ignore[index]

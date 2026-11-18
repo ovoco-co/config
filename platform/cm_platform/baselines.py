@@ -1,14 +1,16 @@
-"""The platform baselines, read from a folder of CMDB-kit records, listed and shown."""
+"""The platform baselines, read from the CM database's Baselines, listed and shown."""
 
 import argparse
 import json
+import os
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings
 from cmkit.cli import joined_settings
 from cmkit.errors import Failure
+from cmkit.warehouse import database
 
 Record = dict[str, Any]
 
@@ -40,15 +42,69 @@ def names(value: Any) -> tuple[str, ...]:
     return tuple(n.strip() for n in text(value).split(";") if n.strip())
 
 
-def read(folder: Path, type_file: str) -> list[Record]:
-    """Return the records of one type's data file in the folder, none where it is absent."""
-    path = folder / f"{type_file}.json"
-    if not path.is_file():
-        return []
-    found = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(found, list):
-        raise Failure(f"{path} is not a list of records")
-    return [r for r in found if isinstance(r, dict)]
+BASELINES = (
+    "SELECT b.name, s.name, st.name, v.name, p.name, d.name FROM [cm].[baseline] b"
+    " LEFT JOIN [cm].[system] s ON s.id = b.product_id"
+    " LEFT JOIN [cm].[baseline_status] st ON st.id = b.status_id"
+    " LEFT JOIN [cm].[version] v ON v.id = b.version_id"
+    " LEFT JOIN [cm].[baseline] p ON p.id = b.supersedes_id"
+    " LEFT JOIN [cm].[board_decision] d ON d.id = b.board_decision_id"
+)
+LINKS = {
+    "componentInstances": (
+        "SELECT b.name, t.name FROM [cm].[baseline__component_instances] l"
+        " JOIN [cm].[baseline] b ON b.id = l.source_id"
+        " JOIN [cm].[version] t ON t.id = l.target_id ORDER BY b.name, l.position"
+    ),
+    "documents": (
+        "SELECT b.name, t.name FROM [cm].[baseline__documents] l"
+        " JOIN [cm].[baseline] b ON b.id = l.source_id"
+        " JOIN [cm].[information] t ON t.id = l.target_id ORDER BY b.name, l.position"
+    ),
+}
+VERSIONS = (
+    "SELECT v.name, COALESCE(sy.name, so.name, hm.name), v.version_number FROM [cm].[version] v"
+    " LEFT JOIN [cm].[system] sy ON sy.id = v.of_system_id"
+    " LEFT JOIN [cm].[software] so ON so.id = v.of_software_id"
+    " LEFT JOIN [cm].[hardware_model] hm ON hm.id = v.of_hardware_model_id"
+)
+COLUMNS = ("name", "product", "status", "version", "supersedes", "board_decision")
+
+
+def records_from(
+    rows: list[dict[str, Any]], links: dict[str, list[tuple[str, str]]]
+) -> list[Record]:
+    """Return each Baseline as a record of CMDB-kit's data files, with its members and documents."""
+    found = []
+    for row in rows:
+        name = text(row.get("name"))
+        record: Record = {
+            "Name": name,
+            "product": text(row.get("product")),
+            "status": text(row.get("status")),
+            "version": text(row.get("version")),
+            "supersedes": text(row.get("supersedes")),
+            "boardDecision": text(row.get("board_decision")),
+        }
+        for attribute, pairs in links.items():
+            record[attribute] = [target for source, target in pairs if source == name]
+        found.append(record)
+    return found
+
+
+def cm_records(found: settings.Settings, environ: Mapping[str, str]) -> dict[str, list[Record]]:
+    """Return the Baselines and the Versions the CM database has, as records of the data files."""
+    with database.connect(found.warehouse_place, found.warehouse_cm_database, environ) as linked:
+        rows = [dict(zip(COLUMNS, row, strict=True)) for row in database.query(linked, BASELINES)]
+        links = {
+            attribute: [(str(a), str(b)) for a, b in database.query(linked, text_of)]
+            for attribute, text_of in LINKS.items()
+        }
+        versions = [
+            {"Name": text(name), "of": text(of), "versionNumber": text(number)}
+            for name, of, number in database.query(linked, VERSIONS)
+        ]
+    return {"baseline": records_from(rows, links), "version": versions}
 
 
 def kinds_of(found: settings.Settings) -> dict[str, str]:
@@ -62,12 +118,10 @@ def kinds_of(found: settings.Settings) -> dict[str, str]:
     }
 
 
-def baselines_of(folder: Path, kinds: dict[str, str]) -> list[Baseline]:
-    """Return the platform baselines in the folder: each Baseline of a System of a kind."""
-    if not folder.is_dir():
-        raise Failure(f"No folder of records: {folder}")
+def baselines_of(records: list[Record], kinds: dict[str, str]) -> list[Baseline]:
+    """Return the platform baselines among the Baselines: each Baseline of a System of a kind."""
     found = []
-    for record in read(folder, "baseline"):
+    for record in records:
         kind = kinds.get(text(record.get("product")).casefold())
         if kind is None:
             continue
@@ -88,12 +142,14 @@ def baselines_of(folder: Path, kinds: dict[str, str]) -> list[Baseline]:
     return sorted(found, key=lambda b: (b.kind, b.name.casefold()))
 
 
-def loaded(args: argparse.Namespace) -> tuple[list[Baseline], Path]:
-    """Return the platform baselines of the folder the arguments name, with the folder."""
+def loaded(args: argparse.Namespace) -> tuple[list[Baseline], dict[str, list[Record]]]:
+    """Return the platform baselines the CM database has, with the records they were read from."""
     folder = settings.workspace_folder(args.workspace)
     found = joined_settings(folder, None)
-    source = Path(args.source)
-    return baselines_of(source, kinds_of(found)), source
+    kinds = kinds_of(found)
+    found.require_warehouse()
+    records = cm_records(found, os.environ)
+    return baselines_of(records["baseline"], kinds), records
 
 
 def list_command(args: argparse.Namespace) -> tuple[int, str]:
@@ -110,13 +166,13 @@ def list_command(args: argparse.Namespace) -> tuple[int, str]:
 
 def show_command(args: argparse.Namespace) -> tuple[int, str]:
     """Show one platform baseline: its kind, procedures, members, and approval."""
-    found, source = loaded(args)
+    found, records = loaded(args)
     wanted = next((b for b in found if b.name.casefold() == args.baseline.casefold()), None)
     if wanted is None:
-        raise Failure(f"{args.baseline} is no platform baseline in {source}")
+        raise Failure(f"{args.baseline} is no platform baseline in the CM database")
     if args.json:
         return 0, json.dumps(asdict(wanted), indent=2)
-    versions = {text(v.get("Name")).casefold(): v for v in read(source, "version")}
+    versions = {text(v.get("Name")).casefold(): v for v in records["version"]}
     lines = [
         f"Baseline: {wanted.name}",
         f"Kind: {wanted.kind}, {wanted.change}",

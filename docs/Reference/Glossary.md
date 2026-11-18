@@ -149,7 +149,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Field service lead | Schedules installs and acts on the differences the site comparison lists |
 | Records owner | Registers the approved document revisions and their reviews |
 | Records team | Keeps record types in the CM database, fills in its workbook, and confirms its records on the lead's cycle |
-| Platform maintainer | Keeps the platform team's records in the platform repository, and reads the platform baselines |
+| Platform maintainer | Keeps the platform team's records in the CM database, through its workbook, and reads the platform baselines |
 | Data manager | Submits the deliverables, records each submission, and assembles the evidence behind a deliverable |
 | Requester | Asks for a transfer and lists its files |
 | Data transfer agent | Reads a transfer's request and approves its batch |

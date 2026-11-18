@@ -527,7 +527,7 @@ CMDB-kit reads the returned workbook through the lead's run, into the data files
 
 ### Your Work
 
-You keep the platform team's records. They are the CMDB-kit records of the platform's Systems, versions, documents, and baselines, in the data folder of the platform repository. You change them by pull request. You read the platform baselines with `cm platform list` and `cm platform show`. See Platform Baselines in the platform module's pages.
+You keep the platform team's records. They are the CMDB-kit records of the platform's Systems, versions, documents, and baselines, in the CM database, as every team's records are. You keep them through the platform team's workbook. You read the platform baselines with `cm platform list` and `cm platform show`. See Platform Baselines in the platform module's pages.
 
 ### Handed To You
 
@@ -536,8 +536,8 @@ You keep the platform team's records. They are the CMDB-kit records of the platf
 
 ### Handed On
 
-You bring each change to the records, and the platform repository's own file, through a pull request.
+You bring each change to the records through the platform team's workbook, which the configuration management lead takes in.
 
 ### Read By The Kit
 
-cm-kit-platform reads the Baseline and Version records in the data folder the platform repository's file names. It reads the two Systems and the authorities from the app's settings file.
+cm-kit-platform reads the Baseline and Version records from the CM database. It reads the two Systems and the authorities from the app's settings file.

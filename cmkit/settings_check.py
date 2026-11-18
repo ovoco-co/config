@@ -148,6 +148,16 @@ def _repository(name: str, entry: dict[str, Any], facts: Facts, gates: list[str]
         Fault(name, "Wrong file", line, message)
         for line, message in settings_module.repository_placement(name, own)
     ]
+    found += [
+        Fault(
+            name,
+            "Retired section",
+            section,
+            f"{settings_module.REPOSITORY_FILE} of {name} has a [{section}] section no module "
+            "reads any more; take it out",
+        )
+        for section in settings_module.retired_sections(own)
+    ]
     try:
         settings_module.branch_policies(name, own, str(entry["integration_branch"]))
     except settings_module.BadSettingsFile as error:

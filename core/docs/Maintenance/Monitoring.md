@@ -217,6 +217,7 @@ The audit also checks the installed kit against the wheel folder the line `kit.w
 | `Not checked` | The server did not give the repository's file, such as after a refused token | Read the detail, and run the audit again once the cause is put right |
 | `Wrong file` | A line is in a file it does not belong in | Move the line to the file the detail names |
 | `Bad file` | The repository's file cannot be read, or a branch policy lacks a line | Correct the file by a pull request |
+| `Retired section` | The repository's file has a section that no module reads any more, such as `[platform]` | Take the section out by a pull request. The kit reads past it until then |
 | `Unexpected repository` | A repository the app does not list has a `cm-repository.toml` | Add it to the app's `repositories` section, or delete its file |
 | `Fewer gates` | The repository's `atc_config.yaml` lacks a gate the app's `minimum_gates` line names | Add the gate to its `quality_gates` section. See Quality Gate Thresholds on [ATC](../Configuration/ATC.md) |
 | `Empty group` | A reviewer group has no person in it, its nested groups counted, so a pull request it must approve waits | Add a person to the group |
