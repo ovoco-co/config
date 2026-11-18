@@ -54,7 +54,9 @@ def test_a_build_on_a_single_file_shows_the_warning_once(
     monkeypatch.setattr(cli, "_WARNED", [])
     cli.joined_settings(tmp_path, None)
     cli.joined_settings(tmp_path, None)
-    assert capsys.readouterr().err.count("cm settings split") == 1
+    err = capsys.readouterr().err
+    assert err.count("Settings Split on Workspaces") == 1
+    assert "cm settings split" not in err
 
 
 def test_settings_unread_from_the_server_is_a_failure(

@@ -303,10 +303,6 @@ The server records a vote as a number.
 | `Branch <name> names no work item` | The source branch has a name other than a work item's id, and the pull request has no link to work under a change |
 | `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by work under a change, and the pull request has no link |
 
-## Settings Split
-
-`cm settings split` shows `Wrote` and each file it wrote, or with `--dry-run` each file's name and its lines. Last comes `Pull requests:`, with a line for the settings repository and a line for each repository. With `--json` it shows the same text.
-
 ## Settings Audit
 
 `cm settings check` shows `No fault: each repository's settings agree with the app's`, or a table with the columns `Repository`, `Fault`, `Line`, and `Detail`, a row for each fault. A fault the app's file lists reads its kind and `(expected)`. A table `Workspaces:` follows, with the columns `Workspace`, `Folder`, `Kit`, and `Environment`. The last line is `Evidence:` and the path of the file it wrote. With `--json` it shows the faults and the exit code.

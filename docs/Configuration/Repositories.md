@@ -64,9 +64,9 @@ The kit shows each load's report. A tag name that two repositories have is refus
 
 ## Repository File
 
-Where the workspace is a clone of the settings repository, each repository keeps its own lines in `cm-repository.toml` at the top of its integration branch. Its team owns the file and changes it by a pull request. The repository's lead writes it from the draft `cm settings split` made, with the configuration management lead. See Settings Repository on [Workspaces](../Installation/Workspaces.md).
+Where the workspace is a clone of the settings repository, each repository keeps its own lines in `cm-repository.toml` at the top of its integration branch. Its team owns the file and changes it by a pull request. The repository's lead writes it with the configuration management lead. See Settings Split on [Workspaces](../Installation/Workspaces.md).
 
-Make a Feature for the move, and approve it. See Feature Branch on [Pipelines](Pipelines.md). Then make a branch named by its id from the integration branch, and copy the draft into the clone.
+Make a Feature for the move, and approve it. See Feature Branch on [Pipelines](Pipelines.md). Then make a branch named by its id from the integration branch.
 
 PowerShell:
 
@@ -74,7 +74,6 @@ PowerShell:
 cd <clone-folder>
 git fetch origin
 git checkout -b <id> origin/<integration-branch>
-Copy-Item <workspace-folder>\output\settings-split\<repository>\cm-repository.toml .
 ```
 
 Git Bash:
@@ -83,10 +82,9 @@ Git Bash:
 cd <clone-folder>
 git fetch origin
 git checkout -b <id> origin/<integration-branch>
-cp <workspace-folder>/output/settings-split/<repository>/cm-repository.toml .
 ```
 
-Git shows `Switched to a new branch`. Open `cm-repository.toml` in a text editor. Where the repository's own copy of the settings file has branching lines that the lead's file lacks, add them under `branching`. Then write each branch policy in place of `<to be written by the team>`. A policy names the branch's work and how changes reach it. It also names the branch's owner, the branches it takes from and sends to, and when it retires. Branch Policies on [Settings File](../Reference/Settings-File.md) gives each line.
+Git shows `Switched to a new branch`. Make the file `cm-repository.toml` at the top of the clone, in a text editor, with the lines the example shows. Where the repository's own copy of the settings file has branching lines that the lead's file lacks, add them under `branching`. Then write each branch policy. A policy names the branch's work and how changes reach it. It also names the branch's owner, the branches it takes from and sends to, and when it retires. Branch Policies on [Settings File](../Reference/Settings-File.md) gives each line.
 
 ```toml
 [repository]

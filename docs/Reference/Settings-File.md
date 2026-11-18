@@ -23,7 +23,7 @@ The settings of the app and of each repository are kept in these files. The kit 
 
 A `settings.toml` with a `repositories` section is the app's file. The kit then reads each listed repository's `cm-repository.toml` from that repository's integration branch on the server. It reads it the same way on the lead's computer and in a build. So a command needs the server, and the token the `work_tracking` section's `token_variable` line names. A build of any branch reads the file from the integration branch, whichever branch it builds.
 
-A `settings.toml` with no `repositories` section is a single file. A build that reads a single file shows `Settings: this build reads a full copy of the settings file. Move it with cm settings split.` and goes on.
+A `settings.toml` with no `repositories` section is a single file. A build that reads a single file shows `Settings: this build reads a full copy of the settings file. Split it by hand: see Settings Split on Workspaces.` and goes on. See Settings Split on [Workspaces](../Installation/Workspaces.md).
 
 ### Format Line
 
@@ -37,7 +37,7 @@ A settings file opens with a format line, such as `format = 2`, above its first 
 | `cm-repository.toml` | 1 |
 | `workspace.toml` | 1 |
 
-The kit writes the format line in the files `cm start` and `cm settings split` make. A file with no format line is read as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it.
+The kit writes the format line in the file `cm record start` makes. A file with no format line is read as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ retires = "When the product retires."
 | `sends_to` | The branches the branch sends changes to, as a list of names or patterns |
 | `retires` | When the branch retires |
 
-Each policy needs each line. The file needs a policy for the integration branch, one for each release branch it names, and one for the feature branches. The kit refuses a policy that still reads `<to be written by the team>`, which `cm settings split` writes in a draft.
+Each policy needs each line. The file needs a policy for the integration branch, one for each release branch it names, and one for the feature branches. The kit refuses a policy that still reads `<to be written by the team>`.
 
 ### Local File
 

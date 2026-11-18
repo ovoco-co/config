@@ -5,7 +5,6 @@ import json
 import os
 import sqlite3
 import sys
-import tomllib
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict, fields
@@ -25,7 +24,6 @@ from cmkit import (
     settings,
     settings_check,
     settings_show,
-    settings_split,
     table,
 )
 from cmkit import pin as pin_module
@@ -100,7 +98,6 @@ DESCRIPTION = (
 
 COMMANDS = [
     ("record start", "write the settings file from its values and create the store"),
-    ("settings split [--repository <name>] [--dry-run]", "split the settings file in three"),
     ("settings show --repository <name>", "show a repository's settings and their files"),
     ("settings check", "audit each repository's settings against the app's"),
     (
@@ -478,9 +475,6 @@ def _parser() -> argparse.ArgumentParser:
     show_parser.add_argument("id", type=int, help="the change's work item id")
     settings_noun = nouns.add_parser("settings", help="the settings files")
     settings_verbs = settings_noun.add_subparsers(dest="verb", metavar="<verb>", required=True)
-    splitting = settings_verbs.add_parser("split", help="split the settings file in three")
-    splitting.add_argument("--repository", help="write this repository's file alone")
-    splitting.add_argument("--dry-run", action="store_true", help="show the files, write nothing")
     settings_verbs.add_parser("check", help="audit each repository's settings against the app's")
     showing = settings_verbs.add_parser("show", help="show a repository's settings")
     showing.add_argument("--repository", required=True, help="the repository to show")
@@ -1604,50 +1598,6 @@ def _pipeline_runs(args: argparse.Namespace) -> tuple[int, str]:
     return (1 if pipeline_atc.flagged(rows) else 0), table.render(rows, as_json=args.json)
 
 
-def _local_lines(folder: Path) -> dict[str, Any]:
-    """Return the local file's tables, so the split keeps its wheel folder and workspaces."""
-    path = workspace_module.local_file(folder)
-    if not path.is_file():
-        return {}
-    try:
-        return tomllib.loads(path.read_bytes().decode("utf-8-sig"))
-    except tomllib.TOMLDecodeError as error:
-        raise Failure(f"{path} cannot be read: {error}") from error
-
-
-def _settings_split(args: argparse.Namespace) -> tuple[int, str]:
-    folder = settings.workspace_folder(args.workspace)
-    path = workspace_module.settings_file(folder)
-    if not path.is_file():
-        raise Failure(f"No settings file: {path}")
-    try:
-        found = settings_split.split(
-            path.read_bytes().decode("utf-8-sig"), args.repository, _local_lines(folder)
-        )
-    except settings_split.SplitRefused as error:
-        raise Failure(str(error)) from error
-    files = {
-        settings.SETTINGS_FILE: found.app,
-        settings.LOCAL_FILE: found.local,
-        **{f"{name}/{settings.REPOSITORY_FILE}": text for name, text in found.repositories.items()},
-    }
-    if args.repository:
-        files = {k: v for k, v in files.items() if k.endswith(settings.REPOSITORY_FILE)}
-    parts: list[str] = []
-    single = tomllib.loads(path.read_bytes().decode("utf-8-sig"))
-    out = workspace_module.output(folder, settings.output_line(single)) / "settings-split"
-    for name, text in files.items():
-        if args.dry_run:
-            parts += [f"{name}:", text]
-        else:
-            target = out / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8", newline="\n")
-            parts.append(f"Wrote {target}")
-    parts += ["", "Pull requests:", *(f"  {line}" for line in found.pull_requests)]
-    return 0, "\n".join(parts)
-
-
 def _settings_check(args: argparse.Namespace) -> tuple[int, str]:
     folder = settings.workspace_folder(args.workspace)
     try:
@@ -2299,7 +2249,6 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("pipeline", "collect"): _pipeline_collect,
     ("pipeline", "runs"): _pipeline_runs,
     ("pipeline", "template"): _pipeline_template,
-    ("settings", "split"): _settings_split,
     ("settings", "show"): _settings_show,
     ("settings", "check"): _settings_check,
     ("release", "list"): _release_list,

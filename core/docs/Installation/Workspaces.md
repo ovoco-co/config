@@ -336,47 +336,36 @@ Keep the app's settings in the settings repository, a repository of the project 
 
 ### Settings Split
 
-Split the settings file into the app's file, the local file, and a file for each repository. Run the dry run first, which shows each file and writes no file.
+Split the settings file into the app's file, the local file, and a file for each repository. Keep a copy of the single file first.
 
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> settings split --dry-run
+Copy-Item <workspace-folder>\settings.toml <workspace-folder>\output\settings-before-split.toml
 ```
 
 Git Bash:
 
 ```bash
-cm --workspace <workspace-folder> settings split --dry-run
+cp <workspace-folder>/settings.toml <workspace-folder>/output/settings-before-split.toml
 ```
 
-The kit shows `settings.toml:`, `cm-local.toml:`, and `<repository>/cm-repository.toml:` for each repository, each with its lines. Last comes `Pull requests:`, with a line for the settings repository and a line for each repository. Run the command again without `--dry-run`.
+Then move each line to the file of the person who owns it. Settings Files on [Settings File](../Reference/Settings-File.md) says which lines each file has.
 
-PowerShell:
+- Write `<workspace-folder>\cm-local.toml` with the lines true on your computer alone. Local File on Settings File lists them, with an example of the file.
+- Write each repository's `cm-repository.toml`, in a clone of that repository, with the repository's own lines and a policy for each kind of branch. See Repository File and Branch Policies on Settings File. The repository's team brings it to its integration branch by a pull request. See Repository File on [Repositories](../Configuration/Repositories.md).
+- In `settings.toml`, give the line `format = 2`, and a `repositories` section that lists each repository with its project and its integration branch. Take out each line you moved.
 
-```powershell
-cm --workspace <workspace-folder> settings split
-```
-
-Git Bash:
-
-```bash
-cm --workspace <workspace-folder> settings split
-```
-
-The kit shows `Wrote` and each file, under `output\settings-split` in the workspace folder. It leaves your `settings.toml` as it was. In the app's file, each repository keeps its lines in its table under `repositories` until its own file is on its integration branch.
+Run `cm settings check`. It names each line that is in the wrong file, with the file the line belongs in. See Line Placement on Settings File. Move each line it names, and run it again until it names none.
 
 ### Workspace Clone
 
-Make the settings repository on the server. Go to Repos, open the list of repositories, and choose New repository. Give it the name `<settings-repository>`. Then make the workspace folder a clone of it, with the app's file and an ignore file that leaves each other file of the workspace out. Keep a copy of the single file in the output folder.
+Make the settings repository on the server. Go to Repos, open the list of repositories, and choose New repository. Give it the name `<settings-repository>`. Then make the workspace folder a clone of it, with the app's file and an ignore file that leaves each other file of the workspace out.
 
 PowerShell:
 
 ```powershell
 cd <workspace-folder>
-Copy-Item settings.toml output\settings-before-split.toml
-Copy-Item output\settings-split\settings.toml settings.toml -Force
-Copy-Item output\settings-split\cm-local.toml cm-local.toml -Force
 Set-Content -Path .gitignore -Encoding ascii -Value "/*`n!/settings.toml`n!/workspace.toml`n!/.gitignore"
 git init -b main
 git remote add origin <collection>/<project>/_git/<settings-repository>
@@ -391,9 +380,6 @@ Git Bash:
 
 ```bash
 cd <workspace-folder>
-cp settings.toml output/settings-before-split.toml
-cp output/settings-split/settings.toml settings.toml
-cp output/settings-split/cm-local.toml cm-local.toml
 printf '/*\n!/settings.toml\n!/workspace.toml\n!/.gitignore\n' > .gitignore
 git init -b main
 git remote add origin <collection>/<project>/_git/<settings-repository>

@@ -334,7 +334,8 @@ def test_the_build_warning_shows_for_a_single_file_in_a_build(tmp_path: Path) ->
     found = settings.parse('[workspace]\nname = "A"\nnetwork = "b"\n', tmp_path / "settings.toml")
     warning = settings.layout_warning(found, {"TF_BUILD": "True"})
     assert warning is not None
-    assert "cm settings split" in warning
+    assert "Settings Split on Workspaces" in warning
+    assert "cm settings split" not in warning
 
 
 def test_no_warning_outside_a_build(tmp_path: Path) -> None:

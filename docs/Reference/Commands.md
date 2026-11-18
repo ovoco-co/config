@@ -95,7 +95,7 @@ It returns these exit codes.
 
 ### `cm record join <earlier-workspace>`
 
-It copies the records of an earlier workspace's store into the store in the workspace folder. `<earlier-workspace>` is the earlier workspace's folder, with its `record.db` and its settings file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. A record whose number the store assigns, such as a load run, takes the next number. A line of the component map follows the app's lines, and a line that fits each repository fits the earlier settings file's default repository. A record or a line the store has with the same values is kept once, so a second join copies nothing again. A record whose key the store has with other values is left out and named. The earlier store is left as it was. The command writes the counts and the records left out to `output\evidence\record-join-<time>.json`. `--dry-run` shows the counts and leaves the store as it was. The join works on a copy of the earlier store in `output\join-<time>` and deletes it at the end. Where Windows keeps the copy in use, the command shows `Remove <folder>; the join could not, and it has a copy of the earlier store`. Delete that folder.
+It copies the records of an earlier workspace's store into the store in the workspace folder. `<earlier-workspace>` is the earlier workspace's folder, with its `record.db` and its settings file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. A record whose number the store assigns, such as a load run, takes the next number. A line of the component map follows the app's lines, and a line that fits each repository fits the earlier settings file's default repository. A record or a line the store has with the same values is kept once, so a second join adds no row. A record whose key the store has with other values is left out and named. The earlier store is left as it was. The command writes the counts and the records left out to `output\evidence\record-join-<time>.json`. `--dry-run` shows the counts and leaves the store as it was. The join works on a copy of the earlier store in `output\join-<time>` and deletes it at the end. Where Windows keeps the copy in use, the command shows `Remove <folder>; the join could not, and it has a copy of the earlier store`. Delete that folder.
 
 It returns these exit codes.
 
@@ -276,15 +276,6 @@ It returns these exit codes.
 
 
 ## Settings
-
-### `cm settings split`
-
-It reads the single `settings.toml` of the workspace folder and writes the files of the joined layout under `output/settings-split`. They are the app's `settings.toml`, the lead's `cm-local.toml`, and a `<repository>/cm-repository.toml` for each repository. It leaves the workspace's own `settings.toml` as it was. Each repository file has a draft policy for the integration branch, each release branch item, and `feature/*`, which reads `<to be written by the team>`. The app's file keeps each repository's lines in its table under `repositories`, so a repository not yet moved keeps working. Last it lists the pull requests to make. With `--repository <repository>` it writes that repository's file alone. With `--dry-run` it shows each file and writes no file. A real run repeated writes the same files.
-
-It returns these exit codes.
-
-- Exit 0 when it runs to the end.
-- Exit 2 when the workspace has no settings file, the file is the app's file already, or it names no repository of the name `--repository` gives.
 
 ### `cm settings check`
 

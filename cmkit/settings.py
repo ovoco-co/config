@@ -1977,7 +1977,7 @@ def layout_warning(found: Settings, environment: Mapping[str, str]) -> str | Non
         return None
     return (
         "Settings: this build reads a full copy of the settings file."
-        " Move it with cm settings split."
+        " Split it by hand: see Settings Split on Workspaces."
     )
 
 

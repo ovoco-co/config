@@ -435,30 +435,6 @@ def test_the_local_file_takes_the_wheel_folder_and_the_workspaces(tmp_path: Path
     assert settings.local_kit(tmp_path) == ("", {})
 
 
-def test_the_split_keeps_the_wheel_folder_and_the_workspaces(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    (tmp_path / "settings.toml").write_text(WORKSPACE, encoding="utf-8")
-    (tmp_path / "cm-local.toml").write_text(
-        '[kit]\nwheels = "C:/cm/kits/cm-wheels"\n\n[workspaces]\nproto = "C:/cm/p"\n'
-    )
-    code, out, _ = run(tmp_path, capsys, "settings", "split", "--dry-run")
-    assert code == 0
-    local = out.split("cm-local.toml:")[1]
-    assert 'wheels = "C:/cm/kits/cm-wheels"' in local
-    assert 'proto = "C:/cm/p"' in local
-
-
-def test_the_split_refuses_a_local_file_it_cannot_read(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    (tmp_path / "settings.toml").write_text(WORKSPACE, encoding="utf-8")
-    (tmp_path / "cm-local.toml").write_text("[kit\n")
-    code, _, err = run(tmp_path, capsys, "settings", "split", "--dry-run")
-    assert code == 2
-    assert "cm-local.toml cannot be read" in err
-
-
 def _site_wheel(env: Path, name: str, version: str, folder: Path) -> None:
     """Write a one-file wheel into a folder and unpack it into a stand-in environment."""
     import base64

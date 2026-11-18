@@ -3,13 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from cmkit import __version__, settings, settings_check, settings_split
+from cmkit import __version__, settings, settings_check
 from cmkit import workspace as workspace_module
 from cmkit.record import export
+from tests.unit.settings_samples import SINGLE
 from tests.unit.test_record_export import stocked
 from tests.unit.test_settings_check import _clean_app, _facts, _kinds
 from tests.unit.test_settings_join import APP, DATA_VIEWER, LOCAL, _joined
-from tests.unit.test_settings_split import SINGLE
 
 
 def _parsed(text: str, tmp_path: Path) -> settings.Settings:
@@ -112,21 +112,6 @@ def test_start_writes_format_1_first_and_it_reads_back(tmp_path: Path) -> None:
     text = settings.start_text({"name": "Demo", "network": "east"})
     assert text.startswith("format = 1\n")
     assert _parsed(text, tmp_path).name == "Demo"
-
-
-def test_split_writes_each_files_format_first() -> None:
-    made = settings_split.split(SINGLE)
-    assert made.app.startswith("format = 2\n")
-    assert made.local.startswith("format = 1\n")
-    assert all(text.startswith("format = 1\n") for text in made.repositories.values())
-
-
-def test_what_split_writes_reads_back_as_the_apps_file(tmp_path: Path) -> None:
-    made = settings_split.split(SINGLE)
-    folder = tmp_path / "a"
-    (folder / "settings.toml").write_text(made.app)
-    (folder / "cm-local.toml").write_text(made.local)
-    assert settings.read_app(folder)["repositories"]
 
 
 def test_the_check_reports_a_repository_file_of_a_later_format() -> None:
