@@ -55,20 +55,20 @@ mkdir -p <backup-folder>/output
 
 PowerShell shows the folder it made, and Bash shows no line.
 
-### Store And Settings File
+### Store And Settings Files
 
-Copy `record.db` and `settings.toml`. With the settings file, the copy can be put back in another folder with no other file at hand.
+Copy `record.db`, the settings files, and `workspace.toml`, each where it is there. With the settings files, the copy can be put back in another folder with no other file at hand. Where the settings are split among files, `cm-local.toml` is on this computer alone and no repository keeps it, so this copy is its only backup. `workspace.toml` gives the kit version the workspace runs.
 
 PowerShell:
 
 ```powershell
-Copy-Item <workspace-folder>\record.db, <workspace-folder>\settings.toml <backup-folder>
+"record.db", "settings.toml", "cm-local.toml", "workspace.toml" | Where-Object { Test-Path <workspace-folder>\$_ } | ForEach-Object { Copy-Item <workspace-folder>\$_ <backup-folder> }
 ```
 
 Git Bash:
 
 ```bash
-cp <workspace-folder>/record.db <workspace-folder>/settings.toml <backup-folder>
+for f in record.db settings.toml cm-local.toml workspace.toml; do if [ -f <workspace-folder>/$f ]; then cp <workspace-folder>/$f <backup-folder>/; fi; done
 ```
 
 The command shows no line, and the backup folder has both files.

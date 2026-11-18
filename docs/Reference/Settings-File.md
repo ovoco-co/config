@@ -154,7 +154,7 @@ Each policy needs each line. The file needs a policy for the integration branch,
 "<repository>" = "<clone-folder>"
 
 [manual]
-kit-env = "<kit-env>"
+atc-release = "<atc-release>"
 
 [warehouse]
 certificate = "<database-certificate>"
@@ -766,17 +766,16 @@ The `password_variable` line may name the warehouse's variable where the login i
 
 ## Manual Section
 
-The section name is `manual`. `cm record manual` reads it. A line gives a placeholder's name, without its angle brackets, and the value to show in its place. A `manual.bash` section gives a value to use in Bash commands where it differs, and a `manual.powershell` section one for PowerShell commands, for a Linux computer whose paths a PowerShell block cannot take. [Filled Manuals](../Installation/Filled-Manuals.md) gives the steps.
+The section name is `manual`. `cm record manual` reads it. A line gives a placeholder's name, without its angle brackets, and the value to show in its place. With the settings split among files, the section is in `cm-local.toml`, and the kit refuses it in the app's `settings.toml`. With one settings file, it is in `settings.toml`.
+
+A line is for a folder kept outside the default folder layout, or a value no other section states. A line wins over the value the kit reads, so a line that repeats such a value keeps the old value in the filled manual after the setting changes. See Missing Values on [Filled Manuals](../Installation/Filled-Manuals.md).
+
+The kit writes a Windows path the Git Bash way in a Bash block. A `manual.bash` section gives a value for Bash commands where that converted path is not right. A `manual.powershell` section gives one for PowerShell commands, for a Linux computer whose paths a PowerShell block cannot take.
 
 ```toml
 [manual]
-kit-env = "C:\\work\\kit-env"
-
-[manual.bash]
-kit-env = "/c/work/kit-env"
-
-[manual.powershell]
-kit-env = "C:\\work\\kit-env"
+atc-release = "<atc-release>"
+atc-source = "C:\\work\\atc"
 ```
 
 ## Output Section

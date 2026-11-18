@@ -47,7 +47,7 @@ Git Bash:
 cm --workspace <rehearsal-folder> record restart
 ```
 
-The kit shows the same list, then `Copy the store first to keep the decisions. See Backups And Restores.` where a record type keeps a person's decision, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit shows `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer shows `Nothing emptied`, leaves the folder as it was, and exits 1.
+The kit shows the same list, then `Copy the store first to keep these records. See Backups.` where a record type keeps a person's decision or the kit's own record of a run, then `Empty these? Type yes to go on:`. Type `yes` and press Enter. The kit shows `Emptied` with the count of record types and the output folder, then `Next:` and `Page:` with the first page to do again. Another answer shows `Nothing emptied`, leaves the folder as it was, and exits 1.
 
 ### CMDB-kit Dry Run
 
@@ -106,7 +106,7 @@ On the development computer, the rehearsal ran on the system's own workspaces an
 The cm-kit restart ran in `C:\cm\projects\proto-workspace`, in a PowerShell window, with the answer typed at its question. The answer `no` left the store as it was.
 
 ```text
-Copy the store first to keep the decisions. See Backups And Restores.
+Copy the store first to keep these records. See Backups.
 Empty these? Type yes to go on: Nothing emptied
 ```
 
@@ -128,7 +128,7 @@ Kept:
   ...
   settings.toml
   svd
-Copy the store first to keep the decisions. See Backups And Restores.
+Copy the store first to keep these records. See Backups.
 Empty these? Type yes to go on: Emptied 54 record types and C:\cm\projects\proto-workspace\output
 Next: Filled Manuals
 Page: Filled Manuals

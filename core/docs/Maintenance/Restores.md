@@ -4,7 +4,7 @@ Put a backup's copy back where a record is lost or damaged. The configuration ma
 
 ## Before You Begin
 
-- The backup folder, `<backup-folder>`, with `record.db`, `settings.toml`, its `output` folder, and `atc-evidence-store` where the domain runs ATC. See [Backups](Backups.md).
+- The backup folder, `<backup-folder>`, with `record.db`, the settings files, `workspace.toml`, its `output` folder, and `atc-evidence-store` where the domain runs ATC. See [Backups](Backups.md).
 - A terminal set up for the kits, with the token set. See [Workspaces](../Installation/Workspaces.md).
 
 ## Database Restore
@@ -29,7 +29,7 @@ cp <backup-folder>/record.db <workspace-folder>
 mkdir -p <workspace-folder>/output && cp -r <backup-folder>/output/. <workspace-folder>/output
 ```
 
-The commands show no line. Where the workspace's `settings.toml` was lost too, copy the backup's `settings.toml` the same way as `record.db`.
+The commands show no line. Where the workspace's settings files or `workspace.toml` were lost too, copy each from the backup the same way as `record.db`.
 
 The kit also copies the store into the workspace's `backups` folder before `cm workspace upgrade` changes it, and before a command adds tables or columns or runs a migration. Each copy is a folder named for its time, such as `backups\20261116-093005`, with `record.db`, the settings files, and `workspace.toml`. To put the workspace back as it was before an upgrade, copy that folder's `record.db` and `workspace.toml` the same way. See Earlier Kit on [Upgrades](Upgrades.md).
 
@@ -53,13 +53,13 @@ The command shows no line.
 
 ## Restore To Another Folder
 
-Where the first workspace is gone, or its disk is not to be written over, put the copy in a new folder, `<restore-folder>`. Make it with its `output` folder, and copy the store, the settings file, and the `output` folder into it.
+Where the first workspace is gone, or its disk is not to be written over, put the copy in a new folder, `<restore-folder>`. Make it with its `output` folder, and copy the store, the settings files, `workspace.toml`, and the `output` folder into it.
 
 PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force <restore-folder>\output
-Copy-Item <backup-folder>\record.db, <backup-folder>\settings.toml <restore-folder>
+"record.db", "settings.toml", "cm-local.toml", "workspace.toml" | Where-Object { Test-Path <backup-folder>\$_ } | ForEach-Object { Copy-Item <backup-folder>\$_ <restore-folder> }
 Copy-Item -Recurse -Force <backup-folder>\output\* <restore-folder>\output
 ```
 
@@ -67,7 +67,7 @@ Git Bash:
 
 ```bash
 mkdir -p <restore-folder>/output
-cp <backup-folder>/record.db <backup-folder>/settings.toml <restore-folder>
+for f in record.db settings.toml cm-local.toml workspace.toml; do if [ -f <backup-folder>/$f ]; then cp <backup-folder>/$f <restore-folder>/; fi; done
 cp -r <backup-folder>/output/. <restore-folder>/output
 ```
 

@@ -316,7 +316,7 @@ Git Bash:
 
 ### First Filled Manual
 
-Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder has no settings file yet. The kit fills each folder from the default folder layout, and the environment from its own. See Folder Layout on [Computer](Computer.md). Where your folders are not the default ones, this first copy names the default ones. The copy names yours once the settings file's `manual` section has them. See Missing Values on [Filled Manuals](Filled-Manuals.md).
+Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder has no settings file yet. The kit fills each folder from the default folder layout, and the environment from its own. See Folder Layout on [Computer](Computer.md). Where your folders are not the default ones, this first copy names the default ones. The copy names yours once the `manual` section has them. See Missing Values on [Filled Manuals](Filled-Manuals.md).
 
 `<workspace-folder>` is the folder you plan for cm-kit's workspace. The kit makes the folder where it is absent. Give the command by its full path, since the commands are not on the path yet.
 

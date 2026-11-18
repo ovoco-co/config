@@ -34,7 +34,7 @@ A page of this manual shows a command for PowerShell and then for Bash. On Windo
 
 ## Folder Layout
 
-The manuals take these folders as the default. A folder placeholder that no line of a settings file gives fills from this table, so a filled manual names these folders where you keep them. To keep another layout, use your own folders in place of these, and give each one a line in the `manual` section of each settings file. See [Filled Manuals](Filled-Manuals.md). Keep the workspace folders outside the clones, so that Git does not offer a store for a commit. Keep the folders on a disk of the computer. A folder on a network drive, or one that a file sync program copies elsewhere, slows Git down and can lock the kit's store.
+The manuals take these folders as the default. A folder placeholder that no line of a settings file gives fills from this table, so a filled manual names these folders where you keep them. To keep another layout, use your own folders in place of these, and give each one a line in the `manual` section. See Section's File on [Filled Manuals](Filled-Manuals.md). Keep the workspace folders outside the clones, so that Git does not offer a store for a commit. Keep the folders on a disk of the computer. A folder on a network drive, or one that a file sync program copies elsewhere, slows Git down and can lock the kit's store.
 
 | Folder | Contents | Placeholder |
 | --- | --- | --- |
@@ -219,7 +219,7 @@ PowerShell lists the folders. Bash shows no line.
 
 Do this on Alpha.
 
-Clone cm-kit, CMDB-kit, and the additions to ATC into the folders of the layout. Where you keep the clones in other folders, give each a line in the `manual` section of cm-kit's settings file, so each later page names the folder you cloned into. See [Filled Manuals](Filled-Manuals.md). Where a kit is cloned already, skip its line. Bravo has no clone of the kits, since it installs them from wheel folders.
+Clone cm-kit, CMDB-kit, and the additions to ATC into the folders of the layout. Where you keep the clones in other folders, give each a line in cm-kit's `manual` section, so each later page names the folder you cloned into. See [Filled Manuals](Filled-Manuals.md). Where a kit is cloned already, skip its line. Bravo has no clone of the kits, since it installs them from wheel folders.
 
 PowerShell:
 

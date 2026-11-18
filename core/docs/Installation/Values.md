@@ -50,30 +50,20 @@ The table lists the values that stay the same from one run to the next, in the o
 
 ## Folders
 
-A folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, needs no answer. The kit fills it from the default folder layout, with each folder under `C:\cm`. See Folder Layout on [Computer](Computer.md). Where you keep a folder elsewhere, give it a line in the `manual` section of the settings file. See Settings File Lines.
+A folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, needs no answer. The kit fills it from the default folder layout, with each folder under `C:\cm`. See Folder Layout on [Computer](Computer.md). Where you keep a folder elsewhere, give it a line in the `manual` section. See Settings File Lines.
 
 ## Settings File Lines
 
-A value reaches the filled manual from one of three places.
+A value reaches the filled manual from one of four places.
 
 | Place | Values |
 | --- | --- |
-| A section of the settings file that the kit reads for its own work, such as `work_tracking`, `code`, or `warehouse` | The values the kit works with, such as the collection's address and each repository's name. `cm record start` writes most of them, and a later page adds the rest. Values The Settings File States on [Filled Manuals](Filled-Manuals.md) lists each one |
-| The `manual` section of the settings file | A value no other section has, and a folder you keep outside the default layout |
-| The terminal | A token or a password, which goes in no file. See [Tokens](Tokens.md). |
+| The default folder layout | Each folder placeholder, unless the `manual` section gives the folder. See Folder Layout on [Computer](Computer.md) |
+| A section of the settings that the kit reads for its own work, such as `work_tracking`, `warehouse`, or a repository's own settings | The values the kit works with, such as the collection's address and each repository's name and branch. Values The Settings File States on [Filled Manuals](Filled-Manuals.md) lists each one |
+| The `manual` section | A folder you keep outside the default layout, and a value no other section states. With the settings split among files, the section is in `cm-local.toml`. With one settings file, it is in `settings.toml`. See Section's File on [Filled Manuals](Filled-Manuals.md) |
+| The terminal | A token or a password, which goes in no file. See [Tokens](Tokens.md) |
 
-The Kits and Upgrades pages ask for the values on these lines of the `manual` section. No other section of the settings file has them. Add the lines once [Workspaces](Workspaces.md) has made the settings file, under the `[manual]` line the kit wrote. Type your value inside each pair of quotation marks. For the other lines, see Missing Values on [Filled Manuals](Filled-Manuals.md).
-
-```toml
-[manual]
-atc-release = "<atc-release>"
-python-version = "<python-version>"
-atc-build = "<atc-build>"
-additions-package = "<additions-package>"
-default-branch = "<default-branch>"
-```
-
-Then fill the manual again. See [Filled Manuals](Filled-Manuals.md).
+Give the `manual` section a line only where the first two places give no value. The lines to add, with the values of the first table they take, are under Lines To Add on [Filled Manuals](Filled-Manuals.md). Then fill the manual again.
 
 ## Values For Each Run
 
@@ -117,15 +107,15 @@ Once you do Command Path on [Kits](Kits.md), a terminal finds the kits' commands
 
 ## Examples
 
-On the development computer, the system's settings file had a `manual` section with the ATC versions, the additions' package, and the clones outside the default layout. The fill of cm-kit's manual in the system's workspace named two values of the first table on its `A settings line would fill` line. The system's settings file has no `certificate` line and no `designs` section, so the system uses neither value.
+On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the mirror, and the folders filled from the default layout. The fill of cm-kit's manual in the system's workspace named two values of the first table on its `A settings line would fill` line. The system's settings file has no `certificate` line and no `designs` section, so the system uses neither value.
 
 ```text
-Manual filled: 85 pages, 396 blocks with your values
+Manual filled: 90 pages, 451 blocks with your values
 Values unused: none
 A settings line would fill: database (designs.<database>), database-certificate (warehouse.certificate or designs.<database>.certificate), ..., scripts-folder (designs.<database>.folders), source-folder (tracked_files.folders), sources-folder (atc.sources_folders)
 ```
 
-The `The reader's` line named the values of Values For Each Run, with `cm-kit-address`, `additions-address`, `atc-mirror`, and `default-branch` among them, since the settings file had no line for those four.
+The `The reader's` line named the values of Values For Each Run, with `cm-kit-address`, `additions-address`, and `default-branch` among them, since no section gives those three.
 
 ## Check
 
@@ -136,5 +126,5 @@ Each row of the first table has an answer, or the name of the person you asked. 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | A person has not answered | The value is not decided yet | Go on with the pages that do not use it. The fourth column names the first page that does |
-| `A settings line would fill`, then a placeholder of the first table, in the fill's report | The settings file has no line for the value | Add the line to the `manual` section, and fill the manual again |
+| `A settings line would fill`, then a placeholder of the first table, in the fill's report | The section the report names has no line for the value | Add the line it names, and fill the manual again |
 | `Values unused:` names a line you added | The name on the line fits no placeholder in a command | Check the name against [Placeholders](../Reference/Placeholders.md) |

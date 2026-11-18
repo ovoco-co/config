@@ -24,9 +24,16 @@ DECISIONS = frozenset(
         "receipt_item",
         "excerpt_mark",
         "document_revision",
+        "closed_release",
+        "problem_declaration",
+        "declared_problem",
+        "release_media",
+        "delivery_bundle",
     }
 )
+RUNS = frozenset({"gate_run", "commit_flag", "release_audit", "excerpt", "design_finding"})
 DECISION_NOTE = "a person's decision; no load brings it back"
+RUN_NOTE = "the kit's own record of a run; no load brings it back"
 NOTES = {
     "cm-decisions.json": "the gate reads it into the store",
     workspace_module.WORKSPACE_FILE: "the kit version the workspace runs",
@@ -52,6 +59,11 @@ class Listing:
     def empty(self) -> bool:
         """Return whether there is no row and no output entry to empty."""
         return not self.rows and not self.output
+
+
+def kept_by_no_load(name: str) -> bool:
+    """Return whether no load brings the record type's rows back once restart empties them."""
+    return name in DECISIONS or name in RUNS
 
 
 def _files(path: Path) -> int:
@@ -84,7 +96,8 @@ def listing(settings: settings_module.Settings) -> Listing:
                         continue
                     count = db.execute(f'SELECT COUNT(*) FROM "{record_type.name}"').fetchone()[0]
                     if count:
-                        listed.rows.append((record_type.name, count, record_type.name in DECISIONS))
+                        kept = kept_by_no_load(record_type.name)
+                        listed.rows.append((record_type.name, count, kept))
         except (store.NotAStore, store.StoreBusy) as error:
             raise Refused(str(error)) from error
     for entry in _emptied(settings.output_folder):
@@ -132,7 +145,8 @@ def text(listed: Listing) -> str:
     """Return the list as restart prints it before the question."""
     lines = ["Rows to empty:"] if listed.rows else []
     for name, count, decision in listed.rows:
-        lines.append(f"  {name}: {count}" + (f" ({DECISION_NOTE})" if decision else ""))
+        note = DECISION_NOTE if name in DECISIONS else RUN_NOTE
+        lines.append(f"  {name}: {count}" + (f" ({note})" if decision else ""))
     if listed.output:
         lines.append(f"Output to empty: {listed.output_folder}")
     for name, files in listed.output:
@@ -140,7 +154,7 @@ def text(listed: Listing) -> str:
     lines.append("Kept:")
     lines += [f"  {name} ({note})" if note else f"  {name}" for name, note in listed.kept]
     if any(decision for _, _, decision in listed.rows):
-        lines.append("Copy the store first to keep the decisions. See Backups And Restores.")
+        lines.append("Copy the store first to keep these records. See Backups.")
     return "\n".join(lines)
 
 

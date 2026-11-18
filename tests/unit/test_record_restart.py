@@ -367,3 +367,52 @@ def test_restart_json_gives_the_list_and_what_it_emptied(
 
 def test_the_record_restart_row_is_in_the_commands_list() -> None:
     assert any(name.startswith("record restart") for name, _ in cli.COMMANDS)
+
+
+def test_each_record_no_load_brings_back_is_labeled_with_whose_it_is(tmp_path: Path) -> None:
+    from cmkit.record import restart
+
+    listed = restart.Listing(
+        tmp_path,
+        rows=[
+            ("closed_release", 1, True),
+            ("problem_declaration", 1, True),
+            ("release_media", 3, True),
+            ("delivery_bundle", 1, True),
+            ("gate_run", 2, True),
+            ("commit_flag", 1, True),
+            ("release_audit", 1, True),
+            ("excerpt", 1, True),
+            ("design_finding", 1, True),
+            ("commit", 14, False),
+        ],
+    )
+    out = restart.text(listed)
+    person = "(a person's decision; no load brings it back)"
+    kit = "(the kit's own record of a run; no load brings it back)"
+    counts = {r[0]: r[1] for r in listed.rows}
+    for name in ("closed_release", "problem_declaration", "release_media", "delivery_bundle"):
+        assert f"{name}: {counts[name]} {person}" in out
+    for name in ("gate_run", "commit_flag", "release_audit", "excerpt", "design_finding"):
+        assert f"{name}: {counts[name]} {kit}" in out
+    assert "  commit: 14\n" in out
+    assert "Copy the store first to keep these records. See Backups." in out
+
+
+def test_restart_marks_each_record_type_no_load_brings_back() -> None:
+    from cmkit.record import restart
+
+    for name in (
+        "closed_release",
+        "problem_declaration",
+        "declared_problem",
+        "release_media",
+        "delivery_bundle",
+        "gate_run",
+        "commit_flag",
+        "release_audit",
+        "excerpt",
+        "design_finding",
+    ):
+        assert restart.kept_by_no_load(name), name
+    assert not restart.kept_by_no_load("commit")
