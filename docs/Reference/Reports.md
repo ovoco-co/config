@@ -502,7 +502,7 @@ The change status, approved changes, planned changes, and peer review reports sh
 | `Added` | For a `source` row, the lines added. A binary file adds none. A file in Git Large File Storage adds the lines of its pointer file |
 | `Removed` | For a `source` row, the lines removed |
 
-The `source` rows come first, the language with the most lines added first. A line `Lines not counted for commit`, then a commit, names a commit the files load has not read the counts of. Add the `clone` line to the repository's table under `code.repositories`. Then run the files load and the report again.
+The `source` rows come first, the language with the most lines added first. A line `Lines not counted for commit`, then a commit, names a commit the files load has not read the counts of. Add the `clone` line to the repository's table under `code.repositories`. With the split layout, list the clone under `clones` in `cm-local.toml` instead. Then run the files load and the report again.
 
 ## Work Metrics Report
 

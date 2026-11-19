@@ -5,6 +5,8 @@ import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import table
@@ -594,15 +596,61 @@ def measured(
     return 0, "\n".join([head, table.render(rows)])
 
 
-def decisions(settings: settings_module.Settings, repository: str = "") -> tuple[int, str]:
-    """Write the control day and the accepted commits to the file a build reads.
+def decisions(
+    settings: settings_module.Settings, repository: str = "", replacing: bool = False
+) -> tuple[int, str]:
+    """Write the decisions file a build reads, into the repository's clone where it is listed.
 
-    Outcomes: another code repository's file in a folder of its name, so each has its own.
+    Outcomes: `cm-decisions.json` at the top of the clone, with the step that brings it to the
+    integration branch; without a clone, the file under output/decisions, in a folder of the
+    repository's name for another code repository, with where it belongs. Refused where the
+    clone's file has a decision the workspace lacks, unless replacing.
     """
     _branch(settings)
-    path = _guard(settings, lambda: settle.export(settings, settings.folder, now(), repository))
-    lines = [
-        f"Decisions file: {path}",
-        f"A build reads it as {settle.IN_A_BUILD} in its workspace folder",
-    ]
-    return 0, "\n".join(lines)
+    branch = settings.integration_branch
+    clone = Path(settings.code_clone) if settings.code_clone else None
+    if clone is None or not clone.is_dir():
+        path = _guard(settings, lambda: settle.export(settings, settings.folder, now(), repository))
+        name = settings.repository or "the repository"
+        return 0, "\n".join(
+            [
+                f"Decisions file: {path}",
+                f"Copy it to the top of the repository, as {settle.IN_A_BUILD} in a clone of"
+                f" {name}, and bring it to {branch} by a pull request. With the clone listed"
+                f" under clones in {settings_module.LOCAL_FILE}, the kit writes it there itself",
+            ]
+        )
+    target = clone / settle.IN_A_BUILD
+    earlier = _earlier(target)
+    draft = clone / f".{settle.IN_A_BUILD}.new"
+    _guard(settings, lambda: settle.export(settings, settings.folder, now(), repository, draft))
+    lost = (
+        []
+        if earlier is None or replacing
+        else settle.missing(earlier, json.loads(draft.read_text()))
+    )
+    if lost:
+        draft.unlink()
+        raise Failure(
+            f"{target} has {', '.join(lost)}, which this workspace has not recorded."
+            " Record each, or write over the file with --replace where it was withdrawn"
+        )
+    draft.replace(target)
+    return 0, "\n".join(
+        [
+            f"Decisions file: {target}",
+            f"Commit it on a branch named by the Feature's id, and bring it by a pull request"
+            f" into {branch}. A build reads it there",
+        ]
+    )
+
+
+def _earlier(path: Path) -> dict[str, Any] | None:
+    """Return the decisions file already at the path; None where there is none or it is not one."""
+    if not path.is_file():
+        return None
+    try:
+        found = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError):
+        return None
+    return found if isinstance(found, dict) else None

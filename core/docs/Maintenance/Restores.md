@@ -53,7 +53,34 @@ The command shows no line.
 
 ## Restore To Another Folder
 
-Where the first workspace is gone, or its disk is not to be written over, put the copy in a new folder, `<restore-folder>`. Make it with its `output` folder, and copy the store, the settings files, `workspace.toml`, and the `output` folder into it.
+Where the first workspace is gone, or its disk is not to be written over, put the copy in a new folder, `<restore-folder>`.
+
+### Split Layout
+
+Where the workspace was a clone of the settings repository, clone that repository into the new folder. It brings the app's `settings.toml`, `workspace.toml`, the compliance stage, and the steps. Then copy the store, `cm-local.toml`, and the `output` folder from the backup into it. `<settings-repository>` is the settings repository's name.
+
+PowerShell:
+
+```powershell
+git clone <collection>/<project>/_git/<settings-repository> <restore-folder>
+"record.db", "cm-local.toml" | Where-Object { Test-Path <backup-folder>\$_ } | ForEach-Object { Copy-Item <backup-folder>\$_ <restore-folder> }
+New-Item -ItemType Directory -Force <restore-folder>\output | Out-Null
+Copy-Item -Recurse -Force <backup-folder>\output\* <restore-folder>\output
+```
+
+Git Bash:
+
+```bash
+git clone <collection>/<project>/_git/<settings-repository> <restore-folder>
+for f in record.db cm-local.toml; do if [ -f <backup-folder>/$f ]; then cp <backup-folder>/$f <restore-folder>/; fi; done
+mkdir -p <restore-folder>/output && cp -r <backup-folder>/output/. <restore-folder>/output
+```
+
+Git shows `Cloning into` and the folder, and the other commands show no line. Where Git cannot sign in, give it the token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+
+### One Settings File
+
+Where the workspace had one settings file, make the new folder with its `output` folder, and copy the store, the settings file, `workspace.toml`, and the `output` folder into it.
 
 PowerShell:
 
@@ -71,7 +98,27 @@ for f in record.db settings.toml cm-local.toml workspace.toml; do if [ -f <backu
 cp -r <backup-folder>/output/. <restore-folder>/output
 ```
 
-PowerShell shows the folder it made, and the other commands show no line. The backup has no `inputs` folder and none of your sheets, so copy them from where you keep your controlled files. A backup made without the settings file lacks it, so take the file from where you keep your controlled files, and put it in the new folder beside `record.db`.
+PowerShell shows the folder it made, and the other commands show no line. A backup made without the settings file lacks it, so take the file from where you keep your controlled files, and put it in the new folder beside `record.db`.
+
+### Kit Environment
+
+The pinned kit runs from an environment in the workspace's `envs` folder, which no backup and no repository has. Build it in the new folder before any other command.
+
+PowerShell:
+
+```powershell
+cm --workspace <restore-folder> workspace environment
+```
+
+Git Bash:
+
+```bash
+cm --workspace <restore-folder> workspace environment
+```
+
+The kit shows `Built`, the environment's folder, and the version the pin names. See Workspace Pin on [Workspaces](../Installation/Workspaces.md). The backup has no `inputs` folder and none of your sheets, so copy them from where you keep your controlled files.
+
+### Evidence Store
 
 Where the domain runs ATC, decide where ATC's evidence store goes. The `evidence_store` line of the copied `settings.toml` still names the path the first folder used.
 
@@ -97,7 +144,7 @@ mkdir -p <restore-folder>/atc-evidence && cp -r <backup-folder>/atc-evidence-sto
 sed -i 's|^evidence_store = .*$|evidence_store = "atc-evidence"|' <restore-folder>/settings.toml
 ```
 
-The commands show no line. Tell the pipeline engineer where the store is, so the builds' store step writes there. The new folder takes the place of the first, since a network has one store. Point the people who run commands, the scheduled task of [Scheduled Checks](../Configuration/Scheduled-Checks.md), and the `CM_WORKSPACE` variable at it, and run no command in the first folder from here on.
+The commands show no line. With the split layout, the `evidence_store` line is in the app's `settings.toml`, which the builds read from the settings repository. Bring the change in by a pull request into the settings repository, write the compliance stage again, and tag it. See Settings Tag on [Upgrades](Upgrades.md). Tell the pipeline engineer where the store is, so the builds' store step writes there. The new folder takes the place of the first, since a network has one store. Point the people who run commands, the scheduled task of [Scheduled Checks](../Configuration/Scheduled-Checks.md), and the `CM_WORKSPACE` variable at it, and run no command in the first folder from here on.
 
 ## Restore Check
 

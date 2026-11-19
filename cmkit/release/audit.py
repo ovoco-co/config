@@ -119,7 +119,7 @@ def rows(
         if branch is None:
             raise UnknownRepository(
                 f"The tag {tag} is in {repository}, which the settings file does not name;"
-                " name it under code.repositories"
+                " name it under code.repositories, or under repositories in the split layout"
             )
         settings = settings.as_code(repository)
         on_branch = db.execute(

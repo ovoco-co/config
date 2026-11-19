@@ -24,16 +24,36 @@ A team with one repository has one table, which `cm record start` wrote, and ski
 
 ## Settings File Tables
 
-Open `<workspace-folder>\settings.toml`, and give each repository a table under `code.repositories`, with the same lines in each. The table's name is the repository's name in quotation marks. The `default` line of the `code` section names the repository a command reads where you name none.
+List each repository where your settings keep it. Your settings are split when the app's `settings.toml` has a `repositories` section. They are one file when it has none. The split layout keeps each line in the file of the person who owns it.
+
+| Line | Split layout | One settings file |
+| --- | --- | --- |
+| The repository's project and integration branch | The repository's table under `repositories` in the app's `settings.toml`, by a pull request into the settings repository | Its table under `code.repositories` in `settings.toml` |
+| Its clone on your computer | A line under `clones` in `<workspace-folder>\cm-local.toml` | A `clone` line in its table |
+| Its pipeline, release branch, approvers, and area | Its own `cm-repository.toml`, on its integration branch. See Repository File | `build`, `release_branch`, `approvers`, and `area` lines in its table |
+| Whether it runs ATC | `runs` under `atc` in its `cm-repository.toml` | An `atc = false` line in its table |
+
+With the split layout, the app's file lists the repository, and `cm-local.toml` gives its clone. The `default` line of the `code` section names the repository a command reads where you name none.
 
 ```toml
 [code]
 default = "<default-repository>"
 
-[code.repositories."<default-repository>"]
+[repositories."<repository>"]
+project = "<project>"
 integration_branch = "<integration-branch>"
-clone = "<clone-folder>"
-build = "<pipeline>"
+```
+
+```toml
+[clones]
+"<repository>" = "<clone-folder>"
+```
+
+The first block goes in the app's `settings.toml`, by a pull request into the settings repository, and the second in `cm-local.toml`. With one settings file, the repository's table has its lines in one place.
+
+```toml
+[code]
+default = "<default-repository>"
 
 [code.repositories."<repository>"]
 integration_branch = "<integration-branch>"
@@ -42,22 +62,22 @@ clone = "<clone-folder>"
 build = "<pipeline>"
 ```
 
-Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Where a repository's changes have their own approvers, such as the product owner of one version line, add an `approvers` line to its table, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, add `atc = false` to its table, and the unit test audit asks no ATC run of its pull requests. Where the project's areas name the repositories' products, add an `area` line to each table, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line, and the repositories each command reads.
+Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Where a repository's changes have their own approvers, such as the product owner of one version line, give them in its `approvers` line, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, the unit test audit asks no ATC run of its pull requests. Where the project's areas name the repositories' products, give each repository an `area` line, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line.
 
 Then load the code and the tags, which read each repository.
 
 PowerShell:
 
 ```powershell
-cm record load code
-cm record load tags
+cm --workspace <workspace-folder> record load code
+cm --workspace <workspace-folder> record load tags
 ```
 
 Git Bash:
 
 ```bash
-cm record load code
-cm record load tags
+cm --workspace <workspace-folder> record load code
+cm --workspace <workspace-folder> record load tags
 ```
 
 The kit shows each load's report. A tag name that two repositories have is refused, and the store stays as it was, so give each repository's tags names of their own, such as names with the product and the version in them.
@@ -103,11 +123,12 @@ sends_to = ["test", "release/*"]
 retires = "When the product retires."
 ```
 
-Give each release branch item and the feature branches a policy of the same form. Then delete the repository's copy of the settings file, since the builds no longer read it. Change the pipeline file in the same branch. See Compliance Stage on [Pipelines](Pipelines.md).
+Give each release branch item and the feature branches a policy of the same form. Change the pipeline file in the same branch. See Compliance Stage on [Pipelines](Pipelines.md). Where the repository has a copy of the settings file at its top, from the one-file layout, delete it in the same commit, since the builds no longer read it. Leave the line `git rm settings.toml` out where it has none.
 
 PowerShell:
 
 ```powershell
+cd <clone-folder>
 git rm settings.toml
 git add cm-repository.toml cm-pipeline.yml
 git commit -m "Read the app settings from the settings repository"
@@ -117,6 +138,7 @@ git push -u origin <id>
 Git Bash:
 
 ```bash
+cd <clone-folder>
 git rm settings.toml
 git add cm-repository.toml cm-pipeline.yml
 git commit -m "Read the app settings from the settings repository"
@@ -128,20 +150,20 @@ Git shows `* [new branch]` and the branch's name. Open the pull request into the
 PowerShell:
 
 ```powershell
-cm settings show --repository <repository>
+cm --workspace <workspace-folder> settings show --repository <repository>
 ```
 
 Git Bash:
 
 ```bash
-cm settings show --repository <repository>
+cm --workspace <workspace-folder> settings show --repository <repository>
 ```
 
 The rows of the repository's own lines read `cm-repository.toml`, and its branch policies are listed after the lines. Then delete the repository's lines from its table under `repositories` in the app's `settings.toml`, which leaves `project` and `integration_branch`. Bring that change to the settings repository by a pull request.
 
 ## Branching Scheme
 
-State the team's branching scheme in the `branching` section of `settings.toml`. The kit names no branch of its own. It reads which branches are release branches and which are protected from this section, so another scheme is another section and no other change. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.
+State the team's branching scheme in the `branching` section of the repository's `cm-repository.toml`, or of `settings.toml` with one settings file. The kit names no branch of its own. It reads which branches are release branches and which are protected from this section, so another scheme is another section and no other change. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.
 
 The diagram shows a scheme with a test branch and a main branch. A feature branch is merged into the integration branch. The integration branch is promoted into `test`, where an engineering release is tagged, and `test` is promoted into `main`, where a final release is tagged. A hotfix is made from `main`, tagged there as a maintenance release, and merged back.
 
@@ -194,19 +216,19 @@ Run the project setup and the policy check again. Each reads every repository th
 PowerShell:
 
 ```powershell
-cm project setup
-cm project setup --write
-cm pipeline policies
-cm pipeline policies --write
+cm --workspace <workspace-folder> project setup
+cm --workspace <workspace-folder> project setup --write
+cm --workspace <workspace-folder> pipeline policies
+cm --workspace <workspace-folder> pipeline policies --write
 ```
 
 Git Bash:
 
 ```bash
-cm project setup
-cm project setup --write
-cm pipeline policies
-cm pipeline policies --write
+cm --workspace <workspace-folder> project setup
+cm --workspace <workspace-folder> project setup --write
+cm --workspace <workspace-folder> pipeline policies
+cm --workspace <workspace-folder> pipeline policies --write
 ```
 
 The Repository permissions table of the setup has rows for each repository. The policy check has a row for each policy of each repository's integration branch. A repository whose pipeline is not made yet reads `absent` on its build row until [Pipelines](Pipelines.md) makes it. A repository whose table has no `build` line reads `absent` on its `Build` row and its `Gate step` row, with `no build line in the repository's table`. The check with `--write` adds no build policy for it. Add the line, then run the check again. See Project Setup and Policies on [Server Project](Server-Project.md) for each row.
@@ -218,13 +240,13 @@ Fill the manual again. The filled copy has the default repository's values, and 
 PowerShell:
 
 ```powershell
-cm record manual <kit-repository>\docs
+cm --workspace <workspace-folder> record manual <kit-repository>\docs
 ```
 
 Git Bash:
 
 ```bash
-cm record manual <kit-repository>/docs
+cm --workspace <workspace-folder> record manual <kit-repository>/docs
 ```
 
 The last line of the report is `Each repository's copy:`, with the folder of each other repository's copy, `output\manual\repositories\<repository>`. Follow a page that is done once for each repository in that repository's copy.
@@ -239,7 +261,7 @@ The table names the work that is done once for each repository, and the page tha
 | The pull request templates | Pull Request Templates on Pipelines | The templates go in the repository's own default branch |
 | ATC, where the repository runs it | [ATC](ATC.md) | Follow the page in the repository's filled copy |
 | The control change of its integration branch | Control Change on [Governance](../User-Guide/cm-kit/Governance.md) | Give `--repository <repository>`, since a command that records reads one repository |
-| The decisions file its builds read | Decisions File on Pipelines | `cm governance decisions --repository <repository>` writes the file under `output\decisions\<repository>` |
+| The decisions file its builds read | Decisions File on [Governance](../User-Guide/cm-kit/Governance.md) | `cm governance decisions --repository <repository>` writes `cm-decisions.json` at the top of the repository's clone |
 | The media build, where its releases are built into media | Media Build on Pipelines | The pipeline takes `--repository <repository>` and its own name |
 
 The commands that read, such as `cm change list` and `cm record resume`, read each repository with no option.
@@ -320,6 +342,6 @@ Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manu
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Settings file names the repository <repository> twice` | The file has more than one table for the repository, or tables whose names differ only in capital letters | Keep one table for the repository |
-| `Settings file names no repository <repository>; list it under code.repositories` | A command's `--repository` names a repository with no table | Add the table, or correct the name |
+| `Settings file names no repository <repository>; list it under code.repositories, or under repositories in the split layout's settings.toml` | A command's `--repository` names a repository with no table | Add the table, or correct the name |
 | A row of a repository reads `absent` in the policy check | The repository's pipeline or a policy of its branch is not made yet | Make the pipeline. See [Pipelines](Pipelines.md). Then run `cm pipeline policies --write` |
 | `cm record resume` names a control change for a repository as next | That repository's integration branch has no control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md). |

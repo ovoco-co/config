@@ -19,9 +19,9 @@ The settings of the app and of each repository are kept in these files. The kit 
 | `settings.toml` | The top of the settings repository, which the lead's workspace folder is a clone of | The configuration management group | The app's settings, which each repository shares, and the list of repositories |
 | `cm-repository.toml` | The top of each repository's integration branch | The repository's team | The repository's own lines and a policy for each kind of branch |
 | `cm-local.toml` | The lead's workspace folder, left out of the settings repository | The lead | The values true on the lead's computer alone, such as the clones and the wheel folder. Local File, below, lists them |
-| `workspace.toml` | The top of the settings repository, beside `settings.toml` | The kit, by `cm workspace upgrade` | The cm-kit version the workspace and the builds run. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
+| `workspace.toml` | The top of the settings repository, beside `settings.toml` | The kit, by `cm record start` and `cm workspace upgrade` | The cm-kit version the workspace and the builds run. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 
-A `settings.toml` with a `repositories` section is the app's file. The kit then reads each listed repository's `cm-repository.toml` from that repository's integration branch on the server. It reads it the same way on the lead's computer and in a build. So a command needs the server, and the token the `work_tracking` section's `token_variable` line names. A build of any branch reads the file from the integration branch, whichever branch it builds.
+A `settings.toml` with a `repositories` section is the app's file. The kit then reads each listed repository's `cm-repository.toml` from that repository's integration branch on the server. It reads it the same way on the lead's computer and in a build. So a command needs the server, and the token the `work_tracking` section's `token_variable` line names. A build of any branch reads the file from the integration branch, whichever branch it builds. Where the server cannot be reached, a command on the lead's computer reads the file from the repository's clone that `cm-local.toml` lists under `clones`. It reads it as the integration branch stood at the clone's last fetch, and shows a line that says so.
 
 A `settings.toml` with no `repositories` section is a single file. A build that reads a single file shows `Settings: this build reads a full copy of the settings file. Split it by hand: see Settings Split on Workspaces.` and goes on. See Settings Split on [Workspaces](../Installation/Workspaces.md).
 
@@ -180,7 +180,7 @@ The kit refuses a line in the wrong file. The message names the line, such as `a
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| A line's name, then `belongs in cm-repository.toml, not settings.toml` | A repository's line is in the app's file | Move it to the repository's `cm-repository.toml` |
+| A line's name, then `belongs in cm-repository.toml, not settings.toml` | A repository's line is in the app's file | Move it to the repository's `cm-repository.toml`, and bring that file to the integration branch by a pull request. The kit reads it from there, not from your clone |
 | A line's name, then `belongs in cm-local.toml, not settings.toml` | A line of the lead's computer is in the app's file | Move it to `cm-local.toml` |
 | A line's name, then `belongs in settings.toml, not cm-repository.toml of` and the repository | An app line, such as a reviewer group, is in a repository's file | Ask the lead to change the app's file |
 | A line's name, then `belongs in settings.toml, not cm-local.toml` | An app line is in the local file | Move it to the app's file |
@@ -203,7 +203,7 @@ The section name is `work_tracking`. The commands that read or write the server 
 | Line | Value | Default |
 | --- | --- | --- |
 | `collection` | The address of the collection on Azure DevOps Server. It starts with `http://` or `https://` and has no space | Required |
-| `project` | The name of the project. The kit reads one, and a second project has a workspace folder of its own | Required |
+| `project` | The name of the project, with one settings file. The split layout refuses the line, and gives each repository's project in its table under `repositories` | Required with one settings file |
 | `token_variable` | The environment variable the kit reads the personal access token from | `CM_TOKEN` |
 | `approved_state` | The work item state that means the product owner approved a change. An approval stands from the move into this state. Capital letters do not matter in the name | `Approved` |
 | `withdrawn_states` | The states that end an approval when a change is moved to one. A move back to the state the change started in ends it too, with no line | `["Removed"]` |
@@ -274,7 +274,7 @@ The server names a group of a project in the form `[<project>]\Team Leads`. A `t
 
 ## Code Repositories Section
 
-The section name is `code.repositories`. It lists each of the team's repositories in a table of its own, with the same lines for each. The table's name is the repository's name, in quotation marks, as Repos on the server shows it. The section is required for the commands the Code Section table names.
+The section name is `code.repositories`, in a settings file with no `repositories` section. With the split layout, the app's file refuses it, and each line goes where Settings File Tables on [Repositories](../Configuration/Repositories.md) puts it: the clone in `cm-local.toml`, and the pipeline, release branch, approvers, and area in the repository's `cm-repository.toml`. The section lists each of the team's repositories in a table of its own, with the same lines for each. The table's name is the repository's name, in quotation marks, as Repos on the server shows it. The section is required for the commands the Code Section table names.
 
 ```toml
 [code]
@@ -354,11 +354,11 @@ The table lists the commands that read commits, pull requests, or tags, with the
 
 The store keeps the governance decisions of a branch under its repository and the branch's name. The converted and closed commits the code load keeps are kept the same way. So two repositories whose integration branches have one name keep their decisions apart.
 
-The governance commands write the decisions for the default repository's integration branch, or with `--repository <repository>` for that repository's. `cm governance decisions` writes the default repository's file as `output/decisions/decisions.json`, and each other repository's under a folder of its name, `output/decisions/<repository>`. A repository's builds read its decisions from the file in its own clone. See Decisions File on [Governance](../User-Guide/cm-kit/Governance.md). Without them, the branch list and the release audit judge each commit of that repository by the rule alone. A commit no approved change brought reads a status that does not pass. See Branch List on [Reports](Reports.md).
+The governance commands write the decisions for the default repository's integration branch, or with `--repository <repository>` for that repository's. `cm governance decisions` writes the repository's `cm-decisions.json` at the top of its clone, where `cm-local.toml` lists one. A pull request then brings it to the integration branch, and the repository's builds read it from there. See Decisions File on [Governance](../User-Guide/cm-kit/Governance.md). Without them, the branch list and the release audit judge each commit of that repository by the rule alone. A commit no approved change brought reads a status that does not pass. See Branch List on [Reports](Reports.md).
 
 ## Branching Section
 
-The section name is `branching`. It states the branching scheme: which branches are release branches, which are protected, and how a branch's name gives its work item. The section is optional. Without it, a repository has the one release branch its `release_branch` line names, or none.
+The section name is `branching`. With the split layout, it is in each repository's `cm-repository.toml`, and the app's file refuses it. It states the branching scheme: which branches are release branches, which are protected, and how a branch's name gives its work item. The section is optional. Without it, a repository has the one release branch its `release_branch` line names, or none.
 
 ```toml
 [branching]
@@ -636,7 +636,7 @@ The section name is `atc`. A workspace that runs ATC needs it, and ATC Runs on [
 | Line | Value |
 | --- | --- |
 | `evidence_store` | The folder ATC's store step keeps each run in. `cm pipeline collect` and `cm pipeline runs --verify` read it. With the line, the unit test audit and the release status show ATC's results. A path that starts at no drive or root is read from the workspace folder. The collect reads the runs of the `project` line's project under it. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says how to choose the folder, under Choose The Evidence Store |
-| `requirements` | The folder ATC writes its requirement files to. With the line, `cm intake list` has the `Requirement file` column and looks for the files in this folder |
+| `requirements` | The folder ATC writes its requirement files to. With the line, `cm intake list` has the `Requirement file` column and looks for the files in this folder. With the split layout, the line is in the repository's `cm-repository.toml`, and the app's file refuses it |
 | `requirement_field` | The reference name of the work item field that names a work item's requirements, as ATC spells them, divided by commas or semicolons. The work item load reads the field, and the requirements trace and the matrix read a change's requirements from it. `cm record fields` lists a work item type's fields |
 | `sources_folders` | The folders the build agents check the repository out to, as a list. ATC writes a source file's path as it was on the build agent. The collect keeps the part below the first of these folders the path starts with, so the same file reads the same from one build to the next. Windows Agent Folders below says how to write a Windows folder |
 | `specifications` | A section of its own, `atc.specifications`. A line names a specification and gives the prefixes a parent of that specification starts with in ATC's requirement files. The kit puts a parent under the specification with the longest prefix it starts with, and capitals make no difference. `cm status parents` has a table for each specification named here, and lists the parents that fit no prefix in a table of their own |

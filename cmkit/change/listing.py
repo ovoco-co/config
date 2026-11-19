@@ -368,7 +368,8 @@ def rows_of(
         named = settings.branch_of(repository)
         if named is None:
             raise UnknownRepository(
-                f"Settings file names no repository {repository}; list it under code.repositories"
+                f"Settings file names no repository {repository}; list it under code.repositories,"
+                " or under repositories in the split layout's settings.toml"
             )
         branch = named
         settings = settings.as_code(repository)

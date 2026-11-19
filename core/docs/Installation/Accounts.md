@@ -14,6 +14,53 @@ The service account is the Windows account the kits run as when no person runs t
 
 Ask the account administrators for the account's name and its password. You type the password when you configure the agent's service and when you make the scheduled task, and it goes in no file. The account has its own token variable, since a task that runs as the account reads the account's variables and not yours. See Schedule on Scheduled Checks.
 
+### Account's Name
+
+Where a build agent runs on the computer as a Windows service, the account it runs as is the service account. Read its name from the agent's service.
+
+PowerShell:
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object Name -like "vstsagent*" | Select-Object Name, StartName, State
+```
+
+Git Bash:
+
+```bash
+powershell -NoProfile -Command 'Get-CimInstance Win32_Service | Where-Object Name -like "vstsagent*" | Select-Object Name, StartName, State'
+```
+
+PowerShell shows a row for each agent's service. `StartName` is the account, such as `.\cm-svc` for an account of the computer itself or `domain\name` for an account of the domain. Give that name as `<service-account>`. The same name is on the Log On tab of the service's properties, in the Services window, `services.msc`.
+
+Your own Windows account and its domain come from `whoami`. In Git Bash, give the Windows program's path, since Git Bash's own `whoami` leaves the domain out.
+
+PowerShell:
+
+```powershell
+whoami
+```
+
+Git Bash:
+
+```bash
+/c/Windows/System32/whoami.exe
+```
+
+The command shows the account as `domain\name`, such as `nos\jsmith`. An agent you run by hand runs as that account. Where the agent's service is to run as you, give that name as `<service-account>`.
+
+Where the first command shows no row, no agent runs as a service on the computer, and there is no service account to read. An agent started from its folder with `run.cmd` runs as the person who started it. Choose one of two ways.
+
+| Way | What it needs | Page |
+| --- | --- | --- |
+| The agent runs as you, in a window of its own | No service account. Builds run only while you are signed in and the agent's window is open | Agent Run By Hand on [Build Agent](../Configuration/Build-Agent.md) |
+| The agent runs as a Windows service | A service account from the account administrators, and its password. Builds and scheduled checks run while you are signed out | Service Setup on Build Agent |
+
+Put the name in the `manual` section of `cm-local.toml`, so the filled manual has it in each command. Write the backslash twice. See Lines To Add on [Filled Manuals](Filled-Manuals.md).
+
+```toml
+service-account = "domain\\name"
+```
+
 ## Database Login
 
 Each kit signs in to SQL Server one of two ways. The settings file of each kit says which, on its `authentication` line.
@@ -71,7 +118,7 @@ Each kit reads the login's password from a variable of the terminal. cm-kit read
 
 ### Company Certificate
 
-Where the SQL Server asks for an encrypted connection, as a company's server often does, add a `certificate` line to each section. The line works with either way of signing in. It names the file of the certificate of the authority that signed the server's certificate, such as the company's root certificate. With the line, a kit encrypts the connection and checks the server's certificate. The `server` line has to be the name in the subject of the server's certificate, its common name. A name the certificate gives under its other names alone fails with `'X509' object has no attribute 'get_extension'`. Without the line, the connection is not encrypted.
+Where the SQL Server asks for an encrypted connection, as a company's server often does, add a `certificate` line to each section. With cm-kit's split layout, the `certificate` line goes under `warehouse` in `cm-local.toml`, since it is a path on your computer. The line works with either way of signing in. It names the file of the certificate of the authority that signed the server's certificate, such as the company's root certificate. With the line, a kit encrypts the connection and checks the server's certificate. The `server` line has to be the name in the subject of the server's certificate, its common name. A name the certificate gives under its other names alone fails with `'X509' object has no attribute 'get_extension'`. Without the line, the connection is not encrypted.
 
 ```toml
 certificate = "<database-certificate>"

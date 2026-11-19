@@ -56,7 +56,7 @@ version = "0.12.2"
 
 The pinned version runs from an environment of the workspace's own, the folder `envs\cm-kit-<version>` in the workspace folder. When you type a `cm` command, the kit reads the pin. Where the pin names another version than the one you typed, the kit runs the command with the `cm` of that environment. So upgrading the kit for one workspace changes no other. A workspace with no `workspace.toml` runs the kit you typed. The environments are not in the settings repository and not in the backups, since the wheel folder builds them again.
 
-Name the wheel folder in `cm-local.toml`, so the kit can build a workspace's environment from it. Name each other workspace folder of yours too, so `cm settings check` reports its pin. Open `cm-local.toml` in a text editor, add these lines at the end, and save it. `<other-workspace>` is a short name for another workspace folder, and `<other-workspace-folder>` is its folder. Leave out the `workspaces` section where you have one workspace folder.
+Name the wheel folder in `cm-local.toml`, so the kit can build a workspace's environment from it. Name each other workspace folder of yours too, so `cm settings check` reports its pin. Open `cm-local.toml` in the workspace folder in a text editor, or make it there where the folder has none. Add these lines at the end, and save it. `<other-workspace>` is a short name for another workspace folder, and `<other-workspace-folder>` is its folder. Leave out the `workspaces` section where you have one workspace folder.
 
 ```toml
 [kit]
@@ -86,7 +86,7 @@ The kit installs the pinned cm-kit version and each module package at the versio
 
 ### Repositories In The Settings File
 
-The settings file has a table for each repository under `code.repositories`, with the same lines for each. The `default` line names the default repository where there are two or more.
+`cm record start` writes one settings file, with a table for each repository under `code.repositories`, with the same lines for each. Settings Split, below, moves those lines into the split layout's files, and Settings File Tables on [Repositories](../Configuration/Repositories.md) shows where each goes. The `default` line names the default repository where there are two or more.
 
 ```toml
 [code]
@@ -118,7 +118,7 @@ Give a value yourself where the one the kit reads is not the one you want. A val
 
 ### Repository Added Later
 
-A repository the team adds after the start gets its table in the settings file. Open `settings.toml` in a text editor, add the repository's table at the end, and save the file. Then fill the manual again, which writes that repository's copy. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
+A repository the team adds after the start gets its lines in the settings files. With the split layout, list it under `repositories` in the app's `settings.toml` by a pull request into the settings repository, add its clone under `clones` in `cm-local.toml`, and give it its own `cm-repository.toml`. With one settings file, add its table under `code.repositories` at the end of `settings.toml`. Settings File Tables on [Repositories](../Configuration/Repositories.md) shows the lines. Then fill the manual again, which writes that repository's copy. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
 
 The name and the network go into filenames, so neither can have a slash, a colon, or another character a filename cannot have. The kit checks each value before it writes, and on a refused value it writes no file.
 
@@ -341,13 +341,15 @@ Split the settings file into the app's file, the local file, and a file for each
 PowerShell:
 
 ```powershell
-Copy-Item <workspace-folder>\settings.toml <workspace-folder>\output\settings-before-split.toml
+New-Item -ItemType Directory -Force <workspace-folder>\backups | Out-Null
+Copy-Item <workspace-folder>\settings.toml <workspace-folder>\backups\settings-before-split.toml
 ```
 
 Git Bash:
 
 ```bash
-cp <workspace-folder>/settings.toml <workspace-folder>/output/settings-before-split.toml
+mkdir -p <workspace-folder>/backups
+cp <workspace-folder>/settings.toml <workspace-folder>/backups/settings-before-split.toml
 ```
 
 Then move each line to the file of the person who owns it. Settings Files on [Settings File](../Reference/Settings-File.md) says which lines each file has.

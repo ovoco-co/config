@@ -483,7 +483,8 @@ def test_as_code_puts_a_further_repository_in_the_code_sections_place(tmp_path: 
 def test_as_code_refuses_a_repository_the_settings_file_does_not_name(tmp_path: Path) -> None:
     with pytest.raises(
         settings.SettingMissing,
-        match="^Settings file names no repository Nope; list it under code.repositories$",
+        match="^Settings file names no repository Nope; list it under code.repositories,"
+        " or under repositories in the split layout's settings.toml$",
     ):
         _load(tmp_path, MORE).as_code("Nope")
 

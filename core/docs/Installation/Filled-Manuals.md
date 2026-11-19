@@ -43,7 +43,13 @@ additions-package = "<additions-package>"
 atc-mirror = "<atc-mirror>"
 agent-pool = "<agent-pool>"
 agent-folder = "<agent-folder>"
+agent-name = "<agent-name>"
+service-account = "<service-account>"
 ```
+
+`<agent-name>` is the agent's name in the pool, which the Agents tab of the pool shows. `<service-account>` is the account the agent's service runs as. Account's Name on [Accounts](Accounts.md) shows how to read it. An agent that runs in a window of its own has no service account, so leave that line out.
+
+Where you set up or replace the build agent, give the path of its package too, such as `agent-package = "C:\\cm\\kits\\vsts-agent-win-x64-4.275.0.zip"`. See Agent Package on [Build Agent](../Configuration/Build-Agent.md).
 
 A folder you keep outside the default layout takes a line the same way. Its name is the folder's placeholder, such as `atc-source` or `wheel-folder`. The table of Folder Layout on [Computer](Computer.md) names each one.
 

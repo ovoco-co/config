@@ -853,7 +853,12 @@ def test_s23_names_the_audits_refusal_where_the_tags_repository_is_not_named(
     loaded(tmp_path, tags=True)
     sql(tmp_path, "UPDATE tag SET repository = 'Gone'")
     found = state(walk.walk(tmp_path, TOKEN), "S23")
-    assert (found.state, found.findings.endswith("name it under code.repositories")) == (
+    assert (
+        found.state,
+        found.findings.endswith(
+            "name it under code.repositories, or under repositories in the split layout"
+        ),
+    ) == (
         walk.NOT_DONE,
         True,
     )

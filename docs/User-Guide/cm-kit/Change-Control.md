@@ -125,11 +125,11 @@ The link step and the gate read one repository. In a build it is the repository 
 
 ### Build Store
 
-In a build, the workspace folder is the folder the agent checks the repository out to. The pipeline definition that `cm pipeline template` shows has a checkout line that tells the agent to clean that folder, so a build starts with no store and no earlier evidence. The gate loads the project's work items and the whole branch into a new store and judges the commit. The store is gone at the next build.
+In a build, the workspace folder is the checkout of the settings repository, `cm-settings` in the agent's build folder, where the pipeline file extends the compliance stage. With one settings file, it is the folder the agent checks the repository out to. The pipeline definition that `cm pipeline template` shows has a checkout line that tells the agent to clean that folder, so a build starts with no store and no earlier evidence. The gate loads the project's work items and the whole branch into a new store and judges the commit. The store is gone at the next build.
 
 #### Decisions File
 
-A build knows a decision you recorded in your own store, such as the control day, only from the file `cm-decisions.json` at the top of the repository. Decisions File on [Governance](Governance.md) shows how the file gets there.
+A build knows a decision you recorded in your own store, such as the control day, only from the file `cm-decisions.json` at the top of the repository's integration branch on the server. Decisions File on [Governance](Governance.md) shows how the file gets there.
 
 #### Loads In A Build
 
@@ -995,8 +995,8 @@ The product owner approved Feature 3685. The build engineer queued the pipeline 
 | --- | --- | --- |
 | `No commits of <repository> on <integration-branch> in the store; run cm record load code` | The code load has not read the branch of the repository the list reads. Without `--repository`, the message names the default repository and its integration branch. With `--repository`, the message names that repository and its branch | Run the code load |
 | `No work items in the store; run cm record load work-items` | The work item load has not run | Run it |
-| `Settings file lists no repository; add a table for each under code.repositories` | The settings file lists no repository | Add a table for each repository. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). |
-| `Settings file names no repository <unnamed-repository>; list it under code.repositories` | The name given to `--repository` is in neither section | Give a repository the settings file names |
+| `Settings file lists no repository; add a table for each under code.repositories, or under repositories in the split layout's settings.toml` | The settings file lists no repository | Add a table for each repository. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). |
+| `Settings file names no repository <unnamed-repository>; list it under code.repositories, or under repositories in the split layout's settings.toml` | The name given to `--repository` is in neither section | Give a repository the settings file names |
 | `Settings file names the repository <repository> twice` | The settings file lists one repository twice, such as under a second name that differs only in capital letters | Take out the line under `code.repositories` that names the repository again |
 | `<id> is a Bug; its change is <change-id>` | The id given to `cm change show` is work under a change | Give the change's id, which the message names. Where the message ends `its change is none`, the work item is under no change, and it has to be given a parent or linked work that has one |
 | `Work item <id> is not in the store` | The id is wrong, or the work item load is out of date | Check the id, or run the work item load |
@@ -1012,7 +1012,7 @@ The product owner approved Feature 3685. The build engineer queued the pipeline 
 | `refused the credential (401)` | The token expired or is mistyped | Make a new token on the server and set the variable again |
 | `refused the credential (401)` | The pipeline's token expired | Ask the pipeline engineer to put a new token in the pipeline's `cm-token` variable |
 | `Commit <sha> is not on <integration-branch> in the store`, or the same with `or on a release branch or a protected branch` | The build was made from a branch the gate does not cover | Run the pipeline on the integration branch, or on a release branch or a protected branch of the branching scheme |
-| `Commit <sha> is not on <integration-branch> in the store`, with exit 2, in a build of a release branch the trigger started | The repository's copy of the settings file on that branch has no `release_branches` line | Add the branching lines to the copy on the integration branch, and promote it into the release branch. See Settings File In The Repository under Release And Protected Branches |
+| `Commit <sha> is not on <integration-branch> in the store`, with exit 2, in a build of a release branch the trigger started | The repository's branching lines name no release branches. With the split layout, they are in its `cm-repository.toml`, which the build reads from the integration branch. With one settings file, they are in the repository's copy of the settings file on the release branch | With the split layout, add the `branching` lines to `cm-repository.toml` and bring it to the integration branch by a pull request. With one settings file, add them to the copy on the integration branch, and promote it into the release branch. See Settings File In The Repository under Release And Protected Branches |
 | `Could not reach`, then the address | The agent cannot reach the server | Ask the pipeline engineer to check the agent |
 | `is not a decisions file for <integration-branch>` | The `cm-decisions.json` in the repository was edited by hand, or was written for another branch | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |
 | `names no workspace, so an earlier version of the kit wrote it` | The `cm-decisions.json` in the repository was written by an earlier version of the kit | Ask the configuration management lead to write the file again with `cm governance decisions` and bring it to the branch |

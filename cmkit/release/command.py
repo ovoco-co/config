@@ -702,7 +702,7 @@ def _clone(settings: settings_module.Settings, tag: str) -> Path:
     if not settings.code_clone:
         raise settings_module.SettingMissing(
             f"Settings file names no clone for {settings.repository}; add a clone line to its"
-            " table under code.repositories"
+            " table under code.repositories, or list the clone under clones in cm-local.toml"
         )
     clone = Path(settings.code_clone)
     return clone if clone.is_absolute() else settings.folder / clone

@@ -278,9 +278,11 @@ The kit reads a path with no drive from the workspace folder, so a store in the 
 
 ## ATC Pipeline
 
+With the split layout, where the app's `settings.toml` has a `repositories` section, ATC runs inside the compliance stage, and the repository needs no ATC pipeline of its own. Its `cm-pipeline.yml` extends the stage. See File and Compliance Stage on [Pipelines](Pipelines.md). Give the repository `runs = true` under `atc` in its `cm-repository.toml`, and put its test steps under `steps` in `cm-pipeline.yml`. See Test Step. No copy of the settings file goes into the clone. The sections from Pipeline File to Pull Request Build Replaced are for one settings file, and you leave them out.
+
 ### Pipeline File
 
-Do this on Bravo.
+Do this on Bravo, with one settings file.
 
 Make a Feature and a branch for the ATC pipeline once the configuration's pull request completed, as above. Then read the folder the additions are installed in, and copy the Windows pipeline definition from its `pipeline` folder to the top of the clone. Name the Python of ATC's environment, `<atc-env>`. With the kits' path line, `python` alone is cm-kit's, which has no additions.
 
@@ -373,9 +375,13 @@ Where the settings file has a `token_variable` line, write its name in place of 
 
 ### Test Step
 
+With the split layout, put the step under `steps` in `cm-pipeline.yml`, in place of `[]`. The compliance stage runs it inside ATC's steps, before the trace metrics and the gates. See Compliance Stage on [Pipelines](Pipelines.md). With one settings file, add it to the ATC pipeline's file as below.
+
 Where the repository has tests, add a step that runs them and writes the results as JUnit XML into the folder the `test_results` entry of `atc_config.yaml` names. Put it before the step named `Build trace metrics, reports, and quality gates`, with the line `continueOnError: true`, so a failing test leaves the build running and ATC's gate reports the failure. Where the developers commit the test results as files, the gates judge those files and not a run, so the pull request template's evidence item says the committed files are the evidence.
 
 ### Pull Request Build Replaced
+
+Do this with one settings file. With the split layout, the repository's `build` line is in its `cm-repository.toml`, and no settings file goes into the clone.
 
 The ATC pipeline runs the kit's steps too, so it takes the place of the pull request build. Write its name, such as `<repository> ATC build`, on the `build` line of the repository's table under `code.repositories`, in your settings file and in the clone's copy. Copy your settings file to the top of the clone, and delete the path lines. See Pipeline File on [Pipelines](Pipelines.md).
 
@@ -432,7 +438,7 @@ evidence_store = "<evidence-store>"
 
 #### Requirements Line
 
-Where you have a folder with ATC's requirement files, add the `requirements` line under the `evidence_store` line. `<requirements-folder>` is that folder in a clone on your computer. Its name in the repository differs from one repository to another, such as `high_level_requirements` or `requirements`, so ask the requirements developer for it. The line gives `cm intake list` its `Requirement file` column.
+Where you have a folder with ATC's requirement files, add the `requirements` line. With one settings file, it goes under the `evidence_store` line. With the split layout, the app's file refuses it, so it goes under `atc` in the repository's `cm-repository.toml`. `<requirements-folder>` is that folder in a clone on your computer. Its name in the repository differs from one repository to another, such as `high_level_requirements` or `requirements`, so ask the requirements developer for it. The line gives `cm intake list` its `Requirement file` column.
 
 ```toml
 requirements = "<requirements-folder>"
@@ -520,7 +526,7 @@ The check goes into a clone of the repository you work in, the one with `atc_con
 
 A developer needs these.
 
-- Git on your computer, and a clone of the repository with an `atc_config.yaml` file at its top. `<clone-folder>` is the clone's folder. The clone is your own, in a folder of its own, since the setup writes the commit hook into the clone and your checkout changes its branch. Use no clone the kit reads, such as the one the settings file's `clone` line names. [Computer](../Installation/Computer.md) installs Python and Git and makes the clone.
+- Git on your computer, and a clone of the repository with an `atc_config.yaml` file at its top. `<clone-folder>` is the clone's folder. The clone is your own, in a folder of its own, since the setup writes the commit hook into the clone and your checkout changes its branch. Use no clone the kit reads, such as the one `cm-local.toml` lists under `clones`. [Computer](../Installation/Computer.md) installs Python and Git and makes the clone.
 - The branch your work goes on, checked out. Developer Work on [Development](../User-Guide/cm-kit/Development.md) says under Branch Checkout how you learn its name, and gives the commands.
 - A terminal at the top of the clone.
 - The wheel folder on your computer or on a drive it reaches, made for your computer's system and Python version. `<atc-wheel-folder>` is that folder. The pipeline engineer makes it and gives you the path, or you make it yourself. See [Kits](../Installation/Kits.md), under ATC Wheel Folder.

@@ -228,12 +228,19 @@ def _reporting(path: Path, until: Any, given: list[dict[str, Any]]) -> None:
     )
 
 
-def export(settings: settings_module.Settings, folder: Path, at: str, repository: str = "") -> Path:
+def export(
+    settings: settings_module.Settings,
+    folder: Path,
+    at: str,
+    repository: str = "",
+    target: Path | None = None,
+) -> Path:
     """Write the control day, the accepted commits, and the releases' decisions to the file.
 
-    Outcomes: the file under output/decisions, or for another code repository under a folder of
-    its name there; each release's finding records and baseline confirmation under releases;
-    no control commit where the branch's one is withdrawn.
+    Outcomes: the file at the target where one is given, such as the top of the repository's
+    clone; else under output/decisions, or for another code repository under a folder of its
+    name there; each release's finding records and baseline confirmation under releases; no
+    control commit where the branch's one is withdrawn.
     """
     line = listing.line_of(settings)
     branch = line.branch
@@ -290,10 +297,51 @@ def export(settings: settings_module.Settings, folder: Path, at: str, repository
         "releases": releases,
         "closed_releases": [{k: v for k, v in c.items() if k != "commit_id"} for c in closes],
     }
-    path = output.folder(settings.output_folder) / "decisions" / repository / FILE
+    path = target or output.folder(settings.output_folder) / "decisions" / repository / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(body, indent=2))
     return path
+
+
+def missing(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """Return each decision the earlier decisions file has that the new one lacks.
+
+    Outcomes: the control day, each accepted commit, each acceptance, each release and its
+    confirmation, each closed release, and the report period, in that order; empty where the
+    new file has each decision of the earlier one.
+    """
+    lost: list[str] = []
+    if old.get("controlled_from") and not new.get("controlled_from"):
+        lost.append(f"the control day {old['controlled_from'].get('day', '')}")
+    have = {a.get("commit") for a in new.get("accepted") or []}
+    lost += [
+        f"the accepted commit {str(a.get('commit', ''))[:8]}"
+        for a in old.get("accepted") or []
+        if a.get("commit") not in have
+    ]
+    ids = {a.get("id") for a in new.get("acceptances") or []}
+    lost += [
+        f"the acceptance {a.get('id')}"
+        for a in old.get("acceptances") or []
+        if a.get("id") not in ids
+    ]
+    releases = {r.get("tag"): r for r in new.get("releases") or []}
+    for release in old.get("releases") or []:
+        tag = release.get("tag")
+        if tag not in releases:
+            lost.append(f"the release {tag}")
+        elif release.get("confirmation") and not releases[tag].get("confirmation"):
+            lost.append(f"the confirmation of {tag}")
+    closed = {c.get("tag") for c in new.get("closed_releases") or []}
+    lost += [
+        f"the closed release {c.get('tag')}"
+        for c in old.get("closed_releases") or []
+        if c.get("tag") not in closed
+    ]
+    period = old.get("report_until")
+    if period and not new.get("report_until"):
+        lost.append(f"the report period of {period.get('acceptance')} until {period.get('until')}")
+    return lost
 
 
 Reader = Callable[[str, str, str, str], str | None]

@@ -151,7 +151,8 @@ def _setup(
     if not name:
         raise Failure(
             f"Settings file names no code.repositories.{repository}.build; name the pipeline"
-            " that validates the repository's pull requests"
+            " that validates the repository's pull requests, or give it on the build line of"
+            f" {repository}'s cm-repository.toml in the split layout"
         )
     repository_id, _ = client.repository(project, repository)
     text = client.file_text(project, repository_id, file, branch)

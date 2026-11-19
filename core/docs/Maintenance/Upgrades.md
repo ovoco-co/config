@@ -335,17 +335,17 @@ Do this in each workspace folder. `<kit-version>` is the later cm-kit version, s
 PowerShell:
 
 ```powershell
-cm workspace upgrade --kit <kit-version> --dry-run
-cm workspace upgrade --kit <kit-version>
-cm record status
+cm --workspace <workspace-folder> workspace upgrade --kit <kit-version> --dry-run
+cm --workspace <workspace-folder> workspace upgrade --kit <kit-version>
+cm --workspace <workspace-folder> record status
 ```
 
 Git Bash:
 
 ```bash
-cm workspace upgrade --kit <kit-version> --dry-run
-cm workspace upgrade --kit <kit-version>
-cm record status
+cm --workspace <workspace-folder> workspace upgrade --kit <kit-version> --dry-run
+cm --workspace <workspace-folder> workspace upgrade --kit <kit-version>
+cm --workspace <workspace-folder> record status
 ```
 
 The first command builds the later version's environment, `envs\cm-kit-<kit-version>` in the workspace folder, where the workspace has none. It shows `Built` and the folder. The dry run then shows the store's format and the kit's, such as `record.db is format 2; cm-kit writes format 2`. A line follows for each migration it would run and each table and column it would add. Then comes `Would pin cm-kit` and the version, with each module package and its version after `with`. It ends with `Dry run: nothing changed`.
@@ -461,13 +461,13 @@ Find the product repositories still on an earlier tag. The check reads the serve
 PowerShell:
 
 ```powershell
-cm settings check
+cm --workspace <workspace-folder> settings check
 ```
 
 Git Bash:
 
 ```bash
-cm settings check
+cm --workspace <workspace-folder> settings check
 ```
 
 The check shows a row for each product repository whose `ref:` line names an earlier tag. The `Fault` column reads `Earlier tag`, and the `Detail` column names its tag and the newest, such as `settings-9, newest settings-10`. It can show other faults too. See Settings Audit on [Monitoring](Monitoring.md).
@@ -579,16 +579,16 @@ PowerShell:
 
 ```powershell
 Copy-Item -Force <upgrade-backup>\record.db, <upgrade-backup>\workspace.toml <workspace-folder>
-cm workspace environment
-cm record status
+cm --workspace <workspace-folder> workspace environment
+cm --workspace <workspace-folder> record status
 ```
 
 Git Bash:
 
 ```bash
 cp <upgrade-backup>/record.db <upgrade-backup>/workspace.toml <workspace-folder>
-cm workspace environment
-cm record status
+cm --workspace <workspace-folder> workspace environment
+cm --workspace <workspace-folder> record status
 ```
 
 The copy shows no line. The environment command shows the earlier version, and the status shows the row counts the store had before the upgrade. A decision recorded with a command after the upgrade is not in the copy, so the person who made it records it again.

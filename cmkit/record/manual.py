@@ -43,6 +43,11 @@ class Report:
         return bool(self.unused)
 
 
+WINDOWS_PATH = re.compile(r"^(?:[A-Za-z]:\\|\\\\|~\\|\$[A-Za-z_:]+\\)")
+"""A Windows path: a drive, a share, or a home folder or variable before a backslash. An
+account written `domain\\name` is none."""
+
+
 def _posix(value: str) -> str:
     """Return a Windows path as Git Bash writes it: the drive as a folder, forward slashes."""
     drive = re.match(r"^([A-Za-z]):\\", value)
@@ -223,7 +228,7 @@ def values(settings: settings_module.Settings) -> tuple[Values, Values]:
     common = dict(LAYOUT)
     common.update(stated(settings)[0])
     common.update(settings.manual)
-    bash = {name: _posix(value) for name, value in common.items() if "\\" in value}
+    bash = {name: _posix(value) for name, value in common.items() if WINDOWS_PATH.match(value)}
     bash.update(settings.manual_bash)
     return common, bash
 
@@ -254,7 +259,7 @@ def _fill(
         end = text[-1] if text[-1:] in (";", ",") else ""
         body = text[: len(text) - len(end)]
         filled = PLACEHOLDER.sub(swap, body)
-        acted_on = any(c in filled for c in " &;`")
+        acted_on = any(c in filled for c in " &;`") or (shell == "bash" and "\\" in filled)
         if shell is None or filled == body or not acted_on or '"' in body or "'" in body:
             return filled + end
         quoted = f'"{filled}"{end}'
@@ -441,6 +446,12 @@ def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path]
     out = settings.output_folder / FOLDER
     if docs.resolve() == out.resolve() or out.resolve() in docs.resolve().parents:
         raise Refused(f"{docs} is the filled copy; give the kit's docs folder")
+    core = docs.parent / "core" / "docs"
+    if not core.is_dir():
+        raise Refused(
+            f"No {core} beside {docs}, so kit-core's pages would be left out; give the docs"
+            " folder of a whole cm-kit clone"
+        )
     listed = _pages(roots)
     report, made = _filled(settings, listed, out)
     repositories = {name: settings.as_code(name) for name, _ in settings.repositories()[1:]}

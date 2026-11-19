@@ -44,7 +44,7 @@ def test_the_package_states_the_version_once_and_the_build_reads_it() -> None:
     assert "version" not in project["project"]
     assert project["project"]["dynamic"] == ["version"]
     assert project["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "cmkit.__version__"}
-    assert cmkit.__version__ == "0.14.0"
+    assert cmkit.__version__ == "0.15.0"
 
 
 def test_record_create_makes_the_store_and_exits_0(
@@ -590,7 +590,8 @@ def test_the_branch_list_of_a_repository_the_settings_file_lacks_exits_2_naming_
     code, _, err = run(argv, capsys)
     assert (code, err.strip()) == (
         2,
-        "Settings file names no repository Other; list it under code.repositories",
+        "Settings file names no repository Other; list it under code.repositories,"
+        " or under repositories in the split layout's settings.toml",
     )
 
 
@@ -621,7 +622,7 @@ def test_the_audit_of_a_tag_in_a_repository_the_settings_file_does_not_name_exit
     assert (code, err.strip()) == (
         2,
         "The tag 1.0 is in History, which the settings file does not name;"
-        " name it under code.repositories",
+        " name it under code.repositories, or under repositories in the split layout",
     )
     with store.connect(two_folder) as db:
         assert db.execute("SELECT COUNT(*) FROM release_audit").fetchone()[0] == 0
@@ -640,7 +641,7 @@ def test_the_findings_of_a_tag_in_a_repository_the_settings_file_does_not_name_e
         2,
         [
             "The tag 1.0 is in History, which the settings file does not name;"
-            " name it under code.repositories"
+            " name it under code.repositories, or under repositories in the split layout"
         ],
     )
 
@@ -756,7 +757,8 @@ def test_record_load_code_without_a_repository_exits_2(
     assert (
         code == 2
         and err.strip()
-        == "Settings file lists no repository; add a table for each under code.repositories"
+        == "Settings file lists no repository; add a table for each under code.repositories,"
+        " or under repositories in the split layout's settings.toml"
     )
 
 

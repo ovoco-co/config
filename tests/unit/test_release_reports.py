@@ -343,7 +343,7 @@ def test_audit_of_a_tag_whose_repository_the_settings_file_lacks_is_refused_nami
         audit.rows(settings_module.load(tmp_path), tmp_path, "1.0", None)
     assert str(refused.value) == (
         "The tag 1.0 is in History, which the settings file does not name;"
-        " name it under code.repositories"
+        " name it under code.repositories, or under repositories in the split layout"
     )
 
 

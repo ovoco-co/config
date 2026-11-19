@@ -142,7 +142,7 @@ Run `cm project setup` again. A tag group took `Create tag` through Contributors
 
 ### Pipeline Names
 
-Name the pull request pipeline each repository is to have. Open `settings.toml` in a text editor, and add a `build` line to each repository's table under `code.repositories`, with the pipeline's name in place of `<pipeline>`, such as `<repository> pull request build`. The pipelines need not exist yet. [Pipelines](Pipelines.md) makes each one under this name.
+Name the pull request pipeline each repository is to have. With the split layout, the repository's team writes the `build` line under `repository` in its `cm-repository.toml`. With one settings file, open `settings.toml` in a text editor, and add a `build` line to each repository's table under `code.repositories`, with the pipeline's name in place of `<pipeline>`, such as `<repository> pull request build`. The pipelines need not exist yet. [Pipelines](Pipelines.md) makes each one under this name.
 
 ```toml
 [code.repositories."<repository>"]
@@ -590,7 +590,7 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 | A Repository permissions row reads `absent` with `the server has no user <project> Build Service (<collection>)` | The pipelines run as another build service, such as the collection's | Give that build service `Read` and `Contribute to pull requests` on the repository's Security page |
 | A Repository permissions row reads `different` with `denied on the repository` | A person set Deny for the holder on the repository | Where the team wants the holder to have it, set it to Not set, and run the command again |
 | `Settings file names no policies section` | The settings file has no `policies` section | Add it. See Policies. |
-| `Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests` | The default repository's table has no `build` line | Add the line with the pipeline's name. See Policies |
+| `Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests, or give it on the build line of <repository>'s cm-repository.toml in the split layout` | The default repository's table has no `build` line | Add the line with the pipeline's name. See Policies |
 | `Settings file has no line policies.`, then a line's name | A line in the section is misspelled | Compare it with the lines [Settings File](../Reference/Settings-File.md) gives |
 | A policy row reads `absent` with `make the group [<project>]\<group> first` | The project has no group of a `required_reviewers` section's name | Run `cm project setup --write`, which makes it, and run `cm pipeline policies --write` again |
 | `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone | Correct the line to the branch's name on the server's Branches page |
@@ -605,7 +605,7 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 | The wiki form has no Publish button to select | Your account lacks permission to create a wiki | Ask a project administrator to publish it |
 | The wiki opens on a page other than Manual | The folder in the form was the repository's top folder | Unpublish the wiki from its menu and publish it again with the folder `/docs` |
 | `Settings file names no policies section; state the policies the branch has to have. See Policies Section on Settings File` | The settings file has no `policies` section | Add it, as the steps show |
-| `Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests` | The default repository's table has no `build` line | Add the line. See Policies. |
+| `Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests, or give it on the build line of <repository>'s cm-repository.toml in the split layout` | The default repository's table has no `build` line | Add the line. See Policies. |
 | `Settings file policies.required_reviewers has no line`, then a line's name | A line under `[[policies.required_reviewers]]` is misspelled | Write `group`, and `filename_patterns` where the group reviews some paths alone |
 | `Settings file policies.`, then a line's name and `has to be true or false`, or `has to be a whole number, 1 or more` | The line's value is of the wrong kind, such as `1` for `true` or text in quotation marks | Write the value without quotation marks, as the table under Policies Section gives |
 | `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone from the server | Correct the line to the branch's name on the server's Branches page |

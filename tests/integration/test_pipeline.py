@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+import re
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
@@ -59,8 +60,16 @@ def test_gate_exits_0_on_an_authorized_commit_and_1_on_the_direct_commit(
     assert "Flagged commits beneath it:" in capsys.readouterr().out
     control = ["governance", "control", "2026-10-07", "--by", "Dana Lead", "--reason", "Start"]
     assert cli.main(["--workspace", str(workspace), *control]) == 0
+    clone = workspace / "clone"
+    clone.mkdir()
+    text = (workspace / "settings.toml").read_text()
+    shared = re.search(r'^clone = ".*"$', text, re.M)
+    assert shared is not None
+    (workspace / "settings.toml").write_text(
+        text.replace(shared.group(0), f'clone = "{clone.as_posix()}"')
+    )
     assert cli.main(["--workspace", str(workspace), "governance", "decisions"]) == 0
-    written = workspace / "output" / "decisions" / "decisions.json"
+    written = clone / "cm-decisions.json"
     (workspace / "cm-decisions.json").write_text(written.read_text())
     (workspace / "record.db").unlink()
     assert cli.main([*gate, authorized]) == 0

@@ -1267,12 +1267,16 @@ It returns these exit codes.
 
 ### `cm governance decisions`
 
-It writes `decisions.json` under `output/decisions`, with the governance decisions of the integration branch, for a build to read as `cm-decisions.json`. [Reports](Reports.md) gives its entries under Decisions File. With `--repository <repository>` it writes the decisions of that repository's integration branch, under `output/decisions/<repository>`, so each repository has a file of its own.
+It writes the governance decisions of the integration branch to `cm-decisions.json`, the file a build reads at the top of the repository. Where `cm-local.toml` lists the repository's clone under `clones`, it writes the file at the top of that clone and shows the file's path, then the step that brings it to the integration branch: a commit on a branch named by the Feature's id, and a pull request. Where no clone is listed, it writes `decisions.json` under `output/decisions` and shows where the file belongs. [Reports](Reports.md) gives its entries under Decisions File.
+
+With `--repository <repository>` it writes the decisions of that repository's integration branch, into that repository's clone, or under `output/decisions/<repository>` where no clone is listed.
+
+Before it writes over a `cm-decisions.json` in the clone, it compares the two. Where the clone's file has a decision this workspace has not recorded, such as an acceptance, an accepted commit, a release's confirmation, a closed release, the control day, or a report period, it names each, leaves the clone's file as it was, and exits 2. Record each decision, or give `--replace` where the decision was withdrawn in this workspace.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 2 when the settings file lacks a `code` line.
+- Exit 2 when the settings file lacks a `code` line, or the clone's file has a decision this workspace has not recorded and `--replace` is not given.
 
 ### `cm governance approvals`
 

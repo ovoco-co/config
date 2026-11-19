@@ -39,7 +39,7 @@ The kit runs from one folder, the workspace folder. You make it with `cm record 
 | `output/cameo` | `cm record model`. The model files for a modeling tool |
 | `output/manual` | `cm record manual`. A copy of this manual with your values |
 | `output/bundles` | `cm document bundle`. One Git bundle for a release tag |
-| `output/decisions` | `cm governance decisions`. The file a build reads the governance decisions from, with a folder for each repository `--repository` named, which has that repository's file |
+| `output/decisions` | `cm governance decisions`, where `cm-local.toml` lists no clone of the repository. The file goes into the clone as `cm-decisions.json`, and a pull request brings it to the integration branch, where a build reads it. See Decisions File on [Governance](Governance.md) |
 | `output/evidence` | The gate, the release audit, and `cm status evidence`. Each writes one file for a run |
 
 ### Store

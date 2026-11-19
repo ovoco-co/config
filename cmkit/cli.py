@@ -786,6 +786,11 @@ def _parser() -> argparse.ArgumentParser:
         "decisions",
         help="write the decisions of a repository's integration branch to the file a build reads",
     )
+    written.add_argument(
+        "--replace",
+        action="store_true",
+        help="write over the clone's file where it has a decision withdrawn in this workspace",
+    )
     for chosen in (ruled, settled, listed, written, closing, measured):
         chosen.add_argument(
             "--repository", help="a repository a code section names; default the code section's"
@@ -1029,9 +1034,15 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
             client = SettingsClient(collection, token)
 
             def read(project: str, name: str, branch: str) -> str | None:
-                return client.file_text(project, name, "/" + settings.REPOSITORY_FILE, branch)
+                try:
+                    return client.file_text(project, name, "/" + settings.REPOSITORY_FILE, branch)
+                except Unreachable as error:
+                    raise settings.ServerUnreached(str(error)) from error
 
-            found = settings.load_joined(folder, read, repository)
+            notes: list[str] = []
+            found = settings.load_joined(folder, read, repository, notes)
+            for note in notes:
+                print(note, file=sys.stderr)
     except (settings.NoSettingsFile, settings.BadSettingsFile, settings.SettingMissing) as error:
         raise Failure(str(error)) from error
     warning = settings.layout_warning(found, os.environ)
@@ -1963,7 +1974,9 @@ def _governance_close(args: argparse.Namespace) -> tuple[int, str]:
 
 def _governance_decisions(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings_on(args)
-    return governance_command.decisions(s, (s.repository or "") if args.repository else "")
+    return governance_command.decisions(
+        s, (s.repository or "") if args.repository else "", args.replace
+    )
 
 
 def _governance_approvals(args: argparse.Namespace) -> tuple[int, str]:

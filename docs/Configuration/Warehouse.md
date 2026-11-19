@@ -29,6 +29,24 @@ cm-kit creates tables only where its sign-in may. On Alpha, the kits' service ac
 
 Add the `warehouse` section to cm-kit's settings file. The warehouse is in the CM database, in the schema `wh`, so give no database of its own. On Alpha, cm-kit signs in with the Windows service account.
 
+With the split layout, where the app's `settings.toml` has a `repositories` section, write the section by hand, since `cm warehouse settings` writes one settings file only. The server, the database, and the sign-in go in the app's `settings.toml`, by a pull request into the settings repository.
+
+```toml
+[warehouse]
+server = "<sql-server>"
+authentication = "windows"
+cm_database = "<cm-database>"
+```
+
+The certificate is a path on your computer, so it goes in `cm-local.toml`, where you saved the company's root certificate.
+
+```toml
+[warehouse]
+certificate = "<database-certificate>"
+```
+
+Write a path's backslash twice, or use forward slashes. A SQL login gives `user = "<sql-user>"` in place of the `authentication` line. Then go on to Password. The commands below are for one settings file.
+
 PowerShell:
 
 ```powershell

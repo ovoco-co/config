@@ -223,7 +223,8 @@ def test_a_default_repository_with_no_build_line_is_named_when_the_policies_are_
     with pytest.raises(
         settings.SettingMissing,
         match="^Settings file names no code.repositories.Tools.build; name the pipeline that"
-        " validates the repository's pull requests$",
+        " validates the repository's pull requests, or give it on the build line of Tools's"
+        " cm-repository.toml in the split layout$",
     ):
         _load(tmp_path, body).require_policies()
 

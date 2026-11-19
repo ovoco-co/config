@@ -145,5 +145,6 @@ def test_a_reversed_period_and_a_settings_file_with_no_code_section_are_refused(
     code, out = run(tmp_path, capsys, "status", "lines", "--release", FR)
     assert (code, out.strip()) == (
         2,
-        "Settings file lists no repository; add a table for each under code.repositories",
+        "Settings file lists no repository; add a table for each under code.repositories,"
+        " or under repositories in the split layout's settings.toml",
     )

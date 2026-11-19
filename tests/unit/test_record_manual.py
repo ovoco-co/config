@@ -31,6 +31,7 @@ def workspace(folder: Path, extra: str = "") -> settings_module.Settings:
 def docs(folder: Path) -> Path:
     root = folder / "docs"
     (root / "Tasks").mkdir(parents=True)
+    (folder / "core" / "docs").mkdir(parents=True, exist_ok=True)
     (root / "Manual.md").write_text("# Manual\n\nHome.\n")
     (root / "Tasks" / "Page.md").write_text(PAGE)
     (root / "Tasks" / ".order").write_text("Page\n")
@@ -398,6 +399,7 @@ def test_a_settings_file_in_the_earlier_form_gives_its_second_repository_a_copy(
     (tmp_path / "settings.toml").write_text(FULL)
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n\n```bash\ngit switch <integration-branch>\n```\n")
     report = manual.build(settings_module.load(tmp_path), docs)
     copy = report.folder / "repositories" / "Other" / "Manual.md"
@@ -410,6 +412,7 @@ def test_record_manual_fills_a_folder_that_has_no_settings_file(
 ) -> None:
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n\n```bash\ncd <workspace-folder>\n```\n")
     folder = tmp_path / "new"
     code = cli.main(["--workspace", str(folder), "record", "manual", str(docs)])
@@ -427,6 +430,7 @@ def test_record_manual_states_in_json_that_the_folder_has_no_settings_file(
 ) -> None:
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n")
     code = cli.main(["--workspace", str(tmp_path / "new"), "--json", "record", "manual", str(docs)])
     assert code == 0 and json.loads(capsys.readouterr().out)["settings_file"] is False
@@ -438,6 +442,7 @@ def test_record_manual_states_in_json_that_it_read_the_settings_file(
     (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "north"\n')
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n")
     code = cli.main(["--workspace", str(tmp_path), "--json", "record", "manual", str(docs)])
     assert code == 0 and json.loads(capsys.readouterr().out)["settings_file"] is True
@@ -449,6 +454,7 @@ def test_record_manual_refuses_a_settings_file_it_cannot_read(
     (tmp_path / "settings.toml").write_text("[workspace\n")
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n")
     code = cli.main(["--workspace", str(tmp_path), "record", "manual", str(docs)])
     assert code == 2 and "is not valid TOML" in capsys.readouterr().err
@@ -465,7 +471,7 @@ def test_the_pages_of_kit_core_beside_the_docs_folder_are_filled_too(tmp_path: P
     repository = tmp_path / "repository"
     root = docs(repository)
     core = repository / "core" / "docs" / "Maintenance"
-    core.mkdir(parents=True)
+    core.mkdir()
     (core / "Upgrades.md").write_text("# Upgrades\n\nUpgrade the kit.\n")
     (repository / "core" / "docs" / "Outline.md").write_text("# Manual Outline\n")
     report = manual.build(workspace(tmp_path), root)
@@ -507,7 +513,6 @@ def test_one_page_path_in_two_folders_is_refused(tmp_path: Path) -> None:
     repository = tmp_path / "repository"
     root = docs(repository)
     core = repository / "core" / "docs"
-    core.mkdir(parents=True)
     (core / manual.HOME).write_text("# Manual\n")
     with pytest.raises(manual.Refused, match="Manual.md is in both"):
         manual.build(workspace(tmp_path), root)
@@ -534,3 +539,31 @@ def test_the_command_takes_the_other_kits_folders(
     )
     assert code in (0, 1)
     assert (tmp_path / "output" / "manual" / "User-Guide" / "ATC" / "Defects.md").is_file()
+
+
+def test_a_docs_folder_without_kit_cores_pages_beside_it_is_refused(tmp_path: Path) -> None:
+    root = tmp_path / "copy" / "docs"
+    root.mkdir(parents=True)
+    (root / manual.HOME).write_text("# Manual\n")
+    with pytest.raises(manual.Refused, match="kit-core's pages would be left out"):
+        manual.build(workspace(tmp_path), root)
+    assert not (tmp_path / "output" / "manual").exists()
+
+
+def test_an_account_name_is_no_path_and_keeps_its_backslash_in_a_bash_block(
+    tmp_path: Path,
+) -> None:
+    s = workspace(tmp_path, '[manual]\nservice-account = "NOS\\\\cm-svc"\nkit-env = "C:\\\\kit"\n')
+    common, bash = manual.values(s)
+    assert "service-account" not in bash
+    assert bash["kit-env"] == "/c/kit"
+    lines, _, _ = manual._fill(
+        ["./config.cmd --windowsLogonAccount <service-account>"], {**common, **bash}, "bash"
+    )
+    assert lines == ['./config.cmd --windowsLogonAccount "NOS\\cm-svc"']
+
+
+def test_a_share_path_still_becomes_the_git_bash_form(tmp_path: Path) -> None:
+    s = workspace(tmp_path, '[manual]\nwheel-folder = "\\\\\\\\blue\\\\E\\\\wheels"\n')
+    _, bash = manual.values(s)
+    assert bash["wheel-folder"] == "//blue/E/wheels"

@@ -527,6 +527,7 @@ Manual\
 │   ├── Agent-Changes.md                                     build agent after a change                kit-core
 │   │   ├── Restart After An Install
 │   │   ├── Another Pool
+│   │   ├── Agent Version
 │   │   └── Kit Wheel On The Agent
 │   ├── Pipeline-Changes.md                                  pipeline after a change                   cm-kit: pipeline
 │   │   ├── Settings Copy

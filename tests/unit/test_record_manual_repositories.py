@@ -26,6 +26,7 @@ def _built(tmp_path: Path) -> tuple[manual.Report, Path]:
     (workspace / "settings.toml").write_text(SETTINGS)
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text(PAGE)
     report = manual.build(settings_module.load(workspace), docs)
     return report, workspace / "output" / "manual"
@@ -84,6 +85,7 @@ def _copies(tmp_path: Path, name: str = "Tools") -> tuple[str, str]:
     (workspace / "settings.toml").write_text(lines)
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text(RECORDS)
     manual.build(settings_module.load(workspace), docs)
     out = workspace / "output" / "manual"

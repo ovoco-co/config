@@ -4,6 +4,7 @@ import json
 import os
 import re
 import string
+import subprocess
 import tomllib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
@@ -22,6 +23,10 @@ SETTINGS_FILE = workspace_module.SETTINGS_FILE
 
 class NoSettingsFile(Exception):
     """The workspace folder has no settings file."""
+
+
+class ServerUnreached(Exception):
+    """The server that keeps the repositories' files could not be reached."""
 
 
 class BadSettingsFile(Exception):
@@ -377,7 +382,8 @@ class Settings:
         found = next((r for r, _ in self.repositories() if folded(r) == folded(repository)), None)
         if found is None:
             raise SettingMissing(
-                f"Settings file names no repository {repository}; list it under code.repositories"
+                f"Settings file names no repository {repository}; list it under code.repositories,"
+                " or under repositories in the split layout's settings.toml"
             )
         rest = {r: b for r, b in self.repositories() if r != found}
         own = self.repository_lines.get(found, RepositoryLines(self.more_repositories[found]))
@@ -407,7 +413,8 @@ class Settings:
         """Return the repository, or raise SettingMissing naming the absent code line."""
         if not self.repository:
             raise SettingMissing(
-                "Settings file lists no repository; add a table for each under code.repositories"
+                "Settings file lists no repository; add a table for each under code.repositories,"
+                " or under repositories in the split layout's settings.toml"
             )
         if not self.integration_branch:
             raise SettingMissing("Settings file names no code.integration_branch")
@@ -472,7 +479,8 @@ class Settings:
         if not self.policies.build and self.code_tables:
             raise SettingMissing(
                 f"Settings file names no code.repositories.{self.repository}.build; name the"
-                " pipeline that validates the repository's pull requests"
+                " pipeline that validates the repository's pull requests, or give it on the build"
+                f" line of {self.repository}'s cm-repository.toml in the split layout"
             )
         if not self.policies.build:
             raise SettingMissing(
@@ -1911,12 +1919,55 @@ def shown_lines(
     return tuple(rows)
 
 
-def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Settings:
+def from_clone(
+    local: dict[str, Any], name: str, branch: str, error: Exception
+) -> tuple[str, str | None]:
+    """Return a repository's clone and its file on `origin/<branch>`, read without the server.
+
+    Outcomes: the clone's folder and the file's text, or None where the branch has no file;
+    BadSettingsFile where the local file lists no clone of the repository, or the clone has no
+    `origin/<branch>`.
+    """
+    clones = {folded(k): str(v) for k, v in local.get("clones", {}).items()}
+    clone = clones.get(folded(name))
+    if not clone:
+        raise BadSettingsFile(
+            f"{REPOSITORY_FILE} of {name} not read: {error}. List the repository's clone under"
+            f" clones in {LOCAL_FILE} to read the file from the clone when the server is not"
+            " reached"
+        )
+    remote = f"origin/{branch}"
+    known = subprocess.run(
+        ["git", "-C", clone, "rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}"],
+        capture_output=True,
+        text=True,
+    )
+    if known.returncode != 0:
+        raise BadSettingsFile(
+            f"{REPOSITORY_FILE} of {name} not read: {error}. The clone at {clone} has no"
+            f" {remote}; fetch it while the server is reached"
+        )
+    shown = subprocess.run(
+        ["git", "-C", clone, "show", f"{remote}:{REPOSITORY_FILE}"],
+        capture_output=True,
+        encoding="utf-8",
+    )
+    return clone, shown.stdout if shown.returncode == 0 else None
+
+
+def load_joined(
+    folder: Path, read: Reader, repository: str | None = None, notes: list[str] | None = None
+) -> Settings:
     """Read the app's file, the local file, and each repository's file into joined Settings.
 
+    Where the reader raises ServerUnreached, a repository's file is read from its clone, as
+    `origin/<integration-branch>` stood at the clone's last fetch, and a note naming the clone
+    is added to notes.
+
     Outcomes: the joined settings with layout joined, their branch policies, and each line's
-    file; BadSettingsFile for a line in the wrong file, a read that failed, or inline lines
-    the app refuses; SettingMissing for a file with no settings repository.
+    file; BadSettingsFile for a line in the wrong file, a read that failed, a server not
+    reached with no clone listed or a clone without the branch, or inline lines the app
+    refuses; SettingMissing for a file with no settings repository.
     """
     path = workspace_module.settings_file(folder)
     if not path.is_file():
@@ -1934,6 +1985,13 @@ def load_joined(folder: Path, read: Reader, repository: str | None = None) -> Se
         branch = entry["integration_branch"].strip()
         try:
             text = read(entry["project"].strip(), name, branch)
+        except ServerUnreached as error:
+            clone, text = from_clone(local, name, branch, error)
+            if notes is not None:
+                notes.append(
+                    f"Settings: the server is not reached ({error}); {REPOSITORY_FILE} of {name}"
+                    f" is read from the clone at {clone}, as of its last fetch"
+                )
         except Exception as error:
             raise BadSettingsFile(f"{REPOSITORY_FILE} of {name} not read: {error}") from error
         if text is None:

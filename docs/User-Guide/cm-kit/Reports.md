@@ -184,7 +184,7 @@ The table has one row for each Feature, not withdrawn, that names no design docu
 
 ### Lines Of Code
 
-To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the repository's table under `code.repositories`. Add the `tracked_files` section. See Code Repositories Section and Tracked Files Section on [Settings File](../../Reference/Settings-File.md). A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit an earlier files load read.
+To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the repository's table under `code.repositories`. With the split layout, list the clone under `clones` in `cm-local.toml` instead. Add the `tracked_files` section. See Code Repositories Section and Tracked Files Section on [Settings File](../../Reference/Settings-File.md). A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit an earlier files load read.
 
 PowerShell:
 
@@ -557,7 +557,7 @@ facts       north    CM System   2026-11-14T16:08:37Z  2026-11-14T16:07:44Z  fac
 | `No files load has run; run cm record load files` | The lines of code report reads the files load | Run it, as the step shows |
 | `Give --release or --period, one of them` | Neither option was given, or both | Give one |
 | `--period has to be two days, YYYY-MM-DD:YYYY-MM-DD`, or `--period has to start on or before the day it ends` | The period is written another way, or its days are the wrong way round | Write the first day, a colon, and the last day |
-| `Lines not counted for commit`, then a commit, and `; run cm record load files with code.clone set` | The files load has not read that commit's counts, since the repository's table had no `clone` line, or the clone could not fetch the commit | Add the `clone` line to the repository's table under `code.repositories`, then run the files load and the report again |
+| `Lines not counted for commit`, then a commit, and `; run cm record load files with code.clone set` | The files load has not read that commit's counts, since the repository's table had no `clone` line, or the clone could not fetch the commit | Add the `clone` line to the repository's table under `code.repositories`, or with the split layout its line under `clones` in `cm-local.toml`. Then run the files load and the report again |
 | `(no rows)` in place of the table | The `--type` or `--state` you gave matches no change. For the approved changes report, no change is in the approved state as of the load. The design documents report reads it when each Feature names a design document. That is the result you want, and the fix does not apply | Check the spelling against the `Type` and `State` columns of the full report. For the approved changes report, read the change status report |
 | `Not a record type: <record-type>` | A `--type` is misspelled, or names a type the kit does not keep | Type the name. See [Records](../../Reference/Records.md). |
 | `<path> has <entry>, which no export wrote; move it out of the folder` | `output/records` has a file or folder that no earlier export listed in its `manifest.json`, or a `manifest.json` no export wrote | Move the file or folder away |

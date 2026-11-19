@@ -1,6 +1,6 @@
 # Agent Changes
 
-Keep a build agent running after a change on its computer. The agent runs as a Windows service, set up on [Build Agent](../Configuration/Build-Agent.md), and finds a program on the path its service account had when the service started. The pipeline engineer does this after a program is installed or updated on the agent's computer, when the agent moves to another pool, and when a kit's wheel changes. After this page, the agent reads Online and its next build passes.
+Keep a build agent running after a change on its computer. The agent runs as a Windows service, set up on [Build Agent](../Configuration/Build-Agent.md), and finds a program on the path its service account had when the service started. The pipeline engineer does this after a program is installed or updated on the agent's computer, when the agent moves to another pool, and when a kit's wheel changes. An agent of another version than the kits' builds pass on is replaced on this page too. After this page, the agent reads Online and its next build passes.
 
 <!-- vale Kit.HeadingVerb = NO -->
 ## Restart After An Install
@@ -47,20 +47,99 @@ cd <agent-folder>
 
 An agent that runs in a window of its own has no service. Stop it with Ctrl+C in its window first. Then `remove` shows `Succeeded: Removing agent from the server`, `Succeeded: Removing .credentials`, and `Succeeded: Removing .agent`. Configure it again without `--runAsService` and `--windowsLogonAccount`, and start it. See Agent Run By Hand on [Build Agent](../Configuration/Build-Agent.md).
 
-## Kit Wheel On The Agent
+## Agent Version
 
-The agent installs cm-kit from the wheel folder its pipelines name, which is the system's `<wheel-folder>` on the CMDB server, so the wheel [Upgrades](Upgrades.md) gave the system reaches the next build. Where an agent reads a folder of its own, `<agent-kit-folder>`, copy the kit's wheel and its `kit-core` wheel there too.
+Replace an agent whose version is not 4.275.0, the version the kits' builds pass on. A version before 3.232.1 cannot run the task that writes the bill of materials, and a later major version is not proven with the kits. The agent keeps its folder, `<agent-folder>`, its pool, and its name. The steps below take the old agent out of the pool, empty the folder, and put the new version in it. Queue no build until the last step.
+
+### Version
+
+Read the agent's version, in `<agent-folder>`.
 
 PowerShell:
 
 ```powershell
-Copy-Item <wheel-folder>\cm_kit-*.whl, <wheel-folder>\kit_core-*.whl <agent-kit-folder> -Force
+cd <agent-folder>
+.\config.cmd --version
 ```
 
 Git Bash:
 
 ```bash
-cp -f <wheel-folder>/cm_kit-*.whl <wheel-folder>/kit_core-*.whl <agent-kit-folder>/
+cd <agent-folder>
+./config.cmd --version
+```
+
+The command shows the version alone, such as `5.282.0`. Where it shows `4.275.0`, the agent needs no change.
+
+### Package
+
+Download `vsts-agent-win-x64-4.275.0.zip` and check its hash. See Download on [Build Agent](../Configuration/Build-Agent.md). Give its path as `agent-package` in the `manual` section of `cm-local.toml`, and fill the manual again, so the commands below have it. See Lines To Add on [Filled Manuals](../Installation/Filled-Manuals.md).
+
+### Old Agent Removed
+
+Stop the old agent. An agent that runs in a window of its own stops with Ctrl+C in its window. An agent that runs as a service stops with `Get-Service vstsagent* | Stop-Service`, in a PowerShell window run as administrator. Then take it out of the pool, and delete its folder.
+
+PowerShell:
+
+```powershell
+cd <agent-folder>
+.\config.cmd remove
+cd ..
+Remove-Item -Recurse -Force <agent-folder>
+```
+
+Git Bash:
+
+```bash
+cd <agent-folder>
+./config.cmd remove
+cd ..
+rm -rf <agent-folder>
+```
+
+`remove` asks `Enter authentication type (press enter for Integrated)`. Press Enter. It shows that it removed the agent from the pool, and the service where there was one. Where it shows that the agent is not configured, the pool has it no more, and the folder goes all the same. A folder that keeps the old files makes an agent of two versions, which runs neither.
+
+### New Agent
+
+Extract the package into the empty folder, and read its version. See Extraction on Build Agent.
+
+PowerShell:
+
+```powershell
+mkdir <agent-folder>; cd <agent-folder>
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory("<agent-package>", "$PWD")
+.\config.cmd --version
+```
+
+Git Bash:
+
+```bash
+mkdir -p <agent-folder> && cd <agent-folder>
+powershell.exe -NoProfile -Command "Expand-Archive -Path '$(cygpath -w <agent-package>)' -DestinationPath ."
+./config.cmd --version
+```
+
+The last command shows `4.275.0`. Configure the agent in its pool under its name, the way it ran before. An agent that ran in a window of its own runs as you: see Agent Run By Hand on Build Agent. An agent that ran as a service runs as `<service-account>`: see Service Setup on Build Agent. Account's Name on [Accounts](../Installation/Accounts.md) says which yours was.
+
+### Build Check
+
+Queue a build of a repository whose pipeline asks for the pool. Its log names the agent, and its first PowerShell step passes.
+
+## Kit Wheel On The Agent
+
+The agent installs cm-kit from the wheel folder its pipelines name, which is the system's `<wheel-folder>` on the CMDB server, so the wheel [Upgrades](Upgrades.md) gave the system reaches the next build. Where an agent reads a folder of its own, `<agent-kit-folder>`, copy each wheel of the wheel folder there too. A build installs the kit, `kit-core`, and each module package the workspace's pin lists, such as `cm-kit-platform`, so the folder needs each of their wheels.
+
+PowerShell:
+
+```powershell
+Copy-Item <wheel-folder>\*.whl <agent-kit-folder> -Force
+```
+
+Git Bash:
+
+```bash
+cp -f <wheel-folder>/*.whl <agent-kit-folder>/
 ```
 
 The command shows no line. The next build's step `Install the kit from the wheel folder` names the new wheel. The ATC pipeline's step installs the kit again only when the kit's wheel or a `kit-core` wheel changed, and shows `installed already` otherwise.

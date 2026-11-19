@@ -4,6 +4,19 @@ This page states each name and form the kit and the server expect, once. The con
 
 A settings line is written with its section, as in `code.tag_groups`, the `tag_groups` line of the `code` section. A line of one repository's table is written `code.repositories.<repository>.build`, where `<repository>` is the repository's name. [Settings File](Settings-File.md) gives each line's values.
 
+That name is the one settings file's. With the split layout, each line of a repository's table is in the file of the person who owns it.
+
+| Line, as this manual names it | With the split layout |
+| --- | --- |
+| `code.repositories.<repository>.integration_branch` | `integration_branch` of the repository's table under `repositories`, in the app's `settings.toml` |
+| `code.repositories.<repository>.clone` | The repository's line under `clones`, in `cm-local.toml` |
+| `code.repositories.<repository>.build`, `.release_branch`, `.approvers`, and `.area`, and `work_tracking.approvers` | The same line under `repository`, in the repository's `cm-repository.toml` |
+| `code.repositories.<repository>.atc` | `runs` under `atc`, in the repository's `cm-repository.toml` |
+| `branching` and `atc.requirements` | The same lines, in the repository's `cm-repository.toml` |
+| `warehouse.certificate` and the `manual` section | The same lines, in `cm-local.toml` |
+
+A line in `cm-repository.toml` takes effect once a pull request brings the file to the repository's integration branch. Settings File Tables on [Repositories](../Configuration/Repositories.md) shows the files.
+
 The kit names no branch, tag, or pipeline of its own. Where a row gives a name such as `Release-1.0.0-ER-B4`, the name is an example, and the settings file states the team's.
 
 ## Release Tags

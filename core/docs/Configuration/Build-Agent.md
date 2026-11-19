@@ -51,14 +51,14 @@ Where the agent is to join a new pool, open the project, then Project settings, 
 
 ### Download
 
-On Alpha, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the Windows tab, and select Download. The Download button fetches the package from the internet. The task that writes the bill of materials needs version 3.232.1 or later. Where the dialog Get the agent does not finish loading, or the version it offers is earlier, download the package from the releases of the azure-pipelines-agent project on GitHub. Each release's notes give the Windows x64 package's address and its SHA-256 hash. Check the hash. See Agent Package on [Closed Network](../Installation/Closed-Network.md).
+On Alpha, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the Windows tab, and select Download. The Download button fetches the package from the internet. Take version 4.275.0, the version the kits' builds pass on. A later major version is not proven with the kits. The task that writes the bill of materials needs version 3.232.1 or later. The dialog Get the agent offers the version the server was installed with, often an earlier one, so download the package from the 4.275.0 release of the azure-pipelines-agent project on GitHub. Each release's notes give the Windows x64 package's address and its SHA-256 hash. Check the hash. See Agent Package on [Closed Network](../Installation/Closed-Network.md).
 
 ![The Get the agent dialog on the Windows tab, whose Download and commands name agent version 2.213.2](../../src/setup/examples/screenshots/get-the-agent-dialog-with-an-earlier-version.png)
  On Bravo, the package is in `<arrival-folder>\agent`, from [Closed Network](../Installation/Closed-Network.md), downloaded on Alpha for the version Bravo's server names.
 
 ### Extraction
 
-Make the agent's folder and extract the package into it.
+Make the agent's folder and extract the package into it. The folder has to be empty. Where it has an earlier agent, retire that agent and delete its files first, or give a new folder. See Agent Version on [Agent Changes](../Maintenance/Agent-Changes.md). Files of two versions in one folder make an agent that runs neither.
 
 PowerShell:
 
@@ -72,7 +72,7 @@ Git Bash:
 
 ```bash
 mkdir -p <agent-folder> && cd <agent-folder>
-powershell.exe -NoProfile -Command "Expand-Archive -Path '<agent-package>' -DestinationPath '<agent-folder>'"
+powershell.exe -NoProfile -Command "Expand-Archive -Path '$(cygpath -w <agent-package>)' -DestinationPath ."
 ```
 
 The folder then has the configuration script, `config.cmd`, the run script, `run.cmd`, the script `reauth.cmd`, and the folders `bin` and `externals`.
@@ -248,7 +248,7 @@ Where the agent takes the place of another agent in the pool, retire the other o
 
 ## Agent Run By Hand
 
-An agent can run in a window of its own in place of a service, such as on a development computer that tries the pipelines. It stops when you close the window or sign out. Configure it without `--runAsService` and `--windowsLogonAccount`. Add `--unattended --work _work` to answer the script's questions on the command line, so the script takes `_work` as the work folder and answers `N` to running as a service and to signing in to Windows by itself.
+An agent can run in a window of its own in place of a service, such as on a development computer that tries the pipelines. It stops when you close the window or sign out. Start it from Command Prompt or Windows PowerShell 5.1, the window titled Windows PowerShell. `$PSVersionTable.PSVersion` shows `5.1` there. An agent started from a PowerShell 7 window passes that window's modules to its steps, and each PowerShell step then fails before it runs. Configure it without `--runAsService` and `--windowsLogonAccount`. Add `--unattended --work _work` to answer the script's questions on the command line, so the script takes `_work` as the work folder and answers `N` to running as a service and to signing in to Windows by itself.
 
 PowerShell:
 
@@ -383,6 +383,7 @@ PowerShell shows a row for each agent, with `status` reading `online`, `enabled`
 | `Must run as sudo` from `svc.sh` | The service script needs the administrator account | Put `sudo` before it |
 | `Error reported in diagnostic logs` after `Settings Saved.`, with the newest file under `_diag` naming `CustomerIntelligence/Events is not authorized` | The server refused the agent's usage report, sent after the settings were saved | None. The same file ends `Agent configuration completed successfully`, and the agent runs |
 | The dialog Get the agent keeps loading, or Download names a version before 3.232.1 | The server offers an agent package its maker no longer serves from that address | Download the package from the azure-pipelines-agent releases on GitHub. See Download |
+| A build's first PowerShell step fails with `The member AuditToString is already present`, then `The 'ConvertTo-SecureString' command was found in the module 'Microsoft.PowerShell.Security', but the module could not be loaded` | The agent was started from a PowerShell 7 window. Its steps run Windows PowerShell 5.1, which then reads PowerShell 7's modules and cannot load its own | Stop the agent with Ctrl+C, and start `run.cmd` again from Command Prompt or Windows PowerShell 5.1. See Agent Run By Hand. An agent that runs as a service has no such window |
 | `Downgrading agent to a lower version`, then `Downloading 2.213.2 agent`, at the agent's first job | The server offers its own agent package, which is older, and the agent tries to fetch it from an address its maker no longer serves | None. The download fails, and the agent keeps its version and runs the job. The message names the variable `AZP_AGENT_DOWNGRADE_DISABLED`, which stops the attempt where it is `true` before the agent starts |
 | `'git config --get remote.origin.url' failed with exit code: 1`, in the checkout step | The work folders belong to the account the agent ran as earlier, and Git refuses a repository another account owns | Add the work folders to Git's safe folders. See Work Folder Owner. |
 | `Unable to run "git clean -ffdx" and "git reset --hard HEAD"`, in the checkout step | The service account cannot change the files in the agent's work folders | Give it Modify on `<agent-folder>` and on `<evidence-store>`. See Folder Rights. |

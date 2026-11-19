@@ -573,7 +573,7 @@ In a build of the integration branch with a flagged commit, the gate's log shows
 
 ## Decisions File
 
-Write the governance decisions of the integration branch, and each release's finding records and baseline confirmation, to the file a build reads, and bring the file to the branch with a pull request the chief engineer's group approves. The configuration management lead does this after each decision recorded in the workspace.
+Bring the governance decisions of an integration branch to its builds. The kit writes them to `cm-decisions.json` at the top of the repository's clone. You commit the file on a branch and bring it to the integration branch with a pull request the chief engineer's group approves. The configuration management lead does this after each decision recorded in the workspace.
 
 | Decision | Recorded as |
 | --- | --- |
@@ -582,25 +582,28 @@ Write the governance decisions of the integration branch, and each release's fin
 | A report period approved or withdrawn | Report Period |
 | A release closed or its close withdrawn | Baseline Audit on [Releases](Releases.md) |
 
-A build has a store of its own, so it reads those decisions only from `cm-decisions.json` at the top of the repository. Until the file is on the integration branch, each build judges the commits as if the decisions were not made.
+A build has no store of its own. It reads the decisions from `cm-decisions.json` at the top of the integration branch on the server. Until the file is there, each build judges the commits as if the decisions were not made.
 
 This section needs the following.
 
-- The repository's clone, `<clone-folder>`, which the `clone` line of its table under `code.repositories` names. Where there is none, clone the repository, and add the `clone` line to its table, such as `clone = "<clone-folder>"`. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md) where Git cannot sign in.
-- The commit check's environment on the path of the terminal you commit from, where the developers installed ATC's commit check in the clone. Git runs `atc-lab` at each commit, also at yours, and the kit's own environment does not have it. Developer Computers on [ATC](../../Configuration/ATC.md) gives the command under After A Restart.
-- The repository's pull request pipeline set up, with `settings.toml` and the pipeline's file on its integration branch. See [Pipelines](../../Configuration/Pipelines.md). A build of the integration branch reads both, and the server queues no build of the branch until the pipeline's file is on it.
+- The repository's clone, listed in `cm-local.toml` under `clones` as `"<repository>" = "<clone-folder>"`. Where the repository has no clone, clone it and add the line. See Local File on [Settings File](../../Reference/Settings-File.md).
+- The repository's pull request pipeline, with `cm-pipeline.yml` and `cm-repository.toml` on its integration branch. See [Pipelines](../../Configuration/Pipelines.md). The server queues no build of the branch until the pipeline's file is on it.
 - The chief engineer's decision recorded in the workspace, with the name of the person who decided.
-- The kit's wheel on each build agent at the version that reads each entry the file has. A build with an earlier kit reads no acceptance's disposition, report period, or closed release, so it stops where the lead's kit would pass. Put the wheel in the agent's wheel folder first. See [Upgrades](../../Maintenance/Upgrades.md).
+- The commit check's environment on the path of the terminal, where the developers installed ATC's commit check in the clone. Git runs `atc-lab` at each commit, also at yours. Developer Computers on [ATC](../../Configuration/ATC.md) gives the command under After A Restart.
+- The kit's wheel on each build agent, at the version that reads each entry the file has. A build with an earlier kit reads no acceptance's disposition, report period, or closed release, so it stops where your kit passes. See [Upgrades](../../Maintenance/Upgrades.md).
 
 ### Feature And Branch
 
-Make the Feature and the branch for the kit's own files, with a title such as `Keep the kit's own files in <repository>`. See Feature And Branch on [Pipelines](../../Configuration/Pipelines.md). The product owner approves the Feature once, and each later decisions file uses it again, on a new branch named by its id. Make the branch from the integration branch as the server has it now, so the next steps compare your file with the file the builds read.
+Make the branch in the repository's clone, not in the workspace folder. The workspace folder is a clone of the settings repository, and a branch made there goes to the wrong repository.
 
-For a later decisions file, the branch of an earlier one may still be on the server and in your clone. Delete it on the server first, under Repos, then Branches, then the three dots beside it. A pull request completed with Delete source branch selected deletes it for you. Then fetch with `--prune`, so the clone forgets the deleted branch, and make your clone's branch of that name again from the integration branch. `<work-item>` is the Feature's id.
+The branch is named by the id of a Feature for the kit's own files, with a title such as `Keep the kit's own files in <repository>`. Make the Feature once. The product owner approves it once, and each later decisions file uses it again. See Feature Branch on [Pipelines](../../Configuration/Pipelines.md). `<work-item>` is the Feature's id.
+
+Make the branch from the integration branch as the server has it now. A branch of that name from an earlier decisions file may still be on the server. Delete it there first, under Repos, then Branches, then the three dots beside it. A pull request completed with Delete source branch selected deletes it for you. `--prune` then makes the clone forget it.
 
 PowerShell:
 
 ```powershell
+cd <clone-folder>
 git fetch --prune origin
 git switch -C <work-item> origin/<integration-branch>
 ```
@@ -608,53 +611,43 @@ git switch -C <work-item> origin/<integration-branch>
 Git Bash:
 
 ```bash
+cd <clone-folder>
 git fetch --prune origin
 git switch -C <work-item> origin/<integration-branch>
 ```
 
-Git shows `Switched to and reset branch` and the name, or `Switched to a new branch` the first time. Where it also shows `Your branch and 'origin/<work-item>' have diverged`, the clone still has the deleted branch. The push then makes the branch again on the server, so go on to the next step. Where Git cannot sign in to fetch, give it the token. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md).
+Git shows `Switched to a new branch` and the name, or `Switched to and reset branch` for a branch made before. Where it also shows `Your branch and 'origin/<work-item>' have diverged`, the clone still has the deleted branch. Go on, since the push makes the branch again. Where Git cannot sign in, give it the token. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md).
 
 ### File
 
+Write the file into the clone. The command names the workspace folder, so it reads your store while the terminal stays in the clone.
+
 PowerShell:
 
 ```powershell
-cm governance decisions --repository <repository>
+cm --workspace <workspace-folder> governance decisions --repository <repository>
 ```
 
 Git Bash:
 
 ```bash
-cm governance decisions --repository <repository>
+cm --workspace <workspace-folder> governance decisions --repository <repository>
 ```
 
-The kit writes `output/decisions/<repository>/decisions.json` and shows its path, then a line that says a build reads the file as `cm-decisions.json` in its workspace folder. For a build, that folder is the top of the repository, which is where File In The Clone puts the file. The file has the branch's decisions, whose entries [Reports](../../Reference/Reports.md) gives under Decisions File.
+The kit shows `Decisions file:` and the file's path, `<clone-folder>\cm-decisions.json`, then the next step: a commit on a branch named by the Feature's id, and a pull request into `<integration-branch>`. The file has the branch's decisions, whose entries [Reports](../../Reference/Reports.md) gives under Decisions File.
 
-### File In The Clone
+Before it writes over the clone's `cm-decisions.json`, the kit compares that file with yours. Where the clone's file has a decision your store lacks, such as an acceptance another lead recorded, the kit names each one, leaves the file as it was, and exits 2. Record each decision in your workspace, as the page that records it gives, and run the command again. Where the decision was withdrawn in your workspace, give `--replace` to write over the file.
 
-Copy the file to the top of the clone, beside `settings.toml`, under the name `cm-decisions.json`. The copy replaces a `cm-decisions.json` already there, which the builds read until then and whose decisions your store may lack. Before you copy, compare your file with the clone's. Where the clone's file has a decision your file lacks, record that decision in your workspace from the file's entry, as the page that records it gives, and write the file again. 
-
-PowerShell:
-
-```powershell
-Copy-Item output\decisions\<repository>\decisions.json <clone-folder>\cm-decisions.json
-```
-
-Git Bash:
-
-```bash
-cp output/decisions/<repository>/decisions.json <clone-folder>/cm-decisions.json
-```
-
-A repository's builds read the file as their own branch's. They refuse another repository's file with `is not a decisions file for <integration-branch>`, so copy each repository's file to its own clone.
+Where `cm-local.toml` lists no clone of the repository, the kit writes `decisions.json` under `output\decisions\<repository>` in the workspace folder and says where it belongs. List the clone and run the command again, so the file goes into the clone.
 
 ### Commit And Push
 
-`<work-item>` is the Feature's id, which is the branch's name.
+Commit the file in the clone, on the branch.
 
 PowerShell:
 
 ```powershell
+cd <clone-folder>
 git add cm-decisions.json
 git commit -m "Bring the governance decisions to the builds"
 git log -1
@@ -664,35 +657,30 @@ git push -u origin <work-item>
 Git Bash:
 
 ```bash
+cd <clone-folder>
 git add cm-decisions.json
 git commit -m "Bring the governance decisions to the builds"
 git log -1
 git push -u origin <work-item>
 ```
 
-`git log -1` shows your commit. Where the clone's commit check showed `Failed` or ``Executable `atc-lab` not found``, Git made no commit, and the Troubleshooting table gives the fix. A branch pushed with no commit of its own can still be made a pull request and completed, and that pull request then reads `no commit brought` in each later unit test audit.
-
-Where Git cannot sign in to push, give it the token. See Token For Git on [Server Connection](../../Troubleshooting/Server-Connection.md).
-
-Where the server refuses the push with `TF402455`, a blocking policy covers every branch of the repository, and the Troubleshooting table on [Development](Development.md) gives the cause. Push the file on a branch of another name, and link the pull request to the Feature yourself. See Branch And Pull Request on [Development](Development.md).
+`git log -1` shows your commit. Where the clone's commit check showed `Failed` or ``Executable `atc-lab` not found``, Git made no commit, and the Troubleshooting table gives the fix. Where the server refuses the push with `TF402455`, a blocking policy covers each branch of the repository. Push on a branch of another name, and link the pull request to the Feature yourself. See Branch And Pull Request on [Development](Development.md).
 
 ### Pull Request
 
-Open the pull request from the branch into the integration branch. See Branch And Pull Request on [Development](Development.md). The server adds the reviewers its policies require. The team lead and a project lead vote on it from accounts other than yours, like any other. Have them vote once the Reviewers list shows the required groups. The server can set a vote given before that back to no vote. Where the branch has the required reviewer for the decisions file, the server lists `<decision-group>` as a required reviewer too, and a member of that group votes. That vote is the server's record of the decision.
+Open the pull request from the branch into the integration branch. See Branch And Pull Request on [Development](Development.md). The server adds the reviewers its policies require. The team lead and a project lead vote on it from accounts other than yours. Have them vote once the Reviewers list shows the required groups, since the server can set an earlier vote back to no vote. Where the branch has the required reviewer for the decisions file, the server lists `<decision-group>` too, and a member of that group votes. That vote is the server's record of the decision.
 
-Once the votes and the build pass, complete the pull request yourself with a squash merge, as the team completes each pull request it opens. In the box that opens, clear Complete associated work items after merging, so the Feature stays approved for the next decisions file. The box keeps the choice made last.
+Once the votes and the build pass, complete the pull request with a squash merge. In the box that opens, clear Complete associated work items after merging, so the Feature stays approved for the next decisions file. The box keeps the choice made last.
 
 ### Each Repository
 
-A decision is for one repository's integration branch. Do the steps in that repository's clone, with its values. `<repository>`, `<clone-folder>`, and `<integration-branch>` are that repository's. Follow the page in the repository's own filled copy, which has its values in place. See [Filled Manuals](../../Installation/Filled-Manuals.md). Where a decision is for several repositories, such as a control day the team sets for each, do the steps once for each.
+A decision is for one repository's integration branch. Do the steps in that repository's clone, with its values. Follow the page in the repository's own filled copy of the manual, which has its `<repository>`, `<clone-folder>`, and `<integration-branch>` in place. See [Filled Manuals](../../Installation/Filled-Manuals.md). Where a decision is for several repositories, such as a control day the team sets for each, do the steps once for each. A repository's builds refuse another repository's file with `is not a decisions file for <integration-branch>`.
 
 ### Result
 
-Have the build engineer queue the pipeline on the integration branch after the pull request with the file is completed. See Stopped Builds on [Change Control](Change-Control.md). The gate step's log shows `Decisions:` with the file's name, then the branch's policy in effect, one line each: `Control`, `Report period`, `Closed release`, and `Acceptances`. They read as `cm governance control` reads them in your workspace. The gate judges the commit being built and the commits beneath it by those decisions.
+Have the build engineer queue the pipeline on the integration branch once the pull request is completed. See Stopped Builds on [Change Control](Change-Control.md). The gate step's log shows `Decisions:` with the file's name, then the branch's policy in effect, one line each: `Control`, `Report period`, `Closed release`, and `Acceptances`. They read as `cm governance control` reads them in your workspace. The gate judges the commit being built and the commits beneath it by those decisions.
 
-Where the log shows the decisions on the line `Decisions:` alone, ending with a count of accepted commits, the agent's kit is older than the file: it reads no acceptance's disposition, report period, or closed release. Put the kit's wheel on the agent, and queue the build again. The list at the start of Decisions File says how.
-
-The file replaces the decisions in the store of the folder the gate runs in, so a build with the file has the same control point, acceptances, report period, and closed releases as the lead's store.
+Where the log shows the decisions on the line `Decisions:` alone, ending with a count of accepted commits, the agent's kit is older than the file. Put the kit's wheel on the agent, and queue the build again. See [Upgrades](../../Maintenance/Upgrades.md).
 
 ## Examples
 
@@ -751,7 +739,7 @@ The product owner approved Feature 3753. The build engineer queued the pipeline 
 | `No record store: <workspace-folder>/record.db; run cm record create` | The workspace folder has no store yet | Make the store and run the loads. See [First Run](../../Introduction/First-Run.md). |
 | `Give --by and --reason with the day`, or with the commit or the tag | The command lacks the name or the reason | Add both |
 | `date <day> is not year-month-day` | The day is written another way | Write it as `2026-10-07` |
-| `Settings file lists no repository; add a table for each under code.repositories` | The settings file lists no repository | Add a table for each repository. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). |
+| `Settings file lists no repository; add a table for each under code.repositories, or under repositories in the split layout's settings.toml` | The settings file lists no repository | Add a table for each repository. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). |
 | `is after today` | The day is in the future | Give a day on or before today |
 | `Give the day before --by and --reason` | The command has a name or a reason and no day, commit, or tag | Put the day after `control` |
 | `Give --audit, where the record of the earlier audit is kept` | The tag form lacks the audit reference | Add `--audit` |

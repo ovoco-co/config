@@ -68,7 +68,9 @@ def test_a_control_day_needs_the_branch_the_settings_file_names(
     code, _, err = run([*base, "governance", "control"], capsys)
     assert (
         code == 2
-        and "Settings file lists no repository; add a table for each under code.repositories" in err
+        and "Settings file lists no repository; add a table for each under code.repositories,"
+        " or under repositories in the split layout's settings.toml"
+        in err
     )
     code, _, err = run(
         [*base, "governance", "control", "2026-10-07", "--by", "a", "--reason", "b"], capsys
@@ -397,7 +399,8 @@ def test_the_peer_review_report_needs_the_branch_line(
         code, _, err = run([*base, *verb], capsys)
         assert (
             code == 2
-            and "Settings file lists no repository; add a table for each under code.repositories"
+            and "Settings file lists no repository; add a table for each under code.repositories,"
+            " or under repositories in the split layout's settings.toml"
             in err
         )
 
@@ -513,6 +516,7 @@ def test_a_manual_page_that_is_not_utf8_is_refused(tmp_path: Path) -> None:
     (tmp_path / "settings.toml").write_text(WORKSPACE)
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_bytes("# Manual\n".encode("utf-16"))
     with pytest.raises(manual.Refused, match="is not UTF-8 text"):
         manual.build(settings.load(tmp_path), docs)
@@ -738,7 +742,8 @@ def test_the_release_audit_needs_the_branch_line(
         code, _, err = run([*base, *verb], capsys)
         assert (
             code == 2
-            and "Settings file lists no repository; add a table for each under code.repositories"
+            and "Settings file lists no repository; add a table for each under code.repositories,"
+            " or under repositories in the split layout's settings.toml"
             in err
         ), verb
 
@@ -752,6 +757,7 @@ def test_the_count_of_filled_blocks_leaves_out_a_label_quoted_in_running_text(
     (tmp_path / "settings.toml").write_text(WORKSPACE + '[manual]\nkit-env = "E"\n')
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text(
         "# Manual\n\nThe line `PowerShell, with your values:` is quoted here.\n\n"
         "```powershell\ncd <kit-env>\n```\n"
@@ -826,6 +832,7 @@ def test_the_filled_manual_stays_when_the_new_one_cannot_be_made(tmp_path: Path)
     (tmp_path / "settings.toml").write_text(WORKSPACE)
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n")
     s = settings.load(tmp_path)
     manual.build(s, docs)
@@ -970,6 +977,7 @@ def test_a_manual_value_for_a_placeholder_in_no_block_is_reported_unused(tmp_pat
     (tmp_path / "settings.toml").write_text(WORKSPACE + '[manual]\nagent-pool = "Default"\n')
     docs = tmp_path / "docs"
     docs.mkdir()
+    (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n\nThe pool is `<agent-pool>`.\n")
     assert manual.build(settings.load(tmp_path), docs).unused == ["agent-pool"]
 

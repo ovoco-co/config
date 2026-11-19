@@ -46,7 +46,7 @@ For ATC's evidence, you set the store step's `evidenceRoot` variable to the fold
 
 ### Read By The Kit
 
-The kit reads the pipeline's name from the build validation policy. It reads the token the pipeline's `env` line passes from its `cm-token` variable to the variable the settings file's `token_variable` line names, which is `CM_TOKEN` unless the line names another. It reads `settings.toml` at the top of the repository, and the evidence store.
+The kit reads the pipeline's name from the build validation policy. It reads the token the pipeline's `env` line passes from its `cm-token` variable to the variable the settings file's `token_variable` line names, which is `CM_TOKEN` unless the line names another. With the split layout, it reads `settings.toml` and `workspace.toml` from the settings repository, at the tag the pipeline file's `ref:` line names, and `cm-repository.toml` from the top of the integration branch. With one settings file, it reads `settings.toml` at the top of the repository. It also reads the evidence store.
 
 ## Requirements Developer
 
