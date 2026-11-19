@@ -208,6 +208,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<rehearsal-folder>` | cm-kit's rehearsal workspace, apart from the system's | The configuration management lead |
 | `<rehearsal-cmdb-folder>` | CMDB-kit's rehearsal workspace, apart from the system's | The configuration management lead |
 | `<rehearsal-database>` | The CM database a rehearsal rebuilds, such as Alpha's Dev database | The database designer |
+| `<other-trial-folder>` | The folder of a trial to put in CMDB-kit's workspace in place of the one there, with its `data`, `files`, and `text` folders | The configuration management lead |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
 | `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheels of the packages it installs with | You |

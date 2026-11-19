@@ -81,6 +81,68 @@ cmdb --workspace <rehearsal-cmdb-folder> restart
 
 The command shows the same list, then asks `Type yes to empty these:`. Type `yes` and press Enter. Another answer shows `Not emptied: the answer was not yes`, and exits 2.
 
+### Another Trial
+
+Put another trial in CMDB-kit's workspace in place of the one there, such as the finished trial in place of an earlier copy. Do this before the cutover, also where records from the earlier trial are in the data files and the database. `<other-trial-folder>` is the folder of the trial to keep, with its `data`, `files`, and `text` folders.
+
+`cmdb restart` deletes what was written in the workspace since the trial began, such as draft records Codex is still writing. Copy any such work outside the workspace first. The restart also removes each record in the data folder but the lists, so copy any record you added there by hand too.
+
+Back up the database first.
+
+PowerShell:
+
+```powershell
+cd <cmdb-workspace-folder>
+cmdb backup
+```
+
+Git Bash:
+
+```bash
+cd <cmdb-workspace-folder>
+cmdb backup
+```
+
+The command verifies the backup, then shows its file's path. Then empty the workspace with the two restart steps above, CMDB-kit Dry Run and CMDB-kit Workspace, with `<cmdb-workspace-folder>` in place of `<rehearsal-cmdb-folder>`. Then copy the trial in whole, so each record's source names a file that is there, and check it.
+
+PowerShell:
+
+```powershell
+cd <cmdb-workspace-folder>
+robocopy <other-trial-folder> trial /E
+(Get-ChildItem trial\data -File -Filter *.json).Count
+cmdb trial check
+cmdb records check --from trial\data
+```
+
+Git Bash:
+
+```bash
+cd <cmdb-workspace-folder>
+cp -r <other-trial-folder>/. trial/
+ls trial/data/*.json | wc -l
+cmdb trial check
+cmdb records check --from trial/data
+```
+
+`robocopy` lists the files it copied. The count is the count of record types the trial has. `cmdb trial check` lists no value, and `cmdb records check` names no fault. Then take the trial's records into the data folder. See First Workbook on Workbooks, in CMDB-kit's User Guide. Then make the database match the data files.
+
+PowerShell:
+
+```powershell
+cmdb records load --dry-run
+cmdb records load
+```
+
+Git Bash:
+
+```bash
+cmdb records load --dry-run
+cmdb records load
+```
+
+The dry run lists each change, among them the rows the earlier trial loaded, which the load removes. The load makes the CM tables match the data files.
+
 ## Database
 
 Type the database's name back after `--confirm`. The command backs the database up and verifies the backup, drops each table in `cm`, builds the tables, and loads the records from the data files.
