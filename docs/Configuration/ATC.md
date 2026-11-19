@@ -729,7 +729,7 @@ validate interface control documents.....................................Passed
 
 ## Pipeline Variables
 
-ATC's own pipeline definition, with one settings file, declares these variables. Change one in the file. A pipeline that extends the compliance stage sets none of them: the stage takes the evidence store from the `evidence_store` line of the app's settings file, ATC's wheel folder from the `atcWheels` parameter of the repository's `cm-pipeline.yml`, and leaves `changeRequestExport` empty. See Compliance Stage on [Pipelines](Pipelines.md).
+ATC's own pipeline definition, with one settings file, declares these variables. Change one in the file. A pipeline that extends the compliance stage sets none of them: the stage takes the evidence store from the `evidence_store` line of the app's settings file, and ATC's wheel folder and the export folder from the `atcWheels` and `changeRequestExport` parameters of the repository's `cm-pipeline.yml`. See Compliance Stage on [Pipelines](Pipelines.md).
 
 | Variable | Form | Value |
 | --- | --- | --- |
@@ -739,7 +739,7 @@ ATC's own pipeline definition, with one settings file, declares these variables.
 | `atcOutput` | Each form | The folder the `output_directory` line of the configuration names, `atc_output` |
 | `fetchLfs` | Each form | `true` to fetch the files kept with Git Large File Storage |
 | `atcVenv` | Each form | The folder on the agent the build installs ATC into |
-| `changeRequestExport` | Each form | Leave it empty while the repository has no export folder, and the step that reads it then reads `skipped`. Once the requirements developer has put the folder in the repository, which is `requirements/cr-exports`, set the variable to that folder, and each build runs the conversion. See Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md). |
+| `changeRequestExport` | Each form | Leave it empty while the repository has no export folder, and the step that reads it then reads `skipped`. Once the requirements developer has put the folder in the repository, which is `requirements/cr-exports`, set the variable to that folder, and each build runs the conversion. A pipeline that extends the compliance stage sets the `changeRequestExport` parameter in `cm-pipeline.yml` in its place. See Requirement Files on [Change Requests](../User-Guide/cm-kit/Change-Requests.md). |
 | `PYTHONPATH` | Each form | The checkout folder, so ATC finds a plugin the repository keeps of its own |
 | `PYTHONUTF8` | Windows form | `1`, so ATC writes the check mark of its summary to the build's log |
 | `CM_WORKSPACE` | Each form | The kit's workspace folder |

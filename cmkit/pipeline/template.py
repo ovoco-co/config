@@ -146,6 +146,9 @@ parameters:
   - name: atcWheels
     type: string
     default: ''
+  - name: changeRequestExport
+    type: string
+    default: ''
   - name: runsAtc
     type: boolean
     default: true
@@ -170,7 +173,7 @@ stages:
           atcOutput: atc_output
           evidenceRoot: <evidence-root>
           fetchLfs: false
-          changeRequestExport: ''
+          changeRequestExport: ${{ parameters.changeRequestExport }}
           PYTHONPATH: $(Build.SourcesDirectory)
           PYTHONUTF8: 1
         steps:
@@ -253,6 +256,9 @@ def extending(
         "extends:\n  template: compliance/pipeline.yml@settings\n  parameters:\n"
         "    pool: <agent-pool>\n    wheelFolder: <wheel-folder>\n"
         "    atcWheels: <atc-wheel-folder>\n"
+        "    # The repository's change request export folder, such as requirements/cr-exports.\n"
+        "    # Empty, the stage converts no export.\n"
+        "    changeRequestExport: ''\n"
         f"    runsAtc: {'true' if runs_atc else 'false'}\n"
         "    # The team's own build and test steps, which run before the compliance checks.\n"
         "    steps: []\n"

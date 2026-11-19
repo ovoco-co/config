@@ -137,6 +137,8 @@ The file has `trigger`, a `resources` section that names the settings repository
 | `<settings-tag>` | The tag of the settings repository the build reads, such as `settings-1`. Ask the configuration management lead for the newest |
 | `<atc-wheel-folder>` | The folder of ATC's wheels and the additions' wheel on the agent |
 
+The `changeRequestExport` parameter names the repository's folder of change request exports, such as `requirements/cr-exports`, and the stage then converts the export on each build, in the step `Convert the change request export`. Leave it `''` while the repository has none, and the step reads `skipped`. A stage written by cm-kit 0.15.1 or earlier has no such parameter, and the server refuses a pipeline file that sets it, with `Unexpected parameter 'changeRequestExport'`. Write the stage again with the later kit and move the repository to that tag first. See Settings Tag on [Upgrades](../Maintenance/Upgrades.md).
+
 Put the team's own build and test steps under `steps`, in place of `[]`. They run inside ATC's steps, after ATC adapts the artifacts and before it builds the trace metrics and checks the gates, so the gates read the tests' results. A repository whose file says `runs = false` under `atc` runs its steps with no ATC.
 
 ```yaml

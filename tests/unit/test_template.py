@@ -90,7 +90,7 @@ def test_the_single_file_definition_is_unchanged_without_a_settings_repository()
 def test_the_compliance_stage_runs_the_kits_steps_after_the_teams_and_atcs() -> None:
     stage = yaml.safe_load(template.compliance())
     names = [p["name"] for p in stage["parameters"]]
-    assert names == ["pool", "wheelFolder", "atcWheels", "runsAtc", "steps"]
+    assert names == ["pool", "wheelFolder", "atcWheels", "changeRequestExport", "runsAtc", "steps"]
     job = stage["stages"][0]["jobs"][0]
     assert job["variables"]["CM_COMPLIANCE_STAGE"] == "true"
     assert job["variables"]["CM_WORKSPACE"] == "$(Agent.BuildDirectory)\\cm-settings"
@@ -123,11 +123,26 @@ def test_the_extending_pipeline_names_the_stage_at_the_settings_tag() -> None:
         "pool": "<agent-pool>",
         "wheelFolder": "<wheel-folder>",
         "atcWheels": "<atc-wheel-folder>",
+        "changeRequestExport": "",
         "runsAtc": True,
         "steps": [],
     }
     assert found["trigger"]["branches"]["include"] == ["<integration-branch>", "release/*"]
     assert "steps:" not in text.split("extends:")[0]
+
+
+def test_the_stage_converts_the_export_folder_the_repositorys_file_names() -> None:
+    stage = yaml.safe_load(template.compliance())
+    given = [p for p in stage["parameters"] if p["name"] == "changeRequestExport"]
+    assert given == [{"name": "changeRequestExport", "type": "string", "default": ""}]
+    job = stage["stages"][0]["jobs"][0]
+    assert job["variables"]["changeRequestExport"] == "${{ parameters.changeRequestExport }}"
+
+
+def test_a_repository_file_written_before_the_export_parameter_still_extends_the_stage() -> None:
+    stage = yaml.safe_load(template.compliance())
+    needed = [p["name"] for p in stage["parameters"] if "default" not in p]
+    assert needed == ["pool", "wheelFolder"]
 
 
 def test_a_repository_that_runs_no_atc_says_so_to_the_stage() -> None:
