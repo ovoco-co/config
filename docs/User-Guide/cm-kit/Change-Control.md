@@ -699,7 +699,7 @@ The store is as safe as the disk it is on. Choose a folder on storage that is ba
 evidence storage: ext4 on /dev/sdd, local to this build agent, so it is backed up only if this agent disk is backed up
 ```
 
-To keep the evidence in one place, the configuration management lead has the store in the workspace folder, as a folder named `atc-evidence` beside `output`. The pipeline engineer sets the `evidenceRoot` variable of ATC's pipeline definition to that folder's path, as the agent reaches it.
+To keep the evidence in one place, the configuration management lead names one folder that the agents and the lead's computer both reach, such as `C:\cm\evidence` where the agent runs on the lead's computer, or a server share. Give it as a full path. A path with no drive names no folder on the agent. Where the pipeline extends the compliance stage, the lead writes the folder on the `evidence_store` line of the `atc` section of the app's settings file, and the stage takes it from there. With one settings file, the pipeline engineer sets the `evidenceRoot` variable of ATC's pipeline definition to that folder.
 
 Make the folder before the first build. The store step makes no folder of its own, so a mistyped path fails the build and no run goes to a folder that no person looks at.
 

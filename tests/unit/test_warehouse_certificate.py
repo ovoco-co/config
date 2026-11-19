@@ -133,3 +133,56 @@ def test_warehouse_settings_writes_the_certificate_line(tmp_path: Path) -> None:
     )
     assert code == 0 and f"certificate = {str(path)!r}".replace("'", '"') in text
     assert settings.load(tmp_path).warehouse_place.certificate == str(path)
+
+
+def _joined_workspace(tmp_path: Path, local: str) -> Path:
+    from tests.unit.test_settings_join import APP
+
+    (tmp_path / "settings.toml").write_text(APP)
+    (tmp_path / "cm-local.toml").write_text(local)
+    return tmp_path
+
+
+def _joined(folder: Path) -> settings.Settings:
+    from tests.unit.test_settings_join import DATA_VIEWER, _reader
+
+    return settings.load_joined(folder, _reader({"Data-Viewer": DATA_VIEWER}))
+
+
+def test_warehouse_settings_on_the_split_layout_puts_the_certificate_in_the_local_file(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "certs").mkdir()
+    (tmp_path / "ws").mkdir()
+    path = certificate(tmp_path / "certs")
+    folder = _joined_workspace(
+        tmp_path / "ws", '[clones]\n"Data-Viewer" = "C:/cm/projects/Data-Viewer"\n'
+    )
+    code, text = command.write_settings(
+        _joined(folder),
+        server="db.example.com",
+        cm_database="CM",
+        authentication="windows",
+        certificate=str(path),
+    )
+    assert code == 0
+    app = (folder / "settings.toml").read_text()
+    local = (folder / "cm-local.toml").read_text()
+    assert "[warehouse]" in app and 'server = "db.example.com"' in app
+    assert "certificate" not in app
+    assert "[warehouse]" in local and str(path).replace("\\", "/") in local.replace("\\\\", "/")
+    found = _joined(folder)
+    assert found.warehouse_place.certificate == str(path)
+    assert "cm-local.toml" in text
+
+
+def test_warehouse_settings_on_the_split_layout_refuses_a_local_warehouse_section(
+    tmp_path: Path,
+) -> None:
+    folder = _joined_workspace(tmp_path, '[warehouse]\ncertificate = "C:/x.cer"\n')
+    app = (folder / "settings.toml").read_text()
+    with pytest.raises(Failure, match="cm-local.toml has a warehouse section already"):
+        command.write_settings(
+            _joined(folder), server="db.example.com", cm_database="CM", certificate="C:/y.cer"
+        )
+    assert (folder / "settings.toml").read_text() == app

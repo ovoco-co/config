@@ -507,6 +507,69 @@ def control(found: Settings, environ: Mapping[str, str], as_json: bool = False) 
     return 0, table.render(rows, limits={"Message": 60})
 
 
+def _section(given: list[tuple[str, Any]]) -> str:
+    """Return a warehouse section with each line given a value."""
+    lines = [
+        f"{key} = {value if isinstance(value, int) else json.dumps(value)}"
+        for key, value in given
+        if value is not None
+    ]
+    return "\n".join(["[warehouse]", *lines])
+
+
+def _write_joined(
+    found: Settings,
+    path: Path,
+    before: str,
+    server: str,
+    cm_database: str,
+    port: int | None,
+    authentication: str | None,
+    user: str | None,
+    password_variable: str | None,
+    database_name: str | None,
+    schema: str | None,
+    certificate: str | None,
+) -> tuple[int, str]:
+    """Write the app's warehouse section, and the certificate into the local file."""
+    local_path = workspace_module.local_file(found.folder)
+    local_before = local_path.read_text(encoding="utf-8") if local_path.is_file() else None
+    if certificate is not None and local_before and "warehouse" in tomllib.loads(local_before):
+        raise Failure(
+            f"{local_path.name} has a warehouse section already; change its lines in a text editor"
+        )
+    app = _section(
+        [
+            ("server", server),
+            ("port", port),
+            ("authentication", authentication),
+            ("user", user),
+            ("password_variable", password_variable),
+            ("cm_database", cm_database),
+            ("database", database_name),
+            ("schema", schema),
+        ]
+    )
+    path.write_text(before.rstrip("\n") + "\n\n" + app + "\n", encoding="utf-8")
+    shown = [f"Added to {path}:", app]
+    if certificate is not None:
+        local = _section([("certificate", certificate)])
+        start = (local_before or "").rstrip("\n")
+        local_path.write_text((start + "\n\n" if start else "") + local + "\n", encoding="utf-8")
+        shown += [f"Added to {local_path}:", local]
+    try:
+        settings_module.load_joined(found.folder, lambda *_: None).require_warehouse()
+    except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
+        path.write_text(before, encoding="utf-8")
+        if local_before is None:
+            local_path.unlink(missing_ok=True)
+        else:
+            local_path.write_text(local_before, encoding="utf-8")
+        raise Failure(f"{error}; the settings files are as they were") from error
+    shown.append("Bring the app's file to the settings repository by a pull request, and tag it.")
+    return 0, "\n".join(shown)
+
+
 def rebuild_place(found: Settings) -> SqlServer:
     """Return the warehouse's server and sign-in for a drop, with the rebuild login where named."""
     if not found.warehouse_rebuild_user:
@@ -530,11 +593,30 @@ def write_settings(
     schema: str | None = None,
     certificate: str | None = None,
 ) -> tuple[int, str]:
-    """Add the warehouse section to the settings file, and leave the file as it was on a fault."""
+    """Add the warehouse section to the settings file, and leave the files as they were on a fault.
+
+    With the split layout, the certificate is a path on this computer, so it goes into the
+    warehouse section of the local file, and the rest into the app's file.
+    """
     path = workspace_module.settings_file(found.folder)
     before = path.read_text(encoding="utf-8")
     if "warehouse" in tomllib.loads(before):
         raise Failure(f"{path} has a warehouse section already; change its lines in a text editor")
+    if settings_module.is_app_file(before):
+        return _write_joined(
+            found,
+            path,
+            before,
+            server,
+            cm_database,
+            port,
+            authentication,
+            user,
+            password_variable,
+            database_name,
+            schema,
+            certificate,
+        )
     given: list[tuple[str, Any]] = [
         ("server", server),
         ("port", port),

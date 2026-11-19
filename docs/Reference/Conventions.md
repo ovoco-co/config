@@ -171,5 +171,5 @@ The manual takes one folder layout as the default, with each folder under `C:\cm
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
 | Clone of a repository | A folder under the projects folder, named for the repository, written with forward slashes | `code.repositories.<repository>.clone` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
-| Evidence store | A root folder. ATC writes a run in a folder for its repository, then its project, then the pipeline's id, then the build's id | `atc.evidence_store`, and the `evidenceRoot` variable of ATC's pipeline | Evidence Store on [ATC](../Configuration/ATC.md) |
+| Evidence store | A root folder. ATC writes a run in a folder for its repository, then its project, then the pipeline's id, then the build's id | `atc.evidence_store`, which the compliance stage takes, or with one settings file the `evidenceRoot` variable of ATC's pipeline | Evidence Store on [ATC](../Configuration/ATC.md) |
 | Release's folder in the definitive media library | A folder named for the release's tag, under the product's folder | CMDB-kit's settings file, which names the library | Folders under Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) |

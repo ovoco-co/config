@@ -354,7 +354,7 @@ generic:
 | `requirement_id_regex` | Matches a requirement reference in the export. `<requirement-id-pattern>` is a regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` for identifiers like `SRS-0101`. A reference the pattern does not match yields no trace link |
 | `unallocated_id_regex` | Matches a reference to a requirement that has no number yet. `<unallocated-id-pattern>` is a regular expression for that form, such as `SRS-NEW\\b` |
 
-Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. The kit's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then shows the conversion's report in that step's log on each run. [ATC](../../Configuration/ATC.md) lists the variable.
+Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. With one settings file, ATC's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then shows the conversion's report in that step's log on each run. A pipeline that extends the compliance stage leaves the variable empty, so its build does not convert the export. Run the converter by hand. See Converter Run. [ATC](../../Configuration/ATC.md) lists the variable.
 
 ### Converter Run
 

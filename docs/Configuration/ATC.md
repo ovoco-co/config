@@ -729,7 +729,7 @@ validate interface control documents.....................................Passed
 
 ## Pipeline Variables
 
-The definition declares these variables. Change one in the file.
+ATC's own pipeline definition, with one settings file, declares these variables. Change one in the file. A pipeline that extends the compliance stage sets none of them: the stage takes the evidence store from the `evidence_store` line of the app's settings file, ATC's wheel folder from the `atcWheels` parameter of the repository's `cm-pipeline.yml`, and leaves `changeRequestExport` empty. See Compliance Stage on [Pipelines](Pipelines.md).
 
 | Variable | Form | Value |
 | --- | --- | --- |
@@ -1092,12 +1092,12 @@ git restore --staged --worktree <requirement-file>
 | `unrecognized plugin_id` and a name that starts with `lab.` | The additions are missing from ATC's environment | Install them. See [Kits](../Installation/Kits.md). |
 | `did not extract any artifacts. Skipping it` for a folder that has files | The folder in `directory_paths` is mistyped, or the terminal is below the top of the clone | Correct the folder, and run from the top |
 | `is less than the configured threshold`, then `One or more quality gates failed their checks` | A quality gate failed | Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) says what each gate asks for |
-| `FAIL: the pipeline variable atcWheels does not name a folder on this agent` | The pipeline has no `atcWheels` variable, or the path is wrong | Set the variable on the pipeline |
+| `FAIL: the pipeline variable atcWheels does not name a folder on this agent` | The pipeline has no `atcWheels` value, or the path is wrong | Where the pipeline extends the compliance stage, correct the `atcWheels` parameter in the repository's `cm-pipeline.yml`. With one settings file, set the variable on the pipeline |
 | `No matching distribution found for` and a package's name, in `Install ATC and the additions package` | A wheel is missing from ATC's wheel folder on the agent | Copy the whole folder to the agent again |
 | `No matching distribution found for python-tds`, in `Install the kit from the wheel folder` | cm-kit's wheel folder on the agent lacks the wheel of `python-tds` | Download it into that folder. See [Kits](../Installation/Kits.md). |
 | `The build identity was refused by the policy API, HTTP 401`, or `HTTP 403` | The build service cannot read the repository's policies | Give the project's build service Read on the repository |
 | `Could not record the quality gate outcome` with `403` and `TF401027` | The build service lacks `Contribute to pull requests` | Run `cm project setup --write`, then queue the build again. See [Server Project](Server-Project.md). |
-| `The evidence root does not exist:` and a path | `evidenceRoot` names a folder that is not on the agent | Make the folder, or correct `evidenceRoot` |
+| `The evidence root does not exist:` and a path | The evidence store's folder is not on the agent, or is a path with no drive | Make the folder. Where the pipeline extends the compliance stage, correct the `evidence_store` line of the app's settings file to a full path, and write the stage again. With one settings file, correct `evidenceRoot` |
 | `The evidence root is not writable by this account:` and a path | The agent's service account cannot write to the folder | Give the account Modify on the folder |
 | `The stored set holds 2 exports folders, so it mixes runs` | The agent kept `atc_output` from an earlier build | Add `clean: true` to the checkout step |
 | `Flagged commits beneath it:` at the gate, in the first build of the integration branch, with a row that reads `unauthorized` | The branch has commits no pull request brought, and no decisions file yet | Record the control day, and bring the decisions to the builds. See [Pipelines](Pipelines.md). |

@@ -29,23 +29,7 @@ cm-kit creates tables only where its sign-in may. On Alpha, the kits' service ac
 
 Add the `warehouse` section to cm-kit's settings file. The warehouse is in the CM database, in the schema `wh`, so give no database of its own. On Alpha, cm-kit signs in with the Windows service account.
 
-With the split layout, where the app's `settings.toml` has a `repositories` section, write the section by hand, since `cm warehouse settings` writes one settings file only. The server, the database, and the sign-in go in the app's `settings.toml`, by a pull request into the settings repository.
-
-```toml
-[warehouse]
-server = "<sql-server>"
-authentication = "windows"
-cm_database = "<cm-database>"
-```
-
-The certificate is a path on your computer, so it goes in `cm-local.toml`, where you saved the company's root certificate.
-
-```toml
-[warehouse]
-certificate = "<database-certificate>"
-```
-
-Write a path's backslash twice, or use forward slashes. A SQL login gives `user = "<sql-user>"` in place of the `authentication` line. Then go on to Password. The commands below are for one settings file.
+The split layout is where the app's `settings.toml` has a `repositories` section. There the command below writes the section's lines into the app's file, but for the certificate. It writes the certificate, a path on your computer, into the `warehouse` section of `cm-local.toml`. Then bring the app's file to the settings repository by a pull request, and tag it. See Settings Tag on [Upgrades](../Maintenance/Upgrades.md). Where `cm-local.toml` has a `warehouse` section already, the command writes neither file and says so, so change its lines in a text editor.
 
 PowerShell:
 
@@ -87,7 +71,7 @@ Git Bash:
 cm warehouse settings --server <sql-server> --cm-database <cm-database> --user <sql-user>
 ```
 
-The kit shows `Added to`, the path of the settings file, and the section it added. Add `--port <sql-port>` where the server listens on another port than 1433. Add `--password-variable <password-variable>` where the login's password is kept in another variable than `CM_WAREHOUSE_PASSWORD`.
+The kit shows `Added to`, the path of the settings file, and the section it added. With the split layout, it shows a second `Added to` for `cm-local.toml` and the certificate's line, then the pull request step. Add `--port <sql-port>` where the server listens on another port than 1433. Add `--password-variable <password-variable>` where the login's password is kept in another variable than `CM_WAREHOUSE_PASSWORD`.
 
 Where the file has a `warehouse` section already, the kit leaves the file as it was, says so, and exits 2. Change the lines under `[warehouse]` in a text editor, since TOML refuses a file that names a section twice. [Settings File](../Reference/Settings-File.md) gives each line. Add `rebuildable = true` there only where the warehouse is to be dropped and built again. See [Warehouse Rebuild](../Maintenance/Warehouse-Rebuild.md).
 
