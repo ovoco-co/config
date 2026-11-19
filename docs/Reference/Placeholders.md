@@ -178,6 +178,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<cmdb-workspace-folder>` | CMDB-kit's workspace folder, with its settings file and its `model` folder | The CMDB's owner |
 | `<workbook-file>` | The workbook CMDB-kit's `cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
+| `<store-share>` | A folder on a server share that you and the service account can write, where the scheduled copy of the store goes each evening | You, with the server's administrators |
 | `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |
 | `<restore-folder>` | The folder a backup is put back in, where that is another folder than the first workspace folder | You |
 | `<upgrade-backup>` | The folder `cm workspace upgrade` copied the store into, which it names after `Backed up to` | The command's output |

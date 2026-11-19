@@ -73,6 +73,60 @@ for f in record.db settings.toml cm-local.toml workspace.toml; do if [ -f <works
 
 The command shows no line, and the backup folder has both files.
 
+### Scheduled Store Copy
+
+Copy the store to a server share each evening, so the records people make in it, such as acceptances and control days, have a copy on a second computer. `<store-share>` is a folder on a server share that you and the service account can write, such as the backup share of the CMDB server. The copy uses SQLite's own backup, so it is whole while a command writes to the store.
+
+Write the script in the workspace folder, `store-copy.ps1`.
+
+PowerShell:
+
+```powershell
+Set-Content -Path <workspace-folder>\store-copy.ps1 -Encoding ascii -Value @'
+$ErrorActionPreference = 'Stop'
+$workspace = '<workspace-folder>'
+$to = Join-Path '<store-share>' ("{0}-{1}" -f $env:COMPUTERNAME, (Get-Date -Format yyyyMMdd))
+New-Item -ItemType Directory -Force $to | Out-Null
+py -c "import sqlite3, sys; s = sqlite3.connect(sys.argv[1]); d = sqlite3.connect(sys.argv[2]); s.backup(d); d.close(); s.close()" (Join-Path $workspace 'record.db') (Join-Path $to 'record.db')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+'settings.toml', 'cm-local.toml', 'workspace.toml' | Where-Object { Test-Path (Join-Path $workspace $_) } | ForEach-Object { Copy-Item (Join-Path $workspace $_) $to }
+"Copied to $to"
+'@
+```
+
+Git Bash:
+
+```bash
+cat > <workspace-folder>/store-copy.ps1 <<EOF
+\$ErrorActionPreference = 'Stop'
+\$workspace = '$(cygpath -w <workspace-folder>)'
+\$to = Join-Path '$(cygpath -w <store-share>)' ("{0}-{1}" -f \$env:COMPUTERNAME, (Get-Date -Format yyyyMMdd))
+New-Item -ItemType Directory -Force \$to | Out-Null
+py -c "import sqlite3, sys; s = sqlite3.connect(sys.argv[1]); d = sqlite3.connect(sys.argv[2]); s.backup(d); d.close(); s.close()" (Join-Path \$workspace 'record.db') (Join-Path \$to 'record.db')
+if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+'settings.toml', 'cm-local.toml', 'workspace.toml' | Where-Object { Test-Path (Join-Path \$workspace \$_) } | ForEach-Object { Copy-Item (Join-Path \$workspace \$_) \$to }
+"Copied to \$to"
+EOF
+```
+
+Either command shows no line, and the folder has `store-copy.ps1`, with your folders written the Windows way. Then add a task that runs it each day at 7:00 PM, and run it once.
+
+PowerShell:
+
+```powershell
+schtasks /Create /TN "cm store copy" /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File <workspace-folder>\store-copy.ps1" /SC DAILY /ST 19:00
+schtasks /Run /TN "cm store copy"
+```
+
+Git Bash:
+
+```bash
+MSYS_NO_PATHCONV=1 schtasks /Create /TN "cm store copy" /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File <workspace-folder>\store-copy.ps1" /SC DAILY /ST 19:00
+MSYS_NO_PATHCONV=1 schtasks /Run /TN "cm store copy"
+```
+
+`schtasks` shows `SUCCESS: The scheduled task "cm store copy" has successfully been created.`, then `SUCCESS: Attempted to run the scheduled task`. The share then has a folder named for this computer and the day, with `record.db`, the settings files, and `workspace.toml`. The task runs as you while you are signed in. To run it as the service account whether or not anyone is signed in, add `/RU <service-account> /RP` to the first command. See Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md).
+
 ### Evidence Files And Transfer Manifests
 
 Copy the `evidence` and `transfers` folders of the workspace's `output` folder, each where it is there. A workspace that has run no gate or audit has no `evidence` folder, and one that has made no transfer has no `transfers` folder. A copy into the same backup folder a second time takes the place of the first, so use a folder for each day you want to keep.
