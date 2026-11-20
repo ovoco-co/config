@@ -393,7 +393,7 @@ def test_the_report_of_a_fill_from_a_settings_file_opens_with_the_count(tmp_path
     )
 
 
-def test_a_settings_file_in_the_earlier_form_gives_its_second_repository_a_copy(
+def test_a_settings_file_in_the_earlier_form_fills_its_default_repository_alone(
     tmp_path: Path,
 ) -> None:
     (tmp_path / "settings.toml").write_text(FULL)
@@ -402,9 +402,9 @@ def test_a_settings_file_in_the_earlier_form_gives_its_second_repository_a_copy(
     (tmp_path / "core" / "docs").mkdir(parents=True)
     (docs / "Manual.md").write_text("# Manual\n\n```bash\ngit switch <integration-branch>\n```\n")
     report = manual.build(settings_module.load(tmp_path), docs)
-    copy = report.folder / "repositories" / "Other" / "Manual.md"
-    assert "git switch Trunk" in copy.read_text()
-    assert list(report.copies) == ["Other"]
+    filled = (report.folder / "Manual.md").read_text()
+    assert "git switch Main" in filled and "git switch Trunk" not in filled
+    assert not (report.folder / "repositories").exists()
 
 
 def test_record_manual_fills_a_folder_that_has_no_settings_file(

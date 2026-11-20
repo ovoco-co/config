@@ -35,7 +35,6 @@ class Report:
     several: dict[str, str] = field(default_factory=dict)
     powershell_left: dict[str, str] = field(default_factory=dict)
     left: list[str] = field(default_factory=list)
-    copies: dict[str, Path] = field(default_factory=dict)
     unstarted: Path | None = None
 
     def flagged(self) -> bool:
@@ -293,59 +292,15 @@ def _generic(lines: list[str]) -> list[str]:
     return out
 
 
-REPOSITORY_COMMANDS = frozenset(
-    {
-        ("change", "list"),
-        ("governance", "close"),
-        ("governance", "control"),
-        ("governance", "decisions"),
-        ("governance", "measures"),
-        ("governance", "settle"),
-        ("governance", "settled"),
-        ("intake", "convert"),
-        ("intake", "create"),
-        ("pipeline", "audit"),
-        ("pipeline", "create"),
-        ("status", "parents"),
-    }
-)
-
-
-def _for_repository(lines: list[str], repository: str) -> tuple[list[str], bool]:
-    """Give the repository to each command that records for one repository and names none.
-
-    Outcomes: a line that starts with cm and one of those commands, with no --repository
-    option, gains the option after the command, its value quoted where it has a space; each
-    other line is left as it is. Also says whether a line changed.
-    """
-    value = f'"{repository}"' if " " in repository else repository
-    out = []
-    for line in lines:
-        words = line.split()
-        if (
-            len(words) >= 3
-            and words[0] == "cm"
-            and (words[1], words[2]) in REPOSITORY_COMMANDS
-            and "--repository" not in words
-        ):
-            start = line.index(words[2], line.index(words[1]) + len(words[1])) + len(words[2])
-            line = f"{line[:start]} --repository {value}{line[start:]}"
-        out.append(line)
-    return out, out != lines
-
-
 def page(
     markdown: str,
     common: Values,
     bash: Values,
     powershell: Values | None = None,
-    repository: str = "",
 ) -> tuple[str, set[str], set[str]]:
     """Return the page with a filled block after each block that has a known placeholder.
 
-    Also returns the placeholders filled and those left. A text block is left alone. With a
-    repository, a shell block also gets a filled block where one of its commands records for
-    one repository and names none, with that repository given.
+    Also returns the placeholders filled and those left. A text block is left alone.
     """
     lines = _generic(markdown.split("\n"))
     out: list[str] = []
@@ -381,20 +336,14 @@ def page(
         filled, block_used, block_left = _fill(
             body, known, language if language in LABELS else None
         )
-        named = False
-        if repository and language in LABELS:
-            filled, named = _for_repository(filled, repository)
         out.extend(lines[at : end + 1])
         used |= block_used
         left |= block_left
-        if block_used or named:
+        if block_used:
             label = LABELS.get(language, OTHER)
             out.extend(["", indent + label, "", lines[at], *filled, indent + "```"])
         at = end + 1
     return "\n".join(out), used, left
-
-
-COPIES = "repositories"
 
 
 OUTLINE = "Outline.md"
@@ -432,8 +381,7 @@ def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path]
     """Write the filled copy of the manual under the output folder and report what it did.
 
     Outcomes: the copy, from the docs folder, kit-core's folder beside it, and each other folder
-    given, with the default repository's values, and a whole copy for each other repository the
-    settings file lists, under the copy's repositories folder. Refused for a folder that is no
+    given, with the default repository's values. Refused for a folder that is no
     manual, for the filled copy given as the docs folder, for another kit's folder that is not
     there, and for a page two folders share.
     """
@@ -454,19 +402,14 @@ def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path]
         )
     listed = _pages(roots)
     report, made = _filled(settings, listed, out)
-    repositories = {name: settings.as_code(name) for name, _ in settings.repositories()[1:]}
-    copies = {
-        name: _filled(on, listed, out / COPIES / name, name)[1] for name, on in repositories.items()
-    }
     if out.exists():
         shutil.rmtree(out)
-    for target, content in [*made, *(m for listed in copies.values() for m in listed)]:
+    for target, content in made:
         target.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(content, Path):
             shutil.copyfile(content, target)
         else:
             target.write_text(content, encoding="utf-8")
-    report.copies = {name: out / COPIES / name for name in copies}
     return report
 
 
@@ -474,12 +417,8 @@ def _filled(
     settings: settings_module.Settings,
     listed: list[tuple[Path, Path]],
     out: Path,
-    repository: str = "",
 ) -> tuple[Report, list[tuple[Path, Path | str]]]:
-    """Return the report of one filled copy and each file it would write under the folder.
-
-    With a repository, the copy is that repository's, and its commands name it.
-    """
+    """Return the report of the filled copy and each file it would write under the folder."""
     common, bash = values(settings)
     _, several = stated(settings)
     powershell = powershell_values(settings, common)
@@ -497,7 +436,7 @@ def _filled(
             text = source.read_text(encoding="utf-8")
         except UnicodeDecodeError as error:
             raise Refused(f"{source} is not UTF-8 text") from error
-        filled, page_used, page_left = page(text, common, bash, powershell, repository)
+        filled, page_used, page_left = page(text, common, bash, powershell)
         made.append((target, filled))
         report.pages += 1
         report.filled += sum(1 for line in filled.split("\n") if line.strip() in labels) - sum(
@@ -544,13 +483,5 @@ def text(report: Report) -> str:
             + (", ".join(f"{n} ({line})" for n, line in report.powershell_left.items()) or "none"),
             f"The reader's: {', '.join(report.left) or 'none'}",
             f"Folder: {report.folder}",
-            *(
-                [
-                    "Each repository's copy: "
-                    + ", ".join(f"{name} in {folder}" for name, folder in report.copies.items())
-                ]
-                if report.copies
-                else []
-            ),
         ]
     )

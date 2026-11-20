@@ -118,7 +118,7 @@ Give a value yourself where the one the kit reads is not the one you want. A val
 
 ### Repository Added Later
 
-A repository the team adds after the start gets its lines in the settings files. With the split layout, list it under `repositories` in the app's `settings.toml` by a pull request into the settings repository, add its clone under `clones` in `cm-local.toml`, and give it its own `cm-repository.toml`. With one settings file, add its table under `code.repositories` at the end of `settings.toml`. Settings File Tables on [Repositories](../Configuration/Repositories.md) shows the lines. Then fill the manual again, which writes that repository's copy. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
+A repository the team adds after the start gets its lines in the settings files. With the split layout, list it under `repositories` in the app's `settings.toml` by a pull request into the settings repository, add its clone under `clones` in `cm-local.toml`, and give it its own `cm-repository.toml`. With one settings file, add its table under `code.repositories` at the end of `settings.toml`. Settings File Tables on [Repositories](../Configuration/Repositories.md) shows the lines. Then fill the manual again. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
 
 The name and the network go into filenames, so neither can have a slash, a colon, or another character a filename cannot have. The kit checks each value before it writes, and on a refused value it writes no file.
 

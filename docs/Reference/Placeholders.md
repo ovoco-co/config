@@ -28,7 +28,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<computer>` | The name of the Windows computer you work on, as `hostname` shows it | You |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file |
 | `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file |
-| `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository, and each repository's filled copy with that repository | The configuration management lead, from the settings file |
+| `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository | The configuration management lead, from the settings file |
 | `<integration-branch>` | The name of the branch pull requests complete into | The configuration management lead, from the settings file |
 | `<default-repository>` | The repository a command reads when `--repository` is left out, which the settings file's `code` section names on its `default` line | The configuration management lead, from the settings file |
 | `<release-branch>` | The branch a repository's final and maintenance releases are tagged on, from the `release_branch` line of its table | The configuration management lead, from the settings file |

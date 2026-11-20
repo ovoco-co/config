@@ -163,7 +163,7 @@ Manual\
 │   │   ├── Repository File
 │   │   ├── Branching Scheme
 │   │   ├── Server Setup
-│   │   ├── Filled Copy For Each Repository
+│   │   ├── Filled Manual
 │   │   └── Work For Each Repository
 │   ├── Build-Agent.md                                       build computer                            kit-core
 │   │   ├── Programs On The Agent

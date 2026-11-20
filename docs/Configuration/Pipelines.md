@@ -18,7 +18,7 @@ Each section of this page needs these. A section that needs more says so at its 
 
 Do the Bravo sections from Feature Branch to Pull Request Pipeline once for each repository the settings file lists, in that repository's clone. Each repository gets its own pipeline file, its own pipeline, and its own policies on its integration branch.
 
-On this page `<repository>`, `<clone-folder>`, `<integration-branch>`, and `<pipeline>` are the values of the repository you are setting up. The filled manual has the default repository's values in place, and a filled copy for each other repository has that repository's. See [Filled Manuals](../Installation/Filled-Manuals.md). So follow this page in the repository's own copy.
+On this page `<repository>`, `<clone-folder>`, `<integration-branch>`, and `<pipeline>` are the values of the repository you are setting up. The filled manual has the default repository's values in place. For another repository, put its values in place of the default's. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ## Two Tokens
 
@@ -353,7 +353,7 @@ Record the control day first. See Control Day on [Scheduled Checks](Scheduled-Ch
 
 Run the kit's gate before a deploy step, so a build stops when its commit, or a commit of the branch beneath it, has no approved change behind it. The pipeline engineer does this once for each pipeline that deploys from the integration branch, after the repository has its pull request build. Build Steps on [Change Control](../User-Guide/cm-kit/Change-Control.md) describes the evidence file the gate leaves.
 
-Do this on Bravo. Add the gate to each pipeline that deploys, in the repository its file is in. Do the steps once for each, in that repository's filled copy of this page. See [Filled Manuals](../Installation/Filled-Manuals.md).
+Do this on Bravo. Add the gate to each pipeline that deploys, in the repository its file is in. Do the steps once for each, with that repository's values. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 The section also needs these.
 
@@ -463,7 +463,7 @@ Where the deploying pipeline's default branch on the server is another branch, s
 
 Set up the build that writes a release's media, so it stops when the release may not ship and writes the release's software bill of materials. The pipeline engineer sets the build up once, after the repository has its pull request build. The build engineers push each release's tag, and the configuration management lead records what each build kept. See Media on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md) and Software Bill Of Materials on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md).
 
-Do this on Bravo. Each repository whose releases are built into media has a media build of its own, from a `cm-media.yml` in its clone. Do the steps once for each such repository, in its filled copy of this page, which has its values in place. See [Filled Manuals](../Installation/Filled-Manuals.md).
+Do this on Bravo. Each repository whose releases are built into media has a media build of its own, from a `cm-media.yml` in its clone. Do the steps once for each such repository, with its values. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 The section also needs these.
 

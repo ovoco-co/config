@@ -80,11 +80,9 @@ Git Bash:
 cm --workspace <workspace-folder> record manual <kit-repository>/docs
 ```
 
-The kit shows the count of pages and of blocks it filled, then the lines that say what it did not fill, and the folder it wrote, `output\manual` in the workspace folder. Where the settings list two or more repositories, its last line is `Each repository's copy:`, with the folder of each other repository's copy.
+The kit shows the count of pages and of blocks it filled, then the lines that say what it did not fill, and the folder it wrote, `output\manual` in the workspace folder. The kit writes one filled copy, and a fill deletes the folder's earlier contents first.
 
-### Each Repository's Copy
-
-The filled copy in `output\manual` has the default repository's values. Each other repository has a whole filled copy of its own, in `output\manual\repositories\<repository>`, with that repository's name, integration branch, release branch, clone, and pipeline in place. A page done once for each repository, such as [Pipelines](../Configuration/Pipelines.md), is followed in each repository's copy in turn. The other values are the same in each copy. A command that records for one repository reads the default repository unless it is told another. In a repository's own copy, each such command has `--repository` and that repository's name after the command, so a decision recorded from the copy goes to that repository's branch. The commands are `cm change list`, `cm intake create`, `cm pipeline audit`, `cm pipeline create`, `cm status parents`, and the `cm governance` commands that take the option.
+The filled copy has the default repository's values. A page that is done once for each repository, such as [Pipelines](../Configuration/Pipelines.md), is followed with them for the default repository. For each other repository, follow the page again with that repository's values in place of the default's. The placeholders that take a repository's values are in the `<repository>` row of Values The Settings File States. A command that records for one repository reads the default repository unless it is told another, so for another repository give `--repository` and that repository's name after the command. The commands are `cm change list`, `cm intake create`, `cm pipeline audit`, `cm pipeline create`, `cm status parents`, and the `cm governance` commands that take the option.
 
 ## CMDB-kit Manual
 
@@ -117,7 +115,7 @@ The kit knows the values the other sections state, so they need no line in the `
 | `<collection>`, `<server>`, `<project>`, `<token-variable>` | The `work_tracking` section |
 | `<approved-state>` | The `approved_state` line of the `work_tracking` section. Where the settings have no such line, the kit fills `Approved`, the name it reads an approval from |
 | `<default-repository>` | The `code` section's `default` line, or the one repository the settings list |
-| `<repository>`, `<integration-branch>`, `<release-branch>`, `<clone-folder>`, `<pipeline>` | Each repository's settings. The filled copy takes the default repository's, and each repository's copy takes its own |
+| `<repository>`, `<integration-branch>`, `<release-branch>`, `<clone-folder>`, `<pipeline>` | The default repository's settings |
 | `<workspace-name>`, `<network>` | The `workspace` section |
 | `<workspace-folder>` | The folder the settings file is in |
 | `<export-type>`, `<category-field>` | The `intake` section |
@@ -147,7 +145,7 @@ kit-env = "/mnt/c/cm/env/kit-env"
 
 ## Examples
 
-On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the mirror. The folders filled from the default folder layout, and the SQL Server and the CM database from the `warehouse` section. The fill of cm-kit's manual in `C:\cm\projects\cm-workspace` showed this report, and wrote a copy for each repository after the default.
+On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the mirror. The folders filled from the default folder layout, and the SQL Server and the CM database from the `warehouse` section. The fill of cm-kit's manual in `C:\cm\projects\cm-workspace` showed this report.
 
 ```text
 Manual filled: 90 pages, 451 blocks with your values
@@ -157,7 +155,6 @@ Lines with several entries: policies.required_reviewers.group, which has [<proje
 For the PowerShell blocks: none
 The reader's: acceptance-id, action, additions-address, agent, ...
 Folder: C:\cm\projects\cm-workspace\output\manual
-Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manual\repositories\Route-Planner, ...
 ```
 
 The fill of CMDB-kit's manual in `C:\cm\projects\cmdb-workspace` showed this report, with no `manual` section in CMDB-kit's settings file.

@@ -477,7 +477,7 @@ Bring each of these to the builds.
 
 ### Each Repository
 
-The `cm governance settle` command works on the default repository's integration branch. With several repositories and no `--repository`, `cm governance settled` lists each repository's acceptances under its name. For a commit on another repository's branch, add `--repository <repository>` to each `cm governance settle` and `cm governance settled` command, and find the commit with `cm change list --repository <repository>`. The repository's filled copy of this page has the option in place. Then bring the acceptance to that repository's builds. See Decisions File.
+The `cm governance settle` command works on the default repository's integration branch. With several repositories and no `--repository`, `cm governance settled` lists each repository's acceptances under its name. For a commit on another repository's branch, add `--repository <repository>` to each `cm governance settle` and `cm governance settled` command, and find the commit with `cm change list --repository <repository>`. Then bring the acceptance to that repository's builds. See Decisions File.
 
 ### Withdrawn Acceptance
 
@@ -674,7 +674,7 @@ Once the votes and the build pass, complete the pull request with a squash merge
 
 ### Each Repository
 
-A decision is for one repository's integration branch. Do the steps in that repository's clone, with its values. Follow the page in the repository's own filled copy of the manual, which has its `<repository>`, `<clone-folder>`, and `<integration-branch>` in place. See [Filled Manuals](../../Installation/Filled-Manuals.md). Where a decision is for several repositories, such as a control day the team sets for each, do the steps once for each. A repository's builds refuse another repository's file with `is not a decisions file for <integration-branch>`.
+A decision is for one repository's integration branch. Do the steps in that repository's clone, with its values. The filled manual has the default repository's `<repository>`, `<clone-folder>`, and `<integration-branch>` in place, so for another repository put its values in their place. See [Filled Manuals](../../Installation/Filled-Manuals.md). Where a decision is for several repositories, such as a control day the team sets for each, do the steps once for each. A repository's builds refuse another repository's file with `is not a decisions file for <integration-branch>`.
 
 ### Result
 

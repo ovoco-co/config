@@ -11,7 +11,7 @@ Set ATC up in each domain. ATC reads a repository's requirement files, design fi
 
 ## Each Repository
 
-Each repository that runs ATC has its own `atc_config.yaml`, its own ATC pipeline, and its own ATC environment on the agent. Do the Bravo steps once for each such repository, in its filled copy of this page. The evidence store serves each repository, and keeps each one's runs apart. See [Filled Manuals](../Installation/Filled-Manuals.md).
+Each repository that runs ATC has its own `atc_config.yaml`, its own ATC pipeline, and its own ATC environment on the agent. Do the Bravo steps once for each such repository, with its values. The evidence store serves each repository, and keeps each one's runs apart. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ## Commit Check Tools
 

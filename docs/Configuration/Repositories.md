@@ -1,6 +1,6 @@
 # Repositories
 
-Give each of the team's repositories the same setup, so the kit reads each one the same way. A team that keeps each version line of its product in a repository of its own has several repositories. Each one gets a table in the settings file, an integration branch, a clone, a pull request pipeline, and its own policies and decisions. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md), and again when the team adds a repository. After this page, each repository has its settings, its policies, and a filled copy of the manual, and the kit reads it like the others.
+Give each of the team's repositories the same setup, so the kit reads each one the same way. A team that keeps each version line of its product in a repository of its own has several repositories. Each repository gets its own lines in the settings, which name its integration branch and its clone. It also gets its own pull request pipeline, its own policies, and its own decisions. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md), and again when the team adds a repository. After this page, the kit reads each repository the same way.
 
 A team with one repository has one table, which `cm record start` wrote, and skips this page.
 
@@ -205,7 +205,7 @@ Name the branches of a version in a folder, as in `release/<version>`. The serve
 
 Where the team's branch names have the work item's number inside them, add the `work_item_in_branch` line with a pattern that finds the number. The link step then links a pull request from such a branch. Without the line, a feature branch is named by the work item's number alone.
 
-The gate covers each release branch and each protected branch the scheme names, as it covers the integration branch. So a repository with a scheme needs its pipeline file to start a build on those branches. Print the file again with `cm pipeline template`, and bring it to the integration branch and, by a promotion, to each such branch. See Placeholders under Pipeline File on [Pipelines](Pipelines.md), and Release And Protected Branches on [Change Control](../User-Guide/cm-kit/Change-Control.md).
+The gate covers each release branch and each protected branch the scheme names, as it covers the integration branch. So a repository with a scheme needs its pipeline file to start a build on those branches. Show the file again with `cm pipeline template`, and bring it to the integration branch and, by a promotion, to each such branch. See Placeholders under Pipeline File on [Pipelines](Pipelines.md), and Release And Protected Branches on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 After a change to the section, run the code load, then check the policies. See Record Store on [Records](../User-Guide/cm-kit/Records.md) and Policy Check on [Server Project](Server-Project.md). The policy check has a row `Gate step on`, then a branch, for each release branch and protected branch the server has, and the row reads `absent` until the pipeline file with the gate step is on that branch.
 
@@ -233,9 +233,9 @@ cm --workspace <workspace-folder> pipeline policies --write
 
 The Repository permissions table of the setup has rows for each repository. The policy check has a row for each policy of each repository's integration branch. A repository whose pipeline is not made yet reads `absent` on its build row until [Pipelines](Pipelines.md) makes it. A repository whose table has no `build` line reads `absent` on its `Build` row and its `Gate step` row, with `no build line in the repository's table`. The check with `--write` adds no build policy for it. Add the line, then run the check again. See Project Setup and Policies on [Server Project](Server-Project.md) for each row.
 
-## Filled Copy For Each Repository
+## Filled Manual
 
-Fill the manual again. The filled copy has the default repository's values, and each other repository gets a whole copy of its own, with that repository's values in place.
+The filled manual has the default repository's values in its commands. A page that is done once for each repository is followed once with those values, and once more for each other repository with that repository's values from Values in their place. Fill the manual again after the settings change, so its commands have the settings as they are now.
 
 PowerShell:
 
@@ -249,20 +249,20 @@ Git Bash:
 cm --workspace <workspace-folder> record manual <kit-repository>/docs
 ```
 
-The last line of the report is `Each repository's copy:`, with the folder of each other repository's copy, `output\manual\repositories\<repository>`. Follow a page that is done once for each repository in that repository's copy.
+The kit shows the folder it wrote, `output\manual` in the workspace folder. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ## Work For Each Repository
 
-The table names the work that is done once for each repository, and the page that has it.
+The table names the work that is done once for each repository, and the page that has it. For a repository after the default, follow the page with that repository's values from Values in place of the default's.
 
 | Work | Page | For a repository after the default |
 | --- | --- | --- |
-| The pull request build, its pipeline, and its branch policy | [Pipelines](Pipelines.md), from Feature Branch to Pull Request Pipeline | Follow the page in the repository's filled copy. `cm pipeline create` takes `--repository <repository>` |
-| The pull request templates | Pull Request Templates on Pipelines | The templates go in the repository's own default branch |
-| ATC, where the repository runs it | [ATC](ATC.md) | Follow the page in the repository's filled copy |
-| The control change of its integration branch | Control Change on [Governance](../User-Guide/cm-kit/Governance.md) | Give `--repository <repository>`, since a command that records reads one repository |
-| The decisions file its builds read | Decisions File on [Governance](../User-Guide/cm-kit/Governance.md) | `cm governance decisions --repository <repository>` writes `cm-decisions.json` at the top of the repository's clone |
-| The media build, where its releases are built into media | Media Build on Pipelines | The pipeline takes `--repository <repository>` and its own name |
+| Pull request pipeline | [Pipelines](Pipelines.md), from Feature Branch to Pull Request Pipeline | `cm pipeline create` takes `--repository <repository>` |
+| Pull request templates | Pull Request Templates on Pipelines | The templates go in the repository's own default branch |
+| ATC setup | [ATC](ATC.md) | Left out for a repository that runs no ATC |
+| Control change of the integration branch | Control Change on [Governance](../User-Guide/cm-kit/Governance.md) | Each command takes `--repository <repository>` |
+| Decisions file | Decisions File on [Governance](../User-Guide/cm-kit/Governance.md) | `cm governance decisions --repository <repository>` writes `cm-decisions.json` at the top of the repository's clone |
+| Media build | Media Build on Pipelines | Left out for a repository whose releases are not built into media. The pipeline takes `--repository <repository>` and its own name |
 
 The commands that read, such as `cm change list` and `cm record resume`, read each repository with no option.
 
@@ -324,11 +324,10 @@ Data-Viewer       Gate step on release/3.1                   absent   no /cm-pip
 Data-Viewer       Gate step on test                          present  Data-Viewer pull request build, /cm-pipeline.yml
 ```
 
-`cm record manual` filled the manual again from the kit's clone, and its last line named each other repository's copy.
+`cm record manual` filled the manual again from the kit's clone, and its last line named the folder it wrote.
 
 ```text
 Folder: C:\cm\projects\cm-workspace\output\manual
-Each repository's copy: Route-Planner in C:\cm\projects\cm-workspace\output\manual\repositories\Route-Planner, Data-Viewer in C:\cm\projects\cm-workspace\output\manual\repositories\Data-Viewer, Workflow-Control in C:\cm\projects\cm-workspace\output\manual\repositories\Workflow-Control
 ```
 
 `cm record resume` then showed the branch steps of `Workflow-Control` beside the others, and `cm change list` showed the list of each of the four repositories. The branching lines were taken out of the system's settings file again after the run.
