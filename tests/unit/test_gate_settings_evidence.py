@@ -23,6 +23,7 @@ def test_the_settings_evidence_names_the_layout_commit_tag_and_build_values(
         "tag": "settings-1",
         "definition_version": "7",
         "compliance_tag": "settings-1",
+        "compliance_commit": "abc123",
     }
 
 
@@ -32,6 +33,7 @@ def test_each_missing_settings_value_reads_none(tmp_path: Path) -> None:
     assert found["tag"] == "none"
     assert found["definition_version"] == "none"
     assert found["compliance_tag"] == "none"
+    assert found["compliance_commit"] == "none"
 
 
 def test_describe_reads_none_for_a_folder_that_is_not_a_clone(tmp_path: Path) -> None:
@@ -72,10 +74,11 @@ def test_describe_reads_no_tag_for_an_untagged_commit(tmp_path: Path) -> None:
     assert gate.describe(tmp_path)[1] is None
 
 
-def test_the_compliance_tag_is_the_settings_tag_inside_the_compliance_stage(
+def test_the_compliance_stage_reads_the_settings_commit_and_tag_inside_the_stage(
     tmp_path: Path,
 ) -> None:
     found = gate.settings_evidence(
         _single(tmp_path), {"CM_COMPLIANCE_STAGE": "true"}, lambda folder: ("c", "settings-4")
     )
     assert found["compliance_tag"] == "settings-4"
+    assert found["compliance_commit"] == "c"

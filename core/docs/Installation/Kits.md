@@ -280,7 +280,7 @@ py -m venv <kit-env>
 <kit-env>/Scripts/cm --version
 ```
 
-The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command shows `cm` and the kit's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask. Where the environment has the kit already, `pip` shows `Requirement already satisfied` for each package and leaves the environment as it was. To bring an environment to a later wheel, see System Install on [Upgrades](../Maintenance/Upgrades.md).
+The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command shows `cm` and the kit's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask. Where the environment has the kit already, `pip` shows `Requirement already satisfied` for each package and leaves the environment as it was. To bring an environment to a later wheel, see Kit Install on [Upgrades](../Maintenance/Upgrades.md).
 
 ### Package Beside cm-kit
 

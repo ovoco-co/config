@@ -458,41 +458,44 @@ def _check(ref: str = "refs/tags/settings-4") -> dict[str, Any]:
     }
 
 
-def test_the_required_template_reads_present_where_the_check_names_the_stage() -> None:
-    row = policies.template_row("CM-Settings", "CM-System", [_check()], "settings-4")
+MAIN = "refs/heads/main"
+
+
+def test_the_required_template_reads_present_where_the_check_names_the_settings_branch() -> None:
+    row = policies.template_row("CM-Settings", "CM-System", [_check(MAIN)], MAIN)
     assert row == policies.Result(
         "CM-Settings",
         "Required template",
         "present",
-        "compliance/pipeline.yml at refs/tags/settings-4",
+        "compliance/pipeline.yml at refs/heads/main",
     )
 
 
 def test_the_required_template_reads_absent_with_no_check() -> None:
-    assert policies.template_row("CM-Settings", "CM-System", [], "settings-4").result == "absent"
+    assert policies.template_row("CM-Settings", "CM-System", [], MAIN).result == "absent"
 
 
-def test_the_required_template_reads_different_without_the_newest_tag() -> None:
-    row = policies.template_row("CM-Settings", "CM-System", [_check()], "settings-5")
+def test_the_required_template_reads_different_where_it_names_tags_alone() -> None:
+    row = policies.template_row("CM-Settings", "CM-System", [_check()], MAIN)
     assert row.result == "different"
-    assert "settings-5" in row.detail
+    assert "refs/tags/settings-4" in row.detail and MAIN in row.detail
 
 
-def test_the_newest_tag_is_added_to_the_checks_tags() -> None:
-    body = policies.with_tag(_check(), "CM-System", "CM-Settings", "settings-5")
+def test_the_settings_branch_is_added_beside_the_tags_the_check_names() -> None:
+    body = policies.with_ref(_check(), "CM-System", "CM-Settings", MAIN)
     refs = [c["repositoryRef"] for c in body["settings"]["extendsChecks"]]
-    assert refs == ["refs/tags/settings-4", "refs/tags/settings-5"]
+    assert refs == ["refs/tags/settings-4", MAIN]
 
 
-def test_the_required_template_body_names_the_stage_at_a_tag() -> None:
-    body = policies.template_check("CM-System", "CM-Settings", "p-1.r-1", "settings-4")
+def test_the_required_template_body_names_the_stage_on_the_settings_branch() -> None:
+    body = policies.template_check("CM-System", "CM-Settings", "p-1.r-1", MAIN)
     assert body["type"]["name"] == "ExtendsCheck"
     assert body["resource"] == {"type": "repository", "id": "p-1.r-1"}
     assert body["settings"]["extendsChecks"] == [
         {
             "repositoryType": "git",
             "repositoryName": "CM-System/CM-Settings",
-            "repositoryRef": "refs/tags/settings-4",
+            "repositoryRef": MAIN,
             "templatePath": "compliance/pipeline.yml",
         }
     ]

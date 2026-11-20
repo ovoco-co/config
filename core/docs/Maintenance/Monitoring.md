@@ -222,14 +222,14 @@ The audit also checks the installed kit against the wheel folder the line `kit.w
 | `Fewer gates` | The repository's `atc_config.yaml` lacks a gate the app's `minimum_gates` line names | Add the gate to its `quality_gates` section. See Quality Gate Thresholds on [ATC](../Configuration/ATC.md) |
 | `Empty group` | A reviewer group has no person in it, its nested groups counted, so a pull request it must approve waits | Add a person to the group |
 | `Ambiguous group` | A reviewer group's name matches groups in more than one project | Name the group in full in the app's file, as `[<project>]\<group>` |
-| `Changed pipeline` | A build ran another revision of its pipeline, or another compliance stage tag, than the build before it on the same branch | Read the pipeline's history on the server, and check that the change was approved |
+| `Changed pipeline` | A build ran another revision of its pipeline, or another commit of the compliance stage, than the build before it on the same branch | Read the pipeline's history on the server, and check that the change was approved. After an upgrade, the pin commit's pull request into the version line is the approval |
 | `Not checked`, on the line `kit.wheels` | `cm-local.toml` names no wheel folder, or the folder it names is not there | Add the line `kit.wheels`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 | `Changed wheel` | A file of an installed wheel differs from its copy in the wheel folder | Read the files the detail names, then build the environment again. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 | `Not in wheel folder` | A package is installed that has no wheel of its name and version in the wheel folder | Uninstall it, or add its wheel to the folder by a change |
 | `No pin` | The workspace has no `workspace.toml`, so it runs whichever kit is typed | Run `cm workspace upgrade` in it |
 | `No environment` | The workspace pins a version whose environment is not built | Run `cm workspace environment` in it |
 | `Bad pin` | The workspace's `workspace.toml` cannot be read, or is of a later format | Read the detail, and correct the file |
-| `Earlier tag` | The repository's pipeline file names an earlier tag of the settings repository than the newest | Move its tag. See Settings Tag on [Upgrades](Upgrades.md) |
+| `Other settings ref` | The repository's pipeline file reads the settings repository at a tag or another branch than the version line | Change its `ref:` line to the line. See First Line under Version Line on [Upgrades](Upgrades.md) |
 
 A fault the team agreed to keep for a time is listed in the app's file, under `settings`, with its reason, its approval, and its end day. The audit then shows it as `expected` until that day. See Settings Section on [Settings File](../Reference/Settings-File.md).
 

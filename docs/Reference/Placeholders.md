@@ -224,7 +224,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<other-project>` | The name on the server of a project whose repositories join the app's list | The project administrator |
 | `<earlier-workspace>` | The folder of a workspace that served one project, with its `record.db` and its `settings.toml` | The configuration management lead |
 | `<settings-repository>` | The repository of the app's settings, which the lead's workspace folder is a clone of | The configuration management lead |
-| `<settings-tag>` | A tag of the settings repository, which a pipeline file names so its builds read the settings of that tag, such as `settings-1` | The configuration management lead |
+| `<line-name>` | The name you give the settings repository's first version line, such as `release/1` | The configuration management lead |
+| `<settings-line>` | The settings repository's version line, the branch the builds read, such as `release/1`. The `branch` line of the app's `settings` section names it | The configuration management lead, from the settings file |
 | `<what-changed>` | A short sentence that says what changed | You |
 | `<bundle-file>` | The path of a bundle file | The command's output, or a message of the kit |
 | `<new-folder>` | A folder that does not exist | You |

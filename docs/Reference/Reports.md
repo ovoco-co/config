@@ -45,6 +45,8 @@ With `--kit`, a first line `Built`, the environment's folder, and `with cm-kit` 
 
 `cm workspace environment` shows `Built`, the environment's folder, `with cm-kit` and the version, each module package it installed beside the kit, and `from` with the wheel folder. Where the environment was built before, the first line is the folder, then `is built with cm-kit` and the version. The next line is `Each installed wheel matches its copy in` and the wheel folder. Where a wheel differs, a line names it instead, with its version and `changed` and the files that differ, or `not in the folder`.
 
+`cm workspace wheels` shows `Folder:` and each wheel folder, then a line for each wheel. A wheel to delete reads `unused`. A wheel to keep reads `kept` with its reason: `newest`, `pinned by` and what pins it, or `required by` and the wheel that needs it. The last line is `Would delete` with the count and `Run with --delete to delete them`, or with `--delete`, `Deleted` and the count.
+
 ## Load Report
 
 `cm record load work-items` and `cm record load code` show this report. The kit also writes it to `output/reports/<loader>-<time>.json`, where `<loader>` is `work-items` or `code` and `<time>` is when the load ran. Each load of a sheet writes its report there too, under its own loader's name. A dry run writes no report file. The scans load is the exception and writes no report file. A sheet that was not loaded, for a skipped row, leaves no report file either.
@@ -313,7 +315,7 @@ The server records a vote as a number.
 
 ## Policy Check
 
-`cm pipeline policies` shows a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last rows are the settings repository's. One reads its required reviewer, the configuration management group. The row `Required template` reads the check that makes each pipeline that reads the settings extend the compliance stage, at the newest tag. A pipeline file that extends the stage reads `present` in its `Gate step` row.
+`cm pipeline policies` shows a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last rows are the settings repository's. One reads its required reviewer, the configuration management group. The row `Required template` reads the check that makes each pipeline that reads the settings extend the compliance stage, on the settings repository's version line. A pipeline file that extends the stage reads `present` in its `Gate step` row.
 
 `cm pipeline create` shows a row for the pipeline, a row for its trigger, named `Trigger from the file`, and a row for its right to use the agent pool, each with its result and, where it differs, what differs.
 

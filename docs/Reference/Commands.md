@@ -322,6 +322,17 @@ It returns these exit codes.
 - Exit 1 when an installed wheel differs from its copy, or has no copy in the wheel folder.
 - Exit 2 when the workspace has no `workspace.toml`, there is no wheel folder, or the environment cannot be built.
 
+### `cm workspace wheels`
+
+It lists the wheels of the wheel folder that no workspace or build uses, and deletes them with `--delete`. A wheel is in use where it is the newest version of its package, or where a pin names its version. The pins it reads are the workspace's own, those of the workspaces the line `workspaces` in `cm-local.toml` names, and the pin on the settings repository's branch on the server. A wheel a kept wheel requires at one version is kept too, such as the `kit-core` a pinned cm-kit names. `--folder <folder>` adds another wheel folder, such as `<cmdb-wheel-folder>`, where the newest of each package is kept. A file whose name is no wheel's is left alone. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`. The kit you type runs the command, not the version the workspace pins. See Earlier Wheels under Bravo on [Upgrades](../Maintenance/Upgrades.md).
+
+It shows `Folder:` and each folder, then a line for each wheel, `unused` or `kept` with its reason. The last line is `Would delete`, the count, and `Run with --delete to delete them`, or with `--delete`, `Deleted` and the count.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 2 when there is no wheel folder, a folder `--folder` names is not there, or a workspace `cm-local.toml` names is not there.
+
 ## Pipeline
 
 ### `cm pipeline gate`
@@ -413,7 +424,7 @@ It returns these exit codes.
 
 It shows the pipeline definition for a Linux agent. With `--agent windows` it shows the form for a Windows agent. With `--media` it shows the media build's definition, which a release tag starts, with the release check before the place of the media steps.
 
-Where the workspace has the app's settings file, the file extends the compliance stage of the settings repository at `<settings-tag>`, with `runsAtc` from the repository's own file. With `--compliance` it shows the compliance stage itself, for the settings repository, with the evidence store the `atc` section names. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
+Where the workspace has the app's settings file, the file extends the compliance stage of the settings repository on `<settings-line>`, the branch the `branch` line of the app's `settings` section names. Its `runsAtc` comes from the repository's own file. With `--compliance` it shows the compliance stage itself, for the settings repository, with the evidence store the `atc` section names. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
 
 The definition's `trigger` names the integration branch. Where the workspace has a settings file whose branching scheme names release branches or protected branches for the repository, the `trigger` names each of those items too, so a merge into such a branch starts a build that runs the gate. `--repository <repository>` names the repository whose scheme is read. Without it the default repository's is.
 

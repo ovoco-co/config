@@ -20,7 +20,7 @@ from cmkit.settings_check import Fault
 KIT = "cm-kit"
 PINNED_RUN = "CM_PINNED_RUN"
 VALUED = ("--workspace", "--project")
-CALLED = {("workspace", "environment")}
+CALLED = {("workspace", "environment"), ("workspace", "wheels")}
 
 
 def pin_of(folder: Path) -> kitpin.Pin | None:

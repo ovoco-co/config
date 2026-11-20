@@ -2,11 +2,9 @@
 
 import json
 import re
-import subprocess
 import tomllib
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date
-from pathlib import Path
 from typing import Any, Protocol
 
 from kitcore import formats as kitformats
@@ -22,14 +20,13 @@ __all__ = [
     "exit_code",
     "faults",
     "gate_types",
-    "newest_tag",
-    "pipeline_tag",
+    "pipeline_ref",
     "read_facts",
     "text",
 ]
 
 DIFFERENCE_LINES = ("repository", "line", "reason", "approval", "ends")
-TAG_LINE = re.compile(r"^\s*ref:\s*refs/tags/(\S+)\s*$", re.MULTILINE)
+REF_LINE = re.compile(r"^\s*ref:\s*(refs/\S+)\s*$", re.MULTILINE)
 GATE_LINE = re.compile(r"^\s*-?\s*gate_type:\s*([A-Za-z0-9_]+)")
 TOP_LINE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\s*:")
 APP = settings_module.SETTINGS_FILE
@@ -61,8 +58,8 @@ class Facts:
     group_matches: dict[str, list[str]]
     people: dict[str, int]
     builds: dict[str, list[tuple[int, str, str]]] = field(default_factory=dict)
-    pipeline_tags: dict[str, str | None] = field(default_factory=dict)
-    newest_tag: str | None = None
+    pipeline_refs: dict[str, str | None] = field(default_factory=dict)
+    settings_ref: str | None = None
 
 
 def gate_types(text: str) -> list[str]:
@@ -79,9 +76,9 @@ def gate_types(text: str) -> list[str]:
     return found
 
 
-def pipeline_tag(text: str) -> str | None:
-    """Return the settings tag a pipeline file's resource names, or None where it names none."""
-    matched = TAG_LINE.search(text)
+def pipeline_ref(text: str) -> str | None:
+    """Return the ref a pipeline file's settings resource names, or None where it names none."""
+    matched = REF_LINE.search(text)
     return matched.group(1) if matched else None
 
 
@@ -186,7 +183,7 @@ def faults(app: dict[str, Any], facts: Facts, today: str) -> list[Fault]:
     """Return each fault of the app's settings and the repositories' files, as of a day.
 
     Outcomes: No file, Old layout, Not checked, Wrong file, Bad file, Unexpected repository,
-    Fewer gates, Empty group, Ambiguous group, Changed pipeline, and Earlier tag; a fault a
+    Fewer gates, Empty group, Ambiguous group, Changed pipeline, and Other settings ref; a fault a
     known difference lists reads expected up to its end day; BadListing for a bad listing.
     """
     listed = _differences(app)
@@ -230,9 +227,11 @@ def faults(app: dict[str, Any], facts: Facts, today: str) -> list[Fault]:
                     f" build {old}: definition {old_definition}, stage {old_stage}",
                 )
             )
-    for name, tag in facts.pipeline_tags.items():
-        if facts.newest_tag and tag and tag != facts.newest_tag:
-            found.append(Fault(name, "Earlier tag", "ref", f"{tag}, newest {facts.newest_tag}"))
+    for name, ref in facts.pipeline_refs.items():
+        if facts.settings_ref and ref and ref != facts.settings_ref:
+            found.append(
+                Fault(name, "Other settings ref", "ref", f"{ref}, builds read {facts.settings_ref}")
+            )
     return [_marked(f, listed, today) for f in found]
 
 
@@ -309,14 +308,19 @@ def _build_name(own: str | None, entry: dict[str, Any]) -> str:
     return str(entry.get("build") or "")
 
 
-def read_facts(app: dict[str, Any], reader: Reader, newest_tag: str | None) -> Facts:
-    """Read from the server what the audit judges: files, gates, groups, builds, and tags."""
+def _stage(found: dict[str, str]) -> str:
+    """Return the compliance stage a gate run read: its settings commit, else its settings tag."""
+    return found.get("compliance_commit") or found.get("compliance_tag") or "none"
+
+
+def read_facts(app: dict[str, Any], reader: Reader, settings_ref: str | None) -> Facts:
+    """Read from the server what the audit judges: files, gates, groups, builds, and refs."""
     path = "/" + settings_module.REPOSITORY_FILE
     files: dict[str, str | None] = {}
     unread: dict[str, str] = {}
     configs: dict[str, str | None] = {}
     builds: dict[str, list[tuple[int, str, str]]] = {}
-    tags: dict[str, str | None] = {}
+    refs: dict[str, str | None] = {}
     entries = {str(n): dict(e) for n, e in app["repositories"].items()}
     for name, entry in entries.items():
         project, branch = str(entry["project"]), str(entry["integration_branch"])
@@ -338,14 +342,14 @@ def read_facts(app: dict[str, Any], reader: Reader, newest_tag: str | None) -> F
         yaml_file = str(definition.get("process", {}).get("yamlFilename", ""))
         if yaml_file:
             pipeline = reader.file_text(project, name, "/" + yaml_file.lstrip("/"), branch)
-            tags[name] = pipeline_tag(pipeline) if pipeline else None
-            if tags[name] is None:
-                tags.pop(name)
+            refs[name] = pipeline_ref(pipeline) if pipeline else None
+            if refs[name] is None:
+                refs.pop(name)
         runs: list[tuple[int, str, str]] = []
         for build in reader.branch_builds(project, int(definition["id"]), branch):
             found = reader.gate_settings(project, build)
             if found:
-                runs.append((build, found["definition_version"], found["compliance_tag"]))
+                runs.append((build, found["definition_version"], _stage(found)))
             if len(runs) == 2:
                 break
         if runs:
@@ -366,29 +370,4 @@ def read_facts(app: dict[str, Any], reader: Reader, newest_tag: str | None) -> F
         matches[group] = [full for full, _ in named]
         if len(named) == 1:
             people[named[0][0]] = reader.people_in(named[0][1])
-    return Facts(files, unread, configs, unlisted, matches, people, builds, tags, newest_tag)
-
-
-def newest_tag(folder: Path) -> str | None:
-    """Return the tag made last in the clone the folder is, its tags fetched first, or None."""
-    if not (folder / ".git").exists():
-        return None
-    subprocess.run(
-        ["git", "-C", str(folder), "fetch", "-q", "--tags"], capture_output=True, check=False
-    )
-    done = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(folder),
-            "for-each-ref",
-            "--sort=-creatordate",
-            "--format=%(refname:short)",
-            "refs/tags",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    names = done.stdout.split() if done.returncode == 0 else []
-    return names[0] if names else None
+    return Facts(files, unread, configs, unlisted, matches, people, builds, refs, settings_ref)

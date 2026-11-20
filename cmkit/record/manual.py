@@ -93,6 +93,10 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
         "work_tracking.increments",
         lambda s: list(s.increments.values()),
     ),
+    "settings-line": (
+        "settings.branch",
+        lambda s: s.settings_branch if s.settings_repository else "",
+    ),
     "workspace-name": ("workspace.name", lambda s: s.name),
     "network": ("workspace.network", lambda s: s.network),
     "workspace-folder": ("the workspace folder", lambda s: str(s.folder)),

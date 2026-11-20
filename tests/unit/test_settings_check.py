@@ -1,7 +1,5 @@
-import subprocess
 import tomllib
 from dataclasses import replace
-from pathlib import Path
 
 from cmkit import settings_check
 from tests.unit.test_settings_join import APP, DATA_VIEWER
@@ -24,6 +22,9 @@ reports:
 ROUTE = DATA_VIEWER.replace("Data-Viewer-Dev", "Route-Planner-Dev")
 
 
+MAIN = "refs/heads/main"
+
+
 def _facts(**changes: object) -> settings_check.Facts:
     base = settings_check.Facts(
         files={"Data-Viewer": DATA_VIEWER, "Route-Planner": ROUTE},
@@ -33,8 +34,8 @@ def _facts(**changes: object) -> settings_check.Facts:
         group_matches={"Configuration Management": ["[CM-System]\\Configuration Management"]},
         people={"[CM-System]\\Configuration Management": 2},
         builds={},
-        pipeline_tags={"Data-Viewer": "settings-2", "Route-Planner": "settings-2"},
-        newest_tag="settings-2",
+        pipeline_refs={"Data-Viewer": MAIN, "Route-Planner": MAIN},
+        settings_ref=MAIN,
     )
     return replace(base, **changes)  # type: ignore[arg-type]
 
@@ -200,15 +201,22 @@ def test_a_build_with_another_definition_or_stage_reads_changed_pipeline() -> No
     assert "2211" in faults[0].detail and "2208" in faults[0].detail
 
 
+def test_a_gate_run_with_a_settings_commit_reads_the_commit_as_its_stage() -> None:
+    assert settings_check._stage({"compliance_commit": "abc", "compliance_tag": "none"}) == "abc"
+    assert settings_check._stage({"compliance_tag": "settings-4"}) == "settings-4"
+    assert settings_check._stage({}) == "none"
+
+
 def test_two_builds_with_the_same_definition_and_stage_read_no_fault() -> None:
     facts = _facts(builds={"Data-Viewer": [(2211, "4", "none"), (2208, "4", "none")]})
     assert settings_check.faults(_clean_app(), facts, "2026-11-15") == []
 
 
-def test_a_pipeline_on_an_earlier_settings_tag_reads_earlier_tag() -> None:
-    facts = _facts(pipeline_tags={"Data-Viewer": "settings-1", "Route-Planner": "settings-2"})
+def test_a_pipeline_at_a_settings_tag_reads_other_settings_ref() -> None:
+    facts = _facts(pipeline_refs={"Data-Viewer": "refs/tags/settings-1", "Route-Planner": MAIN})
     faults = settings_check.faults(_clean_app(), facts, "2026-11-15")
-    assert _kinds(faults) == [("Data-Viewer", "Earlier tag")]
+    assert _kinds(faults) == [("Data-Viewer", "Other settings ref")]
+    assert faults[0].detail == "refs/tags/settings-1, builds read refs/heads/main"
 
 
 def test_a_listed_difference_before_its_end_day_reads_expected() -> None:
@@ -225,10 +233,10 @@ def test_a_listed_difference_before_its_end_day_reads_expected() -> None:
             }
         ],
     }
-    facts = _facts(pipeline_tags={"Data-Viewer": "settings-1", "Route-Planner": "settings-2"})
+    facts = _facts(pipeline_refs={"Data-Viewer": "refs/tags/settings-1", "Route-Planner": MAIN})
     faults = settings_check.faults(app, facts, "2026-11-15")
     assert _kinds(faults) == []
-    assert [f.kind for f in faults if f.expected] == ["Earlier tag"]
+    assert [f.kind for f in faults if f.expected] == ["Other settings ref"]
     assert settings_check.faults(app, facts, "2026-12-02")[0].expected is False
 
 
@@ -263,7 +271,7 @@ def test_a_listed_difference_with_a_day_that_is_no_day_is_refused() -> None:
 
 
 def test_the_exit_is_0_with_no_fault_or_only_expected_ones() -> None:
-    expected = settings_check.Fault("D", "Earlier tag", "ref", "", True)
+    expected = settings_check.Fault("D", "Other settings ref", "ref", "", True)
     assert settings_check.exit_code([]) == 0
     assert settings_check.exit_code([expected]) == 0
     assert settings_check.exit_code([replace(expected, expected=False)]) == 1
@@ -271,24 +279,25 @@ def test_the_exit_is_0_with_no_fault_or_only_expected_ones() -> None:
 
 def test_the_text_lists_each_fault_under_its_columns() -> None:
     fault = settings_check.Fault(
-        "Data-Viewer", "Earlier tag", "ref", "settings-1, newest settings-2"
+        "Data-Viewer", "Other settings ref", "ref", "refs/tags/settings-1, builds read " + MAIN
     )
     text = settings_check.text([fault])
     assert "Repository" in text and "Fault" in text
-    assert "Data-Viewer" in text and "Earlier tag" in text
+    assert "Data-Viewer" in text and "Other settings ref" in text
 
 
 def test_the_text_says_so_where_there_is_no_fault() -> None:
     assert settings_check.text([]) == "No fault: each repository's settings agree with the app's"
 
 
-def test_the_pipeline_tag_is_read_from_the_settings_resource() -> None:
+def test_the_pipeline_ref_is_read_from_the_settings_resource() -> None:
     pipeline = (
         "resources:\n  repositories:\n    - repository: settings\n"
         "      type: git\n      name: P/CM-Settings\n      ref: refs/tags/settings-2\n"
     )
-    assert settings_check.pipeline_tag(pipeline) == "settings-2"
-    assert settings_check.pipeline_tag("steps: []\n") is None
+    assert settings_check.pipeline_ref(pipeline) == "refs/tags/settings-2"
+    assert settings_check.pipeline_ref(pipeline.replace("tags/settings-2", "heads/main")) == MAIN
+    assert settings_check.pipeline_ref("steps: []\n") is None
 
 
 class FakeServer:
@@ -339,7 +348,7 @@ class FakeServer:
 
 def test_the_facts_are_read_from_the_server_for_each_listed_repository() -> None:
     app = _clean_app()
-    facts = settings_check.read_facts(app, FakeServer(), "settings-2")
+    facts = settings_check.read_facts(app, FakeServer(), MAIN)
     assert facts.files == {"Data-Viewer": DATA_VIEWER}
     assert facts.unread == {"Route-Planner": "refused (401)"}
     assert facts.atc_configs == {"Data-Viewer": GATES}
@@ -349,37 +358,17 @@ def test_the_facts_are_read_from_the_server_for_each_listed_repository() -> None
     }
     assert facts.people == {"[CM-System]\\Configuration Management": 3}
     assert facts.builds == {"Data-Viewer": [(2211, "4", "none"), (2208, "4", "none")]}
-    assert facts.pipeline_tags == {"Data-Viewer": "settings-1"}
-    assert facts.newest_tag == "settings-2"
+    assert facts.pipeline_refs == {"Data-Viewer": "refs/tags/settings-1"}
+    assert facts.settings_ref == MAIN
 
 
 def test_the_audit_of_the_facts_names_each_fault_it_found() -> None:
     app = _clean_app()
-    facts = settings_check.read_facts(app, FakeServer(), "settings-2")
+    facts = settings_check.read_facts(app, FakeServer(), MAIN)
     kinds = _kinds(settings_check.faults(app, facts, "2026-11-15"))
     assert ("Route-Planner", "Not checked") in kinds
     assert ("Extra", "Unexpected repository") in kinds
-    assert ("Data-Viewer", "Earlier tag") in kinds
-
-
-def test_the_newest_tag_is_the_tag_made_last_in_the_clone(tmp_path: Path) -> None:
-    def git(*args: str) -> None:
-        subprocess.run(
-            ["git", "-C", str(tmp_path), "-c", "user.name=a", "-c", "user.email=a@b", *args],
-            check=True,
-            capture_output=True,
-        )
-
-    git("init", "-q")
-    git("commit", "-q", "--allow-empty", "-m", "one")
-    git("tag", "-a", "settings-9", "-m", "first")
-    git("commit", "-q", "--allow-empty", "-m", "two")
-    git("tag", "-a", "settings-10", "-m", "second")
-    assert settings_check.newest_tag(tmp_path) == "settings-10"
-
-
-def test_the_newest_tag_is_none_outside_a_clone(tmp_path: Path) -> None:
-    assert settings_check.newest_tag(tmp_path) is None
+    assert ("Data-Viewer", "Other settings ref") in kinds
 
 
 def test_a_project_line_in_a_repository_file_reads_wrong_file_naming_the_apps_file() -> None:

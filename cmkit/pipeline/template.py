@@ -242,17 +242,21 @@ def compliance(evidence_root: str = "") -> str:
 
 
 def extending(
-    branches: Sequence[str], settings_repository: str, project: str, runs_atc: bool
+    branches: Sequence[str],
+    settings_repository: str,
+    project: str,
+    runs_atc: bool,
+    settings_branch: str = "main",
 ) -> str:
-    """Return a repository's pipeline file, which extends the compliance stage at a settings tag.
+    """Return a repository's pipeline file, which extends the compliance stage on its branch.
 
     Outcomes: the trigger of the integration branch and each branch item given, the settings
-    repository at the tag placeholder, and the stage's parameters, with the team's steps empty.
+    repository on its branch, and the stage's parameters, with the team's steps empty.
     """
     return (
         trigger(branches)
         + "\nresources:\n  repositories:\n    - repository: settings\n      type: git\n"
-        f"      name: {project}/{settings_repository}\n      ref: refs/tags/<settings-tag>\n\n"
+        f"      name: {project}/{settings_repository}\n      ref: refs/heads/{settings_branch}\n\n"
         "extends:\n  template: compliance/pipeline.yml@settings\n  parameters:\n"
         "    pool: <agent-pool>\n    wheelFolder: <wheel-folder>\n"
         "    atcWheels: <atc-wheel-folder>\n"
@@ -272,16 +276,19 @@ def render(
     settings_repository: str | None = None,
     project: str | None = None,
     runs_atc: bool = True,
+    settings_branch: str = "main",
 ) -> str:
     """Return the YAML pipeline definition for a Linux or a Windows agent.
 
     Outcomes: the media build's definition, started by a release tag, with media; with a
-    settings repository, the file that extends its compliance stage at a tag; else the
+    settings repository, the file that extends its compliance stage on its branch; else the
     definition started by the integration branch and by each release and protected branch
     item given.
     """
     if settings_repository and not media:
-        return extending(branches, settings_repository, project or "<project>", runs_atc)
+        return extending(
+            branches, settings_repository, project or "<project>", runs_atc, settings_branch
+        )
     text = MEDIA if media else TEMPLATE.replace(TRIGGER, trigger(branches), 1)
     if agent == "windows":
         for linux, windows in WINDOWS:

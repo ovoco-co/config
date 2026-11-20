@@ -109,14 +109,16 @@ def test_the_compliance_stage_runs_the_kits_steps_after_the_teams_and_atcs() -> 
     assert "$(CM_WORKSPACE)\\workspace.toml" in text
 
 
-def test_the_extending_pipeline_names_the_stage_at_the_settings_tag() -> None:
-    text = template.render("windows", False, ("release/*",), "CM-Settings", "CM-System", True)
+def test_the_extending_pipeline_names_the_stage_on_the_settings_branch() -> None:
+    text = template.render(
+        "windows", False, ("release/*",), "CM-Settings", "CM-System", True, "main"
+    )
     found = yaml.safe_load(text)
     assert found["resources"]["repositories"][0] == {
         "repository": "settings",
         "type": "git",
         "name": "CM-System/CM-Settings",
-        "ref": "refs/tags/<settings-tag>",
+        "ref": "refs/heads/main",
     }
     assert found["extends"]["template"] == "compliance/pipeline.yml@settings"
     assert found["extends"]["parameters"] == {

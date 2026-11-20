@@ -80,7 +80,7 @@ known_differences = [
 | Line | Value | Default |
 | --- | --- | --- |
 | `repository` | The settings repository's name on the server | Required |
-| `branch` | The settings repository's integration branch. `cm pipeline policies` reads its required reviewer there | `main` |
+| `branch` | The settings repository's version line, such as `release/1`. Each build reads the settings on it, and `cm pipeline policies` checks its required reviewer and the required template there | `main` |
 | `project` | The settings repository's project on the server. `cm pipeline policies` checks the settings repository in that project's run | The default repository's project |
 | `refuse_full_copy` | `true` to refuse a repository that keeps its lines in the `repositories` section. The kit then names the repository and the file to bring to its integration branch | `false` |
 | `comment_limit` | The most comments one run of `cm pipeline link` posts on a pull request. One more comment gives the count it left out | `20` |

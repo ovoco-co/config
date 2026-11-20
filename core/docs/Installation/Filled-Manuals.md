@@ -116,6 +116,7 @@ The kit knows the values the other sections state, so they need no line in the `
 | `<approved-state>` | The `approved_state` line of the `work_tracking` section. Where the settings have no such line, the kit fills `Approved`, the name it reads an approval from |
 | `<default-repository>` | The `code` section's `default` line, or the one repository the settings list |
 | `<repository>`, `<integration-branch>`, `<release-branch>`, `<clone-folder>`, `<pipeline>` | The default repository's settings |
+| `<settings-line>` | The `branch` line of the `settings` section, with the app's settings file |
 | `<workspace-name>`, `<network>` | The `workspace` section |
 | `<workspace-folder>` | The folder the settings file is in |
 | `<export-type>`, `<category-field>` | The `intake` section |

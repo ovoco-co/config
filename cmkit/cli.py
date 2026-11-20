@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import pin as kitpin
 from kitcore.formats import FormatFault
 from kitcore.lock import LockTimeout, WorkspaceLock
 from kitcore.pin import BadPin
@@ -25,6 +26,7 @@ from cmkit import (
     settings_check,
     settings_show,
     table,
+    wheel_cleanup,
 )
 from cmkit import pin as pin_module
 from cmkit import workspace as workspace_module
@@ -492,6 +494,17 @@ def _parser() -> argparse.ArgumentParser:
         "environment", help="build the environment of the kit the workspace pins"
     )
     building.add_argument("--wheels", help="the wheel folder; default the local file's kit.wheels")
+    cleaning = workspace_verbs.add_parser(
+        "wheels", help="list the wheels that no pin uses, and delete them with --delete"
+    )
+    cleaning.add_argument("--delete", action="store_true", help="delete the unused wheels")
+    cleaning.add_argument("--wheels", help="the wheel folder; default the local file's kit.wheels")
+    cleaning.add_argument(
+        "--folder",
+        action="append",
+        default=[],
+        help="another wheel folder, of which the newest of each package is kept",
+    )
     pipeline = nouns.add_parser("pipeline", help="the steps a pipeline runs")
     pipeline_verbs = pipeline.add_subparsers(dest="verb", metavar="<verb>", required=True)
     gate_parser = pipeline_verbs.add_parser(
@@ -1245,6 +1258,39 @@ def _workspace_environment(args: argparse.Namespace) -> tuple[int, str]:
     return pin_module.environment(settings.workspace_folder(args.workspace), args.wheels)
 
 
+def _workspace_wheels(args: argparse.Namespace) -> tuple[int, str]:
+    folder = settings.workspace_folder(args.workspace)
+    wheels = pin_module.wheels_folder(args.wheels, folder)
+    _, named = settings.local_kit(folder)
+    pins: dict[str, kitpin.Pin] = {}
+    for name, place in [(folder.name, folder), *((n, Path(f)) for n, f in named.items())]:
+        if not place.is_dir():
+            raise Failure(
+                f"No workspace folder {place}, which {workspace_module.LOCAL_FILE} names as"
+                f" {name}; correct the line, so no wheel it pins is deleted"
+            )
+        found = pin_module.pin_of(place)
+        if found is not None:
+            pins[name] = found
+    try:
+        branch = str(settings.read_app(folder).get("settings", {}).get("branch", "main"))
+    except (settings.NoSettingsFile, settings.BadSettingsFile, settings.SettingMissing):
+        branch = "main"
+    builds = wheel_cleanup.builds_pin(folder, branch)
+    if builds is not None:
+        pins["builds"] = builds
+    others = [Path(f) for f in args.folder]
+    for other in others:
+        if not other.is_dir():
+            raise Failure(f"No folder {other}")
+    plans = [wheel_cleanup.plan(wheels, wheel_cleanup.pinned(pins))]
+    plans += [wheel_cleanup.plan(other, {}) for other in others]
+    if args.delete:
+        for each in plans:
+            wheel_cleanup.delete(each)
+    return 0, wheel_cleanup.text(plans, args.delete)
+
+
 def _record_join(args: argparse.Namespace) -> tuple[int, str]:
     s = _settings(args)
     store.create(s.folder, _owners(s))
@@ -1623,8 +1669,9 @@ def _settings_check(args: argparse.Namespace) -> tuple[int, str]:
     if not token:
         raise Failure(f"Environment variable {variable} is not set")
     try:
+        branch = str(app.get("settings", {}).get("branch", "main"))
         facts = settings_check.read_facts(
-            app, SettingsClient(collection, token), settings_check.newest_tag(folder)
+            app, SettingsClient(collection, token), f"refs/heads/{branch}"
         )
         found = settings_check.faults(app, facts, datetime.now(UTC).date().isoformat())
         kit_faults, workspaces = pin_module.check(folder)
@@ -1664,6 +1711,7 @@ def _pipeline_template(args: argparse.Namespace) -> tuple[int, str]:
         found.settings_repository if found is not None and joined else None,
         found.project if found is not None and joined else None,
         found.runs_atc(found.repository or "") if found is not None else True,
+        found.settings_branch if found is not None else "main",
     )
 
 
@@ -2368,6 +2416,7 @@ VERBS: dict[tuple[str, str], Callable[[argparse.Namespace], tuple[int, str]]] = 
     ("record", "export"): _record_export,
     ("workspace", "upgrade"): _workspace_upgrade,
     ("workspace", "environment"): _workspace_environment,
+    ("workspace", "wheels"): _workspace_wheels,
 }
 
 

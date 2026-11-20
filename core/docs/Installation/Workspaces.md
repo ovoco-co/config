@@ -444,7 +444,7 @@ git commit -m "The compliance stage and the ATC step template"
 git push -u origin <id>
 ```
 
-Git shows `* [new branch]` and the branch's name. Bring it in by a pull request a member of the configuration management group approves, then tag the merge. See Tag under Settings Tag on [Upgrades](../Maintenance/Upgrades.md). Then require the stage of each pipeline that reads the settings repository.
+Git shows `* [new branch]` and the branch's name. Bring it in by a pull request a member of the configuration management group approves. Then make the version line the builds read, and require the stage on it. See First Line under Version Line on [Upgrades](../Maintenance/Upgrades.md).
 
 PowerShell:
 

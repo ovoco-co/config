@@ -495,16 +495,17 @@ Manual\
 ├── Maintenance.md                                           the part's opening page                   kit-core
 ├── Maintenance\                                             upkeep
 │   ├── Upgrades.md                                          later kits, ATC                           kit-core
-│   │   ├── Clones
+│   │   ├── Kits To Upgrade
 │   │   ├── Wheels
-│   │   ├── ATC Pipeline (only when the additions changed)
-│   │   ├── System Install
+│   │   ├── Wheel Folders
+│   │   ├── Kit Install
 │   │   ├── Workspace Upgrade
-│   │   ├── CMDB-kit Model
-│   │   ├── CM Tables
-│   │   ├── Settings Tag
+│   │   ├── CMDB-kit Model (only when CMDB-kit changed)
+│   │   ├── CM Tables (only when CMDB-kit changed)
+│   │   ├── Version Line
 │   │   ├── Bravo
-│   │   └── Earlier Kit (only to go back)
+│   │   ├── Earlier Kit (only to go back)
+│   │   └── ATC (only when ATC changed)
 │   ├── ATC-Release.md                                       a later ATC release                       atcv1
 │   │   ├── Mirror Refresh
 │   │   ├── Local Build

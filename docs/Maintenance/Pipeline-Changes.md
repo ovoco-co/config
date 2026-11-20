@@ -1,10 +1,10 @@
 # Pipeline Changes
 
-Change a pipeline after its settings, its pool, or its token change, and queue a build again once a cause is put right. Each pipeline reads its file from the repository and the app's settings from the settings repository at a tag, so a change to either comes in by a pull request, as a setup change. The pipeline engineer does this, with the configuration management lead for the settings file. After this page, the pipeline's next build runs with the change and passes.
+Change a pipeline after its settings, its pool, or its token change, and queue a build again once a cause is put right. Each pipeline reads its file from the repository and the app's settings from the settings repository's version line, so a change to either comes in by a pull request, as a setup change. The pipeline engineer does this, with the configuration management lead for the settings file. After this page, the pipeline's next build runs with the change and passes.
 
 ## Settings Copy
 
-A change to the app's settings reaches a repository's builds once its pipeline file names a tag of the settings repository that has the change. So one change cannot break each build at once. The configuration management lead brings the change to the settings repository by a pull request the configuration management group approves, and tags it. The pipeline engineer then moves each repository's `ref:` line to the tag. See Tag and Tag Move under Settings Tag on [Upgrades](Upgrades.md). The next build's evidence file names the tag under `settings`.
+A change to the app's settings reaches each repository's builds once it is on the settings repository's version line, `<settings-line>`. The configuration management lead brings the change into the line by a pull request the configuration management group approves. See Pin Commit under Version Line on [Upgrades](Upgrades.md). The next build's evidence file names the settings commit under `settings`.
 
 A repository not yet moved to the settings repository keeps a copy of the settings file at its top. Bring the changed lines to the copy by a pull request, without the paths of the lead's computer. See Compliance Stage on [Pipelines](../Configuration/Pipelines.md).
 
