@@ -609,6 +609,21 @@ class Client:
                 return None
             raise
 
+    def folder_files(self, project: str, repository_id: str, path: str, branch: str) -> list[str]:
+        """Return the paths of the files in a folder on the branch, or none where it lacks one."""
+        url = (
+            f"{self._repo(project, repository_id)}/items?scopePath={quote(path)}"
+            f"&recursionLevel=OneLevel&versionDescriptor.version={quote(branch)}"
+            f"&versionDescriptor.versionType=branch&{API}"
+        )
+        try:
+            found = self._call(url).get("value", [])
+        except ServerError as error:
+            if " 404 " in str(error):
+                return []
+            raise
+        return [str(i["path"]) for i in found if not i.get("isFolder")]
+
     def queue_id(self, project: str, pool: str) -> int | None:
         """Return the id of the project's queue for the agent pool, or None where it has none."""
         url = (

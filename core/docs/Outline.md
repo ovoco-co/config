@@ -326,6 +326,7 @@ Manual\
 │   │   ├── Records.md                                       data files, check, load                   CMDB-kit: records, library
 │   │   │   ├── Record Files
 │   │   │   ├── Load
+│   │   │   ├── Decision Files
 │   │   │   ├── Contract
 │   │   │   ├── Library
 │   │   │   ├── Software Approvals
@@ -350,7 +351,8 @@ Manual\
 │   │   └── Exchange.md                                      files cm-kit reads                        CMDB-kit: exchange
 │   │       ├── Exchange Files
 │   │       ├── Exchange Write
-│   │       └── cm-kit Accounts
+│   │       ├── cm-kit Accounts
+│   │       └── cm-kit Reviews
 │   ├── ATC\                                                 ATC additions
 │   │   ├── Overview.md                                      the additions, their command              atcv1
 │   │   │   ├── Package
@@ -498,6 +500,7 @@ Manual\
 │   │   ├── ATC Pipeline (only when the additions changed)
 │   │   ├── System Install
 │   │   ├── Workspace Upgrade
+│   │   ├── CMDB-kit Model
 │   │   ├── CM Tables
 │   │   ├── Settings Tag
 │   │   ├── Bravo

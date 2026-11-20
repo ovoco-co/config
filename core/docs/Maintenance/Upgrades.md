@@ -354,6 +354,28 @@ The upgrade waits for the commands running in the workspace to finish. It shows 
 
 The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts. See Store Format on [Records](../User-Guide/cm-kit/Records.md) and Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
+## CMDB-kit Model
+
+Do this in CMDB-kit's workspace folder, where its settings file names the workspace's own `model` folder. A workspace that reads the installed kit's model has the later model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
+
+PowerShell:
+
+```powershell
+cmdb model upgrade --dry-run
+cmdb model upgrade
+cmdb model check
+```
+
+Git Bash:
+
+```bash
+cmdb model upgrade --dry-run
+cmdb model upgrade
+cmdb model check
+```
+
+The dry run shows `Would add:`, then a line for each type, attribute, and list value the later model adds. The last line gives their counts. The upgrade shows the same lines without `Would add:`. The check shows `no fault`. Where the workspace's model has a type or an attribute the kit's lacks, the upgrade stops, names each one, and changes no file. Ask the CM Lead whether the kit's model should have it.
+
 ## CM Tables
 
 Do this where CMDB-kit's later model adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones. The script and the check sign in to the database. Where CMDB-kit's workspace signs in with a SQL login, set its password in this terminal first, in `CMDB_PASSWORD`. See CMDB-kit Password on [Tokens](../Installation/Tokens.md).

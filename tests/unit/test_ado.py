@@ -1159,3 +1159,29 @@ def test_a_build_identitys_token_signs_in_as_a_bearer(monkeypatch: pytest.Monkey
     monkeypatch.setattr(ado, "urlopen", recorder)
     ado.Client(COLLECTION, "job-token", bearer=True).finding_threads("P", "r", 7)
     assert recorder.requests[0].get_header("Authorization") == "Bearer job-token"
+
+
+def test_a_folders_files_are_listed_on_the_branch(monkeypatch: pytest.MonkeyPatch) -> None:
+    listing = {
+        "value": [
+            {"path": "/cm-decisions", "isFolder": True},
+            {"path": "/cm-decisions/acceptance-a-1.json", "gitObjectType": "blob"},
+            {"path": "/cm-decisions/excerpt-mark-b.json", "gitObjectType": "blob"},
+        ]
+    }
+    c, rec = client([listing], monkeypatch)
+    assert c.folder_files("Demo", "r-1", "/cm-decisions", "main") == [
+        "/cm-decisions/acceptance-a-1.json",
+        "/cm-decisions/excerpt-mark-b.json",
+    ]
+    assert rec.requests[0].full_url == (
+        f"{COLLECTION}/Demo/_apis/git/repositories/r-1/items?scopePath=/cm-decisions"
+        "&recursionLevel=OneLevel&versionDescriptor.version=main"
+        "&versionDescriptor.versionType=branch&api-version=7.0"
+    )
+
+
+def test_a_folder_the_branch_lacks_lists_no_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    missing = urllib.error.HTTPError("u", 404, "Not Found", {}, None)  # type: ignore[arg-type]
+    c, _ = client([missing], monkeypatch)
+    assert c.folder_files("Demo", "r-1", "/cm-decisions", "main") == []
