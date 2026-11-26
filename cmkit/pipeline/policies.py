@@ -3,18 +3,16 @@
 import json
 import os
 import re
-import sqlite3
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from cmkit import branching, output, table
+from cmkit import branching, gates, output, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 from cmkit.pipeline.audit import group_named
-from cmkit.record import store
 from cmkit.settings import Policies
 
 __all__ = ["Client", "command"]
@@ -390,7 +388,7 @@ class Reader(Protocol):
     def branch_names(self, project: str, repository_id: str) -> list[str]: ...
 
 
-class NoBranch(Exception):
+class NoBranch(Failure):
     """The repository has no branch of the integration branch's name."""
 
 
@@ -698,31 +696,13 @@ def _gate_row(
     return Result(repository, GATE_STEP, reading, detail or f"{name}, {path}")
 
 
-def gate_reading(db: Any, repository: str) -> tuple[str, str, str] | None:
-    """Return the repository's newest gate step reading, its detail, and when, or None."""
-    try:
-        found = db.execute(
-            "SELECT reading, detail, read_at FROM gate_step WHERE repository = ? COLLATE NOCASE",
-            (repository,),
-        ).fetchone()
-    except sqlite3.OperationalError:
-        return None
-    return (str(found[0]), str(found[1] or ""), str(found[2])) if found else None
-
-
 def keep_readings(folder: Path, report: Report) -> None:
     """Keep each repository's gate step reading in the store, in place of the one before."""
-    store.create(folder)
-    with store.connect(folder) as db:
-        db.executemany(
-            "INSERT OR REPLACE INTO gate_step (repository, reading, detail, read_at)"
-            " VALUES (?,?,?,?)",
-            [
-                (r.repository, r.result, r.detail, report.as_of)
-                for r in report.rows
-                if r.policy == GATE_STEP
-            ],
-        )
+    gates.keep(
+        folder,
+        [(r.repository, r.result, r.detail) for r in report.rows if r.policy == GATE_STEP],
+        report.as_of,
+    )
 
 
 COLUMNS = {"repository": "Repository", "policy": "Policy", "result": "Result", "detail": "Detail"}
@@ -763,7 +743,11 @@ def command(
         "project": settings.project,
         "as_of": report.as_of,
     }
-    evidence.write_text(json.dumps({**kept, "rows": rows, "exit": report.exit()}, indent=2))
+    evidence.write_text(
+        json.dumps({**kept, "rows": rows, "exit": report.exit()}, indent=2),
+        encoding="utf-8",
+        newline="\n",
+    )
     if as_json:
         body = {
             "as_of": report.as_of,

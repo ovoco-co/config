@@ -8,6 +8,8 @@ from collections.abc import Mapping, Sequence
 from importlib.metadata import Distribution, distributions
 from pathlib import Path
 
+from kitcore.messages import message_of
+
 WINDOWS = os.name == "nt"
 
 
@@ -42,7 +44,9 @@ def build(
         subprocess.run([python, "-m", "venv", str(env)], check=True, capture_output=True, text=True)
     except (OSError, subprocess.CalledProcessError) as error:
         shutil.rmtree(env, ignore_errors=True)
-        reason = _tail(error) if isinstance(error, subprocess.CalledProcessError) else error
+        reason = (
+            _tail(error) if isinstance(error, subprocess.CalledProcessError) else message_of(error)
+        )
         raise BuildFailed(f"The environment {env} could not be made: {reason}") from error
     install = [
         str(command(env, "python")),

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.release import kinds
+from cmkit.record import kinds
 from tests.unit.status_store import TYPES, WORKSPACE
 
 FORMS = {"Engineering": "Release-.*-ER-B[0-9]+", "Post": "Release-.*-FR-B[0-9]+", "Any": ".*"}

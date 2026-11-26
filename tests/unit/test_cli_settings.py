@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from cmkit import cli
+from cmkit import cli, settings_handlers
 from tests.unit.settings_samples import SINGLE
 
 
@@ -45,7 +45,7 @@ def test_check_reads_the_server_and_shows_each_fault(
 
     (tmp_path / "settings.toml").write_text(APP)
     monkeypatch.setenv("CM_TOKEN", "t")
-    monkeypatch.setattr(cli, "SettingsClient", Server)
+    monkeypatch.setattr(settings_handlers, "SettingsClient", Server)
     code = cli.main(["--workspace", str(tmp_path), "settings", "check"])
     out = capsys.readouterr().out
     assert code == 1
@@ -60,7 +60,7 @@ def test_template_with_compliance_prints_the_stage_with_the_evidence_store(
     assert cli.main(["--workspace", str(tmp_path), "pipeline", "template", "--compliance"]) == 0
     out = capsys.readouterr().out
     assert "stages:" in out
-    assert "evidenceRoot: C:\\cm\\evidence" in out
+    assert "default: C:\\cm\\evidence" in out
 
 
 def test_settings_split_is_no_command_any_more(tmp_path: Path) -> None:

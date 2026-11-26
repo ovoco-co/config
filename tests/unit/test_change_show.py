@@ -4,7 +4,8 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.change import show
-from cmkit.record import load_code, load_work_items, store
+from cmkit.record import load_code, load_work_items
+from cmkit.store import store
 from tests.fakes import FakeReader
 
 WORKSPACE = (

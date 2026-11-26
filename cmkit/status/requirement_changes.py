@@ -5,10 +5,10 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.record import store
 from cmkit.release import contents, history
 from cmkit.status import matrix, traces
 from cmkit.status.traces import Table, Trace
+from cmkit.store import store
 
 ENDING = ".req.md"
 FILE_COLUMNS = ["File", "Commits", "Changes", "Change requests", "Status"]

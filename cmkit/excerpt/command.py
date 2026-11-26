@@ -8,12 +8,12 @@ from pathlib import Path
 from cmkit import output, sheet, table
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
+from cmkit.api import moment
 from cmkit.change import show
 from cmkit.errors import Failure
 from cmkit.excerpt import components, sheets
-from cmkit.record import store
 from cmkit.release import history
-from cmkit.status import moment
+from cmkit.store import store
 
 FAULTS = (
     sheet.NoFile,

@@ -15,7 +15,7 @@ class Count:
     removed: int | None
 
 
-class NotAClone(Exception):
+class NotAClone(Failure):
     """The folder the settings file names as the clone is not a Git repository."""
 
 

@@ -9,8 +9,8 @@ import pytest
 from cmkit import cli
 from cmkit.change import listing
 from cmkit.governance import control
-from cmkit.record import store
 from cmkit.release import baseline
+from cmkit.store import store
 from tests.unit.status_store import ER, loaded
 
 LINE = listing.Line("Example-Project", "DevMaster")

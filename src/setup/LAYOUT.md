@@ -23,7 +23,7 @@ Each part below says whether it is built and proven on that computer, or still t
 | `C:\cm\projects\cm-workspace\inputs\exchange` | The sheets CMDB-kit's exchange writes for cm-kit | `cm release values` and the other loads of CMDB-kit's sheets | Built |
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace: `settings.toml` and the model and records it keeps in the CM database | Every `cmdb` command | Built. CMDB-kit's environment is `.venv` in its clone, as its manual gives |
 | `C:\cm\evidence` | ATC's evidence store: one folder for each stored run | ATC's store step writes it, `cm pipeline collect` reads it | Built |
-| `C:\cm-test` | The test area: the test workspace `cm-workspace`, the test evidence store `evidence`, the test project's clone under `clones`, and `test.env` | cm-kit's and CMDB-kit's `check.sh`, which run the integration tests only with `test.env` | Built |
+| `C:\cm-test` | The test area: the test workspace `cm-workspace`, the test evidence store `evidence`, the test project's clone under `clones`, and `test.env` | Each kit's gate, `check.py`, which runs the integration tests only with the test area file `CM_TEST_ENV` names | Built |
 
 ## Database
 

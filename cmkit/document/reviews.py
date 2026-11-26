@@ -5,7 +5,7 @@ from pathlib import Path
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.document.register import Report, finish, now
-from cmkit.record import store
+from cmkit.store import store
 
 LOADER = "reviews"
 COLUMNS = ["Document", "Revision", "Reviewer", "Reviewed On", "Comments", "Open"]

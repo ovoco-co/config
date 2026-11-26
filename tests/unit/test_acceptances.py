@@ -10,7 +10,7 @@ from cmkit.change import listing
 from cmkit.governance import acceptance, approvals, settle
 from cmkit.governance.acceptance import Fields
 from cmkit.pipeline import gate
-from cmkit.record import store
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import loaded
 

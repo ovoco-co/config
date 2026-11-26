@@ -10,6 +10,7 @@ A team with one repository has one table, which `cm record start` wrote, and ski
 - The name of each repository, as Repos on the server shows it.
 - The integration branch of each repository, which is the branch its pull requests complete into, and its release branch where it has one.
 - A clone of each repository. See Repositories under Clones on [Computer](../Installation/Computer.md).
+- A second account to approve each Feature and pull request the setup opens. The server counts no author's vote on their own.
 
 ## Values
 
@@ -263,8 +264,11 @@ The table names the work that is done once for each repository, and the page tha
 | Control change of the integration branch | Control Change on [Governance](../User-Guide/cm-kit/Governance.md) | Each command takes `--repository <repository>` |
 | Decisions file | Decisions File on [Governance](../User-Guide/cm-kit/Governance.md) | `cm governance decisions --repository <repository>` writes `cm-decisions.json` at the top of the repository's clone |
 | Media build | Media Build on Pipelines | Left out for a repository whose releases are not built into media. The pipeline takes `--repository <repository>` and its own name |
+| ATC upgrade | ATC on [Upgrades](../Maintenance/Upgrades.md) | A repository whose file extends the compliance stage takes the upgrade from the settings repository's pull request. A repository with its own full definition takes Definition, with a Story of its own |
 
 The commands that read, such as `cm change list` and `cm record resume`, read each repository with no option.
+
+A repository that runs ATC and that no settings file lists builds with no gate the kit reads. `cm pipeline definitions` shows its pipelines with `no` in the `Listed` column. Add it. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md).
 
 ## Examples
 

@@ -3,38 +3,27 @@
 import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any
 
 from cmkit import branching
 from cmkit import settings as settings_module
+from cmkit.branching import ON_LINE as ON_LINE
+from cmkit.branching import Line as Line
+from cmkit.branching import line_of as line_of
 from cmkit.change import approval, rule
-from cmkit.record import store
+from cmkit.errors import Failure
+from cmkit.store import store
 
 
-class Line(NamedTuple):
-    """A repository's integration branch, which the records of the branch's decisions name."""
-
-    repository: str
-    branch: str
-
-
-ON_LINE = "repository = ? COLLATE NOCASE AND branch = ?"
-
-
-def line_of(settings: settings_module.Settings) -> Line:
-    """Return the integration branch of the repository the settings name, with the repository."""
-    return Line(settings.require_repository(), settings.integration_branch)
-
-
-class NoWorkItems(Exception):
+class NoWorkItems(Failure):
     """The store has no work items."""
 
 
-class NoCommits(Exception):
+class NoCommits(Failure):
     """The store has no commit of the repository on its integration branch."""
 
 
-class UnknownRepository(Exception):
+class UnknownRepository(Failure):
     """The settings file names no such repository."""
 
 

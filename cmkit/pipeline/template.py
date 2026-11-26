@@ -149,6 +149,18 @@ parameters:
   - name: changeRequestExport
     type: string
     default: ''
+  - name: atcAdditions
+    type: string
+    default: '<additions>'
+  - name: atcVenv
+    type: string
+    default: $(Agent.HomeDirectory)\\atcv1-ci-venv
+  - name: fetchLfs
+    type: boolean
+    default: false
+  - name: evidenceRoot
+    type: string
+    default: <evidence-root>
   - name: runsAtc
     type: boolean
     default: true
@@ -168,11 +180,12 @@ stages:
           CM_ENV: $(Agent.TempDirectory)\\cm-env
           CM_COMPLIANCE_STAGE: 'true'
           atcWheels: ${{ parameters.atcWheels }}
-          atcVenv: $(Agent.HomeDirectory)\\atcv1-ci-venv
+          atcAdditions: ${{ parameters.atcAdditions }}
+          atcVenv: ${{ parameters.atcVenv }}
           atcConfiguration: atc_config.yaml
           atcOutput: atc_output
-          evidenceRoot: <evidence-root>
-          fetchLfs: false
+          evidenceRoot: ${{ parameters.evidenceRoot }}
+          fetchLfs: ${{ parameters.fetchLfs }}
           changeRequestExport: ${{ parameters.changeRequestExport }}
           PYTHONPATH: $(Build.SourcesDirectory)
           PYTHONUTF8: 1
@@ -180,6 +193,7 @@ stages:
           - checkout: self
             clean: true
             fetchDepth: 0
+            lfs: ${{ parameters.fetchLfs }}
             path: s
 
           - checkout: settings
@@ -231,14 +245,15 @@ COMPLIANCE = COMPLIANCE.replace(
 )
 
 
-def compliance(evidence_root: str = "") -> str:
+def compliance(evidence_root: str = "", additions: str = "") -> str:
     """Return the compliance stage's template, with the evidence store's folder where given.
 
     Outcomes: the folder given, with backslashes; else the additions' default folder under the
-    agent's home folder.
+    agent's home folder. The additions version given is the stage's default for atcAdditions;
+    empty, a build installs the highest additions in the wheel folder.
     """
     root = evidence_root.replace("/", "\\") or "$(Agent.HomeDirectory)\\atcv1-evidence"
-    return COMPLIANCE.replace("<evidence-root>", root)
+    return COMPLIANCE.replace("<evidence-root>", root).replace("<additions>", additions)
 
 
 def extending(

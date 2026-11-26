@@ -62,6 +62,12 @@ def _read(argv: list[str]) -> tuple[str | None, list[str], bool]:
     return workspace, words, kit
 
 
+def workspace_option(argv: list[str]) -> tuple[str | None, list[str]]:
+    """Return the workspace option a command gives, or None, with the words of the command."""
+    workspace, words, _ = _read(argv)
+    return workspace, words
+
+
 def dispatch(argv: list[str]) -> int | None:
     """Run a command in the workspace's pinned environment; None to run it in this kit.
 

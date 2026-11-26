@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import sqlite3
 import subprocess
 import sys
@@ -8,7 +9,8 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli, settings
-from cmkit.record import start, store, types
+from cmkit.record import start
+from cmkit.store import store, types
 
 SIX = [
     "--name",
@@ -268,7 +270,7 @@ def test_nothing_is_made_where_both_parts_are_there(tmp_path: Path) -> None:
 
 
 def test_a_parent_folder_that_does_not_exist_is_refused_naming_it(tmp_path: Path) -> None:
-    with pytest.raises(start.Refused, match=f"No folder {tmp_path / 'gone'}"):
+    with pytest.raises(start.Refused, match=f"No folder {re.escape(str(tmp_path / 'gone'))}"):
         start.plan(tmp_path / "gone" / "workspace", PAIR, False)
 
 
@@ -359,7 +361,9 @@ def test_start_on_an_unreadable_settings_file_gives_its_message_and_keeps_it(
 
 
 def test_the_record_start_row_is_in_the_commands_list() -> None:
-    assert any(name.startswith("record start") for name, _ in cli.COMMANDS)
+    from cmkit.record import commands
+
+    assert any(name.startswith("record start") for name, _ in commands.COMMANDS)
 
 
 # Acceptance: the short start

@@ -1,0 +1,8 @@
+{
+ "(module)": "usage: cm service [-h] <verb> ...\n\npositional arguments:\n  <verb>\n    register  load the services sheet\n    list      list the services\n    support   list services near the end of support\n    impact    list the services a change reaches\n    requests  check the requests and changes\n\noptions:\n  -h, --help  show this help message and exit\n",
+ "impact": "usage: cm service impact [-h] service\n\npositional arguments:\n  service     the service's name\n\noptions:\n  -h, --help  show this help message and exit\n",
+ "list": "usage: cm service list [-h]\n\noptions:\n  -h, --help  show this help message and exit\n",
+ "register": "usage: cm service register [-h] [--dry-run] file\n\npositional arguments:\n  file        the CSV file\n\noptions:\n  -h, --help  show this help message and exit\n  --dry-run   print the report, write nothing\n",
+ "requests": "usage: cm service requests [-h]\n\noptions:\n  -h, --help  show this help message and exit\n",
+ "support": "usage: cm service support [-h] [--days DAYS]\n\noptions:\n  -h, --help   show this help message and exit\n  --days DAYS  how many days ahead to look\n"
+}

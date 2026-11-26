@@ -4,13 +4,15 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from kitcore.messages import message_of
+
 from cmkit import output, sheet, table
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
+from cmkit.api import csvfile, moment
 from cmkit.errors import Failure
 from cmkit.install import compare, expected, reports
-from cmkit.record import store
-from cmkit.status import csvfile, moment
+from cmkit.store import store
 
 FAULTS = (sheet.NoFile, sheet.NoColumn, store.NoStore, store.NotAStore, store.StoreBusy)
 
@@ -35,10 +37,13 @@ def expect(
         """Write the load's report file, or raise Failure where it cannot be written."""
         try:
             kept.append(output.report_path(settings.output_folder, report.loader, report.started))
-            kept[-1].write_text(json.dumps(asdict(report), indent=2))
+            kept[-1].write_text(
+                json.dumps(asdict(report), indent=2), encoding="utf-8", newline="\n"
+            )
         except OSError as error:
             raise Failure(
-                f"The report file could not be written, so the load wrote nothing: {error}"
+                "The report file could not be written, so the load wrote nothing: "
+                f"{message_of(error)}"
             ) from error
 
     try:

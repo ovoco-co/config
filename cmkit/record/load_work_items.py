@@ -11,7 +11,8 @@ from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
-from cmkit.record import report, store
+from cmkit.record import report
+from cmkit.store import store
 
 __all__ = ["Client", "Reader", "command", "load"]
 

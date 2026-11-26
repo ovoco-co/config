@@ -2,7 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.status import moment, reviews
+from cmkit.api import moment
+from cmkit.change import review
+from cmkit.status import reviews
 from tests.unit.status_store import copy_pull_request, loaded
 
 VOTES: dict[str, list[dict[str, object]]] = {
@@ -10,7 +12,7 @@ VOTES: dict[str, list[dict[str, object]]] = {
         {"displayName": "Riley", "vote": 10, "isRequired": True},
         {"displayName": "Rue", "vote": -5, "isRequired": False},
     ],
-    "36": [{"displayName": "Artist", "vote": 10, "isRequired": False}],
+    "36": [{"displayName": "cm-lead", "vote": 10, "isRequired": False}],
     "37": [{"displayName": "Riley", "vote": 5, "isRequired": False}],
     "38": [{"displayName": "Riley", "vote": 0, "isRequired": False}],
 }
@@ -46,7 +48,7 @@ def test_an_approval_from_another_person_reads_reviewed_and_counts_votes(tmp_pat
     assert rows[34]["Review"] == "reviewed"
     assert rows[34]["Approvals"] == 1 and rows[34]["Rejections"] == 1
     assert rows[37]["Review"] == "reviewed"
-    assert rows[34]["Change"] == 217 and rows[34]["Opened by"] == "Artist"
+    assert rows[34]["Change"] == 217 and rows[34]["Opened by"] == "cm-lead"
 
 
 def test_an_approval_by_the_one_who_raised_it_reads_self_approved(tmp_path: Path) -> None:
@@ -68,7 +70,7 @@ def test_flagged_when_a_row_is_other_than_reviewed(tmp_path: Path) -> None:
 
 
 def test_an_active_pull_request_has_no_row(tmp_path: Path) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     s = loaded(tmp_path, VOTES)
     with store.connect(tmp_path) as db:
@@ -83,23 +85,23 @@ def test_no_code_load_raises_naming_the_load(tmp_path: Path) -> None:
 
 
 def test_result_counts_a_five_and_a_ten_from_another_person_as_approvals() -> None:
-    assert reviews.result("Edo", [("Ivo", 5), ("Cy", 10)]) == (2, 0, "reviewed")
-    assert reviews.result("Edo", [("Ivo", 4)]) == (0, 0, "no approval")
+    assert review.result("Edo", [("Ivo", 5), ("Cy", 10)]) == (2, 0, "reviewed")
+    assert review.result("Edo", [("Ivo", 4)]) == (0, 0, "no approval")
 
 
 def test_result_reads_self_approved_for_a_five_from_the_one_who_raised_it() -> None:
-    assert reviews.result("Edo", [("Edo", 5)]) == (0, 0, "self-approved")
-    assert reviews.result("Edo", [("Edo", 0), ("Ivo", 0)]) == (0, 0, "no approval")
-    assert reviews.result("Edo", [("Edo", 10), ("Ivo", 10)]) == (1, 0, "reviewed")
+    assert review.result("Edo", [("Edo", 5)]) == (0, 0, "self-approved")
+    assert review.result("Edo", [("Edo", 0), ("Ivo", 0)]) == (0, 0, "no approval")
+    assert review.result("Edo", [("Edo", 10), ("Ivo", 10)]) == (1, 0, "reviewed")
 
 
 def test_result_counts_only_a_negative_vote_as_a_rejection() -> None:
-    assert reviews.result("Edo", [("Ivo", 0), ("Cy", -5), ("Di", -10)]) == (0, 2, "no approval")
-    assert reviews.result("Edo", [("Ivo", 10), ("Cy", -10)]) == (1, 1, "reviewed")
+    assert review.result("Edo", [("Ivo", 0), ("Cy", -5), ("Di", -10)]) == (0, 2, "no approval")
+    assert review.result("Edo", [("Ivo", 10), ("Cy", -10)]) == (1, 1, "reviewed")
 
 
 def test_a_pull_request_into_another_branch_has_no_row(tmp_path: Path) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     s = loaded(tmp_path, VOTES)
     with store.connect(tmp_path) as db:
@@ -108,7 +110,7 @@ def test_a_pull_request_into_another_branch_has_no_row(tmp_path: Path) -> None:
 
 
 def test_an_override_reads_yes_and_who_completed_it_is_named(tmp_path: Path) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     s = loaded(tmp_path, VOTES)
     with store.connect(tmp_path) as db:

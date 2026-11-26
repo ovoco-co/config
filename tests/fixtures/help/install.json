@@ -1,0 +1,7 @@
+{
+ "(module)": "usage: cm install [-h] <verb> ...\n\npositional arguments:\n  <verb>\n    expect    load the sheet of what each site system should run\n    report    load a table of install reports\n    list      list the installs\n    compare   compare expected with installed\n\noptions:\n  -h, --help  show this help message and exit\n",
+ "compare": "usage: cm install compare [-h] [--all]\n\noptions:\n  -h, --help  show this help message and exit\n  --all       list the matching site systems too\n",
+ "expect": "usage: cm install expect [-h] [--dry-run] file\n\npositional arguments:\n  file        the CSV file\n\noptions:\n  -h, --help  show this help message and exit\n  --dry-run   print the report, write nothing\n",
+ "list": "usage: cm install list [-h] [--site SITE]\n\noptions:\n  -h, --help   show this help message and exit\n  --site SITE  list the installs at this site\n",
+ "report": "usage: cm install report [-h] [--dry-run] file\n\npositional arguments:\n  file        the CSV file\n\noptions:\n  -h, --help  show this help message and exit\n  --dry-run   print the report, write nothing\n"
+}

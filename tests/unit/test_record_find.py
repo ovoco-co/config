@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.record import find, store
+from cmkit.record import find
+from cmkit.store import store
 
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n[atc]\nevidence_store = "evidence"\n'
 CONTENT = b"the delivered report\n"

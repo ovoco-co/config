@@ -9,9 +9,10 @@ import pytest
 from cmkit import ado, branching, cli
 from cmkit import settings as settings_module
 from cmkit.change import listing
-from cmkit.record import load_code, load_work_items, store
+from cmkit.record import load_code, load_work_items
 from cmkit.release import audit, contents, shipping
 from cmkit.status import changes
+from cmkit.store import store
 from tests.fakes import FakeReader
 
 SERVER = (
@@ -132,7 +133,7 @@ def test_the_contents_of_a_release_of_another_repository_leave_out_its_promotion
 
 
 OWN_APPROVERS = TWO.replace(
-    'project = "Example-Project"\n', 'project = "Example-Project"\napprovers = ["Artist"]\n'
+    'project = "Example-Project"\n', 'project = "Example-Project"\napprovers = ["cm-lead"]\n'
 ).replace(
     'integration_branch = "DevMaster"\n',
     'integration_branch = "DevMaster"\napprovers = ["Kim Roe"]\n',
@@ -144,9 +145,9 @@ def test_the_branch_list_of_a_named_repository_counts_that_repositorys_approvers
 ) -> None:
     _tools_release(tmp_path)
     settings = _settings(tmp_path, OWN_APPROVERS)
-    assert settings.approvers == ["Kim Roe"] and settings.as_code("Tools").approvers == ["Artist"]
+    assert settings.approvers == ["Kim Roe"] and settings.as_code("Tools").approvers == ["cm-lead"]
     [row] = listing.rows(settings, tmp_path, "Tools")
-    assert (row["Change"], row["Status"], row["Approved by"]) == (216, "authorized", "Artist")
+    assert (row["Change"], row["Status"], row["Approved by"]) == (216, "authorized", "cm-lead")
     by_name = {name: rows for name, _, rows in listing.each(settings, tmp_path)}
     assert [r["Status"] for r in by_name["Tools"]] == ["authorized"]
 
@@ -159,7 +160,7 @@ def test_the_audit_of_a_release_counts_the_approvers_of_the_tags_repository(
     rows = {r["Commit"]: r for r in audit.rows(settings, tmp_path, TOOLS_TAG, None).rows}
     assert rows[ON_TRUNK[:8]]["Status"] == "authorized"
     [change] = contents.rows(settings, tmp_path, TOOLS_TAG, None).rows
-    assert (change["Change"], change["Approved by"]) == (216, "Artist")
+    assert (change["Change"], change["Approved by"]) == (216, "cm-lead")
 
 
 def test_the_release_status_reads_the_branch_of_the_tags_own_repository(tmp_path: Path) -> None:

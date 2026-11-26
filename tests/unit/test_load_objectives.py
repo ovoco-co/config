@@ -64,7 +64,7 @@ def test_a_load_keeps_each_load_apart_with_its_time_and_a_dry_run_writes_nothing
     tmp_path: Path,
 ) -> None:
     from cmkit import settings
-    from cmkit.record import store
+    from cmkit.store import store
 
     (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "north"\n')
     store.create(tmp_path)
@@ -89,7 +89,7 @@ def test_a_load_keeps_each_load_apart_with_its_time_and_a_dry_run_writes_nothing
 
 def test_a_sheet_with_a_skipped_row_writes_nothing(tmp_path: Path) -> None:
     from cmkit import settings
-    from cmkit.record import store
+    from cmkit.store import store
 
     (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "north"\n')
     store.create(tmp_path)
@@ -106,7 +106,7 @@ def test_a_sheet_with_a_skipped_row_writes_nothing(tmp_path: Path) -> None:
 
 def test_a_load_adds_the_table_to_a_store_an_earlier_kit_made(tmp_path: Path) -> None:
     from cmkit import settings
-    from cmkit.record import store
+    from cmkit.store import store
 
     (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "north"\n')
     store.create(tmp_path)

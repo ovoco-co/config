@@ -244,10 +244,10 @@ In `C:\cm\projects\cm-workspace`, `cm record load code` read the four repositori
 ```text
 As of 2026-11-14T16:19:19Z (code load)
 Pull request  Title                                     Change  Completed by  Approvals  Approvers                                        ATC     Finding
-1442          Move the pipeline to additions 0.2.10     3658    Artist        1          ProjectLead (team lead, project lead)            passed
-1407          Move the pipeline to additions 0.2.8      3560    Artist        1          ProjectLead (team lead, project lead)            passed
+1442          Move the pipeline to additions 0.2.10     3658    cm-lead       1          ProjectLead (team lead, project lead)            passed
+1407          Move the pipeline to additions 0.2.8      3560    cm-lead       1          ProjectLead (team lead, project lead)            passed
 ...
-704           Run ATC and the kit in the pull reque...  1458    Artist        1          ProjectLead                                      passed  team lead approval missing; project lead approval missing; unit test evidence missing
+704           Run ATC and the kit in the pull reque...  1458    cm-lead       1          ProjectLead                                      passed  team lead approval missing; project lead approval missing; unit test evidence missing
 File: C:\cm\projects\cm-workspace\output\reports\pipeline-audit-20261114-161920.csv
 ```
 

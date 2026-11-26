@@ -5,7 +5,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing
-from cmkit.record import store
+from cmkit.store import store
 
 QUERY = """
 SELECT c.number, c.title, c.feature_id, s.state, s.changed_by, s.changed_at,

@@ -12,6 +12,7 @@ from kitcore import formats as kitformats
 from cmkit import settings as settings_module
 from cmkit import table
 from cmkit import workspace as workspace_module
+from cmkit.errors import Failure
 
 __all__ = [
     "BadListing",
@@ -32,7 +33,7 @@ TOP_LINE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\s*:")
 APP = settings_module.SETTINGS_FILE
 
 
-class BadListing(Exception):
+class BadListing(Failure):
     """A known difference in the app's file lacks a part or has a day that is no day."""
 
 
@@ -150,8 +151,9 @@ def _repository(name: str, entry: dict[str, Any], facts: Facts, gates: list[str]
             name,
             "Retired section",
             section,
-            f"{settings_module.REPOSITORY_FILE} of {name} has a [{section}] section no module "
-            "reads any more; take it out",
+            f"{settings_module.REPOSITORY_FILE} of {name} has a [{section}] section no module"
+            f" reads since cm-kit {settings_module.RETIRED_REPOSITORY_SECTIONS[section]};"
+            " take it out",
         )
         for section in settings_module.retired_sections(own)
     ]

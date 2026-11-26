@@ -4,12 +4,13 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import sheet
-from cmkit.record import store
+from cmkit.errors import Failure
+from cmkit.store import store
 
 COLUMNS = ["Service", "Criticality", "Through"]
 
 
-class NoService(Exception):
+class NoService(Failure):
     """The service is not in the register."""
 
 

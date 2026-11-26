@@ -1,12 +1,13 @@
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 from cmkit.errors import Failure
 from cmkit.record import export as record_export
-from cmkit.record import store
+from cmkit.store import store
 from cmkit.warehouse import export
 
 TYPES = ["work_item", "work_item_state", "install"]
@@ -31,7 +32,7 @@ def written(folder: Path) -> Path:
 
 
 def test_a_folder_with_no_manifest_is_refused_naming_the_path(tmp_path: Path) -> None:
-    with pytest.raises(Failure, match=f"No manifest: {tmp_path / 'manifest.json'}"):
+    with pytest.raises(Failure, match=f"No manifest: {re.escape(str(tmp_path / 'manifest.json'))}"):
         export.read(tmp_path)
 
 
@@ -135,7 +136,7 @@ def test_a_file_whose_header_lacks_a_field_the_load_reads_is_refused_naming_both
 
 
 def test_the_load_reads_the_export_by_the_names_the_record_types_give() -> None:
-    from cmkit.record import types
+    from cmkit.store import types
 
     assert export.MANIFEST == record_export.MANIFEST
     for type_name, fields in export.WANTED.items():

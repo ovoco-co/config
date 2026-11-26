@@ -4,8 +4,10 @@ from typing import Any
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.record import load_tags, store
+from cmkit.release import load_tags
+from cmkit.store import store
 from tests.fakes import FakeReader
+from tests.unit.toml_text import toml_string
 
 WORKSPACE = (
     '[workspace]\nname = "Demo"\nnetwork = "north"\n'
@@ -69,7 +71,7 @@ def test_a_lightweight_tag_has_its_creator_and_the_tagged_commits_time(tmp_path:
     load_tags.load(s, FakeReader(), tmp_path, dry_run=False)
     _, commit, annotated, by, at, message = tags(tmp_path)[ER]
     assert str(commit).startswith("3d27766f") and annotated == 0
-    assert by == "Artist" and at == "2026-10-10T23:26:52Z" and message is None
+    assert by == "cm-lead" and at == "2026-10-10T23:26:52Z" and message is None
 
 
 def test_a_second_load_writes_no_row_and_reads_no_commit_list(tmp_path: Path) -> None:
@@ -364,7 +366,7 @@ def _clone_with_tag(folder: Path, name: str, when: str) -> Path:
 
 def test_an_annotated_tags_time_with_no_zone_is_made_utc_from_the_clone(tmp_path: Path) -> None:
     clone = _clone_with_tag(tmp_path, FR, "2026-10-11T09:00:00-05:00")
-    (tmp_path / "settings.toml").write_text(WORKSPACE + f'clone = "{clone}"\n')
+    (tmp_path / "settings.toml").write_text(WORKSPACE + f"clone = {toml_string(clone)}\n")
     store.create(tmp_path)
     s = settings_module.load(tmp_path)
     load_tags.load(s, FakeReader(), tmp_path, dry_run=False)
@@ -452,8 +454,8 @@ def test_each_repositorys_tags_are_read_with_that_repositorys_own_clone(
     monkeypatch.setattr(load_tags, "_write", spy)
     load_tags.load(s, reader, tmp_path, dry_run=False)
     assert seen == {
-        "Example-Project": f"{tmp_path}/clones/Example",
-        "History": f"{tmp_path}/clones/History",
+        "Example-Project": f"{tmp_path.as_posix()}/clones/Example",
+        "History": f"{tmp_path.as_posix()}/clones/History",
     }
 
 

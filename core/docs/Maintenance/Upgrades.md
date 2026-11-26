@@ -10,7 +10,8 @@ Kits To Upgrade says which sections each kit needs. Leave out the sections of a 
 - The system's wheel folders, which the agent installs from. `<wheel-folder>` is cm-kit's, `<cmdb-wheel-folder>` is CMDB-kit's, and `<atc-wheel-folder>` is ATC's.
 - The line `kit.wheels` in `cm-local.toml` of each workspace folder, naming `<wheel-folder>`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 - A Feature for the upgrade, approved by a product owner. `<id>` is its id. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
-- A second person to approve each pull request the upgrade opens.
+- A second account to approve each Feature and each pull request the upgrade opens. The product owner approves the Feature from an account other than the one that made it. A member of each required reviewer group other than you approves each pull request. The server counts no author's vote on their own pull request.
+- The last build of each repository's integration branch passed. See Integration Branch Check on [Development](../User-Guide/cm-kit/Development.md).
 
 ## Kits To Upgrade
 
@@ -26,7 +27,7 @@ Follow each section from Wheels to Bravo, with the CMDB-kit part of each. Leave 
 
 ### ATC
 
-Follow ATC alone, at the end of the page. It has an order of its own, since each pipeline takes ATC's later steps before the agent's folder has ATC's later wheel.
+Follow ATC alone, at the end of the page. It has an order of its own, since each pipeline names the additions version it installs.
 
 ## Wheels
 
@@ -488,7 +489,93 @@ The builds keep the kit the line pins. To take them back too, revert the pin com
 
 ## ATC
 
-Do this where ATC's build or the additions changed. The pipeline engineer does it with you. A build installs the highest additions wheel in `<atc-wheel-folder>`, and a pipeline with a step the later additions lack fails once that folder has the later wheel. So the pipelines take the later steps first, while their builds still install the earlier wheel. Then the later wheel goes into the folder.
+Do this where ATC's build or the additions changed. The pipeline engineer does it with you. Each pipeline names the additions version it installs, so the earlier and the later additions wheels can both be in `<atc-wheel-folder>`. A pipeline that extends the compliance stage installs the version the stage's `atcAdditions` parameter names, unless its file passes its own. A pipeline with its own full definition installs the version its `atcAdditions` variable names, and the highest version in the folder where that variable is empty.
+
+The work goes in this order.
+
+- Pipeline Listing checks that each pipeline that runs ATC names its version or extends the stage.
+- ATC Folder copies the later wheel in. No build changes, since each build still installs the version it names.
+- Step Template moves the stage's version and its steps in one pull request of the settings repository. Each build that extends the stage then installs the later additions.
+- Definition moves each repository that keeps its own full definition.
+
+### Upgrade Feature
+
+Make one Feature for the upgrade in the settings repository's project, with a Story under it for each repository whose file changes. The step template's pull request is in that project, and each Story links one repository's pull request. See Feature Branch on [Pipelines](../Configuration/Pipelines.md), and Change In Several Repositories on [Development](../User-Guide/cm-kit/Development.md).
+
+### Pipeline Listing
+
+List each pipeline on the collection that runs ATC. The command reads each project your token can read, and leaves the server as it was.
+
+PowerShell:
+
+```powershell
+cm pipeline definitions
+```
+
+Git Bash:
+
+```bash
+cm pipeline definitions
+```
+
+The command shows a row for each pipeline that runs ATC, and exits 0.
+
+```text
+Project      Definition  Repository     File                              Pin            Stage  Listed  Note
+<project>    <id>        <repository>   /azure-pipelines-atc-windows.yml  stage default  yes    yes
+<project>    <id>        <repository>   /azure-pipelines-atc-windows.yml  0.2.12         no     yes
+<project>    <id>        <repository>   /azure-pipelines-atc-windows.yml  highest        no     no
+```
+
+Read each row's `Pin` and `Stage` columns.
+
+| Pin | Stage | What the row means | What to do |
+| --- | --- | --- | --- |
+| `stage default` | `yes` | The file extends the stage and takes the stage's version | Leave it. Step Template moves it |
+| A version | `yes` | The file extends the stage and passes its own version | Leave it until Definition, where you move its version |
+| A version | `no` | The file has its own full definition and names its version | Leave it until Definition |
+| `highest` | `no` | The file has its own full definition and names no version. It installs the highest wheel in the folder | Before ATC Folder, move the file onto the stage. See Repository Onto The Stage |
+| Empty | `no` | The note says why the file could not be read | Open the file on the server, and treat it as the row it would be |
+
+A row whose note reads `disabled` is a pipeline the server queues no build for. It runs no build, so leave it as it is. A row whose `Listed` column reads `no` is a repository no settings file of your workspaces lists. Add it before its file extends the stage. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md).
+
+### Repository Onto The Stage
+
+Do this for each row whose `Pin` reads `highest`, in `<repository-clone>`, on a branch named by its Story's id from the integration branch. Replace the pipeline's file with a short file that extends the stage and passes the repository's own values. `<pipeline-file>` is the file the row names, such as `azure-pipelines-atc-windows.yml`.
+
+```yaml
+trigger:
+  - <integration-branch>
+
+resources:
+  repositories:
+    - repository: settings
+      type: git
+      name: <settings-project>/<settings-repository>
+      ref: refs/heads/<settings-line>
+
+extends:
+  template: compliance/pipeline.yml@settings
+  parameters:
+    pool: <agent-pool>
+    wheelFolder: <wheel-folder>
+    atcWheels: <atc-wheel-folder>
+    atcVenv: $(Agent.HomeDirectory)\<repository>-atc-venv
+```
+
+`<settings-project>` and `<settings-repository>` are the settings repository's project and name. `<settings-line>` is the line the product repositories read, which the `branch` line of the settings section on that line names. Add each line of the table whose value differs from the default, from the variables of the repository's earlier file.
+
+| Parameter | Default | Set it where |
+| --- | --- | --- |
+| `fetchLfs` | `false` | The repository keeps files with Git Large File Storage |
+| `evidenceRoot` | `C:\cm\evidence` | The repository's evidence store is another folder |
+| `changeRequestExport` | Empty | The repository keeps change request exports, such as `requirements/cr-exports` |
+| `atcAdditions` | The stage's version | The repository stays on another additions version |
+| `steps` | None | The repository has its own test step. Copy the step under `steps`, with four more spaces of indent |
+
+Commit the file with the message `The ATC build extends the compliance stage (<story-id>)`, push the branch, and open the pull request. See Pull Request on [Development](../User-Guide/cm-kit/Development.md).
+
+The first build of the pipeline waits for the right to read the settings repository. The build's page shows that the pipeline needs permission to access a resource. Select View, then Permit, then Permit again. The build then shows the steps of the stage, with the repository's test step after `Adapt artifacts`.
 
 ### ATC Clones
 
@@ -512,29 +599,27 @@ cat <additions-clone>/lab/ATC_BUILD
 ls <atc-wheel-folder>/atc-*.whl
 ```
 
-The fetch shows `[new tag]` and the tag for each tag your copy lacked. Then comes the build, such as `6.13.0+local.2`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed. Make ATC's wheel folder again. See ATC Wheel Folder on [Kits](../Installation/Kits.md).
+The fetch shows `[new tag]` and the tag for each tag your copy lacked. Then comes the build, such as `6.13.0+local.3`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed. Make ATC's wheel folder again. See ATC Wheel Folder on [Kits](../Installation/Kits.md).
 
 ### Additions Wheel
 
-Build the additions' wheel into the clone's `dist` folder.
+Build the additions' wheel into the clone's `dist` folder. The build writes the commit it was built from into the wheel, so a build's log names the additions' commit. The clone needs no change of its own, and its branch at the tip of the remote's.
 
 PowerShell:
 
 ```powershell
 cd <additions-clone>
-Remove-Item -Recurse -Force lab\build, lab\atc_additions.egg-info, dist -ErrorAction SilentlyContinue
-py -m pip wheel --no-deps -w dist .\lab
+py -m lab.assemble.build_additions --output dist
 ```
 
 Git Bash:
 
 ```bash
 cd <additions-clone>
-rm -rf lab/build lab/atc_additions.egg-info dist
-py -m pip wheel --no-deps -w dist ./lab
+py -m lab.assemble.build_additions --output dist
 ```
 
-The build shows `Successfully built atc-additions`.
+The build ends with `built atc_additions-<version>-py3-none-any.whl with lab/BUILD_COMMIT` and the commit. `<version>` is the later additions version. Where the clone has a change of its own, or its branch is behind the remote's, the first line says so and the build stops. Commit or put away the change, pull, and build again.
 
 ### Later Additions
 
@@ -543,30 +628,52 @@ Install the later additions in your ATC environment from the clone's `dist` fold
 PowerShell:
 
 ```powershell
-<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <additions-clone>\dist\atc_additions-*.whl).FullName
+<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <additions-clone>\dist\atc_additions-<version>-*.whl).FullName
 $lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"
 ```
 
 Git Bash:
 
 ```bash
-<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <additions-clone>/dist/atc_additions-*.whl
+<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <additions-clone>/dist/atc_additions-<version>-*.whl
 lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
 ```
 
-The install ends with `Successfully installed` and the additions' name with the later version. The second line shows no line. The later step template and pipeline definitions are in the `pipeline` folder of `$lab`. In a terminal opened later, run the second line again.
+The install ends with `Successfully installed` and the additions' name with the later version. The second line shows no line. The later step template and pipeline definition are in the `pipeline` folder of `$lab`. In a terminal opened later, run the second line again.
+
+### ATC Folder
+
+Copy the later wheel into ATC's folder once each row of Pipeline Listing names a version or extends the stage. First copy the folder to a backup folder, `<wheel-backup-folder>`, and compare the copy. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md).
+
+PowerShell:
+
+```powershell
+robocopy <atc-wheel-folder> <wheel-backup-folder> /E
+Copy-Item <additions-clone>\dist\atc_additions-<version>-py3-none-any.whl <atc-wheel-folder>
+Get-ChildItem <atc-wheel-folder>\atc_additions-*.whl | Select-Object Name
+```
+
+Git Bash:
+
+```bash
+cp -r <atc-wheel-folder>/. <wheel-backup-folder>/
+diff -r <atc-wheel-folder> <wheel-backup-folder>
+cp <additions-clone>/dist/atc_additions-<version>-py3-none-any.whl <atc-wheel-folder>/
+ls <atc-wheel-folder>/atc_additions-*.whl
+```
+
+`robocopy` ends with a table whose `Failed` column reads 0. `diff -r` shows no line. The last command shows the earlier and the later additions wheels. Queue a build of a pipeline that extends the stage. See Build Queued Again. Its step `Install ATC and the additions package` still names the earlier wheel, such as `additions package: atc_additions-0.2.12-py3-none-any.whl`, and the build passes. On Bravo, follow this section with the `atc-wheels` folder of the arrival folder in place of `<additions-clone>\dist`.
 
 ### Step Template
 
-A product repository whose pipeline file has the line `template: compliance/pipeline.yml@settings` takes its ATC steps from the step template in the settings repository. Copy the later step template over the one the repository has, in your workspace folder, and compare the two.
+Move the stage's version and the step template together, in the settings repository's clone, `<workspace-folder>`, on a branch named by the Feature's id from `<settings-line>`.
 
 PowerShell:
 
 ```powershell
 cd <workspace-folder>
-git checkout <settings-line>
-git pull
-git checkout -b <id>-atc
+git fetch origin
+git checkout -b <id>-atc origin/<settings-line>
 Copy-Item "$lab\pipeline\steps\atc-windows.yml" steps\atc-windows.yml -Force
 git diff steps
 ```
@@ -575,66 +682,57 @@ Git Bash:
 
 ```bash
 cd <workspace-folder>
-git checkout <settings-line>
-git pull
-git checkout -b <id>-atc
+git fetch origin
+git checkout -b <id>-atc origin/<settings-line>
 cp "$lab/pipeline/steps/atc-windows.yml" steps/atc-windows.yml
 git diff steps
 ```
 
-Where `git diff` shows no line, the step template did not change. Go back with `git checkout <settings-line>`, delete the branch with `git branch -D <id>-atc`, and go on to Repository Files.
+Git shows `Switched to a new branch '<id>-atc'`. A line of `git diff` that starts with `-` is the earlier template's, and a line that starts with `+` is the later template's. Where `git diff` shows no line, the step template did not change, and only the version moves.
 
-Where `git diff` shows lines, the template changed. A line that starts with `-` is the repository's, and a line that starts with `+` is the later template's. Commit the template, push it, and bring it into `<settings-line>` by a pull request a member of the configuration management group approves.
+Open `compliance\pipeline.yml`. Under `parameters`, find the parameter `atcAdditions`, and set its `default` to the later version, such as `'0.2.13'`. Commit both files and push the branch.
 
 PowerShell:
 
 ```powershell
-git add steps
-git commit -m "The ATC step template of the later additions"
+git add steps compliance
+git commit -m "The later additions and their step template (<id>)"
 git push -u origin <id>-atc
 ```
 
 Git Bash:
 
 ```bash
-git add steps
-git commit -m "The ATC step template of the later additions"
+git add steps compliance
+git commit -m "The later additions and their step template (<id>)"
 git push -u origin <id>-atc
 ```
 
-Git shows `* [new branch]` and the branch's name. Once the pull request completes, each build that extends the stage runs the later template with the earlier wheel, and passes.
+Git shows `* [new branch]` and the branch's name. Then open the pull request on the server.
 
-### Repository Files
+- Open the settings repository's project. Select Repos, then Pull requests, then New pull request.
+- In the first box, choose `<id>-atc`. In the box after `into`, choose `<settings-line>`.
+- In Title, type `The later additions and their step template (<id>)`.
+- In Description, write the later additions version and what the step template changes.
+- In Work items to link, type `<id>`, and select the Feature when the list shows it.
+- Select Create. The page shows the pull request's number, and the reviewer group of the settings repository under the policies.
+- Select Set auto-complete. In Merge type, choose Squash commit, and select Set auto-complete.
 
-A product repository without the line `template: compliance/pipeline.yml@settings` keeps its ATC steps in its own pipeline file, such as `azure-pipelines-atc-windows.yml`. Find each one. `cm pipeline policies` lists each repository with its pipeline and the pipeline's file.
+A member of the configuration management group other than you approves it. See Review on [Development](../User-Guide/cm-kit/Development.md). The pull request then completes. The next build of each repository that extends the stage and passes no version of its own names the later wheel in its step `Install ATC and the additions package`, such as `additions package: atc_additions-0.2.13-py3-none-any.whl`. Its step `Store the evidence in a directory` shows `address:` and `files stored:`.
 
-PowerShell:
+### Build Queued Again
 
-```powershell
-cm pipeline policies
-```
+A pull request's build ran before the change it needs completed. Queue it again.
 
-Git Bash:
+- Open the pull request. In the checks list at the top of Overview, find the build.
+- Select the three dots beside it, then Queue build again.
+- The check reads `Build in progress`, then `Build succeeded` or `Build failed`.
 
-```bash
-cm pipeline policies
-```
-
-Read the rows named `Gate step`. The `Detail` column names the pipeline of the repository's build policy, then the pipeline's file.
-
-```text
-Repository    Policy     Result   Detail
-<repository>  Gate step  present  <repository> ATC build, /azure-pipelines-atc-windows.yml
-<repository>  Gate step  present  <repository> pull request build, /cm-pipeline.yml
-```
-
-Open each file the rows name on the server. Open the project, then Repos, then Files. Choose the repository and its integration branch, and select the file. A file that extends the compliance stage took the later steps in Step Template. A file named `cm-pipeline.yml` runs the kit alone and has no ATC step. Leave both. A file with the ATC steps written out, such as `azure-pipelines-atc-windows.yml`, is the repository's own ATC pipeline file, and Definition moves it.
-
-The command finds a pipeline through the Build policy of a repository's integration branch. So also open each project's Pipelines page, and select All, which lists each pipeline. Open a pipeline that runs ATC, and select Edit. The page shows the repository and the file's name above the file's text. A file named `azure-pipelines-atc.yml` came from the definition for a Linux agent.
+To build the integration branch, open Pipelines, select the pipeline, and select Run pipeline. In Branch/tag, choose the integration branch, and select Run.
 
 ### Definition
 
-Do this in `<repository-clone>`, on a branch named by the Feature's id from the integration branch. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Copy the later definition over the pipeline's file, keeping the file's name. `<pipeline-file>` is that file, such as `azure-pipelines-atc-windows.yml`. For a file that came from the Linux definition, type `azure-pipelines-atc.yml` in place of `azure-pipelines-atc-windows.yml` in the copy.
+Do this for each repository that keeps its own full definition, whose row in Pipeline Listing reads a version and `no` under `Stage`. A repository that extends the stage needs no Definition, since Step Template moved it. Do this in `<repository-clone>`, on a branch named by its Story's id from the integration branch. Copy the later definition over the pipeline's file, keeping the file's name.
 
 PowerShell:
 
@@ -660,6 +758,7 @@ A line that starts with `-` is in the repository's file and not in the copy. Eac
 
 Make your changes to the copy again, from the lines `git diff` marks with `-`. Keep the repository's own value for each. See Pipeline Values and Test Step under ATC Pipeline on [ATC](../Configuration/ATC.md).
 
+- Set `atcAdditions` under `variables` to the later version.
 - Under `trigger`, keep the repository's integration branch alone, and the comment above it where it names the branch.
 - Give `agentPool` the agent pool's name, and `evidenceRoot` the evidence store's path.
 - Give `atcVenv` the repository's own folder on the agent.
@@ -676,27 +775,9 @@ Leave out a step the later definition lacks. Run `git diff <pipeline-file>` agai
 
 ### Definition Pull Request
 
-Commit the file with a message that says what changed, such as `The pipeline of the later additions (<id>)`. Push the branch, and open a pull request into the integration branch. See Pull Request on [Pipelines](../Configuration/Pipelines.md).
+Commit the file with a message that says what changed, such as `The pipeline of the later additions (<story-id>)`. Push the branch, and open a pull request into the integration branch, with the Story's id in Work items to link. See Pull Request on [Development](../User-Guide/cm-kit/Development.md).
 
-The pull request's build installs the earlier additions wheel, since the folder does not have the later one yet. It passes on the later definition. Its log of `Install ATC and the additions package` names the wheel, and ends a line with `ATC Version:` and your build's version.
-
-### ATC Folder
-
-Once each product repository runs the later ATC steps, copy the later additions wheel into ATC's folder. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md).
-
-PowerShell:
-
-```powershell
-Copy-Item <additions-clone>\dist\atc_additions-*.whl <atc-wheel-folder> -Force
-```
-
-Git Bash:
-
-```bash
-cp -f <additions-clone>/dist/atc_additions-*.whl <atc-wheel-folder>/
-```
-
-The copy shows no line. The next build of each repository with ATC names the later additions wheel in its step `Install ATC and the additions package`. On Bravo, follow this section with the `atc-wheels` folder of the arrival folder in place of `<additions-clone>\dist`.
+The pull request's build installs the later additions wheel, since the file names it and the folder has it. Its log of `Install ATC and the additions package` names the wheel, and ends a line with `ATC Version:` and your build's version. Run Pipeline Listing again. Each row names the later version or `stage default`.
 
 ## Examples
 

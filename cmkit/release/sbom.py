@@ -7,8 +7,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from cmkit.record import store
+from cmkit.errors import Failure
 from cmkit.release import history
+from cmkit.store import store
 
 VERSIONS = {"SPDX-2.2": "2.2", "SPDX-2.3": "2.3"}
 MANIFEST = "_manifest/spdx_2.2/manifest.spdx.json"
@@ -17,7 +18,7 @@ SEVERITY = re.compile(r"^\[([^\]]+)\]\s*(.*)$")
 AFFECTS = re.compile(r";\s*Affects .*$")
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The file is no bill of materials the kit reads; the message names the form it found."""
 
 

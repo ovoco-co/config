@@ -13,9 +13,10 @@ from cmkit import output
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.api import moment
 from cmkit.errors import Failure
-from cmkit.record import numstat, store
-from cmkit.status import moment
+from cmkit.record import numstat
+from cmkit.store import store
 
 __all__ = ["Client", "Counter", "FileReader", "Report", "command", "load", "text"]
 

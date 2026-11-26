@@ -10,9 +10,9 @@ from typing import Any, Protocol
 
 from cmkit import output, sheet
 from cmkit import settings as settings_module
-from cmkit.change import listing
-from cmkit.governance import measures, settle
-from cmkit.record import store
+from cmkit.change import flags, listing
+from cmkit.governance import settle
+from cmkit.store import store
 
 PROPOSED, APPROVED, DEFERRED, DISAPPROVED, CLOSED = (
     "proposed",
@@ -281,7 +281,9 @@ def propose(
                 "commits": rows,
             },
             indent=2,
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     record = {
         "repository": line.repository,
@@ -397,7 +399,7 @@ def decide(
         judged = listing.rows(settings, folder)
         with store.connect(folder) as db:
             store.require_later_keys(db)
-            measures.note(db, line, judged, at)
+            flags.note(db, line, judged, at)
 
 
 def reschedule(

@@ -3,7 +3,7 @@
 import sqlite3
 from pathlib import Path
 
-from cmkit.record import store, types
+from cmkit.store import store, types
 
 DECISIONS = (
     "control_change",

@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.record import store
 from cmkit.settings import TrackedFiles
 from cmkit.status import lines
+from cmkit.store import store
 from tests.unit.status_store import FR, loaded
 
 TRACKED = TrackedFiles(

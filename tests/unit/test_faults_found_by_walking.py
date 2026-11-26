@@ -180,7 +180,8 @@ def test_a_settings_file_line_of_the_wrong_kind_is_refused_by_name(
 def test_a_store_in_use_ends_any_command_with_a_message_and_exit_2(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from cmkit.record import store
+    from cmkit.change import handlers
+    from cmkit.store import store
 
     base = folder(tmp_path)
     capsys.readouterr()
@@ -188,7 +189,7 @@ def test_a_store_in_use_ends_any_command_with_a_message_and_exit_2(
     def busy(_: object) -> tuple[int, str]:
         raise store.StoreBusy("record.db is in use by another run")
 
-    monkeypatch.setitem(cli.VERBS, ("change", "list"), busy)
+    monkeypatch.setattr(handlers, "list_changes", busy)
     code, _, err = run([*base, "change", "list"], capsys)
     assert code == 2 and err.strip() == "record.db is in use by another run"
 
@@ -365,7 +366,8 @@ def test_a_path_outside_the_workspace_folder_is_shown_whole(tmp_path: Path) -> N
     from cmkit import output
 
     assert output.shown(tmp_path / "output" / "e.json", tmp_path) == "output/e.json"
-    assert output.shown(Path("/elsewhere/e.json"), tmp_path) == "/elsewhere/e.json"
+    outside = Path("/elsewhere/e.json")
+    assert output.shown(outside, tmp_path) == str(outside)
 
 
 def test_a_manifest_whose_items_are_malformed_is_refused(
@@ -668,7 +670,7 @@ def test_a_mark_needs_a_change_the_store_has(
 
 
 def test_a_day_is_counted_on_the_computers_own_clock() -> None:
-    from cmkit.status import moment
+    from cmkit import moment
 
     assert (
         moment.day("2026-10-12T01:56:00Z")
@@ -715,6 +717,7 @@ def test_a_load_checks_it_can_write_its_report_before_it_writes_the_store(
 def test_a_transfer_and_a_bundle_are_found_when_the_workspace_folder_is_reached_another_way(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    import gc
     import shutil
 
     first = tmp_path / "first"
@@ -726,6 +729,9 @@ def test_a_transfer_and_a_bundle_are_found_when_the_workspace_folder_is_reached_
     facts = ["--direction", "d", "--requester", "a", "--reviewer", "b", "--media", "m"]
     run([*base, "transfer", "request", str(items), *facts, "--classification", "c"], capsys)
     second = tmp_path / "second"
+    # Each cm command runs in its own process. Collecting frees the store connections this
+    # process still has open, which Windows needs before it moves the folder.
+    gc.collect()
     shutil.move(str(first), str(second))
     code, out, _ = run(
         ["--workspace", str(second), "transfer", "approve", "office-1", "--agent", "g"], capsys
@@ -877,7 +883,8 @@ def test_output_that_the_terminal_cannot_show_is_printed_with_a_stand_in(
     monkeypatch.setattr(sys, "stdout", stream)
     base = folder(tmp_path)
     (tmp_path / "v.csv").write_text(
-        "Service,Owner,Host,Version,Support End,Depends On,Criticality\nŁódź,A,h,1,,,x\n"
+        "Service,Owner,Host,Version,Support End,Depends On,Criticality\nŁódź,A,h,1,,,x\n",
+        encoding="utf-8",
     )
     cli.main([*base, "service", "register", str(tmp_path / "v.csv")])
     assert cli.main([*base, "service", "list"]) == 0
@@ -888,7 +895,7 @@ def test_a_bundle_does_not_take_the_file_of_another_tags_bundle(tmp_path: Path) 
 
     from cmkit import settings
     from cmkit.document import bundle
-    from cmkit.record import store
+    from cmkit.store import store
 
     (tmp_path / "settings.toml").write_text(WORKSPACE)
     store.create(tmp_path)
@@ -983,9 +990,9 @@ def test_a_manual_value_for_a_placeholder_in_no_block_is_reported_unused(tmp_pat
 
 
 def test_a_load_that_cannot_keep_its_report_file_still_reports_and_says_so(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import os
+    from cmkit import output
 
     base = folder(tmp_path)
     (tmp_path / "t.csv").write_text(
@@ -993,11 +1000,9 @@ def test_a_load_that_cannot_keep_its_report_file_still_reports_and_says_so(
     )
     reports = tmp_path / "output" / "reports"
     reports.mkdir(parents=True)
-    os.chmod(reports, 0o555)
-    try:
-        code, out, _ = run([*base, "install", "report", str(tmp_path / "t.csv")], capsys)
-    finally:
-        os.chmod(reports, 0o755)
+    # A folder that is not there stops the write on every system. Windows ignores chmod.
+    monkeypatch.setattr(output, "report_path", lambda *_: reports / "gone" / "report.json")
+    code, out, _ = run([*base, "install", "report", str(tmp_path / "t.csv")], capsys)
     assert code == 0 and "Read: 1" in out
     assert "its report file could not be written" in out
 

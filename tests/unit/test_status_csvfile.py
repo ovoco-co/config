@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from cmkit.status import csvfile
+from cmkit.api import csvfile
 
 
 def test_rows_are_written_with_the_columns_then_as_of(tmp_path: Path) -> None:

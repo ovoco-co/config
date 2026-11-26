@@ -5,8 +5,8 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.document import cdrls, submissions
-from cmkit.record import store
 from cmkit.status import evidence
+from cmkit.store import store
 
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n'
 HEADER = "Deliverable,Document,Revision,Due,Submitted,Letter,Tracking,Decision,Decided\n"

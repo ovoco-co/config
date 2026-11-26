@@ -6,7 +6,8 @@ from typing import Any
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.record import load_work_items, report, store, types
+from cmkit.record import load_work_items, report
+from cmkit.store import store, types
 from tests.fakes import FakeReader
 
 
@@ -36,7 +37,7 @@ def test_one_work_item_row_per_revision_and_one_state_row_per_state_change(tmp_p
             "select rev, state, changed_by from work_item_state"
             " where work_item_id = 217 order by rev"
         ).fetchall()
-    assert states == [(1, "New", "Artist"), (3, "Approved", "Artist")]
+    assert states == [(1, "New", "cm-lead"), (3, "Approved", "cm-lead")]
     assert counts(tmp_path)["load_run"] == 1
 
 
@@ -87,7 +88,7 @@ def test_a_changed_item_adds_only_its_new_rows(tmp_path: Path) -> None:
             " where work_item_id = 221 order by rev"
         ).fetchall()
     assert rows == [(1, "New"), (2, "New"), (3, "Approved")]
-    assert states == [(1, "New", "Artist"), (3, "Approved", "Owner")]
+    assert states == [(1, "New", "cm-lead"), (3, "Approved", "Owner")]
 
 
 def test_parents_absent_and_items_absent_from_the_server_are_listed(tmp_path: Path) -> None:

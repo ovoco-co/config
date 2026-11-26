@@ -5,8 +5,8 @@ import pytest
 from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.governance import approvals, findings
-from cmkit.record import store
 from cmkit.release import history
+from cmkit.store import store
 from tests.unit.status_store import ER, FR, loaded, set_moment, stray_commit
 
 LINE = listing.Line("Example-Project", "DevMaster")
@@ -184,7 +184,7 @@ def test_approvals_lists_what_the_store_has_newest_first(
         "223 Wrong board check",
     ]
     approvers = {r["Item"][:3]: r["Approved by"] for r in changes}
-    assert approvers["217"] == "Artist" and approvers["216"] == "Artist"
+    assert approvers["217"] == "cm-lead" and approvers["216"] == "cm-lead"
     assert [r["Kind"] for r in approvals.rows(ready, tmp_path, "transfer")] == ["transfer"]
 
 
@@ -278,7 +278,7 @@ def test_a_fixed_finding_with_its_acceptance_withdrawn_and_no_owner_is_off_the_l
 
 
 def test_the_store_keeps_a_control_commit_and_the_converted_commits_of_a_branch() -> None:
-    from cmkit.record import types
+    from cmkit.store import types
 
     found = {t.name: t for t in types.RECORD_TYPES}
     commit, converted = found["control_commit"], found["converted_commit"]

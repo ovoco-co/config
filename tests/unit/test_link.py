@@ -32,7 +32,7 @@ def test_link_decides_from_the_branch_name_the_type_and_the_links(tmp_path: Path
     result = link.run(s, reader, 50, dry_run=False)
     assert result.outcome == "already linked"
     assert len(reader.relations[219]) == 1
-    reader.add_pull_request(51, "artist/last-leg", "DevMaster")
+    reader.add_pull_request(51, "cm-lead/last-leg", "DevMaster")
     assert link.run(s, reader, 51, dry_run=False).outcome == "no work item named"
     reader.add_pull_request(52, "220", "DevMaster")
     result = link.run(s, reader, 52, dry_run=False)
@@ -45,7 +45,7 @@ def test_link_decides_from_the_branch_name_the_type_and_the_links(tmp_path: Path
 def test_link_passes_a_pull_request_linked_by_hand_to_work_under_a_change(tmp_path: Path) -> None:
     s = workspace(tmp_path)
     reader = FakeReader()
-    reader.add_pull_request(60, "artist/last-leg", "DevMaster")
+    reader.add_pull_request(60, "cm-lead/last-leg", "DevMaster")
     reader.code_links["60"] = ["220"]
     result = link.run(s, reader, 60, dry_run=False)
     assert result.outcome == "linked by hand"
@@ -66,7 +66,7 @@ def test_link_passes_a_story_branch_once_its_pull_request_is_linked_by_hand(tmp_
 def test_link_still_fails_a_hand_link_that_reaches_no_change(tmp_path: Path) -> None:
     s = workspace(tmp_path)
     reader = FakeReader()
-    reader.add_pull_request(62, "artist/last-leg", "DevMaster")
+    reader.add_pull_request(62, "cm-lead/last-leg", "DevMaster")
     reader.code_links["62"] = ["99999"]
     assert link.run(s, reader, 62, dry_run=False).outcome == "no work item named"
 

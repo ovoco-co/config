@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
+from cmkit.api import moment
 from cmkit.document import listing, register, reviews, submissions
-from cmkit.record import store
-from cmkit.status import moment
+from cmkit.store import store
 
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n'
 REVISIONS = (
@@ -39,7 +39,7 @@ def workspace(tmp_path: Path) -> settings_module.Settings:
     library = tmp_path / "library"
     library.mkdir()
     for name in ("srs-a", "srs-b", "idd-a"):
-        (library / f"{name}.txt").write_text(f"contents of {name}\n")
+        (library / f"{name}.txt").write_text(f"contents of {name}\n", newline="\n")
     return settings_module.load(tmp_path)
 
 
@@ -373,8 +373,7 @@ def test_a_submission_keeps_its_decision_letter_and_the_report_shows_it(
 def test_the_deliveries_report_gives_the_day_on_this_computers_clock(
     workspace: settings_module.Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit import cli
-    from cmkit.status import moment
+    from cmkit import cli, moment
 
     submissions.load(workspace, write(tmp_path, "s.csv", SUBMISSIONS), tmp_path, False)
     cli.main(["--workspace", str(tmp_path), "document", "deliveries"])

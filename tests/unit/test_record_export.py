@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.record import export, store, types
+from cmkit.record import export
+from cmkit.store import store, types
 
 
 def stocked(folder: Path) -> Path:
@@ -165,7 +166,10 @@ def test_a_link_named_like_the_export_s_file_is_refused_and_its_target_kept(tmp_
     target = tmp_path / "elsewhere.txt"
     target.write_text("mine")
     (out / "install.csv").unlink()
-    (out / "install.csv").symlink_to(target)
+    try:
+        (out / "install.csv").symlink_to(target)
+    except OSError:
+        pytest.skip("Windows makes a symbolic link only in Developer Mode or for an administrator")
     with pytest.raises(export.Refused, match="has install.csv, which no export wrote"):
         export.write(tmp_path, out, ["install"], "Demo", "high")
     assert target.read_text() == "mine"

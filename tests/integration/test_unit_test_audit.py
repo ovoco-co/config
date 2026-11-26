@@ -16,7 +16,7 @@ import pytest
 from cmkit import cli
 from cmkit import settings as settings_module
 from cmkit.ado import Client
-from cmkit.record import store
+from cmkit.store import store
 
 pytestmark = pytest.mark.integration
 

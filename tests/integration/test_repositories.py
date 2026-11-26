@@ -14,7 +14,7 @@ import pytest
 
 from cmkit import cli
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.store import store
 from tests.integration.workspace_file import with_repository
 
 pytestmark = pytest.mark.integration

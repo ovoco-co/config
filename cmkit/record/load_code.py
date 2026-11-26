@@ -12,9 +12,9 @@ from cmkit import branching, output
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
-from cmkit.change import listing
 from cmkit.errors import Failure
-from cmkit.record import report, store
+from cmkit.record import report
+from cmkit.store import store
 
 __all__ = ["Client", "CodeReader", "command", "load"]
 
@@ -154,7 +154,7 @@ def _converted(
     reader: CodeReader,
     project: str,
     repository_id: str,
-    line: listing.Line,
+    line: branching.Line,
     listed: set[str],
 ) -> int | None:
     """Keep the history of the branch's control commit as its converted commits.
@@ -165,13 +165,13 @@ def _converted(
     """
     try:
         held = db.execute(
-            f"SELECT commit_id FROM control_commit WHERE {listing.ON_LINE}"
+            f"SELECT commit_id FROM control_commit WHERE {branching.ON_LINE}"
             " AND withdrawn_at IS NULL",
             line,
         ).fetchone()
     except sqlite3.OperationalError:
         return None
-    db.execute(f"DELETE FROM converted_commit WHERE {listing.ON_LINE}", line)
+    db.execute(f"DELETE FROM converted_commit WHERE {branching.ON_LINE}", line)
     if held is None:
         return None
     if held[0] not in listed:
@@ -189,7 +189,7 @@ def _closed(
     reader: CodeReader,
     project: str,
     repository_id: str,
-    line: listing.Line,
+    line: branching.Line,
     listed: set[str],
 ) -> None:
     """Keep the history of the branch's newest closed release's commit as its closed commits.
@@ -199,13 +199,13 @@ def _closed(
     """
     try:
         held = db.execute(
-            f"SELECT commit_id FROM closed_release WHERE {listing.ON_LINE}"
+            f"SELECT commit_id FROM closed_release WHERE {branching.ON_LINE}"
             " AND withdrawn_at IS NULL ORDER BY recorded_at DESC, tag DESC LIMIT 1",
             line,
         ).fetchone()
     except sqlite3.OperationalError:
         return
-    db.execute(f"DELETE FROM closed_commit WHERE {listing.ON_LINE}", line)
+    db.execute(f"DELETE FROM closed_commit WHERE {branching.ON_LINE}", line)
     if held is None or held[0] not in listed:
         return
     reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held[0])]
@@ -596,7 +596,7 @@ def _write(
                 [(pr, c) for c in reader.commits_added(project, repository_id, target, merged)],
             )
     listed = {str(c["commitId"]) for c in commits}
-    line = listing.Line(repository, branch)
+    line = branching.Line(repository, branch)
     _closed(db, reader, project, repository_id, line, listed)
     return _converted(db, reader, project, repository_id, line, listed)
 

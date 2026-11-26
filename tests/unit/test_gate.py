@@ -5,7 +5,7 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.pipeline import gate
-from cmkit.record import store
+from cmkit.store import store
 from tests.fakes import FakeReader, accept_beneath
 from tests.unit.status_store import stray_commit
 

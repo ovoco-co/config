@@ -23,7 +23,7 @@ A step was done signed in as the account that has the role. The table gives the 
 
 | Account | Role | Group on the server |
 | --- | --- | --- |
-| `Artist` | Configuration management lead | Configuration Management, Project Administrators |
+| `cm-lead` | Configuration management lead | Configuration Management, Project Administrators |
 | `ProjectLead`, `cm-projlead` | Project lead | Project Leads |
 | `cm-chief` | Chief engineer | Chief Engineers |
 | `cm-prodmgr` | Product management | Product Management |
@@ -56,7 +56,7 @@ flowchart TD
 | Step | Account | Record |
 | --- | --- | --- |
 | The export goes in the workspace's `inputs\cr-exports` folder | `cm-reqdev` | `RPC-0001.md`, traced to system requirement `RPS-0003` |
-| `cm intake convert`, then `cm intake create --repository Route-Planner` | `Artist` | Feature 2937 and branch 2937 |
+| `cm intake convert`, then `cm intake create --repository Route-Planner` | `cm-lead` | Feature 2937 and branch 2937 |
 | The Feature gets its area and its increment | `cm-prodmgr` | Area `Route-Planner`, iteration `PI 26.4` |
 | A developer tries to approve the Feature | `dev1-rp` | The server refuses the save |
 | The product owner approves the Feature | `owner-rp` | State Approved |
@@ -65,7 +65,7 @@ flowchart TD
 | The developer writes the code and its ATC files | `dev1-rp` | `fuel.require_reserve`, `RPC-0001-LLR-1`, `RPC-0001-TC-1`, and the tests in `tests/test_fuel.py` |
 | Review into the Feature's branch | `dev2-rp`, `lead-rp` | Pull request 1313 |
 | Review into the integration branch | `lead-rp`, `cm-projlead` | Pull request 1314 |
-| The lead reads the result | `Artist` | `cm change show 2937` lists both pull requests. `cm change list` reads each commit `authorized` |
+| The lead reads the result | `cm-lead` | `cm change show 2937` lists both pull requests. `cm change list` reads each commit `authorized` |
 
 ![Pull request 1314, with its required reviewers and its Feature](screenshots/pull-request-of-a-change-request.png)
 
@@ -205,12 +205,12 @@ flowchart TD
 | --- | --- | --- |
 | A developer pushes the tag | `dev1-rp` | Refused: `TF401027: You need the Git 'CreateTag' permission` |
 | The build engineer pushes the tag | `cm-build` | `* [new tag]` |
-| `cm release list` | `Artist` | Type Engineering, tagged by `cm-build`, previous `Release-2.3.0-FR-B1` |
-| `cm release audit <tag> --iteration "CM-System\PI 26.4"` | `Artist` | `Result: pass; commits 10, flagged 0, off branch 0` |
-| `cm governance findings <tag>` | `Artist` | `The release may ship` |
-| `cm release confirm <tag> --by Artist --reason "..."` | `Artist` | `Baseline of Release-Route-Planner-2.4.0-ER-B1 confirmed, by Artist, at commit e53e2ee9` |
-| `cm governance close <tag> --by cm-chief --reason "..."` | `Artist` | `Release ... on Route-Planner-Dev is closed at commit e53e2ee9, by cm-chief` |
-| `cm governance decisions --repository Route-Planner`, then a pull request with the file | `Artist`, approved by `cm-chief` | Pull request 1319 |
+| `cm release list` | `cm-lead` | Type Engineering, tagged by `cm-build`, previous `Release-2.3.0-FR-B1` |
+| `cm release audit <tag> --iteration "CM-System\PI 26.4"` | `cm-lead` | `Result: pass; commits 10, flagged 0, off branch 0` |
+| `cm governance findings <tag>` | `cm-lead` | `The release may ship` |
+| `cm release confirm <tag> --by cm-lead --reason "..."` | `cm-lead` | `Baseline of Release-Route-Planner-2.4.0-ER-B1 confirmed, by cm-lead, at commit e53e2ee9` |
+| `cm governance close <tag> --by cm-chief --reason "..."` | `cm-lead` | `Release ... on Route-Planner-Dev is closed at commit e53e2ee9, by cm-chief` |
+| `cm governance decisions --repository Route-Planner`, then a pull request with the file | `cm-lead`, approved by `cm-chief` | Pull request 1319 |
 
 The audit also showed a `Plan:` line for each Feature made by hand on the server, and exited 1. A Feature counts as planned where `cm intake create` made it for a change request.
 

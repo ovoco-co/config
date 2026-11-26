@@ -6,13 +6,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from cmkit import output
+from cmkit import gates, output
 from cmkit import settings as settings_module
+from cmkit.api import csvfile
 from cmkit.change import listing, rule
-from cmkit.pipeline import policies
-from cmkit.record import store
+from cmkit.change import paths as item_paths
+from cmkit.errors import Failure
 from cmkit.release import contents, history
-from cmkit.status import changes, csvfile
+from cmkit.store import store
 
 COLUMNS = [
     "Commit",
@@ -30,7 +31,7 @@ OFF_BRANCH = "off branch"
 NOT_MERGED_BACK = "not merged back"
 
 
-class UnknownRepository(Exception):
+class UnknownRepository(Failure):
     """The tag is in a repository the settings file does not name."""
 
 
@@ -245,13 +246,13 @@ def against(
         for pr in (prs[i] for i in tied if prs[i].status == "completed"):
             for change in rule.changes_of(pr, items, kinds):
                 commits.setdefault(change, set()).add(commit_id)
-    paths = changes.iterations(db)
-    changes.known(paths, iteration)
-    planned = changes.planned_changes(items, paths, iteration, kinds)
+    paths = item_paths.iterations(db)
+    item_paths.known(paths, iteration)
+    planned = item_paths.planned_changes(items, paths, iteration, kinds)
     own = planned
     if area:
-        areas = changes.areas(db)
-        own = [c for c in planned if changes.under(areas.get(c), area)]
+        areas = item_paths.areas(db)
+        own = [c for c in planned if item_paths.under(areas.get(c), area)]
     late = [c for c in own if not commits.get(c, set()) & reach[tag]]
     unplanned = sorted(
         c
@@ -261,11 +262,6 @@ def against(
     return [f"planned, not delivered: {c}" for c in late] + [
         f"delivered, not planned: {c}" for c in unplanned
     ]
-
-
-def safe(tag: str) -> str:
-    """Return the tag as it appears in a file name."""
-    return "".join(c if c.isalnum() or c in "._-" else "-" for c in tag)
 
 
 def record(settings: settings_module.Settings, folder: Path, report: Report, ran_at: str) -> Path:
@@ -289,8 +285,8 @@ def record(settings: settings_module.Settings, folder: Path, report: Report, ran
             ),
         )
         run = cursor.lastrowid
-        stepped = policies.gate_reading(db, report.repository or settings.repository or "")
-        name = f"release-audit-{safe(report.tag)}-{csvfile.stamp(ran_at)}-{run}.json"
+        stepped = gates.reading(db, report.repository or settings.repository or "")
+        name = f"release-audit-{output.file_safe(report.tag)}-{csvfile.stamp(ran_at)}-{run}.json"
         path = evidence_folder / name
         path.write_text(
             json.dumps(
@@ -317,7 +313,9 @@ def record(settings: settings_module.Settings, folder: Path, report: Report, ran
                     else None,
                 },
                 indent=2,
-            )
+            ),
+            encoding="utf-8",
+            newline="\n",
         )
         db.execute(
             "UPDATE release_audit SET evidence = ? WHERE id = ?",

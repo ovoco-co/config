@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli, settings
-from cmkit.record import restart, store, types
+from cmkit.record import restart
+from cmkit.store import store, types
 from tests.unit import status_store
 
 
@@ -366,7 +367,9 @@ def test_restart_json_gives_the_list_and_what_it_emptied(
 
 
 def test_the_record_restart_row_is_in_the_commands_list() -> None:
-    assert any(name.startswith("record restart") for name, _ in cli.COMMANDS)
+    from cmkit.record import commands
+
+    assert any(name.startswith("record restart") for name, _ in commands.COMMANDS)
 
 
 def test_each_record_no_load_brings_back_is_labeled_with_whose_it_is(tmp_path: Path) -> None:

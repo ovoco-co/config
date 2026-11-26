@@ -3,10 +3,11 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
+from cmkit.api import moment
 from cmkit.change import show
 from cmkit.excerpt import components, sheets
-from cmkit.record import load_files, store
-from cmkit.status import moment
+from cmkit.record import load_files
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, FR, loaded
 
@@ -181,7 +182,7 @@ def test_produce_writes_the_names_file_and_the_excerpt_row(
         row = db.execute(
             "SELECT change_id, produced_at, components, interfaces, unmapped, file FROM excerpt"
         ).fetchone()
-    assert row == (217, "2026-10-11T10:00:00Z", 2, 2, 0, str(path.relative_to(tmp_path)))
+    assert row == (217, "2026-10-11T10:00:00Z", 2, 2, 0, path.relative_to(tmp_path).as_posix())
 
 
 def test_check_gives_each_change_of_a_release_its_state(

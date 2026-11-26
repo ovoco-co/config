@@ -10,7 +10,7 @@ import pytest
 import cmkit
 from cmkit import cli
 from cmkit import settings as settings_module
-from cmkit.record import store, types
+from cmkit.store import store, types
 from tests.fakes import FakeClient, FakeReader
 from tests.unit.status_store import SECOND
 
@@ -44,7 +44,7 @@ def test_the_package_states_the_version_once_and_the_build_reads_it() -> None:
     assert "version" not in project["project"]
     assert project["project"]["dynamic"] == ["version"]
     assert project["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "cmkit.__version__"}
-    assert cmkit.__version__ == "0.17.0"
+    assert cmkit.__version__ == "0.17.2"
 
 
 def test_record_create_makes_the_store_and_exits_0(
@@ -217,7 +217,7 @@ def test_parents_absent_exits_1_with_the_item_listed(
 def test_a_busy_store_exits_2_with_the_message(
     loaded_folder: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     original = store.connect
     monkeypatch.setattr(store, "connect", lambda folder, timeout=5.0: original(folder, 0.2))
@@ -497,7 +497,7 @@ def second(tag: str) -> Any:
 def two_folder(
     code_folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> Path:
-    from cmkit.record import load_tags
+    from cmkit.release import load_tags
 
     monkeypatch.setattr(load_tags, "Client", FakeClient)
     workspace = code_folder / "settings.toml"
@@ -693,7 +693,7 @@ def test_a_commit_on_two_repositories_branches_is_listed_on_each(
 def test_the_tag_load_after_the_repository_is_retyped_in_other_capitals_names_no_tag_moved(
     code_folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import load_tags
+    from cmkit.release import load_tags
 
     monkeypatch.setattr(load_tags, "Client", FakeClient)
     for loader in ("code", "tags"):
@@ -736,7 +736,7 @@ def test_a_repository_named_on_the_branch_name_of_one_taken_out_lists_its_own_co
 def test_the_tag_load_after_the_one_repository_is_renamed_names_no_tag_moved(
     code_folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import load_tags
+    from cmkit.release import load_tags
 
     monkeypatch.setattr(load_tags, "Client", FakeClient)
     for loader in ("code", "tags"):
@@ -1015,7 +1015,7 @@ def test_status_reviews_exits_1_when_a_pull_request_lacks_an_approval_from_anoth
 def test_status_reviews_exits_0_when_each_pull_request_is_reviewed(
     status_folder: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     with store.connect(status_folder) as db:
         for (pr,) in db.execute("SELECT id FROM pull_request").fetchall():
@@ -1068,7 +1068,7 @@ FORMS = (
 def release_folder(
     code_folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> Path:
-    from cmkit.record import load_tags
+    from cmkit.release import load_tags
 
     monkeypatch.setattr(load_tags, "Client", FakeClient)
     (code_folder / "settings.toml").write_text(CODE_WORKSPACE + FORMS)
@@ -1080,7 +1080,7 @@ def release_folder(
 def test_record_load_tags_prints_the_report_keeps_a_copy_and_a_second_load_adds_none(
     code_folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import load_tags
+    from cmkit.release import load_tags
 
     monkeypatch.setattr(load_tags, "Client", FakeClient)
     code, out, _ = run(
@@ -1099,7 +1099,7 @@ def test_record_load_tags_prints_the_report_keeps_a_copy_and_a_second_load_adds_
 def test_record_load_tags_exits_1_when_a_tag_is_gone_from_the_server(
     code_folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import load_tags
+    from cmkit.release import load_tags
 
     monkeypatch.setattr(load_tags, "Client", FakeClient)
     run(["--workspace", str(code_folder), "record", "load", "tags"], capsys)
@@ -1201,7 +1201,8 @@ def test_release_list_without_the_tag_load_exits_2_naming_it(
 def test_record_load_tags_adds_its_tables_to_a_store_made_before_the_kit_had_tags(
     code_folder: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import load_tags, store
+    from cmkit.release import load_tags
+    from cmkit.store import store
 
     monkeypatch.setattr(load_tags, "Client", FakeClient)
     with store.connect(code_folder) as db:
@@ -1802,7 +1803,9 @@ def test_intake_has_no_judgment_command(verb: str, capsys: pytest.CaptureFixture
     with pytest.raises(SystemExit) as stop:
         cli.main(["intake", verb])
     assert stop.value.code == 2 and "invalid choice" in capsys.readouterr().err
-    assert not [name for name, _ in cli.COMMANDS if "judg" in name]
+    from cmkit.intake import commands
+
+    assert not [name for name, _ in commands.COMMANDS if "judg" in name]
 
 
 def test_governance_control_records_shows_and_changes_the_branch_list(
@@ -1959,7 +1962,7 @@ def test_status_evidence_prints_the_rows_writes_the_file_and_exits_1_on_a_gap(
 def test_the_trace_reports_print_the_moment_the_statement_and_a_file_for_each_table(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.pipeline import atc
+    from cmkit.atc import atc
     from tests.unit import test_matrix
     from tests.unit.atc_store import store_run
     from tests.unit.status_store import ER, FR
@@ -2074,10 +2077,9 @@ def test_the_collect_keeps_a_copy_of_its_report_and_a_dry_run_keeps_none(
 
 
 def test_the_collect_says_so_where_its_report_file_could_not_be_written(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import os
-
+    from cmkit import output
     from tests.unit import test_evidence
     from tests.unit.atc_store import store_run
 
@@ -2085,11 +2087,9 @@ def test_the_collect_says_so_where_its_report_file_could_not_be_written(
     store_run(tmp_path / "evidence-store")
     reports = tmp_path / "output" / "reports"
     reports.mkdir(parents=True)
-    os.chmod(reports, 0o555)
-    try:
-        code, out, _ = run(["--workspace", str(tmp_path), "pipeline", "collect"], capsys)
-    finally:
-        os.chmod(reports, 0o755)
+    # A folder that is not there stops the write on every system. Windows ignores chmod.
+    monkeypatch.setattr(output, "report_path", lambda *_: reports / "gone" / "report.json")
+    code, out, _ = run(["--workspace", str(tmp_path), "pipeline", "collect"], capsys)
     assert code == 0 and "New: 1" in out.splitlines()
     assert out.splitlines()[-1].startswith("The load is done, but its report file could not be")
 
@@ -2311,9 +2311,10 @@ def test_warehouse_tables_refuses_another_action(capsys: pytest.CaptureFixture[s
     with pytest.raises(SystemExit) as stop:
         cli.main(["warehouse", "tables", "empty"])
     assert stop.value.code == 2
-    assert capsys.readouterr().err.splitlines()[-1] == (
-        "cm warehouse tables: error: argument <action>: invalid choice: 'empty' "
-        "(choose from 'plan', 'script', 'check', 'apply', 'drop')"
+    # Python 3.12 and 3.13 quote each choice and 3.14 does not, so the check drops the quotes.
+    assert capsys.readouterr().err.splitlines()[-1].replace("'", "") == (
+        "cm warehouse tables: error: argument <action>: invalid choice: empty "
+        "(choose from plan, script, check, apply, drop)"
     )
 
 

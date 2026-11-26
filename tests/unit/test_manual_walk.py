@@ -6,7 +6,8 @@ import pytest
 
 from cmkit import cli
 from cmkit.intake import convert
-from cmkit.record import fields, manual, store
+from cmkit.record import fields, manual
+from cmkit.store import store
 from tests.fakes import FakeClient
 from tests.unit.status_store import WORKSPACE
 

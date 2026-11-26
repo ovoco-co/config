@@ -53,7 +53,7 @@ The builds end with `Successfully built cm-kit` and `Successfully built kit-core
 
 Do this on Alpha.
 
-Build CMDB-kit's wheel into its own wheel folder, with the wheels of the same packages beside it. The wheel contains CMDB-kit's model, so its workspace needs no model folder. Add `--index-url <index-address>` as for cm-kit.
+Build CMDB-kit's wheel into its own wheel folder, with the wheels of the same packages beside it. The wheel contains CMDB-kit's model, so its workspace needs no model folder. CMDB-kit installs with `kit-core`, so the last command copies `kit-core`'s wheel from cm-kit's wheel folder, which cm-kit Wheel Folder makes. Add `--index-url <index-address>` as for cm-kit.
 
 PowerShell:
 
@@ -61,6 +61,7 @@ PowerShell:
 cd <cmdb-kit-folder>
 py -m pip wheel . --no-deps --wheel-dir <cmdb-wheel-folder>
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
+Copy-Item <wheel-folder>\kit_core-*.whl <cmdb-wheel-folder> -Force
 ```
 
 Git Bash:
@@ -69,9 +70,10 @@ Git Bash:
 cd <cmdb-kit-folder>
 py -m pip wheel . --no-deps --wheel-dir <cmdb-wheel-folder>
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
+cp -f <wheel-folder>/kit_core-*.whl <cmdb-wheel-folder>/
 ```
 
-The folder then has `cmdb_kit-<version>-py3-none-any.whl` and the same packages' wheels as cm-kit's folder.
+The copy shows no line. The folder then has `cmdb_kit-<version>-py3-none-any.whl`, `kit_core-<core-version>-py3-none-any.whl`, and the same packages' wheels as cm-kit's folder.
 
 ## ATC Wheel Folder
 
@@ -356,7 +358,7 @@ py -m venv <cmdb-env>
 <cmdb-env>/Scripts/cmdb --version
 ```
 
-The install ends with a line that starts `Successfully installed` and names `cmdb-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command shows `cmdb` and the kit's version.
+The install ends with a line that starts `Successfully installed` and names `cmdb-kit`, `kit-core`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command shows `cmdb` and the kit's version.
 
 ## ATC
 

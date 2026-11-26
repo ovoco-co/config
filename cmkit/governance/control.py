@@ -9,7 +9,7 @@ from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.change import listing
 from cmkit.governance.findings import Refused
-from cmkit.record import store
+from cmkit.store import store
 
 COLUMNS = ["Branch", "Controlled from", "Decided by", "Reason", "Recorded at", "Plan"]
 CONVERTED, AUDITED = "converted", "audited release"

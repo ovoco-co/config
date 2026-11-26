@@ -1,5 +1,6 @@
 """A commit's line counts, read from a clone with Git."""
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -90,7 +91,9 @@ def test_a_commit_the_origin_does_not_give_is_none(
 
 
 def test_a_folder_that_is_not_a_git_repository_is_refused_naming_it(tmp_path: Path) -> None:
-    with pytest.raises(numstat.NotAClone, match=f"code.clone {tmp_path} is not a Git repository"):
+    with pytest.raises(
+        numstat.NotAClone, match=f"code.clone {re.escape(str(tmp_path))} is not a Git repository"
+    ):
         numstat.check(tmp_path)
 
 

@@ -4,8 +4,10 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from cmkit.errors import Failure
 
-class NoExport(Exception):
+
+class NoExport(Failure):
     """The export folder is missing or has no documents."""
 
 

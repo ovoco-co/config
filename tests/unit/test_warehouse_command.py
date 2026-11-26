@@ -8,10 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from kitcore import sqlserver as database
+from kitcore.sqlserver import Place
 
 from cmkit import settings
 from cmkit.errors import Failure
-from cmkit.warehouse import catalog, command, database, plan
+from cmkit.warehouse import catalog, command, plan
 from tests.unit.warehouse_catalog import catalog_rows, cm_listing
 from tests.unit.warehouse_driver import Connection
 
@@ -381,7 +383,7 @@ def server(found: settings.Settings, monkeypatch: pytest.MonkeyPatch) -> Server:
 
     @contextmanager
     def connect(
-        given: settings.SqlServer,
+        given: Place,
         name: str,
         environ: object,
         autocommit: object = DEFAULT_AUTOCOMMIT,
@@ -391,7 +393,7 @@ def server(found: settings.Settings, monkeypatch: pytest.MonkeyPatch) -> Server:
         stand_in.environs.append(environ)
         yield stand_in
 
-    from cmkit.warehouse import database
+    from kitcore import sqlserver as database
 
     monkeypatch.setattr(database, "connect", connect)
     monkeypatch.setattr(command, "warehouse_listing", complete)
@@ -543,7 +545,7 @@ def test_a_dimension_load_prints_its_counts_as_json_on_request(
 
 def written_export(folder: Path, parent: int | None = None) -> Path:
     from cmkit.record import export as record_export
-    from cmkit.record import store
+    from cmkit.store import store
 
     store.create(folder)
     with store.connect(folder) as db:
@@ -731,12 +733,14 @@ class CmTables(Server):
 def test_the_cm_records_are_read_with_select_alone_and_their_keys_given_as_names(
     found: settings.Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from cmkit.warehouse import database, plan
+    from kitcore import sqlserver as database
+
+    from cmkit.warehouse import plan
 
     stand_in = CmTables()
 
     @contextmanager
-    def connect(given: settings.SqlServer, name: str, environ: object) -> Iterator[CmTables]:
+    def connect(given: Place, name: str, environ: object) -> Iterator[CmTables]:
         assert (given.server, name, environ) == ("db-host", "CM", SECRET)
         yield stand_in
 
@@ -789,12 +793,14 @@ def test_a_facts_load_writes_in_the_warehouse_database_with_autocommit_off(
 def test_the_cm_records_are_read_from_the_cm_database_not_the_warehouse_database(
     apart: settings.Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from cmkit.warehouse import database, plan
+    from kitcore import sqlserver as database
+
+    from cmkit.warehouse import plan
 
     opened: list[str] = []
 
     @contextmanager
-    def connect(given: settings.SqlServer, name: str, environ: object) -> Iterator[CmTables]:
+    def connect(given: Place, name: str, environ: object) -> Iterator[CmTables]:
         assert (given.server, environ) == ("db-host", SECRET)
         opened.append(name)
         yield CmTables()
@@ -1137,7 +1143,7 @@ def read(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Catalog]]:
     opened: list[tuple[str, Catalog]] = []
 
     @contextmanager
-    def connect(given: settings.SqlServer, name: str, environ: object) -> Iterator[Catalog]:
+    def connect(given: Place, name: str, environ: object) -> Iterator[Catalog]:
         assert (given.server, environ) == ("db-host", SECRET)
         opened.append((name, Catalog()))
         yield opened[-1][1]
@@ -1247,7 +1253,7 @@ def test_a_facts_load_of_an_export_with_no_transitions_loads_its_installs(
     found: settings.Settings, server: Server, tmp_path: Path
 ) -> None:
     from cmkit.record import export as record_export
-    from cmkit.record import store
+    from cmkit.store import store
 
     store.create(tmp_path)
     with store.connect(tmp_path) as db:
@@ -1417,12 +1423,12 @@ def test_the_drop_prints_json_on_request(tmp_path: Path, server: Server) -> None
 def test_the_drop_connects_as_the_rebuild_login_where_the_settings_file_names_one(
     tmp_path: Path, server: Server, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from cmkit.warehouse import database
+    from kitcore import sqlserver as database
 
     signed: list[tuple[str, str]] = []
     connect = database.connect
 
-    def noting(given: settings.SqlServer, *rest: Any, **named: Any) -> Any:
+    def noting(given: Place, *rest: Any, **named: Any) -> Any:
         signed.append((given.user, given.password_variable))
         return connect(given, *rest, **named)
 
@@ -1520,7 +1526,7 @@ def test_a_facts_load_opens_the_iterations_and_the_area_paths_the_export_names(
     found: settings.Settings, server: Server, tmp_path: Path
 ) -> None:
     from cmkit.record import export as record_export
-    from cmkit.record import store
+    from cmkit.store import store
 
     store.create(tmp_path)
     with store.connect(tmp_path) as db:

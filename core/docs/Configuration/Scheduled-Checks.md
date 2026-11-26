@@ -223,8 +223,8 @@ On the development computer, the workspace was the `Proto` project's, `C:\cm\pro
 
 ```text
 Policy in effect on DevMaster
-Control: from 2026-10-12, decided by Artist; plan not stated
-DevMaster is controlled from 2026-10-12, decided by Artist
+Control: from 2026-10-12, decided by cm-lead; plan not stated
+DevMaster is controlled from 2026-10-12, decided by cm-lead
 Dry run: nothing written
 ```
 
@@ -237,7 +237,7 @@ Next Run Time:                        11/15/2026 6:00:00 AM
 Logon Mode:                           Interactive only
 Last Run Time:                        11/30/1999 12:00:00 AM
 Last Result:                          267011
-Run As User:                          Artist
+Run As User:                          cm-lead
 ```
 
 The task was deleted with `schtasks /Delete /TN "cm checks" /F` and made again with the PowerShell block. The account's variables had no `ADO_PAT` yet. Unscheduled Run started the task, and Failed Run read `2`. The reports folder had no new file, since no load could start.
@@ -255,7 +255,7 @@ New: work_item 9, work_item_state 5, iteration 0, work_item_field 0
 Load code, 2026-11-14T21:51:58Z to 2026-11-14T21:52:27Z
 New: commit 1, pull_request 1, pull_request_work_item 1, pull_request_vote 1, pull_request_commit 2
 Commit    Author  Date                  Pull request  Change  Type     Title                             State     Approved by  Approved at               Status
-5d49d40a  Artist  2026-11-14T21:42:00Z  1528          3856    Feature  Point the ring count procedur...  Approved  Artist       2026-11-14T21:35:29.333Z  authorized
+5d49d40a  cm-lead 2026-11-14T21:42:00Z  1528          3856    Feature  Point the ring count procedur...  Approved  cm-lead      2026-11-14T21:35:29.333Z  authorized
 ```
 
 Run By Hand's Bash block in Git Bash showed `0`. Unscheduled Run started the task again, and Failed Run's PowerShell and Bash blocks each read `0`. The reports folder had the new `work-items-` and `code-` reports from that run.

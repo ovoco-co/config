@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.store import store
 
 HEX = re.compile(r"^[0-9a-fA-F]{64}$")
 

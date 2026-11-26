@@ -1,6 +1,6 @@
 import json
 
-from cmkit.record import types
+from cmkit.store import types
 
 
 def test_three_types_each_field_typed_and_described_each_type_naming_its_loader() -> None:
@@ -313,6 +313,6 @@ FROZEN = frozenset(
 
 
 def test_no_record_type_is_added_or_dropped_until_the_redesign_settles_each_home() -> None:
-    from cmkit.record import types
+    from cmkit.store import types
 
     assert {t.name for t in types.RECORD_TYPES} == FROZEN

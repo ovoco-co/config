@@ -7,9 +7,10 @@ from typing import Any
 
 from cmkit import checksum, sheet
 from cmkit import settings as settings_module
+from cmkit.api import csvfile, moment
 from cmkit.document import listing, submissions
-from cmkit.record import store
-from cmkit.status import csvfile, moment
+from cmkit.errors import Failure
+from cmkit.store import store
 
 COLUMNS = ["Item", "State", "Detail"]
 GAPS = {
@@ -22,11 +23,11 @@ GAPS = {
 }
 
 
-class NoDeliverable(Exception):
+class NoDeliverable(Failure):
     """The deliverable is not in the submissions."""
 
 
-class Ambiguous(Exception):
+class Ambiguous(Failure):
     """The deliverable's number is on more than one contract or order, and none was chosen."""
 
 
@@ -179,5 +180,5 @@ def write(settings: settings_module.Settings, found: Assembled, at: str) -> Path
         "complete": not flagged(found.rows),
         "rows": found.rows,
     }
-    path.write_text(json.dumps(body, indent=2))
+    path.write_text(json.dumps(body, indent=2), encoding="utf-8", newline="\n")
     return path

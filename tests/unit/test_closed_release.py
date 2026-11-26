@@ -9,7 +9,8 @@ from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.governance import acceptance, close, findings, settle
 from cmkit.pipeline import gate
-from cmkit.record import load_code, load_tags
+from cmkit.record import load_code
+from cmkit.release import load_tags
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, FR, loaded
 

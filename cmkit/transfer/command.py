@@ -9,7 +9,7 @@ from cmkit import settings as settings_module
 from cmkit import table
 from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
-from cmkit.record import store
+from cmkit.store import store
 from cmkit.transfer import book, manifest, receipts
 
 DRY = "Dry run: nothing written"

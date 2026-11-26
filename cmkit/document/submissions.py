@@ -7,11 +7,10 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.api import Report, moment
 from cmkit.document.register import Report as Written
 from cmkit.document.register import finish, now
-from cmkit.record import store
-from cmkit.status import moment
-from cmkit.status.changes import Report
+from cmkit.store import store
 
 LOADER = "submissions"
 CDRL_LOADER = "cdrls"

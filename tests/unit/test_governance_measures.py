@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.change import listing
+from cmkit.change import flags, listing
 from cmkit.governance import acceptance, measures
 from cmkit.governance.acceptance import Fields
-from cmkit.record import store
+from cmkit.store import store
 from tests.unit.status_store import ER, FR, loaded
 
 LINE = listing.Line("Example-Project", "DevMaster")
@@ -22,8 +22,8 @@ def test_a_flag_is_kept_from_the_first_judgment_and_settled_when_it_passes(
     s = loaded(tmp_path)
     rows = listing.rows(s, tmp_path)
     with store.connect(tmp_path) as db:
-        measures.note(db, LINE, rows, "2026-10-12T00:00:00Z")
-        measures.note(db, LINE, rows, "2026-10-13T00:00:00Z")
+        flags.note(db, LINE, rows, "2026-10-12T00:00:00Z")
+        flags.note(db, LINE, rows, "2026-10-13T00:00:00Z")
         first = db.execute(
             "SELECT first_flagged_at, first_status, settled_at FROM commit_flag"
             " WHERE commit_id LIKE ?",
@@ -45,7 +45,7 @@ def test_the_measures_of_a_release_count_its_commits_settling_acceptances_and_fi
 ) -> None:
     s = loaded(tmp_path, tags=True)
     with store.connect(tmp_path) as db:
-        measures.note(
+        flags.note(
             db,
             LINE,
             listing.rows(s, tmp_path),

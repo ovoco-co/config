@@ -9,9 +9,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from kitcore.messages import message_of
+
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
-from cmkit.record import store, types
+from cmkit.errors import Failure
+from cmkit.store import store, types
 
 OPTIONS = (
     "name",
@@ -31,7 +34,7 @@ DEFAULT_BRANCH = "the clone's default branch"
 SERVER_PATH = re.compile(r"^(?P<collection>.*)/(?P<project>[^/]+)/_git/(?P<repository>[^/]+?)/?$")
 
 
-class Refused(Exception):
+class Refused(Failure):
     """Start cannot go on; the message names the value, the file, or the folder."""
 
 
@@ -341,7 +344,7 @@ def make(folder: Path, planned: Planned) -> store.Created | store.Existed | None
     except (OSError, sqlite3.Error, store.NotAStore, store.StoreBusy) as error:
         if wrote is not None:
             wrote.unlink()
-        raise Refused(f"Could not create {store.STORE_FILE}: {error}") from error
+        raise Refused(f"Could not create {store.STORE_FILE}: {message_of(error)}") from error
 
 
 def text(planned: Planned, created: store.Created | store.Existed | None, as_json: bool) -> str:

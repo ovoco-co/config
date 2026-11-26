@@ -6,19 +6,9 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import approval, listing, rule
-from cmkit.record import store
+from cmkit.store import store
 
 COLUMNS = ["Kind", "Item", "Approved by", "Approved at"]
-KINDS = (
-    "change",
-    "service change",
-    "transfer",
-    "document revision",
-    "finding accepted",
-    "commit accepted",
-    "acceptance",
-    "baseline confirmed",
-)
 
 
 def _work_items(db: Any, settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:

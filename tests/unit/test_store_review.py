@@ -13,7 +13,7 @@ from kitcore.lock import LockTimeout
 
 from cmkit import cli
 from cmkit import workspace as workspace_module
-from cmkit.record import store, types
+from cmkit.store import store, types
 from tests.unit.status_store import ER, WORKSPACE
 from tests.unit.test_store_brought_up_to_date import ER_COMMIT, earlier
 

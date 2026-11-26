@@ -5,7 +5,8 @@ import pytest
 
 from cmkit import ado, cli
 from cmkit import settings as settings_module
-from cmkit.record import load_people, store
+from cmkit.record import load_people
+from cmkit.store import store
 from tests.fakes import FakeClient, FakeReader
 
 WORKSPACE = (
@@ -243,7 +244,7 @@ def test_the_text_of_a_load_with_no_difference_has_the_three_counts_at_zero(
 
 
 def test_the_load_keeps_no_field_of_an_account_but_its_two_names() -> None:
-    from cmkit.record import types
+    from cmkit.store import types
 
     assert [f.name for f in types.by_name("account").fields] == ["unique_name", "display_name"]
     assert [f.name for f in types.by_name("group_member").fields] == ["group_name", "unique_name"]

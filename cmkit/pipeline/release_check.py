@@ -13,8 +13,9 @@ from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 from cmkit.governance import findings, settle
-from cmkit.record import load_code, load_tags, load_work_items, store
-from cmkit.release import baseline, history
+from cmkit.record import load_code, load_work_items
+from cmkit.release import baseline, history, load_tags
+from cmkit.store import store
 
 VARIABLE = "BUILD_SOURCEBRANCH"
 PREFIX = "refs/tags/"
@@ -118,7 +119,9 @@ def run(
                     "exit": code,
                 },
                 indent=2,
-            )
+            ),
+            encoding="utf-8",
+            newline="\n",
         )
         db.execute(
             "UPDATE gate_run SET evidence = ? WHERE id = ?",

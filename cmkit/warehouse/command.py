@@ -8,15 +8,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import sqlserver as database
+from kitcore.sqlserver import Place
+
 from cmkit import output, table
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
-from cmkit.settings import Settings, SqlServer
+from cmkit.settings import Settings
 from cmkit.warehouse import (
     catalog,
     compare,
-    database,
     export,
     facts,
     history,
@@ -150,7 +152,7 @@ def tables(
     folder = output.folder(found.output_folder) / "scripts"
     folder.mkdir(exist_ok=True)
     path = folder / f"{found.warehouse_database}-{found.warehouse_schema}.sql"
-    path.write_text(sql.script(statements), encoding="utf-8")
+    path.write_text(sql.script(statements), encoding="utf-8", newline="\n")
     return 0, f"Wrote {path}: {len(statements)} statements"
 
 
@@ -550,27 +552,29 @@ def _write_joined(
             ("schema", schema),
         ]
     )
-    path.write_text(before.rstrip("\n") + "\n\n" + app + "\n", encoding="utf-8")
+    path.write_text(before.rstrip("\n") + "\n\n" + app + "\n", encoding="utf-8", newline="\n")
     shown = [f"Added to {path}:", app]
     if certificate is not None:
         local = _section([("certificate", certificate)])
         start = (local_before or "").rstrip("\n")
-        local_path.write_text((start + "\n\n" if start else "") + local + "\n", encoding="utf-8")
+        local_path.write_text(
+            (start + "\n\n" if start else "") + local + "\n", encoding="utf-8", newline="\n"
+        )
         shown += [f"Added to {local_path}:", local]
     try:
         settings_module.load_joined(found.folder, lambda *_: None).require_warehouse()
     except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
-        path.write_text(before, encoding="utf-8")
+        path.write_text(before, encoding="utf-8", newline="\n")
         if local_before is None:
             local_path.unlink(missing_ok=True)
         else:
-            local_path.write_text(local_before, encoding="utf-8")
+            local_path.write_text(local_before, encoding="utf-8", newline="\n")
         raise Failure(f"{error}; the settings files are as they were") from error
     shown.append("Bring the app's file to the settings repository by a pull request, and tag it.")
     return 0, "\n".join(shown)
 
 
-def rebuild_place(found: Settings) -> SqlServer:
+def rebuild_place(found: Settings) -> Place:
     """Return the warehouse's server and sign-in for a drop, with the rebuild login where named."""
     if not found.warehouse_rebuild_user:
         return found.warehouse_place
@@ -634,10 +638,10 @@ def write_settings(
         if value is not None
     ]
     section = "\n".join(["[warehouse]", *lines])
-    path.write_text(before.rstrip("\n") + "\n\n" + section + "\n", encoding="utf-8")
+    path.write_text(before.rstrip("\n") + "\n\n" + section + "\n", encoding="utf-8", newline="\n")
     try:
         settings_module.load(found.folder).require_warehouse()
     except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
-        path.write_text(before, encoding="utf-8")
+        path.write_text(before, encoding="utf-8", newline="\n")
         raise Failure(f"{error}; the settings file is as it was") from error
     return 0, f"Added to {path}:\n{section}"

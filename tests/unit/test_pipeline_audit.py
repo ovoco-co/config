@@ -3,14 +3,14 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
+from cmkit.api import moment
 from cmkit.pipeline import audit
-from cmkit.record import store
-from cmkit.status import moment
+from cmkit.store import store
 from tests.unit.status_store import WORKSPACE, loaded
 
 VOTES: dict[str, list[dict[str, object]]] = {
     "34": [{"displayName": "Riley", "vote": 10, "isRequired": True}],
-    "36": [{"displayName": "Artist", "vote": 10, "isRequired": False}],
+    "36": [{"displayName": "cm-lead", "vote": 10, "isRequired": False}],
     "37": [{"displayName": "Riley", "vote": 10, "isRequired": False}],
     "43": [{"displayName": "Riley", "vote": 10, "isRequired": False}],
     "44": [{"displayName": "Riley", "vote": 10, "isRequired": False}],
@@ -158,7 +158,7 @@ def test_the_authors_own_approval_counts_for_no_role(tmp_path: Path) -> None:
         tmp_path,
         "UPDATE pull_request_vote SET voted_for = NULL WHERE reviewer = 'Riley'",
         "INSERT INTO pull_request_vote (pull_request_id, reviewer, vote, required, voted_at,"
-        " voted_for) VALUES (34, 'Artist', 10, 0, '2026-10-08T10:25:00Z',"
+        " voted_for) VALUES (34, 'cm-lead', 10, 0, '2026-10-08T10:25:00Z',"
         " '[Example-Project]\\Team Leads')",
     )
     assert row["Finding"] == "team lead approval missing"

@@ -1,0 +1,5 @@
+{
+ "(module)": "usage: cm settings [-h] <verb> ...\n\npositional arguments:\n  <verb>\n    check     audit each repository's settings against the app's\n    show      show a repository's settings\n\noptions:\n  -h, --help  show this help message and exit\n",
+ "check": "usage: cm settings check [-h]\n\noptions:\n  -h, --help  show this help message and exit\n",
+ "show": "usage: cm settings show [-h] --repository REPOSITORY\n\noptions:\n  -h, --help            show this help message and exit\n  --repository REPOSITORY\n                        the repository to show\n"
+}

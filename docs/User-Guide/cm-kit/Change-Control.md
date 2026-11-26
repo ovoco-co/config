@@ -975,10 +975,10 @@ Commit 8fcc6878a87eaac43e0b4c99a85db37cba77f912 is not on Data-Viewer-Dev in the
 The repository's copy of the settings file had no `release_branches` line. Pull request 1455 added the lines to the copy on `Data-Viewer-Dev`, and pull request 1456 promoted `Data-Viewer-Dev` into `release/9.117` as a basic merge. Build 1975 of `release/9.117` started by the trigger, and its gate stopped it on the fix.
 
 ```text
-bf899ffb  Artist  2026-11-13T13:55:54Z                                                                      promotion
+bf899ffb  cm-lead 2026-11-13T13:55:54Z                                                                      promotion
 Branch: release/9.117, release branch
 Flagged commits beneath it:
-8fcc6878  Artist  2026-11-13T13:52:50Z  1454          3685    Feature  Data-Viewer 9.117: the hour c...  New                              unapproved
+8fcc6878  cm-lead 2026-11-13T13:52:50Z  1454          3685    Feature  Data-Viewer 9.117: the hour c...  New                              unapproved
 Decisions: cm-decisions.json
   Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
 ```

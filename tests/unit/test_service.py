@@ -3,9 +3,10 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.record import load_work_items, store
+from cmkit.api import moment
+from cmkit.record import load_work_items
 from cmkit.service import impact, register, requests
-from cmkit.status import moment
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import WORKSPACE
 
@@ -14,7 +15,7 @@ SERVICE = (
     'request_type = "User Story"\n'
     'change_type = "Feature"\n'
     'service_field = "Custom.Service"\n'
-    'board = ["Artist", "Fen"]\n'
+    'board = ["cm-lead", "Fen"]\n'
 )
 SHEET = (
     "Service,Owner,Host,Version,Support End,Depends On,Criticality\n"
@@ -53,7 +54,7 @@ def test_the_settings_read_the_service_lines_and_require_names_the_first_absent(
 ) -> None:
     s = workspace(tmp_path)
     assert (s.service_request_type, s.service_change_type) == ("User Story", "Feature")
-    assert s.service_field == "Custom.Service" and s.service_board == ["Artist", "Fen"]
+    assert s.service_field == "Custom.Service" and s.service_board == ["cm-lead", "Fen"]
     s.require_service()
     (tmp_path / "bare").mkdir()
     bare = workspace(tmp_path / "bare", '[service]\nrequest_type = "Request"\n')
@@ -256,7 +257,7 @@ def test_requests_gives_each_request_and_change_its_finding(tmp_path: Path) -> N
     assert sorted(found) == [217, 218, 220]
     assert (found[217]["Kind"], found[220]["Kind"]) == ("change", "request")
     assert (found[217]["Service"], found[217]["Finding"]) == ("Database", "")
-    assert found[217]["Decided by"] == "Artist" and found[217]["Decided at"] != ""
+    assert found[217]["Decided by"] == "cm-lead" and found[217]["Decided at"] != ""
     assert found[218]["Finding"] == "unknown service" and found[218]["Decided by"] == ""
     assert found[220]["Finding"] == ""
     assert requests.flagged(rows) and not requests.flagged([found[217], found[220]])
@@ -267,13 +268,13 @@ def test_a_change_approved_by_a_person_not_on_the_board_is_flagged_when_a_board_
 ) -> None:
     s = loaded_requests(tmp_path, {217: "Database"})
     (tmp_path / "settings.toml").write_text(
-        WORKSPACE + SERVICE.replace('["Artist", "Fen"]', '["Fen"]')
+        WORKSPACE + SERVICE.replace('["cm-lead", "Fen"]', '["Fen"]')
     )
     strict = settings_module.load(tmp_path)
     found = {r["Id"]: r for r in requests.rows(strict, tmp_path)}
     assert found[217]["Finding"] == "approved outside the board"
     (tmp_path / "settings.toml").write_text(
-        WORKSPACE + SERVICE.replace('board = ["Artist", "Fen"]\n', "")
+        WORKSPACE + SERVICE.replace('board = ["cm-lead", "Fen"]\n', "")
     )
     assert {r["Id"]: r for r in requests.rows(settings_module.load(tmp_path), tmp_path)}[217][
         "Finding"

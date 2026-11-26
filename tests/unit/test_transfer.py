@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.store import store
 from cmkit.transfer import book, manifest
 
 
@@ -18,8 +18,8 @@ def workspace(folder: Path, network: str) -> settings_module.Settings:
 
 def items(folder: Path) -> Path:
     (folder / "sub").mkdir(parents=True)
-    (folder / "a.txt").write_text("alpha\n")
-    (folder / "sub" / "b.txt").write_text("beta\n")
+    (folder / "a.txt").write_text("alpha\n", newline="\n")
+    (folder / "sub" / "b.txt").write_text("beta\n", newline="\n")
     return folder
 
 
@@ -195,7 +195,7 @@ def test_receive_names_a_difference_and_a_second_check_replaces_the_first(tmp_pa
         ("a.txt", "altered"),
         ("sub/b.txt", "intact"),
     ]
-    (arrived / "a.txt").write_text("alpha\n")
+    (arrived / "a.txt").write_text("alpha\n", newline="\n")
     again = book.receive(receiver, manifest_file, arrived, "T2", False)
     assert again.result == "intact" and len(book.rows(tmp_path / "receiver")) == 1
     assert book.show(tmp_path / "receiver", "north-1").facts["Received at"] == "T2"

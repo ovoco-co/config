@@ -4,9 +4,10 @@ from typing import Any
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.pipeline import atc
+from cmkit.api import moment
+from cmkit.atc import atc
 from cmkit.release import history
-from cmkit.status import moment, parents, traces
+from cmkit.status import parents, traces
 from tests.unit.atc_store import (
     ATC_SECTION,
     EARLIER,

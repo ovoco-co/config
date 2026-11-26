@@ -112,7 +112,7 @@ class FakeReader:
                 "title": f"Pull request {pr}",
                 "sourceRefName": f"refs/heads/{source}",
                 "targetRefName": f"refs/heads/{target}",
-                "createdBy": {"displayName": "Artist"},
+                "createdBy": {"displayName": "cm-lead"},
                 "creationDate": "2026-10-10T20:00:00Z",
             }
         )

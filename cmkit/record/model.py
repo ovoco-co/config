@@ -7,7 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from cmkit import settings as settings_module
-from cmkit.record import types
+from cmkit.store import types
 
 
 @dataclass(frozen=True)

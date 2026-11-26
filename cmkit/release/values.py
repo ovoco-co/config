@@ -5,7 +5,7 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.record import store
+from cmkit.store import store
 
 COLUMNS = ["Tag", "Part", "Name", "Value", "Detail", "Record"]
 PARTS = ("field", "component", "document", "supplied")

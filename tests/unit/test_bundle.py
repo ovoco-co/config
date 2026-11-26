@@ -6,7 +6,7 @@ import pytest
 from cmkit import checksum
 from cmkit import settings as settings_module
 from cmkit.document import bundle
-from cmkit.record import store
+from cmkit.store import store
 
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n'
 

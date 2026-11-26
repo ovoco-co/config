@@ -11,8 +11,9 @@ from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.governance import control, findings, policy, settle
 from cmkit.pipeline import gate
-from cmkit.record import load_code, store
+from cmkit.record import load_code
 from cmkit.release import audit
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, FR, loaded
 

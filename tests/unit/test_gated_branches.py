@@ -9,7 +9,8 @@ import pytest
 from cmkit import branching, cli
 from cmkit import settings as settings_module
 from cmkit.pipeline import gate, policies, template
-from cmkit.record import load_code, store
+from cmkit.record import load_code
+from cmkit.store import store
 from tests.fakes import FakeClient, FakeReader
 from tests.unit.status_store import WORKSPACE
 

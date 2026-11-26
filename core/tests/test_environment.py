@@ -57,6 +57,20 @@ def test_a_build_that_cannot_start_leaves_no_folder(tmp_path: Path) -> None:
     assert not env.exists()
 
 
+def test_a_build_that_cannot_start_names_the_program_by_its_path_as_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def missing(*args: object, **kwargs: object) -> None:
+        raise FileNotFoundError(2, "No such file or directory", r"C:\py\python.exe")
+
+    monkeypatch.setattr(subprocess, "run", missing)
+    with pytest.raises(BuildFailed) as raised:
+        environment.build(tmp_path / "env", tmp_path, "demo-kit")
+    assert str(raised.value).endswith(
+        r"could not be made: No such file or directory: C:\py\python.exe"
+    )
+
+
 def test_run_passes_the_variables_given(tmp_path: Path) -> None:
     script = tmp_path / "show.py"
     script.write_text("import os, sys\nsys.exit(int(os.environ['KIT_TEST_CODE']))\n")

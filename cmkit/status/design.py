@@ -5,15 +5,15 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.record import store
-from cmkit.status import moment
-from cmkit.status.changes import Report
+from cmkit.api import Report, moment
+from cmkit.errors import Failure
+from cmkit.store import store
 
 COLUMNS = ["Feature", "Title", "State"]
 LOADER = "work-items"
 
 
-class NotRead(Exception):
+class NotRead(Failure):
     """The latest work item load did not read the design document field."""
 
 

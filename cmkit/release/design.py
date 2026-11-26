@@ -9,9 +9,10 @@ from typing import Any
 
 from cmkit import output
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.api import csvfile
+from cmkit.errors import Failure
 from cmkit.release import audit, contents, history, scripts
-from cmkit.status import csvfile
+from cmkit.store import store
 
 KINDS = ("table", "column", "key", "function", "stored procedure")
 BYTES_PER_CHARACTER = {
@@ -49,7 +50,7 @@ SELECT CASE WHEN o.type = 'P' THEN N'stored procedure' ELSE N'function' END, s.n
 """
 
 
-class Refused(Exception):
+class Refused(Failure):
     """A reading or a comparison cannot go on; the message says why."""
 
 
@@ -248,7 +249,8 @@ def evidence(out: Path, database: str, tag: str, found: Sequence[Difference], ra
     """Write the comparison's evidence file under the output folder, and return its path."""
     folder = output.folder(out) / "evidence"
     folder.mkdir(exist_ok=True)
-    name = f"design-check-{audit.safe(database)}-{audit.safe(tag)}-{csvfile.stamp(ran_at)}.json"
+    marked = f"{output.file_safe(database)}-{output.file_safe(tag)}"
+    name = f"design-check-{marked}-{csvfile.stamp(ran_at)}.json"
     path = folder / name
     body = {
         "database": database,
@@ -257,7 +259,7 @@ def evidence(out: Path, database: str, tag: str, found: Sequence[Difference], ra
         "result": "differ" if found else "same",
         "differences": [asdict(d) for d in found],
     }
-    path.write_text(json.dumps(body, indent=2))
+    path.write_text(json.dumps(body, indent=2), encoding="utf-8", newline="\n")
     return path
 
 
@@ -423,7 +425,8 @@ def audit_evidence(
     """Write the audit's evidence file under the output folder, and return its path."""
     folder = output.folder(out) / "evidence"
     folder.mkdir(exist_ok=True)
-    name = f"design-audit-{audit.safe(database)}-{audit.safe(tag)}-{csvfile.stamp(ran_at)}.json"
+    marked = f"{output.file_safe(database)}-{output.file_safe(tag)}"
+    name = f"design-audit-{marked}-{csvfile.stamp(ran_at)}.json"
     path = folder / name
     body = {
         "database": database,
@@ -436,7 +439,7 @@ def audit_evidence(
         "unlinked": [_asked(a) for a in found.unlinked],
         "data": [asdict(d) for d in found.data],
     }
-    path.write_text(json.dumps(body, indent=2))
+    path.write_text(json.dumps(body, indent=2), encoding="utf-8", newline="\n")
     return path
 
 

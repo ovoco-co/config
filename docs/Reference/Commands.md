@@ -388,6 +388,25 @@ It returns these exit codes.
 - Exit 1 when a row has a finding.
 - Exit 2 when the code load has not run.
 
+### `cm pipeline ready`
+
+It reads the last finished build of a repository's integration branch from the server, by any pipeline. It changes no work item, build, or file. `--repository` names the repository, which the settings file lists. Where the build failed, it names the first step that failed. Where that step is `Stop the build when the change is not approved`, it reads the step's log and lists each flagged commit with its status. With `--feature`, it also reads that Feature's state.
+
+It returns these exit codes.
+
+- Exit 0 when the last build passed, and the Feature, where `--feature` names one, is in the approved state.
+- Exit 1 when the last build failed or the branch has none, or the Feature is not approved.
+- Exit 2 when the settings file lists no such repository, or the token's variable is not set.
+
+### `cm pipeline definitions`
+
+It reads each pipeline of each project on the collection, and changes no pipeline or file. It shows a row for each pipeline whose file runs ATC. The row names the pipeline and the file it runs, and the additions version the file installs. `Stage` says whether the file extends the compliance stage. `Listed` says whether a settings file of this workspace, or of a workspace `cm-local.toml` names, lists the repository. The version is the file's `atcAdditions` value, `stage default` for a file that extends the stage and names none, or `highest` for a file that names none and installs the highest additions in the wheel folder. A row whose file could not be read shows the server's reason in its `Note` column.
+
+It returns these exit codes.
+
+- Exit 0 when the listing ran.
+- Exit 1 when the collection could not be read.
+
 ### `cm pipeline policies`
 
 It reads the branch policies of the settings file's project and, for each repository the settings file names, compares those that cover its integration branch with the `policies` section. See [Settings File](Settings-File.md). Each repository's Build row names its own pipeline, the one the `build` line of its table names. It shows a row for each stated policy and for each other policy on the branch, and writes the rows to an evidence file. It also reads the gate step of the repository's pipeline file. One row, `Gate step`, is for the integration branch. A row `Gate step on <branch>` follows for each branch of the server that the repository's branching scheme names as a release branch or as protected. Without `--write` it changes no policy on the server.

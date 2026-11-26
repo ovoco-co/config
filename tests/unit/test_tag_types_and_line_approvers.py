@@ -7,7 +7,8 @@ import pytest
 
 from cmkit import settings
 from cmkit.change import listing
-from cmkit.record import store, walk
+from cmkit.record import walk
+from cmkit.store import store
 from tests.unit.status_store import FR, TYPES, WORKSPACE, loaded
 
 TOKEN = {"CM_TOKEN": "a-token"}

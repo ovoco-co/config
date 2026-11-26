@@ -4,10 +4,10 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
+from cmkit.api import moment
 from cmkit.change import listing as change_listing
-from cmkit.record import store
 from cmkit.release import audit, contents, history, listing
-from cmkit.status import moment
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import (
     ER,
@@ -51,7 +51,7 @@ def test_list_has_a_row_per_tag_newest_first_with_type_and_previous(tmp_path: Pa
     assert rows[FR]["Previous"] == ER and rows[ER]["Previous"] == "scratch"
     assert rows["scratch"]["Previous"] == ""
     assert rows[FR]["Commits"] == 15 and rows[FR]["Commit"] == "6bc31dc5"
-    assert rows[FR]["Tagged by"] == "Fen" and rows[ER]["Tagged by"] == "Artist"
+    assert rows[FR]["Tagged by"] == "Fen" and rows[ER]["Tagged by"] == "cm-lead"
     assert listing.flagged(report.rows, s.release_types)
 
 
@@ -105,7 +105,7 @@ def test_contents_lists_the_changes_of_the_commits_the_release_adds(tmp_path: Pa
     rows = by(report.rows, "Change")
     assert (rows[217]["Pull requests"], rows[217]["Commits"]) == (2, 4)
     assert (rows[218]["Pull requests"], rows[218]["Commits"]) == (1, 2)
-    assert rows[217]["Approved by"] == "Artist" and rows[218]["Approved by"] == ""
+    assert rows[217]["Approved by"] == "cm-lead" and rows[218]["Approved by"] == ""
     assert rows[217]["State"] == "Approved" and rows[217]["Type"] == "Feature"
     assert rows[217]["Title"] == "Show the route summary on the planning screen"
 
@@ -228,7 +228,7 @@ def test_record_writes_the_evidence_file_and_the_audit_row(tmp_path: Path) -> No
         5,
         1,
         "fail",
-        str(path.relative_to(tmp_path)),
+        path.relative_to(tmp_path).as_posix(),
     )
 
 

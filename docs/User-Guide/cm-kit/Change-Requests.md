@@ -5,6 +5,8 @@ Intake brings a change request into the work. The requirements developer runs it
 ## Before You Begin
 
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- No `CM_WORKSPACE` naming another workspace. Where it names one, each command stops and names both folders. Give `--workspace <workspace-folder>`, or clear the variable. See Workspace Folder Choice on [Workspaces](../../Installation/Workspaces.md).
+- A product owner who approves each Feature from an account other than yours.
 
 ## Change Intake
 
@@ -228,6 +230,23 @@ The kit shows the line `Create Features`, then one line for a change request. Th
 Hand the Features on. Give the product owner the ids on the `created` lines, for approval, and give the developers the branch names, which are the same ids. The server tells neither of them that a Feature exists. Where the settings file lists approvers, the owner is one of them, and the configuration management lead keeps that list. See Approved State on [Server Requirements](../../Reference/Server-Requirements.md).
 
 A Feature that `cm intake create` makes has a title, which is the change request's number and then the document's title, and the fields the `intake.fields` section maps. Its description is the text of the document's `## Description` section, where the document has one. Where the settings file has the `atc.requirement_field` line, the command writes into that field the id of the change request's requirement, as ATC's converter names it: the document's `Formal Number`, or the key in `[#...]` on its title line where it has none.
+
+### Product Owner Approval
+
+The product owner approves each Feature, from an account other than the one that made it.
+
+- Open the project. Select Boards, then Work items, and type the Feature's id in Search. Press Enter.
+- Read the Description. Open the Development group's branch link, select Files, choose the requirements developer's branch, and read the requirement file's safety and security lines.
+- In the State box at the top left, choose the approved state, such as `Approved`. Select Save.
+- The History tab shows `changed State from New to Approved`, with the time and the product owner's name.
+
+### Requirement Field
+
+Where the requirement file adds a low level requirement, add its id to the Feature's requirement field, the field the settings file's `atc.requirement_field` line names.
+
+- Open the Feature. Find the field, such as Requirement IDs.
+- Type each id, separated by a semicolon and a space, such as `DLN-1044; DLN-1044-LLR-1`.
+- Select Save. The field shows the ids.
 
 ### Report Lines
 

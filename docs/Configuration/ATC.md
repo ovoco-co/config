@@ -13,6 +13,13 @@ Set ATC up in each domain. ATC reads a repository's requirement files, design fi
 
 Each repository that runs ATC has its own `atc_config.yaml`, its own ATC pipeline, and its own ATC environment on the agent. Do the Bravo steps once for each such repository, with its values. The evidence store serves each repository, and keeps each one's runs apart. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
+Each repository also needs these steps, on other pages.
+
+- Its table in the settings file of the settings repository, for a repository in another project too. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md).
+- A pipeline file that extends the compliance stage, with the repository's own values. See Repository Onto The Stage under ATC on [Upgrades](../Maintenance/Upgrades.md).
+- The pipeline on the server, and its build policy on the integration branch. See Pipeline In The Browser and Build Policy In The Browser on [Pipelines](Pipelines.md).
+- The right of the pipeline to read the settings repository, given on its first build. See Pull Request on [Pipelines](Pipelines.md).
+
 ## Commit Check Tools
 
 `atc-lab` takes the same arguments as `atc`. It makes its own checks first, then starts ATC. It stops before ATC starts when the installed ATC is not your build, when Git is not on the path, when the pipeline id is not a whole number, when a test procedure has a tag with no value, or when a report filter does not parse. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) has its messages.
@@ -174,7 +181,7 @@ Bring the change in by a pull request as above. The requirements developer then 
 
 ### Run By Hand
 
-Read the files that are there, then work out the trace measures, write the reports, and check the quality gates. `--skip_publish` keeps the measures off a metrics service.
+Read the files that are there, then work out the trace measures, write the reports, and check the quality gates. `--skip_publish` keeps the measures off a metrics service. `atc-lab` puts the folder of the configuration file first on `PYTHONPATH` for ATC, so a plugin the repository keeps in its own folders loads as it does in the build. You set no `PYTHONPATH` of your own.
 
 PowerShell:
 

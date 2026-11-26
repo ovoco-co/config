@@ -5,15 +5,17 @@ import io
 from datetime import date
 from pathlib import Path
 
+from cmkit.errors import Failure
+
 NOTHING = "Nothing written: correct the skipped rows and load the sheet again"
 WOULD = "A real run would write nothing: correct the skipped rows first"
 
 
-class NoFile(Exception):
+class NoFile(Failure):
     """The file is missing."""
 
 
-class NoColumn(Exception):
+class NoColumn(Failure):
     """The sheet lacks a required column."""
 
 

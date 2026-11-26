@@ -24,8 +24,8 @@ def write(folder: Path, name: str, text: str) -> Path:
 
 def media(folder: Path) -> Path:
     folder.mkdir()
-    (folder / "disc1.iso").write_text("image one\n")
-    (folder / "readme.txt").write_text("read me\n")
+    (folder / "disc1.iso").write_text("image one\n", newline="\n")
+    (folder / "readme.txt").write_text("read me\n", newline="\n")
     return folder
 
 
@@ -206,7 +206,7 @@ def test_the_settings_read_the_blocking_categories(tmp_path: Path) -> None:
 def test_the_status_gives_the_newest_gate_step_reading_of_the_releases_repository(
     tmp_path: Path,
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     s = loaded(tmp_path, tags=True)
     with store.connect(tmp_path) as db:

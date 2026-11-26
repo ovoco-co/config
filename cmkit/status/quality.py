@@ -6,15 +6,17 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
+from kitcore import sqlserver as database
+
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit.api import csvfile
 from cmkit.errors import Failure
 from cmkit.release.shipping import scan_state
-from cmkit.status import csvfile
 from cmkit.status.delivery import ALL_RELEASES, INSTALL_COLUMNS, RELEASE_COLUMNS, Install, Release
 from cmkit.status.delivery import typed as typed_releases
 from cmkit.status.metrics import own, scope_of, shown_time
-from cmkit.warehouse import database, load
+from cmkit.warehouse import load
 
 Iteration = tuple[str, date | None, date | None]
 ALL_SITES = "All sites"

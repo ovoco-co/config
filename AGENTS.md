@@ -15,7 +15,7 @@ This folder is cm-kit: the `cm` command and its manual. The configuration manage
 
 ## Writing
 
-`WRITING.md` is the rulebook for each page, README, comment, test name, and commit message in this folder. Read it in full before you write. Where a writing skill, such as the ASD-STE100 skill, disagrees with it, `WRITING.md` wins.
+`WRITING.md` is the rulebook for each page, README, comment, test name, and commit message in this folder. Read it in full before you write.
 
 Before you finish a change to a page or to code, run Vale with the folder's settings, and fix each line it reports.
 

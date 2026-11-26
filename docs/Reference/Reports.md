@@ -315,6 +315,10 @@ The server records a vote as a number.
 
 ## Policy Check
 
+`cm pipeline ready` shows the repository, its integration branch, the last build with its number, result, and finish time, the first failed step, the number of flagged commits with a line for each, the Feature and its state where `--feature` names one, and `Ready`, then `yes` or `no`.
+
+`cm pipeline definitions` shows a row for each pipeline that runs ATC, with the columns `Project`, `Definition`, `Repository`, `File`, `Pin`, `Stage`, `Listed`, and `Note`.
+
 `cm pipeline policies` shows a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last rows are the settings repository's. One reads its required reviewer, the configuration management group. The row `Required template` reads the check that makes each pipeline that reads the settings extend the compliance stage, on the settings repository's version line. A pipeline file that extends the stage reads `present` in its `Gate step` row.
 
 `cm pipeline create` shows a row for the pipeline, a row for its trigger, named `Trigger from the file`, and a row for its right to use the agent pool, each with its result and, where it differs, what differs.

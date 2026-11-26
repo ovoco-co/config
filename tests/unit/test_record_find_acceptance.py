@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli
-from cmkit.record import store
+from cmkit.store import store
 
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n[atc]\nevidence_store = "evidence"\n'
 DOCUMENT = b"the software design description, revision C\n"

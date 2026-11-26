@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from kitcore import manual as kitmanual
 
 from cmkit import cli
 from cmkit import settings as settings_module
@@ -160,13 +161,13 @@ def test_a_windows_path_with_no_bash_value_is_written_the_git_bash_way(tmp_path:
         "kit-env = 'C:\\east\\kit-env'\n"
         "wheel-folder = '$HOME\\projects\\wheels'\n"
         "clone-folder = 'D:\\work\\clone'\n"
-        '[manual.bash]\nclone-folder = "/mnt/d/clone"\n',
+        '[manual.bash]\nclone-folder = "/d/clone"\n',
     )
     common, bash = manual.values(s)
     assert common["kit-env"] == "C:\\east\\kit-env"
     assert bash["kit-env"] == "/c/east/kit-env"
     assert bash["wheel-folder"] == "$HOME/projects/wheels"
-    assert bash["clone-folder"] == "/mnt/d/clone"
+    assert bash["clone-folder"] == "/d/clone"
     assert "project" not in bash
 
 
@@ -268,16 +269,16 @@ def test_a_powershell_block_takes_manual_powershell_first_and_leaves_a_linux_pat
     tmp_path: Path,
 ) -> None:
     root = docs(tmp_path)
-    s = workspace(tmp_path, '[manual]\nkit-env = "/home/me/kit"\n')
+    s = workspace(tmp_path, '[manual]\nkit-env = "/srv/kit"\n')
     report = manual.build(s, root)
     filled = (tmp_path / "output" / "manual" / "Tasks" / "Page.md").read_text()
-    assert "Git Bash, with your values:\n\n   ```bash\n   cd /home/me/kit/bin" in filled
+    assert "Git Bash, with your values:\n\n   ```bash\n   cd /srv/kit/bin" in filled
     assert "PowerShell, with your values" not in filled
     assert report.powershell_left == {"kit-env": "manual.powershell.kit-env"}
     assert not report.flagged()
     assert "For the PowerShell blocks: kit-env (manual.powershell.kit-env)" in manual.text(report)
     s = workspace(
-        tmp_path, '[manual]\nkit-env = "/home/me/kit"\n[manual.powershell]\nkit-env = "C:\\\\kit"\n'
+        tmp_path, '[manual]\nkit-env = "/srv/kit"\n[manual.powershell]\nkit-env = "C:\\\\kit"\n'
     )
     report = manual.build(s, root)
     filled = (tmp_path / "output" / "manual" / "Tasks" / "Page.md").read_text()
@@ -421,7 +422,8 @@ def test_record_manual_fills_a_folder_that_has_no_settings_file(
     assert out.splitlines()[0] == (
         f"No settings file in {folder}; filled from the default folder layout"
     )
-    assert f"cd {folder}" in (folder / "output" / "manual" / "Manual.md").read_text()
+    filled = (folder / "output" / "manual" / "Manual.md").read_text()
+    assert f"cd {kitmanual.posix(str(folder))}" in filled
     assert not (folder / "settings.toml").exists()
 
 
@@ -557,7 +559,7 @@ def test_an_account_name_is_no_path_and_keeps_its_backslash_in_a_bash_block(
     common, bash = manual.values(s)
     assert "service-account" not in bash
     assert bash["kit-env"] == "/c/kit"
-    lines, _, _ = manual._fill(
+    lines, _, _ = kitmanual.fill(
         ["./config.cmd --windowsLogonAccount <service-account>"], {**common, **bash}, "bash"
     )
     assert lines == ['./config.cmd --windowsLogonAccount "NOS\\cm-svc"']

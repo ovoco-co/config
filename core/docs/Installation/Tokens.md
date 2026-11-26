@@ -212,7 +212,7 @@ Changed: 0
 No longer on the server: 0
 ```
 
-The calendar of Custom defined offers no day before today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it showed `http://172.25.224.1/DefaultCollection refused the credential (401)` and exited 2.
+The calendar of Custom defined offers no day before today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it showed `http://<server>/DefaultCollection refused the credential (401)` and exited 2.
 
 The prompts of CMDB-kit Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash showed no prompt and no characters. With the right passwords, `cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
 

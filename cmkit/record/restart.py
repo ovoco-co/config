@@ -8,7 +8,8 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
-from cmkit.record import store, types
+from cmkit.errors import Failure
+from cmkit.store import store, types
 
 DECISIONS = frozenset(
     {
@@ -42,7 +43,7 @@ STORE_FILES = {store.STORE_FILE + end for end in ("", "-journal", "-wal", "-shm"
 QUESTION = "Empty these? Type yes to go on: "
 
 
-class Refused(Exception):
+class Refused(Failure):
     """Restart cannot go on; the message names the store or the folder."""
 
 

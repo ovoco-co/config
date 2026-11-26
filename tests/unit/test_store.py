@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.record import store, types
+from cmkit.store import store, types
 
 
 def test_create_makes_record_db_with_one_table_per_type(tmp_path: Path) -> None:
@@ -127,3 +127,12 @@ def test_create_on_a_store_that_lacks_a_column_adds_it_and_counts_it(tmp_path: P
         db.execute("ALTER TABLE transfer DROP COLUMN received_by")
     result = store.create(tmp_path)
     assert isinstance(result, store.Existed) and (result.added, result.columns) == (0, 1)
+
+
+def test_a_connection_is_closed_when_its_block_ends(tmp_path: Path) -> None:
+    store.create(tmp_path)
+    with store.connect(tmp_path) as db:
+        db.execute("SELECT 1")
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        db.execute("SELECT 1")
+    (tmp_path / "record.db").unlink()

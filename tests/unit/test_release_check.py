@@ -6,7 +6,7 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.errors import Failure
-from cmkit.governance import findings, settle
+from cmkit.governance import confirmation, findings, settle
 from cmkit.pipeline import release_check, template
 from cmkit.release import baseline
 from tests.unit.status_store import ER, FR, loaded, set_moment
@@ -24,7 +24,7 @@ def settled(settings: settings_module.Settings, folder: Path) -> None:
     """Accept each of the release's findings and confirm its baseline."""
     for row in findings.rows(settings, folder, FR, None).rows:
         findings.accept(settings, folder, FR, None, str(row["Commit"]), "Jem", "Seen", "T", False)
-    baseline.confirm(settings, folder, FR, "Lee", "Settled", "2026-10-12T09:00:00Z", False)
+    confirmation.confirm(settings, folder, FR, "Lee", "Settled", "2026-10-12T09:00:00Z", False)
 
 
 # T001: the decisions file carries the releases' decisions
@@ -75,7 +75,7 @@ def test_the_check_stops_a_release_that_may_not_ship_or_is_not_confirmed(
     unconfirmed = release_check.run(ready, None, tmp_path, FR, load=False)
     assert unconfirmed.exit == 1
     assert unconfirmed.verdict == "The baseline is not confirmed; the release may not ship"
-    baseline.confirm(ready, tmp_path, FR, "Lee", "Settled", "2026-10-12T09:00:00Z", False)
+    confirmation.confirm(ready, tmp_path, FR, "Lee", "Settled", "2026-10-12T09:00:00Z", False)
     shipped = release_check.run(ready, None, tmp_path, FR, load=False)
     assert (shipped.exit, shipped.verdict) == (0, "The release may ship")
     clean = release_check.run(ready, None, tmp_path, ER, load=False)

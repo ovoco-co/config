@@ -4,7 +4,8 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.change import listing
-from cmkit.record import load_code, load_work_items, store
+from cmkit.record import load_code, load_work_items
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import SECOND, stray_commit
 
@@ -56,7 +57,7 @@ def test_rows_newest_first_with_the_eleven_columns_and_each_status(
     assert r["6bc31dc5"]["Status"] == "unauthorized" and r["6bc31dc5"]["Pull request"] == ""
     assert r["0ad769a7"]["Status"] == "unauthorized"
     assert r["5efa8722"]["Status"] == "authorized" and r["5efa8722"]["Change"] == 217
-    assert r["5efa8722"]["Approved by"] == "Artist" and r["5efa8722"]["Type"] == "Feature"
+    assert r["5efa8722"]["Approved by"] == "cm-lead" and r["5efa8722"]["Type"] == "Feature"
     assert r["8657b71b"]["Change"] == 217 and r["8657b71b"]["Status"] == "authorized"
     assert r["1e86c051"]["Pull request"] == 36 and r["1e86c051"]["Status"] == "authorized"
     assert r["3d27766f"]["Change"] == 222 and r["3d27766f"]["Type"] == "Bug"

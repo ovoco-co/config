@@ -4,9 +4,8 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.record import store
-from cmkit.status import moment
-from cmkit.status.changes import Report
+from cmkit.api import Report, moment
+from cmkit.store import store
 
 LOADS = ("expected", "installs")
 COLUMNS = [

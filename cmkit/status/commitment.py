@@ -7,10 +7,13 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import sqlserver as database
+
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit.api import csvfile
+from cmkit.change.paths import under
 from cmkit.errors import Failure
-from cmkit.status import csvfile
 from cmkit.status.metrics import (
     FIGURE_COLUMNS,
     REVISION_COLUMNS,
@@ -22,9 +25,8 @@ from cmkit.status.metrics import (
     revision_of,
     shown_points,
     shown_time,
-    under,
 )
-from cmkit.warehouse import database, load
+from cmkit.warehouse import load
 
 CATEGORIES = ("ER", "DR")
 REMOVED = "Removed"

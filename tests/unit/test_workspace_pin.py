@@ -1,8 +1,11 @@
 """The workspace's pin, its environment, the pinned run, and the wheel check's faults."""
 
+import io
 import sqlite3
 import stat
 import sys
+import zipfile
+from importlib.resources import files
 from pathlib import Path
 
 import pytest
@@ -14,7 +17,7 @@ from cmkit import __version__, cli
 from cmkit import pin as pin_module
 from cmkit import workspace as workspace_module
 from cmkit.pipeline import template
-from cmkit.record import store
+from cmkit.store import store
 from tests.unit.status_store import WORKSPACE
 
 OTHER = "0.99.0"
@@ -45,13 +48,30 @@ def stand_in(folder: Path, version: str, code: int = 3) -> Path:
     program = pin_module.program(env)
     program.parent.mkdir(parents=True)
     seen = env / "seen.txt"
-    program.write_text(
-        f"#!{sys.executable}\nimport os, sys\n"
+    script = (
+        "import os, sys\n"
         f"open({str(seen)!r}, 'w').write(' '.join(sys.argv[1:]) + '|' "
         f"+ os.environ.get('CM_PINNED_RUN', ''))\nsys.exit({code})\n"
     )
-    program.chmod(program.stat().st_mode | stat.S_IEXEC)
+    if sys.platform == "win32":
+        windows_program(program, script)
+    else:
+        program.write_text(f"#!{sys.executable}\n{script}")
+        program.chmod(program.stat().st_mode | stat.S_IEXEC)
     return seen
+
+
+def windows_program(program: Path, script: str) -> None:
+    """Write a Windows program that runs the script with this Python.
+
+    Windows does not read a #! line, so the program is pip's launcher with the line and the
+    script, as a zipped __main__.py, after it.
+    """
+    launcher = files("pip._vendor.distlib").joinpath("t64.exe").read_bytes()
+    body = io.BytesIO()
+    with zipfile.ZipFile(body, "w") as archive:
+        archive.writestr("__main__.py", script)
+    program.write_bytes(launcher + f'#!"{sys.executable}"\n'.encode() + body.getvalue())
 
 
 def test_the_workspace_module_names_the_pin_and_the_environments(tmp_path: Path) -> None:

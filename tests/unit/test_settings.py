@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -140,7 +141,7 @@ def test_a_file_that_is_not_valid_toml_raises_bad_settings_file_naming_the_path(
 
 
 def _load(tmp_path: Path, text: str) -> settings.Settings:
-    (tmp_path / "settings.toml").write_text(text)
+    (tmp_path / "settings.toml").write_text(text, encoding="utf-8")
     return settings.load(tmp_path)
 
 
@@ -309,7 +310,9 @@ def test_parse_of_a_files_text_gives_what_load_gives(tmp_path: Path) -> None:
 
 def test_parse_names_the_path_it_was_given_in_its_message(tmp_path: Path) -> None:
     path = tmp_path / "settings.toml"
-    with pytest.raises(settings.BadSettingsFile, match=f"Settings file {path} is not valid TOML"):
+    with pytest.raises(
+        settings.BadSettingsFile, match=f"Settings file {re.escape(str(path))} is not valid TOML"
+    ):
         settings.parse("[workspace\n", path)
 
 
@@ -793,10 +796,10 @@ def test_a_category_other_than_er_or_dr_is_refused_naming_the_line(tmp_path: Pat
 def test_a_manual_powershell_section_gives_the_values_for_powershell_blocks(tmp_path: Path) -> None:
     (tmp_path / "settings.toml").write_text(
         '[workspace]\nname = "Demo"\nnetwork = "office"\n'
-        '[manual]\nkit-env = "/home/me/kit"\n[manual.powershell]\nkit-env = "C:\\\\kit"\n'
+        '[manual]\nkit-env = "/srv/kit"\n[manual.powershell]\nkit-env = "C:\\\\kit"\n'
     )
     found = settings.load(tmp_path)
-    assert found.manual == {"kit-env": "/home/me/kit"}
+    assert found.manual == {"kit-env": "/srv/kit"}
     assert found.manual_powershell == {"kit-env": "C:\\kit"}
 
 

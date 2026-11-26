@@ -3,43 +3,26 @@
 import re
 import shutil
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from kitcore import manual as kitmanual
+
+# The page fill is kit-core's; the names its callers use are named here too
+from kitcore.manual import FOLDER as FOLDER
+from kitcore.manual import HOME as HOME
+from kitcore.manual import Report as Report
+from kitcore.manual import Values as Values
+from kitcore.manual import blocks, lines_of, posix
+from kitcore.manual import page as page
+from kitcore.sqlserver import Place
+
 from cmkit import settings as settings_module
-
-HOME = "Manual.md"
-FOLDER = "manual"
-FENCE = re.compile(r"^(\s*)```(\w*)\s*$")
-PLACEHOLDER = re.compile(r"<([a-z][a-z0-9-]*)>")
-LABELS = {"powershell": "PowerShell, with your values:", "bash": "Git Bash, with your values:"}
-OTHER = "With your values:"
-FILLED = ("powershell", "bash", "toml", "yaml")
-Values = dict[str, str]
+from cmkit.errors import Failure
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The values or the folder cannot be used; the message says why."""
-
-
-@dataclass
-class Report:
-    """What one build of the filled manual did."""
-
-    folder: Path
-    pages: int = 0
-    filled: int = 0
-    unused: list[str] = field(default_factory=list)
-    fillable: dict[str, str] = field(default_factory=dict)
-    several: dict[str, str] = field(default_factory=dict)
-    powershell_left: dict[str, str] = field(default_factory=dict)
-    left: list[str] = field(default_factory=list)
-    unstarted: Path | None = None
-
-    def flagged(self) -> bool:
-        """Return whether a manual line, or a Bash or PowerShell value, fits no placeholder."""
-        return bool(self.unused)
 
 
 WINDOWS_PATH = re.compile(r"^(?:[A-Za-z]:\\|\\\\|~\\|\$[A-Za-z_:]+\\)")
@@ -47,17 +30,10 @@ WINDOWS_PATH = re.compile(r"^(?:[A-Za-z]:\\|\\\\|~\\|\$[A-Za-z_:]+\\)")
 account written `domain\\name` is none."""
 
 
-def _posix(value: str) -> str:
-    """Return a Windows path as Git Bash writes it: the drive as a folder, forward slashes."""
-    drive = re.match(r"^([A-Za-z]):\\", value)
-    rest = value[3:] if drive else value
-    return (f"/{drive.group(1).lower()}/" if drive else "") + rest.replace("\\", "/")
-
-
 Reader = Callable[[settings_module.Settings], str | list[str]]
 
 
-def _places(s: settings_module.Settings) -> list[settings_module.SqlServer]:
+def _places(s: settings_module.Settings) -> list[Place]:
     """Return the warehouse's SQL Server where the file has one, else each design database's."""
     if s.warehouse_server:
         return [s.warehouse_place]
@@ -231,123 +207,14 @@ def values(settings: settings_module.Settings) -> tuple[Values, Values]:
     common = dict(LAYOUT)
     common.update(stated(settings)[0])
     common.update(settings.manual)
-    bash = {name: _posix(value) for name, value in common.items() if WINDOWS_PATH.match(value)}
+    bash = {name: posix(value) for name, value in common.items() if WINDOWS_PATH.match(value)}
     bash.update(settings.manual_bash)
     return common, bash
 
 
 def powershell_values(settings: settings_module.Settings, common: Values) -> Values:
     """Return the values for PowerShell blocks: no Linux path, and the manual.powershell lines."""
-    found = {name: value for name, value in common.items() if not value.startswith("/")}
-    found.update(settings.manual_powershell)
-    return found
-
-
-def _fill(
-    lines: list[str], known: Values, shell: str | None
-) -> tuple[list[str], set[str], set[str]]:
-    """Fill each line; in a shell block a filled word with a space becomes one quoted word."""
-    used: set[str] = set()
-    left: set[str] = set()
-
-    def swap(match: re.Match[str]) -> str:
-        name = match.group(1)
-        if name in known:
-            used.add(name)
-            return known[name]
-        left.add(name)
-        return match.group(0)
-
-    def word(text: str, first: bool) -> str:
-        end = text[-1] if text[-1:] in (";", ",") else ""
-        body = text[: len(text) - len(end)]
-        filled = PLACEHOLDER.sub(swap, body)
-        acted_on = any(c in filled for c in " &;`") or (shell == "bash" and "\\" in filled)
-        if shell is None or filled == body or not acted_on or '"' in body or "'" in body:
-            return filled + end
-        quoted = f'"{filled}"{end}'
-        return f"& {quoted}" if shell == "powershell" and first else quoted
-
-    out = []
-    for line in lines:
-        indent = line[: len(line) - len(line.lstrip())]
-        words = line.strip().split(" ")
-        out.append(indent + " ".join(word(w, i == 0) for i, w in enumerate(words)))
-    return out, used, left
-
-
-def _generic(lines: list[str]) -> list[str]:
-    """Return the page without the filled blocks an earlier fill added, so a copy refills."""
-    labels = {*LABELS.values(), OTHER}
-    out: list[str] = []
-    at = 0
-    while at < len(lines):
-        if lines[at].strip() in labels and out and not out[-1].strip():
-            at += 2
-            if at < len(lines) and FENCE.match(lines[at]):
-                at += 1
-                while at < len(lines) and not FENCE.match(lines[at]):
-                    at += 1
-                at += 1
-                out.pop()
-                continue
-        out.append(lines[at])
-        at += 1
-    return out
-
-
-def page(
-    markdown: str,
-    common: Values,
-    bash: Values,
-    powershell: Values | None = None,
-) -> tuple[str, set[str], set[str]]:
-    """Return the page with a filled block after each block that has a known placeholder.
-
-    Also returns the placeholders filled and those left. A text block is left alone.
-    """
-    lines = _generic(markdown.split("\n"))
-    out: list[str] = []
-    used: set[str] = set()
-    left: set[str] = set()
-    at = 0
-    while at < len(lines):
-        opened = FENCE.match(lines[at])
-        if not opened or opened.group(2) not in FILLED:
-            out.append(lines[at])
-            if opened:
-                at += 1
-                while at < len(lines) and not FENCE.match(lines[at]):
-                    out.append(lines[at])
-                    at += 1
-                if at < len(lines):
-                    out.append(lines[at])
-            at += 1
-            continue
-        indent, language = opened.group(1), opened.group(2)
-        end = next(
-            i for i in range(at + 1, len(lines) + 1) if i == len(lines) or FENCE.match(lines[i])
-        )
-        body = lines[at + 1 : end]
-        if language == "bash":
-            known = {**common, **bash}
-        elif language == "powershell":
-            known = common if powershell is None else powershell
-        elif language == "toml":
-            known = {name: value.replace("\\", "/") for name, value in common.items()}
-        else:
-            known = {name: value for name, value in common.items() if "\\" not in value}
-        filled, block_used, block_left = _fill(
-            body, known, language if language in LABELS else None
-        )
-        out.extend(lines[at : end + 1])
-        used |= block_used
-        left |= block_left
-        if block_used:
-            label = LABELS.get(language, OTHER)
-            out.extend(["", indent + label, "", lines[at], *filled, indent + "```"])
-        at = end + 1
-    return "\n".join(out), used, left
+    return kitmanual.powershell_values(common, settings.manual_powershell)
 
 
 OUTLINE = "Outline.md"
@@ -413,7 +280,7 @@ def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path]
         if isinstance(content, Path):
             shutil.copyfile(content, target)
         else:
-            target.write_text(content, encoding="utf-8")
+            target.write_text(content, encoding="utf-8", newline="\n")
     return report
 
 
@@ -429,7 +296,6 @@ def _filled(
     report = Report(out)
     used: set[str] = set()
     left: set[str] = set()
-    labels = {*LABELS.values(), OTHER}
     made: list[tuple[Path, Path | str]] = []
     for source, rest in sorted(listed, key=lambda item: item[1]):
         target = out / rest
@@ -443,18 +309,14 @@ def _filled(
         filled, page_used, page_left = page(text, common, bash, powershell)
         made.append((target, filled))
         report.pages += 1
-        report.filled += sum(1 for line in filled.split("\n") if line.strip() in labels) - sum(
-            1 for line in text.split("\n") if line.strip() in labels
-        )
+        report.filled += blocks(filled) - blocks(text)
         used |= page_used
         left |= page_left
     given = set(settings.manual) | set(settings.manual_bash) | set(settings.manual_powershell)
     report.unused = sorted(given - used)
-    report.powershell_left = {
-        name: f"manual.powershell.{name}"
-        for name in sorted(left & used)
-        if common.get(name, "").startswith("/") and name not in settings.manual_powershell
-    }
+    report.powershell_left = kitmanual.powershell_left(
+        common, settings.manual_powershell, left, used
+    )
     unfilled = sorted(name for name in left - used if name in FILLABLE and name not in common)
     report.several = {name: several[name] for name in unfilled if name in several}
     report.fillable = {name: FILLABLE[name][0] for name in unfilled if name not in several}
@@ -463,29 +325,5 @@ def _filled(
 
 
 def text(report: Report) -> str:
-    """Render the report for a person.
-
-    Outcomes: the count line first where the fill read a settings file; before it, a line that
-    names the folder with no settings file, where the fill used the default folder layout.
-    """
-    opening = (
-        [f"No settings file in {report.unstarted}; filled from the default folder layout"]
-        if report.unstarted
-        else []
-    )
-    pages = f"{report.pages} page{'' if report.pages == 1 else 's'}"
-    blocks = f"{report.filled} block{'' if report.filled == 1 else 's'}"
-    return "\n".join(
-        [
-            *opening,
-            f"Manual filled: {pages}, {blocks} with your values",
-            f"Values unused: {', '.join(report.unused) or 'none'}",
-            "A settings line would fill: "
-            + (", ".join(f"{n} ({line})" for n, line in report.fillable.items()) or "none"),
-            "Lines with several entries: " + (", ".join(report.several.values()) or "none"),
-            "For the PowerShell blocks: "
-            + (", ".join(f"{n} ({line})" for n, line in report.powershell_left.items()) or "none"),
-            f"The reader's: {', '.join(report.left) or 'none'}",
-            f"Folder: {report.folder}",
-        ]
-    )
+    """Render the report for a person, as kit-core's lines."""
+    return "\n".join(lines_of(report))

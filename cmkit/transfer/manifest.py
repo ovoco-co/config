@@ -4,11 +4,12 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import checksum
+from cmkit.errors import Failure
 
 COLUMNS = ["Item", "Size", "Hash before", "Hash after", "Result"]
 
 
-class NoItems(Exception):
+class NoItems(Failure):
     """The folder is missing or has no file."""
 
 

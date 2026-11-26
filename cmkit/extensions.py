@@ -2,15 +2,18 @@
 
 import re
 import sys
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from importlib import import_module
 from importlib.metadata import entry_points
 from typing import Any
 
 from cmkit import __version__
 
 GROUP = "cm.modules"
-OWN_MODULES: set[str] = set()
+KIT = "cm-kit"
+LOADER_GROUP = "cm.loaders"
 CLAUSE = re.compile(r"^\s*(>=|<=|==|>|<)\s*(\d+(?:\.\d+)*)\s*$")
 
 Handler = Callable[[Any], tuple[int, str]]
@@ -19,18 +22,22 @@ Check = Callable[[dict[str, Any]], list[str]]
 
 @dataclass(frozen=True)
 class Module:
-    """One installed package's module: its name, help line, package, and the object it named."""
+    """A package's module: its name, help, package, the object it named, layer, and whether own."""
 
     name: str
     help: str
     package: str
     version: str
     found: Any
+    layer: int | None = None
+    own: bool = False
 
 
 LOADED: list[Module] = []
+KIT_MODULES: list[Module] = []
 SECTIONS: dict[str, tuple[tuple[str, ...], Check]] = {}
 APP_SECTIONS: dict[str, tuple[tuple[str, ...], Check]] = {}
+LOADERS: dict[str, str] = {}
 
 
 def numbers(version: str) -> tuple[int, ...]:
@@ -73,19 +80,49 @@ def say(text: str) -> None:
     print(text, file=sys.stderr)
 
 
-def load() -> list[Module]:
-    """Find each installed package's module and section, and keep those cm can use.
+def function(named: str) -> Callable[..., Any]:
+    """Import and return the function named as "package.module:function"."""
+    module, _, name = named.partition(":")
+    found: Callable[..., Any] = getattr(import_module(module), name)
+    return found
 
-    Outcomes: a module whose package loads, whose range holds for this cm-kit, and whose name is
-    not cm-kit's own, is kept with its sections; each other is named on the error stream and
-    left out.
+
+def handler(given: Handler | str) -> Handler:
+    """Return the verb's handler; one named as "package.module:function" is imported to run."""
+    if not isinstance(given, str):
+        return given
+
+    def run(args: Any) -> tuple[int, str]:
+        result: tuple[int, str] = function(given)(args)
+        return result
+
+    return run
+
+
+def load(only: str | None = None) -> list[Module]:
+    """Find each module and section, keep cm-kit's own and those of other packages cm can use.
+
+    Outcomes: cm-kit's own modules are kept in KIT_MODULES. Another package's module whose
+    package loads, whose range holds for this cm-kit, and whose name is neither cm-kit's own nor
+    another package's, is kept in LOADED and returned; each other is named on the error stream and
+    left out. Each kept module's sections are read, and the record loaders of the cm.loaders group.
+    With only naming one of cm-kit's modules, cm-kit's other modules are not imported.
     """
     LOADED.clear()
+    KIT_MODULES.clear()
+    LOADERS.clear()
     SECTIONS.clear()
     APP_SECTIONS.clear()
-    for entry in entry_points(group=GROUP):
+    installed = entry_points()
+    LOADERS.update({entry.name: entry.value for entry in installed.select(group=LOADER_GROUP)})
+    entries = list(installed.select(group=GROUP))
+    owned = {e.name for e in entries if e.dist is not None and e.dist.name == KIT}
+    usable: list[Module] = []
+    for entry in entries:
         package = entry.dist.name if entry.dist else entry.name
         version = entry.dist.version if entry.dist else ""
+        if package == KIT and only in owned and entry.name != only:
+            continue
         try:
             found = entry.load()
             name, help_line, versions = found.NAME, found.HELP, found.CM_KIT
@@ -98,12 +135,26 @@ def load() -> list[Module]:
                 f"{__version__}, so cm leaves out its module"
             )
             continue
-        if name in OWN_MODULES:
-            say(f"{package} names its module {name}, which is cm-kit's own; cm leaves it out")
+        layer = getattr(found, "LAYER", None)
+        usable.append(
+            Module(str(name), str(help_line), package, version, found, layer, package == KIT)
+        )
+    for module in [m for m in usable if not m.own and m.name in owned]:
+        say(
+            f"{module.package} names its module {module.name}, which is cm-kit's own;"
+            " cm leaves it out"
+        )
+        usable.remove(module)
+    named = Counter(module.name for module in usable)
+    for name in sorted(n for n, count in named.items() if count > 1):
+        packages = " and ".join(sorted(m.package for m in usable if m.name == name))
+        say(f"{packages} each name their module {name}; cm leaves them out")
+    for module in usable:
+        if named[module.name] > 1:
             continue
-        LOADED.append(Module(str(name), str(help_line), package, version, found))
-        for section, (lines, check) in getattr(found, "SECTIONS", {}).items():
+        (KIT_MODULES if module.own else LOADED).append(module)
+        for section, (lines, check) in getattr(module.found, "SECTIONS", {}).items():
             SECTIONS[section] = (tuple(lines), check)
-        for section, (lines, check) in getattr(found, "APP_SECTIONS", {}).items():
+        for section, (lines, check) in getattr(module.found, "APP_SECTIONS", {}).items():
             APP_SECTIONS[section] = (tuple(lines), check)
     return LOADED

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.record import store
+from cmkit.store import store
 from tests.integration.test_warehouse import build, create, drop, run, select, workspace
 
 pytestmark = pytest.mark.integration

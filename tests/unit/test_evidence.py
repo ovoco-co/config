@@ -5,8 +5,8 @@ from typing import Any
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.pipeline import atc, evidence
-from cmkit.record import store
+from cmkit.atc import atc, evidence
+from cmkit.store import store
 from tests.unit import atc_store
 from tests.unit.atc_store import ATC_SECTION, BUNDLE, FILES, TAGGED, run_folder, store_run
 from tests.unit.status_store import WORKSPACE, loaded

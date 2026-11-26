@@ -6,25 +6,25 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.governance import findings
-from cmkit.record import store
+from cmkit.change.paths import under
+from cmkit.errors import Failure
 from cmkit.release import history
-from cmkit.status.metrics import under
+from cmkit.store import store
 
 CONFIRMED = "baseline confirmed"
 CLOSED = frozenset({"Completed", "Removed"})
 DR = "DR"
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The command cannot go on; the message says why."""
 
 
-class NoArea(Exception):
+class NoArea(Failure):
     """The project has no area of the path given."""
 
 
-class NoDeclaration(Exception):
+class NoDeclaration(Failure):
     """The release has no declaration to make again."""
 
 
@@ -39,7 +39,8 @@ class Confirmation:
     commit: str = ""
 
 
-def _tag_commit(db: Any, tag: str) -> str:
+def tag_commit(db: Any, tag: str) -> str:
+    """Return the commit the tag names in the store; NoTag when the store has no such tag."""
     found = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
     if not found:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
@@ -54,7 +55,7 @@ def confirmation(folder: Path, tag: str) -> Confirmation:
     """
     store.create(folder)
     with store.connect(folder) as db:
-        now = _tag_commit(db, tag)
+        now = tag_commit(db, tag)
         found = db.execute(
             "SELECT decided_by, text, decided_at, commit_id FROM release_decision"
             " WHERE tag = ? AND kind = ?",
@@ -65,41 +66,6 @@ def confirmation(folder: Path, tag: str) -> Confirmation:
     by, reason, at, commit = (str(v or "") for v in found)
     state = "confirmed" if commit == now else "withdrawn"
     return Confirmation(state, by, reason, at, commit)
-
-
-def confirm(
-    settings: settings_module.Settings,
-    folder: Path,
-    tag: str,
-    by: str,
-    reason: str,
-    at: str,
-    dry_run: bool,
-) -> str:
-    """Record the baseline's confirmation with the commit the tag names, and return the commit.
-
-    Outcomes: Refused, recording nothing, while the release's findings say it may not ship.
-    """
-    store.create(folder)
-    report = findings.rows(settings, folder, tag, None)
-    if not report.may_ship:
-        stopping = [r for r in report.rows if r["Disposition"] in findings.STOPPING]
-        named = ", ".join(str(r["Commit"]) for r in stopping)
-        raise Refused(
-            f"{tag} may not ship: {len(stopping)} findings open or overdue ({named});"
-            " settle them as cm governance findings shows, then confirm"
-        )
-    with store.connect(folder) as db:
-        store.require_later_keys(db)
-        commit = _tag_commit(db, tag)
-        if not dry_run:
-            db.execute(
-                "INSERT OR REPLACE INTO release_decision"
-                " (tag, kind, decided_by, text, decided_at, commit_id) VALUES (?,?,?,?,?,?)",
-                (tag, CONFIRMED, by, reason, at, commit),
-            )
-            db.commit()
-    return commit
 
 
 def require_confirmed(folder: Path, tag: str) -> None:
@@ -270,7 +236,7 @@ def declaration(folder: Path, tag: str) -> Declaration | None:
     """
     store.create(folder)
     with store.connect(folder) as db:
-        _tag_commit(db, tag)
+        tag_commit(db, tag)
         head = db.execute(
             "SELECT declared_on, source, recorded_at, number, area FROM problem_declaration"
             " WHERE tag = ? AND withdrawn_at IS NULL",

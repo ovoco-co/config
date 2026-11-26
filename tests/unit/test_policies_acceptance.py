@@ -293,7 +293,7 @@ def test_the_evidence_lists_the_policy_added(
 def test_the_gate_step_reads_present_and_the_store_keeps_the_reading(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     FakeClient.prepare = reviewers_as_stated
     code, out = run(tmp_path, POLICIES, capsys)

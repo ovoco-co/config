@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from kitcore.messages import message_of
+
 
 def folder(path: Path) -> Path:
     """Create the output folder on first use and return it."""
@@ -49,12 +51,17 @@ def ready(out: Path, dry_run: bool) -> None:
 def keep(out: Path, loader: str, time: str, body: str) -> str:
     """Write a load's report file; return a line that says so where it could not be written."""
     try:
-        report_path(out, loader, time).write_text(body)
+        report_path(out, loader, time).write_text(body, encoding="utf-8", newline="\n")
     except OSError as error:
-        return f"The load is done, but its report file could not be written: {error}"
+        return f"The load is done, but its report file could not be written: {message_of(error)}"
     return ""
 
 
 def with_note(text: str, note: str) -> str:
     """Return the text with the note on a line after it, where there is one."""
     return f"{text}\n{note}" if note else text
+
+
+def file_safe(text: str) -> str:
+    """Return the text as it appears in a file name, with each other character a hyphen."""
+    return "".join(c if c.isalnum() or c in "._-" else "-" for c in text)

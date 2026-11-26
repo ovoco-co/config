@@ -154,14 +154,14 @@ The hotfix read `not merged back`, and the audit failed.
 ```text
 Release Release-Data-Viewer-2.0.1-FR-B2 in Data-Viewer since Release-Data-Viewer-2.0.1-FR-B1, as of 2026-11-12T04:33:09Z
 Commit    Author  Date                  Pull request  Change  Type     Title                                     State     Approved by  Status
-614e15a8  Artist  2026-11-12T04:32:48Z  1346          3371    Feature  The viewer shows a wrong hour for a p...  Approved  ProjectLead  not merged back
+614e15a8  cm-lead 2026-11-12T04:32:48Z  1346          3371    Feature  The viewer shows a wrong hour for a p...  Approved  ProjectLead  not merged back
 Result: fail; commits 1, flagged 1, off branch 0
 ```
 
 Pull request 1347 merged `release/2.0` back into the integration branch, linked to the same Feature. Its build passed, the project lead approved it for both reviewer groups, and it was completed as a plain merge. After the next code load, the same audit passed.
 
 ```text
-614e15a8  Artist  2026-11-12T04:32:48Z  1346          3371    Feature  The viewer shows a wrong hour for a p...  Approved  ProjectLead  authorized
+614e15a8  cm-lead 2026-11-12T04:32:48Z  1346          3371    Feature  The viewer shows a wrong hour for a p...  Approved  ProjectLead  authorized
 Result: pass; commits 1, flagged 0, off branch 0
 ```
 

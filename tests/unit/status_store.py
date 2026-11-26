@@ -4,7 +4,9 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.record import load_code, load_tags, load_work_items, store
+from cmkit.record import load_code, load_work_items
+from cmkit.release import load_tags
+from cmkit.store import store
 from tests.fakes import FakeReader
 
 # Two commits on line-a, the integration branch of the other code repository History.
@@ -44,7 +46,7 @@ def loaded(
     """Create a store in the folder and load the fixtures, with the votes and repositories given,
     with each other code repository's answers keyed by its name.
     """
-    (folder / "settings.toml").write_text(workspace)
+    (folder / "settings.toml").write_text(workspace, encoding="utf-8")
     store.create(folder)
     settings = settings_module.load(folder)
     reader = FakeReader()

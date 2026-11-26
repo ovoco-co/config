@@ -6,10 +6,11 @@ from typing import Any
 import pytds
 import pytds.login
 import pytest
+from kitcore import sqlserver as database
 
 from cmkit import settings
 from cmkit.errors import Failure
-from cmkit.warehouse import command, database
+from cmkit.warehouse import command
 
 BASE = '[workspace]\nname = "Demo"\nnetwork = "office"\n'
 WAREHOUSE = '[warehouse]\nserver = "db.example.com"\ncm_database = "CM"\nuser = "loader"\n'

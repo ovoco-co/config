@@ -9,7 +9,7 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.install.expected import now, skips
-from cmkit.record import store
+from cmkit.store import store
 
 LOADER = "installs"
 REQUIRED = ["Site", "System", "Release", "Updates", "Media", "Date", "Installed By"]

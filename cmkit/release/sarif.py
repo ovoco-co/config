@@ -5,13 +5,14 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import sheet
+from cmkit.errors import Failure
 
 LEVELS = ("error", "warning", "note", "none")
 SHOWN = LEVELS[:3]
 OPEN = ("underReview", "rejected")
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The file cannot be counted; the message says why."""
 
 

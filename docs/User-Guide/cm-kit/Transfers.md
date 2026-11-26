@@ -473,9 +473,9 @@ A second transfer, `north-2`, moved release `Release-8.1.0-ER-B10` of the librar
 ```text
 $ sha256sum output/transfers/transfer-north-2.json
 e0d940ba59216ee190382c8c3049f3e3df723219042db6c9d4d66bba4feef4f8  output/transfers/transfer-north-2.json
-$ echo "e0d940ba59216ee190382c8c3049f3e3df723219042db6c9d4d66bba4feef4f8  /mnt/c/cm/transfer/bravo/north-2/transfer-north-2.json" | sha256sum -c
-/mnt/c/cm/transfer/bravo/north-2/transfer-north-2.json: OK
-$ cm transfer receive /mnt/c/cm/transfer/bravo/north-2/transfer-north-2.json /mnt/c/cm/transfer/bravo/north-2 --received-by "Receiver Four"
+$ echo "e0d940ba59216ee190382c8c3049f3e3df723219042db6c9d4d66bba4feef4f8  <arrival-folder>/transfer-north-2.json" | sha256sum -c
+<arrival-folder>/transfer-north-2.json: OK
+$ cm transfer receive <arrival-folder>/transfer-north-2.json <arrival-folder> --received-by "Receiver Four"
 Transfer north-2 received
 Item              Size  Hash before       Hash after        Result
 build/README.md   3820  66b94763cc31...   81dff5f33981...   altered

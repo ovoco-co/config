@@ -9,15 +9,16 @@ from typing import Any
 from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.change import listing
+from cmkit.errors import Failure
 from cmkit.governance import acceptance, close
-from cmkit.record import store
+from cmkit.store import store
 
 FILE = "decisions.json"
 TEXTS = ("commit", "by", "reason", "at")
 IN_A_BUILD = "cm-decisions.json"
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The commit or the file cannot be used; the message says why."""
 
 
@@ -299,7 +300,7 @@ def export(
     }
     path = target or output.folder(settings.output_folder) / "decisions" / repository / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(body, indent=2))
+    path.write_text(json.dumps(body, indent=2), encoding="utf-8", newline="\n")
     return path
 
 
@@ -360,7 +361,7 @@ def take(settings: settings_module.Settings, folder: Path, read: Reader) -> str:
     if text is None:
         path.unlink(missing_ok=True)
         return f"{branch} of {settings.repository} has no {IN_A_BUILD}"
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     return f"Took {IN_A_BUILD} from {branch} of {settings.repository}"
 
 

@@ -130,5 +130,5 @@ def write(
         return Written(path, "unchanged")
     if not dry_run:
         path.parent.mkdir(exist_ok=True)
-        path.write_text(made.text(), encoding="utf-8")
+        path.write_text(made.text(), encoding="utf-8", newline="\n")
     return Written(path, "written")

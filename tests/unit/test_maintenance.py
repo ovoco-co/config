@@ -2,8 +2,9 @@ from dataclasses import replace
 from pathlib import Path
 
 from cmkit import settings as settings_module
-from cmkit.record import load_code, load_work_items, store
+from cmkit.record import load_code, load_work_items
 from cmkit.release import audit
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import WORKSPACE
 

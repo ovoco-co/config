@@ -6,8 +6,8 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing, rule, show
-from cmkit.record import store
 from cmkit.release import history
+from cmkit.store import store
 
 LOADS = ("tags", "work-items", "code")
 COLUMNS = [

@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.record import store
-from cmkit.status import design, moment
+from cmkit.api import moment
+from cmkit.status import design
+from cmkit.store import store
 
 FIELD = "Custom.DesignDocument"
 WORKSPACE = (

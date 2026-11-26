@@ -3,7 +3,8 @@
 from datetime import datetime
 from typing import Any
 
-from cmkit.warehouse import database
+from kitcore import sqlserver as database
+
 from cmkit.warehouse.facts import Changes as FactChanges
 from cmkit.warehouse.history import UNKNOWN, Changes, Row, Version
 from cmkit.warehouse.plan import Dimension

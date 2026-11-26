@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Any
 
-from cmkit.record import store
+from cmkit.store import store
 
 COLUMNS = [
     "Document",

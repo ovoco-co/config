@@ -2,12 +2,13 @@
 
 from typing import Any
 
-from cmkit.status import moment
+from cmkit.api import moment
+from cmkit.errors import Failure
 
 Reach = dict[str, set[str]]
 
 
-class NoTag(Exception):
+class NoTag(Failure):
     """The tag is not in the store."""
 
 

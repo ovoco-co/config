@@ -2,10 +2,12 @@
 
 from typing import Any
 
+from kitcore.errors import Failure
+
 FIRST = 1
 
 
-class FormatFault(Exception):
+class FormatFault(Failure):
     """A file's format line cannot be read; the message names the file and the fault."""
 
 

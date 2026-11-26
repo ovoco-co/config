@@ -7,13 +7,15 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
+from kitcore import sqlserver as database
+
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit.api import csvfile
+from cmkit.change.review import REVIEWED
 from cmkit.errors import Failure
-from cmkit.status import csvfile
 from cmkit.status.metrics import Scope, own, percentile, scope_of, shown_time
-from cmkit.status.reviews import REVIEWED
-from cmkit.warehouse import database, load
+from cmkit.warehouse import load
 
 Iteration = tuple[str, date | None, date | None]
 # A measure's row: repository, build, attempt, kind, part, measure, value.

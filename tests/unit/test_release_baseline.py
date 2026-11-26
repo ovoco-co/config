@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.governance import approvals, findings
-from cmkit.record import store
+from cmkit.governance import approvals, commands, confirmation, findings
 from cmkit.release import baseline, shipping
+from cmkit.store import store
 from tests.unit.status_store import ER, FR, loaded, set_moment
 
 
@@ -29,11 +29,13 @@ def test_a_release_that_may_not_ship_is_not_confirmed_and_one_that_may_is(
     ready: settings_module.Settings, tmp_path: Path
 ) -> None:
     with pytest.raises(baseline.Refused, match="may not ship: 5 findings open or overdue"):
-        baseline.confirm(ready, tmp_path, FR, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
+        confirmation.confirm(
+            ready, tmp_path, FR, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False
+        )
     assert states(shipping.status(ready, tmp_path, FR))["Baseline"] == "not confirmed"
-    baseline.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", True)
+    confirmation.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", True)
     assert baseline.confirmation(tmp_path, ER).state == "not confirmed"
-    commit = baseline.confirm(
+    commit = confirmation.confirm(
         ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False
     )
     found = baseline.confirmation(tmp_path, ER)
@@ -54,7 +56,7 @@ def test_a_release_that_may_not_ship_is_not_confirmed_and_one_that_may_is(
 def test_a_confirmation_reads_withdrawn_once_the_tag_names_another_commit(
     ready: settings_module.Settings, tmp_path: Path
 ) -> None:
-    baseline.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
+    confirmation.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
     with store.connect(tmp_path) as db:
         db.execute("UPDATE tag SET commit_id = ? WHERE name = ?", ("f" * 40, ER))
         db.commit()
@@ -69,7 +71,7 @@ def test_a_release_not_confirmed_stops_its_status_and_its_promotion(
     assert shipping.blocked(shipping.status(ready, tmp_path, ER))
     with pytest.raises(baseline.Refused, match=f"The baseline of {ER} is not confirmed"):
         baseline.require_confirmed(tmp_path, ER)
-    baseline.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
+    confirmation.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
     baseline.require_confirmed(tmp_path, ER)
     assert not shipping.blocked(shipping.status(ready, tmp_path, ER))
 
@@ -77,7 +79,7 @@ def test_a_release_not_confirmed_stops_its_status_and_its_promotion(
 def test_the_approvals_list_each_confirmation(
     ready: settings_module.Settings, tmp_path: Path
 ) -> None:
-    baseline.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
+    confirmation.confirm(ready, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
     rows = approvals.rows(ready, tmp_path, "baseline confirmed")
     assert rows == [
         {
@@ -87,7 +89,7 @@ def test_the_approvals_list_each_confirmation(
             "Approved at": "2026-10-12T09:00:00Z",
         }
     ]
-    assert "baseline confirmed" in approvals.KINDS
+    assert "baseline confirmed" in commands.APPROVAL_KINDS
     assert findings.rows(ready, tmp_path, ER, None).may_ship
 
 
@@ -192,7 +194,7 @@ def stocked(tmp_path: Path) -> settings_module.Settings:
 def test_a_confirmed_release_declares_its_open_problems_once_and_reads_each_state_now(
     stocked: settings_module.Settings, tmp_path: Path
 ) -> None:
-    baseline.confirm(stocked, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
+    confirmation.confirm(stocked, tmp_path, ER, "Jem", "Audit clean", "2026-10-12T09:00:00Z", False)
     dry = baseline.declare(stocked, tmp_path, ER, "2026-10-12T10:00:00Z", True)
     assert dry.recorded and baseline.declaration(tmp_path, ER) is None
     made = baseline.declare(stocked, tmp_path, ER, "2026-10-12T10:00:00Z", False)
@@ -273,7 +275,7 @@ def test_a_store_made_before_the_confirmation_gains_its_column_and_tables(
         db.execute("ALTER TABLE release_decision DROP COLUMN commit_id")
     assert baseline.confirmation(tmp_path, ER).state == "not confirmed"
     assert baseline.declaration(tmp_path, ER) is None
-    baseline.confirm(stocked, tmp_path, ER, "Jem", "Clean", "2026-10-12T09:00:00Z", False)
+    confirmation.confirm(stocked, tmp_path, ER, "Jem", "Clean", "2026-10-12T09:00:00Z", False)
     assert baseline.declare(stocked, tmp_path, ER, "2026-10-12T10:00:00Z", False).recorded
 
 

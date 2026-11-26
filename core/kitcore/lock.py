@@ -7,8 +7,10 @@ from pathlib import Path
 from types import TracebackType
 from typing import IO
 
+from kitcore.errors import Failure
 
-class LockTimeout(Exception):
+
+class LockTimeout(Failure):
     """Another run kept the lock for longer than the wait; the message names the file."""
 
 

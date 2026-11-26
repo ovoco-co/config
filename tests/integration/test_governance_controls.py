@@ -13,7 +13,7 @@ from cmkit.ado import Client
 from cmkit.change import listing
 from cmkit.governance import acceptance, close, findings, settle
 from cmkit.pipeline import gate
-from cmkit.record import store
+from cmkit.store import store
 
 pytestmark = pytest.mark.integration
 

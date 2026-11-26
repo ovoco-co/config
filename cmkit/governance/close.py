@@ -9,7 +9,7 @@ from typing import Any, Protocol
 from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.governance import acceptance, findings, settle
-from cmkit.record import store
+from cmkit.store import store
 
 COLUMNS = (
     "branch",

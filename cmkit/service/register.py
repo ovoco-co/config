@@ -8,9 +8,8 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.record import store
-from cmkit.status import moment
-from cmkit.status.changes import Report
+from cmkit.api import Report, moment
+from cmkit.store import store
 
 LOADER = "services"
 SHEET = ["Service", "Owner", "Host", "Version", "Support End", "Depends On", "Criticality"]

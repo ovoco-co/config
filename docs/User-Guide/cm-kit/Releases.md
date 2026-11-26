@@ -1354,7 +1354,7 @@ Result: pass; commits 10, flagged 0, off branch 0
 ```text
 (no rows)
 The release may ship
-Baseline of Release-Route-Planner-2.4.0-ER-B1 confirmed, by Artist, at commit e53e2ee9
+Baseline of Release-Route-Planner-2.4.0-ER-B1 confirmed, by cm-lead, at commit e53e2ee9
 ```
 
 The lead closed the release on the chief engineer's decision. The kit recorded the close on `Route-Planner-Dev`, the branch of the tag's repository.
@@ -1377,7 +1377,7 @@ Two tags of the repository `Data-Viewer` were then made on the server's pages. `
 
 ```text
 Tag                              Type         Commit    Tagged by  Tagged at                  Commits  Previous
-Release-Data-Viewer-2.1.0-ER-B2  Engineering  f81dac1f  Artist     2026-11-13T00:24:48 local  44       Release-Data-Viewer-2.0.1-FR-B2
+Release-Data-Viewer-2.1.0-ER-B2  Engineering  f81dac1f  cm-lead    2026-11-13T00:24:48 local  44       Release-Data-Viewer-2.0.1-FR-B2
 ```
 
 The project lead's account, which lacks `Create tag` on the repository, opened the same Tags page. The page had no New tag button.
@@ -1386,7 +1386,7 @@ A third tag, `Release-Data-Viewer-2.1.0-ER-B3`, was made with New tag on an olde
 
 ```text
 Tag                              Type         Commit    Tagged by  Tagged at                  Commits  Previous
-Release-Data-Viewer-2.1.0-ER-B3  Engineering  52abaa9d  Artist     2026-11-13T14:16:21 local  47       Release-Data-Viewer-2.1.0-ER-B2
+Release-Data-Viewer-2.1.0-ER-B3  Engineering  52abaa9d  cm-lead    2026-11-13T14:16:21 local  47       Release-Data-Viewer-2.1.0-ER-B2
 ```
 
 ![The Create a tag form filled in, with the tag's name, the commit 52abaa9d in Based on, and a description](../../../src/setup/examples/screenshots/create-a-tag-form-filled-from-a-commit.png)
@@ -1401,7 +1401,7 @@ Moved tags: none
 Absent from the server: none
 
 Tag                              Type         Commit    Tagged by  Tagged at                  Commits  Previous
-Release-Data-Viewer-2.1.0-ER-B4  Engineering  0f29415e  Artist     2026-11-14T20:58:51 local  52       Release-Data-Viewer-2.1.0-ER-B3
+Release-Data-Viewer-2.1.0-ER-B4  Engineering  0f29415e  cm-lead    2026-11-14T20:58:51 local  52       Release-Data-Viewer-2.1.0-ER-B3
 ```
 
 The tag was made at 20:58 UTC, so `Tagged at` showed the time in UTC, followed by `local`.

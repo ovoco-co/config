@@ -1,15 +1,15 @@
 """The change status report and the approved changes report."""
 
-from collections.abc import Sequence
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.api import moment
 from cmkit.change import listing, rule
-from cmkit.record import store
-from cmkit.status import moment
+from cmkit.change import paths as item_paths
+from cmkit.report import Report
+from cmkit.store import store
 
 LOAD = "work-items"
 COLUMNS = [
@@ -35,20 +35,6 @@ APPROVED_COLUMNS = [
     "Approved at",
     "Days",
 ]
-
-
-class UnknownIteration(Exception):
-    """No work item is in the iteration path given."""
-
-
-@dataclass
-class Report:
-    """A report's rows with the moment they describe and the load that set it."""
-
-    as_of: str
-    load: str
-    rows: list[dict[str, Any]] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)
 
 
 def _counts(db: Any, items: rule.Items, settings: settings_module.Settings) -> tuple[Any, Any]:
@@ -137,45 +123,11 @@ def approved(
     standing = [r for r in full.rows if r["Approved at"]]
     if iteration is not None:
         with store.connect(folder) as db:
-            paths = iterations(db)
-        known(paths, iteration)
-        standing = [r for r in standing if under(paths.get(int(r["Change"])), iteration)]
+            paths = item_paths.iterations(db)
+        item_paths.known(paths, iteration)
+        standing = [r for r in standing if item_paths.under(paths.get(int(r["Change"])), iteration)]
     ordered = sorted(standing, key=lambda r: (str(r["Approved at"]), int(r["Change"])))
     return Report(full.as_of, full.load, [{c: r[c] for c in APPROVED_COLUMNS} for r in ordered])
-
-
-def under(path: str | None, iteration: str) -> bool:
-    """Return whether an iteration path is the iteration or one below it, ignoring capitals.
-
-    Outcomes: the same path, or one that goes on from it after a backslash, is under it; a path
-    that only starts with the same letters, or no path, is not.
-    """
-    if not path:
-        return False
-    have, wanted = path.casefold(), iteration.casefold().rstrip("\\")
-    return have == wanted or have.startswith(wanted + "\\")
-
-
-def iterations(db: Any) -> dict[int, str | None]:
-    """Return each work item's iteration path as of its latest revision."""
-    return {
-        int(item_id): path
-        for item_id, path in db.execute(
-            "SELECT w.id, w.iteration_path FROM work_item w"
-            " WHERE w.rev = (SELECT MAX(rev) FROM work_item WHERE id = w.id)"
-        )
-    }
-
-
-def areas(db: Any) -> dict[int, str | None]:
-    """Return each work item's area path as of its latest revision."""
-    return {
-        int(item_id): path
-        for item_id, path in db.execute(
-            "SELECT w.id, w.area_path FROM work_item w"
-            " WHERE w.rev = (SELECT MAX(rev) FROM work_item WHERE id = w.id)"
-        )
-    }
 
 
 def planned(settings: settings_module.Settings, folder: Path, iteration: str) -> Report:
@@ -189,8 +141,8 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
         items, titles, _ = listing.facts(db)
-        paths = iterations(db)
-        known(paths, iteration)
+        paths = item_paths.iterations(db)
+        item_paths.known(paths, iteration)
         numbers = {
             int(feature): number
             for number, feature in db.execute(
@@ -198,7 +150,7 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
             )
         }
     report = Report(as_of, LOAD)
-    for change in planned_changes(items, paths, iteration, settings.change_types):
+    for change in item_paths.planned_changes(items, paths, iteration, settings.change_types):
         kind, _, state = items[change]
         report.rows.append(
             {
@@ -211,23 +163,3 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
             }
         )
     return report
-
-
-def planned_changes(
-    items: rule.Items, paths: dict[int, str | None], iteration: str, kinds: Sequence[str]
-) -> list[int]:
-    """Return the ids of the changes planned for the iteration, in id order."""
-    return [
-        change
-        for change in sorted(items)
-        if rule.walk(change, items, kinds) == change and under(paths.get(change), iteration)
-    ]
-
-
-def known(paths: dict[int, str | None], iteration: str) -> None:
-    """Raise UnknownIteration where no work item's iteration path is under the iteration."""
-    if not any(under(path, iteration) for path in paths.values()):
-        raise UnknownIteration(
-            f"No work item is in the iteration {iteration}; give the path as the server shows"
-            " it, the project's name then each level after a backslash"
-        )

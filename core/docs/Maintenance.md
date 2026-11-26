@@ -16,3 +16,4 @@ This part keeps the system running after its setup. The configuration management
 | [Server Setting Changes](Maintenance/Server-Setting-Changes.md) | A setting of the server project changed after its setup, and checked with the kit |
 | [People Sync](Maintenance/People-Sync.md) | The accounts in the project's groups read, and the groups and the CMDB brought in line |
 | [Monitoring](Maintenance/Monitoring.md) | The signs a person watches to know the system is healthy |
+| [Gate Runs](Maintenance/Gate-Runs.md) | A kit's gate run on a clone, before a change merges |

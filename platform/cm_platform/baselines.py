@@ -7,10 +7,11 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from kitcore import sqlserver as database
+
 from cmkit import settings
-from cmkit.cli import joined_settings
+from cmkit.api import joined_settings
 from cmkit.errors import Failure
-from cmkit.warehouse import database
 
 Record = dict[str, Any]
 

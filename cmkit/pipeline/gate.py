@@ -12,17 +12,18 @@ from typing import Any, Protocol
 from cmkit import branching, output, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
-from cmkit.change import listing
+from cmkit.change import flags, listing
 from cmkit.errors import Failure
-from cmkit.governance import acceptance, close, measures, policy, settle
-from cmkit.record import load_code, load_work_items, store
+from cmkit.governance import acceptance, close, policy, settle
+from cmkit.record import load_code, load_work_items
+from cmkit.store import store
 
 __all__ = ["Client", "NotOnBranch", "Reader", "Result", "command", "run"]
 
 VARIABLE = "BUILD_SOURCEVERSION"
 
 
-class NotOnBranch(Exception):
+class NotOnBranch(Failure):
     """The commit is on no branch of the repository that the gate covers, in the store."""
 
 
@@ -152,7 +153,7 @@ def run(
     beside = listing.beside(settings, folder, [row, *flagged])
     ran_at = _now()
     with store.connect(folder) as db:
-        measures.note(db, listing.line_of(settings), own_rows, ran_at)
+        flags.note(db, listing.line_of(settings), own_rows, ran_at)
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
@@ -204,7 +205,9 @@ def run(
                     "exit": code,
                 },
                 indent=2,
-            )
+            ),
+            encoding="utf-8",
+            newline="\n",
         )
         db.execute(
             "UPDATE gate_run SET evidence = ? WHERE id = ?",

@@ -4,7 +4,6 @@ import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -12,21 +11,23 @@ from cmkit import settings as settings_module
 from cmkit import table
 from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.api import moment
+from cmkit.api import now as now
 from cmkit.change import listing
 from cmkit.errors import Failure
 from cmkit.governance import (
     acceptance,
     approvals,
     close,
+    confirmation,
     control,
     findings,
     measures,
     policy,
     settle,
 )
-from cmkit.record import store
-from cmkit.release import audit, history
-from cmkit.status import moment
+from cmkit.release import audit, baseline, history
+from cmkit.store import store
 
 DRY = "Dry run: nothing written"
 FAULTS = (
@@ -43,11 +44,6 @@ FAULTS = (
 )
 
 
-def now() -> str:
-    """Return the time now, in UTC, to the second."""
-    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]) -> Built:
     try:
         if workspace_module.store(settings.folder).is_file():
@@ -55,6 +51,23 @@ def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]
         return build()
     except FAULTS as error:
         raise Failure(str(error)) from error
+
+
+def confirms(
+    settings: settings_module.Settings, tag: str, by: str, reason: str, dry_run: bool
+) -> tuple[int, str]:
+    """Record the baseline's confirmation; exit 1, recording nothing, while it may not ship."""
+    try:
+        commit = _guard(
+            settings,
+            lambda: confirmation.confirm(
+                settings, settings.folder, tag, by, reason, now(), dry_run
+            ),
+        )
+    except baseline.Refused as error:
+        return 1, str(error)
+    line = f"Baseline of {tag} {'to confirm' if dry_run else 'confirmed'}, by {by}, at commit"
+    return 0, "\n".join([f"{line} {commit[:8]}", *([DRY] if dry_run else [])])
 
 
 def assigns(

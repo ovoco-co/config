@@ -13,6 +13,7 @@ Each section of this page needs these. A section that needs more says so at its 
 - The settings file's `policies` section, and each repository's `build` line, which names its pull request pipeline. See [Server Project](Server-Project.md).
 - The permissions `Edit build pipeline` and `Queue builds` on the pipelines, `Edit policies`, `Contribute`, `Create branch`, and `Contribute to pull requests` on the repository, and the Administrator role on the agent pool. [Server Requirements](../Reference/Server-Requirements.md) lists them under Permissions.
 - A second person who can approve your pull requests, since the server counts no author's vote on their own.
+- A product owner who approves each Feature from an account other than the one that made it.
 
 ## Each Repository
 
@@ -35,11 +36,28 @@ Do this on Bravo.
 
 A Feature is a work item, a record on the server's Boards page that describes one change the team plans to make. The kit counts a commit into a repository as approved only where it traces to a Feature the product owner approved. A setup change, such as a pipeline file, is a change to the repository too, so it needs a Feature of its own. A branch keeps your change apart from the team's work until a pull request brings it in, and naming the branch by the Feature's id tells the pipeline which Feature the change is for.
 
-In a browser, open the project on the server, select Boards, then Work items. Select New Work Item, then Feature, and a blank Feature opens. In the Title box, type what the change is, such as `Run the kit in the pull request build`. In the Description box, type what the change adds, such as `Adds cm-pipeline.yml and cm-repository.toml at the top of <repository>, so the kit checks each pull request.`, with your repository's name. Leave `cm-repository.toml` out where the repository has one already. The product owner reads this description to decide whether to approve the change.
+Make the Feature in a browser.
 
-Select Save. The server gives the Feature a number, shown beside its title. That number is the Feature's id, written `<id>` on this page.
+- Open the project on the server, `<collection>/<project>`.
+- In the left bar, select Boards, then Work items.
+- Select New Work Item at the top of the list, then Feature. A blank Feature opens with the State `New`.
+- In the Title box, type what the change is, such as `Run the kit in the pull request build`.
+- In the Description box, type what the change adds, such as `Adds cm-pipeline.yml and cm-repository.toml at the top of <repository>, so the kit checks each pull request.`, with your repository's name. Leave `cm-repository.toml` out where the repository has one already. The product owner reads this description to decide.
+- Leave Area and Iteration as the project's.
+- Select Save at the top right. The page shows the Feature's number beside its title.
 
-Send the product owner the id and ask them to approve it. To approve, the product owner opens the Feature, changes its State box to the approved state, and selects Save. The product owner's account needs to be in the project's Contributors group to open the Feature. You can go on before the approval. Until then the kit reads the change as `unapproved`.
+That number is the Feature's id, written `<id>` on this page. Send the product owner the id and ask them to approve it. You can go on before the approval. Until then the kit reads the change as `unapproved`.
+
+### Feature Approval
+
+The product owner approves the Feature, from an account other than the one that made it. The account needs to be in the project's Contributors group to open the Feature.
+
+- Open Boards, then Work items. Type the id in the Search box at the top, and press Enter.
+- Read the Description.
+- In the State box at the top left, choose the approved state, such as `Approved`.
+- Select Save. The History tab, the clock beside Details, shows `changed State from New to Approved` with the product owner's name.
+
+### Feature's Branch
 
 Make a branch named by the id from the integration branch, in the clone's folder. Where Git cannot sign in with your Windows account, first make `$pair`, then write `git -c http.extraHeader="Authorization: Basic $pair" fetch origin` in place of `git fetch origin`. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
@@ -200,6 +218,22 @@ cm pipeline create --repository <repository> --branch <id> --file cm-pipeline.ym
 
 The first shows a row for the pipeline, a row named `Trigger from the file`, and a row for the pool, each `absent`, and exits 1. The second shows each row `added`, and exits 0.
 
+### Pipeline In The Browser
+
+Make the pipeline in the browser where `cm pipeline create` cannot reach the server, or for a pipeline file the kit did not write.
+
+- Open Pipelines, then Pipelines. Select New pipeline at the top right.
+- Under Where is your code, select Azure Repos Git.
+- Select the repository.
+- Under Configure your pipeline, select Existing Azure Pipelines YAML file.
+- In the box that opens, choose the Branch `<id>` and the Path of the pipeline file. Select Continue.
+- The page shows the file. Select the arrow beside Run, then Save.
+- Select the three dots at the top right, then Rename/move. In Name, type the repository's `build` line. Select Save.
+- For a pipeline that runs ATC with its own full definition, select Edit, then Variables, then New variable. In Name, type `atcWheels`. In Value, type `<atc-wheel-folder>`. Select OK, then Save.
+- Open Project settings at the bottom left, then Agent pools, then the pool, then Security. Check that the pipeline may use the pool.
+
+The pipeline's page shows its name and no run.
+
 ### Build Token
 
 On the server, open Pipelines, select the pipeline, and select Edit. Select Variables, then New variable. Type `cm-token` as the name, paste the build's token as the value, select Keep this value secret, then OK. Select Save. The page shows `Changes applied to the pipeline for all runs`. The kit sends no token to the server, so you set it on the web page.
@@ -224,9 +258,32 @@ cm pipeline policies --write
 
 The `Build <pipeline>` row reads `added`. Until the pull request that brings `cm-pipeline.yml` completes, the `Gate step` row reads `absent`, and the command exits 1. The last line is `Evidence:` and the path of the file it wrote.
 
+### Build Policy In The Browser
+
+Add the build policy in the browser where `cm pipeline policies --write` cannot reach the server.
+
+- Open Repos, then Branches.
+- On the row of `<integration-branch>`, select the three dots, then Branch policies.
+- Under Build Validation, select the plus sign.
+- In Build pipeline, choose the pipeline.
+- Leave Path filter empty. In Trigger, choose Automatic. In Policy requirement, choose Required. In Build expiration, choose Immediately when `<integration-branch>` is updated.
+- In Display name, type `ATC build` for a pipeline that runs ATC, or the pipeline's name. Select Save.
+
+Run `cm pipeline policies`. The `Build <pipeline>` row reads `present`.
+
 ### Pull Request
 
-On the server, open Repos, then Pull requests, then New pull request. Choose `<id>` as the branch to merge from and `<integration-branch>` as the branch to merge into, give it a title, say in the description what it adds, and select Create. The server starts a build for it. Once the build ends, its step `Link the pull request to its change` has a line such as `Pull request 412 linked to 377 (Feature)`, and the Feature is under Work items on the pull request's page.
+Open the pull request on the server.
+
+- Open Repos, then Pull requests, then New pull request at the top right.
+- In the first branch box, choose `<id>`. In the box after `into`, choose `<integration-branch>`.
+- In the Title box, type the change in a few words, ending with the Feature's id, such as `Run the kit in the pull request build (<id>)`.
+- In the Description box, say what the change adds.
+- In the Work items to link box, type `<id>`, and select the Feature when the list shows it.
+- Leave Reviewers empty. The branch policies add the reviewer groups.
+- Select Create. The page shows the pull request's number, and a Build row under the policies that reads queued, then running.
+
+Once the build ends, its step `Link the pull request to its change` has a line such as `Pull request 412 linked to 377 (Feature)`, and the Feature is under Work items on the pull request's page.
 
 The first build of a pipeline that reads the settings repository waits for the right to read it. The build's page shows that the pipeline needs permission to access a resource. Select View, then Permit, then Permit again, and the build goes on. A later build of the pipeline does not wait.
 
@@ -687,11 +744,11 @@ Data-Viewer's settings file names its release branches `release/*`, so its `trig
 
 ```text
 Commit    Author  Date                  Pull request  Change  Type  Title  State  Approved by  Approved at  Status
-bf899ffb  Artist  2026-11-13T13:55:54Z                                                                      promotion
+bf899ffb  cm-lead 2026-11-13T13:55:54Z                                                                      promotion
 Branch: release/9.117, release branch
 Flagged commits beneath it:
 Commit    Author  Date                  Pull request  Change  Type     Title                             State  Approved by  Approved at  Status
-8fcc6878  Artist  2026-11-13T13:52:50Z  1454          3685    Feature  Data-Viewer 9.117: the hour c...  New                              unapproved
+8fcc6878  cm-lead 2026-11-13T13:52:50Z  1454          3685    Feature  Data-Viewer 9.117: the hour c...  New                              unapproved
 Decisions: cm-decisions.json
 ```
 
@@ -704,7 +761,7 @@ The pull request build of Data-Viewer, 1974, installed the kit from the wheel fo
 ```text
 Looking in links: c:\cm\kits\cm-wheels
 Successfully installed cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
-a7530b8e  Artist  2026-11-13T13:54:49Z  1455          3684    Feature  Data-Viewer: build each relea...  Approved  ProjectLead  2026-11-13T13:49:51.193Z  authorized
+a7530b8e  cm-lead 2026-11-13T13:54:49Z  1455          3684    Feature  Data-Viewer: build each relea...  Approved  ProjectLead  2026-11-13T13:49:51.193Z  authorized
 Decisions: cm-decisions.json
   Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
 ```
@@ -713,7 +770,7 @@ Trial In A Terminal of the gate ran in the system workspace on the last commit o
 
 ```text
 Commit    Author  Date                  Pull request  Change  Type     Title                             State     Approved by  Approved at              Status
-d0b5c187  Artist  2026-11-13T03:22:23Z  1407          3560    Feature  CM-System: the ATC pipeline m...  Approved  ProjectLead  2026-11-13T03:19:26.67Z  authorized
+d0b5c187  cm-lead 2026-11-13T03:22:23Z  1407          3560    Feature  CM-System: the ATC pipeline m...  Approved  ProjectLead  2026-11-13T03:19:26.67Z  authorized
 Evidence: C:\cm\projects\cm-workspace\output\evidence\gate-d0b5c187-20261114-161806-1.json
 ```
 
@@ -758,7 +815,7 @@ The project lead approved, and the pull request was completed. `cm pipeline poli
 The `Proto` project has a pipeline that deploys from `DevMaster`, with the gate steps of Deployment Gate. Its build 2124, on a commit whose Feature was approved, read the commit `authorized`, and the deploy step ran. A pull request brought a commit whose Feature was still `New`. The build on it, 2135, stopped at the gate, and the deploy step was skipped. The build kept the artifact `cm-evidence`.
 
 ```text
-ae4e1a39  Artist  2026-11-14T21:25:43Z  1525  3853  Feature  Proto: say in the README that...  New  unapproved
+ae4e1a39  cm-lead 2026-11-14T21:25:43Z  1525  3853  Feature  Proto: say in the README that...  New  unapproved
 Evidence: C:\cm\agent\_work\8\s\output\evidence\gate-ae4e1a39-20261114-212844-1.json
 ##[error]Cmd.exe exited with code '1'.
 ```

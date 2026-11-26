@@ -657,7 +657,7 @@ INSTALL = (
 
 
 def stocked(folder: Path, installs: list[tuple[int, str]]) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     store.create(folder)
     with store.connect(folder) as db:
@@ -669,7 +669,7 @@ def stocked(folder: Path, installs: list[tuple[int, str]]) -> None:
 
 
 def stocked_installs(folder: Path, installs: list[tuple[int, str]]) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     with store.connect(folder) as db:
         for number, system in installs:
@@ -863,7 +863,7 @@ def cmdb_kit(folder: Path, cm: str, model: str) -> Path:
                 f'password_variable = "{found.get("password_variable", "CM_WAREHOUSE_PASSWORD")}"',
                 "",
                 "[model]",
-                f'folder = "{model}"',
+                f'folder = "{Path(model).as_posix()}"',
             ]
         )
         + "\n",
@@ -1061,7 +1061,7 @@ CHANGES_BY_STATE = (
 def test_a_bugs_parent_is_kept_at_each_revision_and_the_change_status_counts_latest_states(
     loaded: tuple[Path, str], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     folder, cm = loaded
     store.create(folder)
@@ -1096,7 +1096,8 @@ def test_a_bugs_parent_is_kept_at_each_revision_and_the_change_status_counts_lat
 def work_items_loaded(folder: Path, reader: Any) -> None:
     """Give the workspace folder a work tracking section and a store loaded from the reader."""
     from cmkit import settings as settings_module
-    from cmkit.record import load_work_items, store
+    from cmkit.record import load_work_items
+    from cmkit.store import store
 
     with (folder / "settings.toml").open("a", encoding="utf-8") as file:
         file.write(
@@ -1390,7 +1391,7 @@ MOVED_AGAIN = [
 def test_a_latest_transition_takes_the_parent_set_after_it_and_gives_it_up_to_a_later_move(
     loaded: tuple[Path, str], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     folder, cm = loaded
     store.create(folder)

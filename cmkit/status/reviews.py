@@ -4,10 +4,10 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
+from cmkit.api import Report, moment
 from cmkit.change import listing, rule
-from cmkit.record import store
-from cmkit.status import moment
-from cmkit.status.changes import Report
+from cmkit.change.review import REVIEWED, result
+from cmkit.store import store
 
 LOAD = "code"
 COLUMNS = [
@@ -22,23 +22,6 @@ COLUMNS = [
     "Override",
     "Review",
 ]
-REVIEWED = "reviewed"
-SELF_APPROVED = "self-approved"
-NO_APPROVAL = "no approval"
-
-
-def result(raised_by: str, votes: list[tuple[str, int]]) -> tuple[int, int, str]:
-    """Return the approvals by others, the rejections, and the review result.
-
-    Outcomes: reviewed when another person approved; self-approved when only the one who raised
-    it approved; no approval otherwise.
-    """
-    approvals = sum(1 for reviewer, vote in votes if vote >= 5 and reviewer != raised_by)
-    own = any(vote >= 5 and reviewer == raised_by for reviewer, vote in votes)
-    rejections = sum(1 for _, vote in votes if vote < 0)
-    if approvals:
-        return approvals, rejections, REVIEWED
-    return approvals, rejections, SELF_APPROVED if own else NO_APPROVAL
 
 
 def rows(settings: settings_module.Settings, folder: Path) -> Report:

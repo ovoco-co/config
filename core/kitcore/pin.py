@@ -7,12 +7,13 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from kitcore.errors import Failure
 from kitcore.formats import Formats
 
 KIND = "workspace"
 
 
-class BadPin(Exception):
+class BadPin(Failure):
     """A pin file that cannot be read or lacks a line; the message names the file and the line."""
 
 

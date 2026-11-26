@@ -2,9 +2,9 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.record import store
 from cmkit.release import contents
 from cmkit.status import matrix, requirement_changes
+from cmkit.store import store
 from tests.unit.atc_store import EARLIER, requirement, store_run
 from tests.unit.status_store import FR
 from tests.unit.test_matrix import collected, ready, table

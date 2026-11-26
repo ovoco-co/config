@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.record import store
+from cmkit.change import paths
 from cmkit.status import changes
+from cmkit.store import store
 from tests.unit.status_store import loaded, set_moment
 
 
@@ -51,7 +52,7 @@ def test_an_approved_change_has_its_approver_and_an_unapproved_one_has_blanks(
     s = loaded(tmp_path)
     rows = by_change(changes.rows(s, tmp_path).rows)
     assert rows[217]["State"] == "Approved"
-    assert rows[217]["Approved by"] == "Artist"
+    assert rows[217]["Approved by"] == "cm-lead"
     assert rows[217]["Approved at"] == rows[217]["Since"] != ""
     assert rows[218]["Approved by"] == "" and rows[218]["Approved at"] == ""
 
@@ -209,15 +210,15 @@ def planned_store(folder: Path) -> None:
 
 
 def test_a_path_is_under_itself_and_under_its_parent_ignoring_capitals() -> None:
-    assert changes.under(INCREMENT, INCREMENT)
-    assert changes.under(INCREMENT + "\\Sprint 1", INCREMENT)
-    assert changes.under("example-project\\increment 2", INCREMENT)
-    assert not changes.under("Example-Project", INCREMENT)
+    assert paths.under(INCREMENT, INCREMENT)
+    assert paths.under(INCREMENT + "\\Sprint 1", INCREMENT)
+    assert paths.under("example-project\\increment 2", INCREMENT)
+    assert not paths.under("Example-Project", INCREMENT)
 
 
 def test_a_path_is_not_under_a_sibling_that_starts_with_the_same_letters() -> None:
-    assert not changes.under("Example-Project\\Increment 20", INCREMENT)
-    assert not changes.under(None, INCREMENT)
+    assert not paths.under("Example-Project\\Increment 20", INCREMENT)
+    assert not paths.under(None, INCREMENT)
 
 
 def test_the_planned_changes_are_the_features_and_the_parentless_bugs_under_the_iteration(

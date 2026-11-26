@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli
-from cmkit.pipeline import evidence
+from cmkit.atc import evidence
 
 pytestmark = pytest.mark.integration
 WORKSPACE = '[workspace]\nname = "Evidence"\nnetwork = "north"\n[atc]\nevidence_store = "{}"\n'

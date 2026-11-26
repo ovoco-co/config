@@ -10,7 +10,7 @@ network = "north"
 # The server and the project the work items are in. The token is in a variable of the terminal, CM_TOKEN,
 # and in no file.
 [work_tracking]
-collection = "http://172.25.224.1/DefaultCollection"
+collection = "http://<server>/DefaultCollection"
 project = "CM-System"
 
 # Each program increment, as a Feature's Planned Program Increment field names it, with its iteration

@@ -8,7 +8,7 @@ The accounts are local Windows accounts on the computer that runs the evaluation
 
 | Account | Role | Groups and teams on the server |
 | --- | --- | --- |
-| `Artist` | Configuration management lead | Configuration Management, Project Administrators |
+| `cm-lead` | Configuration management lead | Configuration Management, Project Administrators |
 | `ProjectLead` | Project lead in the earlier steps | Project Leads |
 | `cm-projlead` | Project lead | Project Leads |
 | `cm-chief` | Chief engineer | Chief Engineers |
@@ -71,7 +71,7 @@ The server knows a Windows account once the account is in one of its groups. Add
 PowerShell:
 
 ```powershell
-& 'C:\Program Files\Azure DevOps Server 2022\Tools\TFSSecurity.exe' /g+ '[CM-System]\Team Leads' 'n:<computer>\lead-rp' /collection:http://172.25.224.1/DefaultCollection
+& 'C:\Program Files\Azure DevOps Server 2022\Tools\TFSSecurity.exe' /g+ '[CM-System]\Team Leads' 'n:<computer>\lead-rp' /collection:http://<server>/DefaultCollection
 ```
 
 Before that, the account's sign-in answers `401`. Add a developer to a line's team under Project settings, then Teams.
@@ -84,7 +84,7 @@ PowerShell:
 
 ```powershell
 $credential = Get-Credential dev1-dv
-Invoke-RestMethod -Credential $credential -Uri 'http://172.25.224.1/DefaultCollection/CM-System/_apis/git/repositories?api-version=7.0' | Select-Object -ExpandProperty value | Select-Object name
+Invoke-RestMethod -Credential $credential -Uri 'http://<server>/DefaultCollection/CM-System/_apis/git/repositories?api-version=7.0' | Select-Object -ExpandProperty value | Select-Object name
 ```
 
 For `dev1-dv` the list shows `Data-Viewer` alone. For `dev1-rp` it shows each repository of the project.

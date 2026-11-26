@@ -5,8 +5,8 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.document import cdrls, submissions
-from cmkit.record import store, types
 from cmkit.status import evidence
+from cmkit.store import store, types
 
 
 def key_of(db: sqlite3.Connection, table: str) -> tuple[str, ...]:

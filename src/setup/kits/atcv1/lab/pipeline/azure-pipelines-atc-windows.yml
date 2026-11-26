@@ -10,8 +10,7 @@
 # atcWheels names. The folder is made for Windows and for the agent's Python.
 # The pipeline installs from that folder alone and uses no package index.
 #
-# The agent needs Python, as py, and Git for Windows, whose bash.exe runs the
-# store script.
+# The agent needs Python, as py, and git.
 
 # A merge into DevMaster, test, or main runs the build on that branch, and the
 # build validation policy on DevMaster, the integration branch, runs it on each
@@ -60,6 +59,11 @@ variables:
   # agent, which differs by machine, and a variable declared in this file
   # overrides one set on the definition. A step below fails when it is missing.
 
+  # The additions version this pipeline installs, such as 0.2.13. The install
+  # step stops where the wheel folder has no wheel of that version. Empty
+  # installs the highest version in the folder.
+  atcAdditions: ''
+
   # Where stored evidence lives. Edit it in the repository's copy of this file
   # to move the store. An administrator creates this directory, and the store
   # step fails when it is missing, so a mistyped path shows up at once.
@@ -92,8 +96,7 @@ steps:
       Write-Host ([System.Environment]::OSVersion.VersionString)
     displayName: Identify the instance and agent
 
-  # ATC needs git for GitPython on every command but version, and the store
-  # step needs Git for Windows' bash.exe.
+  # ATC needs git for GitPython on every command but version.
   - powershell: |
       $ErrorActionPreference = 'Stop'
       $git = Get-Command git -ErrorAction SilentlyContinue
@@ -103,19 +106,6 @@ steps:
           exit 1
       }
       & git --version
-      # The agent puts a Git of its own first on PATH, which has no bash.exe, so
-      # the step reads beside each Git on PATH and in Program Files.
-      $candidates = @(Get-Command git -All | ForEach-Object { Join-Path (Split-Path (Split-Path $_.Source)) 'bin\bash.exe' })
-      $candidates += Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
-      $bash = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-      if (-not $bash) {
-          Write-Host "##[error]Git for Windows' bash.exe is in none of these places, and the store step runs with it:"
-          $candidates | ForEach-Object { Write-Host "##[error]  $_" }
-          Write-Host "##[error]Install Git for Windows for the agent's account."
-          exit 1
-      }
-      Write-Host "##vso[task.setvariable variable=gitBash]$bash"
-      Write-Host "bash: $bash"
     displayName: Assert git is present
 
   - powershell: |
@@ -146,10 +136,17 @@ steps:
   - powershell: |
       $ErrorActionPreference = 'Stop'
       $wheels = "$(atcWheels)"
-      $additions = Get-ChildItem (Join-Path $wheels 'atc_additions-*.whl') |
-          Sort-Object { [version]($_.Name -replace '^atc_additions-([0-9.]+)-.*$', '$1') } |
-          Select-Object -Last 1
-      if (-not $additions) { Write-Host "##[error]$wheels has no atc_additions wheel."; exit 1 }
+      $pin = "$(atcAdditions)"
+      if ($pin -like '$(*') { $pin = '' }
+      if ($pin) {
+          $additions = Get-Item (Join-Path $wheels "atc_additions-$pin-py3-none-any.whl") -ErrorAction SilentlyContinue
+          if (-not $additions) { Write-Host "##[error]$wheels has no atc_additions-$pin-py3-none-any.whl."; exit 1 }
+      } else {
+          $additions = Get-ChildItem (Join-Path $wheels 'atc_additions-*.whl') |
+              Sort-Object { [version]($_.Name -replace '^atc_additions-([0-9.]+)-.*$', '$1') } |
+              Select-Object -Last 1
+          if (-not $additions) { Write-Host "##[error]$wheels has no atc_additions wheel."; exit 1 }
+      }
       Add-Type -AssemblyName System.IO.Compression.FileSystem
       $zip = [System.IO.Compression.ZipFile]::OpenRead($additions.FullName)
       try {
@@ -337,9 +334,8 @@ steps:
   # failed run's evidence is what a reviewer needs, and Agent.JobStatus tells
   # the record whether the run passed.
   #
-  # The store script runs in Git for Windows' bash.exe, which reads the paths
-  # with forward slashes, and its Python steps run with the environment's
-  # python.exe, which ATC_PYTHON names.
+  # The store step runs with the environment's python.exe, which has the
+  # additions installed.
   - powershell: |
       $ErrorActionPreference = 'Continue'
       $versionOutput = & "$(atcVenv)\Scripts\atc.exe" version 2>&1 | Out-String
@@ -355,10 +351,9 @@ steps:
           $atcVersion = 'unknown'
       }
       Write-Host "atc version: $atcVersion"
-      $env:ATC_PYTHON = "$(atcVenv)\Scripts\python.exe" -replace '\\', '/'
-      & "$(gitBash)" ("$(labDir)\evidence\store_evidence.sh" -replace '\\', '/') `
-          --evidence-root ("$(evidenceRoot)" -replace '\\', '/') `
-          --evidence-output ("$(Build.SourcesDirectory)\$(atcOutput)" -replace '\\', '/') `
+      & "$(atcVenv)\Scripts\python.exe" -m lab.evidence.store `
+          --evidence-root "$(evidenceRoot)" `
+          --evidence-output "$(Build.SourcesDirectory)\$(atcOutput)" `
           --source-repository "$(Build.Repository.Name)" `
           --team-project "$(System.TeamProject)" `
           --definition-id "$(System.DefinitionId)" `
@@ -378,7 +373,6 @@ steps:
     # branch, and protection steps set. Where one of those steps did not run or
     # failed, its value is empty and the step is skipped, so the build shows the
     # failure that stopped it.
-    # gitBash is set before the install step runs, so labDir stands for it.
     condition: and(succeededOrFailed(), ne(variables['labDir'], ''), ne(variables['atcBranch'], ''), ne(variables['atcProtectedBool'], ''))
     workingDirectory: $(Build.SourcesDirectory)
 

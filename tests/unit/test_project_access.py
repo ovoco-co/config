@@ -224,13 +224,13 @@ def test_force_push_held_by_a_holder_other_than_the_servers_own_reads_different(
         "d;r": Entry(0, 0, 2),
     }
     names = {
-        "d;a": "Artist",
+        "d;a": "cm-lead",
         "d;pca": "[Collection]\\Project Collection Administrators",
         "d;psa": "[Collection]\\Project Collection Service Accounts",
         "d;r": "[Demo]\\Readers",
     }
     rows = access.compare_permissions([], [], [_repository(entries, names)])
-    assert [(r.holder, r.item, r.result) for r in rows] == [("Artist", "Force push", "different")]
+    assert [(r.holder, r.item, r.result) for r in rows] == [("cm-lead", "Force push", "different")]
 
 
 def test_each_repository_has_its_own_rows() -> None:
@@ -348,7 +348,7 @@ def test_the_repository_read_lays_the_repositorys_entries_over_the_projects(
 
 def test_a_right_the_repository_gives_is_set_on_the_repository() -> None:
     entries = {"d;a": Entry(8, 0, 10), "d;c": Entry(0, 0, 16502)}
-    repository = Repository("Demo", TOKEN, entries, {"d;a": "Artist"}, {"d;a": 8, "d;c": 0})
+    repository = Repository("Demo", TOKEN, entries, {"d;a": "cm-lead"}, {"d;a": 8, "d;c": 0})
     rows = access.compare_permissions(
         [], [Need("Contributors", "d;c", access.CREATE_TAG)], [repository]
     )
@@ -357,7 +357,7 @@ def test_a_right_the_repository_gives_is_set_on_the_repository() -> None:
             "Contributors",
             "set it to Not set on All Repositories, where the project's level gives it",
         ),
-        ("Artist", "set it to Not set on the repository, which gives it"),
+        ("cm-lead", "set it to Not set on the repository, which gives it"),
     ]
 
 
@@ -369,7 +369,7 @@ def test_a_holder_of_a_right_that_bypasses_the_policies_is_listed_as_held() -> N
         "d;r": Entry(0, 0, 2),
     }
     names = {
-        "d;a": "Artist",
+        "d;a": "cm-lead",
         "d;b": "[Demo]\\Build Engineers",
         "d;pca": "[Collection]\\Project Collection Administrators",
         "d;r": "[Demo]\\Readers",
@@ -378,7 +378,7 @@ def test_a_holder_of_a_right_that_bypasses_the_policies_is_listed_as_held() -> N
         [], [], [Repository("Demo", TOKEN, entries, names, {"d;a": 128})]
     )
     assert [(r.holder, r.item, r.result, r.detail) for r in rows] == [
-        ("Artist", "Bypass policies when pushing", "held", access.ON_REPOSITORY),
+        ("cm-lead", "Bypass policies when pushing", "held", access.ON_REPOSITORY),
         ("[Demo]\\Build Engineers", "Bypass policies when pushing", "held", access.ON_PROJECT),
         (
             "[Demo]\\Build Engineers",

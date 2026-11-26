@@ -6,8 +6,8 @@ import pytest
 from cmkit.change import listing, rule
 from cmkit.governance import acceptance, settle
 from cmkit.pipeline import gate
-from cmkit.record import store
 from cmkit.release import audit
+from cmkit.store import store
 from tests.fakes import BENEATH, FakeReader
 from tests.unit.status_store import FR, loaded, stray_commit
 

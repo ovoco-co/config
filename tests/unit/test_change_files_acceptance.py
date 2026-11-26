@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli
-from cmkit.record import store
+from cmkit.store import store
 from tests.unit.status_store import FR, loaded
 
 

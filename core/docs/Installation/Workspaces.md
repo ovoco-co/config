@@ -490,6 +490,27 @@ Each kit looks for its workspace folder in this order, and uses the first it fin
 
 A misspelled variable stays in each new terminal, so check it where a kit reads another folder than you meant.
 
+### Workspace Line
+
+Where `CM_WORKSPACE` chose cm-kit's workspace, each command shows the folder on standard error before its result, in this form.
+
+```text
+workspace: <workspace-folder>, from CM_WORKSPACE
+```
+
+The line goes to standard error with `--json` too, so the result stays one document. A command given `--workspace`, or run in its workspace folder with no variable, shows no such line.
+
+### Refusals
+
+cm-kit refuses two choices, outside a build. Each refusal exits 2 and leaves each file as it was.
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `CM_WORKSPACE names <workspace-folder>, and this folder is in the workspace <other-folder>.` | The terminal is in one workspace folder, or a folder under it, and the variable names another | Give `--workspace` with the folder you mean, or clear the variable with `Remove-Item Env:CM_WORKSPACE` in PowerShell or `unset CM_WORKSPACE` in Git Bash |
+| `<folder> is a clone of <repository>, which its settings list as a product repository` | The workspace folder is a product repository's clone, which keeps no store | Run the command in the settings repository's clone, with `--workspace <workspace-folder>` |
+
+`<other-folder>` is the workspace folder the terminal is in. In a build, where the server sets `TF_BUILD` to `True`, neither refusal applies, since the build's checkout is its workspace.
+
 ## Several Projects
 
 One workspace serves each repository the app's settings list, in any project on the server, with one record store. The lead adds another project's repositories to the app's file in the settings repository, by a pull request the configuration management group approves. Do this after Settings Repository.
@@ -536,6 +557,17 @@ cm --workspace <workspace-folder> settings show --repository <repository>
 ```
 
 The kit shows each line with the file it came from. The project's lines read `settings.toml`, with the project's value.
+
+### Repository In Another Project
+
+Bring the lines into the settings repository by a Feature and a pull request. The repository's ATC pipeline reads the settings repository's file, so its build gates on these lines.
+
+- Make a Feature in the settings repository's project, with the Title `<settings-repository>: list <repository>`. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
+- In `<workspace-folder>`, make a branch named by the Feature's id from `origin/<settings-line>`, with `git fetch origin` and `git checkout -b <id> origin/<settings-line>`.
+- Add the tables of Project's Repositories and Project Lines to `settings.toml`, and check the joined settings. See Project Lines.
+- Commit `settings.toml`, push the branch, and open a pull request into `<settings-line>`. See Pull Request on [Pipelines](../Configuration/Pipelines.md). A member of the configuration management group other than you approves it.
+
+After the pull request completes, `cm pipeline definitions` shows `yes` in the `Listed` column of the repository's pipelines. The first build of a pipeline in the other project waits for the right to read the settings repository. Select View, then Permit, then Permit again on the build's page.
 
 ### Earlier Store
 
@@ -661,7 +693,7 @@ Made C:\cm\projects\proto-workspace
 Wrote settings.toml
   name: proto-workspace, the folder's name
   network: local, given
-  collection: http://172.25.224.1/DefaultCollection, the clone's remote
+  collection: http://<server>/DefaultCollection, the clone's remote
   project: Proto, the clone's remote
   repository: Proto, the clone's remote
   integration_branch: main, the clone's default branch

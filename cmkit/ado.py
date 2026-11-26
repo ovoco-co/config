@@ -682,6 +682,43 @@ class Client:
         body = {"pipelines": [{"id": pipeline, "authorized": True}]}
         self._call(self._grant(project, queue), body, method="PATCH")
 
+    def last_branch_build(
+        self, project: str, repository_id: str, branch: str
+    ) -> dict[str, Any] | None:
+        """Return the newest finished build of a repository's branch by any pipeline, or None."""
+        url = (
+            f"{self.collection}/{quote(project)}/_apis/build/builds?repositoryId={repository_id}"
+            f"&repositoryType=TfsGit&branchName={quote('refs/heads/' + branch, safe='')}"
+            f"&statusFilter=completed&queryOrder=finishTimeDescending&$top=1&{API}"
+        )
+        found = self._call(url).get("value", [])
+        return dict(found[0]) if found else None
+
+    def timeline(self, project: str, build: int) -> list[dict[str, Any]]:
+        """Return the records of a build's timeline: its stages, jobs, and steps."""
+        url = f"{self.collection}/{quote(project)}/_apis/build/builds/{build}/timeline?{API}"
+        return list(self._call(url).get("records", []))
+
+    def build_log(self, project: str, build: int, log: int) -> str:
+        """Return the text of one of a build's logs."""
+        url = f"{self.collection}/{quote(project)}/_apis/build/builds/{build}/logs/{log}?{API}"
+        return self._send(Request(url), "text/plain").decode("utf-8", "replace")
+
+    def project_names(self) -> list[str]:
+        """Return the name of each project on the collection."""
+        url = f"{self.collection}/_apis/projects?$top=1000&{API}"
+        return [str(p["name"]) for p in self._call(url).get("value", [])]
+
+    def definitions(self, project: str) -> list[dict[str, Any]]:
+        """Return the summary of each pipeline of a project."""
+        url = f"{self.collection}/{quote(project)}/_apis/build/definitions?{API}"
+        return list(self._call(url).get("value", []))
+
+    def definition(self, project: str, definition_id: int) -> dict[str, Any]:
+        """Return a whole pipeline: its repository, its file, and its process."""
+        url = f"{self.collection}/{quote(project)}/_apis/build/definitions/{definition_id}?{API}"
+        return self._call(url)
+
     def build_definition_name(self, project: str, definition_id: int) -> str:
         """Return the name of the pipeline the build definition is."""
         url = f"{self.collection}/{quote(project)}/_apis/build/definitions/{definition_id}?{API}"

@@ -7,9 +7,11 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from kitcore import manual as kitmanual
 
 from cmkit import cli, settings
-from cmkit.record import manual, types
+from cmkit.record import manual
+from cmkit.store import types
 from cmkit.warehouse import plan
 from tests.unit.warehouse_catalog import cm_listing
 
@@ -46,7 +48,7 @@ SETUP = [
     for part in ("Installation", "Configuration", "Maintenance")
     for p in sorted((DOCS / part).glob("*.md"))
 ]
-CHAPTERS = sorted((DOCS / "User-Guide").glob("*.md"))
+CHAPTERS = sorted((DOCS / "User-Guide").rglob("*.md"))
 LINK = re.compile(r"\[[^\]]+\]\(([^)#]+\.md)(?:#[^)]*)?\)")
 FENCE = re.compile(r"^\s*```(\w*)\s*$")
 LABEL = {"powershell": "PowerShell:", "bash": "Git Bash:"}
@@ -530,7 +532,7 @@ def test_no_page_uses_bold() -> None:
 def test_each_step_of_the_walk_is_a_section_of_a_page_its_part_lists() -> None:
     from cmkit.record import walk
 
-    for step in walk.STEPS:
+    for step in walk.all_steps():
         part = (DOCS / f"{step.section}.md").read_text()
         assert f"[{step.page}]({step.section}/{step.file})" in part, step.name
         page = DOCS / step.section / step.file
@@ -544,7 +546,7 @@ def test_the_installation_steps_of_the_walk_follow_the_order_of_the_part() -> No
 
     part = (DOCS / "Installation.md").read_text()
     order = re.findall(r"^\| \[([^\]]+)\]\(Installation/", part, re.M)
-    steps = [s.page for s in walk.STEPS if s.section == "Installation"]
+    steps = [s.page for s in walk.all_steps() if s.section == "Installation"]
     assert steps == sorted(steps, key=order.index)
 
 
@@ -556,8 +558,8 @@ def test_the_first_use_steps_follow_the_order_first_use_names_them() -> None:
 
     paragraph = (DOCS / "User-Guide.md").read_text().split("## First Use")[1]
     named = sorted(FIRST_USE, key=paragraph.index)
-    assert [s.name for s in walk.STEPS if s.name in FIRST_USE] == named
-    assert [s.key for s in walk.STEPS if s.name in FIRST_USE] == ["S4", "S5", "S6"]
+    assert [s.name for s in walk.all_steps() if s.name in FIRST_USE] == named
+    assert [s.key for s in walk.all_steps() if s.name in FIRST_USE] == ["S4", "S5", "S6"]
 
 
 PLACEHOLDER_ROW = re.compile(r"^\| (`<[^|]+) \| ([^|]*) \| ([^|]*) \|$")
@@ -584,12 +586,11 @@ def settings_backed() -> set[str]:
 
 def filled_block_placeholders() -> dict[str, set[str]]:
     """Return each placeholder a block the fill fills uses, with the pages that use it."""
-    from cmkit.record import manual
 
     found: dict[str, set[str]] = {}
     for page in PAGES:
         for language, _, lines in blocks(page):
-            if language in manual.FILLED:
+            if language in kitmanual.FILLED:
                 for line in lines:
                     for name in re.findall(r"<([a-z][a-z0-9-]*)>", line):
                         found.setdefault(name, set()).add(relative(page))

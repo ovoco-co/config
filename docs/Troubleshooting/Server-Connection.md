@@ -324,14 +324,14 @@ On the development computer, the messages were produced with `cm record fields F
 | Terminal | Message | Exit code |
 | --- | --- | --- |
 | No `CM_TOKEN` | `Environment variable CM_TOKEN is not set` | 2 |
-| `CM_TOKEN` set to a made-up value | `http://172.25.224.1/DefaultCollection refused the credential (401)` | 2 |
-| `HTTP_PROXY` naming `http://127.0.0.1:9`, where no program listens | `Could not reach http://172.25.224.1/DefaultCollection: [WinError 10061] No connection could be made because the target machine actively refused it` | 2 |
-| The same, with `NO_PROXY` naming `172.25.224.1` | The fields of the Feature type, in PowerShell and in Git Bash | 0 |
+| `CM_TOKEN` set to a made-up value | `http://<server>/DefaultCollection refused the credential (401)` | 2 |
+| `HTTP_PROXY` naming `http://127.0.0.1:9`, where no program listens | `Could not reach http://<server>/DefaultCollection: [WinError 10061] No connection could be made because the target machine actively refused it` | 2 |
+| The same, with `NO_PROXY` naming `<server>` | The fields of the Feature type, in PowerShell and in Git Bash | 0 |
 
 Git through the dead proxy refused the same way, with the proxy's address after `via`.
 
 ```text
-fatal: unable to access 'http://172.25.224.1/DefaultCollection/CM-System/_git/Data-Viewer/': Failed to connect to 172.25.224.1 port 80 via 127.0.0.1 after 2076 ms: Could not connect to server
+fatal: unable to access 'http://<server>/DefaultCollection/CM-System/_git/Data-Viewer/': Failed to connect to <server> port 80 via 127.0.0.1 after 2076 ms: Could not connect to server
 ```
 
 The commands of Token Check showed the collection's projects in PowerShell and `200` in Git Bash with the token. With a made-up token, PowerShell showed `TF400813: Resource not available for anonymous access. Client authentication required.` and Git Bash showed `401`. The check with the Windows account showed the same projects in PowerShell, and `200` in Git Bash.
@@ -342,10 +342,10 @@ The messages of a wrong line came from the same workspace, with one line of its 
 
 | Line of the settings file | Message |
 | --- | --- |
-| `collection` with port 8081, where no program listens | `Could not reach http://172.25.224.1:8081/DefaultCollection: [WinError 10061] No connection could be made because the target machine actively refused it` |
+| `collection` with port 8081, where no program listens | `Could not reach http://<server>:8081/DefaultCollection: [WinError 10061] No connection could be made because the target machine actively refused it` |
 | `collection` with a name no server has | `Could not reach http://adoserver.invalid/DefaultCollection: [Errno 11001] getaddrinfo failed` |
 | `collection` with an address where no computer answers | `[WinError 10060] A connection attempt failed`, after 22 seconds |
-| `collection` with a collection the server lacks | `http://172.25.224.1/OtherCollection refused the credential (401)` |
+| `collection` with a collection the server lacks | `http://<server>/OtherCollection refused the credential (401)` |
 | `project` with a project the server lacks, from `cm record fields Feature` | `Project CM-Systems has no work item type Feature` |
 | The same, from `cm record load work-items --dry-run` | `answered 404`, then the address and `TF200016: The following project does not exist: CM-Systems` |
 
@@ -371,7 +371,7 @@ fatal: sample.bin: smudge filter lfs failed
 warning: Clone succeeded, but checkout failed.
 ```
 
-`git lfs logs last` in that clone named `LFS object not found: [404]`. The clone with `GIT_LFS_SKIP_SMUDGE` set ended with `Updating files: 100% (23/23), done.`, and `sample.bin` was a pointer file. A merge of that branch, in a clone with no token header, showed the plain HTTP warning again and again and did not end. Git opened a prompt for `Username for 'http://172.25.224.1'`. The merge was ended after two minutes, and it left `.git/index.lock` and an untracked `.gitattributes`. The next merge stopped on the lock file with the lines under Stopped Merge. After `rm .git/index.lock`, a merge with the untracked file showed the `untracked working tree files would be overwritten by merge` lines. Deleting the file let the merge through, with `sample.bin` as a pointer file.
+`git lfs logs last` in that clone named `LFS object not found: [404]`. The clone with `GIT_LFS_SKIP_SMUDGE` set ended with `Updating files: 100% (23/23), done.`, and `sample.bin` was a pointer file. A merge of that branch, in a clone with no token header, showed the plain HTTP warning again and again and did not end. Git opened a prompt for `Username for 'http://<server>'`. The merge was ended after two minutes, and it left `.git/index.lock` and an untracked `.gitattributes`. The next merge stopped on the lock file with the lines under Stopped Merge. After `rm .git/index.lock`, a merge with the untracked file showed the `untracked working tree files would be overwritten by merge` lines. Deleting the file let the merge through, with `sample.bin` as a pointer file.
 
 The two commands of Large Files showed no line, then `Updated Git hooks.` and `Git LFS initialized.`, in PowerShell and in Git Bash. In the clone with both branches merged, the command of Real Files fetched the one file the server had, and exited 2 for the other.
 
@@ -385,7 +385,7 @@ A push from a clone with no `lfs.locksverify` setting ended with the locking lin
 
 ```text
 Locking support detected on remote "origin". Consider enabling it with:
-  $ git config lfs.http://172.25.224.1/DefaultCollection/CM-System/_git/Workflow-Control.git/info/lfs.locksverify true
+  $ git config lfs.http://<server>/DefaultCollection/CM-System/_git/Workflow-Control.git/info/lfs.locksverify true
 ```
 
 For the Pipeline table, a branch of `Data-Viewer` named the pool `Default`, which has no agent, and a build of it was queued. The build waited with `This pipeline needs permission to access a resource before this run can continue`.
@@ -397,7 +397,7 @@ View, then Permit, asked `Permit access?` for the queue `Default`. After Permit,
 A branch of `Data-Viewer` whose gate step set `CM_TOKEN` to a made-up value was built, 2174. The gate step failed, and its log ended with these lines.
 
 ```text
-http://172.25.224.1/DefaultCollection refused the credential (401)
+http://<server>/DefaultCollection refused the credential (401)
 ##[error]Cmd.exe exited with code '2'.
 ```
 

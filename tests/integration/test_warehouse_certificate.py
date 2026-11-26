@@ -7,19 +7,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from kitcore import sqlserver as database
+from kitcore.sqlserver import Place
 
 from cmkit.errors import Failure
-from cmkit.settings import SqlServer
-from cmkit.warehouse import database
 
 pytestmark = pytest.mark.integration
 
 
-def place(certificate: str = "") -> tuple[SqlServer, dict[str, str]]:
+def place(certificate: str = "") -> tuple[Place, dict[str, str]]:
     path = Path(os.environ["CM_TEST_WORKSPACE"]) / "settings.toml"
     found: dict[str, Any] = tomllib.loads(path.read_text(encoding="utf-8"))["warehouse"]
     variable = found.get("password_variable", "CM_WAREHOUSE_PASSWORD")
-    server = SqlServer(
+    server = Place(
         found["server"], int(found.get("port", 1433)), "sql", found["user"], variable, certificate
     )
     return server, {variable: os.environ[variable]}

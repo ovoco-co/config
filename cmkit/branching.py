@@ -8,6 +8,7 @@ file's branching section alone.
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from cmkit import settings as settings_module
 
@@ -142,3 +143,18 @@ def of(settings: settings_module.Settings, repository: str) -> Scheme:
     listed = own.protected_branches or shared.protected_branches
     protected = (*listed, *(b for b in release if b not in listed))
     return Scheme(release, protected, shared.work_item_in_branch, own.integration_branch)
+
+
+class Line(NamedTuple):
+    """A repository's integration branch, which the records of the branch's decisions name."""
+
+    repository: str
+    branch: str
+
+
+ON_LINE = "repository = ? COLLATE NOCASE AND branch = ?"
+
+
+def line_of(settings: settings_module.Settings) -> Line:
+    """Return the integration branch of the repository the settings name, with the repository."""
+    return Line(settings.require_repository(), settings.integration_branch)

@@ -22,7 +22,7 @@ def ready(folder: Path, tracked: str = TRACKED) -> list[str]:
     commits = full(folder, [MERGES[n] for n in (34, 36, 43, 44)])
     counted(folder, commits[0], [("src/a.py", 10, 2), ("docs/x.md", 1, 1)])
     counted(folder, commits[1], [("src/b.sql", 0, 3)])
-    from cmkit.record import store
+    from cmkit.store import store
 
     with store.connect(folder) as db:
         db.execute(

@@ -4,10 +4,12 @@ from typing import Any
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.pipeline import atc
-from cmkit.record import load_work_items, store
+from cmkit.api import moment
+from cmkit.atc import atc
+from cmkit.record import load_work_items
 from cmkit.release import history
-from cmkit.status import matrix, moment, traces
+from cmkit.status import matrix, traces
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.atc_store import ATC_SECTION, EARLIER, design, requirement, store_run, verification
 from tests.unit.status_store import ER, FR, WORKSPACE, loaded

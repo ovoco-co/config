@@ -10,11 +10,14 @@ from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
+from kitcore import sqlserver as database
+
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit.api import csvfile
+from cmkit.change.paths import under
 from cmkit.errors import Failure
-from cmkit.status import csvfile
-from cmkit.warehouse import database, load
+from cmkit.warehouse import load
 
 STARTED = frozenset({"InProgress", "Resolved"})
 FINISHED = frozenset({"Completed"})
@@ -44,12 +47,6 @@ class Revision:
     board_priority: str | None = None
     found_in_release: str | None = None
     duplicate_of: int | None = None
-
-
-def under(path: str, given: str) -> bool:
-    """Say whether the path is the one given or a path under it, ignoring capitals."""
-    found, whole = path.casefold().rstrip("\\"), given.casefold().rstrip("\\")
-    return found == whole or found.startswith(whole + "\\")
 
 
 def at_end(history: list[Revision], day: date) -> Revision | None:

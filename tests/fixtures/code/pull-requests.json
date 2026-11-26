@@ -19,7 +19,7 @@
     "commitId": "d4208c471c65e9f9650dfc8754956c3e2f71a606"
    },
    "createdBy": {
-    "displayName": "Artist"
+    "displayName": "cm-lead"
    },
    "closedBy": null
   },
@@ -41,7 +41,7 @@
     "commitId": "252eb124c80033034370f48b47823c50f485d03c"
    },
    "createdBy": {
-    "displayName": "Artist"
+    "displayName": "cm-lead"
    },
    "closedBy": null
   },
@@ -63,7 +63,7 @@
     "commitId": "7bf1a441445209052b99380e2dc2cb9a7f3a11e0"
    },
    "createdBy": {
-    "displayName": "Artist"
+    "displayName": "cm-lead"
    },
    "closedBy": null
   },
@@ -85,7 +85,7 @@
     "commitId": "7bca0ac0340e629bb93a16dc7c627b4cd398b4e2"
    },
    "createdBy": {
-    "displayName": "Artist"
+    "displayName": "cm-lead"
    },
    "closedBy": null
   },
@@ -93,7 +93,7 @@
    "pullRequestId": 36,
    "status": "completed",
    "title": "Last leg fix",
-   "sourceRefName": "refs/heads/artist/last-leg",
+   "sourceRefName": "refs/heads/cm-lead/last-leg",
    "targetRefName": "refs/heads/DevMaster",
    "creationDate": "2026-10-06T22:58:37.0551765Z",
    "closedDate": "2026-10-10T23:26:53.6219339Z",
@@ -107,7 +107,7 @@
     "commitId": "1e86c05141d505e20c0ae3325286324665a322fc"
    },
    "createdBy": {
-    "displayName": "Artist"
+    "displayName": "cm-lead"
    },
    "closedBy": null
   },
@@ -129,7 +129,7 @@
     "commitId": "2e3a528bf086fc6dda29ad19506a776e67b4f66d"
    },
    "createdBy": {
-    "displayName": "Artist"
+    "displayName": "cm-lead"
    },
    "closedBy": null
   }

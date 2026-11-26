@@ -6,15 +6,16 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.record import store
+from cmkit.api import moment
+from cmkit.errors import Failure
 from cmkit.release import audit, design
-from cmkit.status import moment
+from cmkit.store import store
 
 COLUMNS = ["Commit", "Status", "Change", "Owner", "Due", "Disposition", "Accepted by", "Reason"]
 STOPPING = ("open", "overdue")
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The governance command cannot go on; the message says why."""
 
 

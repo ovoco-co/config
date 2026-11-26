@@ -2,7 +2,12 @@
 
 from dataclasses import dataclass, field
 
-from cmkit.warehouse.catalog import Listing
+# The table parts are kit-core's, named here so the warehouse's callers keep their imports
+from kitcore.sqlserver_tables import Column as Column
+from kitcore.sqlserver_tables import Index as Index
+from kitcore.sqlserver_tables import Key as Key
+from kitcore.sqlserver_tables import Listing
+from kitcore.sqlserver_tables import Table as Table
 
 INDEXED_TEXT = "nvarchar(255)"
 KINDS = {"int": "number", "bit": "flag", "date": "date"}
@@ -29,55 +34,6 @@ DIMENSIONS = (
     ("dim_information", "information"),
     ("dim_service", "service"),
 )
-
-
-@dataclass(frozen=True)
-class Column:
-    """A column of a table, described by its type and whether it allows NULL."""
-
-    name: str
-    sql_type: str
-    nullable: bool
-    description: str = ""
-
-
-@dataclass(frozen=True)
-class Index:
-    """An index on a table, unique or not, filtered or not."""
-
-    name: str
-    columns: tuple[str, ...]
-    unique: bool
-    where: str | None = None
-
-
-@dataclass(frozen=True)
-class Key:
-    """A foreign key from a column to a column of another table in the same schema."""
-
-    name: str
-    column: str
-    target: str
-    target_column: str
-
-
-@dataclass(frozen=True)
-class Table:
-    """A table with its schema, kind, description, columns, keys, indexes, and checks.
-
-    `replaces` names the indexes of an earlier plan that its own indexes take the place of.
-    """
-
-    schema: str
-    name: str
-    kind: str
-    description: str
-    columns: tuple[Column, ...]
-    primary_key: tuple[str, tuple[str, ...]]
-    indexes: tuple[Index, ...] = ()
-    keys: tuple[Key, ...] = ()
-    checks: tuple[tuple[str, str], ...] = ()
-    replaces: tuple[str, ...] = ()
 
 
 HISTORY = (

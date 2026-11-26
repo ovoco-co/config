@@ -1,4 +1,4 @@
-from cmkit.pipeline import evidence
+from cmkit.atc import evidence
 
 IDENTITY = {
     "atc_version": "6.13.0",

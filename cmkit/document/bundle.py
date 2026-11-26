@@ -7,12 +7,13 @@ from typing import Any
 
 from cmkit import checksum, output
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.errors import Failure
+from cmkit.store import store
 
 COLUMNS = ["Tag", "Commit", "File", "Built at", "Result"]
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The bundle cannot be built; the message says why."""
 
 

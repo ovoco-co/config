@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.record import load_files, numstat, store
-from cmkit.status import moment
+from cmkit.api import moment
+from cmkit.record import load_files, numstat
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import loaded, stray_commit
 

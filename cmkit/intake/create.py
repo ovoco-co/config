@@ -8,7 +8,8 @@ from typing import Any, Protocol
 
 from cmkit import settings as settings_module
 from cmkit.ado import BranchRefused, Client, ServerError
-from cmkit.record import store
+from cmkit.errors import Failure
+from cmkit.store import store
 
 __all__ = [
     "Client",
@@ -22,15 +23,15 @@ __all__ = [
 ]
 
 
-class NoBranch(Exception):
+class NoBranch(Failure):
     """The integration branch is not in the repository."""
 
 
-class NoNumberField(Exception):
+class NoNumberField(Failure):
     """The settings file maps no server field for the number."""
 
 
-class WrongField(Exception):
+class WrongField(Failure):
     """A line of the settings file's field map names no field of the Feature type."""
 
 

@@ -90,12 +90,23 @@ def test_the_single_file_definition_is_unchanged_without_a_settings_repository()
 def test_the_compliance_stage_runs_the_kits_steps_after_the_teams_and_atcs() -> None:
     stage = yaml.safe_load(template.compliance())
     names = [p["name"] for p in stage["parameters"]]
-    assert names == ["pool", "wheelFolder", "atcWheels", "changeRequestExport", "runsAtc", "steps"]
+    assert names == [
+        "pool",
+        "wheelFolder",
+        "atcWheels",
+        "changeRequestExport",
+        "atcAdditions",
+        "atcVenv",
+        "fetchLfs",
+        "evidenceRoot",
+        "runsAtc",
+        "steps",
+    ]
     job = stage["stages"][0]["jobs"][0]
     assert job["variables"]["CM_COMPLIANCE_STAGE"] == "true"
     assert job["variables"]["CM_WORKSPACE"] == "$(Agent.BuildDirectory)\\cm-settings"
     steps = job["steps"]
-    assert steps[0] == {"checkout": "self", "clean": True, "fetchDepth": 0, "path": "s"}
+    assert steps[0]["checkout"] == "self" and steps[0]["path"] == "s"
     assert steps[1] == {"checkout": "settings", "path": "cm-settings"}
     text = template.compliance()
     atc = text.index("template: ../steps/atc-windows.yml")
@@ -159,10 +170,48 @@ def test_the_compliance_stage_takes_the_decisions_file_and_keeps_the_evidence() 
 
 
 def test_the_compliance_stage_names_the_evidence_store_the_settings_give() -> None:
-    assert "evidenceRoot: C:\\cm\\evidence" in template.compliance("C:/cm/evidence")
-    assert "evidenceRoot: $(Agent.HomeDirectory)\\atcv1-evidence" in template.compliance()
+    given = yaml.safe_load(template.compliance("C:/cm/evidence"))["parameters"]
+    assert {p["name"]: p.get("default") for p in given}["evidenceRoot"] == "C:\\cm\\evidence"
+    found = yaml.safe_load(template.compliance())["parameters"]
+    default = {p["name"]: p.get("default") for p in found}["evidenceRoot"]
+    assert default == "$(Agent.HomeDirectory)\\atcv1-evidence"
 
 
 def test_the_stages_link_step_gets_the_builds_identity_for_its_comments() -> None:
     link_step = template.compliance().split("cm pipeline link")[1].split("- script:")[0]
     assert "SYSTEM_ACCESSTOKEN: $(System.AccessToken)" in link_step
+
+
+def _stage(text: str) -> tuple[dict[str, dict[str, object]], dict[str, object], list[object]]:
+    stage = yaml.safe_load(text)
+    parameters = {p["name"]: p for p in stage["parameters"]}
+    job = stage["stages"][0]["jobs"][0]
+    return parameters, job["variables"], job["steps"]
+
+
+def test_stage_declares_the_additions_pin() -> None:
+    parameters, variables, _ = _stage(template.compliance(additions="0.2.12"))
+    assert parameters["atcAdditions"] == {
+        "name": "atcAdditions",
+        "type": "string",
+        "default": "0.2.12",
+    }
+    assert variables["atcAdditions"] == "${{ parameters.atcAdditions }}"
+    assert _stage(template.compliance())[0]["atcAdditions"]["default"] == ""
+
+
+def test_stage_declares_the_repository_values() -> None:
+    parameters, variables, steps = _stage(template.compliance("C:/cm/evidence"))
+    assert parameters["atcVenv"]["default"] == "$(Agent.HomeDirectory)\\atcv1-ci-venv"
+    assert parameters["fetchLfs"] == {"name": "fetchLfs", "type": "boolean", "default": False}
+    assert parameters["evidenceRoot"]["default"] == "C:\\cm\\evidence"
+    assert parameters["changeRequestExport"]["default"] == ""
+    for name in ("atcVenv", "fetchLfs", "evidenceRoot", "changeRequestExport"):
+        assert variables[name] == "${{ parameters." + name + " }}", name
+    assert steps[0] == {
+        "checkout": "self",
+        "clean": True,
+        "fetchDepth": 0,
+        "lfs": "${{ parameters.fetchLfs }}",
+        "path": "s",
+    }

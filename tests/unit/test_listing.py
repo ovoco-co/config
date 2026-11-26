@@ -2,7 +2,7 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit.intake import convert, listing
-from cmkit.record import store
+from cmkit.store import store
 
 EXPORT = Path(__file__).parent.parent / "fixtures" / "export"
 WORKSPACE = (

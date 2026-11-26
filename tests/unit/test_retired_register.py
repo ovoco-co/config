@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli, settings
-from cmkit.record import restart, store, types, walk
+from cmkit.record import restart, walk
+from cmkit.store import store, types
 
 
 @pytest.mark.parametrize("verb", ["issue", "items"])

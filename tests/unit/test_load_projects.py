@@ -5,7 +5,9 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from cmkit.record import load_code, load_people, load_tags, load_work_items, store
+from cmkit.record import load_code, load_people, load_work_items
+from cmkit.release import load_tags
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import WORKSPACE, loaded
 
@@ -82,7 +84,7 @@ def test_a_work_item_load_keeps_the_iterations_and_fields_of_another_project(
 def test_the_work_item_load_runs_once_for_each_project_with_that_projects_settings(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
-    from cmkit import cli
+    from cmkit import api, cli
 
     s = two_projects(tmp_path)
     ran: list[tuple[str | None, str | None]] = []
@@ -94,7 +96,7 @@ def test_the_work_item_load_runs_once_for_each_project_with_that_projects_settin
         ran.append((found.project, "dry" if dry_run else None))
         return (1 if found.project == "Other" else 0), f"Loaded {found.project}"
 
-    monkeypatch.setattr(cli, "joined_settings", joined)
+    monkeypatch.setattr(api, "joined_settings", joined)
     monkeypatch.setattr(load_work_items, "command", command)
     code = cli.main(["--workspace", str(tmp_path), "record", "load", "work-items", "--dry-run"])
     assert ran == [("Example-Project", "dry"), ("Other", "dry")]
@@ -119,7 +121,7 @@ def test_the_code_load_records_each_repository_with_its_project_and_branch(
 def test_pipeline_policies_runs_once_for_each_project_on_its_own_repositories(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
-    from cmkit import cli
+    from cmkit import api, cli
     from cmkit.pipeline import policies
 
     s = two_projects(tmp_path)
@@ -132,7 +134,7 @@ def test_pipeline_policies_runs_once_for_each_project_on_its_own_repositories(
         ran.append([r for r, _ in found.repositories()])
         return 0, "checked"
 
-    monkeypatch.setattr(cli, "joined_settings", joined)
+    monkeypatch.setattr(api, "joined_settings", joined)
     monkeypatch.setattr(policies, "command", command)
     code = cli.main(["--workspace", str(tmp_path), "pipeline", "policies"])
     assert (code, ran) == (0, [["Example-Project"], ["History"]])

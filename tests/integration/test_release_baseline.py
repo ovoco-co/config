@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.governance import approvals, findings
-from cmkit.record import store
+from cmkit.governance import approvals, confirmation, findings
 from cmkit.release import baseline, shipping
+from cmkit.store import store
 
 pytestmark = pytest.mark.integration
 
@@ -42,14 +42,16 @@ def test_a_release_is_confirmed_once_it_may_ship_then_promoted_and_listed(
     report = findings.rows(settings, folder, tag, None)
     if not report.may_ship:
         with pytest.raises(baseline.Refused, match="may not ship"):
-            baseline.confirm(settings, folder, tag, "Lead", "Audit", "2026-10-28T20:00:00Z", False)
+            confirmation.confirm(
+                settings, folder, tag, "Lead", "Audit", "2026-10-28T20:00:00Z", False
+            )
         for row in report.rows:
             findings.accept(
                 settings, folder, tag, None, str(row["Commit"]), "Lead", "Seen", "T", False
             )
     with pytest.raises(baseline.Refused, match="not confirmed"):
         baseline.require_confirmed(folder, tag)
-    baseline.confirm(settings, folder, tag, "Lead", "Audit", "2026-10-28T20:00:00Z", False)
+    confirmation.confirm(settings, folder, tag, "Lead", "Audit", "2026-10-28T20:00:00Z", False)
     baseline.require_confirmed(folder, tag)
     shipping.decide(
         settings, folder, tag, "promotion", "Owner", "Go", "2026-10-28T21:00:00Z", False

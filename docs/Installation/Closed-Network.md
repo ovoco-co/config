@@ -30,6 +30,12 @@ Do this on Alpha.
 
 Make the folder the files go in, with a folder for each kind of file. The names of these folders are the names Bravo's pages copy from.
 
+The installers, the agent package, and the SBOM tool go on the first disc to a network alone. Bravo
+installs Python, Git, and the build agent once, from that disc. Put only the kits' wheels, the
+manuals, and the delivery set, which change with each release, on a later disc. Leave the folders
+`installers`, `agent`, and `sbom` out of a later transfer, so the reviewer and the data transfer
+agent read only the files that changed.
+
 PowerShell:
 
 ```powershell
@@ -78,27 +84,34 @@ py -m pip download -d <items-folder>/cmdb-wheels --platform win_amd64 --python-v
 
 The copies show no line. Each download ends with a line that starts `Successfully downloaded` and names `python-tds`, `pyOpenSSL`, and the packages `pyOpenSSL` brings. Each copy then has a `cffi` wheel with Bravo's Python version in its name, such as `cp314` for Python 3.14.
 
-### ATC Wheel Folder
+### ATC Delivery Set
 
-Copy ATC's wheel folder, then download into the copy the packages ATC needs at Bravo's Python version. The download and the try name your ATC build's wheel, whose version has a `+`, which lists the same packages as ATC's release wheel. Where Bravo's version is Alpha's, the copy has the packages already, and the download shows `File was already downloaded` for each. Then try the copy with no package index, at Bravo's version.
+Make the disc's ATC folder with the delivery set module of your additions, in place of a copy of
+ATC's wheel folder. The module takes from `<atc-wheel-folder>` one version of each wheel that
+installs your ATC build, your additions, and pre-commit, for Windows at Bravo's Python version.
+ATC's wheel folder keeps earlier builds and versions, which Bravo does not install. The module
+installs the set into a new environment with no package index, then writes `manifest.json` in the
+set with each file's name and SHA-256. Run it with the Python of `<atc-env>`, which runs at Bravo's
+Python version and has your additions installed. The set takes the ATC build and the additions'
+version that `<atc-env>` has.
 
 PowerShell:
 
 ```powershell
-Copy-Item -Recurse <atc-wheel-folder> <items-folder>\atc-wheels
-py -m pip download -d <items-folder>\atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>\atc-wheels\atc-<atc-build>-py3-none-any.whl pre-commit
-py -m pip install --dry-run --ignore-installed --no-index --find-links <items-folder>\atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>\atc-wheels\atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
+<atc-env>\Scripts\python.exe -m lab.assemble.delivery --source <atc-wheel-folder> --output <items-folder>\atc-wheels --python-version <python-version>
 ```
 
 Git Bash:
 
 ```bash
-cp -r <atc-wheel-folder> <items-folder>/atc-wheels
-py -m pip download -d <items-folder>/atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>/atc-wheels/atc-<atc-build>-py3-none-any.whl pre-commit
-py -m pip install --dry-run --ignore-installed --no-index --find-links <items-folder>/atc-wheels --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: <items-folder>/atc-wheels/atc-<atc-build>-py3-none-any.whl <additions-package> pre-commit
+<atc-env>/Scripts/python.exe -m lab.assemble.delivery --source <atc-wheel-folder> --output <items-folder>/atc-wheels --python-version <python-version>
 ```
 
-The download's last line starts with `Successfully downloaded`. The try's last line starts with `Would install`, and names your ATC build, your additions, and `pre-commit`. A copy that lacks a wheel ends with `No matching distribution found for` and the package's name. Run the download again with that package's name added.
+The first line counts the wheels, such as `58 wheels for Python 3.14 on win_amd64:`, and names each
+one under it. The install shows `OK: ATC <atc-build> installed from the set with no package index`.
+The last lines read `OK: <n> files, all present and unaltered` and `manifest:` with the path of
+the set's `manifest.json`. A folder that lacks a wheel the set needs stops the module with
+`pip cannot resolve`, and pip's message under it names the package.
 
 ## Downloads
 
@@ -302,7 +315,7 @@ Status Signer                        Path
  Valid CN=Microsoft Corporation      C:\cm\transfer\first\sbom\sbom-tool-win-x64.exe
 ```
 
-The downloads of Kit Wheel Folders And Manuals showed `File was already downloaded` for the 3.14 wheels the copies had, then `Successfully downloaded python-tds pyOpenSSL cryptography cffi pycparser`. ATC's download ended with `Successfully downloaded`, and the try ended with `Would install` and named `atc-6.13.0+local.2`, `atc-additions-0.2.10`, and `pre-commit`.
+The downloads of Kit Wheel Folders And Manuals showed `File was already downloaded` for the 3.14 wheels the copies had, then `Successfully downloaded python-tds pyOpenSSL cryptography cffi pycparser`. The delivery set was made from the system's ATC wheel folder, `C:\cm\kits\atc-wheels`, which had 81 wheels with earlier builds and versions. The ATC environment's additions were at 0.2.13, which the folder did not have yet, so the module stopped with `pip cannot resolve` and pip named `atc-additions==0.2.13`. Made again with `--additions 0.2.12`, the version the folder had, in PowerShell and in Git Bash, it showed `58 wheels for Python 3.14 on win_amd64:`, with `atc-6.13.0+local.2`, `atc_additions-0.2.12`, and `pre_commit-4.7.0` among them. The install showed `OK: ATC 6.13.0+local.2 installed from the set with no package index`, and the last lines read `OK: 58 files, all present and unaltered` and the path of the set's `manifest.json`. The set was 20 MB.
 
 The request was made in the system's workspace, `C:\cm\projects\cm-workspace`, whose network is `north`. The dry run showed `Transfer north-5 to request` and `Dry run: nothing written`. A second approval of the same batch showed `Transfer north-5 is approved, not requested` and exited 2.
 
@@ -359,7 +372,9 @@ On Alpha, `cm transfer list` shows the transfer with the state `approved`. On Br
 | `Result: differs`, with a row that reads `altered` | A file's contents changed on the way | Stop. Report it to the data transfer agent, and move the file again on new media |
 | `Result: differs`, with a row that reads `missing` | The manifest lists a file that did not arrive | Find it on the media and copy it, keeping its folder, or move it again, then run the receive again |
 | `Result: differs`, with a row that reads `not listed` | A file arrived that the manifest does not list | Stop. Report it to the data transfer agent, and keep the file off the network until it is accounted for |
-| `No matching distribution found for`, then a package's name, from the try | ATC's copy lacks that package at Bravo's Python version | Run the download again with the package's name added |
+| `pip cannot resolve`, then pip's message that names a package, from the delivery set | ATC's wheel folder lacks that package at Bravo's Python version | Add the package's wheel at Bravo's version to `<atc-wheel-folder>`, then make the set again in a new folder |
+| `holds files. Name a new or empty folder for the set.`, from the delivery set | `<items-folder>\atc-wheels` exists and has files | Delete the folder, or name a new one, and make the set again |
+| `Run the module in a Python <python-version> environment for the install check.`, from the delivery set | The ATC environment you ran the module in is not at Bravo's Python version | Run the module with the Python of an ATC environment at Bravo's version |
 | `is not a supported wheel on this platform`, on Bravo | A kit's packages or ATC's were downloaded for another Python version than Bravo's | Download them again on Alpha at Bravo's version, and bring them in a later transfer |
 | `Transfer <reference> is approved, not requested` | The batch was approved already | Go on to Manifest Hash |
 | `Transfer <reference> has no approval` | The manifest was copied to the media before the agent approved the batch | Have the agent approve it, and copy the manifest again |

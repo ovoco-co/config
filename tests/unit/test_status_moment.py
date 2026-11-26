@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from cmkit.record import store
-from cmkit.status import moment
+from cmkit.api import moment
+from cmkit.store import store
 from tests.unit.status_store import loaded, set_moment
 
 

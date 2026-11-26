@@ -8,7 +8,8 @@ from typing import Any
 import pytest
 
 from cmkit import __version__, cli
-from cmkit.record import store, walk
+from cmkit.record import walk
+from cmkit.store import store
 from tests.fakes import FakeClient
 from tests.unit import status_store
 
@@ -208,7 +209,7 @@ def test_a_folder_with_no_settings_file_names_workspace_start(
 def test_each_step_has_a_page_file_and_kind() -> None:
     # A key names its step; the order of the steps follows its part's page, which test_docs holds.
     # S12 was the second ATC page, which the one ATC page of Configuration now covers.
-    keys = [step.key for step in walk.STEPS]
+    keys = [step.key for step in walk.all_steps()]
     assert len(keys) == len(set(keys))
     assert sorted(keys) == sorted(
         [
@@ -224,7 +225,7 @@ def test_each_step_has_a_page_file_and_kind() -> None:
             "S28",
         ]
     )
-    for step in walk.STEPS:
+    for step in walk.all_steps():
         name = step.page.replace(" ", "-") + ".md"
         if step.section == walk.USER_GUIDE:
             name = f"{walk.CHAPTERS}/{name}"
@@ -233,12 +234,12 @@ def test_each_step_has_a_page_file_and_kind() -> None:
             assert (Path(__file__).parents[2] / "docs" / step.section / step.file).is_file()
         assert step.kind in (walk.KIT, walk.VALUES, walk.ELSEWHERE)
         assert step.section in (walk.INSTALLATION, walk.CONFIGURATION, walk.USER_GUIDE)
-    names = [step.name for step in walk.STEPS]
+    names = [step.name for step in walk.all_steps()]
     assert len(names) == len(set(names))
 
 
 def test_a_step_is_named_by_its_section_of_the_page_and_placed_by_both() -> None:
-    by_key = {step.key: step for step in walk.STEPS}
+    by_key = {step.key: step for step in walk.all_steps()}
     tag = by_key["S21"]
     assert (tag.page, tag.heading, tag.name) == ("Releases", "Release Tag", "Release Tag")
     assert (tag.place, tag.file, tag.section) == (
@@ -252,7 +253,7 @@ def test_a_step_is_named_by_its_section_of_the_page_and_placed_by_both() -> None
 
 
 def test_a_step_keeps_the_title_its_page_had_as_a_second_name() -> None:
-    by_key = {step.key: step for step in walk.STEPS}
+    by_key = {step.key: step for step in walk.all_steps()}
     assert by_key["S27"].names == ("Media", "Record And Verify Media")
     assert by_key["S3"].names == ("Tokens",)
 
@@ -844,7 +845,9 @@ def test_the_text_has_the_columns_and_the_json_has_the_keys(
 
 
 def test_the_record_resume_row_is_in_the_commands_list() -> None:
-    assert any(name.startswith("record resume") for name, _ in cli.COMMANDS)
+    from cmkit.record import commands
+
+    assert any(name.startswith("record resume") for name, _ in commands.COMMANDS)
 
 
 def test_s23_names_the_audits_refusal_where_the_tags_repository_is_not_named(
@@ -985,8 +988,8 @@ def test_the_last_line_says_findings_are_open_where_a_step_reads_findings(
     started(tmp_path, '[workspace]\nname = "Demo"\nnetwork = "north"\n[code]\nrepository = "R"\n')
     result = walk.Walk()
     result.steps = [
-        (walk.STEPS[0], walk.State(walk.DONE, "cm")),
-        (walk.STEPS[4], walk.State(walk.FINDINGS, "code", "1 commits")),
+        (walk.all_steps()[0], walk.State(walk.DONE, "cm")),
+        (walk.all_steps()[4], walk.State(walk.FINDINGS, "code", "1 commits")),
     ]
     assert walk.text(result).endswith("Each step of the walk is done, with findings open")
 
@@ -1007,7 +1010,7 @@ def test_a_store_that_lacks_a_column_gives_record_create(tmp_path: Path) -> None
 
 
 def test_a_findings_row_says_its_count_once() -> None:
-    step = walk.STEPS[0]
+    step = walk.all_steps()[0]
     same = walk.State(walk.FINDINGS, "audit fail at T", "audit fail at T")
     assert walk._shown(step, same) == f"audit fail at T; see {step.page}"
     counted = walk.State(walk.FINDINGS, "13 findings", "13 findings: open 11, resolved 2")

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.store import store
 from cmkit.transfer import manifest
 from cmkit.transfer.book import Refused
 

@@ -4,12 +4,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from cmkit import gates, sheet
 from cmkit import settings as settings_module
-from cmkit import sheet
+from cmkit.atc import atc
 from cmkit.change import listing
-from cmkit.pipeline import atc, policies
-from cmkit.record import store
+from cmkit.errors import Failure
 from cmkit.release import baseline, history, sarif
+from cmkit.store import store
 from cmkit.transfer import manifest
 
 SCAN_SHEET = ["Tool", "Category", "Findings", "Scanned On"]
@@ -18,7 +19,7 @@ MEDIA_COLUMNS = ["Item", "Size", "Hash"]
 KINDS = ("promotion", "scan exception")
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The command cannot go on; the message says why."""
 
 
@@ -306,9 +307,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
             where = "release branch"
         else:
             where = "off branch"
-        stepped = policies.gate_reading(
-            db, str((marked_repository or [""])[0] or settings.repository)
-        )
+        stepped = gates.reading(db, str((marked_repository or [""])[0] or settings.repository))
         ran = None
         if settings.atc_evidence_store:
             marked = db.execute(

@@ -81,7 +81,9 @@ def builds_pin(folder: Path, branch: str) -> kitpin.Pin | None:
     if shown.returncode != 0:
         return None
     with tempfile.TemporaryDirectory() as other:
-        workspace_module.workspace_file(Path(other)).write_text(shown.stdout, encoding="utf-8")
+        workspace_module.workspace_file(Path(other)).write_text(
+            shown.stdout, encoding="utf-8", newline="\n"
+        )
         return pin_module.pin_of(Path(other))
 
 

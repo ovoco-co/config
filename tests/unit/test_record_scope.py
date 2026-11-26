@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings
-from cmkit.record import store
+from cmkit.store import store
 from tests.unit.test_settings_join import _joined
 from tests.unit.test_settings_projects import PROTO
 

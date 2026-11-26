@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any
 
+from cmkit.change.review import result as review_result
 from cmkit.errors import Failure
-from cmkit.status.reviews import result as review_result
 from cmkit.warehouse.export import Fact
 from cmkit.warehouse.history import UNKNOWN, Version, resolve, same
 

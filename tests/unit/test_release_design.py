@@ -10,9 +10,9 @@ import pytest
 
 from cmkit import cli
 from cmkit import settings as settings_module
-from cmkit.record import store, types
 from cmkit.release import audit as release_audit
 from cmkit.release import design, history, scripts
+from cmkit.store import store, types
 from tests.unit.status_store import FR, WORKSPACE, loaded
 
 # A catalog row: kind, schema, name, the parent's schema and name, then a column's type figures
@@ -241,7 +241,7 @@ SIGNED = {"CM_DESIGN_PASSWORD": "not-a-real-password"}
 
 
 def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rows: list[Any]) -> Path:
-    from cmkit.warehouse import database
+    from kitcore import sqlserver as database
 
     loaded(tmp_path, tags=True, workspace=WORKSPACE + DESIGNS)
 
@@ -286,7 +286,7 @@ def test_design_reads_and_keeps_a_reading_and_a_second_replaces_it(
 def test_design_reads_the_side_its_section_names(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.warehouse import database
+    from kitcore import sqlserver as database
 
     folder = workspace(tmp_path, monkeypatch, [TABLE])
     opened: list[str] = []
@@ -352,7 +352,7 @@ def test_design_check_says_the_same_and_exits_0(
 def test_design_check_names_each_difference_and_exits_1(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.warehouse import database
+    from kitcore import sqlserver as database
 
     folder = workspace(tmp_path, monkeypatch, [TABLE, COLUMN])
     run(folder, capsys, "design", FR, "--database", "Planner", "--side", "designed")
@@ -765,7 +765,7 @@ def test_design_audit_keeps_its_findings_as_it_runs(
 def test_design_check_keeps_its_differences_as_findings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.warehouse import database
+    from kitcore import sqlserver as database
 
     folder = workspace(tmp_path, monkeypatch, [TABLE, COLUMN])
     run(folder, capsys, "design", FR, "--database", "Planner", "--side", "designed")
@@ -795,7 +795,7 @@ def test_two_requests_for_one_object_not_shown_are_one_finding_with_both_changes
 def test_design_check_adds_the_finding_table_a_store_from_before_lacks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     folder = workspace(tmp_path, monkeypatch, [TABLE, COLUMN])
     run(folder, capsys, "design", FR, "--database", "Planner", "--side", "designed")
@@ -810,7 +810,7 @@ def test_design_check_adds_the_finding_table_a_store_from_before_lacks(
 def test_design_check_on_a_busy_store_exits_2_naming_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.record import store
+    from cmkit.store import store
 
     folder = workspace(tmp_path, monkeypatch, [TABLE, COLUMN])
     run(folder, capsys, "design", FR, "--database", "Planner", "--side", "designed")
@@ -827,7 +827,7 @@ def test_design_check_on_a_busy_store_exits_2_naming_it(
 def test_design_refuses_a_tag_the_store_lacks_before_it_reads_the_catalog(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from cmkit.warehouse import database
+    from kitcore import sqlserver as database
 
     folder = workspace(tmp_path, monkeypatch, [TABLE, COLUMN])
 

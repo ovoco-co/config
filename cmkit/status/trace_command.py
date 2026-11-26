@@ -4,14 +4,14 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 
+from cmkit import output, table
 from cmkit import settings as settings_module
-from cmkit import table
 from cmkit import workspace as workspace_module
+from cmkit.api import csvfile, moment
 from cmkit.errors import Failure
-from cmkit.record import store
-from cmkit.release import audit, history
-from cmkit.status import csvfile, moment
+from cmkit.release import history
 from cmkit.status.traces import Trace
+from cmkit.store import store
 
 LIMITS = {"Title": 40}
 
@@ -44,7 +44,7 @@ def run(
     files = [
         csvfile.write(
             settings.output_folder,
-            "-".join(audit.safe(part) for part in (name, one.name, tag) if part),
+            "-".join(output.file_safe(part) for part in (name, one.name, tag) if part),
             one.columns,
             one.rows,
             trace.as_of,

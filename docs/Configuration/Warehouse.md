@@ -241,7 +241,7 @@ The lines are the plan's, the check's, and the dry run's. `cm warehouse tables s
 
 ### Certificate
 
-The computer's SQL Server has a certificate for the name `172.25.224.1`, signed by an authority made on the development computer, which stands in for the company's. Windows does not keep that authority among its trusted roots, so Server Certificate on [CM Tables](CM-Tables.md), with its name, showed the exception and saved no file. In Git Bash the same step with the name of a root Windows does keep, `Trustwave Global`, showed that root's full name and saved its file.
+The computer's SQL Server has a certificate for the name `<server>`, signed by an authority made on the development computer, which stands in for the company's. Windows does not keep that authority among its trusted roots, so Server Certificate on [CM Tables](CM-Tables.md), with its name, showed the exception and saved no file. In Git Bash the same step with the name of a root Windows does keep, `Trustwave Global`, showed that root's full name and saved its file.
 
 ```text
 CN=Trustwave Global Certification Authority, O="Trustwave Holdings, Inc.", L=Chicago, S=Illinois, C=US
@@ -252,7 +252,7 @@ That file was deleted, and the test authority's own file was saved as `C:\cm\cer
 ```text
 Added to C:\cm\projects\proto-workspace\settings.toml:
 [warehouse]
-server = "172.25.224.1"
+server = "<server>"
 authentication = "windows"
 cm_database = "CM_TEST"
 certificate = "C:/cm/certificates/test-authority.cer"

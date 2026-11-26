@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cmkit import ado, cli, settings
+from cmkit import ado, api, settings
 from tests.unit.test_settings_join import APP, DATA_VIEWER, LOCAL
 
 GIT_ENV = {
@@ -123,10 +123,10 @@ def test_a_command_with_the_server_not_reached_shows_the_note_and_goes_on(
         def file_text(self, project: str, repository: str, path: str, branch: str) -> str | None:
             raise ado.Unreachable(f"Could not reach {self.collection}: no route")
 
-    monkeypatch.setattr(cli, "SettingsClient", Offline)
+    monkeypatch.setattr(api, "SettingsClient", Offline)
     monkeypatch.setenv("CM_TOKEN", "a-token")
     monkeypatch.delenv("TF_BUILD", raising=False)
-    found = cli.joined_settings(folder, None)
+    found = api.joined_settings(folder, None)
     assert found.atc_requirements == "requirements"
     err = capsys.readouterr().err
     assert "not reached" in err

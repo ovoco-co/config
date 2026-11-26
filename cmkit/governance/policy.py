@@ -5,7 +5,7 @@ from typing import Any
 
 from cmkit.change import listing
 from cmkit.governance import acceptance, close, control
-from cmkit.record import store
+from cmkit.store import store
 
 NONE = "none"
 

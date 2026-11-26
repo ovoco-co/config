@@ -3,7 +3,8 @@ import re
 from pathlib import Path
 
 from cmkit import settings as settings_module
-from cmkit.record import model, types
+from cmkit.record import model
+from cmkit.store import types
 
 MODEL = Path(__file__).parent.parent.parent / "model" / "modules.md"
 

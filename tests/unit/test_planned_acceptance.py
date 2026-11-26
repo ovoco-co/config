@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from cmkit import cli
-from cmkit.record import store
+from cmkit.store import store
 from tests.unit.status_store import FR, loaded
 
 INCREMENT = "Example-Project\\Increment 2"

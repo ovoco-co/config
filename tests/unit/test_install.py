@@ -4,9 +4,9 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.api import moment
 from cmkit.install import compare, expected, reports
-from cmkit.record import store
-from cmkit.status import moment
+from cmkit.store import store
 
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n'
 SHEET = (
@@ -35,7 +35,7 @@ def workspace(tmp_path: Path) -> settings_module.Settings:
 
 def write(folder: Path, name: str, text: str) -> Path:
     path = folder / name
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return path
 
 

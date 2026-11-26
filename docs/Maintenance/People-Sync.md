@@ -184,7 +184,7 @@ On the development computer, the load ran in the workspace of the project `Proto
 Load people, 2026-11-14T16:06:30Z to 2026-11-14T16:06:31Z
 Read: group 15, account 2, membership 11
 Added: 2
-  EXAMPLE\Artist (Artist): Build Engineers, Configuration Management, DBA, Product Owners, Project Administrators, Proto Team, Team Leads
+  EXAMPLE\cm-lead (cm-lead): Build Engineers, Configuration Management, DBA, Product Owners, Project Administrators, Proto Team, Team Leads
   EXAMPLE\ProjectLead (ProjectLead): Contributors, DBA, Project Leads, Team Leads
 Changed: 0
 No longer on the server: 0
@@ -206,10 +206,10 @@ In `C:\cm\projects\cmdb-workspace`, `cmdb exchange people` read that folder and 
 ```text
 Read account.csv: 2 accounts. Read group_member.csv: 11 memberships
 Actual Person proposed: 2
-  Artist
+  cm-lead
   ProjectLead
 Account Access proposed: 2
-  EXAMPLE\Artist for Artist, proposed, in Build Engineers, Configuration Management, DBA, Product Owners, Project Administrators, Proto Team, Team Leads
+  EXAMPLE\cm-lead for cm-lead, proposed, in Build Engineers, Configuration Management, DBA, Product Owners, Project Administrators, Proto Team, Team Leads
   EXAMPLE\ProjectLead for ProjectLead, proposed, in Contributors, DBA, Project Leads, Team Leads
 Already recorded: 0
 Not proposed: 0

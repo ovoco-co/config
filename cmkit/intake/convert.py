@@ -8,7 +8,7 @@ from pathlib import Path
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.intake import export
-from cmkit.record import store
+from cmkit.store import store
 
 LOADER = "intake"
 

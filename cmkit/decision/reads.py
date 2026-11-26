@@ -7,9 +7,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
 
+from kitcore import sqlserver as database
+
 from cmkit.decision.files import FOLDER, DecisionFile
 from cmkit.errors import Failure
-from cmkit.warehouse import catalog, database
+from cmkit.warehouse import catalog
 
 ENTERED, MERGED, WRITTEN = "entered", "merged", "written"
 STAMPS = ("id", "name", "created_at", "updated_at")

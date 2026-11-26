@@ -6,9 +6,9 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.pipeline import atc
-from cmkit.record import store
+from cmkit.atc import atc
 from cmkit.release import history
+from cmkit.store import store
 
 LOADS = ("tags", atc.LOADER)
 LOADED = "tags and collect loads"

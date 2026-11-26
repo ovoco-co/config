@@ -141,7 +141,7 @@ Where a value for Bash is not the converted Windows path, add a `manual.bash` se
 
 ```toml
 [manual.bash]
-kit-env = "/mnt/c/cm/env/kit-env"
+kit-env = "/c/cm/env/kit-env"
 ```
 
 ## Examples

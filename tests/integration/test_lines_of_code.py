@@ -11,7 +11,7 @@ import pytest
 
 from cmkit import cli
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.store import store
 from tests.integration.test_unit_test_audit import Repository
 
 pytestmark = pytest.mark.integration

@@ -11,7 +11,7 @@ from cmkit import output
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
-from cmkit.record import store, types
+from cmkit.store import store, types
 
 
 class Refused(Failure):
@@ -194,7 +194,9 @@ def join(
                 "decisions_with_no_repository": result.unowned,
             },
             indent=2,
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     return result
 

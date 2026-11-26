@@ -513,9 +513,9 @@ Workflow-Control  Contributors                                 Create tag       
 
 ```text
 PS> cm project setup --write
-http://172.25.224.1/DefaultCollection refused the credential (403)
+http://<server>/DefaultCollection refused the credential (403)
 PS> cm pipeline policies --write
-http://172.25.224.1/DefaultCollection refused the credential (403)
+http://<server>/DefaultCollection refused the credential (403)
 ```
 
 With the lead's token, `cm project setup --write` read each `absent` row `added`. The `different` row stayed, and the command exited 1. `cm pipeline policies --write` read the policy `added` and exited 0.

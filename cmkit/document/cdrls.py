@@ -9,7 +9,7 @@ from cmkit.document.register import finish, now
 from cmkit.document.submissions import CDRL_LOADER as LOADER
 from cmkit.document.submissions import Loaded
 from cmkit.document.submissions import text as text
-from cmkit.record import store
+from cmkit.store import store
 
 SHEET = ["CDRL", "Title"]
 OPTIONAL = (

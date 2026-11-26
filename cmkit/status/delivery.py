@@ -7,11 +7,13 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
+from kitcore import sqlserver as database
+
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit.api import csvfile
 from cmkit.errors import Failure
-from cmkit.release.kinds import kind
-from cmkit.status import csvfile
+from cmkit.record.kinds import kind
 from cmkit.status.metrics import (
     REVISION_COLUMNS,
     Scope,
@@ -23,7 +25,7 @@ from cmkit.status.metrics import (
     scope_of,
     shown_time,
 )
-from cmkit.warehouse import database, load
+from cmkit.warehouse import load
 
 Iteration = tuple[str, date | None, date | None]
 ALL_RELEASES = "All releases"

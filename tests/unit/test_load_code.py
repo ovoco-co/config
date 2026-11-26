@@ -5,7 +5,8 @@ from typing import Any
 import pytest
 
 from cmkit import settings as settings_module
-from cmkit.record import load_code, store
+from cmkit.record import load_code
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import SECOND
 
@@ -46,7 +47,7 @@ def test_one_row_per_commit_and_pull_request_with_links_votes_and_brought_commit
             " from pull_request where id = 38"
         ).fetchone()
         assert pr[0] == "completed" and pr[1] == "223" and pr[2] == "DevMaster"
-        assert pr[3].startswith("a7f3467f") and pr[4] == 0 and pr[5] == "Artist"
+        assert pr[3].startswith("a7f3467f") and pr[4] == 0 and pr[5] == "cm-lead"
         assert db.execute(
             "select work_item_id from pull_request_work_item where pull_request_id = 36"
         ).fetchone() == (221,)
@@ -56,7 +57,7 @@ def test_one_row_per_commit_and_pull_request_with_links_votes_and_brought_commit
         c = db.execute(
             "select branch, author, parents from \"commit\" where id like '6bc31dc5%'"
         ).fetchone()
-        assert c[0] == "DevMaster" and c[1] == "Artist"
+        assert c[0] == "DevMaster" and c[1] == "cm-lead"
         assert c[2] == ""  # the server's list call carries no parents; the rule does not need them
     assert counts(tmp_path)["load_run"] == 1
 
@@ -622,7 +623,7 @@ def test_a_description_shorter_than_400_characters_is_not_read_again(tmp_path: P
     reader = FakeReader()
     listed = next(p for p in reader.code_pull_requests if p["pullRequestId"] == 34)
     listed["description"] = "- [x] Unit test evidence: plan p.md, run by Lead, pass\n"
-    listed["closedBy"] = {"displayName": "Artist"}
+    listed["closedBy"] = {"displayName": "cm-lead"}
     load_code.load(s, reader, tmp_path, dry_run=False)
     assert reader.calls.count("pull_request 34") == 0
 

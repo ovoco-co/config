@@ -4,7 +4,7 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.intake import convert, create
-from cmkit.record import store
+from cmkit.store import store
 from tests.fakes import FakeReader
 
 EXPORT = Path(__file__).parent.parent / "fixtures" / "export"

@@ -6,17 +6,19 @@ import pytest
 
 from cmkit import cli
 from cmkit import settings as settings_module
-from cmkit.pipeline import atc, audit
-from cmkit.record import store
+from cmkit.atc import atc
+from cmkit.pipeline import audit
 from cmkit.release import shipping
+from cmkit.store import store
 from tests.unit.status_store import FR, WORKSPACE, loaded
+from tests.unit.toml_text import toml_string
 
 STORE = Path(__file__).parent.parent / "fixtures" / "atc" / "store"
 
 
 def ready(tmp_path: Path, tags: bool = False) -> settings_module.Settings:
     shutil.copytree(STORE, tmp_path / "evidence-store")
-    workspace = WORKSPACE + f'[atc]\nevidence_store = "{tmp_path / "evidence-store"}"\n'
+    workspace = WORKSPACE + f"[atc]\nevidence_store = {toml_string(tmp_path / 'evidence-store')}\n"
     return loaded(tmp_path, tags=tags, workspace=workspace)
 
 
@@ -182,7 +184,9 @@ def test_with_atc_requirements_the_list_says_whether_atcs_file_is_there(
     reqs = tmp_path / "reqs"
     reqs.mkdir()
     (tmp_path / "settings.toml").write_text(
-        '[workspace]\nname = "D"\nnetwork = "n"\n' + INTAKE + f'[atc]\nrequirements = "{reqs}"\n'
+        '[workspace]\nname = "D"\nnetwork = "n"\n'
+        + INTAKE
+        + f"[atc]\nrequirements = {toml_string(reqs)}\n"
     )
     base = ["--workspace", str(tmp_path)]
     cli.main([*base, "record", "create"])
@@ -313,7 +317,7 @@ def test_a_run_under_a_new_folder_of_the_store_reads_as_already_loaded_and_takes
     s = ready(tmp_path)
     atc.collect(s, tmp_path, "T1", dry_run=False)
     inner = tmp_path / "evidence-store" / "Example-Project"
-    workspace = WORKSPACE + f'[atc]\nevidence_store = "{inner}"\n'
+    workspace = WORKSPACE + f"[atc]\nevidence_store = {toml_string(inner)}\n"
     (tmp_path / "settings.toml").write_text(workspace)
     moved = settings_module.load(tmp_path)
     again = atc.collect(moved, tmp_path, "T2", dry_run=False)
@@ -362,7 +366,7 @@ def no_atc(tmp_path: Path, tags: bool = False) -> settings_module.Settings:
         '[code.repositories."Example-Project"]\nintegration_branch = "DevMaster"\natc = false\n'
     )
     workspace = WORKSPACE.replace(code, tables)
-    workspace += f'[atc]\nevidence_store = "{tmp_path / "evidence-store"}"\n'
+    workspace += f"[atc]\nevidence_store = {toml_string(tmp_path / 'evidence-store')}\n"
     return loaded(tmp_path, tags=tags, workspace=workspace)
 
 

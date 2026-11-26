@@ -8,14 +8,16 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import sqlserver as database
+
 from cmkit import settings as settings_module
 from cmkit import table
+from cmkit.api import csvfile
 from cmkit.errors import Failure
-from cmkit.status import csvfile
 from cmkit.status import problems as problem_reports
 from cmkit.status.metrics import FIGURE_COLUMNS, shown_time
 from cmkit.status.problems import Problem
-from cmkit.warehouse import database, load
+from cmkit.warehouse import load
 
 YES, NO, UNDETERMINED = "yes", "no", "undetermined"
 RECURRENCE = 2

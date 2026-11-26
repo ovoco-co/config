@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from cmkit import cli, settings
+from cmkit import cli, settings, workspace
 
 pytestmark = pytest.mark.integration
 
@@ -24,10 +24,11 @@ def folder() -> Path:
 
 
 def hashes(folder: Path) -> dict[str, str]:
+    # The lock file is the kit's own, empty, and made by the first command that takes the lock
     return {
         str(path.relative_to(folder)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(folder.rglob("*"))
-        if path.is_file() and ".git" not in path.parts
+        if path.is_file() and ".git" not in path.parts and path.name != workspace.LOCK_FILE
     }
 
 

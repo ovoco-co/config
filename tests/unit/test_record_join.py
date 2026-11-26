@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli
-from cmkit.record import join, store
+from cmkit.record import join
+from cmkit.store import store
 from tests.unit.status_store import loaded
 
 EARLIER_SETTINGS = (

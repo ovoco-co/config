@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from kitcore.sqlserver import Place
 
 from cmkit import settings
 
@@ -21,13 +22,13 @@ def test_a_designs_section_gives_its_databases_and_sign_in_with_the_defaults(
 ) -> None:
     found = load(tmp_path, PLANNER + BOTH).require_design("Planner")
     assert (found.designed, found.delivered) == ("Planner_Design", "Planner")
-    assert found.place == settings.SqlServer("db-host", 1433, "sql", "reader", "CM_DESIGN_PASSWORD")
+    assert found.place == Place("db-host", 1433, "sql", "reader", "CM_DESIGN_PASSWORD")
 
 
 def test_a_designs_section_takes_its_port_sign_in_and_password_variable(tmp_path: Path) -> None:
     lines = '[designs.Planner]\nserver = "db-host"\nport = 14335\nauthentication = "windows"\n'
     found = load(tmp_path, lines + 'password_variable = "PLN"\n' + BOTH).require_design("Planner")
-    assert found.place == settings.SqlServer("db-host", 14335, "windows", "", "PLN")
+    assert found.place == Place("db-host", 14335, "windows", "", "PLN")
 
 
 def test_a_database_with_no_section_is_named(tmp_path: Path) -> None:
@@ -75,9 +76,7 @@ def test_a_designs_line_that_is_not_a_section_is_refused(tmp_path: Path) -> None
 def test_the_warehouse_place_is_its_own_lines(tmp_path: Path) -> None:
     lines = '[warehouse]\nserver = "wh"\nport = 1434\nuser = "loader"\ncm_database = "CM"\n'
     found = load(tmp_path, lines)
-    assert found.warehouse_place == settings.SqlServer(
-        "wh", 1434, "sql", "loader", "CM_WAREHOUSE_PASSWORD"
-    )
+    assert found.warehouse_place == Place("wh", 1434, "sql", "loader", "CM_WAREHOUSE_PASSWORD")
 
 
 def test_a_designs_section_names_its_script_folders_as_a_list(tmp_path: Path) -> None:

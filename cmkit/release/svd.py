@@ -8,8 +8,8 @@ from typing import Any
 
 from cmkit import output
 from cmkit import settings as settings_module
-from cmkit.record import store
-from cmkit.release import audit, baseline, contents, shipping
+from cmkit.release import baseline, contents, shipping
+from cmkit.store import store
 
 TAILORED = "This paragraph has been tailored out."
 REQUIRED = {
@@ -331,6 +331,6 @@ def write(settings: settings_module.Settings, folder: Path, made: Inputs, at: st
     stamp = at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     reports = output.folder(settings.output_folder) / "reports"
     reports.mkdir(parents=True, exist_ok=True)
-    path = reports / f"svd-{audit.safe(made.tag)}-{stamp}.md"
-    path.write_text(markdown(made), encoding="utf-8")
+    path = reports / f"svd-{output.file_safe(made.tag)}-{stamp}.md"
+    path.write_text(markdown(made), encoding="utf-8", newline="\n")
     return path

@@ -12,12 +12,13 @@ from kitcore import formats as kitformats
 
 from cmkit import __version__, checksum
 from cmkit import workspace as workspace_module
-from cmkit.record import store, types
+from cmkit.errors import Failure
+from cmkit.store import store, types
 
 MANIFEST = "manifest.json"
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The export cannot be written, and the message names the type or the file."""
 
 
@@ -131,5 +132,7 @@ def write(folder: Path, out: Path, names: list[str], workspace: str, network: st
         "exported_at": exported_at,
         "files": [asdict(w) for w in written],
     }
-    (out / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (out / MANIFEST).write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return written

@@ -8,13 +8,43 @@ dynamic = ["version"]
 description = "Configuration management from the systems the developers already use"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["python-tds", "pyOpenSSL", "kit-core==0.5.0"]
+dependencies = ["kit-core[sqlserver]==0.9.0"]
 
 [project.scripts]
 cm = "cmkit.cli:main"
 
+[project.entry-points."cm.modules"]
+change = "cmkit.change.commands"
+document = "cmkit.document.commands"
+excerpt = "cmkit.excerpt.commands"
+governance = "cmkit.governance.commands"
+install = "cmkit.install.commands"
+intake = "cmkit.intake.commands"
+pipeline = "cmkit.pipeline.commands"
+project = "cmkit.project.commands"
+record = "cmkit.record.commands"
+release = "cmkit.release.commands"
+service = "cmkit.service.commands"
+settings = "cmkit.settings_commands"
+status = "cmkit.status.commands"
+transfer = "cmkit.transfer.commands"
+warehouse = "cmkit.warehouse.commands"
+workspace = "cmkit.workspace_commands"
+
+[project.entry-points."cm.loaders"]
+tags = "cmkit.release.load_tags:command"
+
+[project.entry-points."cm.steps"]
+change = "cmkit.change.steps:STEPS"
+excerpt = "cmkit.excerpt.steps:STEPS"
+governance = "cmkit.governance.steps:STEPS"
+intake = "cmkit.intake.steps:STEPS"
+pipeline = "cmkit.pipeline.steps:STEPS"
+release = "cmkit.release.steps:STEPS"
+status = "cmkit.status.steps:STEPS"
+
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut"]
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut", "pylint"]
 
 [tool.uv.sources]
 kit-core = { path = "core", editable = true }
@@ -28,10 +58,13 @@ include = ["cmkit", "cmkit.*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["integration: reaches a real instance of a system the team uses"]
+empty_parameter_set_mark = "fail_at_collect"
 addopts = "-q --tb=short"
 
 [tool.coverage.run]
 source = ["cmkit"]
+# guard.py is tested in a pytest subprocess, since its audit hook cannot be removed; measure there too
+patch = ["subprocess"]
 
 [tool.coverage.report]
 fail_under = 90
@@ -65,3 +98,76 @@ ignore_missing_imports = true
 source_paths = ["cmkit"]
 pytest_add_cli_args_test_selection = ["tests/unit", "--ignore=tests/unit/test_docs.py", "--ignore=tests/unit/test_cdrl_evidence.py"]
 also_copy = ["model"]
+
+[tool.kit-gate]
+package = "cmkit"
+build-output = ["**/*.egg-info", "build", "core/build", "platform/build"]
+database-writers = ["cmkit/warehouse/load.py"]
+
+[[tool.kit-gate.steps]]
+name = "format"
+commands = [["{python}", "-m", "ruff", "format", "--check", "cmkit", "tests", "internal", "platform", "core", "check.py"]]
+
+[[tool.kit-gate.steps]]
+name = "lint"
+commands = [["{python}", "-m", "ruff", "check", "cmkit", "tests", "internal", "platform", "core", "check.py"]]
+
+[[tool.kit-gate.steps]]
+name = "types"
+commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--strict", "internal"]]
+
+[[tool.kit-gate.steps]]
+name = "internal"
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "internal/tests"]]
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "clean"
+commands = [["{python}", "internal/export.py", "--check"]]
+
+[[tool.kit-gate.steps]]
+name = "writers"
+kind = "writers"
+commands = []
+
+[[tool.kit-gate.steps]]
+name = "unit"
+commands = [["{python}", "-m", "pytest", "-m", "not integration", "--cov=cmkit", "--cov-report=term-missing", "--cov-fail-under=90"]]
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "wheels"
+commands = [["{python}", "internal/check_wheels.py"]]
+
+[[tool.kit-gate.steps]]
+name = "core"
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "core/tests", "--cov=kitcore", "--cov-report=term-missing", "--cov-fail-under=90"]]
+env = { PYTHONPATH = "core" }
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "platform"
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "not integration", "platform/tests", "--cov=cm_platform", "--cov-report=term-missing", "--cov-fail-under=90"]]
+env = { PYTHONPATH = "platform" }
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "writing"
+tool = "vale"
+commands = [["vale", "--config", ".vale.ini", "--no-wrap", "docs", "README.md", "AGENTS.md", "model", "platform/docs", "core/docs"]]
+
+[[tool.kit-gate.steps]]
+name = "records"
+kind = "compare"
+commands = [["{python}", "-m", "cmkit.cli", "record", "types", "--markdown"]]
+compare-with = "docs/Reference/Records.md"
+
+[[tool.kit-gate.steps]]
+name = "integration"
+kind = "integration"
+commands = [["{python}", "-m", "pytest", "-m", "integration"], ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "integration", "platform/tests"]]
+env = { PYTHONPATH = "platform" }
+pytest = true
+
+[tool.kit-gate.allowed-skips]
+"tests/unit/test_record_export.py::test_a_link_named_like_the_export_s_file_is_refused_and_its_target_kept" = "Windows makes a symbolic link only in Developer Mode or for an administrator"

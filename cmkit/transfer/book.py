@@ -7,7 +7,8 @@ from typing import Any
 
 from cmkit import output
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.errors import Failure
+from cmkit.store import store
 from cmkit.transfer import manifest
 
 COLUMNS = [
@@ -27,7 +28,7 @@ FACTS = ("direction", "requester", "reviewer", "media", "classification")
 APPROVAL = ("approved_by", "approved_at")
 
 
-class Refused(Exception):
+class Refused(Failure):
     """The transfer command cannot go on; the message says why."""
 
 
@@ -123,7 +124,7 @@ def request(
             "items": found,
         }
         output.folder(path.parent)
-        path.write_text(json.dumps(body, indent=2))
+        path.write_text(json.dumps(body, indent=2), encoding="utf-8", newline="\n")
         db.commit()
     return Requested(reference, found, path)
 
@@ -183,7 +184,11 @@ def approve(
             " WHERE reference = ?",
             (agent, at, reference),
         )
-        path.write_text(json.dumps(dict(body, approved_by=agent, approved_at=at), indent=2))
+        path.write_text(
+            json.dumps(dict(body, approved_by=agent, approved_at=at), indent=2),
+            encoding="utf-8",
+            newline="\n",
+        )
     return path
 
 

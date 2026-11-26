@@ -6,14 +6,15 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing, rule
-from cmkit.record import store
+from cmkit.errors import Failure
+from cmkit.store import store
 
 
-class NotAChange(Exception):
+class NotAChange(Failure):
     """The id is a work item that is not a change; the message says what it walks to."""
 
 
-class NotInStore(Exception):
+class NotInStore(Failure):
     """The id is not in the store."""
 
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from cmkit import cli, settings
-from cmkit.record import store
+from cmkit.store import store
 
 pytestmark = pytest.mark.integration
 

@@ -4,9 +4,10 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.record import load_tags, store
-from cmkit.release import history, kinds
-from cmkit.status.changes import Report
+from cmkit.api import Report
+from cmkit.record import kinds
+from cmkit.release import history, load_tags
+from cmkit.store import store
 
 LOAD = "tags"
 COLUMNS = ["Tag", "Type", "Commit", "Tagged by", "Tagged at", "Commits", "Previous"]

@@ -8,7 +8,7 @@ import pytest
 
 from cmkit import cli
 from cmkit import settings as settings_module
-from cmkit.record import store
+from cmkit.store import store
 from tests.unit.status_store import ER, loaded
 
 INCREMENT = "Example-Project\\Increment 2"

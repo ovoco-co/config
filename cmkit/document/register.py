@@ -9,7 +9,7 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.checksum import of as checksum_of
-from cmkit.record import store
+from cmkit.store import store
 
 LOADER = "revisions"
 COLUMNS = ["Document", "Title", "Revision", "Approved On", "Approved By", "File"]

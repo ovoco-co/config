@@ -9,21 +9,24 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import sqlserver as sql
+
+from cmkit import output, sheet, table
 from cmkit import settings as settings_module
-from cmkit import sheet, table
 from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.api import csvfile, moment
+from cmkit.change import flags
 from cmkit.change import listing as change_listing
+from cmkit.change import paths as item_paths
 from cmkit.errors import Failure
-from cmkit.governance import measures
-from cmkit.record import numstat, store
+from cmkit.record import kinds, numstat
 from cmkit.release import (
     audit,
     baseline,
     contents,
     design,
     history,
-    kinds,
     listing,
     sarif,
     sbom,
@@ -31,9 +34,8 @@ from cmkit.release import (
     svd,
     values,
 )
-from cmkit.status import changes, csvfile, moment
+from cmkit.store import store
 from cmkit.transfer import manifest
-from cmkit.warehouse import database as sql
 
 LIMITS = {"Title": 40}
 
@@ -47,7 +49,7 @@ def _build[Built](build: Callable[[], Built]) -> Built:
         return build()
     except (
         moment.NoLoad,
-        changes.UnknownIteration,
+        item_paths.UnknownIteration,
         history.NoTag,
         audit.UnknownRepository,
         change_listing.NoCommits,
@@ -103,7 +105,7 @@ def installs(
     report = _build(lambda: contents.rows(settings, settings.folder, tag, since))
     path = csvfile.write(
         settings.output_folder,
-        f"contents-{audit.safe(tag)}",
+        f"contents-{output.file_safe(tag)}",
         contents.COLUMNS,
         report.rows,
         report.as_of,
@@ -133,7 +135,7 @@ def _files(
     report = _build(lambda: contents.file_rows(settings, settings.folder, tag, since))
     path = csvfile.write(
         settings.output_folder,
-        f"contents-files-{audit.safe(tag)}",
+        f"contents-files-{output.file_safe(tag)}",
         contents.FILE_COLUMNS,
         report.rows,
         report.as_of,
@@ -175,7 +177,7 @@ def audits(
     path = audit.record(settings, settings.folder, report, _now())
     line = change_listing.line_of(settings.as_code(report.repository))
     with store.connect(settings.folder) as db:
-        measures.note(db, line, [r for r in report.rows if r["Status"] != audit.OFF_BRANCH], _now())
+        flags.note(db, line, [r for r in report.rows if r["Status"] != audit.OFF_BRANCH], _now())
     if as_json:
         body = {
             "tag": report.tag,
@@ -307,23 +309,6 @@ def decides(
     name = "Promotion decision" if kind == "promotion" else "Scan exception"
     line = f"{name} for {tag} {'to record' if dry_run else 'recorded'}, by {by}"
     return 0, "\n".join([line, *([DRY] if dry_run else [])])
-
-
-def confirms(
-    settings: settings_module.Settings, tag: str, by: str, reason: str, dry_run: bool
-) -> tuple[int, str]:
-    """Record the baseline's confirmation; exit 1, recording nothing, while it may not ship."""
-
-    def build() -> str:
-        _ready(settings)
-        return baseline.confirm(settings, settings.folder, tag, by, reason, _now(), dry_run)
-
-    try:
-        commit = _build(build)
-    except baseline.Refused as error:
-        return 1, str(error)
-    line = f"Baseline of {tag} {'to confirm' if dry_run else 'confirmed'}, by {by}, at commit"
-    return 0, "\n".join([f"{line} {commit[:8]}", *([DRY] if dry_run else [])])
 
 
 PROBLEM_COLUMNS = ["Work item", "Type", "Category", "Title", "State at delivery"]

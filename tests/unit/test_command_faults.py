@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from cmkit import cli
-from cmkit.record import store
+from cmkit import cli, output
+from cmkit.store import store
 from tests.unit.status_store import ER, loaded
 
 INCREMENT = "Example-Project\\Increment 2"
@@ -67,20 +67,16 @@ def test_cm_with_no_command_shows_the_help_and_exits_2(capsys: pytest.CaptureFix
 
 
 def test_install_expect_writes_nothing_to_the_store_when_its_report_file_cannot_be_written(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (tmp_path / "settings.toml").write_text('[workspace]\nname = "Demo"\nnetwork = "office"\n')
     store.create(tmp_path)
     (tmp_path / "s.csv").write_text("Site,System,Release,Updates\nNorth,P1,R1,\n")
     reports = tmp_path / "output" / "reports"
     reports.mkdir(parents=True)
-    reports.chmod(0o555)
-    try:
-        code = cli.main(
-            ["--workspace", str(tmp_path), "install", "expect", str(tmp_path / "s.csv")]
-        )
-    finally:
-        reports.chmod(0o755)
+    # A folder that is not there stops the write on every system. Windows ignores chmod.
+    monkeypatch.setattr(output, "report_path", lambda *_: reports / "gone" / "report.json")
+    code = cli.main(["--workspace", str(tmp_path), "install", "expect", str(tmp_path / "s.csv")])
     out, err = capsys.readouterr()
     with store.connect(tmp_path) as db:
         expected = db.execute("SELECT COUNT(*) FROM site_expected").fetchone()[0]
@@ -195,7 +191,7 @@ def test_intake_convert_that_cannot_read_a_document_leaves_no_row_and_no_file(
     _, err = capsys.readouterr()
     with store.connect(tmp_path) as db:
         rows = db.execute("SELECT COUNT(*) FROM change_request").fetchone()[0]
-    assert code == 2 and err.startswith("Could not finish: [Errno 13] Permission denied")
+    assert code == 2 and err.startswith("Could not finish: Permission denied: ")
     assert "TST-0002.md" in err and rows == 0 and files(tmp_path) == before
 
 

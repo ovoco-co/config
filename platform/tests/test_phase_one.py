@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from cmkit import cli, extensions, settings
+from cmkit import api, cli, extensions, settings
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = PACKAGE_ROOT.parent / "tests" / "fixtures" / "settings_joined"
@@ -41,7 +41,7 @@ def platform_installed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> objec
     monkeypatch.syspath_prepend(str(site))
     monkeypatch.syspath_prepend(str(PACKAGE_ROOT))
     monkeypatch.setenv("CM_TOKEN", "t")
-    monkeypatch.setattr(cli, "SettingsClient", FakeClient)
+    monkeypatch.setattr(api, "SettingsClient", FakeClient)
     for name in [m for m in sys.modules if m.startswith("cm_platform")]:
         monkeypatch.delitem(sys.modules, name)
     extensions.load()
@@ -285,7 +285,7 @@ def test_list_and_show_read_the_baselines_of_the_test_area_s_cm_database(
 
     area = os.environ.get("CM_TEST_WORKSPACE")
     if not area:
-        pytest.skip("CM_TEST_WORKSPACE names no workspace folder")
+        pytest.fail("CM_TEST_WORKSPACE is not set; it names the test area's workspace folder")
     lines = (Path(area) / "settings.toml").read_text().splitlines()
     start = lines.index("[warehouse]")
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines))

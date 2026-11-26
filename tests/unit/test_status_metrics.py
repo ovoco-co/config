@@ -3,6 +3,7 @@ from datetime import date, datetime
 
 import pytest
 
+from cmkit.change import paths
 from cmkit.errors import Failure
 from cmkit.status import metrics
 from cmkit.status.metrics import Revision
@@ -36,10 +37,10 @@ def rev(
 
 
 def test_a_path_matches_itself_and_the_paths_under_it_whole_and_ignoring_capitals() -> None:
-    assert metrics.under("P\\Sprint 1", "p\\sprint 1")
-    assert metrics.under("P\\Sprint 1\\Week 2", "P\\Sprint 1")
-    assert not metrics.under("P\\Sprint 10", "P\\Sprint 1")
-    assert not metrics.under("P", "P\\Sprint 1")
+    assert paths.under("P\\Sprint 1", "p\\sprint 1")
+    assert paths.under("P\\Sprint 1\\Week 2", "P\\Sprint 1")
+    assert not paths.under("P\\Sprint 10", "P\\Sprint 1")
+    assert not paths.under("P", "P\\Sprint 1")
 
 
 def test_an_item_reads_on_a_day_as_its_latest_revision_made_before_the_next_day() -> None:

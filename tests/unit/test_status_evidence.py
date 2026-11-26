@@ -4,9 +4,10 @@ from pathlib import Path
 import pytest
 
 from cmkit import settings as settings_module
+from cmkit.api import moment
 from cmkit.document import register, reviews, submissions
-from cmkit.record import store
-from cmkit.status import evidence, moment
+from cmkit.status import evidence
+from cmkit.store import store
 
 WORKSPACE = '[workspace]\nname = "Demo"\nnetwork = "north"\n'
 REVISIONS = (

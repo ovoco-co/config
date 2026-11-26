@@ -18,6 +18,18 @@ Before you start, check that the Feature above your work item is approved. Branc
 
 Work on a change that is still to be approved can be reviewed and merged. Its commits then read `unapproved` in the branch check, and a build of the integration branch stops on them until the product owner approves the change.
 
+### Integration Branch Check
+
+Before you start, check that the last build of the integration branch passed. Where it failed at the gate, no merge into the branch can pass until the commits it flagged are settled.
+
+- Open Pipelines, then select the repository's ATC pipeline.
+- Select the Branch filter above the list, and choose the integration branch.
+- Read the first row. A green check means the last build passed. Go on with the work.
+- A red cross means it failed. Select the row, then the failed step.
+- The log of the step `Stop the build when the change is not approved`, where that step failed, lists each flagged commit with its status. Send the list to the configuration management lead.
+
+The configuration management lead reads the same with `cm pipeline ready --repository <repository>`, and adds `--feature <id>` to check the Feature's approval too. The command shows the last build, its failed step, each flagged commit, and `Ready` with `yes` or `no`. It exits 0 where the branch is ready and 1 where it is not. The chief engineer accepts or settles each flagged commit. See Control Change on [Governance](Governance.md).
+
 ### Branches
 
 | Branch | Made by | Name | Use |
@@ -349,6 +361,18 @@ The person who approves the Feature has to count as an approver in each of the r
 
 A team that reads its own area alone cannot open a Feature in another area, and cannot link a Story to it. Ask the person who made the Feature to add the Story as its child.
 
+### Story For A Second Repository
+
+Add the Story for each repository after the first.
+
+- Open the Feature. In Related Work, select Add link, then New item.
+- Choose Link type `Child` and Work item type `User Story`.
+- In Title, type the repository and the piece of work, such as `<repository>: the ATC build extends the compliance stage`. Select OK, then Save.
+- The Story's page shows its id. Make the branch named by that id in the repository, from its integration branch.
+- Open its pull request with the Story's id in Work items to link. See Pull Request.
+
+A Story may be in another project than its Feature, such as a Story of a product repository under a Feature of the settings repository's project. The Story is made in its own repository's project, and the Feature's link reaches it.
+
 ### Change Above Your Work Item
 
 On the server, open your work item and look at the change above it. Open Boards, then Work items, type the work item's id in the Search box at the top of the page, and press Enter. The server opens the work item. The change is the Feature your work item is under, or the work item itself when it is a Feature or a Bug with no parent. The work item's page has a group named Related Work, and the line under `Parent` there is the work item above yours. Select that line to open the parent, and go up the same way until you reach the Feature.
@@ -426,11 +450,17 @@ Git shows `* [new branch]` and the branch's name. Where it shows `! [remote reje
 
 ### Pull Request
 
-On the server, open the repository's Pull requests page and select New pull request. Choose your branch as the source and the integration branch as the target. The kit reads the pull requests into the integration branch and no others, so a review done on a pull request into another branch does not show in its reports.
+Open the pull request on the server. The kit reads the pull requests into the integration branch and no others, so a review done on a pull request into another branch does not show in its reports.
+
+- Open Repos, then Pull requests, then New pull request at the top right.
+- In the first branch box, choose your branch. In the box after `into`, choose the integration branch.
+- In the Title box, type the change in a few words, ending with the work item's id.
+- The Description box has the integration branch's template. Under Change, write what the change delivers in a sentence or two.
+- Leave Reviewers empty. The branch policies add the reviewer groups.
 
 ### Work Item Link
 
-In the form's `Work items to link` box, type your work item's id and select the work item when the server lists it. Then select Create.
+In the form's `Work items to link` box, type your work item's id and select the work item when the server lists it. A pull request from the Feature's own branch gets the link from the build, so this box can stay empty. Then select Create. The page shows the pull request's number, and a Build row under the policies that reads queued, then running.
 
 ### Definition Of Done
 
@@ -471,7 +501,16 @@ Ask for the review. First merge the integration branch into your branch and push
 
 ### Completion
 
-When the team lead and a project lead approved and the build passed, complete the pull request as a squash. Select `Complete`, select `Squash changes when merging` in the dialog, and complete the merge. Where the branch's Limit merge types policy allows Squash alone, the `Require a merge strategy` row reads rejected until you choose `Squash changes when merging` in that dialog, and then clears. It is no fault.
+When the team lead and a project lead approved and the build passed, complete the pull request as a squash.
+
+- On the pull request, check that each row under the policies reads approved or succeeded.
+- Select Complete at the top right. A box opens.
+- In Merge type, choose Squash commit.
+- Leave Complete associated work items after merging cleared for a Feature with more work to come. Check it for a setup change whose work ends here.
+- Leave Delete the branch after merging checked.
+- Select Complete merge. The page shows Completed, and the commit on the integration branch.
+
+A build of the integration branch starts from the merge. To complete the pull request by itself once the votes come, select Set auto-complete in place of Complete, choose Squash commit, and select Set auto-complete. Where the branch's Limit merge types policy allows Squash alone, the `Require a merge strategy` row reads rejected until you choose `Squash changes when merging` in that dialog, and then clears. It is no fault.
 
 ### Feature Branch
 
@@ -589,11 +628,11 @@ On the Overview page, check that the pull request's build passed. Where it faile
 
 ### Findings
 
-Write each finding as a comment on the pull request. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions. See Vote. A push after your vote means a new review.
+Write each finding as a comment on the pull request. On the Files page, select the line, type in the box, and select Comment. Where the change does not do what the work item asks, a trace comment names the wrong requirement, or the build failed, wait for the developer's answer or fix before you vote. A finding the developer can act on after the merge, such as the wording of a test case, goes as a comment with Approve with suggestions. See Vote. A push after your vote means a new review.
 
 ### Vote
 
-Vote. Select Approve, or Approve with suggestions where you have comments the developer can act on after the merge. The kit counts those two votes as approvals and no other. Wait for author and Reject are not approvals. Give your vote after the developer's last push, which is the merge of the integration branch into the branch. A vote given before a later push does not cover that push's changes, and the unit test audit reads it as `approval before the last push`.
+Vote. Open Repos, then Pull requests, then the pull request. Select Approve at the top right, or the arrow beside it, then Approve with suggestions where you have comments the developer can act on after the merge. The kit counts those two votes as approvals and no other. Wait for author and Reject are not approvals. Give your vote after the developer's last push, which is the merge of the integration branch into the branch. A vote given before a later push does not cover that push's changes, and the unit test audit reads it as `approval before the last push`.
 
 The pull request's Overview page shows your vote beside your name, and the branch's required reviewer policy reads as met. After the pull request completes and the configuration management lead runs the loads, the unit test audit's `Approvers` column names you, with `team lead` or `project lead` in parentheses where your vote counted for the group.
 
@@ -749,9 +788,9 @@ group = "DBA"
 filename_patterns = ["/Planner/database/*", "/Viewer/database/*"]
 ```
 
-The `designs.Planner` section named the folder `Planner/database` and the design database `PROTO_DESIGN`. Two accounts did the work, and both were members of the DBA group. `Artist` was the developer, the team lead, and the product owner, through each role's group. `ProjectLead` was the team lead and the project lead.
+The `designs.Planner` section named the folder `Planner/database` and the design database `PROTO_DESIGN`. Two accounts did the work, and both were members of the DBA group. `cm-lead` was the developer, the team lead, and the product owner, through each role's group. `ProjectLead` was the team lead and the project lead.
 
-`Artist` created Feature 3752, `Keep each operator's range ring color`, with the description's items, and linked the change it serves, Feature 2121, as `Related`. As the product owner, `Artist` moved it to `Approved`. `Artist` then made the branch in the clone `C:\cm\projects\Proto` and wrote the script `Planner/database/004-add-range-ring-color.sql`, the folder's next number. The script adds `RangeRingColor`, `varchar(16)`, not null, with the default `Green` for the existing rows.
+`cm-lead` created Feature 3752, `Keep each operator's range ring color`, with the description's items, and linked the change it serves, Feature 2121, as `Related`. As the product owner, `cm-lead` moved it to `Approved`. `cm-lead` then made the branch in the clone `C:\cm\projects\Proto` and wrote the script `Planner/database/004-add-range-ring-color.sql`, the folder's next number. The script adds `RangeRingColor`, `varchar(16)`, not null, with the default `Green` for the existing rows.
 
 The proving run ran the script in a transaction on `PROTO_DESIGN` with `sqlcmd`. The query showed `RangeRingColor` before the rollback, and found no such column after it.
 
@@ -775,7 +814,7 @@ PS C:\cm\projects\Proto> git push -u origin dba-3752-ring-color
 
 The repository has ATC's commit check, so the commit needed ATC's commands on the path. The first commit, made in a terminal without them, stopped with `Executable atc-lab not found` on each check. See Developer Computers on [ATC](../../Configuration/ATC.md).
 
-`Artist` opened pull request 1490 into `DevMaster`, linked to Feature 3752, with the definition of done filled. The server added the DBA group, the team lead group, and the project lead group under Required. `Artist` approved the pull request. The DBA group's policy and the team lead group's policy still waited, each at `0 of 1 approvals (creator excluded)`.
+`cm-lead` opened pull request 1490 into `DevMaster`, linked to Feature 3752, with the definition of done filled. The server added the DBA group, the team lead group, and the project lead group under Required. `cm-lead` approved the pull request. The DBA group's policy and the team lead group's policy still waited, each at `0 of 1 approvals (creator excluded)`.
 
 ![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
 
@@ -785,7 +824,7 @@ The page offered Set auto-complete in place of Complete. A completion asked of t
 The pull request needs to be approved by all required reviewers before it can be completed.
 ```
 
-`ProjectLead` approved. The one vote counted for the DBA group, the team lead group, and the project lead group. Each policy then read approved, and the pull request completed as a squash, as commit `c632d246` on `DevMaster`. `Artist` applied the script to `PROTO_DESIGN` and wrote a comment on the Feature that names the database, the script, and the commit.
+`ProjectLead` approved. The one vote counted for the DBA group, the team lead group, and the project lead group. Each policy then read approved, and the pull request completed as a squash, as commit `c632d246` on `DevMaster`. `cm-lead` applied the script to `PROTO_DESIGN` and wrote a comment on the Feature that names the database, the script, and the commit.
 
 The DBA group's policy on `DevMaster` has `Allow requestors to approve their own changes` cleared, and `cm pipeline policies` reads it `present`.
 
