@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Day",
+    "description": "Control began on a day"
+  },
+  {
+    "Name": "Commit",
+    "description": "Control began at a commit"
+  }
+]

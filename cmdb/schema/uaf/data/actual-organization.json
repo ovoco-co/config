@@ -1,0 +1,275 @@
+[
+  {
+    "Name": "Office Alpha",
+    "description": "Customer and acceptance authority. A made-up agency.",
+    "organizationType": "Customer"
+  },
+  {
+    "Name": "Office Bravo",
+    "description": "Customer and acceptance authority for the wider system",
+    "organizationType": "Customer"
+  },
+  {
+    "Name": "Example Engineering",
+    "description": "System engineering agent. Requirements turnover and coordination",
+    "organizationType": "System Engineering Agent"
+  },
+  {
+    "Name": "Example Solutions",
+    "description": "The team's own company, which develops and maintains PLN under contract with Office Alpha. Its co-contractors Example Integrator Two and Example Integrator One are the external development and integration partners. Supplies the configuration management kit and the team software to the team.",
+    "organizationType": "Prime Contractor",
+    "website": "https://example.com"
+  },
+  {
+    "Name": "Example Integrator One",
+    "description": "External development and integration partner",
+    "organizationType": "Co-contractor"
+  },
+  {
+    "Name": "Example Integrator Two",
+    "description": "External development and integration partner",
+    "organizationType": "Co-contractor"
+  },
+  {
+    "Name": "Example Partners",
+    "description": "Subcontracted agile and database support",
+    "organizationType": "Subcontractor"
+  },
+  {
+    "Name": "Example Test Site",
+    "description": "Test and evaluation site",
+    "organizationType": "Operational Site"
+  },
+  {
+    "Name": "Example Tools Group",
+    "description": "A made-up organization that maintains TRK and supplies it to the team",
+    "organizationType": "Co-contractor"
+  },
+  {
+    "Name": "Partner A, FMS case PA-001",
+    "description": "FMS case PA-001, made up: operational support and maintenance of EXPC servers and PLN, with corrections prioritized by Office Alpha boards. A foreign military sales customer, which is who a receipt restriction names.",
+    "organizationType": "Customer"
+  },
+  {
+    "Name": "Partner B, FMS case PB-002",
+    "description": "FMS case PB-002, made up. A foreign military sales customer, which is who a receipt restriction names.",
+    "organizationType": "Customer"
+  },
+  {
+    "Name": "Partner C, FMS case PC-003",
+    "description": "FMS case PC-003, made up. A foreign military sales customer, which is who a receipt restriction names.",
+    "organizationType": "Customer"
+  },
+  {
+    "Name": "Partner D, FMS case PD-004",
+    "description": "FMS case PD-004, made up, with a hardware and software line of its own. A foreign military sales customer, which is who a receipt restriction names.",
+    "organizationType": "Customer"
+  },
+  {
+    "Name": "Example Co-contractor",
+    "description": "A made-up co-contractor that supplies a model to the team and verifies the implementation before it merges into the PLN 6.0.0 increment.",
+    "organizationType": "Co-contractor"
+  },
+  {
+    "Name": "Example Research Laboratory",
+    "description": "A made-up research laboratory, which meets EXP's software engineers in a monthly Technical Exchange Meeting.",
+    "organizationType": "Co-contractor"
+  },
+  {
+    "Name": "Example Logistics",
+    "description": "Receives media distributions of PLN releases beside the Example Planning Center and the co-contractors, so a distribution and a receipt restriction can name it.",
+    "organizationType": "Co-contractor"
+  },
+  {
+    "Name": "Management",
+    "description": "Directorate leadership",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Project Management",
+    "description": "Project management and controls",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Software Development",
+    "description": "Builds the planning software",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Systems Engineering",
+    "description": "Systems level design and requirements",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "DevSecOps",
+    "description": "Pipelines, build, and deployment automation",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Configuration Management",
+    "description": "Baselines, releases, and the controlled library",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Test and Evaluation",
+    "description": "Independent test and formal qualification",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Product Security",
+    "description": "Product security engineering and design",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Security",
+    "description": "Industrial security and information system security",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Infrastructure",
+    "description": "Lab systems and administration",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Field Service",
+    "description": "On site support at fielded locations",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Training",
+    "description": "Customer technical training",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Logistics",
+    "description": "Support logistics and user documentation",
+    "parent": "Example Solutions",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "Subcontract Support",
+    "description": "Subcontracted agile and database support",
+    "parent": "Example Partners",
+    "organizationType": "Team"
+  },
+  {
+    "Name": "System CCB",
+    "description": "The system configuration control board. The team manager is chairman.",
+    "abbreviation": "SYS-CCB",
+    "scope": "Discrepancy reports and baselines after verification",
+    "parent": "Example Solutions",
+    "organizationType": "Board"
+  },
+  {
+    "Name": "Integration CCB",
+    "description": "The integration configuration control board",
+    "abbreviation": "INT-CCB",
+    "scope": "Anomalies raised before verification",
+    "parent": "Example Solutions",
+    "organizationType": "Board"
+  },
+  {
+    "Name": "Engineering Review Board",
+    "description": "Office Alpha's board. It adjudicates the change requests systems engineering writes, one per requirement change.",
+    "abbreviation": "ERB",
+    "scope": "Software changes and the review statuses that carry them",
+    "parent": "Office Alpha",
+    "organizationType": "Board"
+  },
+  {
+    "Name": "Database CCB",
+    "description": "The database configuration control board",
+    "abbreviation": "DB-CCB",
+    "scope": "Database change requests",
+    "parent": "Example Solutions",
+    "organizationType": "Board"
+  },
+  {
+    "Name": "Government SCRB",
+    "description": "The customer's board. The SCCB evaluates discrepancy reports and forwards them to the customer SCRB as needed.",
+    "parent": "Office Alpha",
+    "organizationType": "Board"
+  },
+  {
+    "Name": "PostgreSQL Global Development Group",
+    "description": "PostgreSQL database",
+    "website": "https://postgresql.org",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Redis Ltd",
+    "description": "Redis in-memory data store",
+    "website": "https://redis.io",
+    "contactEmail": "enterprise@redis.example",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Twilio",
+    "description": "Communications and email delivery",
+    "website": "https://twilio.com",
+    "contactEmail": "sales@twilio.example",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Elastic NV",
+    "description": "Elasticsearch search platform",
+    "website": "https://elastic.co",
+    "contactEmail": "sales@elastic.example",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Microsoft",
+    "description": "Supplies Azure DevOps Server, SQL Server and Windows Server to the team.",
+    "website": "https://microsoft.com",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Salesforce",
+    "description": "Supplies Tableau to the team.",
+    "website": "https://salesforce.com",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Docker",
+    "description": "Docker, which publishes software the shared services run.",
+    "website": "https://www.docker.com",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Combodo",
+    "description": "Combodo, which publishes software the shared services run.",
+    "website": "https://www.combodo.com",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Learning Together and Development",
+    "organizationType": "Company"
+  },
+  {
+    "Name": "In-House Training",
+    "organizationType": "Company"
+  },
+  {
+    "Name": "Site",
+    "organizationType": "Company"
+  },
+  {
+    "Name": "Dell",
+    "organizationType": "Vendor"
+  },
+  {
+    "Name": "Information Assurance Office"
+  }
+]

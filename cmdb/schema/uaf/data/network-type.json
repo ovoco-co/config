@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Unclassified",
+    "description": "Development and build network"
+  },
+  {
+    "Name": "Collateral",
+    "description": "Collateral classified network"
+  },
+  {
+    "Name": "Isolated Test",
+    "description": "Isolated formal qualification test network"
+  }
+]

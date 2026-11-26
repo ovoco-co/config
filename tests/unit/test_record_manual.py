@@ -342,15 +342,11 @@ def test_each_default_folder_matches_the_folder_layout_table() -> None:
         cells = [c.strip() for c in line.strip("|").split("|")]
         if len(cells) == 3 and cells[2].startswith("`<"):
             rows[cells[2].split("`")[1].strip("<>")] = cells[0].strip("`")
-    for name in (
-        "cmdb-env",
-        "cmdb-wheel-folder",
-        "cmdb-kit-folder",
-        "kit-env",
-        "atc-env",
-        "wheel-folder",
-    ):
+    for name in ("kit-env", "atc-env", "wheel-folder"):
         assert rows[name] == manual.LAYOUT[name]
+    # the CMDB module has no environment, wheel folder, or clone of its own
+    own = {"cmdb-env", "cmdb-wheel-folder", "cmdb-kit-folder"}
+    assert not own & set(rows) and not own & set(manual.LAYOUT)
     for name, folder in rows.items():
         if name in manual.LAYOUT:
             assert folder == manual.LAYOUT[name], name
@@ -569,3 +565,41 @@ def test_a_share_path_still_becomes_the_git_bash_form(tmp_path: Path) -> None:
     s = workspace(tmp_path, '[manual]\nwheel-folder = "\\\\\\\\blue\\\\E\\\\wheels"\n')
     _, bash = manual.values(s)
     assert bash["wheel-folder"] == "//blue/E/wheels"
+
+
+def test_the_manual_takes_the_cmdb_s_pages_under_cmdb_with_no_other_folder_given(
+    tmp_path: Path,
+) -> None:
+    repository = tmp_path / "repository"
+    root = docs(repository)
+    cmdb = repository / "cmdb" / "docs"
+    (cmdb / "Reference").mkdir(parents=True)
+    (cmdb / "Manual.md").write_text("# Manual\n\nThe CMDB's home.\n")
+    (cmdb / "Reference" / "Record-Types.md").write_text("# Record Types\n")
+    manual.build(workspace(tmp_path), root)
+    out = tmp_path / "output" / "manual"
+    assert (out / "Manual.md").read_text() == "# Manual\n\nHome.\n"
+    assert (out / "CMDB" / "Manual.md").read_text() == "# Manual\n\nThe CMDB's home.\n"
+    assert (out / "CMDB" / "Reference" / "Record-Types.md").is_file()
+
+
+def test_the_manual_s_folders_are_each_module_s_with_its_place(tmp_path: Path) -> None:
+    root = docs(tmp_path)
+    (tmp_path / "cmdb" / "docs").mkdir(parents=True)
+    assert manual.folders(root) == [
+        (root, ""),
+        (tmp_path / "core" / "docs", ""),
+        (tmp_path / "cmdb" / "docs", "CMDB"),
+    ]
+
+
+def test_a_line_of_the_cmdb_s_own_install_is_not_named_unused_and_a_mistyped_one_is(
+    tmp_path: Path,
+) -> None:
+    # the CMDB module has no environment, wheel folder, or clone of its own since 0.18.0
+    lines = (
+        '[manual]\ncmdb-env = "/env"\ncmdb-wheel-folder = "/wheels"\ncmdb-kit-folder = "/kit"\n'
+        'kit-evn = "/typo"\n'
+    )
+    report = manual.build(workspace(tmp_path, lines), docs(tmp_path / "repository"))
+    assert report.unused == ["kit-evn"]

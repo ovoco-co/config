@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Open",
+    "description": "Hours may be charged to the code."
+  },
+  {
+    "Name": "Closed",
+    "description": "No more hours may be charged to the code."
+  }
+]

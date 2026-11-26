@@ -1,0 +1,37 @@
+[
+  {
+    "Name": "CM Operational, Azure DevOps Server quarterly patch, implemented",
+    "actualProject": "CM Operational, Azure DevOps Server quarterly patch",
+    "actualDate": "2026-07-15"
+  },
+  {
+    "Name": "CM Operational, Azure DevOps Server quarterly patch, monitored",
+    "actualProject": "CM Operational, Azure DevOps Server quarterly patch",
+    "actualDate": "2026-07-22"
+  },
+  {
+    "Name": "CM Operational, record store certificate renewal, implemented",
+    "actualProject": "CM Operational, record store certificate renewal",
+    "actualDate": "2026-08-20"
+  },
+  {
+    "Name": "CM Laboratory, iTop reference installed, implemented",
+    "actualProject": "CM Laboratory, iTop reference installed",
+    "actualDate": "2026-09-11"
+  },
+  {
+    "Name": "CM Laboratory, iTop reference installed, validated",
+    "actualProject": "CM Laboratory, iTop reference installed",
+    "actualDate": "2026-09-10"
+  },
+  {
+    "Name": "CM Operational, collection restored after a disk filled, implemented",
+    "actualProject": "CM Operational, collection restored after a disk filled",
+    "actualDate": "2026-08-19"
+  },
+  {
+    "Name": "CM Laboratory, warehouse rebuild turned down, implemented",
+    "actualProject": "CM Laboratory, warehouse rebuild turned down",
+    "actualDate": "2026-09-11"
+  }
+]

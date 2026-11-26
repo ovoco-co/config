@@ -115,7 +115,7 @@ Interface,Side A,Side B
 Route data,Route Engine,Planner
 ```
 
-Where the team runs CMDB-kit, the sheet is `interfaces.csv`, which the configuration management lead writes with CMDB-kit's `cmdb exchange write`. The exchange writes an interface once the CMDB has a record for it and for the component on each side. Give the lead each new interface with its two components, spelled as the map spells them, and ask for a fresh write once they are in the CMDB. Until then, and where the team runs no CMDB-kit, write the sheet by hand.
+Where the team runs CMDB-kit, the sheet is `interfaces.csv`, which the configuration management lead writes with CMDB-kit's `cm cmdb exchange write`. The exchange writes an interface once the CMDB has a record for it and for the component on each side. Give the lead each new interface with its two components, spelled as the map spells them, and ask for a fresh write once they are in the CMDB. Until then, and where the team runs no CMDB-kit, write the sheet by hand.
 
 PowerShell:
 

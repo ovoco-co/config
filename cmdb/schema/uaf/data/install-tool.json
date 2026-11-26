@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "InstallShield",
+    "description": "Named in the Planning CM Plan and in Configuration Management Plan CMP-001."
+  },
+  {
+    "Name": "WISE",
+    "description": "Named in both CM plans alongside InstallShield."
+  },
+  {
+    "Name": "Wix Toolset",
+    "description": "Named in both CM plans alongside InstallShield."
+  },
+  {
+    "Name": "Build pipeline",
+    "description": "The modernization roadmap adds InstallShield to the build pipelines, so a kit can be produced by a pipeline rather than by a person running a tool."
+  }
+]

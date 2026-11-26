@@ -20,6 +20,8 @@ from cmkit.pipeline import template
 from cmkit.store import store
 from tests.unit.status_store import WORKSPACE
 
+pytestmark = pytest.mark.usefixtures("kit_alone")
+
 OTHER = "0.99.0"
 EARLIER = "0.1.0"
 
@@ -685,9 +687,9 @@ def _modules(monkeypatch: pytest.MonkeyPatch, versions: dict[str, str]) -> None:
 def test_the_module_versions_are_those_cm_loads(monkeypatch: pytest.MonkeyPatch) -> None:
     from cmkit import extensions
 
-    module = extensions.Module("platform", "", "cm-kit-platform", "0.1.0", object())
+    module = extensions.Module("team", "", "team-module", "0.1.0", object())
     monkeypatch.setattr(extensions, "load", lambda: [module])
-    assert pin_module.module_versions() == {"cm-kit-platform": "0.1.0"}
+    assert pin_module.module_versions() == {"team-module": "0.1.0"}
 
 
 def test_upgrade_pins_the_modules_installed_beside_the_kit(
@@ -755,3 +757,18 @@ def test_upgrade_pins_a_module_installed_after_the_kit(
     )
     code, out, _ = run(tmp_path, capsys, "workspace", "upgrade")
     assert "nothing to upgrade" in out
+
+
+def test_the_pin_names_each_module_of_the_tool_at_the_release_and_another_at_its_own() -> None:
+    from cmkit import extensions
+
+    beside = [
+        extensions.Module("cmdb", "the CMDB", "cmdb-kit", "0.6.0", None),
+        extensions.Module("platform", "the platform", "cm-kit-platform", "0.2.0", None),
+        extensions.Module("team", "a team's module", "team-module", "2.1.0", None),
+    ]
+    assert pin_module.pinned_versions(beside) == {
+        "cmdb-kit": __version__,
+        "cm-kit-platform": __version__,
+        "team-module": "2.1.0",
+    }

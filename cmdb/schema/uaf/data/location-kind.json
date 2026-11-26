@@ -1,0 +1,57 @@
+[
+  {
+    "Name": "Installation",
+    "description": "A base or installation"
+  },
+  {
+    "Name": "Building",
+    "description": "A building"
+  },
+  {
+    "Name": "Floor",
+    "description": "A floor of a building"
+  },
+  {
+    "Name": "Room",
+    "description": "A room"
+  },
+  {
+    "Name": "SCIF",
+    "description": "A sensitive compartmented information facility"
+  },
+  {
+    "Name": "Data Center",
+    "description": "A whole building or floor holding equipment",
+    "secureArea": false
+  },
+  {
+    "Name": "Server Room",
+    "description": "Holds equipment, access controlled but not an accredited area",
+    "secureArea": false
+  },
+  {
+    "Name": "Lab",
+    "description": "A lab Laboratory: Where integration and test run",
+    "secureArea": false
+  },
+  {
+    "Name": "Office",
+    "description": "Ordinary working space",
+    "secureArea": false
+  },
+  {
+    "Name": "Secure Laboratory",
+    "description": "An accredited area. What may enter and leave is controlled",
+    "secureArea": true
+  },
+  {
+    "Name": "Secure Facility",
+    "description": "An accredited area holding classified material",
+    "secureArea": true
+  },
+  {
+    "Name": "Storage",
+    "description": "Where media and spares are held",
+    "secureArea": false
+  }
+]

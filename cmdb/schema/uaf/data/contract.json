@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "N00000-26G0001",
+    "description": "The team's earlier contract, which its CDRLs were first recorded under, closed when the new contract took over. The customer and contractor come from the organization records; the period and status are fake. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contractNumber": "N00000-26G0001",
+    "customer": "Office Alpha",
+    "contractor": "Example Solutions",
+    "periodStart": "2000-01-01",
+    "periodEnd": "2026-09-30",
+    "status": "Closed"
+  },
+  {
+    "Name": "4400-2119",
+    "description": "The subcontract Example Integrator Two delivers its software development folder under, closed with the earlier contract. The period and status are fake. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contractNumber": "4400-2119",
+    "customer": "Example Solutions",
+    "contractor": "Example Integrator Two",
+    "periodStart": "2000-01-01",
+    "periodEnd": "2026-09-30",
+    "status": "Closed"
+  }
+]

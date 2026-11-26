@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "A SQL Server connection on port 1433, as a SQL login"
+  },
+  {
+    "Name": "HTTPS with a personal access token"
+  },
+  {
+    "Name": "A SQL Server connection, as a read only login on named views"
+  }
+]

@@ -1,13 +1,13 @@
 # Upgrades
 
-Bring cm-kit, CMDB-kit, or ATC to a later version. The configuration management lead does this, with the pipeline engineer where ATC changed. After this page, your computer, your workspaces, and the builds run the later kits, and Bravo has the same wheels as Alpha.
+Bring cm-kit, with the CMDB module, or ATC to a later version. The configuration management lead does this, with the pipeline engineer where ATC changed. After this page, your computer, your workspaces, and the builds run the later kits, and Bravo has the same wheels as Alpha.
 
 Kits To Upgrade says which sections each kit needs. Leave out the sections of a kit you are not upgrading.
 
 ## Before You Begin
 
 - The clones from [Computer](../Installation/Computer.md), and a terminal set up for the kits. See New Terminal on [Workspaces](../Installation/Workspaces.md).
-- The system's wheel folders, which the agent installs from. `<wheel-folder>` is cm-kit's, `<cmdb-wheel-folder>` is CMDB-kit's, and `<atc-wheel-folder>` is ATC's.
+- The system's wheel folders, which the agent installs from. `<wheel-folder>` is cm-kit's, which has the CMDB module's wheel too, and `<atc-wheel-folder>` is ATC's.
 - The line `kit.wheels` in `cm-local.toml` of each workspace folder, naming `<wheel-folder>`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 - A Feature for the upgrade, approved by a product owner. `<id>` is its id. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
 - A second account to approve each Feature and each pull request the upgrade opens. The product owner approves the Feature from an account other than the one that made it. A member of each required reviewer group other than you approves each pull request. The server counts no author's vote on their own pull request.
@@ -19,11 +19,7 @@ Each kit is upgraded on its own. Upgrade one, or more than one in the same pass.
 
 ### cm-kit
 
-Follow each section from Wheels to Bravo, with the cm-kit part of each. Leave out CMDB-kit Model and CM Tables.
-
-### CMDB-kit
-
-Follow each section from Wheels to Bravo, with the CMDB-kit part of each. Leave out Workspace Upgrade and Version Line, which move cm-kit alone.
+Follow each section from Wheels to Bravo. cm-kit, `kit-core`, the platform module, and the CMDB module have one version, so they move together. Do CMDB-kit Model and CM Tables where the computer keeps the CM database.
 
 ### ATC
 
@@ -35,18 +31,19 @@ Do this on Alpha. Pull the kit's clone, and build its wheel into the clone's `di
 
 ### cm-kit Wheels
 
-Build cm-kit's wheel, the wheel of `kit-core`, the core the kits share, and the wheel of the platform module.
+Build the four wheels of the release from cm-kit's clone. They are cm-kit's, that of `kit-core`, the core the kits share, that of the platform module, and that of the CMDB module, each from its own folder of the clone.
 
 PowerShell:
 
 ```powershell
 git -C <kit-repository> pull --ff-only
 cd <kit-repository>
-Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info, platform\build, platform\cm_kit_platform.egg-info -ErrorAction SilentlyContinue
-Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl, dist\cm_kit_platform-*.whl -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info, platform\build, platform\cm_kit_platform.egg-info, cmdb\build, cmdb\cmdb_kit.egg-info -ErrorAction SilentlyContinue
+Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl, dist\cm_kit_platform-*.whl, dist\cmdb_kit-*.whl -ErrorAction SilentlyContinue
 py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip wheel .\core --no-deps --wheel-dir dist
 py -m pip wheel .\platform --no-deps --wheel-dir dist
+py -m pip wheel .\cmdb --no-deps --wheel-dir dist
 ```
 
 Git Bash:
@@ -54,58 +51,33 @@ Git Bash:
 ```bash
 git -C <kit-repository> pull --ff-only
 cd <kit-repository>
-rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info platform/build platform/cm_kit_platform.egg-info
-rm -f dist/cm_kit-*.whl dist/kit_core-*.whl dist/cm_kit_platform-*.whl
+rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info platform/build platform/cm_kit_platform.egg-info cmdb/build cmdb/cmdb_kit.egg-info
+rm -f dist/cm_kit-*.whl dist/kit_core-*.whl dist/cm_kit_platform-*.whl dist/cmdb_kit-*.whl
 py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip wheel ./core --no-deps --wheel-dir dist
 py -m pip wheel ./platform --no-deps --wheel-dir dist
+py -m pip wheel ./cmdb --no-deps --wheel-dir dist
 ```
 
-The pull shows the files it changed, or `Already up to date.` Each build shows `Successfully built` and the package's name. The name of each wheel in `dist` has its version, such as `cm_kit-0.13.0-py3-none-any.whl`. Where the version is earlier than the highest in `<wheel-folder>`, the pull did not reach the later version. Pull again, then build again. `pip` can add a line that starts `[notice] A new release of pip is available`, and the build is good with it.
-
-### CMDB-kit Wheels
-
-Build CMDB-kit's wheel.
-
-PowerShell:
-
-```powershell
-git -C <cmdb-kit-folder> pull --ff-only
-cd <cmdb-kit-folder>
-Remove-Item -Recurse -Force build, dist, cmdb_kit.egg-info -ErrorAction SilentlyContinue
-py -m pip wheel . --no-deps --wheel-dir dist
-```
-
-Git Bash:
-
-```bash
-git -C <cmdb-kit-folder> pull --ff-only
-cd <cmdb-kit-folder>
-rm -rf build dist cmdb_kit.egg-info
-py -m pip wheel . --no-deps --wheel-dir dist
-```
-
-The build shows `Successfully built cmdb-kit`, and `dist` has the wheel, such as `cmdb_kit-0.5.0-py3-none-any.whl`.
+The pull shows the files it changed, or `Already up to date.` Each build shows `Successfully built` and the package's name. The name of each wheel in `dist` has its version, the same for the four, such as `cm_kit-0.18.0-py3-none-any.whl`. Where the version is earlier than the highest in `<wheel-folder>`, the pull did not reach the later version. Pull again, then build again. `pip` can add a line that starts `[notice] A new release of pip is available`, and the build is good with it.
 
 ### Packages
 
-Download the packages the kits install with into each wheel folder. The download skips a wheel the folder has, and fetches one it lacks.
+Download the packages the kits install with into the wheel folder. The download skips a wheel the folder has, and fetches one it lacks.
 
 PowerShell:
 
 ```powershell
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
-py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
 ```
 
 Git Bash:
 
 ```bash
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
-py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
 ```
 
-Each download ends with a line that starts `Successfully downloaded`, and shows `File was already downloaded` for each wheel the folder had. The `cffi` wheel it fetches is for this computer's Python version. So each computer that installs from the folder needs the same version. For Bravo's version, see Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md).
+The download ends with a line that starts `Successfully downloaded`, and shows `File was already downloaded` for each wheel the folder had. The `cffi` wheel it fetches is for this computer's Python version. So each computer that installs from the folder needs the same version. For Bravo's version, see Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md).
 
 ## Wheel Folders
 
@@ -116,56 +88,42 @@ Copy the later wheels into the system's folders. The agent installs from these f
 PowerShell:
 
 ```powershell
-Copy-Item <kit-repository>\dist\cm_kit-*.whl, <kit-repository>\dist\kit_core-*.whl, <kit-repository>\dist\cm_kit_platform-*.whl <wheel-folder> -Force
+Copy-Item <kit-repository>\dist\cm_kit-*.whl, <kit-repository>\dist\kit_core-*.whl, <kit-repository>\dist\cm_kit_platform-*.whl, <kit-repository>\dist\cmdb_kit-*.whl <wheel-folder> -Force
 ```
 
 Git Bash:
 
 ```bash
-cp -f <kit-repository>/dist/cm_kit-*.whl <kit-repository>/dist/kit_core-*.whl <kit-repository>/dist/cm_kit_platform-*.whl <wheel-folder>/
-```
-
-The copy shows no line.
-
-### CMDB-kit Folder
-
-PowerShell:
-
-```powershell
-Copy-Item <cmdb-kit-folder>\dist\cmdb_kit-*.whl <cmdb-wheel-folder> -Force
-```
-
-Git Bash:
-
-```bash
-cp -f <cmdb-kit-folder>/dist/cmdb_kit-*.whl <cmdb-wheel-folder>/
+cp -f <kit-repository>/dist/cm_kit-*.whl <kit-repository>/dist/kit_core-*.whl <kit-repository>/dist/cm_kit_platform-*.whl <kit-repository>/dist/cmdb_kit-*.whl <wheel-folder>/
 ```
 
 The copy shows no line.
 
 ## Kit Install
 
-Install the later kit in your own environments, which run the `cm` and `cmdb` you type. Each kit takes two installs. The first puts the later wheel in place of the earlier one and leaves the other packages alone. The second installs each package the later kit needs and the environment lacks, from the same folder.
+Install the later kit in your own environment, which runs the `cm` you type and its alias `cmdb`. It takes two installs. The first puts the later wheels in place of the earlier ones and leaves the other packages alone. The second installs each package the later kit needs and the environment lacks, from the same folder. On a computer with cm-kit alone, leave out `cmdb-kit` and `[cmdb]`.
 
 ### cm-kit Install
 
 PowerShell:
 
 ```powershell
-<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
-<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> cm-kit
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit cmdb-kit
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 cm --version
+cm cmdb --version
 ```
 
 Git Bash:
 
 ```bash
-<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit
-<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> cm-kit
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit cmdb-kit
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 cm --version
+cm cmdb --version
 ```
 
-The first install ends with `Successfully installed` and `cm-kit` with its version. The second ends with `Successfully installed` and the packages it added, or shows `Requirement already satisfied` for each one. `cm --version` shows the later version.
+The first install ends with `Successfully installed` and `cm-kit` and `cmdb-kit` with their versions. The second ends with `Successfully installed` and the packages it added, or shows `Requirement already satisfied` for each one. `cm --version` and `cm cmdb --version` show the later version.
 
 Where the platform module is installed in `<kit-env>`, install its later wheel there too.
 
@@ -182,26 +140,6 @@ Git Bash:
 ```
 
 The install ends with `Successfully installed` and `cm-kit-platform` with its version.
-
-### CMDB-kit Install
-
-PowerShell:
-
-```powershell
-<cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
-<cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
-cmdb --version
-```
-
-Git Bash:
-
-```bash
-<cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> --force-reinstall --no-deps cmdb-kit
-<cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
-cmdb --version
-```
-
-The installs end as cm-kit's do, and `cmdb --version` shows the later version.
 
 ### Filled Manuals
 
@@ -242,17 +180,17 @@ Do this in CMDB-kit's workspace folder, where its settings file names the worksp
 PowerShell:
 
 ```powershell
-cmdb model upgrade --dry-run
-cmdb model upgrade
-cmdb model check
+cm cmdb model upgrade --dry-run
+cm cmdb model upgrade
+cm cmdb model check
 ```
 
 Git Bash:
 
 ```bash
-cmdb model upgrade --dry-run
-cmdb model upgrade
-cmdb model check
+cm cmdb model upgrade --dry-run
+cm cmdb model upgrade
+cm cmdb model check
 ```
 
 The dry run shows `Would add:`, then a line for each type, attribute, and list value the later model adds. The last line gives their counts. The upgrade shows the same lines without `Would add:`. The check shows `no fault`. Where the workspace's model has a type or an attribute the kit's lacks, the upgrade stops, names each one, and changes no file. Ask the CM Lead whether the kit's model should have it.
@@ -264,15 +202,15 @@ Do this where CMDB-kit's later model adds CM tables. Plan them, then write the s
 PowerShell:
 
 ```powershell
-cmdb tables plan
-cmdb tables script
+cm cmdb tables plan
+cm cmdb tables script
 ```
 
 Git Bash:
 
 ```bash
-cmdb tables plan
-cmdb tables script
+cm cmdb tables plan
+cm cmdb tables script
 ```
 
 The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the later model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
@@ -280,13 +218,13 @@ The plan shows the database with the count of its tables. The script command sho
 PowerShell:
 
 ```powershell
-cmdb tables check
+cm cmdb tables check
 ```
 
 Git Bash:
 
 ```bash
-cmdb tables check
+cm cmdb tables check
 ```
 
 The check shows the database's name and `ready`. Then check the warehouse's tables against the plan, and create what they lack. See Warehouse Tables on [Warehouse](../Configuration/Warehouse.md).
@@ -404,22 +342,22 @@ Delete the wheels no workspace or build uses. A wheel is in use where it is the 
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> workspace wheels --folder <cmdb-wheel-folder>
-cm --workspace <workspace-folder> workspace wheels --folder <cmdb-wheel-folder> --delete
+cm --workspace <workspace-folder> workspace wheels
+cm --workspace <workspace-folder> workspace wheels --delete
 ```
 
 Git Bash:
 
 ```bash
-cm --workspace <workspace-folder> workspace wheels --folder <cmdb-wheel-folder>
-cm --workspace <workspace-folder> workspace wheels --folder <cmdb-wheel-folder> --delete
+cm --workspace <workspace-folder> workspace wheels
+cm --workspace <workspace-folder> workspace wheels --delete
 ```
 
 The first command shows `Folder:` and each folder, with a line for each wheel. A wheel to delete reads `unused`. A wheel to keep reads `kept` with its reason, such as `newest` or `pinned by` and the workspace. The last line is `Would delete`, the count, and `Run with --delete to delete them`. The second command deletes those wheels and ends with `Deleted` and the count.
 
 ### Transfer
 
-Move the wheel folders and each kit's manual as a transfer. Its folder of files has `cm-wheels` and `cmdb-wheels`, with `atc-wheels` where ATC changed. It also has the manuals, in `cm-kit-docs`, `cm-kit-core-docs`, and `cmdb-kit-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
+Move the wheel folders and the manual as a transfer. Its folder of files has `cm-wheels`, with `atc-wheels` where ATC changed. It also has the manual, in `cm-kit-docs`, `cm-kit-core-docs`, and `cm-kit-cmdb-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
 
 ### Arrival
 
@@ -430,7 +368,7 @@ PowerShell:
 ```powershell
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs\* <kit-repository>\docs
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-core-docs\* <kit-repository>\core\docs
-Copy-Item -Recurse -Force <arrival-folder>\cmdb-kit-docs\* <cmdb-kit-folder>\docs
+Copy-Item -Recurse -Force <arrival-folder>\cm-kit-cmdb-docs\* <kit-repository>\cmdb\docs
 ```
 
 Git Bash:
@@ -438,10 +376,10 @@ Git Bash:
 ```bash
 cp -r <arrival-folder>/cm-kit-docs/. <kit-repository>/docs
 cp -r <arrival-folder>/cm-kit-core-docs/. <kit-repository>/core/docs
-cp -r <arrival-folder>/cmdb-kit-docs/. <cmdb-kit-folder>/docs
+cp -r <arrival-folder>/cm-kit-cmdb-docs/. <kit-repository>/cmdb/docs
 ```
 
-The commands show no line. `<kit-repository>\core\docs` and `<cmdb-kit-folder>\docs` each have `Manual.md` at their top. Then follow the sections from Kit Install to Version Line on Bravo, with Bravo's folders and repositories, and Earlier Wheels after them.
+The commands show no line. `<kit-repository>\core\docs` and `<kit-repository>\cmdb\docs` each have `Manual.md` at their top. Then follow the sections from Kit Install to Version Line on Bravo, with Bravo's folders and repositories, and Earlier Wheels after them.
 
 ## Earlier Kit
 
@@ -832,7 +770,7 @@ Would delete 0 wheels. Run with --delete to delete them
 
 ## Check
 
-`cm --version` and `cmdb --version` show the later versions. Each workspace folder's `workspace.toml` names the later cm-kit version, and `cm workspace environment` shows `Each installed wheel matches its copy`. `cm settings check` shows no row with `Other settings ref`, and one build of each product repository installed the later wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. Where ATC changed, the settings repository's step template and each product repository's own ATC pipeline file are the later ones. On Bravo, the transfer shows `intact`, and the same checks pass.
+`cm --version` and `cm cmdb --version` show the later versions. Each workspace folder's `workspace.toml` names the later cm-kit version, and `cm workspace environment` shows `Each installed wheel matches its copy`. `cm settings check` shows no row with `Other settings ref`, and one build of each product repository installed the later wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. Where ATC changed, the settings repository's step template and each product repository's own ATC pipeline file are the later ones. On Bravo, the transfer shows `intact`, and the same checks pass.
 
 ## Troubleshooting
 
@@ -848,7 +786,7 @@ Would delete 0 wheels. Run with --delete to delete them
 | `cm.lock is in use by another run`, from `cm workspace upgrade` | A command ran in the workspace for 30 seconds or more, such as a load or the scheduled checks | Wait for it to finish, and run the upgrade again |
 | `record.db is format`, then `reads`, the formats, and `Install the cm-kit release that wrote it` | An earlier kit opened a store a later kit upgraded | Run the command in the workspace's pinned kit, or go back with Earlier Kit |
 | `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | See Troubleshooting on [CM Tables](../Configuration/CM-Tables.md) |
-| `CMDB_PASSWORD is not set`, from `cmdb tables script` or `cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal has no password | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md) |
+| `CMDB_PASSWORD is not set`, from `cm cmdb tables script` or `cm cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal has no password | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md) |
 | `No workspace folder`, then a folder and `which cm-local.toml names`, from `cm workspace wheels` | A line under `workspaces` in `cm-local.toml` names a folder that is not there | Correct the line, and run the command again. The command deletes no wheel until each folder is there |
 | `git push` shows no line and does not end | The repository's Git Large File Storage hook asks to sign in, and the terminal shows no prompt | Press Ctrl+C, and push with the token in a header. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md) |
 | The integration branch's build fails at `Stop the build when the change is not approved`, after a pull request completed | The Feature's approval did not take, as when the server refuses the state from the account that set it | Have an account the project lets approve a Feature set the state, then queue the build again |
@@ -861,4 +799,4 @@ Would delete 0 wheels. Run with --delete to delete them
 | `couldn't find remote ref HEAD`, from the fetch of ATC's tags | `<atc-mirror>` is a bundle file or a repository with no `HEAD` | Run `git -C <atc-source> fetch <atc-mirror> "refs/tags/*:refs/tags/*"` |
 | `fatal: could not read Username for`, then the remote's address and `terminal prompts disabled` | The clone's `origin` asks for a sign-in the terminal cannot give | Pull from a remote your account reads with no sign-in, and name that remote and its branch after `pull` |
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
-| A folder named `cm-kit-docs`, `cm-kit-core-docs`, or `cmdb-kit-docs` inside a `docs` folder on Bravo | The manual's folder was copied in place of its contents | Delete that folder, and copy the contents. See Arrival under Bravo |
+| A folder named `cm-kit-docs`, `cm-kit-core-docs`, or `cm-kit-cmdb-docs` inside a `docs` folder on Bravo | The manual's folder was copied in place of its contents | Delete that folder, and copy the contents. See Arrival under Bravo |

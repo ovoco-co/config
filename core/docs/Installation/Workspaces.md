@@ -162,13 +162,13 @@ Make CMDB-kit's workspace folder for Alpha's CM database. The defaults are a SQL
 PowerShell:
 
 ```powershell
-cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
+cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
 ```
 
 Git Bash:
 
 ```bash
-cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
+cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
 ```
 
 The command shows `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. Where it wrote lines into the `manual` section, they follow. Then comes each list it kept with its count of values, then a line that starts `Kept`, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists and no other record, and `AGENTS.md`, the rules Codex reads.
@@ -191,13 +191,13 @@ Make CMDB-kit's workspace folder for Bravo's CM database, on the lab's SQL Serve
 PowerShell:
 
 ```powershell
-cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
+cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
 ```
 
 Git Bash:
 
 ```bash
-cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
+cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
 ```
 
 The command shows the same lines as on Alpha. A settings file with a SQL login needs no `authentication` line.
@@ -206,7 +206,7 @@ The command shows the same lines as on Alpha. A settings file with a SQL login n
 
 Do this on both networks.
 
-Where the SQL Server listens on another port than 1433, add `--port <sql-port>` to the `cmdb start` command, or a `port` line under `[database]` in the settings file. A server on 1433 needs neither.
+Where the SQL Server listens on another port than 1433, add `--port <sql-port>` to the `cm cmdb start` command, or a `port` line under `[database]` in the settings file. A server on 1433 needs neither.
 
 ### Settings File Check
 
@@ -215,13 +215,13 @@ Read the settings file and the model, with no sign-in to the server.
 PowerShell:
 
 ```powershell
-cmdb --workspace <cmdb-workspace-folder> tables plan
+cm cmdb --workspace <cmdb-workspace-folder> tables plan
 ```
 
 Git Bash:
 
 ```bash
-cmdb --workspace <cmdb-workspace-folder> tables plan
+cm cmdb --workspace <cmdb-workspace-folder> tables plan
 ```
 
 The command shows the database's name with the count of its tables and link tables in `cm`, and exits 0.
@@ -253,33 +253,33 @@ With the password set where CMDB-kit takes one, read whether the CM database's t
 PowerShell:
 
 ```powershell
-cmdb tables plan
-cmdb tables check
+cm cmdb tables plan
+cm cmdb tables check
 ```
 
 Git Bash:
 
 ```bash
-cmdb tables plan
-cmdb tables check
+cm cmdb tables plan
+cm cmdb tables check
 ```
 
 `tables plan` shows the database's name with the count of its tables and link tables in `cm`. `tables check` shows the database's name and `ready` once [CM Tables](../Configuration/CM-Tables.md) has built the tables, and otherwise what the database lacks.
 
 ## New Terminal
 
-Put the three environments' `Scripts` folders at the front of the path. See [Kits](Kits.md). Where the line is in your PowerShell profile or in `~/.bashrc`, a new window has it already.
+Put the two environments' `Scripts` folders at the front of the path. See [Kits](Kits.md). Where the line is in your PowerShell profile or in `~/.bashrc`, a new window has it already.
 
 PowerShell:
 
 ```powershell
-$env:Path = "<kit-env>\Scripts;<cmdb-env>\Scripts;<atc-env>\Scripts;" + $env:Path
+$env:Path = "<kit-env>\Scripts;<atc-env>\Scripts;" + $env:Path
 ```
 
 Git Bash:
 
 ```bash
-export PATH="<kit-env>/Scripts:<cmdb-env>/Scripts:<atc-env>/Scripts:$PATH"
+export PATH="<kit-env>/Scripts:<atc-env>/Scripts:$PATH"
 ```
 
 The command shows no line.
@@ -294,14 +294,14 @@ PowerShell:
 
 ```powershell
 cm record resume
-cmdb resume
+cm cmdb resume
 ```
 
 Git Bash:
 
 ```bash
 cm record resume
-cmdb resume
+cm cmdb resume
 ```
 
 cm-kit shows a table with a row for each step the folder shows done. Under it, `Next:` names the first step not done. `Page:` gives the page and the section to open, with the page's path in the filled copy of the manual. `Run:` gives the step's command where the kit has one. The command exits 0 when each step is done or left out, and 1 while a step is not done or has findings. Next Step on [Records](../User-Guide/cm-kit/Records.md) says what each column and line means.
@@ -314,17 +314,17 @@ PowerShell:
 
 ```powershell
 cm record resume --run
-cmdb resume --run
+cm cmdb resume --run
 ```
 
 Git Bash:
 
 ```bash
 cm record resume --run
-cmdb resume --run
+cm cmdb resume --run
 ```
 
-cm-kit shows `Running:` and the command, then what that command shows. Where its next page needs a value from you, or is done on the server's web pages or in a repository, it shows the page and runs no command. CMDB-kit does the same for one `cmdb` command with no placeholder. For a step done in Excel or with Codex, or with a placeholder, it shows `This step is not one cmdb command` with the page and section to do, and exits 2.
+cm-kit shows `Running:` and the command, then what that command shows. Where its next page needs a value from you, or is done on the server's web pages or in a repository, it shows the page and runs no command. CMDB-kit does the same for one `cm cmdb` command with no placeholder. For a step done in Excel or with Codex, or with a placeholder, it shows `This step is not one cmdb command` with the page and section to do, and exits 2.
 
 The CM tables build and the records load each have a dry run. To see what they would change first, run them from [CM Tables](../Configuration/CM-Tables.md), not with `--run`.
 
@@ -484,7 +484,7 @@ Each kit looks for its workspace folder in this order, and uses the first it fin
 
 | Order | cm-kit | CMDB-kit |
 | --- | --- | --- |
-| First | The folder after `--workspace`, between `cm` and the module | The folder after `--workspace`, between `cmdb` and the module |
+| First | The folder after `--workspace`, between `cm` and the module | The folder after `--workspace`, between `cm cmdb` and the module |
 | Second | The folder in the variable `CM_WORKSPACE` | The folder in the variable `CMDB_WORKSPACE` |
 | Third | The folder the terminal is in | The folder the terminal is in |
 
@@ -655,9 +655,9 @@ C:\cm\projects\cm-workspace is already started; nothing changed
 The checks of CMDB-kit's workspace, from cm-kit's folder with `CMDB_WORKSPACE` set, each exited 0.
 
 ```text
-PS C:\cm\projects\cm-workspace> cmdb tables plan
+PS C:\cm\projects\cm-workspace> cm cmdb tables plan
 CM: 250 tables and 40 link tables in cm
-PS C:\cm\projects\cm-workspace> cmdb tables check
+PS C:\cm\projects\cm-workspace> cm cmdb tables check
 CM: ready
 ```
 
@@ -679,7 +679,7 @@ Not seen from this folder: Deployment Gate; Developer Computers; ATC Files For A
 Other work in the store: Transfers 3, Warehouse, Map rows 18, Component lists 4
 ```
 
-`cm record resume --run` showed `Running: cm status changes`, then the report and the file it wrote, and exited 0. The next listing named `cm status approved`. `cmdb resume` showed two `Done:` lines and `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`, then `Walk that section of the manual`. With `--run` it added `This step is not one cmdb command; walk Record Collection, Schema Fit, under Site Paperwork`, and exited 2. Git Bash showed the same lines.
+`cm record resume --run` showed `Running: cm status changes`, then the report and the file it wrote, and exited 0. The next listing named `cm status approved`. `cm cmdb resume` showed two `Done:` lines and `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`, then `Walk that section of the manual`. With `--run` it added `This step is not one cmdb command; walk Record Collection, Schema Fit, under Site Paperwork`, and exited 2. Git Bash showed the same lines.
 
 ### Fresh Folders
 
@@ -725,7 +725,7 @@ In Git Bash, in an empty folder, the start with `--user cmdbkit` wrote `user: cm
 
 Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. CMDB-kit shows `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
 
-`cm record status` shows its table, `cmdb tables plan` shows the database's name, and both `resume` commands name a next page or show that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
+`cm record status` shows its table, `cm cmdb tables plan` shows the database's name, and both `resume` commands name a next page or show that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
 
 Each listing's `Next:` line names the page after the one you did. Once each page is done, cm-kit's last line reads `Each step of the walk is done`, or `Each step of the walk is done, with findings open` where a row reads `findings`, and CMDB-kit's reads `Every step is done`.
 
@@ -748,18 +748,18 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `still has its angle brackets; type your own value` | A value is still a placeholder | Type your own value in its place |
 | `Could not create record.db`, then the fault | The disk is full, or another program has the folder open. The kit removed the settings file it wrote | Free the disk or close the program, then run the command again |
 | `record.db is in use by another run` | Another command has the store open | Wait for it to finish, then start again |
-| `cmdb start needs`, then the names of the lines | A line the settings file needs was left out | Give each option the message names |
+| `cm cmdb start needs`, then the names of the lines | A line the settings file needs was left out | Give each option the message names |
 | `Settings file`, a section and a line, then `not a line the kit knows` | A line added to CMDB-kit's settings file is misspelled | Correct it as CMDB-kit's settings file reference spells it, such as `authentication` |
-| `Settings file`, a section and a line, then `is required`, from `cmdb` | CMDB-kit's settings file lacks a line it needs | Add the line. CMDB-kit's settings file reference gives each one |
-| `No model folder: <path>`, from `cmdb` | The `folder` line of the `model` section names a folder that is absent | Give the model folder's path, from the workspace or in full |
-| `No data folder: <path>`, from `cmdb` | The `data` line names a folder that is absent | Give the data folder's path |
-| `No model in <path>`, from `cmdb start` | `--model` names a folder with no model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
+| `Settings file`, a section and a line, then `is required`, from `cm cmdb` | CMDB-kit's settings file lacks a line it needs | Add the line. CMDB-kit's settings file reference gives each one |
+| `No model folder: <path>`, from `cm cmdb` | The `folder` line of the `model` section names a folder that is absent | Give the model folder's path, from the workspace or in full |
+| `No data folder: <path>`, from `cm cmdb` | The `data` line names a folder that is absent | Give the data folder's path |
+| `No model in <path>`, from `cm cmdb start` | `--model` names a folder with no model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
 | `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a number with no quotation marks |
 | `No settings file: <path>` | A later command runs in another folder | Go to the workspace folder, or name it with `--workspace` |
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
 | `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each new terminal | In PowerShell, `$env:CMDB_WORKSPACE` shows the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
 | `Environment variable CM_TOKEN is not set` | The terminal has no token | Set the token. See Tokens. |
-| `CMDB_PASSWORD is not set`, from `cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See CMDB-kit Password on Tokens. |
+| `CMDB_PASSWORD is not set`, from `cm cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See CMDB-kit Password on Tokens. |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Settings file <workspace-folder>/settings.toml is not valid TOML` | A line added by hand has a fault | Correct the line the message names |
 | `Run: cm record create` on cm-kit Workspace | The folder has no store, or the store lacks a table a later kit adds | Run `cm record create`. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). |

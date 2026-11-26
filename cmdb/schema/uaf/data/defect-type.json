@@ -1,0 +1,37 @@
+[
+  {
+    "Name": "Correctness/Completeness",
+    "description": "The form's CC.",
+    "code": "CC"
+  },
+  {
+    "Name": "Efficiency",
+    "description": "The form's EF.",
+    "code": "EF"
+  },
+  {
+    "Name": "Clarity",
+    "description": "The form's CL.",
+    "code": "CL"
+  },
+  {
+    "Name": "Standards",
+    "description": "The form's ST.",
+    "code": "ST"
+  },
+  {
+    "Name": "Consistency",
+    "description": "The form's CN.",
+    "code": "CN"
+  },
+  {
+    "Name": "User Interface",
+    "description": "The form's UI.",
+    "code": "UI"
+  },
+  {
+    "Name": "Maintenance",
+    "description": "The form's MN.",
+    "code": "MN"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "Name": "svc-sccm-naa",
+    "description": "Network Access Account for content download from distribution points",
+    "accountType": "Network Access Account",
+    "domain": "EXAMPLE",
+    "privilegeLevel": "Domain User",
+    "lastPasswordRotation": "2026-01-15",
+    "system": "SA1",
+    "accountFor": "SA1"
+  },
+  {
+    "Name": "svc-sccm-push",
+    "description": "Client push installation account",
+    "accountType": "Client Push",
+    "domain": "EXAMPLE",
+    "privilegeLevel": "Local Administrator",
+    "lastPasswordRotation": "2026-02-01",
+    "system": "SA1",
+    "accountFor": "SA1"
+  },
+  {
+    "Name": "svc-sccm-dj",
+    "description": "Domain join account for OS deployment task sequences",
+    "accountType": "Domain Join",
+    "domain": "EXAMPLE",
+    "privilegeLevel": "Domain User",
+    "lastPasswordRotation": "2025-12-01",
+    "system": "SA1",
+    "accountFor": "SA1"
+  }
+]

@@ -2,7 +2,7 @@
 
 Check that CMDB-kit's records are on the model built on the UAF 1.3 domain metamodel, rebuild the CM database from them, and bring the warehouse to the new tables. The configuration management lead does this after [Upgrades](Upgrades.md) brings a CMDB-kit with a later model, on a CM database that has not passed its cutover, while the data files are the master record. Rehearse it first on the rehearsal workspaces and the Dev database, as [Rehearsals](Rehearsals.md) sets them up.
 
-The installed kit has the model, with its map, `move-map.json`, in `<cmdb-env>\share\cmdb-kit\schema\uaf`, on Alpha and on Bravo. `cmdb records move` reads a workspace of the kit's earlier model through the map. The kit's wheels have the UAF model alone, so a workspace started from one is on that model already, and the move's dry run below stops with the map's message.
+The installed kit has the model, with its map, `move-map.json`, in `<kit-env>\share\cmdb-kit\schema\uaf`, on Alpha and on Bravo. `cm cmdb records move` reads a workspace of the kit's earlier model through the map. The kit's wheels have the UAF model alone, so a workspace started from one is on that model already, and the move's dry run below stops with the map's message.
 
 ## Before You Begin
 
@@ -38,14 +38,14 @@ PowerShell:
 
 ```powershell
 cd <cmdb-workspace-folder>
-cmdb records move <cmdb-env>\share\cmdb-kit\schema\uaf --out <moved-folder> --dry-run
+cm cmdb records move <kit-env>\share\cmdb-kit\schema\uaf --out <moved-folder> --dry-run
 ```
 
 Git Bash:
 
 ```bash
 cd <cmdb-workspace-folder>
-cmdb records move <cmdb-env>/share/cmdb-kit/schema/uaf --out <moved-folder> --dry-run
+cm cmdb records move <kit-env>/share/cmdb-kit/schema/uaf --out <moved-folder> --dry-run
 ```
 
 On a workspace of the UAF model, the command shows `The map names what the models lack:`, then each earlier type the map names with `the old model has no such type`, and exits 2. It makes no folder and changes no file. The records need no move, so go on to Records Check.
@@ -55,15 +55,15 @@ On a workspace of the UAF model, the command shows `The map names what the model
 PowerShell:
 
 ```powershell
-cmdb model check
-cmdb records check
+cm cmdb model check
+cm cmdb records check
 ```
 
 Git Bash:
 
 ```bash
-cmdb model check
-cmdb records check
+cm cmdb model check
+cm cmdb records check
 ```
 
 The first shows `no fault`, and the second the count of records and `no finding`.
@@ -77,13 +77,13 @@ Where the kit's login may drop and create the tables, as on Alpha's Dev database
 PowerShell:
 
 ```powershell
-cmdb rebuild --confirm <cm-database>
+cm cmdb rebuild --confirm <cm-database>
 ```
 
 Git Bash:
 
 ```bash
-cmdb rebuild --confirm <cm-database>
+cm cmdb rebuild --confirm <cm-database>
 ```
 
 The command backs the database up and verifies the backup, drops the CM tables, builds the tables of the model, and loads the records. It shows the backup's path, the count of statements it dropped and built with, and the load's lines.
@@ -93,13 +93,13 @@ On Alpha's Prod and Test databases, the DBA group drops the tables in `cm`. Then
 PowerShell:
 
 ```powershell
-cmdb records load
+cm cmdb records load
 ```
 
 Git Bash:
 
 ```bash
-cmdb records load
+cm cmdb records load
 ```
 
 The load shows a line for each record type it added, then the database's name, `added`, and its counts.
@@ -133,11 +133,11 @@ The check lists what the warehouse lacks, each line starting `lacks:`, `describe
 On the development computer, the system's CMDB-kit workspace, `C:\cm\projects\cmdb-workspace`, is on the UAF model. The backup copy of the workspace ran in Git Bash and in PowerShell, each into `C:\cm\backups\2026-11-14-121`, and showed no line. The dry run of the move, in both shells, stopped before any report, exited 2, and made no folder.
 
 ```text
-$ cmdb records move /c/cm/env/cmdb-env/share/cmdb-kit/schema/uaf --out model-uaf --dry-run
+$ cm cmdb records move /c/cm/env/cmdb-env/share/cmdb-kit/schema/uaf --out model-uaf --dry-run
 The map names what the models lack: Person: the old model has no such type; Organization: the old model has no such type; Team: the old model has no such type; Vendor: the old model has no such type; ...
 ```
 
-`cmdb model check` showed `no fault`, and `cmdb records check` showed `2581 records, no finding`. The rebuild in PowerShell backed the database up and built the tables again.
+`cm cmdb model check` showed `no fault`, and `cm cmdb records check` showed `2581 records, no finding`. The rebuild in PowerShell backed the database up and built the tables again.
 
 ```text
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T213203.bak, verified
@@ -151,21 +151,21 @@ Msg 2714, Level 16, State 6, Server <sql-server>, Line 1
 There is already an object named 'cm' in the database.
 ```
 
-`cmdb tables check` then listed each table the database lacked, and exited 1. The script written without `--empty` had 4484 statements and no `CREATE SCHEMA`, and `sqlcmd` ran it with no error. The check showed `CM: ready`, and `cmdb records load` ended with `CM: added 2581, changed 0, links 58`. Its dry run then showed `Would change:` and `CM: no change`.
+`cm cmdb tables check` then listed each table the database lacked, and exited 1. The script written without `--empty` had 4484 statements and no `CREATE SCHEMA`, and `sqlcmd` ran it with no error. The check showed `CM: ready`, and `cm cmdb records load` ended with `CM: added 2581, changed 0, links 58`. Its dry run then showed `Would change:` and `CM: no change`.
 
 In `C:\cm\projects\cm-workspace`, whose warehouse is in `CM`, `cm warehouse tables check` showed `CM: ready`, the apply showed `CM: ran 0 statements`, and the dimension load left each row unchanged, in Git Bash and in PowerShell.
 
 ## Check
 
-`cmdb tables check` shows `ready`, and `cmdb records load --dry-run` shows `Would change:` and the database's name with `no change`. `cm warehouse dimensions --dry-run` opens and closes no row. `cm warehouse tables check` lists only the earlier dimensions not yet dropped, and shows `ready` once they are dropped.
+`cm cmdb tables check` shows `ready`, and `cm cmdb records load --dry-run` shows `Would change:` and the database's name with `no change`. `cm warehouse dimensions --dry-run` opens and closes no row. `cm warehouse tables check` lists only the earlier dimensions not yet dropped, and shows `ready` once they are dropped.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | A data file's path, a colon, and why the file cannot be read | A data file is not JSON | Correct the file, then run the move again |
-| `<path> has no move-map.json; name the folder of the new model` | The folder named is not the kit's new model | Name `<cmdb-env>\share\cmdb-kit\schema\uaf` |
-| `The map names what the models lack:`, then the names | The workspace's model is the UAF model already, or the kit is older than the map | Where `cmdb model check` shows `no fault`, the records need no move. Go on to Records Check. Otherwise install the kit again, and check `model.folder` names the workspace's model |
+| `<path> has no move-map.json; name the folder of the new model` | The folder named is not the kit's new model | Name `<kit-env>\share\cmdb-kit\schema\uaf` |
+| `The map names what the models lack:`, then the names | The workspace's model is the UAF model already, or the kit is older than the map | Where `cm cmdb model check` shows `no fault`, the records need no move. Go on to Records Check. Otherwise install the kit again, and check `model.folder` names the workspace's model |
 | `The settings file does not mark <cm-database> rebuildable` | The `database` section has no `rebuildable = true` | Add the line, or have the DBA group drop and build the tables |
 | `Cannot reach` with the database and `CM_WAREHOUSE_PASSWORD is not set` | The warehouse password is not set in this terminal on Bravo | Set it. See [Warehouse](../Configuration/Warehouse.md). |
 | `There is already an object named 'cm' in the database`, from the DBA group's run of the script | The script was written with `--empty`, and the database kept the schema `cm` | Write the script again without `--empty`, and run it |

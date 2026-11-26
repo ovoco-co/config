@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Common Build",
+    "description": "Partner changes go into the common build, as the statement of work sets unless U.S. security guidance prohibits it, and each disk takes the most restrictive marking of the code on it."
+  },
+  {
+    "Name": "Removed At Build Time",
+    "description": "Each partner has its own build, with every other partner's code removed before compiling."
+  },
+  {
+    "Name": "Switched Off",
+    "description": "One build carries every partner's code, and a partner's flag set switches the others off."
+  },
+  {
+    "Name": "Mix",
+    "description": "Code a disclosure answer bars is removed at build time, and settings judged not sensitive are switched off."
+  }
+]

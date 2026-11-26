@@ -1,0 +1,191 @@
+[
+  {
+    "Name": "Awaiting further occurrence",
+    "description": "Applies to software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Change(s) required",
+    "description": "Applies to documentation. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Documentation",
+    "discretionary": false
+  },
+  {
+    "Name": "Corrected and verified",
+    "description": "Applies to documentation and software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Corrected, but not verified",
+    "description": "Applies to documentation and software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Developer Verification Accepted",
+    "description": "Applies to documentation and software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Duplicate CR",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Failed Verification",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "For Information Only",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Forward to SE&I",
+    "description": "Applies to software. Open or closed, decided per situation. Open OR Closed (Discretionary upon situation)",
+    "openOrClosed": "Discretionary",
+    "appliesTo": "Software",
+    "discretionary": true
+  },
+  {
+    "Name": "Forwarded to correct component",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Future Candidate",
+    "description": "Applies to software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Human Error",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Invalid CR",
+    "description": "Applies to documentation and software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  },
+  {
+    "Name": "N/A",
+    "description": "Applies to documentation and software. Open or closed, decided per situation. Open OR Closed (see Status Software)",
+    "openOrClosed": "Discretionary",
+    "appliesTo": "Documentation, Software",
+    "discretionary": true
+  },
+  {
+    "Name": "Not repeatable",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "OBE",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Customer Approved",
+    "description": "Applies to documentation and software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Customer Approved, waiting on funding",
+    "description": "Applies to documentation and software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Pending Delivery",
+    "description": "Applies to documentation. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Documentation",
+    "discretionary": false
+  },
+  {
+    "Name": "Pending Delivery to Customer",
+    "description": "Applies to software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Query Developer for LOE/Urgency",
+    "description": "Applies to software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Under investigation",
+    "description": "Applies to software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Unique to testing equipment or environment",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Unit Tested",
+    "description": "Applies to software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Valid, will not be fixed",
+    "description": "Applies to software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Waiting for Customer Approval",
+    "description": "Applies to documentation and software. Counts as open.",
+    "openOrClosed": "Open",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  },
+  {
+    "Name": "Withdrawn by Originator",
+    "description": "Applies to documentation and software. Counts as closed.",
+    "openOrClosed": "Closed",
+    "appliesTo": "Documentation, Software",
+    "discretionary": false
+  }
+]

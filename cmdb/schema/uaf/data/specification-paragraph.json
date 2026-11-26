@@ -1,0 +1,31 @@
+[
+  {
+    "Name": "EXT0000515B 3.2.1.4",
+    "description": "Mission content requirements",
+    "paragraphNumber": "3.2.1.4",
+    "title": "Mission Content Requirements",
+    "specification": "EXT0000515B",
+    "qualificationMethods": [
+      "Demonstration"
+    ]
+  },
+  {
+    "Name": "EXT0000515B 3.2.1.5",
+    "description": "Mission analysis requirements, qualified two ways",
+    "paragraphNumber": "3.2.1.5",
+    "title": "Mission Analysis Requirements",
+    "specification": "EXT0000515B",
+    "qualificationMethods": [
+      "Demonstration",
+      "Analysis"
+    ]
+  },
+  {
+    "Name": "EXT0000515B 3.2.1.15",
+    "description": "Reserved. The number stays and nothing else takes it",
+    "paragraphNumber": "3.2.1.15",
+    "title": "Reserved",
+    "specification": "EXT0000515B",
+    "retiredNote": "Previously covered route generation requirements, withdrawn at 6.0.0"
+  }
+]

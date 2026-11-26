@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "PLN 6.0.0 qualification test cases",
+    "description": "Declared at the test readiness review.",
+    "basis": "Formal Qualification Test",
+    "product": "PLN",
+    "release": "PLN 6.0.0",
+    "plannedCount": 412,
+    "declaredDate": "2026-07-30",
+    "declaredBy": "Bryce Copeland"
+  },
+  {
+    "Name": "PLN 6.0.0 Data Management peer reviews",
+    "description": "Reviews planned for the component.",
+    "basis": "Peer Review",
+    "product": "PLN",
+    "release": "PLN 6.0.0",
+    "component": "Data Management",
+    "plannedCount": 38,
+    "declaredDate": "2026-06-02",
+    "declaredBy": "Greer Galloway"
+  }
+]

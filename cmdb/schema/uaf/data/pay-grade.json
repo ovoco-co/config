@@ -1,0 +1,202 @@
+[
+  {
+    "Name": "E-1",
+    "description": "Enlisted pay grade 1",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-2",
+    "description": "Enlisted pay grade 2",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-3",
+    "description": "Enlisted pay grade 3",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-4",
+    "description": "Enlisted pay grade 4",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-5",
+    "description": "Enlisted pay grade 5",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-6",
+    "description": "Enlisted pay grade 6",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-7",
+    "description": "Enlisted pay grade 7",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-8",
+    "description": "Enlisted pay grade 8",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "E-9",
+    "description": "Enlisted pay grade 9",
+    "category": "Enlisted"
+  },
+  {
+    "Name": "W-1",
+    "description": "Warrant officer pay grade 1",
+    "category": "Warrant officer"
+  },
+  {
+    "Name": "W-2",
+    "description": "Warrant officer pay grade 2",
+    "category": "Warrant officer"
+  },
+  {
+    "Name": "W-3",
+    "description": "Warrant officer pay grade 3",
+    "category": "Warrant officer"
+  },
+  {
+    "Name": "W-4",
+    "description": "Warrant officer pay grade 4",
+    "category": "Warrant officer"
+  },
+  {
+    "Name": "W-5",
+    "description": "Warrant officer pay grade 5",
+    "category": "Warrant officer"
+  },
+  {
+    "Name": "O-1",
+    "description": "Officer pay grade 1",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-2",
+    "description": "Officer pay grade 2",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-3",
+    "description": "Officer pay grade 3",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-4",
+    "description": "Officer pay grade 4",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-5",
+    "description": "Officer pay grade 5",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-6",
+    "description": "Officer pay grade 6",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-7",
+    "description": "Officer pay grade 7",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-8",
+    "description": "Officer pay grade 8",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-9",
+    "description": "Officer pay grade 9",
+    "category": "Officer"
+  },
+  {
+    "Name": "O-10",
+    "description": "Officer pay grade 10",
+    "category": "Officer"
+  },
+  {
+    "Name": "GS-01",
+    "description": "General schedule grade 1",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-02",
+    "description": "General schedule grade 2",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-03",
+    "description": "General schedule grade 3",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-04",
+    "description": "General schedule grade 4",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-05",
+    "description": "General schedule grade 5",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-06",
+    "description": "General schedule grade 6",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-07",
+    "description": "General schedule grade 7",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-08",
+    "description": "General schedule grade 8",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-09",
+    "description": "General schedule grade 9",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-10",
+    "description": "General schedule grade 10",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-11",
+    "description": "General schedule grade 11",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-12",
+    "description": "General schedule grade 12",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-13",
+    "description": "General schedule grade 13",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-14",
+    "description": "General schedule grade 14",
+    "category": "Civilian"
+  },
+  {
+    "Name": "GS-15",
+    "description": "General schedule grade 15",
+    "category": "Civilian"
+  },
+  {
+    "Name": "Contractor",
+    "description": "Held by a contractor rather than a government employee",
+    "category": "Contractor"
+  }
+]

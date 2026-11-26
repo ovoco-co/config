@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Current",
+    "description": "Earned and in force"
+  },
+  {
+    "Name": "Due",
+    "description": "To be renewed soon"
+  },
+  {
+    "Name": "Overdue",
+    "description": "Past the day it was due for renewal"
+  },
+  {
+    "Name": "Expired",
+    "description": "No longer in force"
+  },
+  {
+    "Name": "Pending",
+    "description": "Under way, and not yet earned"
+  },
+  {
+    "Name": "Exempt",
+    "description": "Not required of this person"
+  }
+]

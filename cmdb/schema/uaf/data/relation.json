@@ -1,0 +1,226 @@
+[
+  {
+    "Name": "Database.server",
+    "description": "A database runs in an instance on a server, so the server stopping stops the database. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "Database",
+    "attribute": "server",
+    "targetType": "Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Server.dependsOn",
+    "description": "A server stated as needing another, such as one reaching a database server for its records. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Server",
+    "attribute": "dependsOn",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Virtual Machine.hostServer",
+    "description": "A virtual machine runs on its host, so the host stopping stops it. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Virtual Machine",
+    "attribute": "hostServer",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Virtual Machine.dependsOn",
+    "description": "A virtual machine stated as needing a server besides the one hosting it. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Virtual Machine",
+    "attribute": "dependsOn",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Workstation.networkSegment",
+    "description": "A workstation reaches the estate through its segment. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Workstation",
+    "attribute": "networkSegment",
+    "targetType": "SS Network Segment",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Product.hostedOn",
+    "description": "A product runs on the server it is installed on. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Product",
+    "attribute": "hostedOn",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Product.dependsOn",
+    "description": "A product stated as needing a server besides the one hosting it. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Product",
+    "attribute": "dependsOn",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Product.dependsOnProducts",
+    "description": "A product that needs another product, such as a tool reading a database engine. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Product",
+    "attribute": "dependsOnProducts",
+    "targetType": "SS Product",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Environment.dependsOn",
+    "description": "An environment runs on the servers it names. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Environment",
+    "attribute": "dependsOn",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Environment.dependsOnProducts",
+    "description": "An environment needs the products it runs. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Environment",
+    "attribute": "dependsOnProducts",
+    "targetType": "SS Product",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Environment.dependsOnEnvironments",
+    "description": "An environment that reads from another, such as reporting reading the operational record. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Environment",
+    "attribute": "dependsOnEnvironments",
+    "targetType": "SS Environment",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Environment.networkSegment",
+    "description": "An environment is reached over its segment. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Environment",
+    "attribute": "networkSegment",
+    "targetType": "SS Network Segment",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Database Server.system",
+    "description": "An instance runs on its host. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Database Server",
+    "attribute": "system",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Database Server.software",
+    "description": "An instance is the software it runs, so the software going unsupported reaches it. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Database Server",
+    "attribute": "software",
+    "targetType": "SS Product",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Web Server.system",
+    "description": "A web server runs on its host. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Web Server",
+    "attribute": "system",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Web Server.software",
+    "description": "A web server is the software it runs. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Web Server",
+    "attribute": "software",
+    "targetType": "SS Product",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Web Application.webServer",
+    "description": "An application is served by its web server, so the web server stopping stops the application. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Web Application",
+    "attribute": "webServer",
+    "targetType": "SS Web Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Hypervisor.server",
+    "description": "A hypervisor runs on its server. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Hypervisor",
+    "attribute": "server",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Hypervisor.software",
+    "description": "A hypervisor is the software it runs. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Hypervisor",
+    "attribute": "software",
+    "targetType": "SS Product",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Container Host.server",
+    "description": "A container platform runs on its server. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Container Host",
+    "attribute": "server",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Container Application.containerHost",
+    "description": "A container runs on its host. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Container Application",
+    "attribute": "containerHost",
+    "targetType": "SS Container Host",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Container Application.server",
+    "description": "A container runs on the host's server, which the software instance states as well. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Container Application",
+    "attribute": "server",
+    "targetType": "SS Server",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Container Application.image",
+    "description": "A container is started from its image, so a change to the image reaches every container of it. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Container Application",
+    "attribute": "image",
+    "targetType": "SS Container Image",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Container Image.software",
+    "description": "An image holds the software it states. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Container Image",
+    "attribute": "software",
+    "targetType": "SS Product",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Service.deliveredBy",
+    "description": "A service is delivered by the products it runs on, so a product stopping stops the service. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Service",
+    "attribute": "deliveredBy",
+    "targetType": "SS Product",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Service.environments",
+    "description": "A service runs in the environments it names. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Service",
+    "attribute": "environments",
+    "targetType": "SS Environment",
+    "direction": "depends on"
+  },
+  {
+    "Name": "SS Environment Content.environment",
+    "description": "What an environment runs is reached when the environment is. Each type names which of its reference attributes are dependencies, rather than a tool holding the list.",
+    "subjectType": "SS Environment Content",
+    "attribute": "environment",
+    "targetType": "SS Environment",
+    "direction": "depends on"
+  },
+  {
+    "Name": "Product Component.dependsOn",
+    "description": "A component needs the components it names to work, so a change against one of them reaches this one.",
+    "subjectType": "Product Component",
+    "attribute": "dependsOn",
+    "targetType": "Product Component",
+    "direction": "depends on"
+  }
+]

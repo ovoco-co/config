@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "North Site, PLN 5.0.4",
+    "location": "North Site",
+    "version": "PLN 5.0.4"
+  },
+  {
+    "Name": "Example Integrator Two Integration Lab, LUM 5.0.5",
+    "location": "Example Integrator Two Integration Lab",
+    "version": "LUM 5.0.5"
+  },
+  {
+    "Name": "CCS Evaluation Instance, TRK 6.11.0",
+    "location": "CCS Evaluation Instance",
+    "version": "TRK 6.11.0"
+  }
+]

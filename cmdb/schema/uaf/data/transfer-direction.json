@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Up",
+    "description": "Toward the classified domain. The dependency mirrors and the tooling changes go this way.",
+    "towardClassified": true
+  },
+  {
+    "Name": "Down",
+    "description": "Away from the classified domain. Requirement status, document states, evidence summaries, and deliverables go this way.",
+    "towardClassified": false
+  },
+  {
+    "Name": "Both Ways",
+    "description": "Material the crossings table records as moving in both directions, such as baseline contents and release identifiers.",
+    "towardClassified": false
+  }
+]

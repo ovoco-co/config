@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Certification",
+    "description": "A certification earned by examination, such as Security+"
+  },
+  {
+    "Name": "Training",
+    "description": "A course finished"
+  },
+  {
+    "Name": "Skill",
+    "description": "An ability shown at work"
+  }
+]

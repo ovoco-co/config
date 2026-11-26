@@ -1,0 +1,98 @@
+[
+  {
+    "Name": "Policy",
+    "description": "A rule the team follows"
+  },
+  {
+    "Name": "Procedure",
+    "description": "The steps of a task"
+  },
+  {
+    "Name": "Plan",
+    "description": "A plan, such as a configuration management plan"
+  },
+  {
+    "Name": "SSP",
+    "description": "A system security plan"
+  },
+  {
+    "Name": "Guide",
+    "description": "Guidance for a reader"
+  },
+  {
+    "Name": "Record",
+    "description": "A record kept as evidence"
+  },
+  {
+    "Name": "SDP",
+    "description": "Software Development Plan"
+  },
+  {
+    "Name": "SRS",
+    "description": "Software Requirements Specification"
+  },
+  {
+    "Name": "SDD",
+    "description": "Software Design Description"
+  },
+  {
+    "Name": "IDD",
+    "description": "Interface Design Description"
+  },
+  {
+    "Name": "DBDD",
+    "description": "Database Design Description"
+  },
+  {
+    "Name": "STP",
+    "description": "Software Test Plan"
+  },
+  {
+    "Name": "STD",
+    "description": "Software Test Description"
+  },
+  {
+    "Name": "STR",
+    "description": "Software Test Report"
+  },
+  {
+    "Name": "SVD",
+    "description": "Software Version Description"
+  },
+  {
+    "Name": "SUM",
+    "description": "Software User Manual"
+  },
+  {
+    "Name": "CMP",
+    "description": "Configuration Management Plan"
+  },
+  {
+    "Name": "SSS",
+    "description": "System Subsystem Specification"
+  },
+  {
+    "Name": "RWP",
+    "description": "Requirements White Paper. States the individual PLN requirements an approved change request produces."
+  },
+  {
+    "Name": "PDWP",
+    "description": "Preliminary Design White Paper. States the concept of operations, prototype design, and interface changes needed to implement an approved change request."
+  },
+  {
+    "Name": "TCRWP",
+    "description": "EXPC Change Request White Paper. Supplied by Office Alpha with a change request and reviewed at the Requirements Turn-Over meeting, rather than written by the team."
+  },
+  {
+    "Name": "SPS",
+    "description": "Software Product Specification, DI-IPSC-81441A. From the document register."
+  },
+  {
+    "Name": "SCG",
+    "description": "Security classification guide, so the Classification Guide the SWE documentation locates can be a record, which Information Assurance has yet to confirm."
+  },
+  {
+    "Name": "CID",
+    "description": "A configuration identification document, which defines and controls an item"
+  }
+]

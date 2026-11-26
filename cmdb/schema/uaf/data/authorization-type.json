@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "ATO",
+    "description": "An authorization to operate Authority to Operate: Approval to operate on the network"
+  },
+  {
+    "Name": "IATT",
+    "description": "An interim authorization to test"
+  },
+  {
+    "Name": "TRK",
+    "description": "An authorization to connect"
+  },
+  {
+    "Name": "Airworthiness",
+    "description": "Approval for use in the operational chain"
+  },
+  {
+    "Name": "Software approval",
+    "description": "An approval of a software version for use"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Class I",
+    "description": "A major change, which the program office approves"
+  },
+  {
+    "Name": "Class II",
+    "description": "A minor change, which the program office's chief engineer concurs with"
+  }
+]

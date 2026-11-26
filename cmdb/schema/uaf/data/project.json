@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Patch"
+  },
+  {
+    "Name": "Certificate renewal"
+  },
+  {
+    "Name": "Software install"
+  },
+  {
+    "Name": "Configuration change"
+  },
+  {
+    "Name": "Rebuild"
+  }
+]

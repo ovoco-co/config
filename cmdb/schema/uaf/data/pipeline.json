@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "Planning build",
+    "description": "Builds the planning product and publishes its parts list. Placeholder until the CM Lead reads the collection.",
+    "project": "Planning",
+    "repository": "Planning/Planning",
+    "pipelineKind": "Build",
+    "definitionPath": "azure-pipelines.yml",
+    "agentPool": "Default",
+    "templateRequired": false,
+    "scheduled": false,
+    "status": "InService",
+    "organization": "Office Bravo",
+    "createdDate": "2025-10-01"
+  },
+  {
+    "Name": "Planning deploy",
+    "description": "Deploys a built release to a site, and carries the change gate. Placeholder until the CM Lead reads the collection.",
+    "project": "Planning",
+    "repository": "Planning/Planning",
+    "pipelineKind": "Deploy",
+    "definitionPath": "pipelines/deploy.yml",
+    "agentPool": "Default",
+    "environmentName": "Operational",
+    "templateRequired": true,
+    "scheduled": false,
+    "status": "InService",
+    "organization": "Office Bravo",
+    "createdDate": "2025-10-01"
+  },
+  {
+    "Name": "CMDB drift check",
+    "description": "Runs the drift checks against the record store and both warehouses on a schedule. Placeholder until the CM Lead reads the collection.",
+    "project": "CMDB",
+    "repository": "CMDB/CMDB",
+    "pipelineKind": "Check",
+    "definitionPath": "azure-pipelines-drift.yml",
+    "agentPool": "Default",
+    "templateRequired": false,
+    "scheduled": true,
+    "status": "InService",
+    "organization": "Example Solutions",
+    "createdDate": "2026-03-01"
+  }
+]

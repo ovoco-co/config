@@ -5,7 +5,7 @@ The configuration management system is three kits and a module, each a command-l
 | Kit | Command | What it does |
 | --- | --- | --- |
 | cm-kit | `cm` | Reads the work items, pull requests, and commits on Azure DevOps Server, and reports whether each commit came from an approved change. It keeps the rest of the configuration management record too |
-| CMDB-kit | `cmdb` | Keeps the CM database on SQL Server, with the configuration items and their records. cm-kit builds its reporting warehouse from those tables |
+| CMDB-kit | `cm cmdb` | Keeps the CM database on SQL Server, with the configuration items and their records. cm-kit builds its reporting warehouse from those tables |
 | ATC with the additions | `atc-lab` | Traces a repository's requirements, code, test cases, and test results against each other. The additions run ATC in a build on Azure DevOps Server |
 | cm-kit-platform | `cm platform` | A module of `cm` that lists the platform team's baselines from CMDB-kit records |
 
@@ -17,7 +17,7 @@ Each role works with the kits in its own way. [Roles](Roles.md) describes each r
 
 | Role | Use of the kits |
 | --- | --- |
-| Configuration management lead and analysts | Run the loads, the branch check, and the status reports from a terminal. The lead also keeps the CM database with `cmdb` |
+| Configuration management lead and analysts | Run the loads, the branch check, and the status reports from a terminal. The lead also keeps the CM database with `cm cmdb` |
 | Requirements developer | Runs the intake commands after an export from the customer's tracker, writes its requirement files with ATC's converter, and reads the parents report of a release |
 | Pipeline engineer | Puts the kit's steps in the pipeline definition |
 | Developer | Runs no cm-kit command. Where the repository runs ATC, its commit check runs `atc-lab` on the developer's files before each commit. The kit reads the pull request and the work item link that a developer's work leaves on the server. Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) says what it reads |
@@ -98,7 +98,7 @@ Record Store on [Records](../User-Guide/cm-kit/Records.md) explains cm-kit's sto
 
 ## Commands
 
-A command is the kit's program, then the module, then a verb, as in `cm record status` or `cmdb records check`. cm-kit and CMDB-kit end each command with the same exit codes, so a script or a pipeline step can act on them.
+A command is the kit's program, then the module, then a verb, as in `cm record status` or `cm cmdb records check`. cm-kit and CMDB-kit end each command with the same exit codes, so a script or a pipeline step can act on them.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -106,7 +106,7 @@ A command is the kit's program, then the module, then a verb, as in `cm record s
 | 1 | The command ran, and its output lists an item for a person to look at |
 | 2 | The command could not run. It shows the reason. `cm intake create` shows its report first, with the line that was refused |
 
-Add `--json` after `cm` or `cmdb` to show a result as JSON, for a command that has a JSON form. `cm record create`, `issue`, and `model`, `cm pipeline template`, `cm document bundle`, `cm transfer approve`, `cm excerpt mark`, `cm governance assign`, `accept`, `settle`, and `decisions`, and `cm release exception` and `promote` show text either way. Add `--workspace <workspace-folder>` after `cm` or `cmdb` to name the workspace folder when the terminal is in another folder. [Commands](../Reference/Commands.md) lists cm-kit's commands with their options.
+Add `--json` after `cm` or `cm cmdb` to show a result as JSON, for a command that has a JSON form. `cm record create`, `issue`, and `model`, `cm pipeline template`, `cm document bundle`, `cm transfer approve`, `cm excerpt mark`, `cm governance assign`, `accept`, `settle`, and `decisions`, and `cm release exception` and `promote` show text either way. Add `--workspace <workspace-folder>` after `cm` or `cm cmdb` to name the workspace folder when the terminal is in another folder. [Commands](../Reference/Commands.md) lists cm-kit's commands with their options.
 
 `atc-lab` takes the arguments ATC's own command takes. Before it calls ATC, it checks for ATC's known defects, and stops with exit code 2 and a message that names the cause when it finds one.
 

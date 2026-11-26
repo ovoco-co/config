@@ -1,0 +1,32 @@
+[
+  {
+    "Name": "Planning main: linked work items and reviewers",
+    "description": "The branch policy of the formal release branch.",
+    "statement": "A pull request into main links its work item, has two reviewers and the team lead, and resolves each comment before it completes.",
+    "ruleKind": "Constraint",
+    "constrains": [
+      "Planning/Planning main"
+    ],
+    "inForceFrom": "2026-09-07"
+  },
+  {
+    "Name": "Planning deploy: deployment gate",
+    "description": "The gate the configuration management team owns in the deploy pipeline.",
+    "statement": "The deploy stops when a commit it would deploy has no approved change.",
+    "ruleKind": "ActionAssertion",
+    "constrains": [
+      "Planning deploy"
+    ],
+    "inForceFrom": "2026-09-07"
+  },
+  {
+    "Name": "Planning/Planning: who may push a tag",
+    "description": "A repository permission.",
+    "statement": "Only Build Engineers and Configuration Management may create a tag or force push.",
+    "ruleKind": "SecurityPolicy",
+    "constrains": [
+      "Planning/Planning"
+    ],
+    "inForceFrom": "2026-09-07"
+  }
+]

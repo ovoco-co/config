@@ -1,0 +1,66 @@
+[
+  {
+    "Name": "Part",
+    "description": "A part of the whole"
+  },
+  {
+    "Name": "Component",
+    "description": "A component of the whole"
+  },
+  {
+    "Name": "UsedConfiguration",
+    "description": "A configuration the whole uses"
+  },
+  {
+    "Name": "HumanResource",
+    "description": "A person or post that works in the whole"
+  },
+  {
+    "Name": "Platform",
+    "description": "The platform the whole runs on"
+  },
+  {
+    "Name": "System",
+    "description": "A system inside the whole"
+  },
+  {
+    "Name": "SubOrganization",
+    "description": "An organization inside the whole"
+  },
+  {
+    "Name": "PostRole",
+    "description": "A post inside an organization"
+  },
+  {
+    "Name": "ResponsibilityRole",
+    "description": "A responsibility inside an organization"
+  },
+  {
+    "Name": "Equipment",
+    "description": "Equipment inside the whole"
+  },
+  {
+    "Name": "SubSystemPart",
+    "description": "A part of a subsystem"
+  },
+  {
+    "Name": "UsedPhysicalArchitecture",
+    "description": "A physical architecture the whole uses"
+  },
+  {
+    "Name": "HostedSoftware",
+    "description": "Software installed on the whole"
+  },
+  {
+    "Name": "ArtifactComponent",
+    "description": "A hardware or software artifact inside the whole"
+  },
+  {
+    "Name": "NaturalResourceComponent",
+    "description": "A natural resource the whole uses"
+  },
+  {
+    "Name": "Other",
+    "description": "A kind the list does not name"
+  }
+]

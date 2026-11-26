@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Configuration",
+    "description": "CIs, software CIs, their item numbers, and the documentation defining them. Held under CM control as a minimum."
+  },
+  {
+    "Name": "Organization",
+    "description": "The team organization structure and its charts."
+  },
+  {
+    "Name": "Cost",
+    "description": "The budget and its reports, identified against WBS elements."
+  },
+  {
+    "Name": "Schedule",
+    "description": "The published schedules and the change commitment records against them."
+  },
+  {
+    "Name": "Technical Performance",
+    "description": "The published measure reports the team tracks against."
+  }
+]

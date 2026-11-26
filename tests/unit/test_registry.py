@@ -181,6 +181,7 @@ def test_each_moved_verb_s_help_is_the_one_before_the_move(
     assert _shown(argv, monkeypatch) == VERB_HELP[noun][verb]
 
 
+@pytest.mark.usefixtures("kit_alone")
 def test_the_help_lists_the_commands_it_listed_before_the_move(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -243,3 +244,118 @@ def test_the_kit_reads_the_installed_packages_entry_points_once(
     monkeypatch.setattr("cmkit.extensions.entry_points", counted)
     extensions.load()
     assert len(calls) == 1
+
+
+OWN = """
+from pathlib import Path
+
+NAME = "own"
+HELP = "a module with a workspace of its own"
+CM_KIT = ">=0.1"
+
+
+def add_options(noun):
+    noun.add_argument("--place", default=".")
+
+
+def add_verbs(verbs):
+    verbs.add_parser("hello", help="say where")
+    return {"hello": "cmown_work:hello"}
+
+
+def folder(args):
+    return Path(args.place)
+"""
+
+
+def installed_own(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Put a package on the path whose module adds options and keeps a workspace of its own."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "cmown.py").write_text(OWN)
+    (folder / "cmown_work.py").write_text("def hello(args):\n    return 0, f'at {args.place}'\n")
+    info = folder / "cmown-1.0.0.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text("Metadata-Version: 2.1\nName: cmown\nVersion: 1.0.0\n")
+    (info / "entry_points.txt").write_text(
+        "[cm.modules]\nown = cmown\n\n[cm.workspaces]\nown = cmown:folder\n"
+    )
+    monkeypatch.syspath_prepend(str(folder))
+    for module in ("cmown", "cmown_work"):
+        monkeypatch.delitem(sys.modules, module, raising=False)
+
+
+def test_a_module_with_add_options_gets_its_noun_s_options(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    installed_own(tmp_path / "packages", monkeypatch)
+    monkeypatch.delenv("CM_WORKSPACE", raising=False)
+    assert cli.main(["own", "--place", str(tmp_path), "hello"]) == 0
+    assert capsys.readouterr().out.strip() == f"at {tmp_path}"
+
+
+def test_a_noun_with_a_workspace_of_its_own_makes_no_cm_workspace_choice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    installed_own(tmp_path / "packages", monkeypatch)
+    here, other = tmp_path / "here", tmp_path / "other"
+    for folder in (here, other):
+        folder.mkdir()
+        (folder / "settings.toml").write_text("", encoding="utf-8")
+    monkeypatch.chdir(here)
+    monkeypatch.setenv("CM_WORKSPACE", str(other))
+    monkeypatch.delenv("TF_BUILD", raising=False)
+    assert cli.main(["record", "status"]) == 2
+    assert "CM_WORKSPACE names" in capsys.readouterr().err
+    assert cli.main(["own", "--place", str(here), "hello"]) == 0
+    assert capsys.readouterr().out.strip() == f"at {here}"
+
+
+def test_a_noun_with_a_workspace_of_its_own_is_not_run_by_the_pinned_kit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from kitcore import pin as kitpin
+
+    from cmkit import pin as pin_module
+
+    installed_own(tmp_path / "packages", monkeypatch)
+    monkeypatch.delenv(pin_module.PINNED_RUN, raising=False)
+    monkeypatch.setattr(pin_module, "pin_of", lambda folder: kitpin.Pin(pin_module.KIT, "0.0.1"))
+    assert pin_module.dispatch(["--workspace", str(tmp_path), "record", "types"]) == 2
+    assert pin_module.dispatch(["own", "--place", str(tmp_path), "hello"]) is None
+
+
+def test_a_noun_with_a_workspace_of_its_own_locks_its_own_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cmkit import workspace as workspace_module
+
+    installed_own(tmp_path / "packages", monkeypatch)
+    place = tmp_path / "place"
+    place.mkdir()
+    taken: list[Path] = []
+
+    class Lock:
+        def __init__(self, path: Path, **options: Any) -> None:
+            taken.append(path)
+
+        def __enter__(self) -> None:
+            return None
+
+        def __exit__(self, *gone: object) -> None:
+            return None
+
+    monkeypatch.setattr(cli, "WorkspaceLock", Lock)
+    monkeypatch.delenv("CM_WORKSPACE", raising=False)
+    assert cli.main(["own", "--place", str(place), "hello"]) == 0
+    assert taken == [workspace_module.lock_file(place)]
+
+
+@pytest.mark.usefixtures("kit_alone")
+def test_cm_cmdb_with_the_cmdb_module_not_installed_names_the_wheel_to_install(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert cli.main(["cmdb", "resume"]) == 2
+    assert capsys.readouterr().err.strip() == (
+        "The CMDB module is not installed. Install the cmdb-kit wheel of this release from the"
+        " kit's wheel folder."
+    )

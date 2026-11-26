@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "TRK Core to TRK Extension, plugin API",
+    "description": "The plugin interface the extension is written against: the artifact model, the plugin base class, and the settings each plugin declares.",
+    "fromComponent": "TRK Core",
+    "toComponent": "TRK Extension",
+    "interfaceKind": "call",
+    "dataStated": "Artifacts, plugin settings, and the run's configuration."
+  },
+  {
+    "Name": "TRK Core to TRK Report Engine, evidence bundle",
+    "description": "The export bundle TRK writes and the report engine reads, as the bundle contract states it.",
+    "fromComponent": "TRK Core",
+    "toComponent": "TRK Report Engine",
+    "interfaceKind": "file",
+    "dataStated": "The bundle file, its manifest, and the exports it declares."
+  }
+]

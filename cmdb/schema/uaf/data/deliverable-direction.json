@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Owed by the team",
+    "description": "We deliver it to the customer"
+  },
+  {
+    "Name": "Owed to the team",
+    "description": "A supplier delivers it to us. Same record, with the supplying organization named"
+  }
+]

@@ -1,0 +1,67 @@
+[
+  {
+    "Name": "Planning Service",
+    "description": "Plans a mission from a target set and a resource allocation, and returns the mission data a field unit loads. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "serviceFamily": "Business Service",
+    "readiness": "InService",
+    "exhibits": [
+      "Product Realization"
+    ]
+  },
+  {
+    "Name": "Target Data Service",
+    "description": "Answers a target's coordinates, its imagery and its mensuration record to whatever asks for it. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "serviceFamily": "Business Service",
+    "readiness": "InService",
+    "exhibits": [
+      "Operational Data Collection Software"
+    ]
+  },
+  {
+    "Name": "Enterprise Database Service",
+    "description": "The LUM web services every other component reads its reference data through. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "serviceFamily": "Technical Service",
+    "readiness": "InService",
+    "exhibits": [
+      "Product Realization"
+    ]
+  },
+  {
+    "Name": "Configuration Status Accounting Service",
+    "description": "Answers what is in a baseline, what changed since the last one, and which report said so. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "readiness": "InService",
+    "exhibits": [
+      "Baseline Management"
+    ]
+  },
+  {
+    "Name": "Distribution Service",
+    "description": "Moves a built release to the sites cleared to receive it, and records what each received. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "serviceFamily": "Technical Service",
+    "readiness": "Deployed",
+    "exhibits": [
+      "Change Management"
+    ]
+  },
+  {
+    "Name": "Change and work item record",
+    "description": "The service the team raises a change against and reads its state from.",
+    "serviceFamily": "Configuration Management",
+    "readiness": "InService",
+    "criticality": "High"
+  },
+  {
+    "Name": "Configuration record store",
+    "description": "The service that answers what a configuration item is, what it depends on, and what changed.",
+    "serviceFamily": "Configuration Management",
+    "readiness": "InService",
+    "criticality": "High"
+  },
+  {
+    "Name": "Unclassified reporting",
+    "description": "The service that answers a question from the record in the unclassified domain.",
+    "serviceFamily": "Reporting",
+    "readiness": "InService",
+    "criticality": "Medium"
+  }
+]

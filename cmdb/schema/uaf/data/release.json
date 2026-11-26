@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "PLN 6.0.0",
+    "description": "The major release for the PLN 6.0.0 product baseline, increment 6, the increment the CM document register reserves a version description for. Not authorized: the baseline is still a proposal under formal qualification test.",
+    "releaseCode": "6.0.0",
+    "designation": "Full Lifecycle Formal Release",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "authorizationPath": "Standard",
+    "versionDescriptionDocument": "PLN07266.0.0.06SVD"
+  },
+  {
+    "Name": "PLN 5.0.5",
+    "description": "A Maintenance release of PLN 5.0, which changes the third digit, authorized by the board.",
+    "releaseCode": "5.0.5",
+    "designation": "Maintenance or Preliminary Formal Release",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "authorizedBy": "Bryce Copeland",
+    "authorizationPath": "Standard",
+    "authorizedDate": "2026-03-14",
+    "authorizingDecision": "SYS-CCB 2026-02-20 PLN 5.0.5 Release"
+  }
+]

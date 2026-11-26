@@ -1,0 +1,38 @@
+[
+  {
+    "Name": "PLN 6.0.0 PTA configuration",
+    "description": "Placeholder: Partner A configuration of PLN 6.0.0, on the common build, carrying the placeholder marking its receipt restriction states. The disclosure answer and the real marking replace it.",
+    "fmsCase": "Partner A, FMS case PA-001",
+    "countryTag": "partner_a",
+    "productVersion": "PLN 6.0.0",
+    "releaseMarking": "REL TO USA, PTA, PTB",
+    "buildOption": "Common Build"
+  },
+  {
+    "Name": "PLN 6.0.0 PTB configuration",
+    "description": "Placeholder: Partner B configuration of PLN 6.0.0, on the common build, carrying the placeholder marking its receipt restriction states. The disclosure answer and the real marking replace it.",
+    "fmsCase": "Partner B, FMS case PB-002",
+    "countryTag": "partner_b",
+    "productVersion": "PLN 6.0.0",
+    "releaseMarking": "REL TO USA, PTA, PTB",
+    "buildOption": "Common Build"
+  },
+  {
+    "Name": "PLN 6.0.0 PTC configuration",
+    "description": "Placeholder: the Partner C configuration of PLN 6.0.0, on the common build, carrying the placeholder marking its receipt restriction states. The disclosure answer and the real marking replace it.",
+    "fmsCase": "Partner C, FMS case PC-003",
+    "countryTag": "partner_c",
+    "productVersion": "PLN 6.0.0",
+    "releaseMarking": "REL TO USA, PTA, PTB, PTC, PTD",
+    "buildOption": "Common Build"
+  },
+  {
+    "Name": "PLN 6.0.0 PTD configuration",
+    "description": "Placeholder: Partner D configuration of PLN 6.0.0, on the common build, carrying the placeholder marking its receipt restriction states. The disclosure answer and the real marking replace it.",
+    "fmsCase": "Partner D, FMS case PD-004",
+    "countryTag": "partner_d",
+    "productVersion": "PLN 6.0.0",
+    "releaseMarking": "REL TO USA, PTA, PTB, PTC, PTD",
+    "buildOption": "Common Build"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Planned",
+    "description": "Scheduled, not yet delivered"
+  },
+  {
+    "Name": "Shipped",
+    "description": "Media dispatched to the site"
+  },
+  {
+    "Name": "Installed",
+    "description": "Installed and accepted at the site"
+  },
+  {
+    "Name": "Backed Out",
+    "description": "Installed then reverted"
+  }
+]

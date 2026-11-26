@@ -1,0 +1,855 @@
+[
+  {
+    "Name": "EXD0000030P",
+    "description": "PLN 4.7.0 Software User's Manual, dated 1 January 2009, as the CM document register states at line 212. The 5.0.5 version description is PLN06255.0.5.SVD.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "publishDate": "2009-01-01"
+  },
+  {
+    "Name": "EXD0000030Q",
+    "description": "PLN 4.8.0 Software User's Manual, dated 15 April 2011, as the CM document register states at line 213. The 6.0.0 increments each have their own version description under the PLN scheme.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "publishDate": "2011-04-15"
+  },
+  {
+    "Name": "EXD0000014G",
+    "description": "Software Development Plan",
+    "documentType": "SDP",
+    "documentState": "Released",
+    "product": "CCS",
+    "publishDate": "2025-11-18"
+  },
+  {
+    "Name": "EXD0000022D",
+    "description": "Configuration Management Plan",
+    "documentType": "CMP",
+    "documentState": "Released",
+    "product": "CCS",
+    "publishDate": "2025-10-15"
+  },
+  {
+    "Name": "EXD0000041C",
+    "description": "Software Design Description for Route Builder",
+    "documentType": "SDD",
+    "documentState": "Released",
+    "product": "PLN",
+    "version": "PLN 5.0.5",
+    "publishDate": "2026-01-30"
+  },
+  {
+    "Name": "EXD0000055A",
+    "description": "Interface Design Description, PLN to LUM",
+    "documentType": "IDD",
+    "documentState": "In Review",
+    "product": "CCS",
+    "version": "PLN 6.0.0"
+  },
+  {
+    "Name": "EXD0000063B",
+    "description": "Software Test Report for the 5.0.5 formal qualification test",
+    "documentType": "STR",
+    "documentState": "Released",
+    "product": "PLN",
+    "version": "PLN 5.0.5",
+    "publishDate": "2026-02-19"
+  },
+  {
+    "Name": "EXT0000515B",
+    "description": "PLN 6.0.0 Software Requirements Specification, the initial draft of 24 May 2023 written under the 5.0.0 SRS number at revision B. The common documents share has it under SRS\\8.0.0.1\\Archive, and the 6.0.0.1 requirements specification that followed it is PLN03256.0.0.1SRS. The released revision B of the 5.0.0 SRS is at SRS\\7.0.0\\20220902, dated 22 August 2022.",
+    "documentType": "SRS",
+    "documentState": "Superseded",
+    "product": "PLN",
+    "version": "PLN 6.0.0",
+    "publishDate": "2023-05-24",
+    "url": "\\\\fileserver\\docs\\SRS\\6.0.0.1\\Archive\\EXT0000515B_PLN_6.0.0_SRS_Init_20230524.docx"
+  },
+  {
+    "Name": "3900/110",
+    "description": "System Subsystem Specification for the Planning System. The revision in force is J, 3900/110J; the name keeps the base number because requirement identifiers are written against it.",
+    "documentType": "SSS",
+    "documentState": "Released",
+    "product": "PLN",
+    "version": "PLN 6.0.0",
+    "publishDate": "2026-01-15"
+  },
+  {
+    "Name": "PLN03256.0.0.1NSTR",
+    "description": "PLN 6.0.0.1 Software Test Report (STR) MAR 2025. Register note: Reserved. CM document register line 392.",
+    "documentType": "STR",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1"
+  },
+  {
+    "Name": "PLN03256.0.0.1NSTP",
+    "description": "PLN 6.0.0.1 Software Test Plan (STP) MAR 2025. Register note: Reserved. CM document register line 393.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1"
+  },
+  {
+    "Name": "PLN03256.0.0.1SRS",
+    "description": "PLN 6.0.0.1 Software Requirements Spec (SRS) MAR 2025. Register note: Reserved. CM document register line 394. Located on the common documents share, file dated 3/21/2025.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1",
+    "url": "\\\\fileserver\\docs\\SRS\\6.0.0.02\\20250324\\PLN03256.0.0.1SRS.docx"
+  },
+  {
+    "Name": "PLN03256.0.0.1IDD",
+    "description": "PLN 6.0.0.1 Interface Design Document (IDD) MAR 2025. Register note: Reserved. CM document register line 395. Located on the common documents share, file dated 7/2/2025.",
+    "documentType": "IDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1",
+    "url": "\\\\fileserver\\docs\\IDD\\LUM_6.0.0\\Peer review  July 2025\\PLN03256.0.0.1IDD_202507__.docx"
+  },
+  {
+    "Name": "PLN03256.0.0.1DBDD",
+    "description": "PLN 6.0.0.1 Database Design Document (DBDD) MAR 2025. Register note: Reserved. CM document register line 396. Located on the common documents share, file dated 3/21/2025.",
+    "documentType": "DBDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1",
+    "url": "\\\\fileserver\\docs\\DBDD\\PLN_6.0.0.1\\20250324\\PLN03256.0.0.1DBDD.docx"
+  },
+  {
+    "Name": "PLN03256.0.0.1SDD",
+    "description": "PLN 6.0.0.1 Software Design Document (SDD) MAR 2025. Register note: Reserved. CM document register line 397. Located on the common documents share, file dated 6/10/2025.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1",
+    "url": "\\\\fileserver\\docs\\SDD\\6.0.0.1\\20250324\\PLN03256.0.0.1SDD.docx"
+  },
+  {
+    "Name": "PLN03256.0.0.1STD",
+    "description": "PLN 6.0.0.1 Software Test Description (STD) MAR 2025. Register note: Reserved. CM document register line 398.",
+    "documentType": "STD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1"
+  },
+  {
+    "Name": "PLN03256.0.0.1SVD",
+    "description": "PLN 6.0.0.01 Software Version Description (SVD) APR 2025. Register note: Reserved. CM document register line 399. Located on the common documents share, file dated 4/30/2025.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1",
+    "url": "\\\\fileserver\\docs\\SVD\\PLN 6.0.0.01 FR\\PLN03256.0.0.01SVD.docx"
+  },
+  {
+    "Name": "PLN03256.0.0.1SPS",
+    "description": "PLN 6.0.0.1 Software Product Specification (SPS) MAR 2025. Register note: Reserved. CM document register line 400.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1"
+  },
+  {
+    "Name": "PLN03256.0.0.1STR",
+    "description": "PLN 6.0.0.1 Software Test Report (STR) MAR 2025. Register note: Reserved. CM document register line 401. Located on the common documents share, file dated 4/29/2025.",
+    "documentType": "STR",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1",
+    "url": "\\\\fileserver\\docs\\STR\\6.0.0.1\\PLN03256.0.0.1STR_PLN 6.0.0.0 Inc 1_STR_20250429.doc"
+  },
+  {
+    "Name": "PLN03256.0.0.1.SUM",
+    "description": "PLN 6.0.0.1 Software User's Manual (SUM) MAR 2025. Register note: Reserved. CM document register line 402.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 6.0.0.1"
+  },
+  {
+    "Name": "PLN06255.0.5.SRS",
+    "description": "PLN 5.0.5 Software Requirements Spec (SRS) Jun 2023. Register note: Reserved. CM document register line 404.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.IDD",
+    "description": "PLN 5.0.5 Interface Design Document (IDD) Jun 2023. Register note: Reserved. CM document register line 405.",
+    "documentType": "IDD",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.DBDD",
+    "description": "PLN 5.0.5 Database Design Document (DBDD) Jun 2023. Register note: Reserved. CM document register line 406.",
+    "documentType": "DBDD",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.SDD",
+    "description": "PLN 5.0.5 Software Design Document (SDD) Jun 2023. Register note: Reserved. CM document register line 407.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.STP",
+    "description": "PLN 5.0.5 Software Test Plan (STP) Jun 2023. Register note: Reserved. CM document register line 408.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.STD",
+    "description": "PLN 5.0.5 Software Test Description (STD) Jun 2023. Register note: Reserved. CM document register line 409.",
+    "documentType": "STD",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.SVD",
+    "description": "PLN 5.0.5 Software Version Description (SVD) Jun 2023. Register note: Reserved. The register lists this number a second time as PLN 5.0.5 Software Version Description (SVD) Jun 2023, at line 414. CM document register line 410.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.SPS",
+    "description": "PLN 5.0.5 Software Product Specification (SPS) Jun 2023. Register note: Reserved. CM document register line 411.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.STR",
+    "description": "PLN 5.0.5 Software Test Report (STR) MAR 2025. Register note: Reserved. CM document register line 412.",
+    "documentType": "STR",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN06255.0.5.SUM",
+    "description": "PLN 5.0.5 Software User's Manual (SUM) Jun 2023. Register note: Reserved. CM document register line 413.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 5.0.5"
+  },
+  {
+    "Name": "PLN0625705STP",
+    "description": "PLN 5.0.1.2 Software Test Plan (STP) JUN 2025. Register note: Reserved. CM document register line 416.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 5.0.1.2"
+  },
+  {
+    "Name": "PLN0625705STD",
+    "description": "PLN 5.0.1.2 Software Test Description (STD) JUN 2025. Register note: Reserved. CM document register line 417.",
+    "documentType": "STD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.2"
+  },
+  {
+    "Name": "PLN06257012SUM",
+    "description": "PLN 5.0.1.2 Software User's Manual (SUM) JUN 2025. Register note: Reserved. CM document register line 418.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 5.0.1.2"
+  },
+  {
+    "Name": "PLN06257012SRS",
+    "description": "PLN 5.0.1.2 Software Requirements Specification (SRS) JUN 2025. Register note: Reserved. CM document register line 419.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 5.0.1.2"
+  },
+  {
+    "Name": "PLN06257012SDD",
+    "description": "PLN 5.0.1.2 Software Design Description (SDD) JUN 2025. Register note: Reserved. CM document register line 420.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.2"
+  },
+  {
+    "Name": "PLN07256.0.0.2STP",
+    "description": "PLN 6.0.0.2 Software Test Plan (STP) JULY 2025. Register note: Reserved. CM document register line 424.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 6.0.0.02"
+  },
+  {
+    "Name": "PLN07256.0.0.2STD",
+    "description": "PLN 6.0.0.2 Software Test Description (STD) JULY 2025. Register note: Reserved. CM document register line 426.",
+    "documentType": "STD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.02"
+  },
+  {
+    "Name": "PLN0725Q125.SVD",
+    "description": "Q1 2025 Quarterly SVD July 10 2025. CM document register line 427.",
+    "documentType": "SVD",
+    "product": "PLN"
+  },
+  {
+    "Name": "PLN08255.0.1.2SVD",
+    "description": "PLN 5.0.1.2 Software Version Description (SVD) AUG 2025. Register note: Reserved. CM document register line 431.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.2"
+  },
+  {
+    "Name": "PLN08255.0.1.2SPS",
+    "description": "PLN 5.0.1.2 Software Product Specification (SPS) AUG 2025. Register note: Reserved. CM document register line 433.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 5.0.1.2"
+  },
+  {
+    "Name": "PLN08256.0.0.02SVD",
+    "description": "PLN 6.0.0.02 Software Version Description (SVD) AUG 2025. Register note: Reserved. CM document register line 434.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.02"
+  },
+  {
+    "Name": "PLN08256.0.0.02SPS",
+    "description": "PLN 6.0.0.02 Software Product Specification (SPS) AUG 2025. Register note: Reserved. CM document register line 435.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.02"
+  },
+  {
+    "Name": "PLN0910258.0.0.03STD",
+    "description": "PLN 6.0.0.03 Software Test Description (STD) SEPT 2025. CM document register line 439.",
+    "documentType": "STD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.03"
+  },
+  {
+    "Name": "PLN0910258.0.0.03STP",
+    "description": "PLN 6.0.0.03 Software Test Plan (STP) SEPT 2025. CM document register line 441.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 6.0.0.03"
+  },
+  {
+    "Name": "PLN10256.0.0.03SVD",
+    "description": "PLN 6.0.0.03 Software Version Description (SVD) OCT 2025. CM document register line 445.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.03"
+  },
+  {
+    "Name": "PLN10256.0.0.03SPS",
+    "description": "PLN 6.0.0.03 Software Product Specification (SPS) OCT 2025. CM document register line 447.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.03"
+  },
+  {
+    "Name": "PLN12256.0.0.04SRS",
+    "description": "PLN 6.0.0.04 Software Requirements Specifications. CM document register line 448. Located on the common documents share, file dated 12/11/2025.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04",
+    "url": "\\\\fileserver\\docs\\SRS\\6.0.0.04\\PLN12256.0.0.04SRS.docx"
+  },
+  {
+    "Name": "PLN12256.0.0.04DBDD",
+    "description": "PLN 6.0.0.04 Database Design Description. CM document register line 449. Located on the common documents share, file dated 12/10/2025.",
+    "documentType": "DBDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04",
+    "url": "\\\\fileserver\\docs\\DBDD\\PLN_6.0.0.04\\Peer Review - 12102025\\PLN12256.0.0.04DBDD.docx"
+  },
+  {
+    "Name": "PLN12256.0.0.04IDD",
+    "description": "PLN 6.0.0.04 Interface Design Description. CM document register line 450. Located on the common documents share, file dated 12/11/2025.",
+    "documentType": "IDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04",
+    "url": "\\\\fileserver\\docs\\IDD\\LUM_6.0.0\\20251211\\PLN12256.0.0.04IDD.docx"
+  },
+  {
+    "Name": "PLN12256.0.0.04SDD",
+    "description": "PLN 6.0.0.04 Software Design Description. CM document register line 451. Located on the common documents share, file dated 12/11/2025.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04",
+    "url": "\\\\fileserver\\docs\\SDD\\6.0.0.04\\PLN12256.0.0.04SDD.docx"
+  },
+  {
+    "Name": "PLN12256.0.0.04STP",
+    "description": "PLN 6.0.0.04 Software Test Procedure. Register note: Reserved. CM document register line 452. Located on the common documents share, file dated 12/9/2025.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04",
+    "url": "\\\\fileserver\\docs\\Documentation_and_Training\\ANT\\For Buld 111\\PLN12256.0.0.04STP.docx"
+  },
+  {
+    "Name": "PLN12256.0.0.04STD",
+    "description": "PLN 6.0.0.04 Software Test Description. Register note: Reserved. CM document register line 453.",
+    "documentType": "STD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04"
+  },
+  {
+    "Name": "PLN12256.0.0.04SUM",
+    "description": "PLN 6.0.0.04 Software User Manual. Register note: Reserved. CM document register line 454.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04"
+  },
+  {
+    "Name": "PLN01266.0.0.04STR",
+    "description": "PLN 6.0.0.04 Software Test Report. CM document register line 455.",
+    "documentType": "STR",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04"
+  },
+  {
+    "Name": "PLN01266.0.0.04STD",
+    "description": "PLN 6.0.0.04 Software Test Description (Post-FQT). CM document register line 456. Located on the common documents share, file dated 1/21/2026.",
+    "documentType": "STD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04",
+    "url": "\\\\fileserver\\docs\\Documentation_and_Training\\ANT\\For Buld 111\\PLN01266.0.0.04STD.docx"
+  },
+  {
+    "Name": "PLN01266.0.0.04SPS",
+    "description": "PLN 6.0.0.04 Software Product Specification. The register lists this number a second time at line 473 for the 6.0.0.05 Software Product Specification; the number is this document's and the line 473 entry is a register error, recorded as PLN05266.0.0.05SPS. CM document register line 457.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04"
+  },
+  {
+    "Name": "PLN01266.0.0.04SVD",
+    "description": "PLN 6.0.0.04 Software Version Description. The register lists this number a second time at line 474 for the 6.0.0.05 Software Version Description; the number is this document's and the line 474 entry is a register error, recorded as PLN05266.0.0.05SVD. CM document register line 458.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04"
+  },
+  {
+    "Name": "PLN01266.0.0.04SUM",
+    "description": "PLN 6.0.0.04 Software User Manual (Post-FQT). The register lists this number a second time at line 475 for the 6.0.0.05 Software User Manual (Post-FQT); the number is this document's and the line 475 entry is a register error, recorded as PLN05266.0.0.05SUM. CM document register line 459.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 6.0.0.04"
+  },
+  {
+    "Name": "PLN03266.0.0.05SRS",
+    "description": "PLN 6.0.0.05 Software Requirements Specifications. CM document register line 467. Located on the common documents share, file dated 3/12/2026.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05",
+    "publishDate": "2026-02-19",
+    "url": "\\\\fileserver\\docs\\SRS\\6.0.0.05\\PLN03266.0.0.05SRS.docx"
+  },
+  {
+    "Name": "PLN03266.0.0.05DBDD",
+    "description": "PLN 6.0.0.05 Database Design Description. CM document register line 468. Located on the common documents share, file dated 3/12/2026.",
+    "documentType": "DBDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05",
+    "publishDate": "2026-02-19",
+    "url": "\\\\fileserver\\docs\\DBDD\\PLN_6.0.0.05\\20260316\\PLN03266.0.0.05DBDD.docx"
+  },
+  {
+    "Name": "PLN03266.0.0.05IDD",
+    "description": "PLN 6.0.0.05 Interface Design Description. CM document register line 469. Located on the common documents share, file dated 3/12/2026.",
+    "documentType": "IDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05",
+    "publishDate": "2026-02-19",
+    "url": "\\\\fileserver\\docs\\IDD\\LUM_6.0.0\\20260316\\PLN03266.0.0.05IDD.docx"
+  },
+  {
+    "Name": "PLN03266.0.0.05SDD",
+    "description": "PLN 6.0.0.05 Software Design Description. CM document register line 470. Located on the common documents share, file dated 3/16/2026.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05",
+    "publishDate": "2026-02-19",
+    "url": "\\\\fileserver\\docs\\SDD\\6.0.0.05\\PLN03266.0.0.05SDD.docx.docx"
+  },
+  {
+    "Name": "PLN03266.0.0.05STP",
+    "description": "PLN 6.0.0.05 Software Test Procedure. CM document register line 471.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05",
+    "publishDate": "2026-02-19"
+  },
+  {
+    "Name": "PLN03266.0.0.05SUM",
+    "description": "PLN 6.0.0.05 Software User Manual. CM document register line 472.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05",
+    "publishDate": "2026-02-19"
+  },
+  {
+    "Name": "PLN0426Q325SVD",
+    "description": "Q3 2025 Quarterly SVD April 2026. CM document register line 476.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "publishDate": "2026-04-06"
+  },
+  {
+    "Name": "PLN0426Q425SVD",
+    "description": "Q4 2025 Quarterly SVD April 2026. CM document register line 477.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "publishDate": "2026-04-06"
+  },
+  {
+    "Name": "PLN04265.0.1.4SRS",
+    "description": "PLN 5.0.1.4 Software Requirements Specifications. Register note: EXPC 5.0.5. CM document register line 478. Located on the common documents share, file dated 4/21/2026.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-04-13",
+    "url": "\\\\fileserver\\docs\\SRS\\5.0.1.4\\PLN04265.0.1.4SRS.docx"
+  },
+  {
+    "Name": "PLN04265.0.1.4SDD",
+    "description": "PLN 5.0.1.4 Software Design Description. Register note: EXPC 5.0.5. CM document register line 479. Located on the common documents share, file dated 4/22/2026.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-04-13",
+    "url": "\\\\fileserver\\docs\\SDD\\5.0.1.4\\PLN04265.0.1.4SDD.docx"
+  },
+  {
+    "Name": "PLN04265.0.1.4DBDD",
+    "description": "PLN 5.0.1.4 Database Design Description. Register note: EXPC 5.0.5. CM document register line 480.",
+    "documentType": "DBDD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-04-13"
+  },
+  {
+    "Name": "PLN04265.0.1.4IDD",
+    "description": "PLN 5.0.1.4 Interface Design Description. Register note: EXPC 5.0.5. CM document register line 481. Located on the common documents share, file dated 4/21/2026.",
+    "documentType": "IDD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-04-13",
+    "url": "\\\\fileserver\\docs\\IDD\\LUM_5.0.5\\PLN04265.0.1.4IDD.docx"
+  },
+  {
+    "Name": "PLN04265.0.1.4STP",
+    "description": "PLN 5.0.1.4 Software Test Plan. Register note: EXPC 5.0.5. CM document register line 482.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-04-13"
+  },
+  {
+    "Name": "PLN04265.0.1.4SUM",
+    "description": "PLN 5.0.1.4 Summary User Manual. Register note: EXPC 5.0.5. CM document register line 483.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-04-13"
+  },
+  {
+    "Name": "PLN05265.0.1.4SVD",
+    "description": "PLN 5.0.1.4 Software Version Description. Register note: EXPC 5.0.5. CM document register line 484.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-05-21"
+  },
+  {
+    "Name": "PLN05265.0.1.4SPS",
+    "description": "PLN 5.0.1.4 Software Product Specification. Register note: EXPC 5.0.5. CM document register line 485.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 5.0.1.4",
+    "publishDate": "2026-05-21"
+  },
+  {
+    "Name": "PLN04265.0.1.3SRS",
+    "description": "PLN 5.0.1.3 Software Requirements Specifications. Register note: EXPC 5.0.3D. CM document register line 486. Located on the common documents share, file dated 4/21/2026.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-04-16",
+    "url": "\\\\fileserver\\docs\\SRS\\5.0.1.3\\PLN04265.0.1.3SRS.docx"
+  },
+  {
+    "Name": "PLN04265.0.1.3SDD",
+    "description": "PLN 5.0.1.3 Software Design Description. Register note: EXPC 5.0.3D. CM document register line 487. Located on the common documents share, file dated 4/22/2026.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-04-16",
+    "url": "\\\\fileserver\\docs\\SDD\\5.0.1.3\\PLN04265.0.1.3SDD.docx"
+  },
+  {
+    "Name": "PLN04265.0.1.3DBDD",
+    "description": "PLN 5.0.1.3 Database Design Description. Register note: EXPC 5.0.3D. CM document register line 488.",
+    "documentType": "DBDD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-04-16"
+  },
+  {
+    "Name": "PLN04265.0.1.3IDD",
+    "description": "PLN 5.0.1.3 Interface Design Description. Register note: EXPC 5.0.3D. CM document register line 489. Located on the common documents share, file dated 4/21/2026.",
+    "documentType": "IDD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-04-16",
+    "url": "\\\\fileserver\\docs\\IDD\\LUM_5.0.3\\PLN04265.0.1.3IDD.docx"
+  },
+  {
+    "Name": "PLN04265.0.1.3STP",
+    "description": "PLN 5.0.1.3 Software Test Plan. Register note: EXPC 5.0.3D. CM document register line 490.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-04-16"
+  },
+  {
+    "Name": "PLN04265.0.1.3SUM",
+    "description": "PLN 5.0.1.3 Summary User Manual. Register note: EXPC 5.0.3D. CM document register line 491.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-04-16"
+  },
+  {
+    "Name": "PLN05265.0.1.3SVD",
+    "description": "PLN 5.0.1.3 Software Version Description. Register note: EXPC 5.0.3D. CM document register line 492.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-05-21"
+  },
+  {
+    "Name": "PLN05265.0.1.3SPS",
+    "description": "PLN 5.0.1.3 Software Product Specification. Register note: EXPC 5.0.3D. CM document register line 493.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 5.0.1.3",
+    "publishDate": "2026-05-21"
+  },
+  {
+    "Name": "PLN0526Q126SVD",
+    "description": "Q1 2026 Quarterly SVD April 2026. CM document register line 495.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "publishDate": "2026-05-07"
+  },
+  {
+    "Name": "PLN06266.0.0.06SRS",
+    "description": "PLN 6.0.0.06 Software Requirements Specifications. CM document register line 496.",
+    "documentType": "SRS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02"
+  },
+  {
+    "Name": "PLN06266.0.0.06SDD",
+    "description": "PLN 6.0.0.06 Software Design Description. CM document register line 497. Located on the common documents share, file dated 6/5/2026.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02",
+    "url": "\\\\fileserver\\docs\\SDD\\6.0.0.06\\PLN06266.0.0.06SDD(Working).docx"
+  },
+  {
+    "Name": "PLN06266.0.0.06DBDD",
+    "description": "PLN 6.0.0.06 Database Design Description. CM document register line 498. Located on the common documents share, file dated 6/9/2026.",
+    "documentType": "DBDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02",
+    "url": "\\\\fileserver\\docs\\DBDD\\PLN_6.0.0.06\\20260608\\PLN06266.0.0.06DBDD.docx"
+  },
+  {
+    "Name": "PLN06266.0.0.06IDD",
+    "description": "PLN 6.0.0.06 Interface Design Description. CM document register line 499. Located on the common documents share, file dated 6/5/2026.",
+    "documentType": "IDD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02",
+    "url": "\\\\fileserver\\docs\\IDD\\LUM_6.0.0\\20260608\\PLN06266.0.0.06IDD.docx"
+  },
+  {
+    "Name": "PLN06266.0.0.06STP",
+    "description": "PLN 6.0.0.06 Software Test Plan. CM document register line 500.",
+    "documentType": "STP",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02"
+  },
+  {
+    "Name": "PLN07266.0.0.06SVD",
+    "description": "PLN 6.0.0.06 Software Version Description. CM document register line 501.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02"
+  },
+  {
+    "Name": "PLN07266.0.0.06SPS",
+    "description": "PLN 6.0.0.06 Software Product Specification. CM document register line 502.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02"
+  },
+  {
+    "Name": "PLN07266.0.0.06SUM",
+    "description": "PLN 6.0.0.06 Summary User Manual. CM document register line 503.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 6.0.0.06",
+    "publishDate": "2026-06-02"
+  },
+  {
+    "Name": "EXT0000516B",
+    "description": "PLN 5.0.0 Software Design Description, revision B, dated 2 September 2022. The CM document register states the base number at line 312, and the SWE documentation states where the file is.",
+    "documentType": "SDD",
+    "product": "PLN",
+    "publishDate": "2022-09-02",
+    "url": "\\\\fileserver\\docs\\SDD\\5.0.0\\20220902\\EXT0000516B_PLN_5.0.0_SDD_20220902.docx"
+  },
+  {
+    "Name": "Classification Guide",
+    "description": "The Classification Guide, which the SWE documentation locates under the common documents share. That page was taken by OCR and the folder names below the share came through garbled, so the location states the share alone and the page states the rest. The register states no number for it. This is the security classification guide that five placement decisions wait on.",
+    "documentType": "SCG",
+    "publishDate": "2008-06-04",
+    "url": "\\\\fileserver\\docs\\"
+  },
+  {
+    "Name": "PLN05266.0.0.05SPS",
+    "description": "PLN 6.0.0.05 Software Product Specification. Invented number: the CM document register names it PLN01266.0.0.04SPS at line 473, which is the 6.0.0.04 document's number, so this record states a placeholder until the register is corrected and the real number replaces it.",
+    "documentType": "SPS",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05"
+  },
+  {
+    "Name": "PLN05266.0.0.05SVD",
+    "description": "PLN 6.0.0.05 Software Version Description. Invented number: the CM document register names it PLN01266.0.0.04SVD at line 474, which is the 6.0.0.04 document's number, so this record states a placeholder until the register is corrected and the real number replaces it.",
+    "documentType": "SVD",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05"
+  },
+  {
+    "Name": "PLN05266.0.0.05SUM",
+    "description": "PLN 6.0.0.05 Software User Manual (Post-FQT). Invented number: the CM document register names it PLN01266.0.0.04SUM at line 475, which is the 6.0.0.04 document's number, so this record states a placeholder until the register is corrected and the real number replaces it.",
+    "documentType": "SUM",
+    "product": "PLN",
+    "version": "PLN 6.0.0.05"
+  },
+  {
+    "Name": "CID-0001",
+    "description": "Defines and controls EXD0000030P.",
+    "documentNumber": "CID-0001",
+    "title": "EXD0000030P",
+    "revision": "A",
+    "definesItem": "EXD0000030P",
+    "publishDate": "2026-02-24",
+    "documentType": "CID"
+  },
+  {
+    "Name": "CID-0002",
+    "description": "Defines and controls EXD0000030Q.",
+    "documentNumber": "CID-0002",
+    "title": "EXD0000030Q",
+    "revision": "A",
+    "definesItem": "EXD0000030Q",
+    "documentType": "CID"
+  },
+  {
+    "Name": "CID-0003",
+    "description": "Defines and controls EXD0000014G.",
+    "documentNumber": "CID-0003",
+    "title": "EXD0000014G",
+    "revision": "A",
+    "definesItem": "EXD0000014G",
+    "publishDate": "2025-11-18",
+    "documentType": "CID"
+  },
+  {
+    "Name": "CID-0004",
+    "description": "Defines and controls EXD0000022D.",
+    "documentNumber": "CID-0004",
+    "title": "EXD0000022D",
+    "revision": "A",
+    "definesItem": "EXD0000022D",
+    "publishDate": "2025-10-15",
+    "documentType": "CID"
+  },
+  {
+    "Name": "CID-0005",
+    "description": "Defines and controls EXD0000041C.",
+    "documentNumber": "CID-0005",
+    "title": "EXD0000041C",
+    "revision": "A",
+    "definesItem": "EXD0000041C",
+    "publishDate": "2026-01-30",
+    "documentType": "CID"
+  },
+  {
+    "Name": "CID-0006",
+    "description": "Defines and controls EXD0000055A.",
+    "documentNumber": "CID-0006",
+    "title": "EXD0000055A",
+    "revision": "A",
+    "definesItem": "EXD0000055A",
+    "documentType": "CID"
+  },
+  {
+    "Name": "CID-0007",
+    "description": "Defines and controls EXD0000063B.",
+    "documentNumber": "CID-0007",
+    "title": "EXD0000063B",
+    "revision": "A",
+    "definesItem": "EXD0000063B",
+    "publishDate": "2026-02-19",
+    "documentType": "CID"
+  },
+  {
+    "Name": "Shared Services Operating Procedure",
+    "description": "How the configuration management team runs the services the team depends on, being the record store, the warehouses, the collection and the agents.",
+    "documentType": "SDP",
+    "documentState": "Working",
+    "filename": "shared-services-operating-procedure.docx",
+    "publishDate": "2026-09-13",
+    "revision": "0.1",
+    "governs": [
+      "Actual Resource: Azure DevOps Server 2022",
+      "Actual Resource: SQL Server 2022",
+      "Actual Resource: CMDB Kit",
+      "Actual Resource: Tableau",
+      "Shared Services Security Assessment 2026"
+    ]
+  },
+  {
+    "Name": "Mission Data Set",
+    "description": "The planned mission a field unit loads, which is what the system exists to produce. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "format": "Binary, platform specific"
+  },
+  {
+    "Name": "Target Folder",
+    "description": "A target with its coordinates, its imagery, and the mensuration record behind them. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "format": "Structured records with attached imagery"
+  },
+  {
+    "Name": "Planning Database",
+    "description": "The reference data a mission is planned against, distributed as a versioned database. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "format": "Relational database export"
+  },
+  {
+    "Name": "Software Version Description",
+    "description": "What a release contains, delivered with it under the contract. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "format": "Document, delivered as PDF"
+  },
+  {
+    "Name": "Configuration Status Report",
+    "description": "What is in a baseline and what changed since the last one, produced on the cadence the contract states. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "format": "Report file, CSV or PDF"
+  },
+  {
+    "Name": "Requirements Trace",
+    "description": "Which requirement reaches which design paragraph, which file, and which verification. Placeholder until the team's own architecture states it, so the enterprise architecture types can answer a query.",
+    "format": "Tabular export"
+  }
+]

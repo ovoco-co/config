@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Minor",
+    "description": "A nonconformance that does not affect what the item does"
+  },
+  {
+    "Name": "Major",
+    "description": "A nonconformance that affects what the item does"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "Name": "PLN Configuration Baseline",
+    "description": "The CIs, software CIs, and the documentation defining them.",
+    "baselineType": "Configuration",
+    "product": "PLN",
+    "establishedDate": "2026-08-19",
+    "controlLevel": "CM control"
+  },
+  {
+    "Name": "PLN Organization Baseline",
+    "description": "The team organization structure and its charts.",
+    "baselineType": "Organization",
+    "product": "PLN",
+    "establishedDate": "2026-07-21",
+    "controlLevel": "Team administrative control"
+  },
+  {
+    "Name": "PLN Cost Baseline",
+    "description": "The budget and its reports, identified against WBS elements.",
+    "baselineType": "Cost",
+    "product": "PLN",
+    "establishedDate": "2026-07-21",
+    "controlLevel": "Team administrative control"
+  },
+  {
+    "Name": "PLN Schedule Baseline",
+    "description": "The published schedules and the change commitment records against them.",
+    "baselineType": "Schedule",
+    "product": "PLN",
+    "establishedDate": "2026-07-21",
+    "controlLevel": "Team administrative control"
+  },
+  {
+    "Name": "PLN Technical Performance Baseline",
+    "description": "The published measure reports for PLN.",
+    "baselineType": "Technical Performance",
+    "product": "PLN",
+    "establishedDate": "2026-07-21",
+    "controlLevel": "Team administrative control"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "CMMI Appraisal",
+    "description": "Process maturity appraisal"
+  },
+  {
+    "Name": "Functional Configuration Audit",
+    "description": "Confirms the product meets its requirements"
+  },
+  {
+    "Name": "Physical Configuration Audit",
+    "description": "Confirms the as-built matches the as-documented"
+  },
+  {
+    "Name": "Security Assessment",
+    "description": "Assesses security controls"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Entry",
+    "description": "New to the discipline. Works under direction.",
+    "sequence": 1
+  },
+  {
+    "Name": "Practitioner",
+    "description": "Performs the assigned tasks without direction. The journeyperson level.",
+    "sequence": 2
+  },
+  {
+    "Name": "Senior Practitioner",
+    "description": "Performs the work and directs others doing it.",
+    "sequence": 3
+  },
+  {
+    "Name": "Subject Matter Expert",
+    "description": "Sets the practice and mentors others into the discipline.",
+    "sequence": 4
+  }
+]

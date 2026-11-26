@@ -2,9 +2,11 @@
 
 import os
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass
 from importlib.metadata import distributions
 from pathlib import Path
+from typing import Any
 
 from kitcore import environment as kitenv
 from kitcore import pin as kitpin
@@ -18,6 +20,8 @@ from cmkit.errors import Failure
 from cmkit.settings_check import Fault
 
 KIT = "cm-kit"
+# The module packages of the CM tool's own release, which the pin names at the release.
+RELEASE_MODULES = frozenset({"cm-kit-platform", "cmdb-kit"})
 PINNED_RUN = "CM_PINNED_RUN"
 VALUED = ("--workspace", "--project")
 CALLED = {("workspace", "environment"), ("workspace", "wheels")}
@@ -71,8 +75,9 @@ def workspace_option(argv: list[str]) -> tuple[str | None, list[str]]:
 def dispatch(argv: list[str]) -> int | None:
     """Run a command in the workspace's pinned environment; None to run it in this kit.
 
-    Outcomes: None with no pin, a pin of this version, a pinned run of this version, or a
-    command the kit called runs itself; the pinned cm's exit code; 2, with the reason, where
+    Outcomes: None for a module with a workspace of its own, with no pin, a pin of this version,
+    a pinned run of this version, or a command the kit called runs itself; the pinned cm's exit
+    code; 2, with the reason, where
     the pin cannot be read, its environment is not built, or a pinned run is the wrong version.
     """
     workspace, words, kit = _read(argv)
@@ -81,6 +86,10 @@ def dispatch(argv: list[str]) -> int | None:
         or tuple(words[:2]) in CALLED
         or (tuple(words[:2]) == ("workspace", "upgrade") and kit)
     ):
+        return None
+    from cmkit import extensions
+
+    if words[0] in extensions.workspaces():
         return None
     running = os.environ.get(PINNED_RUN)
     if running and kitpin.same_version(running, __version__):
@@ -156,11 +165,23 @@ def module_packages() -> list[str]:
     return sorted({module.package for module in extensions.load()})
 
 
+def pinned_versions(modules: Iterable[Any]) -> dict[str, str]:
+    """Return the version the pin names for each module's package, by package.
+
+    A package of the CM tool's own release is named at the release, the kit's version; another
+    team's package at the version installed.
+    """
+    return {
+        module.package: __version__ if module.package in RELEASE_MODULES else module.version
+        for module in modules
+    }
+
+
 def module_versions() -> dict[str, str]:
-    """Return the version of each module package cm loads beside the kit, by package."""
+    """Return the version the pin names for each module package cm loads beside the kit."""
     from cmkit import extensions
 
-    return {module.package: module.version for module in extensions.load()}
+    return pinned_versions(extensions.load())
 
 
 def _build(env: Path, wheels: Path, version: str, modules: dict[str, str] | None = None) -> str:

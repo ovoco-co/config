@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Standard",
+    "description": "Authorized through the board, at the scheduled review."
+  },
+  {
+    "Name": "Emergency",
+    "description": "Authorized outside the standard path. Recorded as such, because a reader has to be able to tell."
+  }
+]

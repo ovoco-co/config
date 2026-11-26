@@ -1,0 +1,355 @@
+[
+  {
+    "Name": "capability taxonomy",
+    "readiness": "Active",
+    "description": "Ancestor node, kept so the tree hangs together. No work is claimed under it directly, and the work sits in its descendants."
+  },
+  {
+    "Name": "Business Capabilities",
+    "parent": "capability taxonomy",
+    "readiness": "Active",
+    "description": "Ancestor node, kept so the tree hangs together. No work is claimed under it directly, and the work sits in its descendants."
+  },
+  {
+    "Name": "Business Operation",
+    "parent": "Business Capabilities",
+    "readiness": "Active",
+    "description": "Ancestor node, kept so the tree hangs together. No work is claimed under it directly, and the work sits in its descendants."
+  },
+  {
+    "Name": "Product Realization",
+    "parent": "Business Capabilities",
+    "readiness": "Active",
+    "description": "Ancestor node, kept so the tree hangs together. No work is claimed under it directly, and the work sits in its descendants."
+  },
+  {
+    "Name": "Analysis",
+    "parent": "Product Realization",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Architecture Definition",
+    "parent": "Product Realization",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Business Management",
+    "parent": "Business Operation",
+    "readiness": "Active",
+    "description": "Ancestor node, kept so the tree hangs together. No work is claimed under it directly, and the work sits in its descendants."
+  },
+  {
+    "Name": "Design",
+    "parent": "Product Realization",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Delivery",
+    "parent": "Product Realization",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Validation, Verification, Certification",
+    "parent": "Product Realization",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Business Execution Management",
+    "parent": "Business Management",
+    "readiness": "Active",
+    "description": "Ancestor node, kept so the tree hangs together. No work is claimed under it directly, and the work sits in its descendants."
+  },
+  {
+    "Name": "Certification, Verification and Validation Planning",
+    "parent": "Validation, Verification, Certification",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Change Management",
+    "parent": "Business Management",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Compliance Planning",
+    "parent": "Validation, Verification, Certification",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Delivery Execution",
+    "parent": "Product Delivery",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Delivery Readiness",
+    "parent": "Product Delivery",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Functional Architecture Definition",
+    "parent": "Architecture Definition",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Logical Architecture Definition",
+    "parent": "Architecture Definition",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Nonconformance Management",
+    "parent": "Validation, Verification, Certification",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Physical Architecture Definition",
+    "parent": "Architecture Definition",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Physical Product Simulation",
+    "parent": "Validation, Verification, Certification",
+    "readiness": "Active",
+    "description": "Ancestor node, kept so the tree hangs together. No work is claimed under it directly, and the work sits in its descendants."
+  },
+  {
+    "Name": "Product Confirmation",
+    "parent": "Validation, Verification, Certification",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Design Implementation",
+    "parent": "Analysis",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Integration",
+    "parent": "Design",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Safety Assessment",
+    "parent": "Analysis",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Security Analysis",
+    "parent": "Analysis",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Security Design",
+    "parent": "Design",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Test",
+    "parent": "Validation, Verification, Certification",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Requirements Architecture Definition",
+    "parent": "Architecture Definition",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Software Design and Development",
+    "parent": "Design",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Supportability Analysis",
+    "parent": "Analysis",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Application Software",
+    "parent": "Software Design and Development",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Baseline Management",
+    "parent": "Business Execution Management",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Change Analysis",
+    "parent": "Change Management",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Change Coordination",
+    "parent": "Change Management",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Change Planning",
+    "parent": "Change Management",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Customer Product Acceptance",
+    "parent": "Product Confirmation",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Design Configuration Integration",
+    "parent": "Product Integration",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Design Integration",
+    "parent": "Product Integration",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Design Verification and Validation Planning",
+    "parent": "Certification, Verification and Validation Planning",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Interface Integration",
+    "parent": "Product Integration",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Lab and Ground Test",
+    "parent": "Product Test",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Nonconformance Material Review",
+    "parent": "Nonconformance Management",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Nonconformance Preliminary Review",
+    "parent": "Nonconformance Management",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Operational Data Collection Software",
+    "parent": "Software Design and Development",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Security Design Assurance",
+    "parent": "Product Security Design",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Security Test",
+    "parent": "Product Test",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Validation",
+    "parent": "Product Confirmation",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Verification",
+    "parent": "Product Confirmation",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Product Verification and Validation Planning",
+    "parent": "Certification, Verification and Validation Planning",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Safety Critical / Real Time Software Development",
+    "parent": "Software Design and Development",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Simulation Software",
+    "parent": "Software Design and Development",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Software Assurance",
+    "parent": "Software Design and Development",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "System Configuration Protection Design",
+    "parent": "Product Security Design",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "System Data Protection Design",
+    "parent": "Product Security Design",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "System Functional Protection Design",
+    "parent": "Product Security Design",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "System Integration",
+    "parent": "Product Integration",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "Systems Simulation",
+    "parent": "Physical Product Simulation",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  },
+  {
+    "Name": "User Interface Software Development",
+    "parent": "Software Design and Development",
+    "readiness": "Active",
+    "description": "Node of the capability taxonomy, kept because the team performs or answers for the work."
+  }
+]

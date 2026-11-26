@@ -1,0 +1,27 @@
+[
+  {
+    "Name": "Intact",
+    "description": "The seal was present, its serial matched the dispatch record, and it was unbroken.",
+    "breached": false
+  },
+  {
+    "Name": "Broken",
+    "description": "The seal was present and no longer sealed. A distribution incident is raised against it.",
+    "breached": true
+  },
+  {
+    "Name": "Serial Mismatch",
+    "description": "A seal was present and unbroken, and its serial differs from the one dispatched. Treated as breached, because an intact seal nobody can trace to the dispatch proves nothing.",
+    "breached": true
+  },
+  {
+    "Name": "Missing",
+    "description": "A seal was applied at dispatch and no seal was present on arrival.",
+    "breached": true
+  },
+  {
+    "Name": "Not Applied",
+    "description": "No seal was applied at dispatch. Distinct from missing, which is a seal that went and did not arrive.",
+    "breached": false
+  }
+]

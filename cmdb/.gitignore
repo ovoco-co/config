@@ -1,0 +1,43 @@
+*.log
+# The gate's logs are its evidence, and are kept.
+!evidence/**/*.log
+.env
+src/*
+!src/site-install/
+# A workspace made inside the kit's folder keeps the team's own work, which stays out
+# of the kit's history: the trials, the settings file, and the filled manual.
+trial/
+trial-*/
+settings.toml
+output/
+docs/marketing/
+screenshots/
+site-content/
+objects-export/
+
+# No .sql file is tracked; a script the kit writes stays out of the history however its path is
+# typed.
+*.sql
+
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+# The folder pip's install leaves in the clone
+build/
+
+
+# Spec Kit's own working files for its extensions, kept out as its extensions guide gives
+.specify/extensions/.cache/
+.specify/extensions/.backup/
+.specify/extensions/.registry
+.specify/extensions/*/local-config.yml
+.specify/extensions/*/.specify-dev/
+
+# Coverage data a test run writes
+.coverage

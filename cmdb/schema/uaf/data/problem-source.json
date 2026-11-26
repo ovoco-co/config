@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Baseline confirmed",
+    "description": "The day the release's baseline was confirmed"
+  },
+  {
+    "Name": "Tagged",
+    "description": "The day the release was tagged"
+  }
+]

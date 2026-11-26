@@ -1,0 +1,27 @@
+[
+  {
+    "Name": "Formal Qualification Test weekly",
+    "description": "Weekly while the release is under qualification, because the position moves inside a week.",
+    "phase": "Formal Qualification Test",
+    "everyDays": 7,
+    "effectiveFrom": "2026-07-30",
+    "owner": "Bryce Copeland"
+  },
+  {
+    "Name": "Implementation fortnightly",
+    "description": "Every two weeks during implementation.",
+    "phase": "Implementation",
+    "everyDays": 14,
+    "effectiveFrom": "2026-05-12",
+    "effectiveTo": "2026-07-29",
+    "owner": "Greer Galloway"
+  },
+  {
+    "Name": "Sustainment monthly",
+    "description": "Monthly once a release is fielded. A weekly figure here would report the same position four times.",
+    "phase": "Sustainment",
+    "everyDays": 30,
+    "effectiveFrom": "2026-03-21",
+    "owner": "Bryce Copeland"
+  }
+]

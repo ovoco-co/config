@@ -1,0 +1,35 @@
+[
+  {
+    "Name": "PLN 5.0.5 Product Baseline check",
+    "description": "Ran before approval and found nothing.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "ranDate": "2026-02-18",
+    "findingType": "None"
+  },
+  {
+    "Name": "PLN 6.0.0 Allocated Baseline check, PLN-HLR-0410 rev A",
+    "description": "A requirement in the set that the build implemented nowhere in it. Accepted at approval and deferred.",
+    "baseline": "PLN 6.0.0 Allocated Baseline",
+    "ranDate": "2026-05-08",
+    "findingType": "Requirement With No Implementation",
+    "subject": "PLN-HLR-0410 rev A",
+    "acceptedBy": "Greer Galloway",
+    "acceptanceReason": "Allocated to 6.0.1. The board accepted it rather than holding the baseline."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline check, LUM Web Services 5.0.5 build 1204",
+    "description": "A component instance in the set that no change, a Feature or a Bug, authorizes.",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "ranDate": "2026-08-14",
+    "findingType": "Instance With No Authorizing Change",
+    "subject": "LUM Web Services 5.0.5 build 1204"
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline check, SVD",
+    "description": "A document the baseline type requires, which the set does not hold.",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "ranDate": "2026-08-14",
+    "findingType": "Required Document Absent",
+    "subject": "Software Version Description"
+  }
+]

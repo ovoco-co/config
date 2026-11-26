@@ -1,0 +1,12 @@
+{
+  "default": 180,
+  "teams": {
+    "Field Service": 30
+  },
+  "types": {
+    "Actual Organization": 90,
+    "Actual Person": 90,
+    "Actual Post": 90,
+    "Fills Post": 90
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Working",
+    "description": "In creation, review, or modification, under the control of the originating team and outside the release approval workflow."
+  },
+  {
+    "Name": "In Review",
+    "description": "Under CM control through review and internal approval, up to but not including the final release approval."
+  },
+  {
+    "Name": "Released",
+    "description": "Reviewed, approved, and authorized for use by the documented approval authority, and available beyond the originating organization."
+  },
+  {
+    "Name": "Superseded",
+    "description": "Replaced by a later revision. Kept, because a delivered build still cites the revision it was built against."
+  },
+  {
+    "Name": "Archived",
+    "description": "Retained for the period the statute or the company requires, and retrievable rather than in current use."
+  }
+]

@@ -27,13 +27,13 @@ Show the tables CMDB-kit's model needs.
 PowerShell:
 
 ```powershell
-cmdb tables plan
+cm cmdb tables plan
 ```
 
 Git Bash:
 
 ```bash
-cmdb tables plan
+cm cmdb tables plan
 ```
 
 The command shows the database with the count of its tables and link tables in `cm`, and exits 0. Where an attribute of the model maps to no column, it shows the attribute with why, and exits 1.
@@ -45,13 +45,13 @@ Write the script where the kit's sign-in cannot create tables, as on Alpha's Pro
 PowerShell:
 
 ```powershell
-cmdb tables script --empty
+cm cmdb tables script --empty
 ```
 
 Git Bash:
 
 ```bash
-cmdb tables script --empty
+cm cmdb tables script --empty
 ```
 
 The command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. Give the file to a DBA, who connects to `<cm-database>`, in SQL Server Management Studio or with `sqlcmd -d <cm-database>`, and runs it. The script names no database, and each batch ends with `GO`.
@@ -63,15 +63,15 @@ Where the kit's sign-in can create tables, as on Alpha's Dev database, look at t
 PowerShell:
 
 ```powershell
-cmdb tables apply --dry-run
-cmdb tables apply
+cm cmdb tables apply --dry-run
+cm cmdb tables apply
 ```
 
 Git Bash:
 
 ```bash
-cmdb tables apply --dry-run
-cmdb tables apply
+cm cmdb tables apply --dry-run
+cm cmdb tables apply
 ```
 
 The dry run shows the script and leaves the database as it was. The apply shows the database and the count of statements it ran.
@@ -81,13 +81,13 @@ The dry run shows the script and leaves the database as it was. The apply shows 
 PowerShell:
 
 ```powershell
-cmdb tables check
+cm cmdb tables check
 ```
 
 Git Bash:
 
 ```bash
-cmdb tables check
+cm cmdb tables check
 ```
 
 The command shows the database's name and `ready`, and exits 0. Where it exits 1, it names each statement the database lacks, each column the database types otherwise than the plan, and each table in `cm` the model does not state. The commands drop no table and change no column. So a column typed otherwise, and a table the model does not state, stay until you or a DBA decide each one and change it by hand.
@@ -139,13 +139,13 @@ It shows `1` where the login has the permission in that database, and `0` where 
 
 ## Examples
 
-On the development computer, CMDB-kit's system workspace names the CM database `CM`, signed in with a SQL login. `cmdb tables plan` showed `CM: 250 tables and 40 link tables in cm`, and `cmdb tables check` showed `CM: ready`. The dry run of the apply showed one comment line.
+On the development computer, CMDB-kit's system workspace names the CM database `CM`, signed in with a SQL login. `cm cmdb tables plan` showed `CM: 250 tables and 40 link tables in cm`, and `cm cmdb tables check` showed `CM: ready`. The dry run of the apply showed one comment line.
 
 ```text
 -- The database is ready. It has every table, key, index, and description the plan states.
 ```
 
-`cmdb tables script --empty` showed `Wrote C:\cm\projects\cmdb-workspace\output\scripts\CM.sql: 4485 statements`. Without `--empty` it wrote the same file with `0 statements`, since the database had each table of the plan. After `cmdb backup` showed `verified`, `cmdb tables apply` showed `CM: ran 0 statements`, and the check showed `CM: ready` again.
+`cm cmdb tables script --empty` showed `Wrote C:\cm\projects\cmdb-workspace\output\scripts\CM.sql: 4485 statements`. Without `--empty` it wrote the same file with `0 statements`, since the database had each table of the plan. After `cm cmdb backup` showed `verified`, `cm cmdb tables apply` showed `CM: ran 0 statements`, and the check showed `CM: ready` again.
 
 The lead's login for the design databases, `PROTO_DESIGN` and `PROTO_DELIVERED`, is in `sysadmin`. The check query showed `1` in each database, so the grants were not needed.
 
@@ -176,13 +176,13 @@ The users were dropped afterward, and the settings file was put back.
 
 ## Check
 
-`cmdb tables check` shows the CM database's name and `ready`, and exits 0. A second apply runs no statement.
+`cm cmdb tables check` shows the CM database's name and `ready`, and exits 0. A second apply runs no statement.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `The model does not map to the plan; run cmdb tables plan` | An attribute maps to no column | Plan the CM tables again, and fix the model. See CM Tables. |
+| `The model does not map to the plan; run cm cmdb tables plan` | An attribute maps to no column | Plan the CM tables again, and fix the model. See CM Tables. |
 | A statement, then the server's reason | The server refused a statement, such as for lack of permission | Write the script, and have a DBA run it |
 | `ALTER TABLE only allows columns to be added that can contain nulls`, after an `ALTER TABLE` | The model requires an attribute, and the table has rows | On a rehearsal database, fill the attribute in the data files and rebuild the database. See [Rehearsals](../Maintenance/Rehearsals.md). On a database past its cutover, add the column allowing nulls, fill it, then make it required |
 | `Exception calling "ToBase64String"`, then `Value cannot be null` | Windows keeps no root authority whose name has the name you gave | Ask the DBA group for the authority's name again |

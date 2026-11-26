@@ -2,11 +2,11 @@
 
 Write a copy of the manual with your values in place of each placeholder, so you can copy and paste each later command as it stands. The configuration management lead does this after [Workspaces](Workspaces.md), and again after a later page adds a section to a settings file or a value changes. After this page, you follow the rest of the setup from the filled copy.
 
-cm-kit fills its copy from cm-kit's settings. That copy has each part of the manual that cm-kit and `kit-core` keep, with the CMDB-kit and ATC commands on those pages. CMDB-kit fills a copy of its own pages from its own settings file. The fill needs no password. Where the settings are split among files, the fill reads the repositories' files from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it needs no token and no server.
+cm-kit fills its copy from cm-kit's settings. That copy has each part of the manual that cm-kit and `kit-core` keep, with the CMDB-kit and ATC commands on those pages, and the CMDB module's pages under `CMDB`. CMDB-kit fills a copy of its own pages from its own settings file, with the values of its workspace and its database, which cm-kit's settings do not state. The fill needs no password. Where the settings are split among files, the fill reads the repositories' files from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it needs no token and no server.
 
 A first copy of cm-kit's manual came from the default folder layout, before the workspace was started. See cm-kit on [Kits](Kits.md). The fill on this page replaces it with a copy that has your values.
 
-On Alpha the manuals are the `docs` folders of the clones. On Bravo they are the `docs` folders that came in the first transfer, which [Closed Network](Closed-Network.md) puts in the same places, `<kit-repository>\docs` and `<cmdb-kit-folder>\docs`.
+On Alpha the manual is the `docs` folders of cm-kit's clone. On Bravo it is the `docs` folders that came in the first transfer, which [Closed Network](Closed-Network.md) puts in the same places, `<kit-repository>\docs`, `<kit-repository>\core\docs`, and `<kit-repository>\cmdb\docs`.
 
 ## Missing Values
 
@@ -26,7 +26,7 @@ The `manual` section is in the file of the person who fills the manual, the conf
 | Split among the app's file, the local file, and each repository's file. The app's `settings.toml` has a `repositories` section | `<workspace-folder>\cm-local.toml`. The kit refuses a `manual` section in the app's `settings.toml` |
 | One settings file, with no `repositories` section | `<workspace-folder>\settings.toml` |
 
-CMDB-kit's settings file is `<cmdb-workspace-folder>\settings.toml`. CMDB-kit fills its folders from its own default layout, which names `<cmdb-kit-folder>` as its folder, so its `manual` section needs a line only for a folder kept elsewhere.
+CMDB-kit's settings file is `<cmdb-workspace-folder>\settings.toml`. CMDB-kit fills its folders from its own default layout, so its `manual` section needs a line only for a folder kept elsewhere.
 
 ### Lines To Add
 
@@ -89,13 +89,13 @@ The filled copy has the default repository's values. A page that is done once fo
 PowerShell:
 
 ```powershell
-cmdb --workspace <cmdb-workspace-folder> manual <cmdb-kit-folder>\docs
+cm cmdb --workspace <cmdb-workspace-folder> manual <kit-repository>\cmdb\docs
 ```
 
 Git Bash:
 
 ```bash
-cmdb --workspace <cmdb-workspace-folder> manual <cmdb-kit-folder>/docs
+cm cmdb --workspace <cmdb-workspace-folder> manual <kit-repository>/cmdb/docs
 ```
 
 The command shows the count of pages and of blocks it filled, then the `Values unused` line, the lines that name what it left, and last the folder it wrote, `output\manual` in CMDB-kit's workspace.
@@ -173,11 +173,11 @@ Folder: C:\cm\projects\cmdb-workspace\output\manual
 
 Read each fill's report. The `A settings line would fill` line names no placeholder of a section your team uses. Where it names one, add the line it names and fill again. The `The reader's` line names the placeholders no file fills. Most stand for a value that differs each time, such as `<tag>` or `<change-id>`, and they stay. A placeholder of a section your team has no use for, such as a `designs` section where the team keeps no design database, stays.
 
-`cm record resume` and `cmdb resume` count the fill as done while the copy is as new as the settings. After a change to a settings file, each names this page as next until you fill that kit's manual again.
+`cm record resume` and `cm cmdb resume` count the fill as done while the copy is as new as the settings. After a change to a settings file, each names this page as next until you fill that kit's manual again.
 
 Each fill exits 0. A fill exits 1 when its `Values unused` line names a line of your `manual` section, which fits no placeholder in a command on any page. A mistyped name is the usual cause.
 
-In cm-kit's copy, the commands of Kits show `C:\cm\env\cmdb-env` for `<cmdb-env>`, or your own folder where the `manual` section gives one.
+In cm-kit's copy, the commands of Kits show `C:\cm\env\kit-env` for `<kit-env>`, or your own folder where the `manual` section gives one.
 
 ## Troubleshooting
 

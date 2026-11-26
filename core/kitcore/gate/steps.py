@@ -114,7 +114,8 @@ def run_step(
     if step.kind == "lfs":
         return _found(step, lfs_hits(_tracked(folder, 512)), log)
     if step.kind == "writers":
-        return _found(step, writer_hits(package_modules(folder, package), writers), log)
+        own = (step.package, step.writers) if step.package else (package, writers)
+        return _found(step, writer_hits(package_modules(folder, own[0]), own[1]), log)
     if step.kind == "integration":
         # the test area and its secrets are checked before any test runs, and fail by name
         area, problem = check_area(env)

@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "EXP SEPG suggested change form",
+    "description": "The first form. Process name, date, and version; the originator and the date submitted to the EXP SEPG; the suggested change; the SEPG and PSM approvals; the response and its date; and the signatures.",
+    "fieldsPresent": "processOrArea, processDate, processVersion, originator, dateSubmitted, proposedChange, boardApproval, psmApproval, response, signatures",
+    "firstSeen": "2001-05-23",
+    "lastSeen": "2004-02-25"
+  },
+  {
+    "Name": "EXP SEPG affected area form",
+    "description": "The second form. It drops the process version and both approval fields, and adds the reason for the change, a disposition, the SQPR number, the waiver request number, and the submitted PIP number.",
+    "fieldsPresent": "processOrArea, reasonForChange, processDate, originator, dateSubmitted, sqprNumber, proposedChange, disposition, waiverRequestNumber, submittedPipNumber, response, signatures",
+    "firstSeen": "2004-04-14",
+    "lastSeen": "2004-09-23"
+  },
+  {
+    "Name": "EXP PPG form",
+    "description": "The third form. The same fields as the affected area form, dispositioned by the EXP PPG rather than the EXP SEPG.",
+    "fieldsPresent": "processOrArea, reasonForChange, processDate, originator, dateSubmitted, proposedChange, disposition, waiverRequestNumber, submittedPipNumber, response, signatures",
+    "firstSeen": "2004-08-10",
+    "lastSeen": "2005-07-07"
+  }
+]

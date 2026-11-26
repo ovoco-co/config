@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Configuration management from the systems the developers already use"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["kit-core[sqlserver]==0.9.0"]
+dependencies = ["kit-core[sqlserver]==0.18.0"]
 
 [project.scripts]
 cm = "cmkit.cli:main"
@@ -45,6 +45,8 @@ status = "cmkit.status.steps:STEPS"
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut", "pylint"]
+# the CMDB module, which the warehouse and the decision reads call to read the cm tables
+cmdb = ["cmdb-kit==0.18.0"]
 
 [tool.uv.sources]
 kit-core = { path = "core", editable = true }
@@ -57,7 +59,10 @@ include = ["cmkit", "cmkit.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: reaches a real instance of a system the team uses"]
+markers = [
+    "integration: reaches a real instance of a system the team uses",
+    "contract: reads the cm tables as the CMDB module builds them, in the test area's SQL Server",
+]
 empty_parameter_set_mark = "fail_at_collect"
 addopts = "-q --tb=short"
 
@@ -88,7 +93,7 @@ ignore = ["D203", "D213"]
 strict = true
 python_version = "3.14"
 files = ["cmkit", "tests", "platform/cm_platform", "platform/tests", "core/kitcore", "core/tests"]
-mypy_path = "platform:core"
+mypy_path = "platform:core:cmdb"
 
 [[tool.mypy.overrides]]
 module = ["pytds", "pytds.*"]
@@ -126,13 +131,21 @@ name = "clean"
 commands = [["{python}", "internal/export.py", "--check"]]
 
 [[tool.kit-gate.steps]]
+name = "cm-schema"
+commands = [["{python}", "internal/schema_check.py"]]
+
+[[tool.kit-gate.steps]]
+name = "duplicates"
+commands = [["{python}", "internal/duplicates.py"]]
+
+[[tool.kit-gate.steps]]
 name = "writers"
 kind = "writers"
 commands = []
 
 [[tool.kit-gate.steps]]
 name = "unit"
-commands = [["{python}", "-m", "pytest", "-m", "not integration", "--cov=cmkit", "--cov-report=term-missing", "--cov-fail-under=90"]]
+commands = [["{python}", "-m", "pytest", "-m", "not integration and not contract", "--cov=cmkit", "--cov-report=term-missing", "--cov-fail-under=90"]]
 pytest = true
 
 [[tool.kit-gate.steps]]
@@ -152,9 +165,45 @@ env = { PYTHONPATH = "platform" }
 pytest = true
 
 [[tool.kit-gate.steps]]
+name = "cmdb-format"
+commands = [["{python}", "-m", "ruff", "format", "--check", "cmdb/cmdbkit", "cmdb/tests/python", "cmdb/internal"]]
+
+[[tool.kit-gate.steps]]
+name = "cmdb-lint"
+commands = [["{python}", "-m", "ruff", "check", "cmdb/cmdbkit", "cmdb/tests/python", "cmdb/internal"]]
+
+[[tool.kit-gate.steps]]
+name = "cmdb-types"
+commands = [["{python}", "-m", "mypy", "--config-file", "cmdb/pyproject.toml", "cmdb/cmdbkit"], ["{python}", "-m", "mypy", "--strict", "--config-file", "cmdb/pyproject.toml", "cmdb/internal"]]
+
+[[tool.kit-gate.steps]]
+name = "cmdb-writers"
+kind = "writers"
+commands = []
+package = "cmdb/cmdbkit"
+database-writers = ["cmdb/cmdbkit/records/load.py", "cmdb/cmdbkit/sets/remove.py", "cmdb/cmdbkit/sets/rebuild.py", "cmdb/cmdbkit/sets/guard.py"]
+
+[[tool.kit-gate.steps]]
+name = "cmdb-internal"
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "cmdb/internal/tests"]]
+env = { PYTHONPATH = "cmdb" }
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "cmdb-unit"
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "not integration", "cmdb/tests/python", "--cov=cmdbkit", "--cov-report=term-missing", "--cov-fail-under=90"]]
+env = { PYTHONPATH = "cmdb" }
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "cmdb-manual"
+tool = "vale"
+commands = [["vale", "--no-wrap", "cmdb/docs", "cmdb/README.md", "cmdb/AGENTS.md"]]
+
+[[tool.kit-gate.steps]]
 name = "writing"
 tool = "vale"
-commands = [["vale", "--config", ".vale.ini", "--no-wrap", "docs", "README.md", "AGENTS.md", "model", "platform/docs", "core/docs"]]
+commands = [["vale", "--config", ".vale.ini", "--no-wrap", "docs", "README.md", "AGENTS.md", "model", "platform/docs", "core/docs", "cmdb/docs", "cmdb/README.md", "cmdb/AGENTS.md"]]
 
 [[tool.kit-gate.steps]]
 name = "records"
@@ -167,6 +216,20 @@ name = "integration"
 kind = "integration"
 commands = [["{python}", "-m", "pytest", "-m", "integration"], ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "integration", "platform/tests"]]
 env = { PYTHONPATH = "platform" }
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "contract"
+kind = "integration"
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "contract", "tests/contract"]]
+env = { PYTHONPATH = "platform" }
+pytest = true
+
+[[tool.kit-gate.steps]]
+name = "cmdb-integration"
+kind = "integration"
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "integration", "cmdb/tests/python"]]
+env = { PYTHONPATH = "cmdb" }
 pytest = true
 
 [tool.kit-gate.allowed-skips]

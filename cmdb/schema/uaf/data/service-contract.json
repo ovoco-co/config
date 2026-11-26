@@ -1,0 +1,163 @@
+[
+  {
+    "Name": "Oracle Database Enterprise",
+    "description": "Database engine for LUM Status: Active.",
+    "contractKind": "Perpetual",
+    "quantity": 40,
+    "startDate": "2025-01-01"
+  },
+  {
+    "Name": "VectorCAST",
+    "description": "Unit test and coverage tooling Status: Active.",
+    "contractKind": "Subscription",
+    "endDate": "2027-03-31",
+    "quantity": 25,
+    "startDate": "2025-01-01"
+  },
+  {
+    "Name": "Cameo Systems Modeler",
+    "description": "Architecture modelling Status: Expiring.",
+    "contractKind": "Subscription",
+    "endDate": "2026-09-30",
+    "quantity": 12,
+    "startDate": "2025-01-01"
+  },
+  {
+    "Name": "Azure DevOps Server Licence",
+    "description": "The server licence and the client access the Azure DevOps collection runs under. Status: Active.",
+    "contractKind": "Subscription",
+    "provider": "Microsoft",
+    "covers": [
+      "Software: Azure DevOps Server 2022",
+      "Actual Resource: Azure DevOps Server 2022",
+      "CM Operational",
+      "CM Laboratory",
+      "Azure DevOps Server web tier"
+    ],
+    "quantity": 250,
+    "startDate": "2025-10-01",
+    "endDate": "2026-09-30",
+    "cost": "Held on the licence record, not priced here",
+    "contractNumber": "STANDIN-LIC-ADO"
+  },
+  {
+    "Name": "SQL Server Licence",
+    "description": "The database engine licence the record store and the warehouses run under, held by the organization that owns the shared server. Status: Active.",
+    "contractKind": "Government Furnished",
+    "provider": "Microsoft",
+    "covers": [
+      "Software: SQL Server 2022",
+      "Actual Resource: SQL Server 2022",
+      "CM Operational",
+      "SQL Server instance on the record store host"
+    ],
+    "quantity": 0,
+    "startDate": "2025-10-01",
+    "endDate": "2026-09-30",
+    "cost": "Held on the licence record, not priced here",
+    "contractNumber": "STANDIN-LIC-SQL"
+  },
+  {
+    "Name": "Tableau Reader Licence",
+    "description": "The reporting licence the unclassified readers use. Status: Active.",
+    "contractKind": "Subscription",
+    "provider": "Salesforce",
+    "covers": [
+      "Software: Tableau",
+      "Actual Resource: Tableau",
+      "Tableau Desktop",
+      "CM Unclassified Reporting"
+    ],
+    "quantity": 25,
+    "startDate": "2025-10-01",
+    "endDate": "2026-09-30",
+    "cost": "Held on the licence record, not priced here",
+    "contractNumber": "STANDIN-LIC-TAB"
+  },
+  {
+    "Name": "Configuration management task order",
+    "description": "The task order the configuration management work is delivered under. Covers: Configuration management of the twelve subsystems the statement of work delivers. It leaves out the subsystems line 1176 excludes.. Service level: The review, audit, and status accounting dates the contract data requirements list states.. Status: In Service.",
+    "contractKind": "Task order",
+    "provider": "Office Bravo",
+    "startDate": "2025-10-01",
+    "endDate": "2028-09-30",
+    "cost": "Held on the task order, not priced here",
+    "paymentPeriod": "OnceAMonth",
+    "covers": [
+      "Change and work item record",
+      "Configuration record store",
+      "Unclassified reporting"
+    ]
+  },
+  {
+    "Name": "Azure DevOps Server license and support",
+    "description": "The server license and the client access the collection runs under, with the support that answers a fault in it. Covers: The Azure DevOps Server collection and the accounts that reach it.. Service level: Next business day for a fault that stops the collection.. Status: In Service.",
+    "contractKind": "License",
+    "provider": "Example Partners",
+    "startDate": "2025-10-01",
+    "endDate": "2026-09-30",
+    "cost": "Held on the license record, not priced here",
+    "paymentPeriod": "OnceAYear"
+  },
+  {
+    "Name": "SQL Server license and support",
+    "description": "The database license the record store and both warehouses run under. Covers: The instance serving the record store and the two warehouses.. Service level: Next business day for a fault that stops the instance.. Status: In Service.",
+    "contractKind": "License",
+    "provider": "Example Partners",
+    "startDate": "2025-10-01",
+    "endDate": "2027-09-30",
+    "cost": "Held on the license record, not priced here",
+    "paymentPeriod": "OnceAYear"
+  },
+  {
+    "Name": "Redis Ltd agreement",
+    "provider": "Redis Ltd",
+    "endDate": "2027-03-01"
+  },
+  {
+    "Name": "Twilio agreement",
+    "provider": "Twilio",
+    "endDate": "2026-12-31"
+  },
+  {
+    "Name": "Elastic NV agreement",
+    "provider": "Elastic NV",
+    "endDate": "2026-09-30"
+  },
+  {
+    "Name": "Azure DevOps Server warranty",
+    "contractKind": "Support",
+    "covers": [
+      "Azure DevOps Server"
+    ],
+    "startDate": "2025-06-01",
+    "endDate": "2030-06-01"
+  },
+  {
+    "Name": "Record Store Database Server warranty",
+    "contractKind": "Support",
+    "covers": [
+      "Record Store Database Server"
+    ],
+    "startDate": "2025-06-01",
+    "endDate": "2030-06-01"
+  },
+  {
+    "Name": "Build Agent Host warranty",
+    "contractKind": "Support",
+    "covers": [
+      "Build Agent Host"
+    ],
+    "startDate": "2025-06-01",
+    "endDate": "2030-06-01"
+  },
+  {
+    "Name": "Unclassified Reporting Server warranty",
+    "contractKind": "Support",
+    "covers": [
+      "Unclassified Reporting Server"
+    ],
+    "startDate": "2025-06-01",
+    "endDate": "2030-06-01"
+  }
+]

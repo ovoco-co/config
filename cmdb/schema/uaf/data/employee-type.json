@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Government",
+    "description": "A government civilian"
+  },
+  {
+    "Name": "Contractor",
+    "description": "A contractor's employee"
+  },
+  {
+    "Name": "Military",
+    "description": "A member of the armed forces"
+  }
+]

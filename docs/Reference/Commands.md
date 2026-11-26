@@ -141,7 +141,7 @@ It returns these exit codes.
 
 It writes a copy of the manual under `output/manual`, with each command that has a known placeholder shown again with your values.
 
-It reads the pages of `<docs-folder>`, which is cm-kit's `docs` folder, and of the folder `core/docs` beside it, which has the pages every kit shares. `--with <docs-folder>` adds another kit's pages to the manual, such as CMDB-kit's `docs` folder, and can be given more than once. Where two folders have a page at the same place, it stops and names both folders.
+It reads the pages of `<docs-folder>`, which is cm-kit's `docs` folder, and of each module's folder beside it: `core/docs`, which has the pages every kit shares, `platform/docs`, and `cmdb/docs`, whose pages go under `CMDB` in the manual. `--with <docs-folder>` adds another kit's pages to the manual, such as atcv1's, and can be given more than once. Where two folders have a page at the same place, it stops and names both folders.
 
 Where the workspace folder has no settings file, it fills the folders from the default folder layout, and makes the workspace folder where it is absent. Its first line then names the folder.
 
@@ -324,7 +324,7 @@ It returns these exit codes.
 
 ### `cm workspace wheels`
 
-It lists the wheels of the wheel folder that no workspace or build uses, and deletes them with `--delete`. A wheel is in use where it is the newest version of its package, or where a pin names its version. The pins it reads are the workspace's own, those of the workspaces the line `workspaces` in `cm-local.toml` names, and the pin on the settings repository's branch on the server. A wheel a kept wheel requires at one version is kept too, such as the `kit-core` a pinned cm-kit names. `--folder <folder>` adds another wheel folder, such as `<cmdb-wheel-folder>`, where the newest of each package is kept. A file whose name is no wheel's is left alone. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`. The kit you type runs the command, not the version the workspace pins. See Earlier Wheels under Bravo on [Upgrades](../Maintenance/Upgrades.md).
+It lists the wheels of the wheel folder that no workspace or build uses, and deletes them with `--delete`. A wheel is in use where it is the newest version of its package, or where a pin names its version. The pins it reads are the workspace's own, those of the workspaces the line `workspaces` in `cm-local.toml` names, and the pin on the settings repository's branch on the server. A wheel a kept wheel requires at one version is kept too, such as the `kit-core` a pinned cm-kit names. `--folder <folder>` adds another wheel folder, such as `<package-wheel-folder>`, where the newest of each package is kept. A file whose name is no wheel's is left alone. `--wheels <wheel-folder>` names the wheel folder. Without it the kit reads the line `kit.wheels` in `cm-local.toml`. The kit you type runs the command, not the version the workspace pins. See Earlier Wheels under Bravo on [Upgrades](../Maintenance/Upgrades.md).
 
 It shows `Folder:` and each folder, then a line for each wheel, `unused` or `kept` with its reason. The last line is `Would delete`, the count, and `Run with --delete to delete them`, or with `--delete`, `Deleted` and the count.
 

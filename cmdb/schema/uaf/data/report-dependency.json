@@ -1,0 +1,1453 @@
+[
+  {
+    "Name": "approved-not-started reads dim_work_item",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "dim_work_item"
+  },
+  {
+    "Name": "approved-not-started reads fact_work_item_transition",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "fact_work_item_transition"
+  },
+  {
+    "Name": "approved-not-started reads fact_release_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "fact_release_content"
+  },
+  {
+    "Name": "approved-not-started reads dim_release",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "dim_release"
+  },
+  {
+    "Name": "approved-not-started reads dim_work_item.serb_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "serb_date"
+  },
+  {
+    "Name": "approved-not-started reads dim_work_item.change_category",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "change_category"
+  },
+  {
+    "Name": "approved-not-started reads dim_work_item.title",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "title"
+  },
+  {
+    "Name": "approved-not-started reads fact_work_item_transition.to_state",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "fact_work_item_transition",
+    "readsAttribute": "to_state"
+  },
+  {
+    "Name": "approved-not-started reads fact_work_item_transition.changed_at",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "fact_work_item_transition",
+    "readsAttribute": "changed_at"
+  },
+  {
+    "Name": "approved-not-started reads fact_work_item_transition.changed_by",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Approved not started",
+    "readsTable": "fact_work_item_transition",
+    "readsAttribute": "changed_by"
+  },
+  {
+    "Name": "change-request-summary-and-status reads dim_work_item",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Change request summary and status",
+    "readsTable": "dim_work_item"
+  },
+  {
+    "Name": "change-request-summary-and-status reads fact_release_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Change request summary and status",
+    "readsTable": "fact_release_content"
+  },
+  {
+    "Name": "change-request-summary-and-status reads fact_work_item_transition",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Change request summary and status",
+    "readsTable": "fact_work_item_transition"
+  },
+  {
+    "Name": "change-request-summary-and-status reads dim_release",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Change request summary and status",
+    "readsTable": "dim_release"
+  },
+  {
+    "Name": "changes-to-baselines reads dim_baseline",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Changes to baselines",
+    "readsTable": "dim_baseline"
+  },
+  {
+    "Name": "changes-to-baselines reads cmdb_baseline_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Changes to baselines",
+    "readsTable": "cmdb_baseline_content"
+  },
+  {
+    "Name": "configuration-item-revision-history reads dim_component_instance",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Configuration item revision history",
+    "readsTable": "dim_component_instance"
+  },
+  {
+    "Name": "baseline-status reads dim_baseline",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Baseline status",
+    "readsTable": "dim_baseline"
+  },
+  {
+    "Name": "baseline-audit-results reads cmdb_baseline_check",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Baseline audit results",
+    "readsTable": "cmdb_baseline_check"
+  },
+  {
+    "Name": "open-discrepancies-per-release reads fact_release_declared_defect",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report. The report reads the problems a release declared, not fact_release_open_problem, which holds problems in received software.",
+    "report": "Open discrepancies per release",
+    "readsTable": "fact_release_declared_defect"
+  },
+  {
+    "Name": "current-build-list reads cmdb_baseline_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Current build list",
+    "readsTable": "cmdb_baseline_content"
+  },
+  {
+    "Name": "problem-report-status reads dim_work_item",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Problem report status",
+    "readsTable": "dim_work_item"
+  },
+  {
+    "Name": "problem-report-status reads fact_work_item_transition",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Problem report status",
+    "readsTable": "fact_work_item_transition"
+  },
+  {
+    "Name": "problem-report-status reads fact_release_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Problem report status",
+    "readsTable": "fact_release_content"
+  },
+  {
+    "Name": "problem-report-status reads dim_release",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Problem report status",
+    "readsTable": "dim_release"
+  },
+  {
+    "Name": "requirements-with-no-implementation reads fact_requirement_implementation.requirement_version",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no implementation",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "requirement_version"
+  },
+  {
+    "Name": "requirements-with-no-implementation reads fact_requirement_implementation.implementation_status",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no implementation",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "implementation_status"
+  },
+  {
+    "Name": "requirements-with-no-implementation reads fact_requirement_implementation.evidence_run",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no implementation",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "evidence_run"
+  },
+  {
+    "Name": "requirements-with-no-implementation reads fact_requirement_implementation.product_version",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no implementation",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "product_version"
+  },
+  {
+    "Name": "requirements-with-no-implementation reads fact_requirement_implementation.missing_function_justification",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no implementation",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "missing_function_justification"
+  },
+  {
+    "Name": "requirements-with-no-implementation reads dim_requirement_version.natural_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no implementation",
+    "readsTable": "dim_requirement_version",
+    "readsAttribute": "natural_key"
+  },
+  {
+    "Name": "requirements-with-no-test reads cmdb_test.withdrawn_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "cmdb_test",
+    "readsAttribute": "withdrawn_date"
+  },
+  {
+    "Name": "requirements-with-no-test reads cmdb_test_verifies_requirements_link.target_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "cmdb_test_verifies_requirements_link",
+    "readsAttribute": "target_name"
+  },
+  {
+    "Name": "requirements-with-no-test reads cmdb_verification_evidence.requirement_version_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "cmdb_verification_evidence",
+    "readsAttribute": "requirement_version_name"
+  },
+  {
+    "Name": "requirements-with-no-test reads cmdb_requirement.verification_method_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "cmdb_requirement",
+    "readsAttribute": "verification_method_name"
+  },
+  {
+    "Name": "requirements-with-no-test reads cmdb_requirement_version_baseline.requirement_version_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "cmdb_requirement_version_baseline",
+    "readsAttribute": "requirement_version_name"
+  },
+  {
+    "Name": "requirements-with-no-test reads cmdb_release.baseline_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "cmdb_release",
+    "readsAttribute": "baseline_name"
+  },
+  {
+    "Name": "requirements-with-no-test reads fact_test_run.test",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "fact_test_run",
+    "readsAttribute": "test"
+  },
+  {
+    "Name": "requirements-with-no-test reads fact_test_run.run_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "fact_test_run",
+    "readsAttribute": "run_date"
+  },
+  {
+    "Name": "requirements-with-no-test reads fact_test_run.outcome",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements with no test",
+    "readsTable": "fact_test_run",
+    "readsAttribute": "outcome"
+  },
+  {
+    "Name": "requirements-unassessed reads dim_requirement_version.safety_relevance",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements unassessed",
+    "readsTable": "dim_requirement_version",
+    "readsAttribute": "safety_relevance"
+  },
+  {
+    "Name": "requirements-unassessed reads dim_requirement_version.safety_relevance_rationale",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements unassessed",
+    "readsTable": "dim_requirement_version",
+    "readsAttribute": "safety_relevance_rationale"
+  },
+  {
+    "Name": "requirements-unassessed reads dim_requirement_version.security_relevance",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements unassessed",
+    "readsTable": "dim_requirement_version",
+    "readsAttribute": "security_relevance"
+  },
+  {
+    "Name": "requirements-unassessed reads dim_requirement_version.security_relevance_rationale",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements unassessed",
+    "readsTable": "dim_requirement_version",
+    "readsAttribute": "security_relevance_rationale"
+  },
+  {
+    "Name": "requirements-unassessed reads dim_requirement.software_level",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements unassessed",
+    "readsTable": "dim_requirement",
+    "readsAttribute": "software_level"
+  },
+  {
+    "Name": "requirements-unassessed reads dim_requirement.level_of_rigor",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements unassessed",
+    "readsTable": "dim_requirement",
+    "readsAttribute": "level_of_rigor"
+  },
+  {
+    "Name": "requirements-unassessed reads dim_requirement.development_assurance_level",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements unassessed",
+    "readsTable": "dim_requirement",
+    "readsAttribute": "development_assurance_level"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_audit_action_item.status_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_audit_action_item",
+    "readsAttribute": "status_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_audit_action_item.owner_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_audit_action_item",
+    "readsAttribute": "owner_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_audit_action_item.due_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_audit_action_item",
+    "readsAttribute": "due_date"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_audit_action_item.audit_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_audit_action_item",
+    "readsAttribute": "audit_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_audit_action_item.audit_kind_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_audit_action_item",
+    "readsAttribute": "audit_kind_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_audit_action_item.accepted_by_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_audit_action_item",
+    "readsAttribute": "accepted_by_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_audit_action_item.generated_finding_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_audit_action_item",
+    "readsAttribute": "generated_finding_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_configuration_audit.audit_kind_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_configuration_audit",
+    "readsAttribute": "audit_kind_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_configuration_audit.audit_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_configuration_audit",
+    "readsAttribute": "audit_date"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_configuration_audit.discrepancy_count",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_configuration_audit",
+    "readsAttribute": "discrepancy_count"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_baseline_check.finding_type_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_baseline_check",
+    "readsAttribute": "finding_type_name"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_baseline_check.ran_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_baseline_check",
+    "readsAttribute": "ran_date"
+  },
+  {
+    "Name": "open-findings-by-age reads cmdb_baseline_check.baseline_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Open findings by age",
+    "readsTable": "cmdb_baseline_check",
+    "readsAttribute": "baseline_name"
+  },
+  {
+    "Name": "installed-against-expected reads cmdb_deployment_instance.status_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Installed against expected",
+    "readsTable": "cmdb_deployment_instance",
+    "readsAttribute": "status_name"
+  },
+  {
+    "Name": "installed-against-expected reads cmdb_deployment_instance_expected_components_link.target_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Installed against expected",
+    "readsTable": "cmdb_deployment_instance_expected_components_link",
+    "readsAttribute": "target_name"
+  },
+  {
+    "Name": "installed-against-expected reads cmdb_site_installed_state.deployment_instance_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Installed against expected",
+    "readsTable": "cmdb_site_installed_state",
+    "readsAttribute": "deployment_instance_name"
+  },
+  {
+    "Name": "installed-against-expected reads cmdb_site_installed_state.removed_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Installed against expected",
+    "readsTable": "cmdb_site_installed_state",
+    "readsAttribute": "removed_date"
+  },
+  {
+    "Name": "receipt-check reads cmdb_receipt_restriction.in_force_from",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Receipt check",
+    "readsTable": "cmdb_receipt_restriction",
+    "readsAttribute": "in_force_from"
+  },
+  {
+    "Name": "receipt-check reads cmdb_receipt_restriction.in_force_to",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Receipt check",
+    "readsTable": "cmdb_receipt_restriction",
+    "readsAttribute": "in_force_to"
+  },
+  {
+    "Name": "receipt-check reads cmdb_receipt_restriction_recipients_link.target_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Receipt check",
+    "readsTable": "cmdb_receipt_restriction_recipients_link",
+    "readsAttribute": "target_name"
+  },
+  {
+    "Name": "receipt-check reads cmdb_distribution.recipient_organization_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Receipt check",
+    "readsTable": "cmdb_distribution",
+    "readsAttribute": "recipient_organization_name"
+  },
+  {
+    "Name": "receipt-check reads cmdb_product_version_component.product_component_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Receipt check",
+    "readsTable": "cmdb_product_version_component",
+    "readsAttribute": "product_component_name"
+  },
+  {
+    "Name": "problem-screening reads dim_work_item.board_priority",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "board_priority"
+  },
+  {
+    "Name": "problem-screening reads dim_work_item.cause",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "cause"
+  },
+  {
+    "Name": "problem-screening reads cmdb_site_installed_state.removed_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_site_installed_state",
+    "readsAttribute": "removed_date"
+  },
+  {
+    "Name": "problem-screening reads dim_work_item.change_category",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "change_category"
+  },
+  {
+    "Name": "problem-screening reads fact_work_item_transition",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "fact_work_item_transition"
+  },
+  {
+    "Name": "problem-screening reads fact_release_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "fact_release_content"
+  },
+  {
+    "Name": "problem-screening reads dim_release",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "dim_release"
+  },
+  {
+    "Name": "problem-screening reads cmdb_site_installed_state.component_instance_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_site_installed_state",
+    "readsAttribute": "component_instance_name"
+  },
+  {
+    "Name": "problem-screening reads dim_work_item.found_in_release",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "found_in_release"
+  },
+  {
+    "Name": "problem-screening reads fact_work_item_link.link_kind",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "fact_work_item_link",
+    "readsAttribute": "link_kind"
+  },
+  {
+    "Name": "problem-screening reads fact_work_item_link.work_item_number",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "fact_work_item_link",
+    "readsAttribute": "work_item_number"
+  },
+  {
+    "Name": "problem-screening reads fact_work_item_link.linked_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "fact_work_item_link",
+    "readsAttribute": "linked_key"
+  },
+  {
+    "Name": "problem-screening reads cmdb_site_installed_state.site_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_site_installed_state",
+    "readsAttribute": "site_name"
+  },
+  {
+    "Name": "problem-screening reads cmdb_component_instance.product_version_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_component_instance",
+    "readsAttribute": "product_version_name"
+  },
+  {
+    "Name": "problem-screening reads cmdb_release.release_code",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_release",
+    "readsAttribute": "release_code"
+  },
+  {
+    "Name": "problem-screening reads cmdb_release.baseline_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_release",
+    "readsAttribute": "baseline_name"
+  },
+  {
+    "Name": "problem-screening reads cmdb_baseline.version_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_baseline",
+    "readsAttribute": "version_name"
+  },
+  {
+    "Name": "problem-screening reads cmdb_product_version.product_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_product_version",
+    "readsAttribute": "product_name"
+  },
+  {
+    "Name": "problem-screening reads cmdb_product_version.version_number",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Problem screening",
+    "readsTable": "cmdb_product_version",
+    "readsAttribute": "version_number"
+  },
+  {
+    "Name": "security-posture reads cmdb_security_scan.ran_against_release",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Security posture",
+    "readsTable": "cmdb_security_scan",
+    "readsAttribute": "ran_against_release"
+  },
+  {
+    "Name": "security-posture reads cmdb_security_scan.cat_one_open",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Security posture",
+    "readsTable": "cmdb_security_scan",
+    "readsAttribute": "cat_one_open"
+  },
+  {
+    "Name": "security-posture reads cmdb_security_scan.cat_two_open",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Security posture",
+    "readsTable": "cmdb_security_scan",
+    "readsAttribute": "cat_two_open"
+  },
+  {
+    "Name": "security-posture reads cmdb_security_scan.cat_three_open",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Security posture",
+    "readsTable": "cmdb_security_scan",
+    "readsAttribute": "cat_three_open"
+  },
+  {
+    "Name": "security-posture reads cmdb_security_waiver.closing_condition",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Security posture",
+    "readsTable": "cmdb_security_waiver",
+    "readsAttribute": "closing_condition"
+  },
+  {
+    "Name": "security-posture reads cmdb_security_waiver.condition_met",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Security posture",
+    "readsTable": "cmdb_security_waiver",
+    "readsAttribute": "condition_met"
+  },
+  {
+    "Name": "security-posture reads cmdb_security_waiver.outcome",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Security posture",
+    "readsTable": "cmdb_security_waiver",
+    "readsAttribute": "outcome"
+  },
+  {
+    "Name": "component-retirement reads cmdb_product_component.ci_status_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Component retirement",
+    "readsTable": "cmdb_product_component",
+    "readsAttribute": "ci_status_name"
+  },
+  {
+    "Name": "component-retirement reads cmdb_product_component.retired_date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Component retirement",
+    "readsTable": "cmdb_product_component",
+    "readsAttribute": "retired_date"
+  },
+  {
+    "Name": "component-retirement reads cmdb_product_component.replaced_by_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Component retirement",
+    "readsTable": "cmdb_product_component",
+    "readsAttribute": "replaced_by_name"
+  },
+  {
+    "Name": "component-retirement reads cmdb_component_instance.component_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Component retirement",
+    "readsTable": "cmdb_component_instance",
+    "readsAttribute": "component_name"
+  },
+  {
+    "Name": "delivery-verifiability reads cmdb_library_item.digest_file_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Delivery verifiability",
+    "readsTable": "cmdb_library_item",
+    "readsAttribute": "digest_file_name"
+  },
+  {
+    "Name": "delivery-verifiability reads cmdb_library_item.checksum",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Delivery verifiability",
+    "readsTable": "cmdb_library_item",
+    "readsAttribute": "checksum"
+  },
+  {
+    "Name": "delivery-verifiability reads cmdb_library_item.distribution_status_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Delivery verifiability",
+    "readsTable": "cmdb_library_item",
+    "readsAttribute": "distribution_status_name"
+  },
+  {
+    "Name": "requirement-shape reads cmdb_requirement.paragraph_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirement shape",
+    "readsTable": "cmdb_requirement",
+    "readsAttribute": "paragraph_name"
+  },
+  {
+    "Name": "requirement-shape reads cmdb_requirement.verification_method_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirement shape",
+    "readsTable": "cmdb_requirement",
+    "readsAttribute": "verification_method_name"
+  },
+  {
+    "Name": "requirement-shape reads cmdb_requirement.is_derived",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirement shape",
+    "readsTable": "cmdb_requirement",
+    "readsAttribute": "is_derived"
+  },
+  {
+    "Name": "requirement-shape reads cmdb_requirement.derived_rationale",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirement shape",
+    "readsTable": "cmdb_requirement",
+    "readsAttribute": "derived_rationale"
+  },
+  {
+    "Name": "requirement-shape reads cmdb_specification_paragraph_qualification_methods_link.target_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirement shape",
+    "readsTable": "cmdb_specification_paragraph_qualification_methods_link",
+    "readsAttribute": "target_name"
+  },
+  {
+    "Name": "baseline-check reads cmdb_baseline_content.member_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Baseline check",
+    "readsTable": "cmdb_baseline_content",
+    "readsAttribute": "member_type"
+  },
+  {
+    "Name": "baseline-check reads cmdb_baseline_content.requirement_version_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Baseline check",
+    "readsTable": "cmdb_baseline_content",
+    "readsAttribute": "requirement_version_name"
+  },
+  {
+    "Name": "baseline-check reads cmdb_baseline_content.component_instance_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Baseline check",
+    "readsTable": "cmdb_baseline_content",
+    "readsAttribute": "component_instance_name"
+  },
+  {
+    "Name": "baseline-check reads cmdb_baseline_content.document_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Baseline check",
+    "readsTable": "cmdb_baseline_content",
+    "readsAttribute": "document_name"
+  },
+  {
+    "Name": "baseline-check reads fact_requirement_implementation.implementation_status",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Baseline check",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "implementation_status"
+  },
+  {
+    "Name": "transfer-record reads cmdb_transfer.direction_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Transfer record",
+    "readsTable": "cmdb_transfer",
+    "readsAttribute": "direction_name"
+  },
+  {
+    "Name": "transfer-record reads cmdb_transfer.authorization_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Transfer record",
+    "readsTable": "cmdb_transfer",
+    "readsAttribute": "authorization_name"
+  },
+  {
+    "Name": "transfer-record reads cmdb_transfer.outcome_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Transfer record",
+    "readsTable": "cmdb_transfer",
+    "readsAttribute": "outcome_name"
+  },
+  {
+    "Name": "transfer-record reads cmdb_transfer_verification.source_hash",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Transfer record",
+    "readsTable": "cmdb_transfer_verification",
+    "readsAttribute": "source_hash"
+  },
+  {
+    "Name": "transfer-record reads cmdb_transfer_verification.destination_hash",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Transfer record",
+    "readsTable": "cmdb_transfer_verification",
+    "readsAttribute": "destination_hash"
+  },
+  {
+    "Name": "review-pull-request reads Azure DevOps pull request.title",
+    "description": "Read from the server rather than the warehouse, so a change to what the server answers is reported against this report.",
+    "report": "Findings posted onto the pull request",
+    "readsTable": "Azure DevOps pull request",
+    "readsAttribute": "title"
+  },
+  {
+    "Name": "review-pull-request reads Azure DevOps pull request iteration.changeEntries",
+    "description": "Read from the server rather than the warehouse, so a change to what the server answers is reported against this report.",
+    "report": "Findings posted onto the pull request",
+    "readsTable": "Azure DevOps pull request iteration",
+    "readsAttribute": "changeEntries"
+  },
+  {
+    "Name": "review-pull-request reads Azure DevOps pull request thread.status",
+    "description": "Read from the server rather than the warehouse, so a change to what the server answers is reported against this report.",
+    "report": "Findings posted onto the pull request",
+    "readsTable": "Azure DevOps pull request thread",
+    "readsAttribute": "status"
+  },
+  {
+    "Name": "review-pull-request reads Azure DevOps pull request thread.comments",
+    "description": "Read from the server rather than the warehouse, so a change to what the server answers is reported against this report.",
+    "report": "Findings posted onto the pull request",
+    "readsTable": "Azure DevOps pull request thread",
+    "readsAttribute": "comments"
+  },
+  {
+    "Name": "test-plan-trace reads fact_trace_link.source_artifact",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "source_artifact"
+  },
+  {
+    "Name": "test-plan-trace reads fact_trace_link.target_artifact",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "target_artifact"
+  },
+  {
+    "Name": "test-plan-trace reads fact_trace_link.test_procedure",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "test_procedure"
+  },
+  {
+    "Name": "test-plan-trace reads fact_trace_link.sub_case",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "sub_case"
+  },
+  {
+    "Name": "test-plan-trace reads fact_trace_link.test_result",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "test_result"
+  },
+  {
+    "Name": "test-plan-trace reads fact_trace_link.source_run",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "source_run"
+  },
+  {
+    "Name": "test-plan-trace reads fact_test_result.test_count",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_test_result",
+    "readsAttribute": "test_count"
+  },
+  {
+    "Name": "test-plan-trace reads fact_test_result.passes",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_test_result",
+    "readsAttribute": "passes"
+  },
+  {
+    "Name": "test-plan-trace reads fact_test_result.failures",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_test_result",
+    "readsAttribute": "failures"
+  },
+  {
+    "Name": "test-plan-trace reads fact_evidence_run.build_id",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_evidence_run",
+    "readsAttribute": "build_id"
+  },
+  {
+    "Name": "test-plan-trace reads fact_evidence_run.source_run",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_evidence_run",
+    "readsAttribute": "source_run"
+  },
+  {
+    "Name": "test-plan-trace reads fact_requirement_implementation.product_version",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "product_version"
+  },
+  {
+    "Name": "test-plan-trace reads fact_requirement_implementation.evidence_run",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_requirement_implementation",
+    "readsAttribute": "evidence_run"
+  },
+  {
+    "Name": "test-plan-trace reads dim_requirement.requirement_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "dim_requirement",
+    "readsAttribute": "requirement_type"
+  },
+  {
+    "Name": "test-plan-trace reads fact_test_run.test",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "fact_test_run",
+    "readsAttribute": "test"
+  },
+  {
+    "Name": "requirements-trace reads fact_release_content.change_number",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_release_content",
+    "readsAttribute": "change_number"
+  },
+  {
+    "Name": "requirements-trace reads fact_release_content.release_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_release_content",
+    "readsAttribute": "release_key"
+  },
+  {
+    "Name": "requirements-trace reads dim_release.natural_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "dim_release",
+    "readsAttribute": "natural_key"
+  },
+  {
+    "Name": "requirements-trace reads fact_commit.change_number",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_commit",
+    "readsAttribute": "change_number"
+  },
+  {
+    "Name": "requirements-trace reads fact_commit.work_item_numbers",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_commit",
+    "readsAttribute": "work_item_numbers"
+  },
+  {
+    "Name": "requirements-trace reads fact_commit.commit_id",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_commit",
+    "readsAttribute": "commit_id"
+  },
+  {
+    "Name": "requirements-trace reads dim_work_item.work_item_number",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "work_item_number"
+  },
+  {
+    "Name": "requirements-trace reads dim_work_item.requirements",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "requirements"
+  },
+  {
+    "Name": "test-plan-trace reads dim_requirement_version.requirement",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "dim_requirement_version",
+    "readsAttribute": "requirement"
+  },
+  {
+    "Name": "test-plan-trace reads dim_requirement_version.natural_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "dim_requirement_version",
+    "readsAttribute": "natural_key"
+  },
+  {
+    "Name": "test-plan-trace reads cmdb_test.name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "cmdb_test",
+    "readsAttribute": "name"
+  },
+  {
+    "Name": "test-plan-trace reads cmdb_test_verifies_requirements_link.source_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Test plan trace",
+    "readsTable": "cmdb_test_verifies_requirements_link",
+    "readsAttribute": "source_name"
+  },
+  {
+    "Name": "requirements-trace reads fact_database_change.change_record",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "change_record"
+  },
+  {
+    "Name": "requirements-trace reads fact_database_change.database_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "database_name"
+  },
+  {
+    "Name": "requirements-trace reads fact_database_change.change_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "change_type"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_design_object.database_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "database_name"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_design_object.design_version",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "design_version"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_design_object.object_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "object_type"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_design_object.object_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "object_name"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_design_object.parent_object",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "parent_object"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_design_object.data_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "data_type"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.change_record",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "change_record"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.database_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "database_name"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.change_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "change_type"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.object_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "object_type"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.object_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "object_name"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.parent_object",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "parent_object"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.action",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "action"
+  },
+  {
+    "Name": "database-design-changes reads fact_database_change.release",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design changes",
+    "readsTable": "fact_database_change",
+    "readsAttribute": "release"
+  },
+  {
+    "Name": "changes-installed reads fact_release_content.release_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "fact_release_content",
+    "readsAttribute": "release_key"
+  },
+  {
+    "Name": "changes-installed reads fact_release_content.previous_release_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "fact_release_content",
+    "readsAttribute": "previous_release_key"
+  },
+  {
+    "Name": "changes-installed reads fact_release_content.change_number",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "fact_release_content",
+    "readsAttribute": "change_number"
+  },
+  {
+    "Name": "changes-installed reads fact_release_content.pull_request_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "fact_release_content",
+    "readsAttribute": "pull_request_key"
+  },
+  {
+    "Name": "changes-installed reads fact_release_content.completion_commit_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "fact_release_content",
+    "readsAttribute": "completion_commit_key"
+  },
+  {
+    "Name": "changes-installed reads dim_release.dim_release_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_release",
+    "readsAttribute": "dim_release_key"
+  },
+  {
+    "Name": "changes-installed reads dim_release.release_code",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_release",
+    "readsAttribute": "release_code"
+  },
+  {
+    "Name": "changes-installed reads dim_release.description",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_release",
+    "readsAttribute": "description"
+  },
+  {
+    "Name": "changes-installed reads dim_pull_request.dim_pull_request_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_pull_request",
+    "readsAttribute": "dim_pull_request_key"
+  },
+  {
+    "Name": "changes-installed reads dim_pull_request.pull_request_number",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_pull_request",
+    "readsAttribute": "pull_request_number"
+  },
+  {
+    "Name": "changes-installed reads dim_pull_request.title",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_pull_request",
+    "readsAttribute": "title"
+  },
+  {
+    "Name": "changes-installed reads dim_pull_request.completed_by",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_pull_request",
+    "readsAttribute": "completed_by"
+  },
+  {
+    "Name": "changes-installed reads dim_pull_request.completed_at",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "dim_pull_request",
+    "readsAttribute": "completed_at"
+  },
+  {
+    "Name": "changes-installed reads fact_commit.fact_commit_key",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "fact_commit",
+    "readsAttribute": "fact_commit_key"
+  },
+  {
+    "Name": "changes-installed reads fact_commit.commit_id",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Changes installed",
+    "readsTable": "fact_commit",
+    "readsAttribute": "commit_id"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.database_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "database_name"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.design_version",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "design_version"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.object_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "object_type"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.object_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "object_name"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.parent_object",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "parent_object"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.data_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "data_type"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.description",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "description"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.ordinal",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "ordinal"
+  },
+  {
+    "Name": "database-design reads fact_database_design_object.source_report",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Database design",
+    "readsTable": "fact_database_design_object",
+    "readsAttribute": "source_report"
+  },
+  {
+    "Name": "requirements-trace reads fact_trace_link.source_artifact",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "source_artifact"
+  },
+  {
+    "Name": "requirements-trace reads fact_trace_link.target_artifact",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "target_artifact"
+  },
+  {
+    "Name": "requirements-trace reads fact_trace_link.relationship_type",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Requirements trace",
+    "readsTable": "fact_trace_link",
+    "readsAttribute": "relationship_type"
+  },
+  {
+    "Name": "peer-reviews reads dim_pull_request",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Peer reviews",
+    "readsTable": "dim_pull_request"
+  },
+  {
+    "Name": "peer-reviews reads fact_pull_request_review",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Peer reviews",
+    "readsTable": "fact_pull_request_review"
+  },
+  {
+    "Name": "peer-reviews reads dim_branch.branch_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Peer reviews",
+    "readsTable": "dim_branch",
+    "readsAttribute": "branch_name"
+  },
+  {
+    "Name": "peer-reviews reads fact_release_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Peer reviews",
+    "readsTable": "fact_release_content"
+  },
+  {
+    "Name": "peer-reviews reads dim_release",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Peer reviews",
+    "readsTable": "dim_release"
+  },
+  {
+    "Name": "lines-of-code reads fact_file_change.lines_added",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "fact_file_change",
+    "readsAttribute": "lines_added"
+  },
+  {
+    "Name": "lines-of-code reads fact_file_change.lines_removed",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "fact_file_change",
+    "readsAttribute": "lines_removed"
+  },
+  {
+    "Name": "lines-of-code reads fact_file_change.language",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "fact_file_change",
+    "readsAttribute": "language"
+  },
+  {
+    "Name": "lines-of-code reads fact_file_change.file_classification",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "fact_file_change",
+    "readsAttribute": "file_classification"
+  },
+  {
+    "Name": "lines-of-code reads fact_commit",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "fact_commit"
+  },
+  {
+    "Name": "lines-of-code reads dim_pull_request",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "dim_pull_request"
+  },
+  {
+    "Name": "lines-of-code reads dim_branch.branch_name",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "dim_branch",
+    "readsAttribute": "branch_name"
+  },
+  {
+    "Name": "lines-of-code reads fact_release_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "fact_release_content"
+  },
+  {
+    "Name": "lines-of-code reads dim_release",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Lines of code",
+    "readsTable": "dim_release"
+  },
+  {
+    "Name": "defect-pareto reads dim_work_item.cause",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Defect Pareto",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "cause"
+  },
+  {
+    "Name": "defect-pareto reads dim_work_item.change_category",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Defect Pareto",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "change_category"
+  },
+  {
+    "Name": "defect-pareto reads dim_work_item.found_in_release",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Defect Pareto",
+    "readsTable": "dim_work_item",
+    "readsAttribute": "found_in_release"
+  },
+  {
+    "Name": "defect-pareto reads fact_work_item_transition",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Defect Pareto",
+    "readsTable": "fact_work_item_transition"
+  },
+  {
+    "Name": "defect-pareto reads fact_release_content",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Defect Pareto",
+    "readsTable": "fact_release_content"
+  },
+  {
+    "Name": "defect-pareto reads dim_release",
+    "description": "Table level. The attribute is unrecorded, so a removal anywhere in this table is reported against this report.",
+    "report": "Defect Pareto",
+    "readsTable": "dim_release"
+  }
+]

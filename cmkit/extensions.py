@@ -7,13 +7,22 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from importlib import import_module
 from importlib.metadata import entry_points
+from types import ModuleType
 from typing import Any
 
 from cmkit import __version__
+from cmkit.errors import Failure
 
 GROUP = "cm.modules"
+# The modules of the CM tool that ship in a package of their own, with what to do where one is
+# not installed.
+ABSENT = {
+    "cmdb": "The CMDB module is not installed. Install the cmdb-kit wheel of this release from"
+    " the kit's wheel folder.",
+}
 KIT = "cm-kit"
 LOADER_GROUP = "cm.loaders"
+WORKSPACE_GROUP = "cm.workspaces"
 CLAUSE = re.compile(r"^\s*(>=|<=|==|>|<)\s*(\d+(?:\.\d+)*)\s*$")
 
 Handler = Callable[[Any], tuple[int, str]]
@@ -80,6 +89,15 @@ def say(text: str) -> None:
     print(text, file=sys.stderr)
 
 
+def workspaces() -> dict[str, str]:
+    """Return each module that keeps a workspace of its own, with its folder function's name.
+
+    cm makes no workspace choice and no pin check for such a module's noun, and locks the folder
+    the function gives for the parsed arguments.
+    """
+    return {entry.name: entry.value for entry in entry_points(group=WORKSPACE_GROUP)}
+
+
 def function(named: str) -> Callable[..., Any]:
     """Import and return the function named as "package.module:function"."""
     module, _, name = named.partition(":")
@@ -97,6 +115,17 @@ def handler(given: Handler | str) -> Handler:
         return result
 
     return run
+
+
+def cmdb_access() -> ModuleType:
+    """Return the CMDB module's functions, which alone read the cm tables.
+
+    Outcomes: the module; Failure with the not-installed message where the CMDB module is absent.
+    """
+    try:
+        return import_module("cmdbkit.access")
+    except ImportError as error:
+        raise Failure(ABSENT["cmdb"]) from error
 
 
 def load(only: str | None = None) -> list[Module]:

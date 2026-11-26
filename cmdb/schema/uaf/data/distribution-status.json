@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Held",
+    "description": "In the library, not released for distribution"
+  },
+  {
+    "Name": "Releasable",
+    "description": "Cleared for distribution"
+  },
+  {
+    "Name": "Distributed",
+    "description": "Sent to at least one recipient"
+  },
+  {
+    "Name": "Withdrawn",
+    "description": "Recalled, no longer distributable"
+  }
+]

@@ -147,14 +147,14 @@ Run each kit's check of its tables. Each check signs in to the database first, s
 PowerShell:
 
 ```powershell
-cmdb --workspace <cmdb-workspace-folder> tables check
+cm cmdb --workspace <cmdb-workspace-folder> tables check
 cm warehouse tables check
 ```
 
 Git Bash:
 
 ```bash
-cmdb --workspace <cmdb-workspace-folder> tables check
+cm cmdb --workspace <cmdb-workspace-folder> tables check
 cm warehouse tables check
 ```
 
@@ -175,7 +175,7 @@ user = "cmdbkit"
 The two checks ran in the system's cm-kit workspace, with `CM_WAREHOUSE_PASSWORD` and `CMDB_PASSWORD` set. Each exited 0.
 
 ```text
-PS C:\cm\projects\cm-workspace> cmdb --workspace C:\cm\projects\cmdb-workspace tables check
+PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
 CM: ready
 PS C:\cm\projects\cm-workspace> cm warehouse tables check
 CM: ready
@@ -183,7 +183,7 @@ CM: ready
 
 With `CM_WAREHOUSE_PASSWORD` removed from the window, `cm warehouse tables check` showed `Cannot reach CM on localhost:1433: CM_WAREHOUSE_PASSWORD is not set` and exited 2. Git Bash showed the same lines.
 
-Windows sign-in ran on a second CM database, `CM_TEST`, with the account that was signed in to Windows. Its cm-kit `warehouse` section and its CMDB-kit `database` section each had `authentication = "windows"` and no `user` line. With neither password variable set, `cmdb tables check` and `cm warehouse tables check` each showed `CM_TEST: ready` and exited 0, in PowerShell and in Git Bash.
+Windows sign-in ran on a second CM database, `CM_TEST`, with the account that was signed in to Windows. Its cm-kit `warehouse` section and its CMDB-kit `database` section each had `authentication = "windows"` and no `user` line. With neither password variable set, `cm cmdb tables check` and `cm warehouse tables check` each showed `CM_TEST: ready` and exited 0, in PowerShell and in Git Bash.
 
 That SQL Server had a certificate signed by an authority made on the development computer, which stood in for the company's. A `certificate` line in each section named that authority's file, and the server line named the server as the certificate's subject does. Each check showed `ready`. With the file of another authority, each check exited 2.
 

@@ -43,35 +43,6 @@ def names(value: Any) -> tuple[str, ...]:
     return tuple(n.strip() for n in text(value).split(";") if n.strip())
 
 
-BASELINES = (
-    "SELECT b.name, s.name, st.name, v.name, p.name, d.name FROM [cm].[baseline] b"
-    " LEFT JOIN [cm].[system] s ON s.id = b.product_id"
-    " LEFT JOIN [cm].[baseline_status] st ON st.id = b.status_id"
-    " LEFT JOIN [cm].[version] v ON v.id = b.version_id"
-    " LEFT JOIN [cm].[baseline] p ON p.id = b.supersedes_id"
-    " LEFT JOIN [cm].[board_decision] d ON d.id = b.board_decision_id"
-)
-LINKS = {
-    "componentInstances": (
-        "SELECT b.name, t.name FROM [cm].[baseline__component_instances] l"
-        " JOIN [cm].[baseline] b ON b.id = l.source_id"
-        " JOIN [cm].[version] t ON t.id = l.target_id ORDER BY b.name, l.position"
-    ),
-    "documents": (
-        "SELECT b.name, t.name FROM [cm].[baseline__documents] l"
-        " JOIN [cm].[baseline] b ON b.id = l.source_id"
-        " JOIN [cm].[information] t ON t.id = l.target_id ORDER BY b.name, l.position"
-    ),
-}
-VERSIONS = (
-    "SELECT v.name, COALESCE(sy.name, so.name, hm.name), v.version_number FROM [cm].[version] v"
-    " LEFT JOIN [cm].[system] sy ON sy.id = v.of_system_id"
-    " LEFT JOIN [cm].[software] so ON so.id = v.of_software_id"
-    " LEFT JOIN [cm].[hardware_model] hm ON hm.id = v.of_hardware_model_id"
-)
-COLUMNS = ("name", "product", "status", "version", "supersedes", "board_decision")
-
-
 def records_from(
     rows: list[dict[str, Any]], links: dict[str, list[tuple[str, str]]]
 ) -> list[Record]:
@@ -95,16 +66,19 @@ def records_from(
 
 def cm_records(found: settings.Settings, environ: Mapping[str, str]) -> dict[str, list[Record]]:
     """Return the Baselines and the Versions the CM database has, as records of the data files."""
+    from cmdbkit import access
+
     with database.connect(found.warehouse_place, found.warehouse_cm_database, environ) as linked:
-        rows = [dict(zip(COLUMNS, row, strict=True)) for row in database.query(linked, BASELINES)]
-        links = {
-            attribute: [(str(a), str(b)) for a, b in database.query(linked, text_of)]
-            for attribute, text_of in LINKS.items()
-        }
-        versions = [
-            {"Name": text(name), "of": text(of), "versionNumber": text(number)}
-            for name, of, number in database.query(linked, VERSIONS)
-        ]
+        read = access.baselines(linked)
+    rows = [asdict(row) for row in read.baselines]
+    links = {
+        "componentInstances": [(link.source, link.target) for link in read.components],
+        "documents": [(link.source, link.target) for link in read.documents],
+    }
+    versions = [
+        {"Name": text(v.name), "of": text(v.of), "versionNumber": text(v.number)}
+        for v in read.versions
+    ]
     return {"baseline": records_from(rows, links), "version": versions}
 
 

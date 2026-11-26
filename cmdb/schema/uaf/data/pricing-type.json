@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "perTime",
+    "description": "Priced by the period"
+  },
+  {
+    "Name": "perUse",
+    "description": "Priced by the use"
+  },
+  {
+    "Name": "perQuantity",
+    "description": "Priced by the quantity"
+  }
+]

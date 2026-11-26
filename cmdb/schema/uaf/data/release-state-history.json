@@ -1,0 +1,29 @@
+[
+  {
+    "Name": "PLN 6.0.0 planned to proposed",
+    "description": "Entered the release review queue.",
+    "release": "PLN 6.0.0",
+    "fromState": "Planned",
+    "toState": "Proposed",
+    "changedDate": "2026-07-30",
+    "changedBy": "Greer Galloway"
+  },
+  {
+    "Name": "PLN 5.0.5 proposed to authorized",
+    "description": "Authorized for the correction.",
+    "release": "PLN 5.0.5",
+    "fromState": "Proposed",
+    "toState": "Authorized",
+    "changedDate": "2026-03-14",
+    "changedBy": "Bryce Copeland"
+  },
+  {
+    "Name": "PLN 5.0.5 authorized to delivered",
+    "description": "Delivered to the sites.",
+    "release": "PLN 5.0.5",
+    "fromState": "Authorized",
+    "toState": "Delivered",
+    "changedDate": "2026-03-21",
+    "changedBy": "Bryce Copeland"
+  }
+]

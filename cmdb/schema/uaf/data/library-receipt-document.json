@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "RCPT-2026-0041 delivery manifest",
+    "description": "The manifest the delivery was accepted against.",
+    "receipt": "RCPT-2026-0041",
+    "document": "EXD0000030P",
+    "assertionKind": "Delivery manifest",
+    "suppliedBy": "Example Integrator Two"
+  },
+  {
+    "Name": "RCPT-2026-0041 developer statement",
+    "description": "The supplier's statement that the package was built from the released baseline.",
+    "receipt": "RCPT-2026-0041",
+    "document": "EXD0000041C",
+    "assertionKind": "Developer statement",
+    "suppliedBy": "Example Integrator Two"
+  },
+  {
+    "Name": "RCPT-2026-0043 delivery manifest",
+    "description": "The manifest for the LUM delivery. The threat scan report that should have come with it did not.",
+    "receipt": "RCPT-2026-0043",
+    "document": "EXD0000063B",
+    "assertionKind": "Delivery manifest",
+    "suppliedBy": "Example Engineering"
+  }
+]

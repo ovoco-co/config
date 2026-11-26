@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Interchangeable",
+    "description": "The changed item and the original are completely interchangeable for all applications. The part number stands."
+  },
+  {
+    "Name": "Not Interchangeable",
+    "description": "Form, fit, function, or test parameters changed. A new part number is required, and the roll goes up every higher assembly until interchangeability is re-established."
+  }
+]

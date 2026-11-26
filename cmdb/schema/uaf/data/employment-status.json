@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "Offer Extended",
+    "description": "An offer is made"
+  },
+  {
+    "Name": "Offer Accepted",
+    "description": "The offer is accepted, and the person has not started"
+  },
+  {
+    "Name": "Hired",
+    "description": "Hired, and not yet working"
+  },
+  {
+    "Name": "Working",
+    "description": "At work"
+  },
+  {
+    "Name": "On Hold",
+    "description": "Paused, such as during leave"
+  },
+  {
+    "Name": "Other",
+    "description": "A status the list does not name"
+  },
+  {
+    "Name": "Departed",
+    "description": "Left the position"
+  }
+]

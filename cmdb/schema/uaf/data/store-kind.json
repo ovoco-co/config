@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Build artifact",
+    "description": "The artifact store of the pipeline that produced the report. The reference is the build identifier and the artifact path within it."
+  },
+  {
+    "Name": "Working directory",
+    "description": "A directory on a machine, named by whoever holds it. The reference is the path, and it names a machine that a later reader may not reach."
+  }
+]

@@ -44,7 +44,7 @@ Load the sheet that says which release and updates each site system should run. 
 
 This section needs the following.
 
-- The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See CMDB-kit's manual, User Guide, Exchange, Exchange Write. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. For the sources of the sheet, see CMDB-kit's manual, Reference, File Layouts, Exchange Files. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
+- The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See CMDB-kit's manual, User Guide, Exchange, Exchange Write. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. For the sources of the sheet, see CMDB-kit's manual, Reference, File Layouts, Exchange Files. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
 
 ### Sheet
 

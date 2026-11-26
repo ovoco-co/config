@@ -1,0 +1,27 @@
+[
+  {
+    "Name": "Retained",
+    "description": "Still held and accounted for.",
+    "stillHeld": true
+  },
+  {
+    "Name": "Sanitized",
+    "description": "Erased to the standard and returned to use.",
+    "stillHeld": true
+  },
+  {
+    "Name": "Destroyed",
+    "description": "Destroyed. The record stays after the media does not.",
+    "stillHeld": false
+  },
+  {
+    "Name": "Returned",
+    "description": "Returned to whoever supplied it.",
+    "stillHeld": false
+  },
+  {
+    "Name": "Unaccounted",
+    "description": "Not where the record says it should be. Recorded as its own answer rather than left blank.",
+    "stillHeld": false
+  }
+]

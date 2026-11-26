@@ -1,0 +1,78 @@
+[
+  {
+    "Name": "Example Test Site",
+    "description": "Test and evaluation site Last deployment 2026-03-06. Last deployed by Teagan Upton.",
+    "environment": "Test",
+    "readiness": "InService",
+    "startDate": "2019-06-03"
+  },
+  {
+    "Name": "South Site",
+    "description": "Operational field site, south. Last deployment 2026-03-20. Last deployed by Teagan Upton.",
+    "environment": "Operational",
+    "readiness": "InService",
+    "startDate": "2018-09-11"
+  },
+  {
+    "Name": "North Site",
+    "description": "Operational field site, north. Last deployment 2025-04-02. Last deployed by Teagan Upton.",
+    "environment": "Operational",
+    "readiness": "InService",
+    "startDate": "2018-11-27"
+  },
+  {
+    "Name": "Example Integrator Two Integration Lab",
+    "description": "Co-contractor integration lab Last deployment 2026-03-06. Last deployed by Indra Juniper.",
+    "environment": "Integration",
+    "readiness": "InService",
+    "startDate": "2022-02-14"
+  },
+  {
+    "Name": "CCS Evaluation Instance",
+    "description": "Azure DevOps Server instance the TRK evaluation runs against, with a Linux build agent",
+    "environment": "Development",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Example Planning Center",
+    "description": "The customer's test system at the Example Test Center, to which every PLN build is delivered for final testing after the Customer Demo; a field service representative is on site.",
+    "environment": "Test",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Example Integrator One Laboratory",
+    "description": "The co-contractor laboratory where the three co-contractors integrate engineering builds before the Customer Demo, and the first site a server replacement is installed at each year.",
+    "environment": "Integration",
+    "readiness": "InService"
+  },
+  {
+    "Name": "EXP Test Suite",
+    "description": "Government-provided equipment representing the operational environment, where the Formal Qualification Test and Customer Demo run; EXP installs the approved build on its hosts before testing and installs no development tool on them.",
+    "environment": "Test",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Partner A Support Activity",
+    "description": "The Partner A support activity, where a field service representative sits and where training is given after each Partner A PLN release.",
+    "environment": "Operational",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Planning Cell One",
+    "description": "A made-up planning cell, trained after each release and supported on call.",
+    "environment": "Operational",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Planning Cell Two",
+    "description": "A made-up planning cell, trained after each release and supported on call.",
+    "environment": "Operational",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Planning Cell Three",
+    "description": "A made-up planning cell, trained after each release and supported on call.",
+    "environment": "Operational",
+    "readiness": "InService"
+  }
+]

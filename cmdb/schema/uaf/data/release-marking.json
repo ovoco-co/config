@@ -1,0 +1,38 @@
+[
+  {
+    "Name": "Distribution Statement D",
+    "description": "Placeholder until Information Assurance confirms it. Distribution authorized to the Department of Defense and United States Department of Defense contractors only, for administrative or operational use. Other requests go to the controlling office.",
+    "guideParagraph": "Placeholder, to be read from the security classification guide",
+    "appliesTo": "Technical documents and software media that carry no foreign release"
+  },
+  {
+    "Name": "Export controlled",
+    "description": "Placeholder until Information Assurance confirms it. The material is subject to export control law, and transfer to a foreign national or a foreign government needs an approved licence or an exemption whatever else this record says. A receipt restriction naming a foreign customer states this alongside the customer rather than instead of it.",
+    "guideParagraph": "Placeholder, to be read from the security classification guide",
+    "appliesTo": "Every version and component the team delivers outside the United States"
+  },
+  {
+    "Name": "NOFORN",
+    "description": "Placeholder until Information Assurance confirms it. Not releasable to a foreign national or a foreign government. A version carrying this marking has an empty recipient list rather than a partial one, and the receipt check refuses every foreign recipient against it.",
+    "guideParagraph": "Placeholder, to be read from the security classification guide",
+    "appliesTo": "Material the guide states as United States only"
+  },
+  {
+    "Name": "REL TO USA, PTA, PTB",
+    "description": "Placeholder until Information Assurance confirms it. Releasable to the United States, Partner A, and Partner B. This is the marking the 6.0.0 placeholder restriction carries while the version is under formal qualification test.",
+    "guideParagraph": "Placeholder, to be read from the security classification guide",
+    "appliesTo": "PLN 6.0.0 under qualification test"
+  },
+  {
+    "Name": "REL TO USA, PTA, PTB, PTC, PTD",
+    "description": "Placeholder until Information Assurance confirms it. Releasable to the United States and the four foreign military sales cases the statement of work names. This is the marking the 5.0.5 placeholder restriction carries.",
+    "guideParagraph": "Placeholder, to be read from the security classification guide",
+    "appliesTo": "PLN 5.0.5"
+  },
+  {
+    "Name": "CUI",
+    "description": "Placeholder until Information Assurance confirms it. Controlled unclassified information, which is a handling marking rather than a release one. It travels with a distribution statement rather than in place of one, so a record carrying this and nothing else states an incomplete marking.",
+    "guideParagraph": "Placeholder, to be read from the security classification guide",
+    "appliesTo": "Every unclassified record the team controls"
+  }
+]

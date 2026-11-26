@@ -1,0 +1,142 @@
+[
+  {
+    "Name": "Kit to the record store",
+    "description": "The loaders write the team records the build states into the record store. Classification: High. Loading and amending the configuration records",
+    "protocol": "A SQL Server connection on port 1433, as a SQL login",
+    "from": "Build Agent Host",
+    "to": "Record Store Database Server",
+    "relationshipKind": "Flow"
+  },
+  {
+    "Name": "Kit to the unclassified warehouse",
+    "description": "The loaders write the reporting rows the unclassified domain reads. Classification: Low. Loading the rows the reporting reads",
+    "protocol": "A SQL Server connection on port 1433, as a SQL login",
+    "from": "Build Agent Host",
+    "to": "Unclassified Reporting Server",
+    "relationshipKind": "Flow"
+  },
+  {
+    "Name": "Agent to the collection",
+    "description": "The pipeline agent asks the Azure DevOps collection for its work and returns the result. Classification: High. Running the scheduled work and the builds",
+    "protocol": "HTTPS with a personal access token",
+    "from": "Build Agent Host",
+    "to": "Azure DevOps Server",
+    "relationshipKind": "Flow"
+  },
+  {
+    "Name": "Reporting to the unclassified warehouse",
+    "description": "The reporting tool reads the views the unclassified warehouse states. Classification: Low. Answering a report without reaching the record store",
+    "protocol": "A SQL Server connection, as a read only login on named views",
+    "from": "Unclassified Reporting Server",
+    "to": "Unclassified Reporting Server",
+    "relationshipKind": "Flow"
+  },
+  {
+    "Name": "Azure DevOps Server 2022 depends on Azure DevOps Server",
+    "from": "Azure DevOps Server 2022",
+    "to": "Azure DevOps Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "SQL Server 2022 depends on Record Store Database Server",
+    "from": "SQL Server 2022",
+    "to": "Record Store Database Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CMDB Kit depends on Record Store Database Server",
+    "from": "CMDB Kit",
+    "to": "Record Store Database Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CMDB Kit depends on Azure DevOps Server",
+    "from": "CMDB Kit",
+    "to": "Azure DevOps Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CMDB Kit depends on SQL Server 2022",
+    "from": "CMDB Kit",
+    "to": "SQL Server 2022",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "Tableau depends on Unclassified Reporting Server",
+    "from": "Tableau",
+    "to": "Unclassified Reporting Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "Tableau depends on SQL Server 2022",
+    "from": "Tableau",
+    "to": "SQL Server 2022",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "Build Agent Host depends on Azure DevOps Server",
+    "from": "Build Agent Host",
+    "to": "Azure DevOps Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "Evaluation Collection VM depends on Build Agent Host",
+    "from": "Evaluation Collection VM",
+    "to": "Build Agent Host",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "iTop Reference VM depends on Build Agent Host",
+    "from": "iTop Reference VM",
+    "to": "Build Agent Host",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Operational depends on Azure DevOps Server",
+    "from": "CM Operational",
+    "to": "Azure DevOps Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Operational depends on Record Store Database Server",
+    "from": "CM Operational",
+    "to": "Record Store Database Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Operational depends on Azure DevOps Server 2022",
+    "from": "CM Operational",
+    "to": "Azure DevOps Server 2022",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Operational depends on SQL Server 2022",
+    "from": "CM Operational",
+    "to": "SQL Server 2022",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Unclassified Reporting depends on Unclassified Reporting Server",
+    "from": "CM Unclassified Reporting",
+    "to": "Unclassified Reporting Server",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Unclassified Reporting depends on Tableau",
+    "from": "CM Unclassified Reporting",
+    "to": "Tableau",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Unclassified Reporting depends on CM Operational",
+    "from": "CM Unclassified Reporting",
+    "to": "CM Operational",
+    "relationshipKind": "DependsOn"
+  },
+  {
+    "Name": "CM Laboratory depends on Build Agent Host",
+    "from": "CM Laboratory",
+    "to": "Build Agent Host",
+    "relationshipKind": "DependsOn"
+  }
+]

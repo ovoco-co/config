@@ -137,6 +137,7 @@ def test_a_registered_section_is_accepted_and_checked_and_unknown_without_its_pa
     ]
 
 
+@pytest.mark.usefixtures("kit_alone")
 def test_with_no_package_the_help_lists_the_kit_s_modules_alone() -> None:
     extensions.load()
     assert extensions.LOADED == []

@@ -1,0 +1,31 @@
+# Text files are stored with LF endings whatever the machine that commits them, so a checkout on
+# Windows and one on Linux compare equal and a merge meets no line-ending conflict. Each machine
+# checks text out in its own ending, apart from the scripts below, which keep the ending their shell
+# needs.
+* text=auto
+
+*.sh text eol=lf
+# Spec Kit records a hash of each file it manages, taken with LF endings, so its folders keep LF
+# on Windows too, and specify integration status reads them as unchanged.
+.specify/** text eol=lf
+.claude/** text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.xlsm binary
+*.docx binary
+*.pptx binary
+*.whl binary
+*.zip binary
+*.gz binary
+*.tar binary
+
+# A gate run's record and a test's sample of an outside file keep the bytes they were written with.
+evidence/** -text
+tests/fixtures/** -text

@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Flow",
+    "description": "Something flows from one to the other"
+  },
+  {
+    "Name": "DependsOn",
+    "description": "The first needs the second to work"
+  }
+]

@@ -1,0 +1,2105 @@
+[
+  {
+    "Name": "CM Lead, PLN",
+    "assignedTo": "Orion Penrose",
+    "responsibility": "Configuration Lead",
+    "scopeNote": "PLN",
+    "startDate": "2026-07-21"
+  },
+  {
+    "Name": "Board Member, System CCB",
+    "assignedTo": "Ashby Coldwell",
+    "responsibility": "Board Member",
+    "scopeNote": "System CCB",
+    "startDate": "2026-07-21"
+  },
+  {
+    "Name": "Transfer Agent",
+    "assignedTo": "Delaney Eastwick",
+    "responsibility": "Transfer Agent",
+    "scopeNote": "Classified domain",
+    "startDate": "2026-07-21"
+  },
+  {
+    "Name": "Steward, record model",
+    "assignedTo": "Teagan Upton",
+    "responsibility": "Steward",
+    "scopeNote": "Record model",
+    "startDate": "2026-08-19"
+  },
+  {
+    "Name": "Teagan Upton steward of the directory",
+    "description": "Owns the refresh, the duplicates it reports, and the assignments left open against people who have gone.",
+    "assignedTo": "Teagan Upton",
+    "responsibility": "Steward",
+    "scopeNote": "Directory",
+    "startDate": "2026-08-25"
+  },
+  {
+    "Name": "Owner, CCS, Systems Engineering",
+    "responsibility": "Owner",
+    "assignedTo": "Systems Engineering",
+    "scopeOf": "CCS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, CCS, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "CCS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, PLN, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "PLN",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, PLN, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "PLN",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, DSS, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "DSS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, DSS, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "DSS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, COMMS, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "COMMS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, COMMS, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "COMMS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, NTS, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "NTS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, NTS, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "NTS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, PWS, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "PWS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, PWS, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "PWS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TKT, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "TKT",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TKT, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TKT",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, XGUARD, Systems Engineering",
+    "responsibility": "Owner",
+    "assignedTo": "Systems Engineering",
+    "scopeOf": "XGUARD",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, XGUARD, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "XGUARD",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, EXPC, Systems Engineering",
+    "responsibility": "Owner",
+    "assignedTo": "Systems Engineering",
+    "scopeOf": "EXPC",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, EXPC, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "EXPC",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, EEI, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "EEI",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, EEI, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "EEI",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, GIS, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "GIS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, GIS, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "GIS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, EDM, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "EDM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, EDM, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "EDM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, SAT, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "SAT",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, SAT, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "SAT",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TKS, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "TKS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TKS, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TKS",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, CMDBKIT, Configuration Management",
+    "responsibility": "Owner",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CMDBKIT",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, CMDBKIT, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "CMDBKIT",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, pln-build-01, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "pln-build-01",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, pln-fqt-01, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "pln-fqt-01",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, lum-db-01, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "lum-db-01",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUMDB 5.0.5, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUMDB 5.0.5",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, REFDB, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "REFDB",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM_RPF_DB, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM_RPF_DB",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Workflow Control, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Workflow Control",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Workflow Control, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "Workflow Control",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Data Management, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Data Management",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Data Management, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "Data Management",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Common Runtime, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Common Runtime",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Common Runtime, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "Common Runtime",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Route Builder, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Route Builder",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Route Builder, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "Route Builder",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM Web Services, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM Web Services",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM Web Services, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM Web Services",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM Database, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM Database",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM Database, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM Database",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK Core, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK Core",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK Core, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK Core",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK Adaption Plugins, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK Adaption Plugins",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK Adaption Plugins, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK Adaption Plugins",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK Generic Plugins, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK Generic Plugins",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK Generic Plugins, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK Generic Plugins",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK Report Engine, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK Report Engine",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK Report Engine, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK Report Engine",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK Extension, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK Extension",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK Extension, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK Extension",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK Container, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK Container",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK Container, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK Container",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, TRK Unique ID Service, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "TRK Unique ID Service",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK Unique ID Service, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "TRK Unique ID Service",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, PLN Installation, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "PLN Installation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, PLN Installation, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "PLN Installation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM Common Support, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM Common Support",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM Common Support, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM Common Support",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM ORB, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM ORB",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM ORB, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM ORB",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM ORB Distributable, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM ORB Distributable",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM ORB Distributable, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM ORB Distributable",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM DTED, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM DTED",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM DTED, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM DTED",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM RPF, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM RPF",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM RPF, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM RPF",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM VO, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM VO",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM VO, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM VO",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM EQP, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM EQP",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM EQP, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM EQP",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM Country, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM Country",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM Country, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM Country",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM CRD, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM CRD",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM CRD, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM CRD",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM MPM, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM MPM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM MPM, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM MPM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, LUM Defense, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "LUM Defense",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, LUM Defense, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "LUM Defense",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Omni-Scene distribution, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Omni-Scene distribution",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Route product generation, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Route product generation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, REFDB identifier assignment, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "REFDB identifier assignment",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Web service data consolidation, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Web service data consolidation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Release Approver, PLN 5.0.4, Bryce Copeland",
+    "responsibility": "Release Approver",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "PLN 5.0.4",
+    "startDate": "2025-03-07"
+  },
+  {
+    "Name": "Release Approver, PLN 5.0.5, Bryce Copeland",
+    "responsibility": "Release Approver",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "PLN 5.0.5",
+    "startDate": "2026-02-20"
+  },
+  {
+    "Name": "Release Approver, LUM 5.0.5, Bryce Copeland",
+    "responsibility": "Release Approver",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "LUM 5.0.5",
+    "startDate": "2026-02-20"
+  },
+  {
+    "Name": "Author, EXD0000014G, Greer Galloway",
+    "responsibility": "Author",
+    "assignedTo": "Greer Galloway",
+    "scopeOf": "EXD0000014G"
+  },
+  {
+    "Name": "Author, EXD0000022D, Bryce Copeland",
+    "responsibility": "Author",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "EXD0000022D"
+  },
+  {
+    "Name": "Author, EXD0000041C, Aiden Abernathy",
+    "responsibility": "Author",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "EXD0000041C"
+  },
+  {
+    "Name": "Author, EXD0000055A, Greer Galloway",
+    "responsibility": "Author",
+    "assignedTo": "Greer Galloway",
+    "scopeOf": "EXD0000055A"
+  },
+  {
+    "Name": "Author, EXD0000063B, Parker Pemberton",
+    "responsibility": "Author",
+    "assignedTo": "Parker Pemberton",
+    "scopeOf": "EXD0000063B"
+  },
+  {
+    "Name": "Site Point Of Contact, Example Test Site, Harper Hartwell",
+    "responsibility": "Site Point Of Contact",
+    "assignedTo": "Harper Hartwell",
+    "scopeOf": "Actual Location: Example Test Site"
+  },
+  {
+    "Name": "Site Support, Example Test Site, Configuration Management",
+    "responsibility": "Site Support",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Location: Example Test Site"
+  },
+  {
+    "Name": "Site Point Of Contact, South Site, Harper Hartwell",
+    "responsibility": "Site Point Of Contact",
+    "assignedTo": "Harper Hartwell",
+    "scopeOf": "South Site"
+  },
+  {
+    "Name": "Site Support, South Site, Configuration Management",
+    "responsibility": "Site Support",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "South Site"
+  },
+  {
+    "Name": "Site Point Of Contact, North Site, Harper Hartwell",
+    "responsibility": "Site Point Of Contact",
+    "assignedTo": "Harper Hartwell",
+    "scopeOf": "North Site"
+  },
+  {
+    "Name": "Site Support, North Site, Configuration Management",
+    "responsibility": "Site Support",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "North Site"
+  },
+  {
+    "Name": "Site Point Of Contact, Example Integrator Two Integration Lab, Harper Hartwell",
+    "responsibility": "Site Point Of Contact",
+    "assignedTo": "Harper Hartwell",
+    "scopeOf": "Example Integrator Two Integration Lab"
+  },
+  {
+    "Name": "Site Support, Example Integrator Two Integration Lab, Software Development",
+    "responsibility": "Site Support",
+    "assignedTo": "Software Development",
+    "scopeOf": "Example Integrator Two Integration Lab"
+  },
+  {
+    "Name": "Site Support, CCS Evaluation Instance, DevSecOps",
+    "responsibility": "Site Support",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "CCS Evaluation Instance"
+  },
+  {
+    "Name": "Team Lead, Management, Onyx Quayle",
+    "responsibility": "Team Lead",
+    "assignedTo": "Onyx Quayle",
+    "scopeOf": "Management",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Project Management, Winter Yeoman",
+    "responsibility": "Team Lead",
+    "assignedTo": "Winter Yeoman",
+    "scopeOf": "Project Management",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Software Development, Lennox Marchetti",
+    "responsibility": "Team Lead",
+    "assignedTo": "Lennox Marchetti",
+    "scopeOf": "Software Development",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Systems Engineering, Greer Galloway",
+    "responsibility": "Team Lead",
+    "assignedTo": "Greer Galloway",
+    "scopeOf": "Systems Engineering",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, DevSecOps, Indra Juniper",
+    "responsibility": "Team Lead",
+    "assignedTo": "Indra Juniper",
+    "scopeOf": "DevSecOps",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Configuration Management, Bryce Copeland",
+    "responsibility": "Team Lead",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "Configuration Management",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Test and Evaluation, Parker Pemberton",
+    "responsibility": "Team Lead",
+    "assignedTo": "Parker Pemberton",
+    "scopeOf": "Test and Evaluation",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Product Security, Finley Fairbanks",
+    "responsibility": "Team Lead",
+    "assignedTo": "Finley Fairbanks",
+    "scopeOf": "Product Security",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Security, Arden Brightwater",
+    "responsibility": "Team Lead",
+    "assignedTo": "Arden Brightwater",
+    "scopeOf": "Security",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Infrastructure, Kendall Kingsley",
+    "responsibility": "Team Lead",
+    "assignedTo": "Kendall Kingsley",
+    "scopeOf": "Infrastructure",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Field Service, Harper Hartwell",
+    "responsibility": "Team Lead",
+    "assignedTo": "Harper Hartwell",
+    "scopeOf": "Field Service",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Training, Dakota Dunmore",
+    "responsibility": "Team Lead",
+    "assignedTo": "Dakota Dunmore",
+    "scopeOf": "Training",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Logistics, Yael Zellwood",
+    "responsibility": "Team Lead",
+    "assignedTo": "Yael Zellwood",
+    "scopeOf": "Logistics",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Team Lead, Subcontract Support, Wren Whitlock",
+    "responsibility": "Team Lead",
+    "assignedTo": "Wren Whitlock",
+    "scopeOf": "Subcontract Support",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Software Engineer-Developer, Aiden Abernathy",
+    "responsibility": "Software Engineer-Developer",
+    "assignedTo": "Aiden Abernathy"
+  },
+  {
+    "Name": "Software Engineer-Developer, Blair Bellweather",
+    "responsibility": "Software Engineer-Developer",
+    "assignedTo": "Blair Bellweather"
+  },
+  {
+    "Name": "In 111 a lot, Camden Calloway",
+    "responsibility": "In 111 a lot",
+    "assignedTo": "Camden Calloway"
+  },
+  {
+    "Name": "Customer Technical Training Specialist, Dakota Dunmore",
+    "responsibility": "Customer Technical Training Specialist",
+    "assignedTo": "Dakota Dunmore"
+  },
+  {
+    "Name": "In 111 a lot, Ellis Everly",
+    "responsibility": "In 111 a lot",
+    "assignedTo": "Ellis Everly"
+  },
+  {
+    "Name": "Product Security Engineer, Finley Fairbanks",
+    "responsibility": "Product Security Engineer",
+    "assignedTo": "Finley Fairbanks"
+  },
+  {
+    "Name": "N/A?, Greer Galloway",
+    "responsibility": "N/A?",
+    "assignedTo": "Greer Galloway"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Harper Hartwell",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Harper Hartwell"
+  },
+  {
+    "Name": "In meeting, Imani Ingram",
+    "responsibility": "In meeting",
+    "assignedTo": "Imani Ingram"
+  },
+  {
+    "Name": "In Maintenance, Jules Jessup",
+    "responsibility": "In Maintenance",
+    "assignedTo": "Jules Jessup"
+  },
+  {
+    "Name": "System Administrator, Kendall Kingsley",
+    "responsibility": "System Administrator",
+    "assignedTo": "Kendall Kingsley"
+  },
+  {
+    "Name": "In Meetings -DBCR, Logan Lockhart",
+    "responsibility": "In Meetings -DBCR",
+    "assignedTo": "Logan Lockhart"
+  },
+  {
+    "Name": "Software Engineer-Developer, Marlow Merriweather",
+    "responsibility": "Software Engineer-Developer",
+    "assignedTo": "Marlow Merriweather"
+  },
+  {
+    "Name": "In meeting, Noel Northcott",
+    "responsibility": "In meeting",
+    "assignedTo": "Noel Northcott"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Oakley Oakhurst",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Oakley Oakhurst"
+  },
+  {
+    "Name": "Test & Evaluation Engineer, Parker Pemberton",
+    "responsibility": "Test & Evaluation Engineer",
+    "assignedTo": "Parker Pemberton"
+  },
+  {
+    "Name": "Product Security Engineer, Quinn Quarry",
+    "responsibility": "Product Security Engineer",
+    "assignedTo": "Quinn Quarry"
+  },
+  {
+    "Name": "Security Design Specialist, Reese Rainsford",
+    "responsibility": "Security Design Specialist",
+    "assignedTo": "Reese Rainsford"
+  },
+  {
+    "Name": "System Administrator, Sawyer Stanhope",
+    "responsibility": "System Administrator",
+    "assignedTo": "Sawyer Stanhope"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Tatum Thorne",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Tatum Thorne"
+  },
+  {
+    "Name": "In Maintenance Lead, Umber Underhill",
+    "responsibility": "In Maintenance Lead",
+    "assignedTo": "Umber Underhill"
+  },
+  {
+    "Name": "In Optimization (Lead), Vesper Vantreese",
+    "responsibility": "In Optimization (Lead)",
+    "assignedTo": "Vesper Vantreese"
+  },
+  {
+    "Name": "Database, Agile, Wren Whitlock",
+    "responsibility": "Database, Agile",
+    "assignedTo": "Wren Whitlock"
+  },
+  {
+    "Name": "In Maintenance, Xander Yardley",
+    "responsibility": "In Maintenance",
+    "assignedTo": "Xander Yardley"
+  },
+  {
+    "Name": "Support Logistics Systems Spec, Yael Zellwood",
+    "responsibility": "Support Logistics Systems Spec",
+    "assignedTo": "Yael Zellwood"
+  },
+  {
+    "Name": "In 111 a lot, Zion Ashcombe",
+    "responsibility": "In 111 a lot",
+    "assignedTo": "Zion Ashcombe"
+  },
+  {
+    "Name": "Industrial Security Spec, Arden Brightwater",
+    "responsibility": "Industrial Security Spec",
+    "assignedTo": "Arden Brightwater"
+  },
+  {
+    "Name": "In meeting (CM), Bryce Copeland",
+    "responsibility": "In meeting (CM)",
+    "assignedTo": "Bryce Copeland"
+  },
+  {
+    "Name": "Agile, Corin Dalrymple",
+    "responsibility": "Agile",
+    "assignedTo": "Corin Dalrymple"
+  },
+  {
+    "Name": "ISSO, Delaney Eastwick",
+    "responsibility": "ISSO",
+    "assignedTo": "Delaney Eastwick"
+  },
+  {
+    "Name": "Director, Emery Fenwick",
+    "responsibility": "Director",
+    "assignedTo": "Emery Fenwick"
+  },
+  {
+    "Name": "Product Security Engineer, Fallon Greystone",
+    "responsibility": "Product Security Engineer",
+    "assignedTo": "Fallon Greystone"
+  },
+  {
+    "Name": "In Meetings, Gray Holloway",
+    "responsibility": "In Meetings",
+    "assignedTo": "Gray Holloway"
+  },
+  {
+    "Name": "In Optimization, Hollis Ivers",
+    "responsibility": "In Optimization",
+    "assignedTo": "Hollis Ivers"
+  },
+  {
+    "Name": "In Meetings, Indra Juniper",
+    "responsibility": "In Meetings",
+    "assignedTo": "Indra Juniper"
+  },
+  {
+    "Name": "In Optimization, Jessa Kestrel",
+    "responsibility": "In Optimization",
+    "assignedTo": "Jessa Kestrel"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Kai Larkspur",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Kai Larkspur"
+  },
+  {
+    "Name": "Software Engineer-Developer, Lennox Marchetti",
+    "responsibility": "Software Engineer-Developer",
+    "assignedTo": "Lennox Marchetti"
+  },
+  {
+    "Name": "In Maintenance Lead, Milan Nettleton",
+    "responsibility": "In Maintenance Lead",
+    "assignedTo": "Milan Nettleton"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Nova Osgood",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Nova Osgood"
+  },
+  {
+    "Name": "Should be in Meeting, Orion Penrose",
+    "responsibility": "Should be in Meeting",
+    "assignedTo": "Orion Penrose"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Peyton Radcliffe",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Peyton Radcliffe"
+  },
+  {
+    "Name": "EXP-Planning, Rowan Sallow",
+    "responsibility": "EXP-Planning",
+    "assignedTo": "Rowan Sallow"
+  },
+  {
+    "Name": "Security Design Specialist, Sage Tamberlane",
+    "responsibility": "Security Design Specialist",
+    "assignedTo": "Sage Tamberlane"
+  },
+  {
+    "Name": "DM, Teagan Upton",
+    "responsibility": "DM",
+    "assignedTo": "Teagan Upton"
+  },
+  {
+    "Name": "In Maintenance, Ulric Varga",
+    "responsibility": "In Maintenance",
+    "assignedTo": "Ulric Varga"
+  },
+  {
+    "Name": "In Maintenance, Vale Westbrook",
+    "responsibility": "In Maintenance",
+    "assignedTo": "Vale Westbrook"
+  },
+  {
+    "Name": "Project Management Specialist, Winter Yeoman",
+    "responsibility": "Project Management Specialist",
+    "assignedTo": "Winter Yeoman"
+  },
+  {
+    "Name": "In Optimization, Yarrow Ashdown",
+    "responsibility": "In Optimization",
+    "assignedTo": "Yarrow Ashdown"
+  },
+  {
+    "Name": "Product Security Engineer, Zuri Birchall",
+    "responsibility": "Product Security Engineer",
+    "assignedTo": "Zuri Birchall"
+  },
+  {
+    "Name": "Software Engineering Manager, Ashby Coldwell",
+    "responsibility": "Software Engineering Manager",
+    "assignedTo": "Ashby Coldwell"
+  },
+  {
+    "Name": "Remote, Briar Delacroix",
+    "responsibility": "Remote",
+    "assignedTo": "Briar Delacroix"
+  },
+  {
+    "Name": "Agile, Cove Ellingham",
+    "responsibility": "Agile",
+    "assignedTo": "Cove Ellingham"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Darby Foxworth",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Darby Foxworth"
+  },
+  {
+    "Name": "In 111 a lot, Eden Glenwood",
+    "responsibility": "In 111 a lot",
+    "assignedTo": "Eden Glenwood"
+  },
+  {
+    "Name": "CM Lead, Flynn Hawthorne",
+    "responsibility": "CM Lead",
+    "assignedTo": "Flynn Hawthorne"
+  },
+  {
+    "Name": "Product Security Engineer, Gale Isley",
+    "responsibility": "Product Security Engineer",
+    "assignedTo": "Gale Isley"
+  },
+  {
+    "Name": "In Optimization, Hayden Jarrell",
+    "responsibility": "In Optimization",
+    "assignedTo": "Hayden Jarrell"
+  },
+  {
+    "Name": "In Maintenance, Ivo Kirkland",
+    "responsibility": "In Maintenance",
+    "assignedTo": "Ivo Kirkland"
+  },
+  {
+    "Name": "In Optimization, Juno Lindqvar",
+    "responsibility": "In Optimization",
+    "assignedTo": "Juno Lindqvar"
+  },
+  {
+    "Name": "Customer Technical Training Specialist, Kit Mayhew",
+    "responsibility": "Customer Technical Training Specialist",
+    "assignedTo": "Kit Mayhew"
+  },
+  {
+    "Name": "Field Service Rep - Defense, Lane Norwood",
+    "responsibility": "Field Service Rep - Defense",
+    "assignedTo": "Lane Norwood"
+  },
+  {
+    "Name": "Agile, Maren Ormsby",
+    "responsibility": "Agile",
+    "assignedTo": "Maren Ormsby"
+  },
+  {
+    "Name": "In Optimization, Nash Pryor",
+    "responsibility": "In Optimization",
+    "assignedTo": "Nash Pryor"
+  },
+  {
+    "Name": "Sponsor, Onyx Quayle",
+    "responsibility": "Sponsor",
+    "assignedTo": "Onyx Quayle"
+  },
+  {
+    "Name": "Chair, System CCB, Onyx Quayle",
+    "responsibility": "Chair",
+    "assignedTo": "Onyx Quayle",
+    "scopeOf": "System CCB"
+  },
+  {
+    "Name": "Release Authority, CID-0001, Bryce Copeland",
+    "responsibility": "Release Authority",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "CID-0001",
+    "startDate": "2026-02-24"
+  },
+  {
+    "Name": "Release Authority, CID-0002, Bryce Copeland",
+    "responsibility": "Release Authority",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "CID-0002"
+  },
+  {
+    "Name": "Release Authority, CID-0003, Greer Galloway",
+    "responsibility": "Release Authority",
+    "assignedTo": "Greer Galloway",
+    "scopeOf": "CID-0003",
+    "startDate": "2025-11-18"
+  },
+  {
+    "Name": "Release Authority, CID-0004, Bryce Copeland",
+    "responsibility": "Release Authority",
+    "assignedTo": "Bryce Copeland",
+    "scopeOf": "CID-0004",
+    "startDate": "2025-10-15"
+  },
+  {
+    "Name": "Release Authority, CID-0005, Aiden Abernathy",
+    "responsibility": "Release Authority",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CID-0005",
+    "startDate": "2026-01-30"
+  },
+  {
+    "Name": "Release Authority, CID-0006, Greer Galloway",
+    "responsibility": "Release Authority",
+    "assignedTo": "Greer Galloway",
+    "scopeOf": "CID-0006"
+  },
+  {
+    "Name": "Release Authority, CID-0007, Parker Pemberton",
+    "responsibility": "Release Authority",
+    "assignedTo": "Parker Pemberton",
+    "scopeOf": "CID-0007",
+    "startDate": "2026-02-19"
+  },
+  {
+    "Name": "Owner, 1.1 Software Engineering, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "1.1 Software Engineering",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, 1.2 Systems Engineering, Systems Engineering",
+    "responsibility": "Owner",
+    "assignedTo": "Systems Engineering",
+    "scopeOf": "1.2 Systems Engineering",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, 1.3 Configuration Management, Configuration Management",
+    "responsibility": "Owner",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "1.3 Configuration Management",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, 1.4 Test and Evaluation, Test and Evaluation",
+    "responsibility": "Owner",
+    "assignedTo": "Test and Evaluation",
+    "scopeOf": "1.4 Test and Evaluation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Build Network, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "Build Network",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, FQT Network, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "FQT Network",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, pln-build-vm-01, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "pln-build-vm-01",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, lum-svc-vm-01, Office Bravo",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Office Bravo",
+    "scopeOf": "lum-svc-vm-01",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Azure DevOps Server 2022, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Actual Resource: Azure DevOps Server 2022",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Azure DevOps Server 2022, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Actual Resource: Azure DevOps Server 2022",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Azure DevOps Server 2022, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Resource: Azure DevOps Server 2022",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, SQL Server 2022, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Actual Resource: SQL Server 2022",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, SQL Server 2022, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Actual Resource: SQL Server 2022",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, SQL Server 2022, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Resource: SQL Server 2022",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, CMDB Kit, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Actual Resource: CMDB Kit",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, CMDB Kit, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Actual Resource: CMDB Kit",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, CMDB Kit, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Resource: CMDB Kit",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Tableau, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Actual Resource: Tableau",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Tableau, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Actual Resource: Tableau",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Tableau, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Resource: Tableau",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Docker Desktop, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Actual Resource: Docker Desktop",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Docker Desktop, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Actual Resource: Docker Desktop",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Docker Desktop, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Resource: Docker Desktop",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Windows Subsystem for Linux, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Actual Resource: Windows Subsystem for Linux",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Windows Subsystem for Linux, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Actual Resource: Windows Subsystem for Linux",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Windows Subsystem for Linux, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Resource: Windows Subsystem for Linux",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, iTop, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Actual Resource: iTop",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, iTop, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Actual Resource: iTop",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, iTop, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Actual Resource: iTop",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Azure DevOps Server, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Azure DevOps Server",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Azure DevOps Server, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Azure DevOps Server",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Azure DevOps Server, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Azure DevOps Server",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Record Store Database Server, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Record Store Database Server",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Record Store Database Server, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Record Store Database Server",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Record Store Database Server, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Record Store Database Server",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Build Agent Host, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Build Agent Host",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Build Agent Host, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Build Agent Host",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Build Agent Host, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Build Agent Host",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Unclassified Reporting Server, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Unclassified Reporting Server",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Unclassified Reporting Server, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Unclassified Reporting Server",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Unclassified Reporting Server, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Unclassified Reporting Server",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Evaluation Collection VM, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Evaluation Collection VM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Evaluation Collection VM, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Evaluation Collection VM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Evaluation Collection VM, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Evaluation Collection VM",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, iTop Reference VM, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "iTop Reference VM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, iTop Reference VM, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "iTop Reference VM",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, iTop Reference VM, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "iTop Reference VM",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Accountable Organization, CM Lead Workstation, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "CM Lead Workstation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Assigned User, CM Lead Workstation, Aiden Abernathy",
+    "responsibility": "Assigned User",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Lead Workstation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, CM Operational, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, CM Operational, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "CM Operational",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, CM Operational, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Operational",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, CM Unclassified Reporting, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Unclassified Reporting",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, CM Unclassified Reporting, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "CM Unclassified Reporting",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, CM Unclassified Reporting, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Unclassified Reporting",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, CM Laboratory, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Laboratory",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, CM Laboratory, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "CM Laboratory",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, CM Laboratory, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Laboratory",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Implementer, CM Operational, Azure DevOps Server quarterly patch, Aiden Abernathy",
+    "responsibility": "Implementer",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, Azure DevOps Server quarterly patch"
+  },
+  {
+    "Name": "Supervisor, CM Operational, Azure DevOps Server quarterly patch, Aiden Abernathy",
+    "responsibility": "Supervisor",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, Azure DevOps Server quarterly patch",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Supervisor, CM Operational, Azure DevOps Server quarterly patch, Configuration Management",
+    "responsibility": "Supervisor",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Operational, Azure DevOps Server quarterly patch",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Change Manager, CM Operational, Azure DevOps Server quarterly patch, Aiden Abernathy",
+    "responsibility": "Change Manager",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, Azure DevOps Server quarterly patch",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Change Manager, CM Operational, Azure DevOps Server quarterly patch, Configuration Management",
+    "responsibility": "Change Manager",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Operational, Azure DevOps Server quarterly patch",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Implementer, CM Operational, record store certificate renewal, Aiden Abernathy",
+    "responsibility": "Implementer",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, record store certificate renewal"
+  },
+  {
+    "Name": "Supervisor, CM Operational, record store certificate renewal, Aiden Abernathy",
+    "responsibility": "Supervisor",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, record store certificate renewal",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Supervisor, CM Operational, record store certificate renewal, Configuration Management",
+    "responsibility": "Supervisor",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Operational, record store certificate renewal",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Change Manager, CM Operational, record store certificate renewal, Aiden Abernathy",
+    "responsibility": "Change Manager",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, record store certificate renewal",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Change Manager, CM Operational, record store certificate renewal, Configuration Management",
+    "responsibility": "Change Manager",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Operational, record store certificate renewal",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Implementer, CM Laboratory, iTop reference installed, Aiden Abernathy",
+    "responsibility": "Implementer",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Laboratory, iTop reference installed"
+  },
+  {
+    "Name": "Supervisor, CM Laboratory, iTop reference installed, Aiden Abernathy",
+    "responsibility": "Supervisor",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Laboratory, iTop reference installed",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Supervisor, CM Laboratory, iTop reference installed, Configuration Management",
+    "responsibility": "Supervisor",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Laboratory, iTop reference installed",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Change Manager, CM Laboratory, iTop reference installed, Aiden Abernathy",
+    "responsibility": "Change Manager",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Laboratory, iTop reference installed",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Change Manager, CM Laboratory, iTop reference installed, Configuration Management",
+    "responsibility": "Change Manager",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Laboratory, iTop reference installed",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Implementer, CM Operational, collection restored after a disk filled, Aiden Abernathy",
+    "responsibility": "Implementer",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, collection restored after a disk filled"
+  },
+  {
+    "Name": "Supervisor, CM Operational, collection restored after a disk filled, Aiden Abernathy",
+    "responsibility": "Supervisor",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, collection restored after a disk filled",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Supervisor, CM Operational, collection restored after a disk filled, Configuration Management",
+    "responsibility": "Supervisor",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Operational, collection restored after a disk filled",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Change Manager, CM Operational, collection restored after a disk filled, Aiden Abernathy",
+    "responsibility": "Change Manager",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Operational, collection restored after a disk filled",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Change Manager, CM Operational, collection restored after a disk filled, Configuration Management",
+    "responsibility": "Change Manager",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Operational, collection restored after a disk filled",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Implementer, CM Laboratory, warehouse rebuild turned down, Aiden Abernathy",
+    "responsibility": "Implementer",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Laboratory, warehouse rebuild turned down"
+  },
+  {
+    "Name": "Supervisor, CM Laboratory, warehouse rebuild turned down, Aiden Abernathy",
+    "responsibility": "Supervisor",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Laboratory, warehouse rebuild turned down",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Supervisor, CM Laboratory, warehouse rebuild turned down, Configuration Management",
+    "responsibility": "Supervisor",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Laboratory, warehouse rebuild turned down",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Change Manager, CM Laboratory, warehouse rebuild turned down, Aiden Abernathy",
+    "responsibility": "Change Manager",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "CM Laboratory, warehouse rebuild turned down",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Change Manager, CM Laboratory, warehouse rebuild turned down, Configuration Management",
+    "responsibility": "Change Manager",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "CM Laboratory, warehouse rebuild turned down",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Azure DevOps Server Certificate, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Azure DevOps Server Certificate",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Unclassified Reporting Certificate, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Unclassified Reporting Certificate",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Planning Service, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Planning Service",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Target Data Service, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Target Data Service",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Enterprise Database Service, Software Development",
+    "responsibility": "Owner",
+    "assignedTo": "Software Development",
+    "scopeOf": "Enterprise Database Service",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Configuration Status Accounting Service, Configuration Management",
+    "responsibility": "Owner",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Configuration Status Accounting Service",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Distribution Service, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "Distribution Service",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Change Control, Configuration Management",
+    "responsibility": "Owner",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Change Control",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Baseline Establishment, Configuration Management",
+    "responsibility": "Owner",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Baseline Establishment",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Requirements Management, Systems Engineering",
+    "responsibility": "Owner",
+    "assignedTo": "Systems Engineering",
+    "scopeOf": "Requirements Management",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Verification And Validation, Test and Evaluation",
+    "responsibility": "Owner",
+    "assignedTo": "Test and Evaluation",
+    "scopeOf": "Verification And Validation",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Nonconformance Handling, Product Security",
+    "responsibility": "Owner",
+    "assignedTo": "Product Security",
+    "scopeOf": "Nonconformance Handling",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Release And Delivery, DevSecOps",
+    "responsibility": "Owner",
+    "assignedTo": "DevSecOps",
+    "scopeOf": "Release And Delivery",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Configuration management task order, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Configuration management task order",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Azure DevOps Server license and support, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Azure DevOps Server license and support",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, SQL Server license and support, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "SQL Server license and support",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Owner, Change and work item record, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Change and work item record",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Change and work item record, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Change and work item record",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Change and work item record, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Change and work item record",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Configuration record store, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Configuration record store",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Configuration record store, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Configuration record store",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Configuration record store, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Configuration record store",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Owner, Unclassified reporting, Aiden Abernathy",
+    "responsibility": "Owner",
+    "assignedTo": "Aiden Abernathy",
+    "scopeOf": "Unclassified reporting",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Unclassified reporting, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Unclassified reporting",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Support Team, Unclassified reporting, Configuration Management",
+    "responsibility": "Support Team",
+    "assignedTo": "Configuration Management",
+    "scopeOf": "Unclassified reporting",
+    "responsibleRoleKind": "Manager"
+  },
+  {
+    "Name": "Accountable Organization, SQL Server instance on the record store host, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "SQL Server instance on the record store host",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Azure DevOps Server web tier, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Azure DevOps Server web tier",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, iTop reference web server, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "iTop reference web server",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, DefaultCollection, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "DefaultCollection",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, iTop reference instance, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "iTop reference instance",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Hypervisor on the build agent host, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Hypervisor on the build agent host",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Docker Desktop on the build agent host, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Docker Desktop on the build agent host",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, TRK evidence container, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "TRK evidence container",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, Build agent container, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "Build agent container",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Accountable Organization, iTop reference container, Example Solutions",
+    "responsibility": "Accountable Organization",
+    "assignedTo": "Example Solutions",
+    "scopeOf": "iTop reference container",
+    "responsibleRoleKind": "ResponsibleOwner"
+  },
+  {
+    "Name": "Chief Engineer, PLN",
+    "assignedTo": "Camden Calloway",
+    "responsibility": "Chief Engineer",
+    "scopeNote": "PLN",
+    "startDate": "2026-07-21"
+  }
+]

@@ -1,0 +1,291 @@
+[
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/README.md",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/README.md",
+    "checksum": "777d1bb94776645e120e019f5571c6b72ec68f4d",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/build-change-front.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/build-change-front.js",
+    "checksum": "e9e7908b7f1990c7dd0b0dee42fa28868dd305c3",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/check-builds.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/check-builds.js",
+    "checksum": "101d32919854b80ac094581c88fa915dc86048a0",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/check-history.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/check-history.js",
+    "checksum": "aad5f7db8edfb43a1f0843a970d1e9b75ac80b47",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/check-release.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/check-release.js",
+    "checksum": "8939a15f1ee1d197ca92c2ae3bfb6c9573ba8d69",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/check-review.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/check-review.js",
+    "checksum": "ba9f5d4c57385d426175c74ca00d1b02fe96b59b",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/api-reader.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/api-reader.js",
+    "checksum": "4d50bdc231d3d34baa4ade995226c1d9245ba721",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/branch-loader.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/branch-loader.js",
+    "checksum": "67349eaabece069420fe50cfc57cc2adbc9eaf43",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/build-loader.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/build-loader.js",
+    "checksum": "1cef1d8591cc368abb16861eda22d7944f521aca",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/change-arrival.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/change-arrival.js",
+    "checksum": "69b83e5ba7994f8a39ef87f25624fb57e2e8233f",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/commit-loader.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/commit-loader.js",
+    "checksum": "2b60deadca63bfdb4d1b593235fa130bfd2c78be",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/cross-check.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/cross-check.js",
+    "checksum": "22cd7cb5503e769dc86b90b587b96c4ef56744b8",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/file-classification.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/file-classification.js",
+    "checksum": "e1d861ce786b8df25ac425e96edeadddb5d3fab5",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/finding-identity.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/finding-identity.js",
+    "checksum": "c014aaad92e8d6577fa4c880340d9d1216f4cab0",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/get-file-status.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/get-file-status.js",
+    "checksum": "2912996f66a961b3af9f40cfb69382e7bb24a4e7",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/history.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/history.js",
+    "checksum": "098227fd791f5f01c6a45a57ff7c49acfb68e8ea",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/message-parser.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/message-parser.js",
+    "checksum": "e2816e2afbe8121f43d944947662f381a80c11f5",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/process-writer.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/process-writer.js",
+    "checksum": "a92b325e5802f25e7939730512a735dfd7230b10",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/pull-request-loader.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/pull-request-loader.js",
+    "checksum": "08327d0095bfd188eb9bb88b6d15cb76add06f5a",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/pull-request-writer.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/pull-request-writer.js",
+    "checksum": "92158eca262f08ef57cfe3c1f27c4e1699f00ce3",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/queries.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/queries.js",
+    "checksum": "0317980ee16092e49199eb0836e7dad41d257c3d",
+    "component": "LUM CRD",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD, resolved to LUM CRD by the name rule."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/release-content.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/release-content.js",
+    "checksum": "c335de49dc1be324774e49bd94952b19173fa431",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/review-loader.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/review-loader.js",
+    "checksum": "55b7c383bf5acbf2d160a41499559aa941c89a74",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/review-switch.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/review-switch.js",
+    "checksum": "bb3fe1ebe253937c19d08e091dd089350846dd90",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/lib/work-item-loader.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/lib/work-item-loader.js",
+    "checksum": "754c232af830b28dfd46a4131d0ca21646e0ff33",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/load.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/load.js",
+    "checksum": "2711314881a2f6350e013565deed4a940882e084",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/mcp-server.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/mcp-server.js",
+    "checksum": "0575fbe42ba7fc28d6075dbfc7f568e031bb6824",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/report-change-arrivals.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/report-change-arrivals.js",
+    "checksum": "9aedff370dd3cd1180b110fba5ee73c52a823b59",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/report-changes-installed.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/report-changes-installed.js",
+    "checksum": "0e02244c0c852a80bc4936e2b61b4cad0091fa14",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/report-cross-check.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/report-cross-check.js",
+    "checksum": "9c8fe81f9f4c539b8011a4f01ffba53420c5e0ba",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/report-get-file-status.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/report-get-file-status.js",
+    "checksum": "f90ef1c2d57e7c8a9f66ceef7409b89ebd6635f0",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline adapters/ado-git/review-pull-request.js",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "sourcePath": "adapters/ado-git/review-pull-request.js",
+    "checksum": "07b63b339bced2fa2f91547dc690d1c66a79c189",
+    "build": "HEAD",
+    "readDate": "2026-09-18",
+    "description": "Read from HEAD. The file to component map resolves this path to no component, which the run listed."
+  }
+]

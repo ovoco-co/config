@@ -1,0 +1,582 @@
+[
+  {
+    "Name": "CI-00001",
+    "description": "Issued to Workflow Control.",
+    "of": "Workflow Control",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00001"
+  },
+  {
+    "Name": "CI-00002",
+    "description": "Issued to Data Management.",
+    "of": "Data Management",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00002"
+  },
+  {
+    "Name": "CI-00003",
+    "description": "Issued to Common Runtime.",
+    "of": "Common Runtime",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00003"
+  },
+  {
+    "Name": "CI-00004",
+    "description": "Issued to Route Builder.",
+    "of": "Route Builder",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00004"
+  },
+  {
+    "Name": "CI-00005",
+    "description": "Issued to LUM Web Services.",
+    "of": "LUM Web Services",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00005"
+  },
+  {
+    "Name": "CI-00006",
+    "description": "Issued to LUM Database.",
+    "of": "LUM Database",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00006"
+  },
+  {
+    "Name": "CI-00007",
+    "description": "Issued to TRK Core.",
+    "of": "TRK Core",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00007"
+  },
+  {
+    "Name": "CI-00008",
+    "description": "Issued to TRK Adaption Plugins.",
+    "of": "TRK Adaption Plugins",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00008"
+  },
+  {
+    "Name": "CI-00009",
+    "description": "Issued to TRK Generic Plugins.",
+    "of": "TRK Generic Plugins",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00009"
+  },
+  {
+    "Name": "CI-00010",
+    "description": "Issued to TRK Report Engine.",
+    "of": "TRK Report Engine",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00010"
+  },
+  {
+    "Name": "CI-00011",
+    "description": "Issued to TRK Extension.",
+    "of": "TRK Extension",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00011"
+  },
+  {
+    "Name": "CI-00012",
+    "description": "Issued to TRK Container.",
+    "of": "TRK Container",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00012"
+  },
+  {
+    "Name": "CI-00013",
+    "description": "Issued to TRK Unique ID Service.",
+    "of": "TRK Unique ID Service",
+    "issuedDate": "2026-08-19",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00013"
+  },
+  {
+    "Name": "CI-00014",
+    "description": "Issued to PLN Installation, the component the delivered file trace states as PLN.Install.",
+    "of": "PLN Installation",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00014"
+  },
+  {
+    "Name": "CI-00015",
+    "description": "Issued to LUM Common Support, the component the delivered file trace states as LUM.Common.",
+    "of": "LUM Common Support",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00015"
+  },
+  {
+    "Name": "CI-00016",
+    "description": "Issued to LUM ORB, the component the delivered file trace states as LUM.ORB.",
+    "of": "LUM ORB",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00016"
+  },
+  {
+    "Name": "CI-00017",
+    "description": "Issued to LUM ORB Distributable, the component the delivered file trace states as LUM.NOB_Distributable.",
+    "of": "LUM ORB Distributable",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00017"
+  },
+  {
+    "Name": "CI-00018",
+    "description": "Issued to LUM DTED, the component the delivered file trace states as LUM.DTED.",
+    "of": "LUM DTED",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00018"
+  },
+  {
+    "Name": "CI-00019",
+    "description": "Issued to LUM RPF, the component the delivered file trace states as LUM.RPF.",
+    "of": "LUM RPF",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00019"
+  },
+  {
+    "Name": "CI-00020",
+    "description": "Issued to LUM VO, the component the delivered file trace states as LUM.VO.",
+    "of": "LUM VO",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00020"
+  },
+  {
+    "Name": "CI-00021",
+    "description": "Issued to LUM EQP, the component the delivered file trace states as LUM.EQP.",
+    "of": "LUM EQP",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00021"
+  },
+  {
+    "Name": "CI-00022",
+    "description": "Issued to LUM Country, the component the delivered file trace states as LUM.Country.",
+    "of": "LUM Country",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00022"
+  },
+  {
+    "Name": "CI-00023",
+    "description": "Issued to LUM CRD, the component the delivered file trace states as LUM.CRD.",
+    "of": "LUM CRD",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00023"
+  },
+  {
+    "Name": "CI-00024",
+    "description": "Issued to LUM MPM, the component the delivered file trace states as LUM.MPM.",
+    "of": "LUM MPM",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00024"
+  },
+  {
+    "Name": "CI-00025",
+    "description": "Issued to LUM Defense, the component the delivered file trace states as LUM.Defense.",
+    "of": "LUM Defense",
+    "issuedDate": "2026-09-12",
+    "reissuable": false,
+    "aliasKind": "CI Number",
+    "recordName": "CI-00025"
+  },
+  {
+    "Name": "PLN-1001",
+    "description": "Part number for Workflow Control.",
+    "nomenclature": "Workflow Control",
+    "of": "Workflow Control",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "Workflow Control PN"
+  },
+  {
+    "Name": "PLN-1002",
+    "description": "Part number for Data Management.",
+    "nomenclature": "Data Management",
+    "of": "Data Management",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "Data Management PN"
+  },
+  {
+    "Name": "PLN-1003",
+    "description": "Part number for Common Runtime.",
+    "nomenclature": "Common Runtime",
+    "of": "Common Runtime",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "Common Runtime PN"
+  },
+  {
+    "Name": "PLN-1004",
+    "description": "Part number for Route Builder.",
+    "nomenclature": "Route Builder",
+    "of": "Route Builder",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "Route Builder PN"
+  },
+  {
+    "Name": "PLN-1005",
+    "description": "Part number for LUM Web Services.",
+    "nomenclature": "LUM Web Services",
+    "of": "LUM Web Services",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "LUM Web Services PN"
+  },
+  {
+    "Name": "PLN-1006",
+    "description": "Part number for LUM Database.",
+    "nomenclature": "LUM Database",
+    "of": "LUM Database",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "LUM Database PN"
+  },
+  {
+    "Name": "PLN-1007",
+    "description": "Part number for TRK Core.",
+    "nomenclature": "TRK Core",
+    "of": "TRK Core",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "TRK Core PN"
+  },
+  {
+    "Name": "PLN-1008",
+    "description": "Part number for TRK Adaption Plugins.",
+    "nomenclature": "TRK Adaption Plugins",
+    "of": "TRK Adaption Plugins",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "TRK Adaption Plugins PN"
+  },
+  {
+    "Name": "PLN-1009",
+    "description": "Part number for TRK Generic Plugins.",
+    "nomenclature": "TRK Generic Plugins",
+    "of": "TRK Generic Plugins",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "TRK Generic Plugins PN"
+  },
+  {
+    "Name": "PLN-1010",
+    "description": "Part number for TRK Report Engine.",
+    "nomenclature": "TRK Report Engine",
+    "of": "TRK Report Engine",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "TRK Report Engine PN"
+  },
+  {
+    "Name": "PLN-1011",
+    "description": "Part number for TRK Extension.",
+    "nomenclature": "TRK Extension",
+    "of": "TRK Extension",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "TRK Extension PN"
+  },
+  {
+    "Name": "PLN-1012",
+    "description": "Part number for TRK Container.",
+    "nomenclature": "TRK Container",
+    "of": "TRK Container",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "TRK Container PN"
+  },
+  {
+    "Name": "PLN-1013",
+    "description": "Part number for TRK Unique ID Service.",
+    "nomenclature": "TRK Unique ID Service",
+    "of": "TRK Unique ID Service",
+    "interchangeable": "Interchangeable",
+    "rollReason": "Original assignment.",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number",
+    "recordName": "TRK Unique ID Service PN"
+  },
+  {
+    "Name": "SBN Workflow Control",
+    "description": "Serialization base for Workflow Control. For a CI the base is the CI number.",
+    "base": "CI-00001",
+    "serializationType": "Sequence",
+    "of": "Workflow Control",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN Data Management",
+    "description": "Serialization base for Data Management. For a CI the base is the CI number.",
+    "base": "CI-00002",
+    "serializationType": "Sequence",
+    "of": "Data Management",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN Common Runtime",
+    "description": "Serialization base for Common Runtime. For a CI the base is the CI number.",
+    "base": "CI-00003",
+    "serializationType": "Sequence",
+    "of": "Common Runtime",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN Route Builder",
+    "description": "Serialization base for Route Builder. For a CI the base is the CI number.",
+    "base": "CI-00004",
+    "serializationType": "Sequence",
+    "of": "Route Builder",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN LUM Web Services",
+    "description": "Serialization base for LUM Web Services. For a CI the base is the CI number.",
+    "base": "CI-00005",
+    "serializationType": "Sequence",
+    "of": "LUM Web Services",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN LUM Database",
+    "description": "Serialization base for LUM Database. For a CI the base is the CI number.",
+    "base": "CI-00006",
+    "serializationType": "Sequence",
+    "of": "LUM Database",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN TRK Core",
+    "description": "Serialization base for TRK Core. For a CI the base is the CI number.",
+    "base": "CI-00007",
+    "serializationType": "Sequence",
+    "of": "TRK Core",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN TRK Adaption Plugins",
+    "description": "Serialization base for TRK Adaption Plugins. For a CI the base is the CI number.",
+    "base": "CI-00008",
+    "serializationType": "Sequence",
+    "of": "TRK Adaption Plugins",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN TRK Generic Plugins",
+    "description": "Serialization base for TRK Generic Plugins. For a CI the base is the CI number.",
+    "base": "CI-00009",
+    "serializationType": "Sequence",
+    "of": "TRK Generic Plugins",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN TRK Report Engine",
+    "description": "Serialization base for TRK Report Engine. For a CI the base is the CI number.",
+    "base": "CI-00010",
+    "serializationType": "Sequence",
+    "of": "TRK Report Engine",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN TRK Extension",
+    "description": "Serialization base for TRK Extension. For a CI the base is the CI number.",
+    "base": "CI-00011",
+    "serializationType": "Sequence",
+    "of": "TRK Extension",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN TRK Container",
+    "description": "Serialization base for TRK Container. For a CI the base is the CI number.",
+    "base": "CI-00012",
+    "serializationType": "Sequence",
+    "of": "TRK Container",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SBN TRK Unique ID Service",
+    "description": "Serialization base for TRK Unique ID Service. For a CI the base is the CI number.",
+    "base": "CI-00013",
+    "serializationType": "Sequence",
+    "of": "TRK Unique ID Service",
+    "aliasKind": "Serialization Base"
+  },
+  {
+    "Name": "SN-00001",
+    "description": "Serial number for Workflow Control 6.0.0 build 1305.",
+    "base": "SBN Workflow Control",
+    "of": "Workflow Control 6.0.0 build 1305",
+    "issuedDate": "2026-07-30",
+    "aliasKind": "Serial Number",
+    "recordName": "SN-00001"
+  },
+  {
+    "Name": "SN-00002",
+    "description": "Serial number for Data Management 6.0.0 build 1305.",
+    "base": "SBN Data Management",
+    "of": "Data Management 6.0.0 build 1305",
+    "issuedDate": "2026-07-30",
+    "aliasKind": "Serial Number",
+    "recordName": "SN-00002"
+  },
+  {
+    "Name": "SN-00003",
+    "description": "Serial number for Common Runtime 6.0.0 build 1305.",
+    "base": "SBN Common Runtime",
+    "of": "Common Runtime 6.0.0 build 1305",
+    "issuedDate": "2026-07-30",
+    "aliasKind": "Serial Number",
+    "recordName": "SN-00003"
+  },
+  {
+    "Name": "SN-00004",
+    "description": "Serial number for Route Builder 6.0.0 build 1305.",
+    "base": "SBN Route Builder",
+    "of": "Route Builder 6.0.0 build 1305",
+    "issuedDate": "2026-07-30",
+    "aliasKind": "Serial Number",
+    "recordName": "SN-00004"
+  },
+  {
+    "Name": "SN-00005",
+    "description": "Serial number for Workflow Control 5.0.5 build 1201.",
+    "base": "SBN Workflow Control",
+    "of": "Workflow Control 5.0.5 build 1201",
+    "issuedDate": "2026-02-11",
+    "aliasKind": "Serial Number",
+    "recordName": "SN-00005"
+  },
+  {
+    "Name": "SN-00006",
+    "description": "Serial number for LUM Web Services 5.0.5 build 1204.",
+    "base": "SBN LUM Web Services",
+    "of": "LUM Web Services 5.0.5 build 1204",
+    "issuedDate": "2026-02-11",
+    "aliasKind": "Serial Number",
+    "recordName": "SN-00006"
+  },
+  {
+    "Name": "LOT-2026-001",
+    "description": "Media produced for the PLN 6.0.0 delivery.",
+    "quantity": 12,
+    "producedUnder": "Media duplication run, August 2026",
+    "of": "Workflow Control",
+    "aliasKind": "Lot Number",
+    "recordName": "LOT-2026-001"
+  },
+  {
+    "Name": "UID-PLN-00001",
+    "description": "Marked on the delivery media set.",
+    "standard": "MIL-STD-130",
+    "base": "SN-00001",
+    "issuedDate": "2026-08-19",
+    "aliasKind": "UID",
+    "recordName": "UID-PLN-00001"
+  },
+  {
+    "Name": "BL-00001",
+    "description": "The PLN 5.0.5 product baseline. Issued 13 September 2026. The number is the key both sides recognize; the side that issues it is the side the thing was first recorded on. Issued for: Baseline.",
+    "issuedOnSide": "High",
+    "recordName": "PLN 5.0.5 Product Baseline",
+    "issuedDate": "2026-02-20",
+    "reissuable": false,
+    "aliasKind": "Crossing Number"
+  },
+  {
+    "Name": "BL-00002",
+    "description": "The PLN 6.0.0 allocated baseline. Issued 13 September 2026. The number is the key both sides recognize; the side that issues it is the side the thing was first recorded on. Issued for: Baseline.",
+    "issuedOnSide": "High",
+    "recordName": "PLN 6.0.0 Allocated Baseline",
+    "issuedDate": "2026-05-12",
+    "reissuable": false,
+    "aliasKind": "Crossing Number"
+  },
+  {
+    "Name": "BL-00003",
+    "description": "The PLN 6.0.0 product baseline. Issued 13 September 2026. The number is the key both sides recognize; the side that issues it is the side the thing was first recorded on. Issued for: Baseline.",
+    "issuedOnSide": "High",
+    "recordName": "PLN 6.0.0 Product Baseline",
+    "issuedDate": "2026-07-30",
+    "reissuable": false,
+    "aliasKind": "Crossing Number"
+  },
+  {
+    "Name": "CR-00001",
+    "description": "The change record behind the 6.0.0.05 documents. Issued 13 September 2026. The number is the key both sides recognize; the side that issues it is the side the thing was first recorded on. Issued for: Change record.",
+    "issuedOnSide": "High",
+    "recordName": "DBCR-0901",
+    "issuedDate": "2026-08-11",
+    "reissuable": false,
+    "aliasKind": "Crossing Number"
+  }
+]

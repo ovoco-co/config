@@ -11,7 +11,6 @@ Type each value in place of its placeholder, without the angle brackets.
 | `<name>` | Your name, as Git writes it on your commits |
 | `<email-address>` | Your email address, as Git writes it on your commits |
 | `<cm-kit-address>` | The address of cm-kit's repository: the address of the page you read this manual from, up to the repository's name, such as the address before `/blob/` or `/tree/`. On Bravo, the folder of the copy the transfer brought |
-| `<cmdb-kit-address>` | The address of CMDB-kit's repository, beside cm-kit's under the same owner, with `cmdb-kit` in place of `cm-kit`. On Bravo, the folder of the copy the transfer brought |
 | `<additions-address>` | The address of the repository of the additions to ATC, beside cm-kit's under the same owner, with `atcv1` in place of `cm-kit`. On Bravo, the folder of the copy the transfer brought |
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build. The README of your additions names it under ATC |
 | `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` |
@@ -38,16 +37,13 @@ The manuals take these folders as the default. A folder placeholder that no line
 
 | Folder | Contents | Placeholder |
 | --- | --- | --- |
-| `C:\cm\kits\cm-kit` | cm-kit's clone, with its manual in `docs` | `<kit-repository>` |
-| `C:\cm\kits\cmdb-kit` | CMDB-kit's clone, where you build its wheel | `<cmdb-kit-folder>` |
+| `C:\cm\kits\cm-kit` | cm-kit's clone, with its manual in `docs` and the CMDB module in `cmdb` | `<kit-repository>` |
 | `C:\cm\kits\atcv1` | The clone of the additions to ATC | `<additions-clone>` |
 | `C:\cm\kits\atc` | ATC's source, where you build ATC | `<atc-source>` |
-| `C:\cm\kits\cm-wheels` | cm-kit's wheel and the wheels it needs | `<wheel-folder>` |
+| `C:\cm\kits\cm-wheels` | cm-kit's wheel, the CMDB module's, and the wheels they need | `<wheel-folder>` |
 | `C:\cm\kits\atc-wheels` | ATC's wheels and the additions' wheel | `<atc-wheel-folder>` |
-| `C:\cm\kits\cmdb-wheels` | CMDB-kit's wheel and the wheels of the packages it installs with | `<cmdb-wheel-folder>` |
-| `C:\cm\env\kit-env` | The Python environment cm-kit runs in | `<kit-env>` |
+| `C:\cm\env\kit-env` | The Python environment cm-kit and the CMDB module run in | `<kit-env>` |
 | `C:\cm\env\atc-env` | The Python environment ATC runs in | `<atc-env>` |
-| `C:\cm\env\cmdb-env` | The Python environment CMDB-kit runs in | `<cmdb-env>` |
 | `C:\cm\projects` | Each repository's clone and the two workspaces | `<projects-folder>` |
 | `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
 | `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
@@ -219,13 +215,12 @@ PowerShell lists the folders. Bash shows no line.
 
 Do this on Alpha.
 
-Clone cm-kit, CMDB-kit, and the additions to ATC into the folders of the layout. Where you keep the clones in other folders, give each a line in cm-kit's `manual` section, so each later page names the folder you cloned into. See [Filled Manuals](Filled-Manuals.md). Where a kit is cloned already, skip its line. Bravo has no clone of the kits, since it installs them from wheel folders.
+Clone cm-kit, which has the CMDB module in its `cmdb` folder, and the additions to ATC into the folders of the layout. Where you keep the clones in other folders, give each a line in cm-kit's `manual` section, so each later page names the folder you cloned into. See [Filled Manuals](Filled-Manuals.md). Where a kit is cloned already, skip its line. Bravo has no clone of the kits, since it installs them from wheel folders.
 
 PowerShell:
 
 ```powershell
 git clone <cm-kit-address> <kit-repository>
-git clone <cmdb-kit-address> <cmdb-kit-folder>
 git clone <additions-address> <additions-clone>
 ```
 
@@ -233,7 +228,6 @@ Git Bash:
 
 ```bash
 git clone <cm-kit-address> <kit-repository>
-git clone <cmdb-kit-address> <cmdb-kit-folder>
 git clone <additions-address> <additions-clone>
 ```
 
@@ -341,7 +335,7 @@ source <kit-env>/Scripts/activate
 
 The PowerShell command shows no line, and `<kit-env>\Scripts\Activate.ps1` then runs in that window. In Git Bash the prompt gains the environment's name in brackets.
 
-The other way needs no script. Run a kit by its full path, such as `<kit-env>\Scripts\cm` in place of `cm`, or `<cmdb-env>\Scripts\cmdb` in place of `cmdb`. That file is a program, and the policy governs scripts alone. `<kit-env>\Scripts\cm --version` shows the kit's version in a window whose policy is `Restricted`.
+The other way needs no script. Run a kit by its full path, such as `<kit-env>\Scripts\cm` in place of `cm`. That file is a program, and the policy governs scripts alone. `<kit-env>\Scripts\cm --version` shows the kit's version in a window whose policy is `Restricted`.
 
 ## Examples
 

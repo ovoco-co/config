@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Document",
+    "description": "A controlled document revision"
+  },
+  {
+    "Name": "Product Media",
+    "description": "Delivered software media"
+  },
+  {
+    "Name": "Product Suite",
+    "description": "A bundle of media delivered together"
+  },
+  {
+    "Name": "Documentation Suite",
+    "description": "A bundle of documents delivered together"
+  },
+  {
+    "Name": "Source Package",
+    "description": "Delivered source"
+  },
+  {
+    "Name": "Test Package",
+    "description": "Delivered test material and results"
+  }
+]

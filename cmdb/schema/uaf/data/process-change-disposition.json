@@ -1,0 +1,32 @@
+[
+  {
+    "Name": "Approve",
+    "description": "The board accepted the change.",
+    "ended": true
+  },
+  {
+    "Name": "Disapprove",
+    "description": "The board declined the change.",
+    "ended": true
+  },
+  {
+    "Name": "Pending",
+    "description": "The board has the change and has not decided.",
+    "ended": false
+  },
+  {
+    "Name": "Tabled",
+    "description": "The board set the change aside, usually until a stated event.",
+    "ended": false
+  },
+  {
+    "Name": "Superseded",
+    "description": "A later process change request replaced this one, which names it.",
+    "ended": true
+  },
+  {
+    "Name": "Overtaken By Events",
+    "description": "The change happened another way or stopped mattering before the board decided.",
+    "ended": true
+  }
+]

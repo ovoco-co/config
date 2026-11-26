@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "Planning/Planning",
+    "description": "Placeholder, read rather than invented. The repository the warehouse holds under this name on the test collection.",
+    "url": "http://<ado-server>/DefaultCollection/Planning/_git/Planning",
+    "classification": "Unclassified",
+    "createdDate": "2026-08-01"
+  },
+  {
+    "Name": "CMDB/CMDB",
+    "description": "Placeholder, read rather than invented. The repository the warehouse holds under this name, which pipeline 13 builds as TRK-Evidence-Classic.",
+    "url": "http://<ado-server>/DefaultCollection/CMDB/_git/CMDB",
+    "classification": "Unclassified",
+    "createdDate": "2026-08-01"
+  },
+  {
+    "Name": "TRK-Sandbox/planning",
+    "description": "Placeholder, read rather than invented. The repository pipelines 7 and 8 build.",
+    "url": "http://<ado-server>/DefaultCollection/TRK-Sandbox/_git/planning",
+    "classification": "Unclassified",
+    "createdDate": "2026-08-01"
+  },
+  {
+    "Name": "Shared-Services/Shared-Services",
+    "description": "Where the configuration of the services the team runs is kept: the pipeline files, the process definitions, and the scripts that build them. The arrival check needs a repository and a controlled branch to judge a commit against, and a change to a shared service arrives as a commit here.",
+    "url": "http://<ado-server>/DefaultCollection/Shared-Services/_git/Shared-Services",
+    "classification": "Unclassified",
+    "createdDate": "2026-09-18"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Draft",
+    "description": "Being assembled, contents still moving"
+  },
+  {
+    "Name": "Proposed",
+    "description": "Submitted to a board, contents frozen pending the decision"
+  },
+  {
+    "Name": "Approved",
+    "description": "Board approved, contents immutable"
+  },
+  {
+    "Name": "Superseded",
+    "description": "Replaced by a later baseline, and still readable"
+  },
+  {
+    "Name": "Archived",
+    "description": "Retired from use, retained for the record"
+  }
+]

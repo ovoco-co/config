@@ -1,0 +1,80 @@
+[
+  {
+    "Name": "PLN 5.0.5 Product Baseline",
+    "description": "As-built set accepted for the 5.0.5 release",
+    "baselineType": "Product",
+    "product": "PLN",
+    "version": "PLN 5.0.5",
+    "status": "Approved",
+    "approvedBy": "Bryce Copeland",
+    "approvalDate": "2026-02-20",
+    "establishedDate": "2026-02-20",
+    "components": [
+      "Workflow Control",
+      "Data Management",
+      "Common Runtime",
+      "Route Builder"
+    ],
+    "componentInstances": [
+      "Workflow Control 5.0.5 build 1201"
+    ],
+    "documents": [
+      "EXD0000030P",
+      "EXD0000041C",
+      "EXD0000063B"
+    ],
+    "milestone": "None",
+    "boardDecision": "SYS-CCB 2026-02-20 PLN 5.0.5 Product Baseline",
+    "crossingNumber": "BL-00001"
+  },
+  {
+    "Name": "PLN 6.0.0 Allocated Baseline",
+    "description": "Requirements allocated to the four CSCIs for the modernization",
+    "baselineType": "Allocated",
+    "product": "PLN",
+    "version": "PLN 6.0.0",
+    "status": "Approved",
+    "approvedBy": "Greer Galloway",
+    "approvalDate": "2026-05-12",
+    "establishedDate": "2026-05-12",
+    "components": [
+      "Workflow Control",
+      "Data Management",
+      "Common Runtime",
+      "Route Builder"
+    ],
+    "documents": [
+      "EXD0000055A"
+    ],
+    "milestone": "PDR",
+    "boardDecision": "SYS-CCB 2026-05-12 PLN 6.0.0 Allocated Baseline",
+    "crossingNumber": "BL-00002"
+  },
+  {
+    "Name": "PLN 6.0.0 Product Baseline",
+    "description": "As-built set under formal qualification test",
+    "baselineType": "Product",
+    "product": "PLN",
+    "version": "PLN 6.0.0",
+    "status": "Proposed",
+    "establishedDate": "2026-07-30",
+    "components": [
+      "Workflow Control",
+      "Data Management",
+      "Common Runtime",
+      "Route Builder"
+    ],
+    "componentInstances": [
+      "Workflow Control 6.0.0 build 1305",
+      "Data Management 6.0.0 build 1305",
+      "Common Runtime 6.0.0 build 1305",
+      "Route Builder 6.0.0 build 1305"
+    ],
+    "documents": [
+      "EXD0000030Q"
+    ],
+    "milestone": "TRR",
+    "supersedes": "PLN 5.0.5 Product Baseline",
+    "crossingNumber": "BL-00003"
+  }
+]

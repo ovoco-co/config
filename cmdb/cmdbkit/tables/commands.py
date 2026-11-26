@@ -1,0 +1,100 @@
+"""The `cmdb tables` commands: plan, script, check, and apply."""
+
+from collections.abc import Mapping
+from dataclasses import asdict
+
+from cmdbkit import database, model, settings
+from cmdbkit.report import FOUND, OK, show
+from cmdbkit.tables import compare, listing, plan, sql
+
+
+def planned(found: settings.Settings) -> plan.Plan:
+    """Return the table plan of the model the settings file names."""
+    return plan.plan(model.load(found.model_folder))
+
+
+def counted(found_plan: plan.Plan) -> str:
+    """Return the count of tables and link tables a plan states."""
+    types = [t for t in found_plan.tables if t.kind == "type"]
+    links = [t for t in found_plan.tables if t.kind == "link"]
+    return f"{len(types)} tables and {len(links)} link tables"
+
+
+def read_listing(found: settings.Settings, environ: Mapping[str, str]) -> listing.Listing:
+    """Return what the CM database has in its schema."""
+    with database.connect(found, found.database, environ) as connection:
+        return listing.read(connection, plan.SCHEMA)
+
+
+def show_plan(found: settings.Settings, as_json: bool) -> int:
+    """Print the tables the model needs, and the attributes that do not map."""
+    found_plan = planned(found)
+    name = found.database
+    result = {
+        "unmapped": found_plan.unmapped,
+        "tables": [{"database": name, **asdict(t)} for t in found_plan.tables],
+    }
+    lines = [f"{name}: {counted(found_plan)} in {plan.SCHEMA}", *found_plan.unmapped]
+    show(as_json, result, lines)
+    return OK if found_plan.ready else FOUND
+
+
+def write_script(
+    found: settings.Settings,
+    empty: bool,
+    environ: Mapping[str, str],
+    as_json: bool,
+) -> int:
+    """Write the script of what the CM database lacks under the output folder."""
+    held = listing.Listing() if empty else read_listing(found, environ)
+    statements = compare.lacking(planned(found), held)
+    folder = found.folder / "output" / "scripts"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{found.database}.sql"
+    path.write_text(sql.script(statements), encoding="utf-8", newline="\n")
+    show(
+        as_json,
+        {"database": found.database, "file": str(path), "statements": len(statements)},
+        [f"Wrote {path}: {len(statements)} statements"],
+    )
+    return OK
+
+
+def check(found: settings.Settings, environ: Mapping[str, str], as_json: bool) -> int:
+    """Report what the CM database lacks and where it states otherwise than the plan."""
+    held = read_listing(found, environ)
+    found_plan = planned(found)
+    statements = compare.lacking(found_plan, held)
+    differences = compare.differences(found_plan, held)
+    ready = not statements and not differences
+    name = found.database
+    lines = [f"{name}: ready" if ready else f"{name}:"]
+    lines += [f"  lacks: {s.splitlines()[0]}" for s in statements]
+    lines += [f"  {d}" for d in differences]
+    show(
+        as_json,
+        {"database": name, "ready": ready, "lacks": statements, "differences": differences},
+        lines,
+    )
+    return OK if ready else FOUND
+
+
+def apply(
+    found: settings.Settings,
+    dry_run: bool,
+    environ: Mapping[str, str],
+    as_json: bool,
+) -> int:
+    """Create what the CM database lacks, or with a dry run print the statements."""
+    found_plan = planned(found)
+    if not found_plan.ready:
+        raise settings.Refused("The model does not map to the plan; run cmdb tables plan")
+    name = found.database
+    with database.connect(found, name, environ) as connection:
+        statements = compare.lacking(found_plan, listing.read(connection, plan.SCHEMA))
+        if dry_run:
+            print(sql.script(statements))
+            return OK
+        ran = database.run(connection, statements)
+    show(as_json, {"database": name, "ran": ran}, [f"{name}: ran {ran} statements"])
+    return OK

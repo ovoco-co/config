@@ -1,0 +1,250 @@
+[
+  {
+    "Name": "Approved not started",
+    "description": "Each Feature or Bug its board approved and nobody has started, oldest approval first, with its ERB Date and who moved it into Approved, and every change moved into Approved with no ERB Date.",
+    "reportCode": "approved-not-started",
+    "readsFrom": "The Features and Bugs in dim_work_item and their moves into Approved in fact_work_item_transition",
+    "scopeStatement": "Every current change in Approved, or one release or one category.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Change request summary and status",
+    "description": "Every change record with its type, its board, where it stands, and when it was approved.",
+    "reportCode": "change-request-summary-and-status",
+    "readsFrom": "The Features and Bugs in dim_work_item, their states in fact_work_item_transition, and their releases in fact_release_content",
+    "scopeStatement": "One release, all change record types.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Changes to baselines",
+    "description": "What entered and left each baseline, and which decision authorized it.",
+    "reportCode": "changes-to-baselines",
+    "readsFrom": "dim_baseline and cmdb_baseline_content",
+    "scopeStatement": "One product, every baseline including superseded.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Configuration item revision history",
+    "description": "Every recorded instance of a configuration item, in build order.",
+    "reportCode": "configuration-item-revision-history",
+    "readsFrom": "dim_component_instance",
+    "scopeStatement": "One configuration item, every build.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Baseline status",
+    "description": "Each baseline with its state, its milestone, and the decision that approved it.",
+    "reportCode": "baseline-status",
+    "readsFrom": "dim_baseline",
+    "scopeStatement": "One product, every baseline.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Baseline audit results",
+    "description": "What each check found, including a check that found nothing.",
+    "reportCode": "baseline-audit-results",
+    "readsFrom": "cmdb_baseline_check",
+    "scopeStatement": "One baseline, every check run against it.",
+    "owner": "Test and Evaluation"
+  },
+  {
+    "Name": "Open discrepancies per release",
+    "description": "What was open against a release when it was authorized, with each disposition.",
+    "reportCode": "open-discrepancies-per-release",
+    "readsFrom": "fact_release_declared_defect",
+    "scopeStatement": "One release, as it declared its open problems at delivery.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Current build list",
+    "description": "What the board approved for the release. Not what happens to be built.",
+    "reportCode": "current-build-list",
+    "readsFrom": "cmdb_baseline_content through the release's baseline",
+    "scopeStatement": "One release, the approved set only.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Problem report status",
+    "description": "Every discrepancy report and anomaly with its state and its disposition.",
+    "reportCode": "problem-report-status",
+    "readsFrom": "The Features and Bugs in dim_work_item, their states in fact_work_item_transition, and their releases in fact_release_content",
+    "scopeStatement": "One product, discrepancy reports and anomalies.",
+    "owner": "Test and Evaluation"
+  },
+  {
+    "Name": "Requirements with no implementation",
+    "description": "Per release, the requirement versions no build of the release implemented, with the builds read, the untraced apart, and the parts list source of each build.",
+    "reportCode": "requirements-with-no-implementation",
+    "readsFrom": "fact_requirement_implementation and dim_requirement_version",
+    "scopeStatement": "One release, every build of it the warehouse holds.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Requirements with no test",
+    "description": "Per release, the requirement versions in the release baseline that no current test verifies and no verification evidence names, grouped by verification method, each declared test marked run, unrun, or failing. This is the functional configuration audit, and the STR carries it.",
+    "reportCode": "requirements-with-no-test",
+    "readsFrom": "cmdb_test, cmdb_verification_evidence, cmdb_requirement_version, cmdb_requirement, cmdb_requirement_version_baseline, cmdb_release, and fact_test_run",
+    "scopeStatement": "One release, the requirement versions its baseline states.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Requirements unassessed",
+    "description": "The requirement versions with no safety or security relevance judged, the requirements with no software level, level of rigor, or development assurance level, each count against its total, and a stated relevance with no rationale apart. The adjudication worklist.",
+    "reportCode": "requirements-unassessed",
+    "readsFrom": "dim_requirement_version and dim_requirement",
+    "scopeStatement": "Every current requirement and requirement version the warehouse holds.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Open findings by age",
+    "description": "Every audit action item not closed, oldest first, with its age, owner, due date, overdue days, and the audit that raised it; the accepted-not-fixed apart with the acceptor; each configuration audit with differences no action item owns; and each baseline check finding with no action item.",
+    "reportCode": "open-findings-by-age",
+    "readsFrom": "cmdb_audit_action_item, cmdb_configuration_audit, and cmdb_baseline_check",
+    "scopeStatement": "Every audit action item, configuration audit, and baseline check the record store holds, as of the report date.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Installed against expected",
+    "description": "Per deployment instance, the component instances expected and not reported installed, the ones reported and not expected, and the site that has not reported.",
+    "reportCode": "installed-against-expected",
+    "readsFrom": "cmdb_deployment_instance, cmdb_deployment_instance_expected_components_link, and cmdb_site_installed_state",
+    "scopeStatement": "Every deployment instance the record store holds, or one named with --instance.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Receipt check",
+    "description": "Each distribution's recipient against the marking of the version it delivers, and what each organization may receive of the marked versions.",
+    "reportCode": "receipt-check",
+    "readsFrom": "cmdb_receipt_restriction, cmdb_receipt_restriction_recipients_link, cmdb_distribution, cmdb_product_version_component, and cmdb_organization",
+    "scopeStatement": "Every distribution and every marking in force on the report date.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Problem screening",
+    "description": "The two screenings the project plan requires, per change record: whether a fielded Priority 1 problem is a non-conformance, and whether a problem shares a cause with at least two others and goes to the board.",
+    "reportCode": "problem-screening",
+    "readsFrom": "The DR Features and the Bugs in dim_work_item and their Duplicate links in fact_work_item_link in the warehouse, and the releases, component instances, and cmdb_site_installed_state in the record store",
+    "scopeStatement": "Every current change record, screened as of the report date.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Security posture",
+    "description": "The scans attached to a release and whether it reads as cleared, with the standing waivers and the condition each closes on.",
+    "reportCode": "security-posture",
+    "readsFrom": "cmdb_security_scan and cmdb_security_waiver",
+    "scopeStatement": "One release, every scan attached to it and every waiver in force.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Component retirement",
+    "description": "Each component that left the product, whether it is retired or superseded, whether it may still be selected, and what still references it.",
+    "reportCode": "component-retirement",
+    "readsFrom": "cmdb_product_component, cmdb_component_instance, and cmdb_baseline_content",
+    "scopeStatement": "Every component the record store holds.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Delivery verifiability",
+    "description": "Each library item and whether it arrived with a digest file to check it against. An item with none is not unverified: nobody had anything to check it against.",
+    "reportCode": "delivery-verifiability",
+    "readsFrom": "cmdb_library_item",
+    "scopeStatement": "Every library item the record store holds.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Requirement shape",
+    "description": "Each requirement against the paragraph that prescribes how it is verified, and each judgement against the reason given for it. A disagreement is reported with both answers and neither is corrected.",
+    "reportCode": "requirement-shape",
+    "readsFrom": "cmdb_requirement and cmdb_specification_paragraph_qualification_methods_link",
+    "scopeStatement": "Every requirement the record store holds.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Baseline check",
+    "description": "A proposed baseline before it is approved: requirement versions the build implements nowhere, component instances no change record authorizes, required documents absent, and shared services items included.",
+    "reportCode": "baseline-check",
+    "readsFrom": "cmdb_baseline_content and fact_requirement_implementation in the warehouse",
+    "scopeStatement": "One baseline, its members as the record store states them.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Transfer record",
+    "description": "Each transfer across a boundary, whether its record states the direction, the requester, the authorization, and both systems, and whether the check that ran proves the material arrived unchanged.",
+    "reportCode": "transfer-record",
+    "readsFrom": "cmdb_transfer and cmdb_transfer_verification",
+    "scopeStatement": "Every transfer the record store holds.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Findings posted onto the pull request",
+    "description": "Per pull request, the findings the checks produce, for the reviewer to read and decide.",
+    "reportCode": "review-pull-request",
+    "readsFrom": "The pull request, its newest iteration's changes, and its threads on Azure DevOps, and the checks' JSON",
+    "scopeStatement": "One pull request per run, in its build or from a shell.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Test plan trace",
+    "description": "Per release, every requirement as verified, failing, or unverified, with each test case, procedure, sub-case, and latest result, the test result counts by type, the tests the record store plans that ran in no build, and the tests that ran with no requirement apart. The Software Test Report carries it.",
+    "reportCode": "test-plan-trace",
+    "readsFrom": "fact_trace_link, fact_test_result, fact_evidence_run, fact_requirement_implementation, dim_requirement, fact_test_run, and the Test records of the record store",
+    "scopeStatement": "One release, every build of it the warehouse holds, with the latest result per test taken by build.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Requirements trace",
+    "description": "Per release, every change number with its work items, the requirements they name, the design elements TRK links each requirement to, and the implementing commits. A change number no commit names is unassigned, and a hop with no rows for the release is stated as having none.",
+    "reportCode": "requirements-trace",
+    "readsFrom": "fact_release_content, dim_release, fact_commit, dim_work_item, and fact_trace_link",
+    "scopeStatement": "One release, as its release content states it.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Database design changes",
+    "description": "Per database and two design versions, every table, column, key, function, and stored procedure the later design export states against the earlier, as added, removed, or retyped, each with the database change request that asked for it or stated as unrequested; the structural requests the later design does not show; and the data changes and enumerations apart, which a design export cannot show. The configuration audit of a database, the way a build's parts are audited against its baseline.",
+    "reportCode": "database-design-changes",
+    "readsFrom": "fact_database_design_object and fact_database_change",
+    "scopeStatement": "One database at two design versions, as the delivered design exports state them, and the requests for the releases between.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Changes installed",
+    "description": "Per release, the content of section 3.0 Changes Installed of the Software Version Description: the pull requests merged between its tag and the previous formal release tag.",
+    "reportCode": "changes-installed",
+    "readsFrom": "fact_release_content, dim_release, dim_pull_request, and fact_commit",
+    "scopeStatement": "One release, as its release content states it.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Database design",
+    "description": "Per database and design version, the tables with their descriptions, the columns with type and description, and the keys, each in the delivered export's order, then the functions and stored procedures, in the export's own layout. A database whose design is loaded under no version says so. Three of the four delivered exports match it on every line, and DDD_8.0.0.txt differs only at the descriptions it wraps.",
+    "reportCode": "database-design",
+    "readsFrom": "fact_database_design_object",
+    "scopeStatement": "One database at one design version, as its delivered design export states it.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Peer reviews",
+    "description": "Each completed pull request with its reviewers and their votes, counting those completed with no approval and those their author approved.",
+    "reportCode": "peer-reviews",
+    "readsFrom": "dim_pull_request, dim_branch, and fact_pull_request_review",
+    "scopeStatement": "One release or one period, or every completed pull request.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Lines of code",
+    "description": "The lines added and removed, and the files changed, by language, over the files trackedFiles classes as source.",
+    "reportCode": "lines-of-code",
+    "readsFrom": "fact_file_change and fact_commit, with fact_release_content for a release",
+    "scopeStatement": "One release or one period, or every loaded commit.",
+    "owner": "Configuration Management"
+  },
+  {
+    "Name": "Defect Pareto",
+    "description": "The DR Features and the Bugs by Cause, largest first, with each share and the running share.",
+    "reportCode": "defect-pareto",
+    "readsFrom": "The DR Features and the Bugs in dim_work_item, with their states in fact_work_item_transition",
+    "scopeStatement": "The problems found in one release, or every problem.",
+    "owner": "Configuration Management"
+  }
+]

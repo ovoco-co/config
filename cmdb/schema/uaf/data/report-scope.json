@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Release",
+    "description": "The report is about one release, and the row names it."
+  },
+  {
+    "Name": "Product version",
+    "description": "The report is about one product version, and the row names it."
+  },
+  {
+    "Name": "Whole team",
+    "description": "The report is about the team rather than any one release, so the row names neither a release nor a product version, and that is the answer rather than an omission."
+  },
+  {
+    "Name": "Period",
+    "description": "The report covers a period rather than a release, such as a month of findings. The period is in the report's own scope statement."
+  }
+]

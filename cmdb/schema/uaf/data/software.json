@@ -1,0 +1,328 @@
+[
+  {
+    "Name": "Workflow Control",
+    "description": "Orchestrates the planning workflow. Its build output name is a placeholder, so the parts list flow can be built and tested, until the build machine shows the real name. Its parent is the product PLN, reached through Product Version.components; the CSCI is PLN and no component record stands for it. Its technology reads VB.NET for PLN 6.x. In production since 2025-10-01.",
+    "componentIdentifier": "PLN.PC",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "pln/process-control",
+    "technology": "VB.NET",
+    "buildOutputName": "PLN_PC.exe",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "Data Management",
+    "description": "Manages planning databases and their integrity. Its build output name is a placeholder, so the parts list flow can be built and tested, until the build machine shows the real name. Its parent is the product PLN, reached through Product Version.components; the CSCI is PLN and no component record stands for it. Its technology reads VB.NET for PLN 6.x. In production since 2025-10-01.",
+    "componentIdentifier": "PLN.DM",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "pln/data-management",
+    "technology": "VB.NET, Oracle",
+    "buildOutputName": "PLN_DM.dll",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "Common Runtime",
+    "description": "Shared services and runtime the other CSCIs build on. Its build output name is a placeholder, so the parts list flow can be built and tested, until the build machine shows the real name. Its parent is the product PLN, reached through Product Version.components; the CSCI is PLN and no component record stands for it. Its technology reads VB.NET for PLN 6.x. In production since 2025-10-01.",
+    "componentIdentifier": "PLN.SAE",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "pln/sae",
+    "technology": "VB.NET",
+    "buildOutputName": "PLN_SAE.dll",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "Route Builder",
+    "description": "Generates and validates mission routes. Its build output name is a placeholder, so the parts list flow can be built and tested, until the build machine shows the real name. Its parent is the product PLN, reached through Product Version.components; the CSCI is PLN and no component record stands for it. Its technology reads VB.NET for PLN 6.x. In production since 2025-10-01.",
+    "componentIdentifier": "PLN.MRP",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "pln/mission-route-planning",
+    "technology": "VB.NET",
+    "buildOutputName": "PLN_MRP.dll",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM Web Services",
+    "description": "The service interface other components consume. Its build output name is a placeholder, so the parts list flow can be built and tested, until the build machine shows the real name. In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "Web Service",
+    "repository": "lum/web-services",
+    "technology": "Java, REST",
+    "buildOutputName": "lum-web-services.war",
+    "assessedWith": [
+      "LUM Database"
+    ],
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM Database",
+    "description": "The consolidated enterprise data store. Its build output name is a placeholder, so the parts list flow can be built and tested, until the build machine shows the real name. In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "Database",
+    "repository": "lum/schema",
+    "technology": "Oracle",
+    "buildOutputName": "ted_schema.sql",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "TRK Core",
+    "description": "The artifact model, validation, and the command line. A CSC of TRK: the configuration item is the TRK release as delivered, reached through Product Version.components, by the same rule as PLN. In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "trk/trk",
+    "technology": "Python",
+    "assessedWith": [
+      "TRK Adaption Plugins",
+      "TRK Generic Plugins",
+      "TRK Report Engine"
+    ],
+    "criticality": "Medium"
+  },
+  {
+    "Name": "TRK Adaption Plugins",
+    "description": "Reads requirements, source traces, test cases, results, coverage, design elements, data dictionaries, and interface control documents. A CSC of TRK: the configuration item is the TRK release as delivered, reached through Product Version.components, by the same rule as PLN. In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "trk/trk/plugins/adaption",
+    "technology": "Python",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "TRK Generic Plugins",
+    "description": "Model pull, change request conversion, spreadsheet conversion, ReqIF, and work item status. A CSC of TRK: the configuration item is the TRK release as delivered, reached through Product Version.components, by the same rule as PLN. In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "trk/trk/plugins/generic",
+    "technology": "Python",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "TRK Report Engine",
+    "description": "Builds the traceability, gaps, requirements, and verification reports. A CSC of TRK: the configuration item is the TRK release as delivered, reached through Product Version.components, by the same rule as PLN. In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "repository": "trk/trk/model/reports",
+    "technology": "Python",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "TRK Extension",
+    "description": "Editor add-in for authoring and navigating artifacts In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "Extension",
+    "repository": "trk/extension",
+    "technology": "TypeScript",
+    "criticality": "Medium",
+    "dependsOn": [
+      "TRK Core"
+    ]
+  },
+  {
+    "Name": "TRK Container",
+    "description": "Runtime image, with a portable variant for a disconnected environment In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "Container Image",
+    "repository": "trk/container",
+    "technology": "OCI",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "TRK Unique ID Service",
+    "description": "Issues requirement identifiers so two authors cannot claim the same one In production since 2025-10-01.",
+    "readiness": "InService",
+    "softwareKind": "Web Service",
+    "repository": "trk/unique_id_generator",
+    "technology": "Python, Terraform",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "PLN Installation",
+    "description": "The installation of PLN: the database build scripts, the delivered data files, and the installer. It covers paragraph 4.1.1.5, PLN Installation. The delivered file trace states PLN.Install, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "PLN.Install",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "SQL, batch, InstallShield, VB.NET",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM Common Support",
+    "description": "The support every other LUM component uses, as a web service and as a maintenance application. It covers paragraphs 4.1.2.1 to 4.1.2.1.2, LUM Common Support with its web service and maintenance halves. The delivered file trace states LUM.Common, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.Common",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "VB.NET, SQL, InstallShield, Ada",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM ORB",
+    "description": "The ORB holding of LUM, as a web service, a maintenance application, and the map preparation system. What ORB stands for is unread: the design document states the abbreviation alone. It covers paragraphs 4.1.2.3.1 to 4.1.2.3.3, the ORB web service, ORB maintenance, and the Automated Map Preparation System. The delivered file trace states LUM.ORB, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.ORB",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "SQL, Fortran, VB.NET, ASP.NET",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM ORB Distributable",
+    "description": "The distributable form of the ORB web service, which the design document numbers under ORB and the file trace states as an identifier of its own. It covers paragraph 4.1.2.3.4, the ORB Distributable web service. The delivered file trace states LUM.NOB_Distributable, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.NOB_Distributable",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "VB.NET, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM DTED",
+    "description": "The digital terrain elevation holding of LUM, as a web service and a maintenance application. It covers paragraphs 4.1.2.2.1 and 4.1.2.2.2, the DTED web service and DTED maintenance. The delivered file trace states LUM.DTED, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.DTED",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "SQL, VB.NET, batch, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM RPF",
+    "description": "The RPF holding of LUM, as a web service and a maintenance application. What RPF stands for is unread: the design document states the abbreviation alone. It covers paragraphs 4.1.2.4.1 and 4.1.2.4.2, the RPF web service and RPF maintenance. The delivered file trace states LUM.RPF, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.RPF",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "SQL, VB.NET, batch, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM VO",
+    "description": "The VO holding of LUM, as a web service and a maintenance application. What VO stands for is unread: the design document states the abbreviation alone. It covers paragraphs 4.1.2.5.1 and 4.1.2.5.2, the VO web service and VO maintenance. The delivered file trace states LUM.VO, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.VO",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "SQL, VB.NET, batch, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM EQP",
+    "description": "The equipment holding of LUM, as a web service and a maintenance application. It covers paragraphs 4.1.2.6.1 and 4.1.2.6.2, the EQP web service and EQP maintenance. The delivered file trace states LUM.EQP, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.EQP",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "VB.NET, SQL, batch, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM Country",
+    "description": "The country holding of LUM, as a web service and a maintenance application. It covers paragraphs 4.1.2.7.1 and 4.1.2.7.2, the Country web service and Country maintenance. The delivered file trace states LUM.Country, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.Country",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "SQL, VB.NET, batch, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM CRD",
+    "description": "The CRD holding of LUM, as a web service. What CRD stands for is unread: the design document states the abbreviation alone. It covers paragraph 4.1.2.8.1, the CRD web service. The delivered file trace states LUM.CRD, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.CRD",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "VB.NET, InstallShield, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM MPM",
+    "description": "The MPM holding of LUM, as a web service. What MPM stands for is unread: the design document states the abbreviation alone. It covers paragraph 4.1.2.9.1, the MPM web service. The delivered file trace states LUM.MPM, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.MPM",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "Ada, VB.NET, Fortran, IDL",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "LUM Defense",
+    "description": "The defense holding of LUM, as a web service. It covers paragraph 4.1.2.10.1, the Defense web service. The delivered file trace states LUM.Defense, and its files resolve to this record. In production since 2025-10-01.",
+    "componentIdentifier": "LUM.Defense",
+    "readiness": "InService",
+    "softwareKind": "CSC",
+    "technology": "VB.NET, WCF",
+    "criticality": "Medium"
+  },
+  {
+    "Name": "Oracle",
+    "softwareKind": "Database"
+  },
+  {
+    "Name": "Configuration Manager",
+    "softwareKind": "Infrastructure"
+  },
+  {
+    "Name": "Azure DevOps Server 2022",
+    "vendor": "Microsoft",
+    "description": "Application lifecycle"
+  },
+  {
+    "Name": "SQL Server 2022",
+    "vendor": "Microsoft",
+    "description": "Database"
+  },
+  {
+    "Name": "CMDB Kit",
+    "vendor": "Example Solutions",
+    "description": "Configuration management"
+  },
+  {
+    "Name": "Tableau",
+    "vendor": "Salesforce",
+    "description": "Reporting"
+  },
+  {
+    "Name": "Docker Desktop",
+    "vendor": "Docker",
+    "description": "Container platform"
+  },
+  {
+    "Name": "Windows Subsystem for Linux",
+    "vendor": "Microsoft",
+    "description": "Operating system"
+  },
+  {
+    "Name": "iTop",
+    "vendor": "Combodo",
+    "description": "Configuration management",
+    "softwareKind": "Container Image"
+  },
+  {
+    "Name": "Git and the Azure DevOps CLI",
+    "vendor": "Microsoft"
+  },
+  {
+    "Name": "Tableau Desktop",
+    "vendor": "Salesforce"
+  },
+  {
+    "Name": "Windows Server",
+    "softwareKind": "Infrastructure"
+  },
+  {
+    "Name": "Windows",
+    "softwareKind": "Infrastructure"
+  },
+  {
+    "Name": "Ubuntu",
+    "softwareKind": "Infrastructure"
+  },
+  {
+    "Name": "Red Hat Enterprise Linux",
+    "softwareKind": "Infrastructure"
+  },
+  {
+    "Name": "trk-evidence",
+    "softwareKind": "Container Image",
+    "vendor": "Example Solutions",
+    "description": "Application image"
+  },
+  {
+    "Name": "example-build-agent",
+    "softwareKind": "Container Image",
+    "vendor": "Example Solutions",
+    "description": "Build image"
+  }
+]

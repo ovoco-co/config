@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Requested",
+    "description": "Asked for, and not yet set up"
+  },
+  {
+    "Name": "Granted",
+    "description": "Set up and in use"
+  },
+  {
+    "Name": "Suspended",
+    "description": "Turned off for a time, and kept"
+  },
+  {
+    "Name": "Removed",
+    "description": "Taken away"
+  }
+]

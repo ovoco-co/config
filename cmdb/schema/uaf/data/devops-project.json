@@ -1,0 +1,42 @@
+[
+  {
+    "Name": "Planning",
+    "description": "The project holding the planning work items, repositories, and pipelines. One of the four projects the collection holds: TRK-Sandbox, TRK-Eval, CMDB, and Planning.",
+    "projectKey": "Planning",
+    "collection": "http://<ado-server>/DefaultCollection",
+    "processTemplate": "Inherited from CMMI",
+    "organization": "Office Bravo",
+    "status": "InService",
+    "createdDate": "2025-10-01"
+  },
+  {
+    "Name": "CMDB",
+    "description": "The project holding the configuration management work items and the kit repository. One of the four projects the collection holds: TRK-Sandbox, TRK-Eval, CMDB, and Planning.",
+    "projectKey": "CMDB",
+    "collection": "http://<ado-server>/DefaultCollection",
+    "processTemplate": "Inherited from CMMI",
+    "organization": "Example Solutions",
+    "status": "InService",
+    "createdDate": "2025-10-01"
+  },
+  {
+    "Name": "TRK-Sandbox",
+    "description": "The project used to try a change before it reaches a controlled repository. One of the four projects the collection holds: TRK-Sandbox, TRK-Eval, CMDB, and Planning.",
+    "projectKey": "TRK-Sandbox",
+    "collection": "http://<ado-server>/DefaultCollection",
+    "processTemplate": "Inherited from CMMI",
+    "organization": "Example Solutions",
+    "status": "InService",
+    "createdDate": "2026-02-01"
+  },
+  {
+    "Name": "TRK-Eval",
+    "description": "The project the TRK evaluation work items sit in. One of the four projects the collection holds: TRK-Sandbox, TRK-Eval, CMDB, and Planning.",
+    "projectKey": "TRK-Eval",
+    "collection": "http://<ado-server>/DefaultCollection",
+    "processTemplate": "Inherited from CMMI",
+    "organization": "Example Solutions",
+    "status": "InService",
+    "createdDate": "2026-02-01"
+  }
+]

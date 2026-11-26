@@ -1,0 +1,39 @@
+[
+  {
+    "Name": "SYS-CCB 2026-02-20 PLN 5.0.5 Product Baseline",
+    "description": "Approval of the as-built set for the 5.0.5 release",
+    "board": "System CCB",
+    "decisionDate": "2026-02-20",
+    "decision": "Approved",
+    "rationale": "The check ran clean against the delivered set.",
+    "members": [
+      "Bryce Copeland",
+      "Greer Galloway",
+      "Ashby Coldwell"
+    ]
+  },
+  {
+    "Name": "SYS-CCB 2026-05-12 PLN 6.0.0 Allocated Baseline",
+    "description": "Approval of the requirements allocated to the four CSCIs",
+    "board": "System CCB",
+    "decisionDate": "2026-05-12",
+    "decision": "Approved with findings",
+    "rationale": "Three requirements had no implementation in the set. The board accepted them against 6.0.1.",
+    "members": [
+      "Greer Galloway",
+      "Bryce Copeland"
+    ]
+  },
+  {
+    "Name": "SYS-CCB 2026-02-20 PLN 5.0.5 Release",
+    "description": "Authorization to deliver 5.0.5 as a temporary release",
+    "board": "System CCB",
+    "decisionDate": "2026-02-20",
+    "decision": "Approved",
+    "rationale": "A fielded fault required a correction ahead of the next planned release.",
+    "members": [
+      "Bryce Copeland",
+      "Ashby Coldwell"
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Active",
+    "description": "In force. Work goes on and deliverables fall due under it."
+  },
+  {
+    "Name": "Closed",
+    "description": "Ended. Its records stay as history, and the record states the last day of its period of performance."
+  }
+]

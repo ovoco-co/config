@@ -1,0 +1,33 @@
+[
+  {
+    "Name": "Support",
+    "description": "A support contract for software or hardware Support agreement: An agreement with a vendor to answer a fault in their software.",
+    "providerSide": true
+  },
+  {
+    "Name": "License",
+    "description": "A license to use software Software license: A license bought from a vendor, which states how many may use the software and until when.",
+    "providerSide": true
+  },
+  {
+    "Name": "Subscription",
+    "description": "Renewed on a term"
+  },
+  {
+    "Name": "Hosting",
+    "description": "A contract for hosting"
+  },
+  {
+    "Name": "Perpetual",
+    "description": "Bought once, no expiry"
+  },
+  {
+    "Name": "Government Furnished",
+    "description": "Supplied by the customer"
+  },
+  {
+    "Name": "Task order",
+    "description": "A task order under the prime contract, which states what the team delivers and by when.",
+    "providerSide": false
+  }
+]

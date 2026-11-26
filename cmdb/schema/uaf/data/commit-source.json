@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "From the report",
+    "description": "The commit was read from the report file. It holds whatever the run believed."
+  },
+  {
+    "Name": "From the run",
+    "description": "The commit was taken from the run that produced the report, because the report states none. A copy of the file alone cannot be checked against this value."
+  }
+]

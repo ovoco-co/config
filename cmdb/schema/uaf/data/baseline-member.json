@@ -1,0 +1,51 @@
+[
+  {
+    "Name": "PLN 5.0.5 Product Baseline: Workflow Control 6.0.0 build 1305",
+    "description": "A component instance this baseline holds.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "memberType": "Component Instance",
+    "componentInstance": "Workflow Control 6.0.0 build 1305"
+  },
+  {
+    "Name": "PLN 5.0.5 Product Baseline: Data Management 6.0.0 build 1305",
+    "description": "A component instance this baseline holds.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "memberType": "Component Instance",
+    "componentInstance": "Data Management 6.0.0 build 1305"
+  },
+  {
+    "Name": "PLN 5.0.5 Product Baseline: Common Runtime 6.0.0 build 1305",
+    "description": "A component instance this baseline holds.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "memberType": "Component Instance",
+    "componentInstance": "Common Runtime 6.0.0 build 1305"
+  },
+  {
+    "Name": "PLN 5.0.5 Product Baseline: Route Builder 6.0.0 build 1305",
+    "description": "A component instance this baseline holds.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "memberType": "Component Instance",
+    "componentInstance": "Route Builder 6.0.0 build 1305"
+  },
+  {
+    "Name": "PLN 5.0.5 Product Baseline: EXD0000030P",
+    "description": "A document this baseline holds.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "memberType": "Document",
+    "document": "EXD0000030P"
+  },
+  {
+    "Name": "PLN 5.0.5 Product Baseline: EXD0000030Q",
+    "description": "A document this baseline holds.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "memberType": "Document",
+    "document": "EXD0000030Q"
+  },
+  {
+    "Name": "PLN 5.0.5 Product Baseline: EXD0000014G",
+    "description": "A document this baseline holds.",
+    "baseline": "PLN 5.0.5 Product Baseline",
+    "memberType": "Document",
+    "document": "EXD0000014G"
+  }
+]

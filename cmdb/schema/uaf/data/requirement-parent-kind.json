@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Organizational",
+    "description": "Where the requirement sits in the document. TRK states one, in organizational_parent_id."
+  },
+  {
+    "Name": "Trace",
+    "description": "Where the requirement derives from. TRK states several, in parent_requirement_ids."
+  }
+]

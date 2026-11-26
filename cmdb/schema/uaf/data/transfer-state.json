@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Requested",
+    "description": "Asked for and not yet approved"
+  },
+  {
+    "Name": "Approved",
+    "description": "Approved and not yet received"
+  },
+  {
+    "Name": "Received",
+    "description": "Received at the other end"
+  }
+]

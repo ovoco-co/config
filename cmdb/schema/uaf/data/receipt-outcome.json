@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Accepted",
+    "description": "Accepted against what was expected",
+    "accepted": true
+  },
+  {
+    "Name": "Accepted with exception",
+    "description": "Accepted with something short of what was expected, recorded and authorized by name",
+    "accepted": true
+  },
+  {
+    "Name": "Rejected",
+    "description": "Not accepted. The reason is recorded, because the next delivery has to answer it",
+    "accepted": false
+  }
+]

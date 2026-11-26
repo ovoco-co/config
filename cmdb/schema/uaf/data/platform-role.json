@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "PWK",
+    "description": "Joint planning workstation, the platform the SWE documentation names first. Placeholder value from the candidates the site data names; the CM Lead confirms, adds, or corrects the set."
+  },
+  {
+    "Name": "PEW",
+    "description": "Planning and execution workstation, named in the SWE documentation. Placeholder, as PWK."
+  }
+]

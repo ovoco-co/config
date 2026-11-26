@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "One Time",
+    "description": "Delivered once"
+  },
+  {
+    "Name": "Per Release",
+    "description": "Delivered with each release"
+  },
+  {
+    "Name": "Monthly",
+    "description": "Delivered monthly"
+  },
+  {
+    "Name": "Quarterly",
+    "description": "Delivered quarterly"
+  },
+  {
+    "Name": "Annual",
+    "description": "Delivered annually"
+  },
+  {
+    "Name": "As Required",
+    "description": "Delivered on request"
+  }
+]

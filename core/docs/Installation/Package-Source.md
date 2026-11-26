@@ -10,8 +10,7 @@ The wheel folders are the one source of packages for the kits. An install reads 
 
 | Folder | Wheels in it | Installs that read it |
 | --- | --- | --- |
-| `<wheel-folder>` | cm-kit's wheel, and the wheels of the packages cm-kit needs | Your cm-kit environment, and the builds' step `Install the kit from the wheel folder` |
-| `<cmdb-wheel-folder>` | CMDB-kit's wheel, and the wheels of the same packages | Your CMDB-kit environment |
+| `<wheel-folder>` | cm-kit's wheel, the CMDB module's wheel, and the wheels of the packages they need | Your cm-kit environment, and the builds' step `Install the kit from the wheel folder` |
 | `<atc-wheel-folder>` | ATC's wheels, the additions' wheel, and the wheels of the packages they need | ATC's environment, and the ATC pipeline's install step |
 
 A package gets into a folder on Alpha alone, by a build or a download. See [Kits](Kits.md). Bravo has no package index, so its folders arrive by a recorded transfer. See [Closed Network](Closed-Network.md).
@@ -72,7 +71,7 @@ Git Bash:
 py -m pip download --only-binary=:all: --find-links <wheel-folder> --dest <wheel-folder> <wheel-folder>/cm_kit-<version>-py3-none-any.whl
 ```
 
-The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit kit-core pyOpenSSL cryptography cffi pycparser python-tds`. The command shows `File was already downloaded` for a wheel the folder had. For CMDB-kit, give `<cmdb-wheel-folder>` and `cmdb_kit-<version>-py3-none-any.whl`. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
+The last line starts `Successfully downloaded` and names the kit with each package it needs, such as `cm-kit kit-core pyOpenSSL cryptography cffi pycparser python-tds`. The command shows `File was already downloaded` for a wheel the folder had. The CMDB module needs the same packages, so the download for cm-kit's wheel serves both. ATC's folder has a download of its own. See Packages on [Kits](Kits.md).
 
 ### Index Of Its Own
 
@@ -103,21 +102,19 @@ Check that a folder is complete before an install reads it, and before a transfe
 PowerShell:
 
 ```powershell
-py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-folder> cm-kit
-py -m pip install --dry-run --ignore-installed --no-index --find-links <cmdb-wheel-folder> cmdb-kit
+py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 ```
 
 Git Bash:
 
 ```bash
-py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-folder> cm-kit
-py -m pip install --dry-run --ignore-installed --no-index --find-links <cmdb-wheel-folder> cmdb-kit
+py -m pip install --dry-run --ignore-installed --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 ```
 
-Each command's last line starts `Would install` and names the kit with each package it needs.
+The command's last line starts `Would install` and names cm-kit and the CMDB module with each package they need.
 
 ```text
-Would install cffi-2.1.1 cm-kit-0.12.5 cryptography-50.0.2 kit-core-0.5.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Would install cffi-2.1.1 cm-kit-0.18.0 cmdb-kit-0.18.0 cryptography-50.0.2 kit-core-0.18.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
 
 A folder that lacks a package ends with `No matching distribution found for` and the package's name. Download the package under Dependencies, and check again.
@@ -184,7 +181,7 @@ Would install cffi-2.1.1 cmdb-kit-0.3.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pyc
 On Nov 17, 2026, with cm-kit 0.12.5 and CMDB-kit 0.3.5 in the folders, Folder Check in PowerShell named `kit-core` among cm-kit's packages.
 
 ```text
-Would install cffi-2.1.1 cm-kit-0.12.5 cryptography-50.0.2 kit-core-0.5.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
+Would install cffi-2.1.1 cm-kit-0.18.0 cmdb-kit-0.18.0 cryptography-50.0.2 kit-core-0.18.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 Would install cffi-2.1.1 cmdb-kit-0.3.5 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
 

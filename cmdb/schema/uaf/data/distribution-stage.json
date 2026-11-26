@@ -1,0 +1,37 @@
+[
+  {
+    "Name": "Requested",
+    "description": "A request exists and no approval has been recorded.",
+    "ended": false
+  },
+  {
+    "Name": "Approved",
+    "description": "Approved and not yet validated or dispatched.",
+    "ended": false
+  },
+  {
+    "Name": "Validated",
+    "description": "Checked against the library and found to be distributable.",
+    "ended": false
+  },
+  {
+    "Name": "Dispatched",
+    "description": "Sent, with a carrier and a tracking reference where one exists.",
+    "ended": false
+  },
+  {
+    "Name": "Received",
+    "description": "Receipt confirmed, on a date, by a stated means.",
+    "ended": true
+  },
+  {
+    "Name": "Outstanding",
+    "description": "Dispatched with no confirmed receipt. Reported rather than assumed delivered.",
+    "ended": false
+  },
+  {
+    "Name": "Refused",
+    "description": "The request was declined, or the recipient refused the package.",
+    "ended": true
+  }
+]

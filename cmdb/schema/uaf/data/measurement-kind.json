@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Actual",
+    "description": "A value measured"
+  },
+  {
+    "Name": "Required",
+    "description": "A value required"
+  },
+  {
+    "Name": "Estimate",
+    "description": "A value estimated"
+  }
+]

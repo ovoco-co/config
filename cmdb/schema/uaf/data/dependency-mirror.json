@@ -1,0 +1,19 @@
+[
+  {
+    "Name": "Package mirror 2026-06-01",
+    "description": "The snapshot the June builds ran against.",
+    "source": "Approved external package source",
+    "takenDate": "2026-06-01",
+    "takenBy": "Delaney Eastwick",
+    "packageCount": 4
+  },
+  {
+    "Name": "Package mirror 2026-08-01",
+    "description": "The snapshot the August builds ran against.",
+    "source": "Approved external package source",
+    "takenDate": "2026-08-01",
+    "takenBy": "Delaney Eastwick",
+    "packageCount": 4,
+    "supersedes": "Package mirror 2026-06-01"
+  }
+]

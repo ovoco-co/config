@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Authorized",
+    "description": "The commit arrived through a completed pull request with every blocking policy passed."
+  },
+  {
+    "Name": "Unauthorized",
+    "description": "The commit reached the branch with no pull request."
+  },
+  {
+    "Name": "Authorized by override",
+    "description": "The commit's pull request completed with a blocking policy bypassed. A state of its own, so it is folded into neither of the other two and the team is not reported cleaner than it is."
+  },
+  {
+    "Name": "Undetermined",
+    "description": "The check could not resolve how the commit arrived. It is never read as authorized, because an absent answer that reads as a clean answer is the one result an audit must not produce."
+  }
+]

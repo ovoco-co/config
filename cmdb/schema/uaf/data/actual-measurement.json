@@ -1,0 +1,305 @@
+[
+  {
+    "Name": "CPU Cores, pln-build-01",
+    "subject": "pln-build-01",
+    "measure": "CPU Cores",
+    "value": "16",
+    "unit": "core",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, pln-build-01",
+    "subject": "pln-build-01",
+    "measure": "Memory",
+    "value": "64",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, pln-build-01",
+    "subject": "pln-build-01",
+    "measure": "Storage",
+    "value": "2",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, pln-fqt-01",
+    "subject": "pln-fqt-01",
+    "measure": "CPU Cores",
+    "value": "32",
+    "unit": "core",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, pln-fqt-01",
+    "subject": "pln-fqt-01",
+    "measure": "Memory",
+    "value": "128",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, pln-fqt-01",
+    "subject": "pln-fqt-01",
+    "measure": "Storage",
+    "value": "4",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, lum-db-01",
+    "subject": "lum-db-01",
+    "measure": "CPU Cores",
+    "value": "32",
+    "unit": "core",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, lum-db-01",
+    "subject": "lum-db-01",
+    "measure": "Memory",
+    "value": "256",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, lum-db-01",
+    "subject": "lum-db-01",
+    "measure": "Storage",
+    "value": "16",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, LUMDB 5.0.5",
+    "subject": "LUMDB 5.0.5",
+    "measure": "Storage",
+    "value": "8",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, REFDB",
+    "subject": "REFDB",
+    "measure": "Storage",
+    "value": "2",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "TPM-001 Requirement verification coverage, current",
+    "subject": "Example Team",
+    "measure": "TPM-001 Requirement verification coverage",
+    "value": "Measured per build",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "TPM-002 Code coverage, current",
+    "subject": "Example Team",
+    "measure": "TPM-002 Code coverage",
+    "value": "Measured per build",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "TPM-003 Open discrepancy reports at delivery, current",
+    "subject": "Example Team",
+    "measure": "TPM-003 Open discrepancy reports at delivery",
+    "value": "Measured per release",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, pln-build-vm-01",
+    "subject": "pln-build-vm-01",
+    "measure": "CPU Cores",
+    "value": "8",
+    "unit": "core",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, pln-build-vm-01",
+    "subject": "pln-build-vm-01",
+    "measure": "Memory",
+    "value": "32",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, lum-svc-vm-01",
+    "subject": "lum-svc-vm-01",
+    "measure": "CPU Cores",
+    "value": "8",
+    "unit": "core",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, lum-svc-vm-01",
+    "subject": "lum-svc-vm-01",
+    "measure": "Memory",
+    "value": "32",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, Azure DevOps Server",
+    "subject": "Azure DevOps Server",
+    "measure": "CPU Cores",
+    "value": "32",
+    "unit": "cores",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, Azure DevOps Server",
+    "subject": "Azure DevOps Server",
+    "measure": "Memory",
+    "value": "128",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, Azure DevOps Server",
+    "subject": "Azure DevOps Server",
+    "measure": "Storage",
+    "value": "4",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, Record Store Database Server",
+    "subject": "Record Store Database Server",
+    "measure": "CPU Cores",
+    "value": "32",
+    "unit": "cores",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, Record Store Database Server",
+    "subject": "Record Store Database Server",
+    "measure": "Memory",
+    "value": "256",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, Record Store Database Server",
+    "subject": "Record Store Database Server",
+    "measure": "Storage",
+    "value": "16",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, Build Agent Host",
+    "subject": "Build Agent Host",
+    "measure": "CPU Cores",
+    "value": "16",
+    "unit": "cores",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, Build Agent Host",
+    "subject": "Build Agent Host",
+    "measure": "Memory",
+    "value": "64",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, Build Agent Host",
+    "subject": "Build Agent Host",
+    "measure": "Storage",
+    "value": "2",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, Unclassified Reporting Server",
+    "subject": "Unclassified Reporting Server",
+    "measure": "CPU Cores",
+    "value": "16",
+    "unit": "cores",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, Unclassified Reporting Server",
+    "subject": "Unclassified Reporting Server",
+    "measure": "Memory",
+    "value": "128",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, Unclassified Reporting Server",
+    "subject": "Unclassified Reporting Server",
+    "measure": "Storage",
+    "value": "8",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, Evaluation Collection VM",
+    "subject": "Evaluation Collection VM",
+    "measure": "CPU Cores",
+    "value": "8",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, Evaluation Collection VM",
+    "subject": "Evaluation Collection VM",
+    "measure": "Memory",
+    "value": "32",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, Evaluation Collection VM",
+    "subject": "Evaluation Collection VM",
+    "measure": "Storage",
+    "value": "500",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, iTop Reference VM",
+    "subject": "iTop Reference VM",
+    "measure": "CPU Cores",
+    "value": "4",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, iTop Reference VM",
+    "subject": "iTop Reference VM",
+    "measure": "Memory",
+    "value": "16",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, iTop Reference VM",
+    "subject": "iTop Reference VM",
+    "measure": "Storage",
+    "value": "200",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "CPU Cores, CM Lead Workstation",
+    "subject": "CM Lead Workstation",
+    "measure": "CPU Cores",
+    "value": "12",
+    "unit": "cores",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Memory, CM Lead Workstation",
+    "subject": "CM Lead Workstation",
+    "measure": "Memory",
+    "value": "64",
+    "unit": "GB",
+    "measurementKind": "Actual"
+  },
+  {
+    "Name": "Storage, CM Lead Workstation",
+    "subject": "CM Lead Workstation",
+    "measure": "Storage",
+    "value": "2",
+    "unit": "TB",
+    "measurementKind": "Actual"
+  }
+]

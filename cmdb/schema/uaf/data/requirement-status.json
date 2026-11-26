@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Draft",
+    "description": "Written but not committed"
+  },
+  {
+    "Name": "Committed",
+    "description": "Committed as a version, immutable from here"
+  },
+  {
+    "Name": "Baselined",
+    "description": "Held by a published baseline"
+  },
+  {
+    "Name": "Superseded",
+    "description": "Replaced by a later version"
+  },
+  {
+    "Name": "Withdrawn",
+    "description": "Removed from scope, retained for history"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Open",
+    "description": "Raised and not yet resolved",
+    "closed": false
+  },
+  {
+    "Name": "In work",
+    "description": "Somebody is working it",
+    "closed": false
+  },
+  {
+    "Name": "Closed",
+    "description": "Resolved, with the resolution recorded",
+    "closed": true
+  },
+  {
+    "Name": "Accepted not fixed",
+    "description": "Somebody accepted it as it stands. Who accepted it is recorded, because that is the fact worth keeping",
+    "closed": true
+  }
+]

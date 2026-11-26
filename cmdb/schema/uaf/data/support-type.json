@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Direct-FT",
+    "description": "A direct, full-time support type"
+  },
+  {
+    "Name": "Direct-PTOC",
+    "description": "A direct support type the personnel roster names PTOC"
+  },
+  {
+    "Name": "Support (IT)",
+    "description": "An IT support type"
+  },
+  {
+    "Name": "Contingent",
+    "description": "A contingent support type"
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "Name": "Planning/Planning main",
+    "description": "Placeholder until the CM Lead confirms it. The formal release branch, which Branching Strategy v8 names and which the warehouse states as branch kind release. It is controlled because the team says so, and not because of its name.",
+    "branchName": "main",
+    "repository": "Planning/Planning",
+    "productLine": "PLN 6.0",
+    "namedDate": "2026-09-07",
+    "policiesInForce": "Linked work items required, two reviewers and the team lead, comment resolution required, plain merge alone, build validation by the pull request pipeline, the trk/quality-gates status check, and bypass limited to the three named leads. The seven are the decision log."
+  },
+  {
+    "Name": "Planning/Planning test",
+    "description": "Placeholder until the CM Lead confirms it. The engineering release branch. The test collection's repository has no branch called test, so this names it as controlled ahead of its existence, and a run finds no commit on it until it exists.",
+    "branchName": "test",
+    "repository": "Planning/Planning",
+    "productLine": "PLN 6.0",
+    "namedDate": "2026-09-07",
+    "policiesInForce": "The seven policies, with plain merge alone as on main."
+  },
+  {
+    "Name": "Planning/Planning DevMaster",
+    "description": "Placeholder until the CM Lead confirms it. The integration branch that receives a squash merge per change request, which is where a change becomes a finished change and so is where the merge control lands. The test collection's repository has no such branch.",
+    "branchName": "DevMaster",
+    "repository": "Planning/Planning",
+    "productLine": "PLN 6.0",
+    "namedDate": "2026-09-07",
+    "policiesInForce": "The seven policies, with squash merge alone rather than plain merge."
+  },
+  {
+    "Name": "CMDB/CMDB main",
+    "description": "Placeholder until the CM Lead confirms it. The release branch of the repository pipeline 13 builds.",
+    "branchName": "main",
+    "repository": "CMDB/CMDB",
+    "productLine": "PLN 6.0",
+    "namedDate": "2026-09-07",
+    "policiesInForce": "The seven policies."
+  },
+  {
+    "Name": "TRK-Sandbox/planning main",
+    "description": "Placeholder until the CM Lead confirms it. The release branch of the repository pipelines 7 and 8 build.",
+    "branchName": "main",
+    "repository": "TRK-Sandbox/planning",
+    "productLine": "PLN 6.0",
+    "namedDate": "2026-09-07",
+    "policiesInForce": "The seven policies."
+  },
+  {
+    "Name": "Shared-Services/Shared-Services main",
+    "description": "The branch the services' configuration is taken from. It is controlled because a change to a shared service is decided on the front and lands here, so the arrival check has a branch to judge a commit against, which the intake needs. Placeholder until the CM Lead confirms it.",
+    "branchName": "main",
+    "repository": "Shared-Services/Shared-Services",
+    "namedDate": "2026-09-18",
+    "policiesInForce": "Linked work items required, so a commit to a shared service names the change record or the request it answers; build validation by the pull request pipeline; comment resolution required."
+  },
+  {
+    "Name": "Shared-Services/Shared-Services release",
+    "description": "Where a change to a shared service sits once it is scheduled and before it is applied. A change applied straight to main is one nobody could have reviewed in a window, which is what a release branch on this repository gives the estate. Placeholder until the CM Lead confirms it.",
+    "branchName": "release",
+    "repository": "Shared-Services/Shared-Services",
+    "namedDate": "2026-09-18",
+    "policiesInForce": "Linked work items required and two reviewers, because a change reaching the estate is decided by the board and applied by a second pair of hands."
+  }
+]

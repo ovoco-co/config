@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Added",
+    "description": "The edit added the record."
+  },
+  {
+    "Name": "Changed",
+    "description": "The edit changed one or more of the record's fields."
+  },
+  {
+    "Name": "Removed",
+    "description": "The edit removed the record."
+  },
+  {
+    "Name": "Attested",
+    "description": "The record's team confirmed the record is true."
+  },
+  {
+    "Name": "Rejected",
+    "description": "The record's team says the record is no longer true."
+  }
+]

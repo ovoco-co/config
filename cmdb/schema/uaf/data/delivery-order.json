@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "N00000-26G0001 26F0001",
+    "description": "The order the earlier contract's CDRLs were recorded under. The period is fake. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contract": "N00000-26G0001",
+    "orderNumber": "26F0001",
+    "periodStart": "2000-01-01",
+    "periodEnd": "2026-09-30"
+  },
+  {
+    "Name": "4400-2119 0001",
+    "description": "The order under the subcontract. The period is fake. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contract": "4400-2119",
+    "orderNumber": "0001",
+    "periodStart": "2000-01-01",
+    "periodEnd": "2026-09-30"
+  }
+]

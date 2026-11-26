@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Check In",
+    "description": "Data enters a library."
+  },
+  {
+    "Name": "Check Out",
+    "description": "Data is taken from a library for work."
+  },
+  {
+    "Name": "Promote",
+    "description": "Data moves to a library at a higher level of control."
+  },
+  {
+    "Name": "Release",
+    "description": "Data leaves the master library as a delivered product."
+  }
+]

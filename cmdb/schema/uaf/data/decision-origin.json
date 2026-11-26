@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Recorded",
+    "description": "Entered from a decision file merged by a reviewed pull request"
+  },
+  {
+    "Name": "Moved",
+    "description": "Moved from a workspace's store, where it was recorded before decision files"
+  }
+]

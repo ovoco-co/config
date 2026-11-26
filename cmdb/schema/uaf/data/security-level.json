@@ -1,0 +1,37 @@
+[
+  {
+    "Name": "Unclassified",
+    "description": "The level most of the estate runs at",
+    "sequence": 1
+  },
+  {
+    "Name": "CUI",
+    "description": "Controlled unclassified information Controlled unclassified: Unclassified and handling controlled",
+    "sequence": 2
+  },
+  {
+    "Name": "Confidential",
+    "description": "Confidential"
+  },
+  {
+    "Name": "Secret",
+    "description": "Secret"
+  },
+  {
+    "Name": "TS",
+    "description": "Top Secret"
+  },
+  {
+    "Name": "TS/SCI",
+    "description": "Top Secret with sensitive compartmented information"
+  },
+  {
+    "Name": "SAP",
+    "description": "Special access, with safeguards and access rules beyond those of the level, granted by name"
+  },
+  {
+    "Name": "Classified",
+    "description": "Accredited, and what enters and leaves is controlled",
+    "sequence": 3
+  }
+]

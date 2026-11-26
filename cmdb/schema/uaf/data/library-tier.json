@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Developer Storage Area",
+    "description": "The developer's own working area.",
+    "controlLevel": 1
+  },
+  {
+    "Name": "Software Development Library",
+    "description": "Managed and controlled by the software development integrated product team.",
+    "controlLevel": 2
+  },
+  {
+    "Name": "SCM Baseline Library",
+    "description": "Under formal configuration management control.",
+    "controlLevel": 3
+  },
+  {
+    "Name": "SCM Master Library",
+    "description": "Under formal CM control, holding the delivered software product.",
+    "controlLevel": 4
+  }
+]

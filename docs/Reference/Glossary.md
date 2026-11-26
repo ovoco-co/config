@@ -24,7 +24,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Change request | A customer's request for a change, as the customer's tracker exports it. Intake turns it into a Feature |
 | Checksum | A short value worked out from a file's contents. A changed file gives another value. The kit uses SHA-256 |
 | CM database | The SQL Server database where CMDB-kit keeps the configuration items, in its CM tables. The settings file's `warehouse` section names it |
-| CM tables | The tables of the CM database, one for each type of configuration item, which CMDB-kit builds and its `cmdb records load` fills. The kit reads them with `SELECT` statements alone |
+| CM tables | The tables of the CM database, one for each type of configuration item, which CMDB-kit builds and its `cm cmdb records load` fills. The kit reads them with `SELECT` statements alone |
 | CMDB-kit | The team's other kit, which keeps the configuration items in the CM database and writes the sheets the kit loads from them, such as the expected sheet and the revisions sheet. [Exchanges](Exchanges.md) names each sheet in the row of the exchange that writes it |
 | Component | A named part of the product, as the architecture model names it |
 | Component list | The components and interfaces a change touched, which the Excerpt module produces |

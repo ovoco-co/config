@@ -52,7 +52,7 @@ Register an approved revision of a controlled document, so the kit keeps a check
 This section needs the following.
 
 - The approved revision's file in the library, in a folder this computer can read.
-- The revisions sheet, `document-revisions.csv`, from the configuration management lead, who writes it with CMDB-kit's `cmdb exchange write` from the configuration items. The sheet has a revision once the CMDB records the revision, its publish date, and where its file is in the library. For a revision the sheet lacks, give the lead those three. Where the team runs no CMDB-kit, you need a spreadsheet program to keep a sheet of your own in.
+- The revisions sheet, `document-revisions.csv`, from the configuration management lead, who writes it with CMDB-kit's `cm cmdb exchange write` from the configuration items. The sheet has a revision once the CMDB records the revision, its publish date, and where its file is in the library. For a revision the sheet lacks, give the lead those three. Where the team runs no CMDB-kit, you need a spreadsheet program to keep a sheet of your own in.
 
 ### Revisions Sheet
 
@@ -210,7 +210,7 @@ Load the sheet of deliverables due and submitted, with the government's decision
 This section needs the following.
 
 - The submissions sheet, with a row for each deliverable due.
-- The CDRL sheet, `cdrls.csv`, from the configuration management lead, who writes it with CMDB-kit's `cmdb exchange write`. Without it the steps work, and the kit does not check the deliverables against the CDRL list. A deliverable then has the contract its row's `Contract` cell gives, or none. Where the settings file names a contract under `[document]`, a deliverable with none is listed only with `--contract all`.
+- The CDRL sheet, `cdrls.csv`, from the configuration management lead, who writes it with CMDB-kit's `cm cmdb exchange write`. Without it the steps work, and the kit does not check the deliverables against the CDRL list. A deliverable then has the contract its row's `Contract` cell gives, or none. Where the settings file names a contract under `[document]`, a deliverable with none is listed only with `--contract all`.
 
 ### CDRL List
 

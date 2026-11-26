@@ -1,0 +1,54 @@
+[
+  {
+    "Name": "Company",
+    "description": "A company"
+  },
+  {
+    "Name": "Team",
+    "description": "A team inside an organization"
+  },
+  {
+    "Name": "Vendor",
+    "description": "A company that sells to the team"
+  },
+  {
+    "Name": "Agency",
+    "description": "A government agency"
+  },
+  {
+    "Name": "Government Office",
+    "description": "A government office that runs an acquisition"
+  },
+  {
+    "Name": "Customer",
+    "description": "The government office that accepts the delivery"
+  },
+  {
+    "Name": "System Engineering Agent",
+    "description": "Turns requirements over and coordinates across contractors"
+  },
+  {
+    "Name": "Co-contractor",
+    "description": "Develops and integrates alongside on the same system"
+  },
+  {
+    "Name": "Subcontractor",
+    "description": "Works under another contractor"
+  },
+  {
+    "Name": "Operational Site",
+    "description": "Where the system is fielded or tested"
+  },
+  {
+    "Name": "Prime Contractor",
+    "description": "Holds the contract with the customer and delivers the product."
+  },
+  {
+    "Name": "Board",
+    "description": "A body that decides, such as a configuration control board"
+  },
+  {
+    "Name": "Command",
+    "description": "A military command, such as a field command or a unit"
+  }
+]

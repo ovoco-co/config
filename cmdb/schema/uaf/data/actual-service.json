@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "Change and work item record, delivered",
+    "service": "Change and work item record",
+    "providedBy": [
+      "Azure DevOps Server 2022",
+      "CM Operational"
+    ],
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "Configuration record store, delivered",
+    "service": "Configuration record store",
+    "providedBy": [
+      "SQL Server 2022",
+      "CMDB Kit",
+      "CM Operational"
+    ],
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "Unclassified reporting, delivered",
+    "service": "Unclassified reporting",
+    "providedBy": [
+      "Tableau",
+      "CM Unclassified Reporting"
+    ],
+    "startDate": "2025-11-01"
+  }
+]

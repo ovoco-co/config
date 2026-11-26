@@ -1,0 +1,65 @@
+[
+  {
+    "Name": "Requirement With No Implementation",
+    "description": "A requirement in the set that the build implemented nowhere in it.",
+    "audit": "Baseline check",
+    "isDifference": true,
+    "closingCriterion": "The requirement is implemented and the implementation loaded, or the requirement is withdrawn from the baseline."
+  },
+  {
+    "Name": "Instance With No Authorizing Change",
+    "description": "A component instance in the set that no change, a Feature or a Bug, authorizes.",
+    "audit": "Baseline check",
+    "isDifference": true,
+    "closingCriterion": "A change authorizing the instance is recorded, or the instance leaves the baseline."
+  },
+  {
+    "Name": "Required Document Absent",
+    "description": "A document the baseline type requires, which the set does not hold.",
+    "audit": "Baseline check",
+    "isDifference": true,
+    "closingCriterion": "The document is delivered and recorded, or the requirement for it is withdrawn."
+  },
+  {
+    "Name": "Shared Services Item Included",
+    "description": "An item from the internal estate, which never enters a product baseline.",
+    "audit": "Baseline check",
+    "isDifference": true,
+    "closingCriterion": "The item leaves the product baseline, because the shared services estate is outside every product baseline."
+  },
+  {
+    "Name": "None",
+    "description": "The check ran and found nothing. Recorded, so a clean baseline and an unchecked one are distinguishable.",
+    "audit": "Baseline check",
+    "isDifference": false,
+    "closingCriterion": "Nothing to close: the check ran and found no finding of this kind."
+  },
+  {
+    "Name": "Matched",
+    "description": "A result set of the physical configuration audit. One of the four sets the audit reports.",
+    "audit": "Physical configuration audit",
+    "isDifference": false,
+    "closingCriterion": "Nothing to close: the file is in the baseline and the delivered documents state it."
+  },
+  {
+    "Name": "Coded And Not Documented",
+    "description": "A result set of the physical configuration audit. One of the four sets the audit reports.",
+    "audit": "Physical configuration audit",
+    "isDifference": true,
+    "closingCriterion": "The delivered documents state the file, or the file leaves the baseline, or the audit is accepted with the reason recorded."
+  },
+  {
+    "Name": "Documented And Not Coded",
+    "description": "A result set of the physical configuration audit. One of the four sets the audit reports.",
+    "audit": "Physical configuration audit",
+    "isDifference": true,
+    "closingCriterion": "The file enters the baseline, or the document is corrected in its next revision, or the audit is accepted with the reason recorded."
+  },
+  {
+    "Name": "Coded With No Verification",
+    "description": "A result set of the physical configuration audit. One of the four sets the audit reports.",
+    "audit": "Physical configuration audit",
+    "isDifference": true,
+    "closingCriterion": "A test covering the file is recorded and its result loaded, or the audit is accepted with the reason recorded."
+  }
+]

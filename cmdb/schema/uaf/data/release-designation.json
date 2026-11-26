@@ -1,0 +1,34 @@
+[
+  {
+    "Name": "Patch Release",
+    "description": "Not a complete install, meant only to support external testing. The version number is unchanged and the patch is stated in Help, About. The Team Lead approves it, with no release request, no media, and no audit."
+  },
+  {
+    "Name": "Engineering Release",
+    "description": "A full install, usually unplanned, and possibly less than full functionality. The first or second version digit changes, with ER after the number. The Team Lead approves it, and Release Notes go with it."
+  },
+  {
+    "Name": "Maintenance or Preliminary Formal Release",
+    "description": "A problem report fix release after the Final release, or a release of less than full functionality for formal testing. A Maintenance release changes the third version digit. The SCCB approves the Baseline Request and the Release Request, and the SVD, the media, and a baseline release audit go with it."
+  },
+  {
+    "Name": "Full Lifecycle Formal Release",
+    "description": "Full functionality for fielding, with formal testing complete and every lifecycle phase executed. The first or second version digit changes. The SCCB approves the Baseline and Release Request, and the SVD, the media, end of release metrics, and a baseline release audit go with it."
+  },
+  {
+    "Name": "Monthly IAVA Update",
+    "description": "The monthly IAVA update the Product Security Engineers build, recorded with its SVD, media, checksums, and the EXPC versions it covers."
+  },
+  {
+    "Name": "Quarterly IAVA Update",
+    "description": "The quarterly IAVA update the Product Security Engineers build, recorded with its SVD, media, checksums, and the EXPC versions it covers."
+  },
+  {
+    "Name": "Equipment Code Update",
+    "description": "An update to the equipment code the Product Security Engineers build, recorded with its SVD, media, checksums, and the EXPC versions it covers."
+  },
+  {
+    "Name": "Out-of-Band Update",
+    "description": "An update the Product Security Engineers build outside the monthly and quarterly schedule, recorded with its SVD, media, checksums, and the EXPC versions it covers."
+  }
+]

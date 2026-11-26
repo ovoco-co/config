@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "N00000-26G0001 26F0001 A00B Software Version Description, unclassified",
+    "description": "The variant the customer receives in the unclassified domain.",
+    "cdrl": "N00000-26G0001 26F0001 A00B Software Version Description",
+    "marking": "Unclassified",
+    "variantSuffix": "-U",
+    "preparedFor": "Office Alpha"
+  },
+  {
+    "Name": "N00000-26G0001 26F0001 A00B Software Version Description, controlled",
+    "description": "The full variant. Same deliverable, same identity, different marking.",
+    "cdrl": "N00000-26G0001 26F0001 A00B Software Version Description",
+    "marking": "Controlled unclassified",
+    "variantSuffix": "-C",
+    "preparedFor": "Office Alpha"
+  }
+]

@@ -1,0 +1,151 @@
+[
+  {
+    "Name": "DI-ADMN-80239",
+    "description": "The DID the CDRL list names for A00F. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-ADMN-80239",
+    "title": "Information Systems Accreditation Documentation"
+  },
+  {
+    "Name": "DI-ADMN-80447A",
+    "description": "The DID the CDRL list names for A00K. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-ADMN-80447",
+    "revision": "A",
+    "title": "Contract Summary Report"
+  },
+  {
+    "Name": "DI-ADMN-81505",
+    "description": "The DID the CDRL list names for A001. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-ADMN-81505",
+    "title": "Report, Record of Meeting Minutes"
+  },
+  {
+    "Name": "DI-AVCS-80700A",
+    "description": "The DID the CDRL list names for A00M. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-AVCS-80700",
+    "revision": "A",
+    "title": "Computer Software Product End Items"
+  },
+  {
+    "Name": "DI-IPSC-81427",
+    "description": "The DID the CDRL list names for SUB-001. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81427",
+    "title": "Subcontractor software development folder"
+  },
+  {
+    "Name": "DI-IPSC-81427B",
+    "description": "The DID the CDRL list names for A002. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81427",
+    "revision": "B",
+    "title": "Software Development Plan"
+  },
+  {
+    "Name": "DI-IPSC-81433A",
+    "description": "The DID the CDRL list names for A003. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81433",
+    "revision": "A",
+    "title": "Software Requirements Specification"
+  },
+  {
+    "Name": "DI-IPSC-81435A",
+    "description": "The DID the CDRL list names for A006. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81435",
+    "revision": "A",
+    "title": "Software Design Description"
+  },
+  {
+    "Name": "DI-IPSC-81436A",
+    "description": "The DID the CDRL list names for A005. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81436",
+    "revision": "A",
+    "title": "Interface Design Description"
+  },
+  {
+    "Name": "DI-IPSC-81437A",
+    "description": "The DID the CDRL list names for A004. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81437",
+    "revision": "A",
+    "title": "Data Base Design Description"
+  },
+  {
+    "Name": "DI-IPSC-81438A",
+    "description": "The DID the CDRL list names for A007. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81438",
+    "revision": "A",
+    "title": "Software Test Plan"
+  },
+  {
+    "Name": "DI-IPSC-81439A",
+    "description": "The DID the CDRL list names for A008. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81439",
+    "revision": "A",
+    "title": "Software Test Description"
+  },
+  {
+    "Name": "DI-IPSC-81440A",
+    "description": "The DID the CDRL list names for A009. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81440",
+    "revision": "A",
+    "title": "Software Test Report"
+  },
+  {
+    "Name": "DI-IPSC-81441A",
+    "description": "The DID the CDRL list names for A00C. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81441",
+    "revision": "A",
+    "title": "Software Product Specification"
+  },
+  {
+    "Name": "DI-IPSC-81442A",
+    "description": "The DID the CDRL list names for A00B. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81442",
+    "revision": "A",
+    "title": "Software Version Description"
+  },
+  {
+    "Name": "DI-IPSC-81443A",
+    "description": "The DID the CDRL list names for A00D. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-IPSC-81443",
+    "revision": "A",
+    "title": "Software User Manual"
+  },
+  {
+    "Name": "DI-MGMT-80227",
+    "description": "The DID the CDRL list names for A00A. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-MGMT-80227",
+    "title": "Contractor’s Progress, Status and Management Report – Metrics and Progress Report"
+  },
+  {
+    "Name": "DI-MGMT-81334D",
+    "description": "The DID the CDRL list names for A00H. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-MGMT-81334",
+    "revision": "D",
+    "title": "Contract Work Breakdown Structure"
+  },
+  {
+    "Name": "DI-MGMT-81453B",
+    "description": "The DID the CDRL list names for A00E. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-MGMT-81453",
+    "revision": "B",
+    "title": "Data Accession List"
+  },
+  {
+    "Name": "DI-MGMT-81468",
+    "description": "The DID the CDRL list names for A00J. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-MGMT-81468",
+    "title": "Contract Funds Status Report"
+  },
+  {
+    "Name": "DI-PSSS-81523D",
+    "description": "The DID the CDRL list names for A00G. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-PSSS-81523",
+    "revision": "D",
+    "title": "Training Conduct Support Document"
+  },
+  {
+    "Name": "DI-SESS-80858C",
+    "description": "The DID the CDRL list names for A00L. The title is the CDRL's own until the DID itself is read.",
+    "didNumber": "DI-SESS-80858",
+    "revision": "C",
+    "title": "Contractor’s Configuration Management Plan"
+  }
+]

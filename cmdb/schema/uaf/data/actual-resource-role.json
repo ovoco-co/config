@@ -1,0 +1,318 @@
+[
+  {
+    "Name": "SA1 Distribution Point",
+    "description": "Content distribution for primary site SSL enabled: true. PXE enabled: false.",
+    "whole": "SA1",
+    "part": "pln-build-01",
+    "resourceRole": "SCCM site Distribution Point"
+  },
+  {
+    "Name": "SA1 Management Point",
+    "description": "Client communication endpoint for primary site SSL enabled: true. PXE enabled: false.",
+    "whole": "SA1",
+    "part": "pln-build-01",
+    "resourceRole": "SCCM site Management Point"
+  },
+  {
+    "Name": "SA1 Software Update Point",
+    "description": "WSUS integration for patch management SSL enabled: true. PXE enabled: false.",
+    "whole": "SA1",
+    "part": "pln-fqt-01",
+    "resourceRole": "SCCM site Software Update Point"
+  },
+  {
+    "Name": "SA1 SMS Provider",
+    "description": "Administration service interface SSL enabled: true. PXE enabled: false.",
+    "whole": "SA1",
+    "part": "pln-build-01",
+    "resourceRole": "SCCM site SMS Provider"
+  },
+  {
+    "Name": "CM Lead Workstation, Azure DevOps client tooling",
+    "description": "The client tooling the lead reaches the collection with.",
+    "whole": "CM Lead Workstation",
+    "startDate": "2025-10-01",
+    "source": "The approved software list",
+    "roleKind": "HostedSoftware",
+    "part": "CM Lead Workstation Git and the Azure DevOps CLI"
+  },
+  {
+    "Name": "CM Lead Workstation, Tableau Desktop",
+    "description": "The reporting tool the lead builds a workbook in before it is published.",
+    "whole": "CM Lead Workstation",
+    "startDate": "2025-10-01",
+    "source": "The approved software list",
+    "roleKind": "HostedSoftware",
+    "part": "CM Lead Workstation Tableau Desktop"
+  },
+  {
+    "Name": "CM Operational holds SQL Server 2022",
+    "description": "The database engine the record store and the collateral warehouse run on. Content: Third party software. Version 2022.",
+    "whole": "CM Operational",
+    "partName": "SQL Server 2022",
+    "suppliedBy": "Example Solutions",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "CM Operational holds Azure DevOps Server 2022",
+    "description": "The work item and pipeline front the team works in. Content: Third party software. Version 2022.",
+    "whole": "CM Operational",
+    "partName": "Azure DevOps Server 2022",
+    "suppliedBy": "Example Solutions",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "CM Unclassified Reporting holds Tableau",
+    "description": "The reporting tool the unclassified readers use. Content: Third party software. Version 2025.1.",
+    "whole": "CM Unclassified Reporting",
+    "partName": "Tableau",
+    "suppliedBy": "Example Solutions",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "CM Laboratory holds the iTop reference",
+    "description": "The iTop 3.3 instance read as a design and never as a source of records. Content: Third party software. Version 3.3.0.",
+    "whole": "CM Laboratory",
+    "partName": "iTop",
+    "suppliedBy": "Example Solutions",
+    "startDate": "2026-09-11"
+  },
+  {
+    "Name": "pln-build-01, pln-build-01 RHEL 8",
+    "whole": "pln-build-01",
+    "part": "pln-build-01 RHEL 8",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "pln-fqt-01, pln-fqt-01 RHEL 8",
+    "whole": "pln-fqt-01",
+    "part": "pln-fqt-01 RHEL 8",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "lum-db-01, lum-db-01 RHEL 8",
+    "whole": "lum-db-01",
+    "part": "lum-db-01 RHEL 8",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "lum-db-01, LUMDB 5.0.5",
+    "whole": "lum-db-01",
+    "part": "LUMDB 5.0.5",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "lum-db-01, REFDB",
+    "whole": "lum-db-01",
+    "part": "REFDB",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "pln-build-vm-01, pln-build-vm-01 RHEL 8",
+    "whole": "pln-build-vm-01",
+    "part": "pln-build-vm-01 RHEL 8",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "pln-build-01, pln-build-vm-01",
+    "whole": "pln-build-01",
+    "part": "pln-build-vm-01",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "lum-svc-vm-01, lum-svc-vm-01 RHEL 8",
+    "whole": "lum-svc-vm-01",
+    "part": "lum-svc-vm-01 RHEL 8",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "lum-db-01, lum-svc-vm-01",
+    "whole": "lum-db-01",
+    "part": "lum-svc-vm-01",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "SA1, pln-build-01",
+    "whole": "SA1",
+    "part": "pln-build-01",
+    "resourceRole": "SCCM site server",
+    "roleKind": "Platform"
+  },
+  {
+    "Name": "SB2, lum-db-01",
+    "whole": "SB2",
+    "part": "lum-db-01",
+    "resourceRole": "SCCM site server",
+    "roleKind": "Platform"
+  },
+  {
+    "Name": "SA1, SB2",
+    "whole": "SA1",
+    "part": "SB2",
+    "roleKind": "SubSystemPart"
+  },
+  {
+    "Name": "Azure DevOps Server, Azure DevOps Server 2022",
+    "whole": "Azure DevOps Server",
+    "part": "Azure DevOps Server 2022",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Record Store Database Server, SQL Server 2022",
+    "whole": "Record Store Database Server",
+    "part": "SQL Server 2022",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Build Agent Host, CMDB Kit",
+    "whole": "Build Agent Host",
+    "part": "CMDB Kit",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Unclassified Reporting Server, Tableau",
+    "whole": "Unclassified Reporting Server",
+    "part": "Tableau",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Build Agent Host, Docker Desktop",
+    "whole": "Build Agent Host",
+    "part": "Docker Desktop",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Build Agent Host, Windows Subsystem for Linux",
+    "whole": "Build Agent Host",
+    "part": "Windows Subsystem for Linux",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Build Agent Host, iTop",
+    "whole": "Build Agent Host",
+    "part": "iTop",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Azure DevOps Server, Azure DevOps Server Windows Server 2022",
+    "whole": "Azure DevOps Server",
+    "part": "Azure DevOps Server Windows Server 2022",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Record Store Database Server, Record Store Database Server Windows Server 2022",
+    "whole": "Record Store Database Server",
+    "part": "Record Store Database Server Windows Server 2022",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Build Agent Host, Build Agent Host Windows Server 2022",
+    "whole": "Build Agent Host",
+    "part": "Build Agent Host Windows Server 2022",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Unclassified Reporting Server, Unclassified Reporting Server Windows Server 2022",
+    "whole": "Unclassified Reporting Server",
+    "part": "Unclassified Reporting Server Windows Server 2022",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Build Agent Host, Evaluation Collection VM",
+    "whole": "Build Agent Host",
+    "part": "Evaluation Collection VM",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Evaluation Collection VM, Evaluation Collection VM Windows Server 2022",
+    "whole": "Evaluation Collection VM",
+    "part": "Evaluation Collection VM Windows Server 2022",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Build Agent Host, iTop Reference VM",
+    "whole": "Build Agent Host",
+    "part": "iTop Reference VM",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "iTop Reference VM, iTop Reference VM Ubuntu 24.04",
+    "whole": "iTop Reference VM",
+    "part": "iTop Reference VM Ubuntu 24.04",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "CM Lead Workstation, CM Lead Workstation Windows 11",
+    "whole": "CM Lead Workstation",
+    "part": "CM Lead Workstation Windows 11",
+    "roleKind": "HostedSoftware"
+  },
+  {
+    "Name": "Record Store Database Server, SQL Server instance on the record store host",
+    "whole": "Record Store Database Server",
+    "part": "SQL Server instance on the record store host",
+    "roleKind": "HostedSoftware",
+    "path": "C:\\Settings Files\\Microsoft SQL Server"
+  },
+  {
+    "Name": "Azure DevOps Server, Azure DevOps Server web tier",
+    "whole": "Azure DevOps Server",
+    "part": "Azure DevOps Server web tier",
+    "roleKind": "HostedSoftware",
+    "path": "C:\\Settings Files\\Azure DevOps Server 2022\\Application Tier"
+  },
+  {
+    "Name": "Build Agent Host, iTop reference web server",
+    "whole": "Build Agent Host",
+    "part": "iTop reference web server",
+    "roleKind": "HostedSoftware",
+    "path": "tools/itop/compose.yml, published as port 8000"
+  },
+  {
+    "Name": "Azure DevOps Server web tier, DefaultCollection",
+    "whole": "Azure DevOps Server web tier",
+    "part": "DefaultCollection",
+    "roleKind": "HostedSoftware",
+    "path": "/DefaultCollection"
+  },
+  {
+    "Name": "iTop reference web server, iTop reference instance",
+    "whole": "iTop reference web server",
+    "part": "iTop reference instance",
+    "roleKind": "HostedSoftware",
+    "path": "/"
+  },
+  {
+    "Name": "Build Agent Host, Hypervisor on the build agent host",
+    "whole": "Build Agent Host",
+    "part": "Hypervisor on the build agent host",
+    "roleKind": "Platform"
+  },
+  {
+    "Name": "Build Agent Host, Docker Desktop on the build agent host",
+    "whole": "Build Agent Host",
+    "part": "Docker Desktop on the build agent host",
+    "roleKind": "Platform"
+  },
+  {
+    "Name": "Docker Desktop on the build agent host, TRK evidence container",
+    "whole": "Docker Desktop on the build agent host",
+    "part": "TRK evidence container",
+    "roleKind": "HostedSoftware",
+    "path": "/var/lib/trk-evidence"
+  },
+  {
+    "Name": "Docker Desktop on the build agent host, Build agent container",
+    "whole": "Docker Desktop on the build agent host",
+    "part": "Build agent container",
+    "roleKind": "HostedSoftware",
+    "path": "/var/lib/agent"
+  },
+  {
+    "Name": "Docker Desktop on the build agent host, iTop reference container",
+    "whole": "Docker Desktop on the build agent host",
+    "part": "iTop reference container",
+    "roleKind": "HostedSoftware",
+    "path": "tools/itop/data"
+  }
+]

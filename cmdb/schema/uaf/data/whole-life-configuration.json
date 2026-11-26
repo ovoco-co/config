@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "PLN 5.x",
+    "description": "The 5.x line, kept for maintenance."
+  },
+  {
+    "Name": "PLN 6.0",
+    "description": "Controlled in Git under Azure DevOps from PI 71, and traces from the commit, the pull request, and the work item."
+  }
+]

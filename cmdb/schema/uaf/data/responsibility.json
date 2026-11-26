@@ -1,0 +1,203 @@
+[
+  {
+    "Name": "Configuration Lead",
+    "description": "Owns the configuration management process for a product.",
+    "code": "CM-LEAD",
+    "scope": "Product"
+  },
+  {
+    "Name": "Librarian",
+    "description": "Runs the library and its intake gates.",
+    "code": "LIBRARIAN",
+    "scope": "Library"
+  },
+  {
+    "Name": "Board Member",
+    "description": "Sits on a configuration control board.",
+    "code": "BOARD",
+    "scope": "Board"
+  },
+  {
+    "Name": "Site POC",
+    "description": "The point of contact for a deployment site.",
+    "code": "SITE-POC",
+    "scope": "Site"
+  },
+  {
+    "Name": "Transfer Agent",
+    "description": "Moves approved data across the classification boundary.",
+    "code": "XFER",
+    "scope": "Domain"
+  },
+  {
+    "Name": "CM Analyst",
+    "description": "Keeps the records and the trackers current.",
+    "code": "CM-ANALYST",
+    "scope": "Product"
+  },
+  {
+    "Name": "Steward",
+    "description": "Accountable for a record type and its values.",
+    "code": "STEWARD",
+    "scope": "Record type"
+  },
+  {
+    "Name": "Software Engineer-Developer"
+  },
+  {
+    "Name": "In 111 a lot"
+  },
+  {
+    "Name": "Customer Technical Training Specialist"
+  },
+  {
+    "Name": "Product Security Engineer"
+  },
+  {
+    "Name": "N/A?"
+  },
+  {
+    "Name": "Field Service Rep - Defense"
+  },
+  {
+    "Name": "In meeting"
+  },
+  {
+    "Name": "In Maintenance"
+  },
+  {
+    "Name": "System Administrator"
+  },
+  {
+    "Name": "In Meetings -DBCR"
+  },
+  {
+    "Name": "Test & Evaluation Engineer"
+  },
+  {
+    "Name": "Security Design Specialist"
+  },
+  {
+    "Name": "In Maintenance Lead"
+  },
+  {
+    "Name": "In Optimization (Lead)"
+  },
+  {
+    "Name": "Database, Agile"
+  },
+  {
+    "Name": "Support Logistics Systems Spec"
+  },
+  {
+    "Name": "Industrial Security Spec"
+  },
+  {
+    "Name": "In meeting (CM)"
+  },
+  {
+    "Name": "Agile"
+  },
+  {
+    "Name": "ISSO"
+  },
+  {
+    "Name": "Director"
+  },
+  {
+    "Name": "In Meetings"
+  },
+  {
+    "Name": "In Optimization"
+  },
+  {
+    "Name": "Should be in Meeting"
+  },
+  {
+    "Name": "EXP-Planning"
+  },
+  {
+    "Name": "DM"
+  },
+  {
+    "Name": "Project Management Specialist"
+  },
+  {
+    "Name": "Software Engineering Manager"
+  },
+  {
+    "Name": "Remote"
+  },
+  {
+    "Name": "CM Lead"
+  },
+  {
+    "Name": "Sponsor"
+  },
+  {
+    "Name": "Owner",
+    "description": "Answers for a thing and decides about it"
+  },
+  {
+    "Name": "Accountable Organization",
+    "description": "The organization answerable for a thing"
+  },
+  {
+    "Name": "Team Lead",
+    "description": "Leads a team"
+  },
+  {
+    "Name": "Chair",
+    "description": "Chairs a board"
+  },
+  {
+    "Name": "Site Point Of Contact",
+    "description": "The person at a site the team contacts"
+  },
+  {
+    "Name": "Site Support",
+    "description": "The team that supports a site"
+  },
+  {
+    "Name": "Author",
+    "description": "Writes a document's content"
+  },
+  {
+    "Name": "Release Approver",
+    "description": "Approves a version's release"
+  },
+  {
+    "Name": "Release Authority",
+    "description": "Releases a document revision"
+  },
+  {
+    "Name": "Deployment Approver",
+    "description": "Approves a deployment"
+  },
+  {
+    "Name": "Support Team",
+    "description": "The team that supports a thing day to day"
+  },
+  {
+    "Name": "Assigned User",
+    "description": "The person a machine is issued to"
+  },
+  {
+    "Name": "Implementer",
+    "description": "Carries out a change"
+  },
+  {
+    "Name": "Supervisor",
+    "description": "Supervises a change"
+  },
+  {
+    "Name": "Change Manager",
+    "description": "Manages a change"
+  },
+  {
+    "Name": "Chief Engineer",
+    "description": "Decides the team's acceptances, report periods, closed releases, and control points on its development line.",
+    "code": "CHIEF-ENG",
+    "scope": "Product"
+  }
+]

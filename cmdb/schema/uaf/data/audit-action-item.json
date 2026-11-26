@@ -1,0 +1,54 @@
+[
+  {
+    "Name": "AAI-2026-0012",
+    "description": "A component instance in the 6.0.0 proposal that no change record authorizes.",
+    "actionItemNumber": "AAI-2026-0012",
+    "auditKind": "Baseline release audit",
+    "originatingAudit": "PLN 6.0.0 product baseline check, 14 August 2026",
+    "generatedFinding": "PLN 6.0.0 Product Baseline check, LUM Web Services 5.0.5 build 1204",
+    "owner": "Greer Galloway",
+    "dueDate": "2026-09-12",
+    "status": "Open",
+    "audit": "PLN 6.0.0 product baseline check, 14 August 2026"
+  },
+  {
+    "Name": "AAI-2026-0013",
+    "description": "The software version description required for a product baseline is absent from the 6.0.0 set.",
+    "actionItemNumber": "AAI-2026-0013",
+    "auditKind": "Baseline release audit",
+    "originatingAudit": "PLN 6.0.0 product baseline check, 14 August 2026",
+    "generatedFinding": "PLN 6.0.0 Product Baseline check, SVD",
+    "owner": "Bryce Copeland",
+    "dueDate": "2026-09-05",
+    "status": "In work",
+    "audit": "PLN 6.0.0 product baseline check, 14 August 2026"
+  },
+  {
+    "Name": "AAI-2026-0009",
+    "description": "Library naming convention not applied to four items received in June.",
+    "actionItemNumber": "AAI-2026-0009",
+    "auditKind": "Library integrity audit",
+    "originatingAudit": "Library integrity audit, 30 June 2026",
+    "owner": "Delaney Eastwick",
+    "dueDate": "2026-07-31",
+    "status": "Closed",
+    "closedDate": "2026-07-24",
+    "resolution": "The four items were renamed and the intake check was corrected so the next one catches it.",
+    "audit": "Library integrity audit, 30 June 2026"
+  },
+  {
+    "Name": "AAI-2026-0004",
+    "description": "Design description for Route Builder cites a superseded interface revision.",
+    "actionItemNumber": "AAI-2026-0004",
+    "auditKind": "Physical configuration audit",
+    "originatingAudit": "Physical configuration audit, 12 May 2026",
+    "owner": "Greer Galloway",
+    "dueDate": "2026-06-30",
+    "status": "Accepted not fixed",
+    "closedDate": "2026-06-28",
+    "resolution": "The citation is wrong and the described behavior is right. Correcting it means a document revision for one reference.",
+    "acceptedNotFixed": true,
+    "acceptedBy": "Bryce Copeland",
+    "audit": "Physical configuration audit, 12 May 2026"
+  }
+]

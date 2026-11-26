@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Req Open",
+    "description": "A requisition is open for the position"
+  },
+  {
+    "Name": "Approved",
+    "description": "The requisition is approved"
+  },
+  {
+    "Name": "Posted",
+    "description": "The position is posted for applicants"
+  },
+  {
+    "Name": "Filled",
+    "description": "A person is in the position"
+  },
+  {
+    "Name": "Vacant",
+    "description": "The position is open after its person left"
+  },
+  {
+    "Name": "Closed",
+    "description": "The position is no longer kept"
+  }
+]

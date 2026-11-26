@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Ingested",
+    "description": "Read from a tool's own record of the transfer."
+  },
+  {
+    "Name": "Entered",
+    "description": "Typed by a person. Not worse, and not the same, so every record says which it was."
+  }
+]

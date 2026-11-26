@@ -1,0 +1,58 @@
+[
+  {
+    "Name": "Build Network",
+    "description": "Development and build hosts",
+    "networkType": "Unclassified",
+    "subnetCidr": "10.20.4.0/24",
+    "vlan": "204",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "FQT Network",
+    "description": "Formal qualification test, isolated",
+    "networkType": "Isolated Test",
+    "subnetCidr": "10.20.6.0/24",
+    "vlan": "206",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "CM Unclassified Segment",
+    "description": "The segment the unclassified warehouse, the reporting and the delivered identity records run on.",
+    "networkType": "Unclassified",
+    "ipRange": "10.20.0.0 to 10.20.255.255",
+    "subnetCidr": "10.20.0.0/16",
+    "gatewayIp": "10.20.0.1"
+  },
+  {
+    "Name": "CM Restricted Segment",
+    "description": "The segment the record store, the builds and the requirements tracing run on.",
+    "networkType": "Collateral",
+    "ipRange": "10.30.0.0 to 10.30.255.255",
+    "subnetCidr": "10.30.0.0/16",
+    "gatewayIp": "10.30.0.1"
+  },
+  {
+    "Name": "CM Laboratory Segment",
+    "description": "The isolated segment the integration laboratory and the test collection run on.",
+    "networkType": "Isolated Test",
+    "ipRange": "<address range>",
+    "subnetCidr": "<address range>",
+    "gatewayIp": "<ado-server>"
+  },
+  {
+    "Name": "Unclassified development network"
+  },
+  {
+    "Name": "Accredited network"
+  },
+  {
+    "Name": "Field network"
+  },
+  {
+    "Name": "Subcontractor lab network"
+  }
+]

@@ -174,10 +174,9 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<decision>` | A decision, in a few words | You |
 | `<docs-folder>` | The kit's `docs` folder, in the kit's repository | You |
 | `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it | The configuration management lead |
-| `<cmdb-kit-address>` | The address of CMDB-kit's repository, or the folder of a copy of it | The configuration management lead |
 | `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead |
 | `<cmdb-workspace-folder>` | CMDB-kit's workspace folder, with its settings file and its `model` folder | The CMDB's owner |
-| `<workbook-file>` | The workbook CMDB-kit's `cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
+| `<workbook-file>` | The workbook CMDB-kit's `cm cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
 | `<store-share>` | A folder on a server share that you and the service account can write, where the scheduled copy of the store goes each evening | You, with the server's administrators |
 | `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |
@@ -203,8 +202,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` | The pipeline engineer |
 | `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
-| `<cmdb-env>` | The folder of the virtual environment CMDB-kit is installed in, apart from cm-kit's `<kit-env>` | You |
-| `<cmdb-kit-folder>` | CMDB-kit's folder, with its manual in `docs`: its clone on Alpha, and the folder its manual is put in on Bravo | The configuration management lead |
 | `<model-folder>` | CMDB-kit's earlier model folder, which the `folder` line of the `model` section named before a model move | The configuration management lead |
 | `<moved-folder>` | A folder for CMDB-kit's moved model that does not exist yet, such as `model-uaf` in CMDB-kit's workspace | The configuration management lead |
 | `<rehearsal-folder>` | cm-kit's rehearsal workspace, apart from the system's | The configuration management lead |
@@ -213,7 +210,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<other-trial-folder>` | The folder of a trial to put in CMDB-kit's workspace in place of the one there, with its `data`, `files`, and `text` folders | The configuration management lead |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
-| `<cmdb-wheel-folder>` | The folder with CMDB-kit's wheel and the wheels of the packages it installs with | You |
 | `<atc-source>` | The folder of your copy of ATC's source code | The pipeline engineer |
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |

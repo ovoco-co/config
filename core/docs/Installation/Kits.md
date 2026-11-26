@@ -1,6 +1,6 @@
 # Kits
 
-Install cm-kit, CMDB-kit, ATC with your additions, and the platform module where its team uses it. The configuration management lead or the pipeline engineer does this once on each computer that runs the kits, after [Computer](Computer.md). After this page, each kit runs from its own environment, and a terminal finds each kit's command by name.
+Install cm-kit with the CMDB module, ATC with your additions, and the platform module where its team uses it. The configuration management lead or the pipeline engineer does this once on each computer that runs the kits, after [Computer](Computer.md). After this page, each kit runs from its own environment, and a terminal finds each kit's command by name.
 
 On Alpha you build each wheel folder from the clones, then install from the folders. A wheel folder is a folder of wheel files, the files Python installs a package from, so the install needs no package index. On Bravo the wheel folders arrive in the first transfer, and you install from them as they are. Check a wheel folder before you install from it. See [Package Source](Package-Source.md).
 
@@ -19,18 +19,19 @@ On Alpha you build each wheel folder from the clones, then install from the fold
 
 Do this on Alpha.
 
-Build cm-kit's wheel and the wheel of `kit-core` from cm-kit's clone, and put them in cm-kit's wheel folder with the wheels of the packages cm-kit installs with. `kit-core` is the core the kits share, built from the clone's `core` folder. `python-tds` is the client the kits reach SQL Server with. `pyOpenSSL` encrypts that connection where the settings file names a certificate, and brings three packages of its own. The build fetches `setuptools`, the tool that makes the wheel, from a package index. Where Alpha reaches its own index and not the internet, add `--index-url <index-address>` to the build command and to the download command. The `Remove-Item` and `rm` lines delete what an earlier build left in the clone, which Windows refuses to let a new build write over.
+Build cm-kit's wheel, the wheel of `kit-core`, and the wheel of the CMDB module, `cmdb-kit`, from cm-kit's clone, and put them in cm-kit's wheel folder with the wheels of the packages they install with. `kit-core` is the core the kits share, built from the clone's `core` folder. The CMDB module is built from the clone's `cmdb` folder, and its wheel contains its model, so its workspace needs no model folder. `python-tds` is the client the kits reach SQL Server with. `pyOpenSSL` encrypts that connection where the settings file names a certificate, and brings three packages of its own. The build fetches `setuptools`, the tool that makes the wheel, from a package index. Where Alpha reaches its own index and not the internet, add `--index-url <index-address>` to the build command and to the download command. The `Remove-Item` and `rm` lines delete what an earlier build left in the clone, which Windows refuses to let a new build write over.
 
 PowerShell:
 
 ```powershell
 cd <kit-repository>
-Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info -ErrorAction SilentlyContinue
-Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force build, cm_kit.egg-info, core\build, core\kit_core.egg-info, cmdb\build, cmdb\cmdb_kit.egg-info -ErrorAction SilentlyContinue
+Remove-Item dist\cm_kit-*.whl, dist\kit_core-*.whl, dist\cmdb_kit-*.whl -ErrorAction SilentlyContinue
 py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip wheel .\core --no-deps --wheel-dir dist
+py -m pip wheel .\cmdb --no-deps --wheel-dir dist
 New-Item -ItemType Directory -Force <wheel-folder>
-Copy-Item dist\cm_kit-*.whl, dist\kit_core-*.whl <wheel-folder> -Force
+Copy-Item dist\cm_kit-*.whl, dist\kit_core-*.whl, dist\cmdb_kit-*.whl <wheel-folder> -Force
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
@@ -38,42 +39,17 @@ Git Bash:
 
 ```bash
 cd <kit-repository>
-rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info
-rm -f dist/cm_kit-*.whl dist/kit_core-*.whl
+rm -rf build cm_kit.egg-info core/build core/kit_core.egg-info cmdb/build cmdb/cmdb_kit.egg-info
+rm -f dist/cm_kit-*.whl dist/kit_core-*.whl dist/cmdb_kit-*.whl
 py -m pip wheel . --no-deps --wheel-dir dist
 py -m pip wheel ./core --no-deps --wheel-dir dist
+py -m pip wheel ./cmdb --no-deps --wheel-dir dist
 mkdir -p <wheel-folder>
-cp -f dist/cm_kit-*.whl dist/kit_core-*.whl <wheel-folder>/
+cp -f dist/cm_kit-*.whl dist/kit_core-*.whl dist/cmdb_kit-*.whl <wheel-folder>/
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
-The builds end with `Successfully built cm-kit` and `Successfully built kit-core`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. Where a later `pip` is out, `pip` adds lines that start `[notice]` after its result, on this page's other commands too. Leave `pip` as it is. The folder then has `cm_kit-<version>-py3-none-any.whl`, `kit_core-<core-version>-py3-none-any.whl`, and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them. A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. So a computer that installs from the folder has this computer's Python version, or the folder gets the download again for the other version. The files gathered for Bravo get that download. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
-
-## CMDB-kit Wheel Folder
-
-Do this on Alpha.
-
-Build CMDB-kit's wheel into its own wheel folder, with the wheels of the same packages beside it. The wheel contains CMDB-kit's model, so its workspace needs no model folder. CMDB-kit installs with `kit-core`, so the last command copies `kit-core`'s wheel from cm-kit's wheel folder, which cm-kit Wheel Folder makes. Add `--index-url <index-address>` as for cm-kit.
-
-PowerShell:
-
-```powershell
-cd <cmdb-kit-folder>
-py -m pip wheel . --no-deps --wheel-dir <cmdb-wheel-folder>
-py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
-Copy-Item <wheel-folder>\kit_core-*.whl <cmdb-wheel-folder> -Force
-```
-
-Git Bash:
-
-```bash
-cd <cmdb-kit-folder>
-py -m pip wheel . --no-deps --wheel-dir <cmdb-wheel-folder>
-py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <cmdb-wheel-folder>
-cp -f <wheel-folder>/kit_core-*.whl <cmdb-wheel-folder>/
-```
-
-The copy shows no line. The folder then has `cmdb_kit-<version>-py3-none-any.whl`, `kit_core-<core-version>-py3-none-any.whl`, and the same packages' wheels as cm-kit's folder.
+The builds end with `Successfully built cm-kit`, `Successfully built kit-core`, and `Successfully built cmdb-kit`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. Where a later `pip` is out, `pip` adds lines that start `[notice]` after its result, on this page's other commands too. Leave `pip` as it is. The folder then has `cm_kit-<version>-py3-none-any.whl`, `kit_core-<version>-py3-none-any.whl`, `cmdb_kit-<version>-py3-none-any.whl`, and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them. A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. So a computer that installs from the folder has this computer's Python version, or the folder gets the download again for the other version. The files gathered for Bravo get that download. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
 
 ## ATC Wheel Folder
 
@@ -236,53 +212,55 @@ The last line starts with `Would install`, and names ATC, your additions, and `p
 
 Do this on Bravo.
 
-Copy the wheel folders and the two manuals from the arrival folder of the first transfer to the folders of the layout. The receiver checked the manifest's hash already. See Media on [Closed Network](Closed-Network.md). Each manual goes where its clone would be on Alpha, so the folder placeholders fill the same on both domains. Where Bravo keeps another layout, type your own folder in place of `C:\cm\kits`.
+Copy the wheel folders and the manual's folders from the arrival folder of the first transfer to the folders of the layout. The receiver checked the manifest's hash already. See Media on [Closed Network](Closed-Network.md). Each folder goes where it is in cm-kit's clone on Alpha, so the folder placeholders fill the same on both domains. Where Bravo keeps another layout, type your own folder in place of `C:\cm\kits`.
 
 PowerShell:
 
 ```powershell
-Copy-Item -Recurse -Force <arrival-folder>\cm-wheels, <arrival-folder>\cmdb-wheels, <arrival-folder>\atc-wheels C:\cm\kits\
-New-Item -ItemType Directory -Force <kit-repository>\core, <cmdb-kit-folder>
+Copy-Item -Recurse -Force <arrival-folder>\cm-wheels, <arrival-folder>\atc-wheels C:\cm\kits\
+New-Item -ItemType Directory -Force <kit-repository>\core, <kit-repository>\cmdb
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs <kit-repository>\docs
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-core-docs <kit-repository>\core\docs
-Copy-Item -Recurse -Force <arrival-folder>\cmdb-kit-docs <cmdb-kit-folder>\docs
+Copy-Item -Recurse -Force <arrival-folder>\cm-kit-cmdb-docs <kit-repository>\cmdb\docs
 ```
 
 Git Bash:
 
 ```bash
-cp -r <arrival-folder>/cm-wheels <arrival-folder>/cmdb-wheels <arrival-folder>/atc-wheels /c/cm/kits/
-mkdir -p <kit-repository>/core <cmdb-kit-folder>
+cp -r <arrival-folder>/cm-wheels <arrival-folder>/atc-wheels /c/cm/kits/
+mkdir -p <kit-repository>/core <kit-repository>/cmdb
 cp -r <arrival-folder>/cm-kit-docs <kit-repository>/docs
 cp -r <arrival-folder>/cm-kit-core-docs <kit-repository>/core/docs
-cp -r <arrival-folder>/cmdb-kit-docs <cmdb-kit-folder>/docs
+cp -r <arrival-folder>/cm-kit-cmdb-docs <kit-repository>/cmdb/docs
 ```
 
-`C:\cm\kits` then has the three wheel folders. `<kit-repository>\core\docs` and `<cmdb-kit-folder>\docs` each have `Manual.md` at their top, and `<kit-repository>\docs` has cm-kit's own pages.
+`C:\cm\kits` then has the two wheel folders. `<kit-repository>\core\docs` and `<kit-repository>\cmdb\docs` each have `Manual.md` at their top, and `<kit-repository>\docs` has cm-kit's own pages.
 
 ## cm-kit
 
 ### Environment And Install
 
-Make cm-kit's environment and install cm-kit from its wheel folder. An environment is a folder with its own copy of Python, so each kit's install stays apart. `--no-index` tells `pip` to read the wheel folder and leave the network alone. `pip` installs cm-kit and, from the same folder, `python-tds` and `pyOpenSSL` with the packages it brings.
+Make cm-kit's environment and install cm-kit and the CMDB module from its wheel folder. An environment is a folder with its own copy of Python, so each kit's install stays apart. `--no-index` tells `pip` to read the wheel folder and leave the network alone. `[cmdb]` adds the CMDB module, `cmdb-kit`, the module that keeps the CM database, at the same release. `pip` installs them and, from the same folder, `kit-core`, `python-tds`, and `pyOpenSSL` with the packages it brings. On a computer whose team does not keep the CM database, install `cm-kit` alone. The quotation marks keep Git Bash from reading the brackets.
 
 PowerShell:
 
 ```powershell
 py -m venv <kit-env>
-<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> cm-kit
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 <kit-env>\Scripts\cm --version
+<kit-env>\Scripts\cm cmdb --version
 ```
 
 Git Bash:
 
 ```bash
 py -m venv <kit-env>
-<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> cm-kit
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 <kit-env>/Scripts/cm --version
+<kit-env>/Scripts/cm cmdb --version
 ```
 
-The install ends with a line that starts `Successfully installed` and names `cm-kit`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command shows `cm` and the kit's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask. Where the environment has the kit already, `pip` shows `Requirement already satisfied` for each package and leaves the environment as it was. To bring an environment to a later wheel, see Kit Install on [Upgrades](../Maintenance/Upgrades.md).
+The install ends with a line that starts `Successfully installed` and names `cm-kit`, `cmdb-kit`, `kit-core`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last two commands show `cm` and `cmdb`, each with the release's version. Before that, `pip` shows `Looking in links:` with the wheel folder, and a `Processing` line for each wheel it takes from there. A computer with no network installs the same way. The `[notice]` lines about a later `pip` do not show there, since `pip` cannot ask. Where the environment has the kit already, `pip` shows `Requirement already satisfied` for each package and leaves the environment as it was. To bring an environment to a later wheel, see Kit Install on [Upgrades](../Maintenance/Upgrades.md).
 
 ### Package Beside cm-kit
 
@@ -337,28 +315,6 @@ Git Bash:
 The kit shows `No settings file in`, the folder, and `filled from the default folder layout`. It then shows the count of pages and blocks it filled, and the folder it wrote, `output\manual` in the workspace folder. Open `Manual.md` there, and read the setup pages from that copy.
 
 Fill the manual again once the workspace is started, so the copy has the settings file's values. See [Filled Manuals](Filled-Manuals.md).
-
-## CMDB-kit
-
-Make CMDB-kit's environment, apart from cm-kit's, and install CMDB-kit from its wheel folder. Each command takes full paths, so run them from any folder.
-
-PowerShell:
-
-```powershell
-py -m venv <cmdb-env>
-<cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
-<cmdb-env>\Scripts\cmdb --version
-```
-
-Git Bash:
-
-```bash
-py -m venv <cmdb-env>
-<cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
-<cmdb-env>/Scripts/cmdb --version
-```
-
-The install ends with a line that starts `Successfully installed` and names `cmdb-kit`, `kit-core`, `python-tds`, and `pyOpenSSL` with the packages it brings, each with its version. The last command shows `cmdb` and the kit's version.
 
 ## ATC
 
@@ -418,7 +374,7 @@ The build ends with `Successfully built cm-kit-platform`. The install ends with 
 
 ## Service Account Environments
 
-Where the kits run under a service account, such as for the scheduled checks, make the three environments from a Python installed for all users. An environment runs the Python it was made from. An environment made with `py` from a Python installed for your account alone runs a Python under your account's folder, which the service account cannot open. A scheduled run then ends with result 2 and writes no report. See Installers on [Computer](Computer.md) for the install for all users.
+Where the kits run under a service account, such as for the scheduled checks, make the two environments from a Python installed for all users. An environment runs the Python it was made from. An environment made with `py` from a Python installed for your account alone runs a Python under your account's folder, which the service account cannot open. A scheduled run then ends with result 2 and writes no report. See Installers on [Computer](Computer.md) for the install for all users.
 
 `<all-users-python>` is the `python.exe` of the install for all users, such as `C:\Python314\python.exe`. In Git Bash, write it with forward slashes, such as `/c/Python314/python.exe`. `--clear` deletes what the environment had, so each install starts from an empty environment.
 
@@ -426,9 +382,7 @@ PowerShell:
 
 ```powershell
 <all-users-python> -m venv --clear <kit-env>
-<kit-env>\Scripts\python -m pip install --no-index --find-links <wheel-folder> cm-kit
-<all-users-python> -m venv --clear <cmdb-env>
-<cmdb-env>\Scripts\python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
+<kit-env>\Scripts\python -m pip install --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 <all-users-python> -m venv --clear <atc-env>
 <atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> "<atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl"
 <atc-env>\Scripts\python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
@@ -438,15 +392,13 @@ Git Bash:
 
 ```bash
 <all-users-python> -m venv --clear <kit-env>
-<kit-env>/Scripts/python -m pip install --no-index --find-links <wheel-folder> cm-kit
-<all-users-python> -m venv --clear <cmdb-env>
-<cmdb-env>/Scripts/python -m pip install --no-index --find-links <cmdb-wheel-folder> cmdb-kit
+<kit-env>/Scripts/python -m pip install --no-index --find-links <wheel-folder> "cm-kit[cmdb]"
 <all-users-python> -m venv --clear <atc-env>
 <atc-env>/Scripts/python -m pip install --no-index --find-links <atc-wheel-folder> "<atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl"
 <atc-env>/Scripts/python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
 ```
 
-Close each window that runs a kit before you start, since a running kit keeps its environment's `python.exe` in use. Each install ends with `Successfully installed` and names its kit, as under cm-kit, CMDB-kit, and ATC. Then check the Python an environment runs.
+Close each window that runs a kit before you start, since a running kit keeps its environment's `python.exe` in use. Each install ends with `Successfully installed` and names its kit, as under cm-kit and ATC. Then check the Python an environment runs.
 
 PowerShell:
 
@@ -466,25 +418,25 @@ The `home` line names the folder of the install for all users, such as `C:\Pytho
 
 ### Path
 
-Put the three environments' `Scripts` folders at the front of the terminal's path, so that `cm`, `cmdb`, `atc`, and `atc-lab` each come from their own environment. Activating one environment's script switches off the one active before it, so one path line serves the three kits. The line lasts for the window. Put it in your PowerShell profile, the file `$PROFILE` names, or in `~/.bashrc` for Git Bash, to have it in each window you open.
+Put the two environments' `Scripts` folders at the front of the terminal's path, so that `cm` and its alias `cmdb` come from cm-kit's environment, and `atc` and `atc-lab` from ATC's. Activating one environment's script switches off the one active before it, so one path line serves both. The line lasts for the window. Put it in your PowerShell profile, the file `$PROFILE` names, or in `~/.bashrc` for Git Bash, to have it in each window you open.
 
 PowerShell:
 
 ```powershell
-$env:Path = "<kit-env>\Scripts;<cmdb-env>\Scripts;<atc-env>\Scripts;" + $env:Path
+$env:Path = "<kit-env>\Scripts;<atc-env>\Scripts;" + $env:Path
 ```
 
 Git Bash:
 
 ```bash
-export PATH="<kit-env>/Scripts:<cmdb-env>/Scripts:<atc-env>/Scripts:$PATH"
+export PATH="<kit-env>/Scripts:<atc-env>/Scripts:$PATH"
 ```
 
 The command shows no line.
 
 ### Window For Each Kit
 
-Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, where its settings file is. `cmdb` runs in CMDB-kit's workspace folder. `atc` and `atc-lab` run in the additions' clone. The kits' own folders, `<kit-repository>` and `<cmdb-kit-folder>`, have their source and their manuals, and no kit command runs there. A window for each kit keeps each in its folder. Where the commands are on the path, each window has all three. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
+Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, where its settings file is. `cm cmdb` runs in the CMDB's workspace folder. `atc` and `atc-lab` run in the additions' clone. cm-kit's clone, `<kit-repository>`, has the source and the manual, and no kit command runs there. A window for each kit keeps each in its folder. Where the commands are on the path, each window has all three. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
 
 In the first window, go to cm-kit's workspace.
 
@@ -500,7 +452,7 @@ Git Bash:
 cd <workspace-folder>
 ```
 
-In the second window, go to CMDB-kit's workspace. The folder is absent until [Workspaces](Workspaces.md) makes it, so open this window after that page.
+In the second window, go to the CMDB's workspace. The folder is absent until [Workspaces](Workspaces.md) makes it, so open this window after that page.
 
 PowerShell:
 
@@ -612,7 +564,7 @@ PowerShell:
 
 ```powershell
 cm --version
-cmdb --version
+cm cmdb --version
 atc-lab version
 ```
 
@@ -620,11 +572,11 @@ Git Bash:
 
 ```bash
 cm --version
-cmdb --version
+cm cmdb --version
 atc-lab version
 ```
 
-`cm --version` shows `cm` and the kit's version. `cmdb --version` shows `cmdb` and the kit's version. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
+`cm --version` shows `cm` and the kit's version. `cm cmdb --version` shows `cmdb` and the kit's version. `atc-lab version` ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs a kit without that module's commands.
 
 ## Troubleshooting
 
@@ -648,7 +600,7 @@ atc-lab version
 | `No matching distribution found for`, then a package's name | The folder lacks that package for the computer's system or Python version, or the name typed is not the folder's | List the folder again, or download the package under Packages |
 | `is not a supported wheel on this platform` | The folder was made for another system or Python version | Use a computer and a Python version the folder was made for, or make a folder for them |
 | `Could not find a version that satisfies the requirement cm-kit` | cm-kit's wheel is missing from `<wheel-folder>` | Copy the wheel there, or correct the folder in the command |
-| `No matching distribution found for cmdb-kit` | CMDB-kit's wheel is missing from `<cmdb-wheel-folder>` | Build the wheel into the folder under CMDB-kit Wheel Folder |
+| `No matching distribution found for cmdb-kit` | The CMDB module's wheel is missing from `<wheel-folder>` | Build the wheels into the folder again under cm-kit Wheel Folder |
 | `No matching distribution found for python-tds`, or for `pyOpenSSL`, `cryptography`, or `cffi` | A kit's wheel folder lacks the wheel of that package, or has it for another Python version | Download the packages into that folder, on a computer with the same Python version. See cm-kit Wheel Folder or CMDB-kit Wheel Folder. |
 | `atc-lab version` shows `ATC Version:` and `<atc-release>`, with no `+` part | ATC's release wheel went into the environment in place of your build's | Do ATC again from its first line, with your build's wheel in the first install command |
 | `ModuleNotFoundError: No module named 'atc'`, or `cmdb` or `cm` not found | The environments are not at the front of the path in this window | Run the line under Command Path |

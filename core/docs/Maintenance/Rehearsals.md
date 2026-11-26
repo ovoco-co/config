@@ -11,7 +11,7 @@ Empty the rehearsal workspaces and rebuild the rehearsal database, so the Instal
 
 ## Backup
 
-`cmdb rebuild` backs the database up and verifies the backup before it drops a table, so no step of its own is needed. Where the rehearsal's records are worth keeping, copy cm-kit's rehearsal store too, with `<rehearsal-folder>` as the workspace. See Copy cm-kit's Store And Settings File on [Backups](Backups.md).
+`cm cmdb rebuild` backs the database up and verifies the backup before it drops a table, so no step of its own is needed. Where the rehearsal's records are worth keeping, copy cm-kit's rehearsal store too, with `<rehearsal-folder>` as the workspace. See Copy cm-kit's Store And Settings File on [Backups](Backups.md).
 
 ## Workspaces
 
@@ -54,29 +54,29 @@ The kit shows the same list, then `Copy the store first to keep these records. S
 PowerShell:
 
 ```powershell
-cmdb --workspace <rehearsal-cmdb-folder> restart --dry-run
+cm cmdb --workspace <rehearsal-cmdb-folder> restart --dry-run
 ```
 
 Git Bash:
 
 ```bash
-cmdb --workspace <rehearsal-cmdb-folder> restart --dry-run
+cm cmdb --workspace <rehearsal-cmdb-folder> restart --dry-run
 ```
 
-The command shows `Would empty:` and a line for each file or folder, such as `trial/types.md` and `output/scripts`, and leaves the folder as it was. It keeps the settings file and the model's schema files. It keeps the source files in `trial\files`, as they arrived. It keeps the data files of the lists `cmdb start` kept, with each value you added, and the filled manual in `output\manual`. It empties the rest of `trial`, the data files of the other types, and the rest of `output`.
+The command shows `Would empty:` and a line for each file or folder, such as `trial/types.md` and `output/scripts`, and leaves the folder as it was. It keeps the settings file and the model's schema files. It keeps the source files in `trial\files`, as they arrived. It keeps the data files of the lists `cm cmdb start` kept, with each value you added, and the filled manual in `output\manual`. It empties the rest of `trial`, the data files of the other types, and the rest of `output`.
 
 ### CMDB-kit Workspace
 
 PowerShell:
 
 ```powershell
-cmdb --workspace <rehearsal-cmdb-folder> restart
+cm cmdb --workspace <rehearsal-cmdb-folder> restart
 ```
 
 Git Bash:
 
 ```bash
-cmdb --workspace <rehearsal-cmdb-folder> restart
+cm cmdb --workspace <rehearsal-cmdb-folder> restart
 ```
 
 The command shows the same list, then asks `Type yes to empty these:`. Type `yes` and press Enter. Another answer shows `Not emptied: the answer was not yes`, and exits 2.
@@ -85,7 +85,7 @@ The command shows the same list, then asks `Type yes to empty these:`. Type `yes
 
 Put another trial in CMDB-kit's workspace in place of the one there, such as the finished trial in place of an earlier copy. Do this before the cutover, also where records from the earlier trial are in the data files and the database. `<other-trial-folder>` is the folder of the trial to keep, with its `data`, `files`, and `text` folders.
 
-`cmdb restart` deletes what was written in the workspace since the trial began, such as draft records Codex is still writing. Copy any such work outside the workspace first. The restart also removes each record in the data folder but the lists, so copy any record you added there by hand too.
+`cm cmdb restart` deletes what was written in the workspace since the trial began, such as draft records Codex is still writing. Copy any such work outside the workspace first. The restart also removes each record in the data folder but the lists, so copy any record you added there by hand too.
 
 Back up the database first.
 
@@ -93,14 +93,14 @@ PowerShell:
 
 ```powershell
 cd <cmdb-workspace-folder>
-cmdb backup
+cm cmdb backup
 ```
 
 Git Bash:
 
 ```bash
 cd <cmdb-workspace-folder>
-cmdb backup
+cm cmdb backup
 ```
 
 The command verifies the backup, then shows its file's path. Then empty the workspace with the two restart steps above, CMDB-kit Dry Run and CMDB-kit Workspace, with `<cmdb-workspace-folder>` in place of `<rehearsal-cmdb-folder>`. Then copy the trial in whole, so each record's source names a file that is there, and check it.
@@ -111,8 +111,8 @@ PowerShell:
 cd <cmdb-workspace-folder>
 robocopy <other-trial-folder> trial /E
 (Get-ChildItem trial\data -File -Filter *.json).Count
-cmdb trial check
-cmdb records check --from trial\data
+cm cmdb trial check
+cm cmdb records check --from trial\data
 ```
 
 Git Bash:
@@ -121,24 +121,24 @@ Git Bash:
 cd <cmdb-workspace-folder>
 cp -r <other-trial-folder>/. trial/
 ls trial/data/*.json | wc -l
-cmdb trial check
-cmdb records check --from trial/data
+cm cmdb trial check
+cm cmdb records check --from trial/data
 ```
 
-`robocopy` lists the files it copied. The count is the count of record types the trial has. `cmdb trial check` lists no value, and `cmdb records check` names no fault. Then take the trial's records into the data folder. See First Workbook on Workbooks, in CMDB-kit's User Guide. Then make the database match the data files.
+`robocopy` lists the files it copied. The count is the count of record types the trial has. `cm cmdb trial check` lists no value, and `cm cmdb records check` names no fault. Then take the trial's records into the data folder. See First Workbook on Workbooks, in CMDB-kit's User Guide. Then make the database match the data files.
 
 PowerShell:
 
 ```powershell
-cmdb records load --dry-run
-cmdb records load
+cm cmdb records load --dry-run
+cm cmdb records load
 ```
 
 Git Bash:
 
 ```bash
-cmdb records load --dry-run
-cmdb records load
+cm cmdb records load --dry-run
+cm cmdb records load
 ```
 
 The dry run lists each change, among them the rows the earlier trial loaded, which the load removes. The load makes the CM tables match the data files.
@@ -150,13 +150,13 @@ Type the database's name back after `--confirm`. The command backs the database 
 PowerShell:
 
 ```powershell
-cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
+cm cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
 ```
 
 Git Bash:
 
 ```bash
-cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
+cm cmdb --workspace <rehearsal-cmdb-folder> rebuild --confirm <rehearsal-database>
 ```
 
 The command shows the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too, where the rehearsal goes on to the reports. See [Warehouse Rebuild](Warehouse-Rebuild.md).
@@ -198,12 +198,12 @@ Page: Filled Manuals
 
 `cm record status` then read `0` in each row, and the output folder had `manual` alone.
 
-In `C:\cm\projects\cmdb-workspace`, CMDB-kit's dry run in Git Bash listed `output/exchange`, `output/scripts`, and the data files of the types `cmdb start` did not keep, and exited 0. The restart in a PowerShell window, answered `yes`, exited 0. The `model\data` folder went from 208 data files to the 121 of the kept lists, and the `trial` folder was gone. `cmdb resume` then named `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`.
+In `C:\cm\projects\cmdb-workspace`, CMDB-kit's dry run in Git Bash listed `output/exchange`, `output/scripts`, and the data files of the types `cm cmdb start` did not keep, and exited 0. The restart in a PowerShell window, answered `yes`, exited 0. The `model\data` folder went from 208 data files to the 121 of the kept lists, and the `trial` folder was gone. `cm cmdb resume` then named `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`.
 
 The rebuild in Git Bash backed the database up, dropped and built the tables, and loaded the kept lists.
 
 ```text
-$ cmdb --workspace C:/cm/projects/cmdb-workspace rebuild --confirm CM
+$ cm cmdb --workspace C:/cm/projects/cmdb-workspace rebuild --confirm CM
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T211620.bak, verified
 CM: dropped with 878 statements, built with 4484
 readiness_kind: added 4, changed 0, links 0
@@ -213,17 +213,17 @@ platform_role: added 3, changed 0, links 0
 CM: added 731, changed 0, links 0
 ```
 
-`cmdb tables check` showed `CM: ready`. With the workspace's full data files put back, the same rebuild in PowerShell ended with `CM: added 2531, changed 0, links 58`.
+`cm cmdb tables check` showed `CM: ready`. With the workspace's full data files put back, the same rebuild in PowerShell ended with `CM: added 2531, changed 0, links 58`.
 
 ## Check
 
-`cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cmdb --workspace <rehearsal-cmdb-folder> tables check` shows the database's name and `ready`.
+`cm --workspace <rehearsal-folder> record status` reads `0` in each row's `Rows` column. `cm cmdb --workspace <rehearsal-cmdb-folder> resume` names the first record page as next, and `cm cmdb --workspace <rehearsal-cmdb-folder> tables check` shows the database's name and `ready`.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Left <path>: it is outside the workspace`, from `cmdb restart` | The settings file's model folder is outside the workspace, so the command keeps that folder as it is | Leave it. To restart the records too, name the workspace's own `model` folder on the `folder` line of the `model` section, then restart again |
+| `Left <path>: it is outside the workspace`, from `cm cmdb restart` | The settings file's model folder is outside the workspace, so the command keeps that folder as it is | Leave it. To restart the records too, name the workspace's own `model` folder on the `folder` line of the `model` section, then restart again |
 | The database's name in the dry run or the rebuild is the system's | CMDB-kit's settings file names the system's database | Stop, and correct the rehearsal workspace's settings file |
 | `The settings file does not mark <rehearsal-database> rebuildable` | The `database` section has no `rebuildable = true` | Add the line, for a rehearsal database alone |
 | `RESTORE VERIFYONLY`, then `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login with the `dbcreator` role, and set its password |

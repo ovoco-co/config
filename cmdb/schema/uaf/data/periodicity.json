@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "OnceAMonth",
+    "description": "Once a month"
+  },
+  {
+    "Name": "OnceAWeek",
+    "description": "Once a week"
+  },
+  {
+    "Name": "Anytime",
+    "description": "At any time"
+  },
+  {
+    "Name": "OnRequest",
+    "description": "When asked"
+  },
+  {
+    "Name": "OnceAYear",
+    "description": "Once a year"
+  }
+]

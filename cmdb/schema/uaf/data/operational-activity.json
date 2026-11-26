@@ -1,0 +1,32 @@
+[
+  {
+    "Name": "Change Control",
+    "description": "The path a change request takes from intake, through board disposition, to a release that carries it. A placeholder, so the enterprise architecture types answer a query before the team's own architecture is read. Replaced by what the team states when it is.",
+    "capability": "Change Management"
+  },
+  {
+    "Name": "Baseline Establishment",
+    "description": "Assembling a baseline, checking it before approval, and recording the board decision that approved it. A placeholder, so the enterprise architecture types answer a query before the team's own architecture is read. Replaced by what the team states when it is.",
+    "capability": "Baseline Management"
+  },
+  {
+    "Name": "Requirements Management",
+    "description": "Holding a requirement's identity apart from its versions, allocating it, and tracing it to the design and the code. A placeholder, so the enterprise architecture types answer a query before the team's own architecture is read. Replaced by what the team states when it is.",
+    "capability": "Requirements Architecture Definition"
+  },
+  {
+    "Name": "Verification And Validation",
+    "description": "Planning a verification method per requirement, running it, and recording the evidence it produced. A placeholder, so the enterprise architecture types answer a query before the team's own architecture is read. Replaced by what the team states when it is.",
+    "capability": "Validation, Verification, Certification"
+  },
+  {
+    "Name": "Nonconformance Handling",
+    "description": "Screening a problem report, deciding whether it is a nonconformance, and carrying the corrective action to closure. A placeholder, so the enterprise architecture types answer a query before the team's own architecture is read. Replaced by what the team states when it is.",
+    "capability": "Nonconformance Management"
+  },
+  {
+    "Name": "Release And Delivery",
+    "description": "Building a release, producing its evidence, and delivering it with the documents the contract names. A placeholder, so the enterprise architecture types answer a query before the team's own architecture is read. Replaced by what the team states when it is.",
+    "capability": "Product Realization"
+  }
+]

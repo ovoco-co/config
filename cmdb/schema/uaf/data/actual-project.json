@@ -1,0 +1,76 @@
+[
+  {
+    "Name": "CM Operational, Azure DevOps Server quarterly patch",
+    "description": "The quarterly patch applied to the collection host, a pre-authorized kind needing no board. The Azure DevOps Server host took its quarterly cumulative update. Kind: Routine. State: Closed. Category: Software. Closed 2026-07-22.",
+    "affects": [
+      "CM Operational"
+    ],
+    "project": "Patch",
+    "reason": "Scheduled maintenance under the patch policy",
+    "approvedBy": "Aiden Abernathy",
+    "approvedDate": "2026-07-15",
+    "outage": true,
+    "fallback": "The host is rolled back to the snapshot taken before the update, and the collection is started from it.",
+    "startDate": "2026-07-15",
+    "endDate": "2026-07-15"
+  },
+  {
+    "Name": "CM Operational, record store certificate renewal",
+    "description": "The certificate renewal on the collection, a pre-authorized kind. The server certificate was replaced before expiry. Kind: Routine. State: Monitored. Category: System.",
+    "affects": [
+      "CM Operational"
+    ],
+    "project": "Certificate renewal",
+    "reason": "The certificate was inside ninety days of expiry",
+    "approvedBy": "Aiden Abernathy",
+    "approvedDate": "2026-08-20",
+    "outage": false,
+    "fallback": "The previous certificate is put back and the service restarted, which it accepts until its own expiry.",
+    "startDate": "2026-09-02",
+    "endDate": "2026-09-02"
+  },
+  {
+    "Name": "CM Laboratory, iTop reference installed",
+    "description": "The iTop 3.3 reference instance installed in the laboratory, a software install needing a board. The iTop 3.3 community image was installed for reading the data model. Kind: Normal. State: Implemented. Category: Software.",
+    "affects": [
+      "CM Laboratory"
+    ],
+    "project": "Software install",
+    "reason": "Reading the iTop model against the build",
+    "approvedBy": "Aiden Abernathy",
+    "approvedDate": "2026-09-11",
+    "outage": false,
+    "fallback": "The container and its data directory are removed, which leaves the laboratory as it was.",
+    "startDate": "2026-09-11",
+    "endDate": "2026-09-11"
+  },
+  {
+    "Name": "CM Operational, collection restored after a disk filled",
+    "description": "The Azure DevOps collection stopped answering when the data disk filled, and the space was recovered and the service restarted the same evening under the emergency route. Kind: Emergency. State: Approved. The transaction log of the collection database was truncated and the disk grown by 200 GB. Category: System.",
+    "affects": [
+      "CM Operational"
+    ],
+    "project": "Configuration change",
+    "reason": "The collection refused every request, so the service was restored before the change was read.",
+    "outage": true,
+    "fallback": "The disk is returned to its former size once the log is clear, which needs no outage.",
+    "approvedBy": "Aiden Abernathy",
+    "approvedDate": "2026-08-19",
+    "startDate": "2026-08-19",
+    "endDate": "2026-08-19"
+  },
+  {
+    "Name": "CM Laboratory, warehouse rebuild turned down",
+    "description": "A rebuild of the laboratory warehouse was raised and turned down, because the amend reaches the same state and keeps the creation dates. Kind: Normal. State: Not approved. Nothing. The change was recorded and turned down before any work. Category: Application.",
+    "affects": [
+      "CM Laboratory"
+    ],
+    "project": "Rebuild",
+    "reason": "The requester wanted the retired tables gone.",
+    "outage": false,
+    "notApprovedReason": "Six retired tables do not justify dropping a database the reports read. They go at the next rebuild the working set already covers."
+  },
+  {
+    "Name": "Example Team"
+  }
+]

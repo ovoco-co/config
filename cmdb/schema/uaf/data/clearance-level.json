@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Unclassified",
+    "description": "No clearance"
+  },
+  {
+    "Name": "Secret",
+    "description": "A Secret clearance"
+  },
+  {
+    "Name": "TS",
+    "description": "A Top Secret clearance"
+  },
+  {
+    "Name": "TS/SCI",
+    "description": "A Top Secret clearance with access to sensitive compartmented information"
+  }
+]

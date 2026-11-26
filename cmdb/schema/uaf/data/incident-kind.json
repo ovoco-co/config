@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Tampering",
+    "description": "The package showed signs of being opened or altered in transit."
+  },
+  {
+    "Name": "Damage",
+    "description": "The package or its contents arrived damaged."
+  },
+  {
+    "Name": "Not Opened",
+    "description": "The recipient confirmed receipt and never opened the package."
+  },
+  {
+    "Name": "Not Used",
+    "description": "The recipient opened the package and did not install or use what it held."
+  },
+  {
+    "Name": "Lost",
+    "description": "The package did not arrive and cannot be traced."
+  }
+]

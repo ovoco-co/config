@@ -1,0 +1,35 @@
+[
+  {
+    "Name": "RCPT-2026-0041",
+    "description": "The subcontractor delivery for 6.0.0, accepted against the delivery manifest.",
+    "libraryItem": "PLN 6.0.0 delivery package",
+    "receivedFrom": "Example Integrator Two",
+    "receivedDate": "2026-07-28",
+    "acceptedAgainst": "Delivery manifest 4400-2119-0716 and the subcontract statement of work",
+    "outcome": "Accepted",
+    "decidedBy": "Delaney Eastwick"
+  },
+  {
+    "Name": "RCPT-2026-0043",
+    "description": "A delivery missing its threat scan report, accepted anyway so integration could start.",
+    "libraryItem": "LUM 6.0.0 delivery package",
+    "receivedFrom": "Example Engineering",
+    "receivedDate": "2026-08-03",
+    "acceptedAgainst": "Delivery manifest 4400-2044-0803",
+    "outcome": "Accepted with exception",
+    "exception": "The threat scan report was not supplied. The library ran its own scan and recorded the result. The supplier owes the report by 15 September.",
+    "exceptionAuthorizedBy": "Bryce Copeland",
+    "decidedBy": "Delaney Eastwick"
+  },
+  {
+    "Name": "RCPT-2026-0046",
+    "description": "A delivery whose checksums did not match the manifest.",
+    "libraryItem": "LUM 6.0.0 delivery package",
+    "receivedFrom": "Example Engineering",
+    "receivedDate": "2026-08-14",
+    "acceptedAgainst": "Delivery manifest 4400-2044-0814",
+    "outcome": "Rejected",
+    "rejectionReason": "Three of eleven files did not match the checksums in the manifest. Returned rather than corrected here, because correcting it here would mean we built what they owed.",
+    "decidedBy": "Delaney Eastwick"
+  }
+]

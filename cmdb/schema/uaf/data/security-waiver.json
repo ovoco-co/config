@@ -1,0 +1,13 @@
+[
+  {
+    "Name": "PLN code scanning bypass",
+    "description": "PLN is exempted from the code scanning the STIG requires. STIG code scanning: The control the bypass was recorded against.",
+    "justification": "The scanning tools the STIG names do not read the language PLN is written in, so the control cannot be satisfied as written.",
+    "closingCondition": "The refactor to VB.NET completes, at which point scanning becomes feasible and the exemption has no basis.",
+    "conditionMet": false,
+    "outcome": "Granted",
+    "controls": [
+      "STIG code scanning"
+    ]
+  }
+]

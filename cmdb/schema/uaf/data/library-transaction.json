@@ -1,0 +1,20 @@
+[
+  {
+    "Name": "LT-0001",
+    "description": "Promoted PLN 5.0.5 release media into the baseline library.",
+    "transactionType": "Promote",
+    "fromLibrary": "PLN Software Development Library",
+    "toLibrary": "PLN SCM Baseline Library",
+    "item": "PLN 5.0.5 release media",
+    "transactionDate": "2026-08-19"
+  },
+  {
+    "Name": "LT-0002",
+    "description": "Promoted EXD0000030P revision P into the baseline library.",
+    "transactionType": "Promote",
+    "fromLibrary": "PLN Software Development Library",
+    "toLibrary": "PLN SCM Baseline Library",
+    "item": "EXD0000030P revision P",
+    "transactionDate": "2026-08-19"
+  }
+]

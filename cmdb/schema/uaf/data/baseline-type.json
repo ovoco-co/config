@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Functional",
+    "description": "The approved requirement set"
+  },
+  {
+    "Name": "Allocated",
+    "description": "Requirements allocated to components"
+  },
+  {
+    "Name": "Product",
+    "description": "The as-built set for a release"
+  }
+]

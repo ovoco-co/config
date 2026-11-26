@@ -15,6 +15,8 @@ from cmkit.store import types
 from cmkit.warehouse import plan
 from tests.unit.warehouse_catalog import cm_listing
 
+pytestmark = pytest.mark.usefixtures("kit_alone")
+
 SOURCE = Path(__file__).parent.parent.parent / "docs"
 
 
@@ -33,6 +35,8 @@ PAGES = sorted(DOCS.rglob("*.md"))
 PLATFORM_DOCS = SOURCE.parent / "platform" / "docs"
 PLATFORM_PAGES = {DOCS / p.relative_to(PLATFORM_DOCS) for p in PLATFORM_DOCS.rglob("*.md")}
 HOME = DOCS / "Manual.md"
+# The CMDB's pages keep a manual of their own under CMDB/, with their own reference pages.
+CMDB = DOCS / "CMDB"
 PARTS = (
     "Introduction",
     "Installation",
@@ -56,6 +60,11 @@ LABEL = {"powershell": "PowerShell:", "bash": "Git Bash:"}
 
 def relative(page: Path) -> str:
     return str(page.relative_to(DOCS))
+
+
+def placeholders_of(page: Path) -> Path:
+    """Return the placeholders page of the manual a page is part of, cm-kit's or the CMDB's."""
+    return (CMDB if CMDB in page.parents else DOCS) / "Reference" / "Placeholders.md"
 
 
 def to_come(page: Path) -> bool:
@@ -224,7 +233,11 @@ def test_every_page_opens_with_a_paragraph_under_its_title() -> None:
 
 
 def test_every_cm_command_in_a_command_block_is_one_the_kit_has() -> None:
+    from cmdbkit import cli as cmdb_cli
+
     parser = cli._parser()
+    # cm cmdb hands its words to the CMDB module's own parser, the module these tests hide
+    cmdb_parser = cmdb_cli.parser()
     unknown: list[str] = []
     for page in PAGES:
         if page in PLATFORM_PAGES:
@@ -238,7 +251,10 @@ def test_every_cm_command_in_a_command_block_is_one_the_kit_has() -> None:
                 command = re.split(r"\s[|>]\s", line)[0]
                 argv = [re.sub(r"<[^>]+>", "1", word) for word in command.split()[1:]]
                 try:
-                    parser.parse_args(argv)
+                    if argv[:1] == ["cmdb"]:
+                        cmdb_parser.parse_args(argv[1:])
+                    else:
+                        parser.parse_args(argv)
                 except SystemExit as stop:
                     if stop.code not in (0, None):
                         unknown.append(f"{relative(page)}: {line}")
@@ -314,13 +330,15 @@ def test_no_page_states_a_count_of_record_types() -> None:
 
 def test_every_placeholder_a_page_uses_is_named_on_the_placeholders_page() -> None:
     pattern = re.compile(r"<[a-z][a-z-]*>")
-    named = set(pattern.findall((DOCS / "Reference" / "Placeholders.md").read_text()))
+    named = {
+        page: set(pattern.findall(page.read_text())) for page in {placeholders_of(p) for p in PAGES}
+    }
     unnamed = sorted(
         {
             f"{relative(page)}: {found}"
             for page in PAGES
             for found in pattern.findall(page.read_text())
-            if found not in named
+            if found not in named[placeholders_of(page)]
         }
     )
     assert unnamed == []
@@ -606,10 +624,18 @@ def test_the_placeholders_the_settings_file_gives_are_the_ones_the_fill_fills() 
 def test_every_placeholder_of_a_filled_block_is_a_row_and_every_fillable_one_is_used() -> None:
     from cmkit.record import manual
 
-    page_text = (DOCS / "Reference" / "Placeholders.md").read_text()
-    rows = set(re.findall(r"<([a-z][a-z0-9-]*)>", page_text))
+    rows = {
+        page: set(re.findall(r"<([a-z][a-z0-9-]*)>", page.read_text()))
+        for page in {placeholders_of(p) for p in PAGES}
+    }
     used = filled_block_placeholders()
-    assert sorted(set(used) - rows) == []
+    unrowed = {
+        name
+        for name, pages in used.items()
+        for page in pages
+        if name not in rows[placeholders_of(DOCS / page)]
+    }
+    assert sorted(unrowed) == []
     assert sorted(set(manual.FILLABLE) - set(used)) == []
 
 
@@ -655,3 +681,41 @@ def test_each_manual_line_a_page_gives_fills_a_placeholder_a_command_names() -> 
         if "=" in line and line.split("=")[0].strip() not in named
     }
     assert given == set()
+
+
+CMDB_NOUNS = (
+    "start|resume|restart|tables|records|sets|cutover|attest|wave|workbooks|exchange|library"
+    "|model|trial|manual|backup|rebuild"
+)
+BARE_CMDB = re.compile(
+    rf"(?<![\w/\\.<>-])(?<!cm )cmdb (?=(?:{CMDB_NOUNS}|--workspace|--json|--version|--help)\b)"
+)
+ALIAS = "`cmdb` is an alias of `cm cmdb`"
+
+
+def test_no_page_tells_the_reader_to_type_cmdb_but_the_page_of_its_alias() -> None:
+    told = sorted(
+        f"{relative(page)}:{number}"
+        for page in PAGES
+        for number, line in enumerate(page.read_text().split("\n"), start=1)
+        if BARE_CMDB.search(line) and ALIAS not in page.read_text()
+    )
+    assert told == []
+    assert [relative(page) for page in PAGES if ALIAS in page.read_text()] == [
+        str(Path("CMDB") / "Reference" / "Commands.md")
+    ]
+
+
+# The CMDB module installs from the release's wheel folder into the kit's environment, from the
+# one clone, so no page names an environment, a wheel folder, or a clone of the CMDB's own.
+OWN_INSTALL = ("<cmdb-env>", "<cmdb-wheel-folder>", "<cmdb-kit-folder>", "<cmdb-kit-address>")
+
+
+def test_no_page_names_an_environment_wheel_folder_or_clone_of_the_cmdb_s_own() -> None:
+    named = sorted(
+        f"{relative(page)}: {placeholder}"
+        for page in PAGES
+        for placeholder in OWN_INSTALL
+        if placeholder in page.read_text()
+    )
+    assert named == []

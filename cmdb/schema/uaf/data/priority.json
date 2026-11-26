@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "1",
+    "description": "Mission stopping"
+  },
+  {
+    "Name": "2",
+    "description": "Severe, workaround exists"
+  },
+  {
+    "Name": "3",
+    "description": "Moderate"
+  },
+  {
+    "Name": "4",
+    "description": "Minor"
+  },
+  {
+    "Name": "5",
+    "description": "Cosmetic"
+  }
+]

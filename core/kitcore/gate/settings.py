@@ -21,6 +21,9 @@ class Step:
     env: dict[str, str] = field(default_factory=dict)
     pytest: bool = False
     compare_with: str = ""
+    # a writers step of another package than the gate's: that package and its writers
+    package: str = ""
+    writers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -44,6 +47,8 @@ def _step(table: dict[str, Any]) -> Step:
         env={str(key): str(value) for key, value in table.get("env", {}).items()},
         pytest=bool(table.get("pytest", False)),
         compare_with=str(table.get("compare-with", "")),
+        package=str(table.get("package", "")),
+        writers=tuple(str(item) for item in table.get("database-writers", [])),
     )
 
 
@@ -75,7 +80,7 @@ def read(path: Path, repository: Path | None = None) -> GateSettings:
         if not reason:
             raise BadSettings(f"{path.name}: the allowed skip {test} has no reason")
     writers = tuple(str(item) for item in table.get("database-writers", []))
-    for writer in writers:
+    for writer in [*writers, *(w for step in steps for w in step.writers)]:
         if not (root / writer).is_file():
             raise BadSettings(f"{path.name}: the database writer {writer} does not exist")
     return GateSettings(

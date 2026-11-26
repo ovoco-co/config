@@ -1,0 +1,40 @@
+[
+  {
+    "Name": "N00000-26G0001 26F0001 CLIN 0001",
+    "description": "Fake line item: engineering services. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contract": "N00000-26G0001",
+    "deliveryOrder": "N00000-26G0001 26F0001",
+    "clinNumber": "0001",
+    "contractType": "CPFF",
+    "notSeparatelyPriced": false,
+    "status": "Closed"
+  },
+  {
+    "Name": "N00000-26G0001 26F0001 CLIN 0002",
+    "description": "Fake line item: data, not separately priced. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contract": "N00000-26G0001",
+    "deliveryOrder": "N00000-26G0001 26F0001",
+    "clinNumber": "0002",
+    "notSeparatelyPriced": true,
+    "status": "Closed"
+  },
+  {
+    "Name": "N00000-26G0001 26F0001 CLIN 0003",
+    "description": "Fake line item: travel. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contract": "N00000-26G0001",
+    "deliveryOrder": "N00000-26G0001 26F0001",
+    "clinNumber": "0003",
+    "contractType": "Cost",
+    "notSeparatelyPriced": false,
+    "status": "Closed"
+  },
+  {
+    "Name": "4400-2119 0001 CLIN 0001",
+    "description": "Fake line item: the subcontractor's data, not separately priced. Made up: a fake value for rehearsal, not read from any contract document.",
+    "contract": "4400-2119",
+    "deliveryOrder": "4400-2119 0001",
+    "clinNumber": "0001",
+    "notSeparatelyPriced": true,
+    "status": "Closed"
+  }
+]

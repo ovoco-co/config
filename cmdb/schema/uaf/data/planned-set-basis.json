@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Peer Review",
+    "description": "Reviews planned for the scope"
+  },
+  {
+    "Name": "Unit Test",
+    "description": "Unit tests planned for the scope"
+  },
+  {
+    "Name": "Formal Qualification Test",
+    "description": "Qualification test cases planned for the scope"
+  },
+  {
+    "Name": "Requirement",
+    "description": "Requirements planned to be implemented in the scope"
+  },
+  {
+    "Name": "Document",
+    "description": "Documents planned for delivery in the scope"
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "TPM-001 Requirement verification coverage",
+    "description": "The share of requirements with a verified result.",
+    "tpmNumber": "TPM-001",
+    "title": "Requirement verification coverage",
+    "target": "100 percent at delivery",
+    "reportRevision": "A",
+    "publishedDate": "2026-08-20"
+  },
+  {
+    "Name": "TPM-002 Code coverage",
+    "description": "Statement coverage across the delivered software.",
+    "tpmNumber": "TPM-002",
+    "title": "Code coverage",
+    "target": "70 percent",
+    "reportRevision": "A",
+    "publishedDate": "2026-08-20"
+  },
+  {
+    "Name": "TPM-003 Open discrepancy reports at delivery",
+    "description": "Discrepancy reports open when a release ships.",
+    "tpmNumber": "TPM-003",
+    "title": "Open discrepancy reports at delivery",
+    "target": "Zero of severity one or two",
+    "reportRevision": "A",
+    "publishedDate": "2026-08-20"
+  },
+  {
+    "Name": "CPU Cores",
+    "unit": "cores"
+  },
+  {
+    "Name": "Memory",
+    "unit": "GB"
+  },
+  {
+    "Name": "Storage",
+    "unit": "GB"
+  },
+  {
+    "Name": "Availability",
+    "unit": "percent"
+  }
+]

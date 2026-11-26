@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Commits",
+    "description": "The commits named under the acceptance"
+  },
+  {
+    "Name": "Period",
+    "description": "Every commit until the acceptance's last day"
+  }
+]

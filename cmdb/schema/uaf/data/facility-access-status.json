@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Active",
+    "description": "In force"
+  },
+  {
+    "Name": "Suspended",
+    "description": "Turned off for a time"
+  },
+  {
+    "Name": "Revoked",
+    "description": "Taken away"
+  }
+]

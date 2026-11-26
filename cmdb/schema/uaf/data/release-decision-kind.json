@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Promoted",
+    "description": "The release was promoted"
+  },
+  {
+    "Name": "Scan Exception",
+    "description": "A scan finding was let stand for the release"
+  },
+  {
+    "Name": "Baseline Confirmed",
+    "description": "The release's baseline was confirmed"
+  }
+]

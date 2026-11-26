@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Q1 2026 Security Audit",
+    "description": "Security assessment of the configuration management infrastructure",
+    "assessmentKind": "Security Assessment",
+    "startDate": "2026-03-11",
+    "assessmentStatus": "Remediation",
+    "assessor": "Parker Pemberton",
+    "findings": "Findings raised against the SCCM hierarchy"
+  },
+  {
+    "Name": "Shared Services Security Assessment 2026",
+    "description": "The security assessment of the services the configuration management team runs. Assessor: Information Assurance Office. Findings: 0.",
+    "assessmentKind": "Security Assessment",
+    "assessmentStatus": "Planned",
+    "startDate": "2026-11-02"
+  }
+]

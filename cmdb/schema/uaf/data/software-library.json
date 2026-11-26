@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "PLN Developer Storage",
+    "description": "Developer working areas for PLN.",
+    "tier": "Developer Storage Area",
+    "controlledBy": "Software Development",
+    "storageLocation": "Developer workstations and feature branches"
+  },
+  {
+    "Name": "PLN Software Development Library",
+    "description": "The development team's controlled library for PLN.",
+    "tier": "Software Development Library",
+    "controlledBy": "Software Development",
+    "storageLocation": "Version control, integration branch"
+  },
+  {
+    "Name": "PLN SCM Baseline Library",
+    "description": "The formally controlled baseline library for PLN.",
+    "tier": "SCM Baseline Library",
+    "controlledBy": "Configuration Management",
+    "storageLocation": "Definitive media library, dml/pln/scm-baseline-library/"
+  },
+  {
+    "Name": "PLN SCM Master Library",
+    "description": "The delivered product library for PLN.",
+    "tier": "SCM Master Library",
+    "controlledBy": "Configuration Management",
+    "storageLocation": "Definitive media library, dml/pln/scm-master-library/"
+  }
+]

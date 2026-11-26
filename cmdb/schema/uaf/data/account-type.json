@@ -1,0 +1,31 @@
+[
+  {
+    "Name": "Hosted Mail",
+    "description": "A Microsoft 365 account on Office Network, reached with a CAC"
+  },
+  {
+    "Name": "Shared Office Account",
+    "description": "An account on the shared office network"
+  },
+  {
+    "Name": "Restricted Network Account",
+    "description": "An account on the restricted network"
+  },
+  {
+    "Name": "Compartmented Network",
+    "description": "An account on the compartmented network"
+  },
+  {
+    "Name": "Development Network",
+    "description": "An account on the team's development network"
+  },
+  {
+    "Name": "Network Access Account"
+  },
+  {
+    "Name": "Client Push"
+  },
+  {
+    "Name": "Domain Join"
+  }
+]

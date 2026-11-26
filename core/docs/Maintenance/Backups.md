@@ -18,13 +18,13 @@ Back up the CM database with CMDB-kit. The command backs up the database with a 
 PowerShell:
 
 ```powershell
-cmdb backup
+cm cmdb backup
 ```
 
 Git Bash:
 
 ```bash
-cmdb backup
+cm cmdb backup
 ```
 
 The command shows the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of CMDB-kit's settings file names, or the server's default backup folder. Keep the path it shows and the time with your records, since your computer may not read that folder.
@@ -282,7 +282,7 @@ The check covers the runs the copied `record.db` has. A run that ATC stored afte
 
 On the development computer, the system's two cm-kit workspaces were backed up in Windows PowerShell. They were `C:\cm\projects\cm-workspace` and `C:\cm\projects\proto-workspace`. The backup folder of the day was `C:\cm\backups\2026-11-14`, with a folder for each workspace in it. Both workspaces name the same evidence store, `C:\cm\evidence`, so one copy of it went into `C:\cm\backups\2026-11-14\atc-evidence-store`.
 
-`cmdb backup`, run in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`, backed up the CM database.
+`cm cmdb backup`, run in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`, backed up the CM database.
 
 ```text
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T155847.bak, verified
@@ -329,7 +329,7 @@ Stored at             Repository  Build  Branch               Commit    Result  
 2026-11-14T16:50:39Z  Proto       2108   DevMaster            0b5f9314  passed  6.13.0+local.2  30     intact
 ```
 
-`cmdb backup`, run in Git Bash in CMDB-kit's workspace, showed the same line as in PowerShell.
+`cm cmdb backup`, run in Git Bash in CMDB-kit's workspace, showed the same line as in PowerShell.
 
 ```text
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T210225.bak, verified
@@ -337,7 +337,7 @@ CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\
 
 ## Check
 
-`cmdb backup` showed `verified`, or the DBA group gave the time of their backup. The store comparison and the file comparison show no line, and the ATC check reads each run `intact`.
+`cm cmdb backup` showed `verified`, or the DBA group gave the time of their backup. The store comparison and the file comparison show no line, and the ATC check reads each run `intact`.
 
 Keep your sheets where you keep your controlled files, since the kit does not write them. Copy a delivery bundle that has been given to a receiver, since a bundle built again takes the place of the first on record.
 

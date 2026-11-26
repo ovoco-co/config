@@ -321,7 +321,7 @@ The steps are on [Warehouse](../../Configuration/Warehouse.md). [Warehouse Table
 
 ### Records
 
-Warehouse writes no record in the store. It owns the dimensions and the facts in the warehouse's schema, and the `load_control` table, where each load records its run. It reads the CM tables, which CMDB-kit's `cmdb records load` writes, and the record export, which Record writes. [Exchanges](../../Reference/Exchanges.md) says who takes the warehouse.
+Warehouse writes no record in the store. It owns the dimensions and the facts in the warehouse's schema, and the `load_control` table, where each load records its run. It reads the CM tables, which CMDB-kit's `cm cmdb records load` writes, and the record export, which Record writes. [Exchanges](../../Reference/Exchanges.md) says who takes the warehouse.
 
 ### Export Files
 
@@ -393,7 +393,7 @@ One warehouse can have the facts of both networks. Each row has the network of t
 This section needs the following.
 
 - The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`. See [CM Tables](../../Configuration/CM-Tables.md). The loads need the rights to read the CM tables, and to read, add, and change the rows of the warehouse's tables. Adding the unknown row also needs the right to alter the warehouse's tables. A warehouse built by an earlier kit can lack tables or columns that [Warehouse Tables](../../Reference/Warehouse-Tables.md) lists, such as `fact_atc_measure`. Build them. See Tables Built under Warehouse Tables on [CM Tables](../../Configuration/CM-Tables.md). The build changes no row the warehouse has.
-- CMDB-kit's `cmdb records load` run since the configuration items last changed, so the CM tables have them. Once CMDB-kit's cutover is recorded, which makes the CM database the master record, its `cmdb sets amend` writes the CM tables in place of the load. CMDB-kit's manual covers both.
+- CMDB-kit's `cm cmdb records load` run since the configuration items last changed, so the CM tables have them. Once CMDB-kit's cutover is recorded, which makes the CM database the master record, its `cm cmdb sets amend` writes the CM tables in place of the load. CMDB-kit's manual covers both.
 - The record export, in `<records-folder>`. `<records-folder>` is the folder the export is in. Where you exported, it is `output/records` under the workspace folder. Where the export came from the other network, it is the folder `cm transfer receive` checked. `cm record export` writes it. See Record Export. [Record Export Files](../../Reference/Record-Export-Files.md) shows its files.
 
 ### Dimensions
@@ -480,7 +480,7 @@ The kit shows the line for each fact and for each of the two dimensions it reads
 
 ### Missing Items
 
-Have an item added for each Name the load showed. The person who keeps the CMDB adds the item in CMDB-kit and writes the CM tables again, with `cmdb records load`, or with `cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install that names no site, system, or release, correct the install report and load it again with Site Comparison on [Sites](Sites.md). Then export, and load the facts again.
+Have an item added for each Name the load showed. The person who keeps the CMDB adds the item in CMDB-kit and writes the CM tables again, with `cm cmdb records load`, or with `cm cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install that names no site, system, or release, correct the install report and load it again with Site Comparison on [Sites](Sites.md). Then export, and load the facts again.
 
 ### Workspace Folder For Each Project
 

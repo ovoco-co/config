@@ -146,20 +146,20 @@ ls <workspace-folder>/output/reports
 
 ## Configuration Items
 
-CMDB-kit keeps the configuration items as data files in its workspace folder, and `cmdb records load` writes them into the `cm` tables of the CM database. `cmdb exchange write` writes the sheets cm-kit loads, the release values sheet among them. Run these in a terminal with CMDB-kit's environment active, as CMDB-kit's manual gives.
+CMDB-kit keeps the configuration items as data files in its workspace folder, and `cm cmdb records load` writes them into the `cm` tables of the CM database. `cm cmdb exchange write` writes the sheets cm-kit loads, the release values sheet among them. Run these in a terminal with CMDB-kit's environment active, as CMDB-kit's manual gives.
 
 PowerShell:
 
 ```powershell
 Get-ChildItem <cmdb-workspace-folder>\model\data
-cmdb records load
+cm cmdb records load
 ```
 
 Git Bash:
 
 ```bash
 ls <cmdb-workspace-folder>/model/data
-cmdb records load
+cm cmdb records load
 ```
 
 ## Warehouse

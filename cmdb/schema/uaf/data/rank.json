@@ -1,0 +1,174 @@
+[
+  {
+    "Name": "Ensign",
+    "description": "Rank at pay grade O-1.",
+    "abbreviation": "ENS",
+    "serviceBranch": "Navy",
+    "payGrade": "O-1"
+  },
+  {
+    "Name": "Lieutenant",
+    "description": "Rank at pay grade O-3.",
+    "abbreviation": "LT",
+    "serviceBranch": "Navy",
+    "payGrade": "O-3"
+  },
+  {
+    "Name": "Lieutenant Commander",
+    "description": "Rank at pay grade O-4.",
+    "abbreviation": "LCDR",
+    "serviceBranch": "Navy",
+    "payGrade": "O-4"
+  },
+  {
+    "Name": "Commander",
+    "description": "Rank at pay grade O-5.",
+    "abbreviation": "CDR",
+    "serviceBranch": "Navy",
+    "payGrade": "O-5"
+  },
+  {
+    "Name": "Captain",
+    "description": "Rank at pay grade O-6.",
+    "abbreviation": "CAPT",
+    "serviceBranch": "Navy",
+    "payGrade": "O-6"
+  },
+  {
+    "Name": "Rear Admiral",
+    "description": "The rank of rear admiral"
+  },
+  {
+    "Name": "Petty Officer Third Class",
+    "description": "Rank at pay grade E-4.",
+    "abbreviation": "PO3",
+    "serviceBranch": "Navy",
+    "payGrade": "E-4"
+  },
+  {
+    "Name": "Petty Officer Second Class",
+    "description": "Rank at pay grade E-5.",
+    "abbreviation": "PO2",
+    "serviceBranch": "Navy",
+    "payGrade": "E-5"
+  },
+  {
+    "Name": "Petty Officer First Class",
+    "description": "Rank at pay grade E-6.",
+    "abbreviation": "PO1",
+    "serviceBranch": "Navy",
+    "payGrade": "E-6"
+  },
+  {
+    "Name": "Chief Petty Officer",
+    "description": "Rank at pay grade E-7.",
+    "abbreviation": "CPO",
+    "serviceBranch": "Navy",
+    "payGrade": "E-7"
+  },
+  {
+    "Name": "Senior Chief Petty Officer",
+    "description": "Rank at pay grade E-8.",
+    "abbreviation": "SCPO",
+    "serviceBranch": "Navy",
+    "payGrade": "E-8"
+  },
+  {
+    "Name": "Master Chief Petty Officer",
+    "description": "Rank at pay grade E-9.",
+    "abbreviation": "MCPO",
+    "serviceBranch": "Navy",
+    "payGrade": "E-9"
+  },
+  {
+    "Name": "Lieutenant Junior Grade",
+    "description": "Rank at pay grade O-2.",
+    "abbreviation": "LTJG",
+    "serviceBranch": "Navy",
+    "payGrade": "O-2"
+  },
+  {
+    "Name": "Rear Admiral Lower Half",
+    "description": "Rank at pay grade O-7.",
+    "abbreviation": "RDML",
+    "serviceBranch": "Navy",
+    "payGrade": "O-7"
+  },
+  {
+    "Name": "Staff Sergeant",
+    "description": "Rank at pay grade E-5.",
+    "abbreviation": "SSgt",
+    "serviceBranch": "Air Force",
+    "payGrade": "E-5"
+  },
+  {
+    "Name": "Technical Sergeant",
+    "description": "Rank at pay grade E-6.",
+    "abbreviation": "TSgt",
+    "serviceBranch": "Air Force",
+    "payGrade": "E-6"
+  },
+  {
+    "Name": "Master Sergeant",
+    "description": "Rank at pay grade E-7.",
+    "abbreviation": "MSgt",
+    "serviceBranch": "Air Force",
+    "payGrade": "E-7"
+  },
+  {
+    "Name": "Senior Master Sergeant",
+    "description": "Rank at pay grade E-8.",
+    "abbreviation": "SMSgt",
+    "serviceBranch": "Air Force",
+    "payGrade": "E-8"
+  },
+  {
+    "Name": "Chief Master Sergeant",
+    "description": "Rank at pay grade E-9.",
+    "abbreviation": "CMSgt",
+    "serviceBranch": "Air Force",
+    "payGrade": "E-9"
+  },
+  {
+    "Name": "Second Lieutenant",
+    "description": "Rank at pay grade O-1.",
+    "abbreviation": "2d Lt",
+    "serviceBranch": "Air Force",
+    "payGrade": "O-1"
+  },
+  {
+    "Name": "First Lieutenant",
+    "description": "Rank at pay grade O-2.",
+    "abbreviation": "1st Lt",
+    "serviceBranch": "Air Force",
+    "payGrade": "O-2"
+  },
+  {
+    "Name": "Air Force Captain",
+    "description": "Rank at pay grade O-3.",
+    "abbreviation": "Capt",
+    "serviceBranch": "Air Force",
+    "payGrade": "O-3"
+  },
+  {
+    "Name": "Major",
+    "description": "Rank at pay grade O-4.",
+    "abbreviation": "Maj",
+    "serviceBranch": "Air Force",
+    "payGrade": "O-4"
+  },
+  {
+    "Name": "Lieutenant Colonel",
+    "description": "Rank at pay grade O-5.",
+    "abbreviation": "Lt Col",
+    "serviceBranch": "Air Force",
+    "payGrade": "O-5"
+  },
+  {
+    "Name": "Colonel",
+    "description": "Rank at pay grade O-6.",
+    "abbreviation": "Col",
+    "serviceBranch": "Air Force",
+    "payGrade": "O-6"
+  }
+]

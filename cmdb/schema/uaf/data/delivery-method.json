@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Media",
+    "description": "Physical media, hand carried or shipped",
+    "overANetwork": false
+  },
+  {
+    "Name": "Network transfer",
+    "description": "Over a network, which one being recorded on the delivery",
+    "overANetwork": true
+  },
+  {
+    "Name": "Guarded transfer",
+    "description": "Across a boundary through an approved guard",
+    "overANetwork": true
+  },
+  {
+    "Name": "Not stated",
+    "description": "Nobody recorded how it arrived",
+    "overANetwork": false
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "Name": "1.0 PLN",
+    "description": "The team.",
+    "wbsNumber": "1.0",
+    "title": "PLN"
+  },
+  {
+    "Name": "1.1 Software Engineering",
+    "description": "Software development and test.",
+    "wbsNumber": "1.1",
+    "title": "Software Engineering",
+    "parent": "1.0 PLN"
+  },
+  {
+    "Name": "1.2 Systems Engineering",
+    "description": "Requirements, architecture, and interfaces.",
+    "wbsNumber": "1.2",
+    "title": "Systems Engineering",
+    "parent": "1.0 PLN"
+  },
+  {
+    "Name": "1.3 Configuration Management",
+    "description": "Configuration management and data management.",
+    "wbsNumber": "1.3",
+    "title": "Configuration Management",
+    "parent": "1.0 PLN"
+  },
+  {
+    "Name": "1.4 Test and Evaluation",
+    "description": "Verification and qualification.",
+    "wbsNumber": "1.4",
+    "title": "Test and Evaluation",
+    "parent": "1.0 PLN"
+  }
+]

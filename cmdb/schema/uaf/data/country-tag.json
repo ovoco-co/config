@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "partner_a",
+    "description": "Placeholder: the country tag for Partner A code, in the form partner_<letter> the TRK filter measurement used.",
+    "fmsCase": "Partner A, FMS case PA-001",
+    "countryCode": "PTA",
+    "siteMatrixLabel": "PTA"
+  },
+  {
+    "Name": "partner_b",
+    "description": "Placeholder: the country tag for Partner B code, in the form partner_<letter> the TRK filter measurement used.",
+    "fmsCase": "Partner B, FMS case PB-002",
+    "countryCode": "PTB",
+    "siteMatrixLabel": "PTB"
+  },
+  {
+    "Name": "partner_c",
+    "description": "Placeholder: the country tag for the Partner C code, in the form partner_<letter> the TRK filter measurement used.",
+    "fmsCase": "Partner C, FMS case PC-003",
+    "countryCode": "PTC",
+    "siteMatrixLabel": "PTC"
+  },
+  {
+    "Name": "partner_d",
+    "description": "Placeholder: the country tag for Partner D code, in the form partner_<letter> the TRK filter measurement used.",
+    "fmsCase": "Partner D, FMS case PD-004",
+    "countryCode": "PTD",
+    "siteMatrixLabel": "PTD"
+  }
+]

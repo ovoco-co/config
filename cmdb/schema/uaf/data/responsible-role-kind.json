@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Manager",
+    "description": "Manages the thing day to day"
+  },
+  {
+    "Name": "ResponsibleOwner",
+    "description": "Owns the thing and answers for it"
+  }
+]

@@ -1,0 +1,3855 @@
+{
+ "elements": {
+  "Achiever": [
+   "Strategic",
+   "States"
+  ],
+  "Achieves": [
+   "Strategic",
+   "States"
+  ],
+  "ActivityPerformableUnderCondition": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "ActualCondition": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualEffect": [
+   "Strategic",
+   "States"
+  ],
+  "ActualEnduringTask": [
+   "Strategic",
+   "Processes"
+  ],
+  "ActualEnterprisePhase": [
+   "Strategic",
+   "Processes"
+  ],
+  "ActualEnvironment": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualLocation": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMeasurement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMeasurementSet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMission": [
+   "Strategic",
+   "Processes"
+  ],
+  "ActualMissionPhase": [
+   "Strategic",
+   "Processes"
+  ],
+  "ActualMissionScenario": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMissionVignette": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualOrganization": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualOrganizationalResource": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualOutcome": [
+   "Strategic",
+   "States"
+  ],
+  "ActualPerson": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualPost": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualProject": [
+   "Projects",
+   "Roadmap"
+  ],
+  "ActualProjectMilestone": [
+   "Projects",
+   "Roadmap"
+  ],
+  "ActualProjectMilestoneRole": [
+   "Projects",
+   "Structure"
+  ],
+  "ActualPropertySet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualResource": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualResourceRelationship": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualResponsibility": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualResponsibleResource": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualRisk": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualService": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "ActualState": [
+   "Architecture Management",
+   "Parameters"
+  ],
+  "ActualStrategicPhase": [
+   "Strategic",
+   "Processes"
+  ],
+  "AffectableElement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Affects": [
+   "Parameters",
+   "Parameters"
+  ],
+  "AffectsInContext": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Alias": [
+   "Architecture Management",
+   "Information"
+  ],
+  "ArbitraryConnector": [
+   "Operational",
+   "Taxonomy"
+  ],
+  "ArchitecturalDescription": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "ArchitecturalReference": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Architecture": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "ArchitectureMetadata": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "ArchitectureMetadataDefinition": [
+   "Architecture Management",
+   "Information"
+  ],
+  "Asset": [
+   "Security",
+   "Taxonomy"
+  ],
+  "AssetRole": [
+   "Security",
+   "Structure"
+  ],
+  "Capability": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "CapabilityConfiguration": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "CapabilityDependency": [
+   "Strategic",
+   "Connectivity"
+  ],
+  "CapabilityGeneralization": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "CapabilityRole": [
+   "Strategic",
+   "Structure"
+  ],
+  "CapabilityRoleDependency": [
+   "Strategic",
+   "Connectivity"
+  ],
+  "CapableElement": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Caveat": [
+   "Security",
+   "Constraints"
+  ],
+  "Challenge": [
+   "Strategic",
+   "Motivation"
+  ],
+  "Command": [
+   "Personnel",
+   "Connectivity"
+  ],
+  "ComparesTo": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Competence": [
+   "Personnel",
+   "Constraints"
+  ],
+  "CompetenceForRole": [
+   "Personnel",
+   "Constraints"
+  ],
+  "CompetenceToConduct": [
+   "Personnel",
+   "Traceability"
+  ],
+  "ConceptItem": [
+   "Operational",
+   "Taxonomy"
+  ],
+  "Concern": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "Condition": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ConflictsWith": [
+   "Architecture Management",
+   "Information"
+  ],
+  "Control": [
+   "Personnel",
+   "Connectivity"
+  ],
+  "Creates": [
+   "Strategic",
+   "Processes"
+  ],
+  "Defines": [
+   "Strategic",
+   "Processes"
+  ],
+  "DesignationKind": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "Desirer": [
+   "Strategic",
+   "States"
+  ],
+  "Desires": [
+   "Strategic",
+   "States"
+  ],
+  "Driver": [
+   "Strategic",
+   "Motivation"
+  ],
+  "Effect": [
+   "Strategic",
+   "States"
+  ],
+  "Enables": [
+   "Strategic",
+   "Motivation"
+  ],
+  "EnhancedSecurityControl": [
+   "Security",
+   "Motivation"
+  ],
+  "Enhances": [
+   "Security",
+   "Motivation"
+  ],
+  "EnterpriseGoal": [
+   "Strategic",
+   "Structure"
+  ],
+  "EnterpriseObjective": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "EnterpriseVision": [
+   "Strategic",
+   "Structure"
+  ],
+  "Environment": [
+   "Parameters",
+   "Parameters"
+  ],
+  "EnvironmentProperty": [
+   "Parameters",
+   "Structure"
+  ],
+  "EvokedBy": [
+   "Strategic",
+   "Traceability"
+  ],
+  "Exchange": [
+   "Architecture Management",
+   "Connectivity"
+  ],
+  "ExchangeItem": [
+   "Architecture Management",
+   "Connectivity"
+  ],
+  "Exhibits": [
+   "Strategic",
+   "Traceability"
+  ],
+  "FieldedCapability": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "FillsPost": [
+   "Personnel",
+   "Roadmap"
+  ],
+  "Forecast": [
+   "Resources",
+   "Roadmap"
+  ],
+  "Function": [
+   "Resources",
+   "Processes"
+  ],
+  "FunctionAction": [
+   "Resources",
+   "Processes"
+  ],
+  "FunctionEdge": [
+   "Resources",
+   "Processes"
+  ],
+  "GeoPoliticalExtentType": [
+   "Parameters",
+   "Parameters"
+  ],
+  "GovernedBy": [
+   "Services",
+   "Traceability"
+  ],
+  "HighLevelOperationalConcept": [
+   "Operational",
+   "Taxonomy"
+  ],
+  "ImpactedBy": [
+   "Strategic",
+   "Motivation"
+  ],
+  "Implements": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Information": [
+   "Architecture Management",
+   "Information"
+  ],
+  "InformationModel": [
+   "Architecture Management",
+   "Information"
+  ],
+  "InteractionMessage": [
+   "Architecture Management",
+   "Sequences"
+  ],
+  "InteractionRole": [
+   "Architecture Management",
+   "Sequences"
+  ],
+  "InteractionScenario": [
+   "Architecture Management",
+   "Sequences"
+  ],
+  "InteractionScenarioGeneralization": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "IsCapableToPerform": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "KnownResource": [
+   "Operational",
+   "Structure"
+  ],
+  "Location": [
+   "Parameters",
+   "Parameters"
+  ],
+  "LocationHolder": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MapsToCapability": [
+   "Strategic",
+   "Traceability"
+  ],
+  "MapsToGoal": [
+   "Strategic",
+   "Information"
+  ],
+  "MeasurableElement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Measurement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MeasurementSet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Metadata": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "MilestoneDependency": [
+   "Projects",
+   "Connectivity"
+  ],
+  "Mission": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "MissionEngineeringThread": [
+   "Resources",
+   "Processes"
+  ],
+  "MissionScenario": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MissionTask": [
+   "Operational",
+   "Processes"
+  ],
+  "MissionTaskAction": [
+   "Operational",
+   "Processes"
+  ],
+  "MissionThread": [
+   "Operational",
+   "Processes"
+  ],
+  "MissionVignette": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Mitigates": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MotivatedBy": [
+   "Strategic",
+   "Motivation"
+  ],
+  "MotivationalElement": [
+   "Strategic",
+   "Motivation"
+  ],
+  "NaturalResource": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "OperationalActivity": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalActivityAction": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalActivityEdge": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalAgent": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalArchitecture": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalAsset": [
+   "Security",
+   "Taxonomy"
+  ],
+  "OperationalConnector": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalConstraint": [
+   "Operational",
+   "Constraints"
+  ],
+  "OperationalExchange": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalExchangeItem": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalInformation": [
+   "Operational",
+   "Information"
+  ],
+  "OperationalInformationRole": [
+   "Security",
+   "Structure"
+  ],
+  "OperationalInteractionScenario": [
+   "Operational",
+   "Sequences"
+  ],
+  "OperationalInterface": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalMessage": [
+   "Operational",
+   "Sequences"
+  ],
+  "OperationalMethod": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalMitigation": [
+   "Security",
+   "Taxonomy"
+  ],
+  "OperationalParameter": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalPerformer": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalPort": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalRole": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalSignal": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalStateDescription": [
+   "Operational",
+   "States"
+  ],
+  "Opportunity": [
+   "Strategic",
+   "Motivation"
+  ],
+  "OpposableElement": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "Opposes": [
+   "Architecture Management",
+   "Information"
+  ],
+  "Organization": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "OrganizationInPhase": [
+   "Strategic",
+   "Traceability"
+  ],
+  "OrganizationalResource": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "OwnsProcess": [
+   "Actual Resources",
+   "Traceability"
+  ],
+  "OwnsRisk": [
+   "Parameters",
+   "Parameters"
+  ],
+  "OwnsRiskInContext": [
+   "Parameters",
+   "Parameters"
+  ],
+  "OwnsValue": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "PerformsInContext": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "Person": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "PhaseableElement": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "Phases": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "PhysicalResource": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "Post": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "PostRole": [
+   "Personnel",
+   "Structure"
+  ],
+  "PresentedBy": [
+   "Strategic",
+   "Motivation"
+  ],
+  "ProblemDomain": [
+   "Operational",
+   "Structure"
+  ],
+  "Process": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "ProcessEdge": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "ProcessGeneralization": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "ProcessOperation": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "ProcessParameter": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "ProcessUsage": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "Project": [
+   "Projects",
+   "Taxonomy"
+  ],
+  "ProjectActivity": [
+   "Projects",
+   "Processes"
+  ],
+  "ProjectActivityAction": [
+   "Projects",
+   "Processes"
+  ],
+  "ProjectMilestone": [
+   "Projects",
+   "Taxonomy"
+  ],
+  "ProjectMilestoneRole": [
+   "Projects",
+   "Structure"
+  ],
+  "ProjectSequence": [
+   "Projects",
+   "Connectivity"
+  ],
+  "ProjectStatus": [
+   "Projects",
+   "Structure"
+  ],
+  "ProjectTheme": [
+   "Projects",
+   "Structure"
+  ],
+  "PropertySet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "PropertySetGeneralization": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "Protects": [
+   "Security",
+   "Motivation"
+  ],
+  "ProtectsInContext": [
+   "Security",
+   "Motivation"
+  ],
+  "Protocol": [
+   "Standards",
+   "Taxonomy"
+  ],
+  "ProtocolImplementation": [
+   "Resources",
+   "Traceability"
+  ],
+  "ProtocolLayer": [
+   "Standards",
+   "Structure"
+  ],
+  "ProtocolStack": [
+   "Standards",
+   "Taxonomy"
+  ],
+  "ProvidedServiceLevel": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "ProvidesCompetence": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "RequiredServiceLevel": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "RequiresCompetence": [
+   "Personnel",
+   "Constraints"
+  ],
+  "Resource": [
+   "Architecture Management",
+   "Connectivity"
+  ],
+  "ResourceArchitecture": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourceArtifact": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourceAsset": [
+   "Security",
+   "Taxonomy"
+  ],
+  "ResourceConnector": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceConstraint": [
+   "Resources",
+   "Constraints"
+  ],
+  "ResourceExchange": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceExchangeItem": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceInformation": [
+   "Resources",
+   "Information"
+  ],
+  "ResourceInformationRole": [
+   "Security",
+   "Information"
+  ],
+  "ResourceInteractionScenario": [
+   "Personnel",
+   "Sequences"
+  ],
+  "ResourceInterface": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceMessage": [
+   "Resources",
+   "Sequences"
+  ],
+  "ResourceMethod": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourceMitigation": [
+   "Security",
+   "Taxonomy"
+  ],
+  "ResourceParameter": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourcePerformer": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourcePort": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourceRole": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourceService": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourceServiceInterface": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourceSignal": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceStateDescription": [
+   "Resources",
+   "States"
+  ],
+  "Responsibility": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "ResponsibleFor": [
+   "Projects",
+   "Traceability"
+  ],
+  "Risk": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Rule": [
+   "Architecture Management",
+   "Constraints"
+  ],
+  "SameAs": [
+   "Architecture Management",
+   "Information"
+  ],
+  "SecurityAvailability": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityCategory": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityClassification": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityClassificationKind": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityConstraint": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityControl": [
+   "Security",
+   "Motivation"
+  ],
+  "SecurityControlFamily": [
+   "Security",
+   "Motivation"
+  ],
+  "SecurityEnclave": [
+   "Security",
+   "Taxonomy"
+  ],
+  "SecurityIntegrity": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityMeasurement": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityProcess": [
+   "Security",
+   "Processes"
+  ],
+  "SecurityProcessAction": [
+   "Security",
+   "Processes"
+  ],
+  "SecurityRisk": [
+   "Security",
+   "Constraints"
+  ],
+  "Sequence": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Service": [
+   "Services",
+   "Taxonomy"
+  ],
+  "ServiceArchitecture": [
+   "Services",
+   "Taxonomy"
+  ],
+  "ServiceConnector": [
+   "Services",
+   "Structure"
+  ],
+  "ServiceContract": [
+   "Services",
+   "Constraints"
+  ],
+  "ServiceExchange": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceExchangeItem": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceFunction": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceFunctionAction": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceFunctionEdge": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceGeneralization": [
+   "Services",
+   "Taxonomy"
+  ],
+  "ServiceInteractionScenario": [
+   "Services",
+   "Sequences"
+  ],
+  "ServiceInterface": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceMessage": [
+   "Services",
+   "Sequences"
+  ],
+  "ServiceMethod": [
+   "Services",
+   "Structure"
+  ],
+  "ServiceParameter": [
+   "Services",
+   "Structure"
+  ],
+  "ServicePolicy": [
+   "Services",
+   "Constraints"
+  ],
+  "ServicePort": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceRole": [
+   "Services",
+   "Structure"
+  ],
+  "ServiceSignal": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceSignalProperty": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceStateDescription": [
+   "Services",
+   "States"
+  ],
+  "Software": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "Stakeholder": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "Standard": [
+   "Standards",
+   "Taxonomy"
+  ],
+  "StandardOperationalActivity": [
+   "Operational",
+   "Processes"
+  ],
+  "StateDescription": [
+   "Architecture Management",
+   "States"
+  ],
+  "StateDescriptionGeneralization": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "StatusIndicators": [
+   "Projects",
+   "Structure"
+  ],
+  "StrategicAsset": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "StrategicConstraint": [
+   "Strategic",
+   "Constraints"
+  ],
+  "StrategicExchange": [
+   "Strategic",
+   "Connectivity"
+  ],
+  "StrategicExchangeItem": [
+   "Strategic",
+   "Connectivity"
+  ],
+  "StrategicInformation": [
+   "Strategic",
+   "Information"
+  ],
+  "StrategicPhase": [
+   "Strategic",
+   "Structure"
+  ],
+  "StructuralPart": [
+   "Strategic",
+   "Structure"
+  ],
+  "SubOrganization": [
+   "Personnel",
+   "Structure"
+  ],
+  "SubjectOfForecast": [
+   "Resources",
+   "Roadmap"
+  ],
+  "SubjectOfOperationalConstraint": [
+   "Operational",
+   "Constraints"
+  ],
+  "SubjectOfResourceConstraint": [
+   "Resources",
+   "Constraints"
+  ],
+  "SubjectOfSecurityConstraint": [
+   "Security",
+   "Constraints"
+  ],
+  "SubjectOfStrategicConstraint": [
+   "Strategic",
+   "Constraints"
+  ],
+  "Supports": [
+   "Services",
+   "Traceability"
+  ],
+  "System": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "Technology": [
+   "Resources",
+   "Roadmap"
+  ],
+  "TemporalPart": [
+   "Strategic",
+   "Structure"
+  ],
+  "UAFElement": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "ValueItem": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "ValueStream": [
+   "Strategic",
+   "Processes"
+  ],
+  "VersionOfConfiguration": [
+   "Resources",
+   "Roadmap"
+  ],
+  "VersionSuccession": [
+   "Resources",
+   "Roadmap"
+  ],
+  "VersionedElement": [
+   "Resources",
+   "Roadmap"
+  ],
+  "View": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "Viewpoint": [
+   "Summary & Overview",
+   "Summary & Overview"
+  ],
+  "VisionStatement": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "WholeLifeConfiguration": [
+   "Resources",
+   "Roadmap"
+  ],
+  "WholeLifeEnterprise": [
+   "Strategic",
+   "Taxonomy"
+  ]
+ },
+ "enumerations": [
+  "ActualMeasurementKind",
+  "ActualMilestoneKind",
+  "CapabilityKind",
+  "ChallengeKind",
+  "DriverKind",
+  "GeoPoliticalExtentTypeKind",
+  "InformationKind",
+  "InformationModelKind",
+  "LocationKind",
+  "LocationTypeKind",
+  "OperationalExchangeKind",
+  "ProjectKind",
+  "ResourceExchangeKind",
+  "ResourceReadinessKind",
+  "ResponsibleRoleKind",
+  "RuleKind",
+  "ServiceExchnageKind",
+  "ValueItemKind",
+  "WholeLifeConfigurationKind"
+ ],
+ "measurements": [
+  "BillingItem",
+  "ClassificationAttributes",
+  "CommunicationsLinkProperties",
+  "Cost",
+  "Criticality",
+  "CriticalityValue",
+  "DeclassManualReview",
+  "DisseminationControls",
+  "Duration",
+  "ExchangeProperties",
+  "FGIsourceOpen",
+  "FGIsourceProtected",
+  "Feasibility",
+  "FeasibilityValue",
+  "ForceDesignation",
+  "MotivationalMeasurements",
+  "OperationalActivityProperties",
+  "OperationalInformationProperties",
+  "Periodicity",
+  "PricingType",
+  "ResourceInformationProperties",
+  "RiskOwner",
+  "RiskProperties",
+  "SARIdentifier",
+  "SCIControls",
+  "SecurityControlAssessmentProperties",
+  "SecurityControlProperties",
+  "SecurityImpactProperties",
+  "accountability",
+  "accuracy",
+  "capacity",
+  "classificationReason",
+  "classifiedBy",
+  "content",
+  "cost",
+  "coverageOfSecurityControlAssessment",
+  "dateOfExemptedSource",
+  "declassDate",
+  "declassException",
+  "depthOfSecurityControlAssessment",
+  "derivedFrom",
+  "effectivenessOfSecurityControl",
+  "formatType",
+  "id",
+  "impact",
+  "infrastructureTechnology",
+  "language",
+  "mediaType",
+  "nonICmarkings",
+  "numberOfUses",
+  "ownerProducer",
+  "paymentLocation",
+  "paymentModality",
+  "paymentPeriod",
+  "paymentTimeDuration",
+  "periodDuration",
+  "periodicity",
+  "probability",
+  "quantity",
+  "releasableTo",
+  "scope",
+  "securityAvailabilityImpact",
+  "securityClassification",
+  "securityConfidentialityImpact",
+  "securityControlApplicability",
+  "securityControlImportance",
+  "securityIntegrityImpact",
+  "size",
+  "taxonomy",
+  "throughput",
+  "timeUnit",
+  "timeliness",
+  "transactionType",
+  "typeOfExemptedSource",
+  "unit",
+  "unitOfMeasurement",
+  "value"
+ ],
+ "pages": {
+  "Achiever": {
+   "document": "formal-25-10-01",
+   "page": 154
+  },
+  "Achieves": {
+   "document": "formal-25-10-01",
+   "page": 154
+  },
+  "Activity": {
+   "document": "formal-25-10-03",
+   "page": 9
+  },
+  "ActivityPerformableUnderCondition": {
+   "document": "formal-25-10-01",
+   "page": 120
+  },
+  "ActualCondition": {
+   "document": "formal-25-10-01",
+   "page": 236
+  },
+  "ActualEffect": {
+   "document": "formal-25-10-01",
+   "page": 154
+  },
+  "ActualEnduringTask": {
+   "document": "formal-25-10-01",
+   "page": 150
+  },
+  "ActualEnterprisePhase": {
+   "document": "formal-25-10-01",
+   "page": 150
+  },
+  "ActualEnvironment": {
+   "document": "formal-25-10-01",
+   "page": 237
+  },
+  "ActualLocation": {
+   "document": "formal-25-10-01",
+   "page": 237
+  },
+  "ActualMeasurement": {
+   "document": "formal-25-10-01",
+   "page": 238
+  },
+  "ActualMeasurementKind": {
+   "document": "formal-25-10-03",
+   "page": 168
+  },
+  "ActualMeasurementSet": {
+   "document": "formal-25-10-01",
+   "page": 238
+  },
+  "ActualMilestoneKind": {
+   "document": "formal-25-10-03",
+   "page": 141
+  },
+  "ActualMission": {
+   "document": "formal-25-10-01",
+   "page": 151
+  },
+  "ActualMissionPhase": {
+   "document": "formal-25-10-01",
+   "page": 151
+  },
+  "ActualMissionScenario": {
+   "document": "formal-25-10-01",
+   "page": 239
+  },
+  "ActualMissionVignette": {
+   "document": "formal-25-10-01",
+   "page": 239
+  },
+  "ActualOrganization": {
+   "document": "formal-25-10-01",
+   "page": 230
+  },
+  "ActualOrganizationRole": {
+   "document": "formal-25-10-03",
+   "page": 160
+  },
+  "ActualOrganizationalResource": {
+   "document": "formal-25-10-01",
+   "page": 230
+  },
+  "ActualOutcome": {
+   "document": "formal-25-10-01",
+   "page": 155
+  },
+  "ActualPerson": {
+   "document": "formal-25-10-01",
+   "page": 231
+  },
+  "ActualPost": {
+   "document": "formal-25-10-01",
+   "page": 231
+  },
+  "ActualProject": {
+   "document": "formal-25-10-01",
+   "page": 226
+  },
+  "ActualProjectMilestone": {
+   "document": "formal-25-10-01",
+   "page": 227
+  },
+  "ActualProjectMilestoneRole": {
+   "document": "formal-25-10-01",
+   "page": 223
+  },
+  "ActualProjectRole": {
+   "document": "formal-25-10-03",
+   "page": 150
+  },
+  "ActualPropertySet": {
+   "document": "formal-25-10-01",
+   "page": 240
+  },
+  "ActualResource": {
+   "document": "formal-25-10-01",
+   "page": 232
+  },
+  "ActualResourceRelationship": {
+   "document": "formal-25-10-01",
+   "page": 232
+  },
+  "ActualResourceRole": {
+   "document": "formal-25-10-03",
+   "page": 160
+  },
+  "ActualResponsibility": {
+   "document": "formal-25-10-01",
+   "page": 233
+  },
+  "ActualResponsibleResource": {
+   "document": "formal-25-10-01",
+   "page": 233
+  },
+  "ActualRisk": {
+   "document": "formal-25-10-01",
+   "page": 240
+  },
+  "ActualService": {
+   "document": "formal-25-10-01",
+   "page": 234
+  },
+  "ActualState": {
+   "document": "formal-25-10-01",
+   "page": 115
+  },
+  "ActualStrategicPhase": {
+   "document": "formal-25-10-01",
+   "page": 152
+  },
+  "AffectableElement": {
+   "document": "formal-25-10-01",
+   "page": 241
+  },
+  "Affects": {
+   "document": "formal-25-10-01",
+   "page": 241
+  },
+  "AffectsInContext": {
+   "document": "formal-25-10-01",
+   "page": 242
+  },
+  "Alias": {
+   "document": "formal-25-10-01",
+   "page": 126
+  },
+  "ArbitraryConnector": {
+   "document": "formal-25-10-01",
+   "page": 160
+  },
+  "ArchitecturalDescription": {
+   "document": "formal-25-10-01",
+   "page": 133
+  },
+  "ArchitecturalReference": {
+   "document": "formal-25-10-01",
+   "page": 131
+  },
+  "Architecture": {
+   "document": "formal-25-10-01",
+   "page": 134
+  },
+  "ArchitectureMetadata": {
+   "document": "formal-25-10-01",
+   "page": 127
+  },
+  "ArchitectureMetadataDefinition": {
+   "document": "formal-25-10-01",
+   "page": 127
+  },
+  "Asset": {
+   "document": "formal-25-10-01",
+   "page": 213
+  },
+  "AssetRole": {
+   "document": "formal-25-10-01",
+   "page": 215
+  },
+  "BillingItem": {
+   "document": "formal-25-10-03",
+   "page": 276
+  },
+  "Capability": {
+   "document": "formal-25-10-01",
+   "page": 141
+  },
+  "CapabilityConfiguration": {
+   "document": "formal-25-10-01",
+   "page": 192
+  },
+  "CapabilityDependency": {
+   "document": "formal-25-10-01",
+   "page": 149
+  },
+  "CapabilityGeneralization": {
+   "document": "formal-25-10-01",
+   "page": 142
+  },
+  "CapabilityKind": {
+   "document": "formal-25-10-03",
+   "page": 37
+  },
+  "CapabilityRole": {
+   "document": "formal-25-10-01",
+   "page": 147
+  },
+  "CapabilityRoleDependency": {
+   "document": "formal-25-10-01",
+   "page": 149
+  },
+  "CapableElement": {
+   "document": "formal-25-10-01",
+   "page": 121
+  },
+  "Caveat": {
+   "document": "formal-25-10-01",
+   "page": 218
+  },
+  "Challenge": {
+   "document": "formal-25-10-01",
+   "page": 137
+  },
+  "ChallengeKind": {
+   "document": "formal-25-10-03",
+   "page": 30
+  },
+  "ClassificationAttributes": {
+   "document": "formal-25-10-03",
+   "page": 276
+  },
+  "Command": {
+   "document": "formal-25-10-01",
+   "page": 188
+  },
+  "CommunicationsLinkProperties": {
+   "document": "formal-25-10-03",
+   "page": 277
+  },
+  "ComparesTo": {
+   "document": "formal-25-10-01",
+   "page": 131
+  },
+  "Competence": {
+   "document": "formal-25-10-01",
+   "page": 190
+  },
+  "CompetenceForRole": {
+   "document": "formal-25-10-01",
+   "page": 190
+  },
+  "CompetenceToConduct": {
+   "document": "formal-25-10-01",
+   "page": 191
+  },
+  "ConceptItem": {
+   "document": "formal-25-10-01",
+   "page": 160
+  },
+  "ConceptRole": {
+   "document": "formal-25-10-03",
+   "page": 61
+  },
+  "Concern": {
+   "document": "formal-25-10-01",
+   "page": 135
+  },
+  "Condition": {
+   "document": "formal-25-10-01",
+   "page": 242
+  },
+  "ConflictsWith": {
+   "document": "formal-25-10-01",
+   "page": 128
+  },
+  "Control": {
+   "document": "formal-25-10-01",
+   "page": 189
+  },
+  "Creates": {
+   "document": "formal-25-10-01",
+   "page": 152
+  },
+  "Defines": {
+   "document": "formal-25-10-01",
+   "page": 153
+  },
+  "Definition": {
+   "document": "formal-25-10-03",
+   "page": 14
+  },
+  "DesignationKind": {
+   "document": "formal-25-10-01",
+   "page": 115
+  },
+  "Desirer": {
+   "document": "formal-25-10-01",
+   "page": 155
+  },
+  "Desires": {
+   "document": "formal-25-10-01",
+   "page": 156
+  },
+  "Doctrine": {
+   "document": "formal-25-10-03",
+   "page": 151
+  },
+  "Driver": {
+   "document": "formal-25-10-01",
+   "page": 138
+  },
+  "DriverKind": {
+   "document": "formal-25-10-03",
+   "page": 31
+  },
+  "Duration": {
+   "document": "formal-25-10-03",
+   "page": 278
+  },
+  "Effect": {
+   "document": "formal-25-10-01",
+   "page": 156
+  },
+  "Enables": {
+   "document": "formal-25-10-01",
+   "page": 138
+  },
+  "EnhancedSecurityControl": {
+   "document": "formal-25-10-01",
+   "page": 210
+  },
+  "Enhances": {
+   "document": "formal-25-10-01",
+   "page": 210
+  },
+  "EnterpriseGoal": {
+   "document": "formal-25-10-01",
+   "page": 142
+  },
+  "EnterpriseObjective": {
+   "document": "formal-25-10-01",
+   "page": 143
+  },
+  "EnterpriseVision": {
+   "document": "formal-25-10-01",
+   "page": 143
+  },
+  "Environment": {
+   "document": "formal-25-10-01",
+   "page": 242
+  },
+  "EnvironmentKind": {
+   "document": "formal-25-10-03",
+   "page": 175
+  },
+  "EnvironmentProperty": {
+   "document": "formal-25-10-01",
+   "page": 243
+  },
+  "EvokedBy": {
+   "document": "formal-25-10-01",
+   "page": 158
+  },
+  "Exchange": {
+   "document": "formal-25-10-01",
+   "page": 119
+  },
+  "ExchangeItem": {
+   "document": "formal-25-10-01",
+   "page": 119
+  },
+  "ExchangeProperties": {
+   "document": "formal-25-10-03",
+   "page": 278
+  },
+  "Exhibits": {
+   "document": "formal-25-10-01",
+   "page": 159
+  },
+  "FieldedCapability": {
+   "document": "formal-25-10-01",
+   "page": 234
+  },
+  "FillsPost": {
+   "document": "formal-25-10-01",
+   "page": 191
+  },
+  "ForceDesignation": {
+   "document": "formal-25-10-03",
+   "page": 278
+  },
+  "Forecast": {
+   "document": "formal-25-10-01",
+   "page": 206
+  },
+  "Function": {
+   "document": "formal-25-10-01",
+   "page": 202
+  },
+  "FunctionAction": {
+   "document": "formal-25-10-01",
+   "page": 202
+  },
+  "FunctionControlFlow": {
+   "document": "formal-25-10-03",
+   "page": 120
+  },
+  "FunctionEdge": {
+   "document": "formal-25-10-01",
+   "page": 203
+  },
+  "FunctionObjectFlow": {
+   "document": "formal-25-10-03",
+   "page": 121
+  },
+  "GeoPoliticalExtentType": {
+   "document": "formal-25-10-01",
+   "page": 243
+  },
+  "GeoPoliticalExtentTypeKind": {
+   "document": "formal-25-10-03",
+   "page": 177
+  },
+  "GovernedBy": {
+   "document": "formal-25-10-01",
+   "page": 184
+  },
+  "HighLevelOperationalConcept": {
+   "document": "formal-25-10-01",
+   "page": 161
+  },
+  "ImpactedBy": {
+   "document": "formal-25-10-01",
+   "page": 139
+  },
+  "Implements": {
+   "document": "formal-25-10-01",
+   "page": 132
+  },
+  "Information": {
+   "document": "formal-25-10-01",
+   "page": 128
+  },
+  "InformationKind": {
+   "document": "formal-25-10-03",
+   "page": 15
+  },
+  "InformationModel": {
+   "document": "formal-25-10-01",
+   "page": 128
+  },
+  "InformationModelKind": {
+   "document": "formal-25-10-03",
+   "page": 16
+  },
+  "InteractionMessage": {
+   "document": "formal-25-10-01",
+   "page": 125
+  },
+  "InteractionRole": {
+   "document": "formal-25-10-01",
+   "page": 125
+  },
+  "InteractionScenario": {
+   "document": "formal-25-10-01",
+   "page": 126
+  },
+  "InteractionScenarioGeneralization": {
+   "document": "formal-25-10-01",
+   "page": 116
+  },
+  "IsCapableToPerform": {
+   "document": "formal-25-10-01",
+   "page": 121
+  },
+  "KnownResource": {
+   "document": "formal-25-10-01",
+   "page": 161
+  },
+  "Location": {
+   "document": "formal-25-10-01",
+   "page": 244
+  },
+  "LocationHolder": {
+   "document": "formal-25-10-01",
+   "page": 245
+  },
+  "LocationKind": {
+   "document": "formal-25-10-03",
+   "page": 179
+  },
+  "LocationTypeKind": {
+   "document": "formal-25-10-03",
+   "page": 179
+  },
+  "MapsToCapability": {
+   "document": "formal-25-10-01",
+   "page": 159
+  },
+  "MapsToGoal": {
+   "document": "formal-25-10-01",
+   "page": 157
+  },
+  "MeasurableElement": {
+   "document": "formal-25-10-01",
+   "page": 245
+  },
+  "Measurement": {
+   "document": "formal-25-10-01",
+   "page": 246
+  },
+  "MeasurementSet": {
+   "document": "formal-25-10-01",
+   "page": 247
+  },
+  "Metadata": {
+   "document": "formal-25-10-01",
+   "page": 129
+  },
+  "MilestoneDependency": {
+   "document": "formal-25-10-01",
+   "page": 225
+  },
+  "Mission": {
+   "document": "formal-25-10-01",
+   "page": 144
+  },
+  "MissionEngineeringThread": {
+   "document": "formal-25-10-01",
+   "page": 203
+  },
+  "MissionKind": {
+   "document": "formal-25-10-03",
+   "page": 40
+  },
+  "MissionScenario": {
+   "document": "formal-25-10-01",
+   "page": 247
+  },
+  "MissionTask": {
+   "document": "formal-25-10-01",
+   "page": 168
+  },
+  "MissionTaskAction": {
+   "document": "formal-25-10-01",
+   "page": 169
+  },
+  "MissionThread": {
+   "document": "formal-25-10-01",
+   "page": 169
+  },
+  "MissionVignette": {
+   "document": "formal-25-10-01",
+   "page": 248
+  },
+  "Mitigates": {
+   "document": "formal-25-10-01",
+   "page": 248
+  },
+  "MotivatedBy": {
+   "document": "formal-25-10-01",
+   "page": 139
+  },
+  "MotivationalElement": {
+   "document": "formal-25-10-01",
+   "page": 140
+  },
+  "MotivationalMeasurements": {
+   "document": "formal-25-10-03",
+   "page": 278
+  },
+  "NaturalResource": {
+   "document": "formal-25-10-01",
+   "page": 192
+  },
+  "OperationalActivity": {
+   "document": "formal-25-10-01",
+   "page": 169
+  },
+  "OperationalActivityAction": {
+   "document": "formal-25-10-01",
+   "page": 170
+  },
+  "OperationalActivityEdge": {
+   "document": "formal-25-10-01",
+   "page": 170
+  },
+  "OperationalActivityProperties": {
+   "document": "formal-25-10-03",
+   "page": 279
+  },
+  "OperationalAgent": {
+   "document": "formal-25-10-01",
+   "page": 162
+  },
+  "OperationalArchitecture": {
+   "document": "formal-25-10-01",
+   "page": 162
+  },
+  "OperationalAsset": {
+   "document": "formal-25-10-01",
+   "page": 213
+  },
+  "OperationalConnector": {
+   "document": "formal-25-10-01",
+   "page": 165
+  },
+  "OperationalConstraint": {
+   "document": "formal-25-10-01",
+   "page": 173
+  },
+  "OperationalControlFlow": {
+   "document": "formal-25-10-03",
+   "page": 77
+  },
+  "OperationalExchange": {
+   "document": "formal-25-10-01",
+   "page": 166
+  },
+  "OperationalExchangeItem": {
+   "document": "formal-25-10-01",
+   "page": 166
+  },
+  "OperationalExchangeKind": {
+   "document": "formal-25-10-03",
+   "page": 71
+  },
+  "OperationalInformation": {
+   "document": "formal-25-10-01",
+   "page": 173
+  },
+  "OperationalInformationProperties": {
+   "document": "formal-25-10-03",
+   "page": 279
+  },
+  "OperationalInformationRole": {
+   "document": "formal-25-10-01",
+   "page": 216
+  },
+  "OperationalInteractionScenario": {
+   "document": "formal-25-10-01",
+   "page": 172
+  },
+  "OperationalInterface": {
+   "document": "formal-25-10-01",
+   "page": 167
+  },
+  "OperationalMessage": {
+   "document": "formal-25-10-01",
+   "page": 172
+  },
+  "OperationalMethod": {
+   "document": "formal-25-10-01",
+   "page": 163
+  },
+  "OperationalMitigation": {
+   "document": "formal-25-10-01",
+   "page": 214
+  },
+  "OperationalObjectFlow": {
+   "document": "formal-25-10-03",
+   "page": 77
+  },
+  "OperationalParameter": {
+   "document": "formal-25-10-01",
+   "page": 163
+  },
+  "OperationalPerformer": {
+   "document": "formal-25-10-01",
+   "page": 164
+  },
+  "OperationalPort": {
+   "document": "formal-25-10-01",
+   "page": 167
+  },
+  "OperationalRole": {
+   "document": "formal-25-10-01",
+   "page": 164
+  },
+  "OperationalSignal": {
+   "document": "formal-25-10-01",
+   "page": 168
+  },
+  "OperationalSignalProperty": {
+   "document": "formal-25-10-03",
+   "page": 73
+  },
+  "OperationalStateDescription": {
+   "document": "formal-25-10-01",
+   "page": 171
+  },
+  "Opportunity": {
+   "document": "formal-25-10-01",
+   "page": 140
+  },
+  "OpposableElement": {
+   "document": "formal-25-10-01",
+   "page": 117
+  },
+  "Opposes": {
+   "document": "formal-25-10-01",
+   "page": 129
+  },
+  "Organization": {
+   "document": "formal-25-10-01",
+   "page": 185
+  },
+  "OrganizationInPhase": {
+   "document": "formal-25-10-01",
+   "page": 160
+  },
+  "OrganizationalResource": {
+   "document": "formal-25-10-01",
+   "page": 185
+  },
+  "OwnsProcess": {
+   "document": "formal-25-10-01",
+   "page": 236
+  },
+  "OwnsRisk": {
+   "document": "formal-25-10-01",
+   "page": 248
+  },
+  "OwnsRiskInContext": {
+   "document": "formal-25-10-01",
+   "page": 249
+  },
+  "OwnsValue": {
+   "document": "formal-25-10-01",
+   "page": 144
+  },
+  "PerformsInContext": {
+   "document": "formal-25-10-01",
+   "page": 122
+  },
+  "Periodicity": {
+   "document": "formal-25-10-03",
+   "page": 279
+  },
+  "Person": {
+   "document": "formal-25-10-01",
+   "page": 186
+  },
+  "PhaseableElement": {
+   "document": "formal-25-10-01",
+   "page": 145
+  },
+  "Phases": {
+   "document": "formal-25-10-01",
+   "page": 135
+  },
+  "PhysicalResource": {
+   "document": "formal-25-10-01",
+   "page": 192
+  },
+  "Post": {
+   "document": "formal-25-10-01",
+   "page": 186
+  },
+  "PostRole": {
+   "document": "formal-25-10-01",
+   "page": 187
+  },
+  "PresentedBy": {
+   "document": "formal-25-10-01",
+   "page": 141
+  },
+  "PricingType": {
+   "document": "formal-25-10-03",
+   "page": 279
+  },
+  "ProblemDomain": {
+   "document": "formal-25-10-01",
+   "page": 165
+  },
+  "Process": {
+   "document": "formal-25-10-01",
+   "page": 122
+  },
+  "ProcessEdge": {
+   "document": "formal-25-10-01",
+   "page": 123
+  },
+  "ProcessGeneralization": {
+   "document": "formal-25-10-01",
+   "page": 117
+  },
+  "ProcessOperation": {
+   "document": "formal-25-10-01",
+   "page": 123
+  },
+  "ProcessParameter": {
+   "document": "formal-25-10-01",
+   "page": 124
+  },
+  "ProcessUsage": {
+   "document": "formal-25-10-01",
+   "page": 124
+  },
+  "Project": {
+   "document": "formal-25-10-01",
+   "page": 222
+  },
+  "ProjectActivity": {
+   "document": "formal-25-10-01",
+   "page": 226
+  },
+  "ProjectActivityAction": {
+   "document": "formal-25-10-01",
+   "page": 226
+  },
+  "ProjectKind": {
+   "document": "formal-25-10-03",
+   "page": 142
+  },
+  "ProjectMilestone": {
+   "document": "formal-25-10-01",
+   "page": 222
+  },
+  "ProjectMilestoneRole": {
+   "document": "formal-25-10-01",
+   "page": 223
+  },
+  "ProjectRole": {
+   "document": "formal-25-10-03",
+   "page": 144
+  },
+  "ProjectSequence": {
+   "document": "formal-25-10-01",
+   "page": 225
+  },
+  "ProjectStatus": {
+   "document": "formal-25-10-01",
+   "page": 223
+  },
+  "ProjectTheme": {
+   "document": "formal-25-10-01",
+   "page": 224
+  },
+  "PropertySet": {
+   "document": "formal-25-10-01",
+   "page": 249
+  },
+  "PropertySetGeneralization": {
+   "document": "formal-25-10-01",
+   "page": 118
+  },
+  "Protects": {
+   "document": "formal-25-10-01",
+   "page": 211
+  },
+  "ProtectsInContext": {
+   "document": "formal-25-10-01",
+   "page": 211
+  },
+  "Protocol": {
+   "document": "formal-25-10-01",
+   "page": 228
+  },
+  "ProtocolImplementation": {
+   "document": "formal-25-10-01",
+   "page": 209
+  },
+  "ProtocolLayer": {
+   "document": "formal-25-10-01",
+   "page": 229
+  },
+  "ProtocolStack": {
+   "document": "formal-25-10-01",
+   "page": 229
+  },
+  "ProvidedServiceLevel": {
+   "document": "formal-25-10-01",
+   "page": 235
+  },
+  "ProvidesCompetence": {
+   "document": "formal-25-10-01",
+   "page": 235
+  },
+  "RequiredServiceLevel": {
+   "document": "formal-25-10-01",
+   "page": 236
+  },
+  "RequiresCompetence": {
+   "document": "formal-25-10-01",
+   "page": 191
+  },
+  "Resource": {
+   "document": "formal-25-10-01",
+   "page": 120
+  },
+  "ResourceArchitecture": {
+   "document": "formal-25-10-01",
+   "page": 193
+  },
+  "ResourceArtifact": {
+   "document": "formal-25-10-01",
+   "page": 193
+  },
+  "ResourceAsset": {
+   "document": "formal-25-10-01",
+   "page": 214
+  },
+  "ResourceConnector": {
+   "document": "formal-25-10-01",
+   "page": 198
+  },
+  "ResourceConstraint": {
+   "document": "formal-25-10-01",
+   "page": 205
+  },
+  "ResourceExchange": {
+   "document": "formal-25-10-01",
+   "page": 199
+  },
+  "ResourceExchangeItem": {
+   "document": "formal-25-10-01",
+   "page": 199
+  },
+  "ResourceExchangeKind": {
+   "document": "formal-25-10-03",
+   "page": 116
+  },
+  "ResourceInformation": {
+   "document": "formal-25-10-01",
+   "page": 205
+  },
+  "ResourceInformationProperties": {
+   "document": "formal-25-10-03",
+   "page": 280
+  },
+  "ResourceInformationRole": {
+   "document": "formal-25-10-01",
+   "page": 216
+  },
+  "ResourceInteractionScenario": {
+   "document": "formal-25-10-01",
+   "page": 189
+  },
+  "ResourceInterface": {
+   "document": "formal-25-10-01",
+   "page": 200
+  },
+  "ResourceMessage": {
+   "document": "formal-25-10-01",
+   "page": 204
+  },
+  "ResourceMethod": {
+   "document": "formal-25-10-01",
+   "page": 196
+  },
+  "ResourceMitigation": {
+   "document": "formal-25-10-01",
+   "page": 215
+  },
+  "ResourceParameter": {
+   "document": "formal-25-10-01",
+   "page": 196
+  },
+  "ResourcePerformer": {
+   "document": "formal-25-10-01",
+   "page": 194
+  },
+  "ResourcePort": {
+   "document": "formal-25-10-01",
+   "page": 196
+  },
+  "ResourceReadinessKind": {
+   "document": "formal-25-10-01",
+   "figure": true,
+   "page": 32
+  },
+  "ResourceRole": {
+   "document": "formal-25-10-01",
+   "page": 197
+  },
+  "ResourceService": {
+   "document": "formal-25-10-01",
+   "page": 195
+  },
+  "ResourceServiceInterface": {
+   "document": "formal-25-10-01",
+   "page": 201
+  },
+  "ResourceSignal": {
+   "document": "formal-25-10-01",
+   "page": 201
+  },
+  "ResourceSignalProperty": {
+   "document": "formal-25-10-03",
+   "page": 118
+  },
+  "ResourceStateDescription": {
+   "document": "formal-25-10-01",
+   "page": 204
+  },
+  "Responsibility": {
+   "document": "formal-25-10-01",
+   "page": 187
+  },
+  "ResponsibleFor": {
+   "document": "formal-25-10-01",
+   "page": 227
+  },
+  "ResponsibleRoleKind": {
+   "document": "formal-25-10-03",
+   "page": 103
+  },
+  "Risk": {
+   "document": "formal-25-10-01",
+   "page": 250
+  },
+  "RiskProperties": {
+   "document": "formal-25-10-03",
+   "page": 280
+  },
+  "RoleKind": {
+   "document": "formal-25-10-03",
+   "page": 112
+  },
+  "Rule": {
+   "document": "formal-25-10-01",
+   "page": 130
+  },
+  "RuleKind": {
+   "document": "formal-25-10-03",
+   "page": 19
+  },
+  "SameAs": {
+   "document": "formal-25-10-01",
+   "page": 130
+  },
+  "SecurityAvailability": {
+   "document": "formal-25-10-01",
+   "page": 218
+  },
+  "SecurityCategory": {
+   "document": "formal-25-10-01",
+   "page": 218
+  },
+  "SecurityClassification": {
+   "document": "formal-25-10-01",
+   "page": 219
+  },
+  "SecurityClassificationKind": {
+   "document": "formal-25-10-01",
+   "page": 219
+  },
+  "SecurityConstraint": {
+   "document": "formal-25-10-01",
+   "page": 220
+  },
+  "SecurityControl": {
+   "document": "formal-25-10-01",
+   "page": 212
+  },
+  "SecurityControlAssessmentProperties": {
+   "document": "formal-25-10-03",
+   "page": 280
+  },
+  "SecurityControlFamily": {
+   "document": "formal-25-10-01",
+   "page": 212
+  },
+  "SecurityControlProperties": {
+   "document": "formal-25-10-03",
+   "page": 280
+  },
+  "SecurityEnclave": {
+   "document": "formal-25-10-01",
+   "page": 215
+  },
+  "SecurityImpactProperties": {
+   "document": "formal-25-10-03",
+   "page": 281
+  },
+  "SecurityIntegrity": {
+   "document": "formal-25-10-01",
+   "page": 220
+  },
+  "SecurityMeasurement": {
+   "document": "formal-25-10-01",
+   "page": 220
+  },
+  "SecurityProcess": {
+   "document": "formal-25-10-01",
+   "page": 217
+  },
+  "SecurityProcessAction": {
+   "document": "formal-25-10-01",
+   "page": 217
+  },
+  "SecurityRisk": {
+   "document": "formal-25-10-01",
+   "page": 221
+  },
+  "Sequence": {
+   "document": "formal-25-10-01",
+   "page": 132
+  },
+  "Service": {
+   "document": "formal-25-10-01",
+   "page": 174
+  },
+  "ServiceArchitecture": {
+   "document": "formal-25-10-01",
+   "page": 175
+  },
+  "ServiceConnector": {
+   "document": "formal-25-10-01",
+   "page": 177
+  },
+  "ServiceContract": {
+   "document": "formal-25-10-01",
+   "page": 183
+  },
+  "ServiceControlFlow": {
+   "document": "formal-25-10-03",
+   "page": 89
+  },
+  "ServiceExchange": {
+   "document": "formal-25-10-01",
+   "page": 178
+  },
+  "ServiceExchangeItem": {
+   "document": "formal-25-10-01",
+   "page": 178
+  },
+  "ServiceExchangeKind": {
+   "document": "formal-25-10-03",
+   "page": 87
+  },
+  "ServiceExchnageKind": {
+   "document": "formal-25-10-01",
+   "figure": true,
+   "page": 49
+  },
+  "ServiceFunction": {
+   "document": "formal-25-10-01",
+   "page": 180
+  },
+  "ServiceFunctionAction": {
+   "document": "formal-25-10-01",
+   "page": 181
+  },
+  "ServiceFunctionEdge": {
+   "document": "formal-25-10-01",
+   "page": 181
+  },
+  "ServiceGeneralization": {
+   "document": "formal-25-10-01",
+   "page": 175
+  },
+  "ServiceInteractionScenario": {
+   "document": "formal-25-10-01",
+   "page": 182
+  },
+  "ServiceInterface": {
+   "document": "formal-25-10-01",
+   "page": 179
+  },
+  "ServiceMessage": {
+   "document": "formal-25-10-01",
+   "page": 183
+  },
+  "ServiceMethod": {
+   "document": "formal-25-10-01",
+   "page": 176
+  },
+  "ServiceObjectFlow": {
+   "document": "formal-25-10-03",
+   "page": 92
+  },
+  "ServiceParameter": {
+   "document": "formal-25-10-01",
+   "page": 176
+  },
+  "ServicePolicy": {
+   "document": "formal-25-10-01",
+   "page": 183
+  },
+  "ServicePort": {
+   "document": "formal-25-10-01",
+   "page": 179
+  },
+  "ServiceRole": {
+   "document": "formal-25-10-01",
+   "page": 177
+  },
+  "ServiceSignal": {
+   "document": "formal-25-10-01",
+   "page": 180
+  },
+  "ServiceSignalProperty": {
+   "document": "formal-25-10-01",
+   "page": 180
+  },
+  "ServiceStateDescription": {
+   "document": "formal-25-10-01",
+   "page": 182
+  },
+  "Software": {
+   "document": "formal-25-10-01",
+   "page": 195
+  },
+  "Stakeholder": {
+   "document": "formal-25-10-01",
+   "page": 135
+  },
+  "Standard": {
+   "document": "formal-25-10-01",
+   "page": 229
+  },
+  "StandardOperationalActivity": {
+   "document": "formal-25-10-01",
+   "page": 171
+  },
+  "StateDescription": {
+   "document": "formal-25-10-01",
+   "page": 125
+  },
+  "StateDescriptionGeneralization": {
+   "document": "formal-25-10-01",
+   "page": 118
+  },
+  "StatusIndicators": {
+   "document": "formal-25-10-01",
+   "page": 224
+  },
+  "StrategicAsset": {
+   "document": "formal-25-10-01",
+   "page": 145
+  },
+  "StrategicConstraint": {
+   "document": "formal-25-10-01",
+   "page": 157
+  },
+  "StrategicExchange": {
+   "document": "formal-25-10-01",
+   "page": 149
+  },
+  "StrategicExchangeItem": {
+   "document": "formal-25-10-01",
+   "page": 150
+  },
+  "StrategicInformation": {
+   "document": "formal-25-10-01",
+   "page": 157
+  },
+  "StrategicPhase": {
+   "document": "formal-25-10-01",
+   "page": 146
+  },
+  "StructuralPart": {
+   "document": "formal-25-10-01",
+   "page": 148
+  },
+  "SubOrganization": {
+   "document": "formal-25-10-01",
+   "page": 188
+  },
+  "SubjectOfForecast": {
+   "document": "formal-25-10-01",
+   "page": 207
+  },
+  "SubjectOfOperationalConstraint": {
+   "document": "formal-25-10-01",
+   "page": 174
+  },
+  "SubjectOfResourceConstraint": {
+   "document": "formal-25-10-01",
+   "page": 206
+  },
+  "SubjectOfSecurityConstraint": {
+   "document": "formal-25-10-01",
+   "page": 221
+  },
+  "SubjectOfStrategicConstraint": {
+   "document": "formal-25-10-01",
+   "page": 158
+  },
+  "Supports": {
+   "document": "formal-25-10-01",
+   "page": 184
+  },
+  "System": {
+   "document": "formal-25-10-01",
+   "page": 195
+  },
+  "Technology": {
+   "document": "formal-25-10-01",
+   "page": 207
+  },
+  "TemporalPart": {
+   "document": "formal-25-10-01",
+   "page": 148
+  },
+  "UAFElement": {
+   "document": "formal-25-10-01",
+   "page": 136
+  },
+  "ValueItem": {
+   "document": "formal-25-10-01",
+   "page": 146
+  },
+  "ValueItemKind": {
+   "document": "formal-25-10-03",
+   "page": 43
+  },
+  "ValueStream": {
+   "document": "formal-25-10-01",
+   "page": 153
+  },
+  "VersionOfConfiguration": {
+   "document": "formal-25-10-01",
+   "page": 208
+  },
+  "VersionSuccession": {
+   "document": "formal-25-10-01",
+   "page": 208
+  },
+  "VersionedElement": {
+   "document": "formal-25-10-01",
+   "page": 207
+  },
+  "View": {
+   "document": "formal-25-10-01",
+   "page": 137
+  },
+  "Viewpoint": {
+   "document": "formal-25-10-01",
+   "page": 137
+  },
+  "VisionStatement": {
+   "document": "formal-25-10-01",
+   "page": 147
+  },
+  "WholeLifeConfiguration": {
+   "document": "formal-25-10-01",
+   "page": 209
+  },
+  "WholeLifeConfigurationKind": {
+   "document": "formal-25-10-03",
+   "page": 129
+  },
+  "WholeLifeEnterprise": {
+   "document": "formal-25-10-01",
+   "page": 147
+  }
+ },
+ "part_2": {
+  "Achiever": [
+   "Strategic",
+   "States"
+  ],
+  "Achieves": [
+   "Strategic",
+   "States"
+  ],
+  "Activity": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "ActualCondition": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualEffect": [
+   "Strategic",
+   "States"
+  ],
+  "ActualEnduringTask": [
+   "Strategic",
+   "Processes"
+  ],
+  "ActualEnterprisePhase": [
+   "Strategic",
+   "Processes"
+  ],
+  "ActualEnvironment": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualLocation": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMeasurement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMeasurementKind": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMeasurementSet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualMilestoneKind": [
+   "Projects",
+   "Taxonomy"
+  ],
+  "ActualMission": [
+   "Parameters",
+   "Processes"
+  ],
+  "ActualMissionPhase": [
+   "Parameters",
+   "Processes"
+  ],
+  "ActualOrganization": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualOrganizationRole": [
+   "Actual Resources",
+   "Structure"
+  ],
+  "ActualOrganizationalResource": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualOutcome": [
+   "Strategic",
+   "States"
+  ],
+  "ActualPerson": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualPost": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualProject": [
+   "Projects",
+   "Roadmap"
+  ],
+  "ActualProjectMilestone": [
+   "Projects",
+   "Roadmap"
+  ],
+  "ActualProjectMilestoneRole": [
+   "Projects",
+   "Roadmap"
+  ],
+  "ActualProjectRole": [
+   "Projects",
+   "Roadmap"
+  ],
+  "ActualPropertySet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualResource": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualResourceRelationship": [
+   "Actual Resources",
+   "Connectivity"
+  ],
+  "ActualResourceRole": [
+   "Actual Resources",
+   "Structure"
+  ],
+  "ActualResponsibility": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualResponsibleResource": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "ActualRisk": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ActualService": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "ActualState": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "ActualStrategicPhase": [
+   "Strategic",
+   "Processes"
+  ],
+  "AffectableElement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Affects": [
+   "Parameters",
+   "Parameters"
+  ],
+  "AffectsInContext": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Alias": [
+   "Architecture Management",
+   "Information"
+  ],
+  "ArbitraryConnector": [
+   "Operational",
+   "Taxonomy"
+  ],
+  "ArchitecturalDescription": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "ArchitecturalReference": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Architecture": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "ArchitectureMetadata": [
+   "Architecture Management",
+   "Information"
+  ],
+  "Asset": [
+   "Security",
+   "Taxonomy"
+  ],
+  "AssetRole": [
+   "Security",
+   "Structure"
+  ],
+  "BillingItem": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "Capability": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "CapabilityConfiguration": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "CapabilityKind": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "CapabilityRole": [
+   "Strategic",
+   "Structure"
+  ],
+  "CapableElement": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "Challenge": [
+   "Strategic",
+   "Motivation"
+  ],
+  "ChallengeKind": [
+   "Strategic",
+   "Motivation"
+  ],
+  "ClassificationAttributes": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "Command": [
+   "Personnel",
+   "Connectivity"
+  ],
+  "CommunicationsLinkProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "ComparesTo": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Competence": [
+   "Personnel",
+   "Constraints"
+  ],
+  "CompetenceForRole": [
+   "Personnel",
+   "Constraints"
+  ],
+  "CompetenceToConduct": [
+   "Personnel",
+   "Processes"
+  ],
+  "ConceptItem": [
+   "Operational",
+   "Taxonomy"
+  ],
+  "ConceptRole": [
+   "Operational",
+   "Taxonomy"
+  ],
+  "Concern": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "Condition": [
+   "Parameters",
+   "Parameters"
+  ],
+  "ConflictsWith": [
+   "Architecture Management",
+   "Information"
+  ],
+  "Control": [
+   "Personnel",
+   "Connectivity"
+  ],
+  "Creates": [
+   "Strategic",
+   "Processes"
+  ],
+  "Defines": [
+   "Strategic",
+   "Processes"
+  ],
+  "Definition": [
+   "Architecture Management",
+   "Information"
+  ],
+  "DesignationKind": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "Desirer": [
+   "Strategic",
+   "States"
+  ],
+  "Desires": [
+   "Strategic",
+   "States"
+  ],
+  "Doctrine": [
+   "Standards",
+   "Taxonomy"
+  ],
+  "Driver": [
+   "Strategic",
+   "Motivation"
+  ],
+  "DriverKind": [
+   "Strategic",
+   "Motivation"
+  ],
+  "Duration": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "Effect": [
+   "Strategic",
+   "States"
+  ],
+  "Enables": [
+   "Strategic",
+   "Motivation"
+  ],
+  "EnhancedSecurityControl": [
+   "Security",
+   "Motivation"
+  ],
+  "Enhances": [
+   "Security",
+   "Motivation"
+  ],
+  "EnterpriseGoal": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "EnterpriseObjective": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "EnterpriseVision": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "Environment": [
+   "Parameters",
+   "Parameters"
+  ],
+  "EnvironmentKind": [
+   "Parameters",
+   "Parameters"
+  ],
+  "EnvironmentProperty": [
+   "Parameters",
+   "Parameters"
+  ],
+  "EvokedBy": [
+   "Strategic",
+   "Traceability"
+  ],
+  "Exchange": [
+   "Architecture Management",
+   "Connectivity"
+  ],
+  "ExchangeProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "Exhibits": [
+   "Strategic",
+   "Traceability"
+  ],
+  "FieldedCapability": [
+   "Actual Resources",
+   "Taxonomy"
+  ],
+  "FillsPost": [
+   "Actual Resources",
+   "Connectivity"
+  ],
+  "ForceDesignation": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "Forecast": [
+   "Resources",
+   "Roadmap"
+  ],
+  "Function": [
+   "Resources",
+   "Processes"
+  ],
+  "FunctionAction": [
+   "Resources",
+   "Processes"
+  ],
+  "FunctionControlFlow": [
+   "Resources",
+   "Processes"
+  ],
+  "FunctionEdge": [
+   "Resources",
+   "Processes"
+  ],
+  "FunctionObjectFlow": [
+   "Resources",
+   "Processes"
+  ],
+  "GeoPoliticalExtentType": [
+   "Parameters",
+   "Parameters"
+  ],
+  "GeoPoliticalExtentTypeKind": [
+   "Parameters",
+   "Parameters"
+  ],
+  "GovernedBy": [
+   "Services",
+   "Traceability"
+  ],
+  "HighLevelOperationalConcept": [
+   "Operational",
+   "Taxonomy"
+  ],
+  "ImpactedBy": [
+   "Strategic",
+   "Motivation"
+  ],
+  "Implements": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Information": [
+   "Architecture Management",
+   "Information"
+  ],
+  "InformationKind": [
+   "Architecture Management",
+   "Information"
+  ],
+  "InformationModel": [
+   "Architecture Management",
+   "Information"
+  ],
+  "InformationModelKind": [
+   "Architecture Management",
+   "Information"
+  ],
+  "IsCapableToPerform": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "KnownResource": [
+   "Operational",
+   "Structure"
+  ],
+  "Location": [
+   "Parameters",
+   "Parameters"
+  ],
+  "LocationHolder": [
+   "Parameters",
+   "Parameters"
+  ],
+  "LocationKind": [
+   "Parameters",
+   "Parameters"
+  ],
+  "LocationTypeKind": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MapsToCapability": [
+   "Strategic",
+   "Traceability"
+  ],
+  "MapsToGoal": [
+   "Strategic",
+   "Information"
+  ],
+  "MeasurableElement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Measurement": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MeasurementSet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Metadata": [
+   "Architecture Management",
+   "Information"
+  ],
+  "MilestoneDependency": [
+   "Projects",
+   "Connectivity"
+  ],
+  "Mission": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "MissionEngineeringThread": [
+   "Resources",
+   "Processes"
+  ],
+  "MissionKind": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "MissionScenario": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MissionTask": [
+   "Operational",
+   "Processes"
+  ],
+  "MissionTaskAction": [
+   "Operational",
+   "Processes"
+  ],
+  "MissionThread": [
+   "Operational",
+   "Processes"
+  ],
+  "MissionVignette": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Mitigates": [
+   "Parameters",
+   "Parameters"
+  ],
+  "MotivatedBy": [
+   "Strategic",
+   "Motivation"
+  ],
+  "MotivationalElement": [
+   "Strategic",
+   "Motivation"
+  ],
+  "MotivationalMeasurements": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "NaturalResource": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "OperationalActivity": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalActivityAction": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalActivityEdge": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalActivityProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "OperationalAgent": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalArchitecture": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalAsset": [
+   "Security",
+   "Taxonomy"
+  ],
+  "OperationalConnector": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalConstraint": [
+   "Operational",
+   "Constraints"
+  ],
+  "OperationalControlFlow": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalExchange": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalExchangeItem": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalExchangeKind": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalInformation": [
+   "Operational",
+   "Information"
+  ],
+  "OperationalInformationProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "OperationalInformationRole": [
+   "Security",
+   "Structure"
+  ],
+  "OperationalInterface": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalMessage": [
+   "Operational",
+   "Sequences"
+  ],
+  "OperationalMethod": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalMitigation": [
+   "Security",
+   "Taxonomy"
+  ],
+  "OperationalObjectFlow": [
+   "Operational",
+   "Processes"
+  ],
+  "OperationalParameter": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalPerformer": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalPort": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalRole": [
+   "Operational",
+   "Structure"
+  ],
+  "OperationalSignal": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalSignalProperty": [
+   "Operational",
+   "Connectivity"
+  ],
+  "OperationalStateDescription": [
+   "Operational",
+   "States"
+  ],
+  "Opportunity": [
+   "Strategic",
+   "Motivation"
+  ],
+  "OpposableElement": [
+   "Architecture Management",
+   "Taxonomy"
+  ],
+  "Opposes": [
+   "Architecture Management",
+   "Information"
+  ],
+  "Organization": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "OrganizationInPhase": [
+   "Strategic",
+   "Traceability"
+  ],
+  "OrganizationalResource": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "OwnsProcess": [
+   "Actual Resources",
+   "Traceability"
+  ],
+  "OwnsRisk": [
+   "Parameters",
+   "Parameters"
+  ],
+  "OwnsRiskInContext": [
+   "Parameters",
+   "Parameters"
+  ],
+  "OwnsValue": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "PerformsInContext": [
+   "Architecture Management",
+   "Processes"
+  ],
+  "Periodicity": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "Person": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "PhaseableElement": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "Phases": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "PhysicalResource": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "Post": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "PresentedBy": [
+   "Strategic",
+   "Motivation"
+  ],
+  "PricingType": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "ProblemDomain": [
+   "Operational",
+   "Structure"
+  ],
+  "Project": [
+   "Projects",
+   "Taxonomy"
+  ],
+  "ProjectActivity": [
+   "Projects",
+   "Processes"
+  ],
+  "ProjectActivityAction": [
+   "Projects",
+   "Processes"
+  ],
+  "ProjectKind": [
+   "Projects",
+   "Taxonomy"
+  ],
+  "ProjectMilestone": [
+   "Projects",
+   "Taxonomy"
+  ],
+  "ProjectMilestoneRole": [
+   "Projects",
+   "Structure"
+  ],
+  "ProjectRole": [
+   "Projects",
+   "Structure"
+  ],
+  "ProjectSequence": [
+   "Projects",
+   "Connectivity"
+  ],
+  "ProjectStatus": [
+   "Projects",
+   "Structure"
+  ],
+  "ProjectTheme": [
+   "Projects",
+   "Structure"
+  ],
+  "PropertySet": [
+   "Parameters",
+   "Parameters"
+  ],
+  "Protects": [
+   "Security",
+   "Motivation"
+  ],
+  "ProtectsInContext": [
+   "Security",
+   "Motivation"
+  ],
+  "Protocol": [
+   "Standards",
+   "Taxonomy"
+  ],
+  "ProtocolImplementation": [
+   "Resources",
+   "Traceability"
+  ],
+  "ProtocolLayer": [
+   "Standards",
+   "Structure"
+  ],
+  "ProtocolStack": [
+   "Standards",
+   "Taxonomy"
+  ],
+  "ProvidedServiceLevel": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "ProvidesCompetence": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "RequiredServiceLevel": [
+   "Actual Resources",
+   "Constraints"
+  ],
+  "RequiresCompetence": [
+   "Personnel",
+   "Constraints"
+  ],
+  "Resource": [
+   "Architecture Management",
+   "Connectivity"
+  ],
+  "ResourceArchitecture": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourceArtifact": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourceAsset": [
+   "Security",
+   "Taxonomy"
+  ],
+  "ResourceConnector": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceConstraint": [
+   "Resources",
+   "Constraints"
+  ],
+  "ResourceExchange": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceExchangeItem": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceExchangeKind": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceInformation": [
+   "Resources",
+   "Information"
+  ],
+  "ResourceInformationProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "ResourceInformationRole": [
+   "Security",
+   "Structure"
+  ],
+  "ResourceInterface": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceMessage": [
+   "Resources",
+   "Sequences"
+  ],
+  "ResourceMethod": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourceMitigation": [
+   "Security",
+   "Taxonomy"
+  ],
+  "ResourceParameter": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourcePerformer": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourcePort": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourceRole": [
+   "Resources",
+   "Structure"
+  ],
+  "ResourceService": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "ResourceServiceInterface": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceSignal": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceSignalProperty": [
+   "Resources",
+   "Connectivity"
+  ],
+  "ResourceStateDescription": [
+   "Resources",
+   "States"
+  ],
+  "Responsibility": [
+   "Personnel",
+   "Taxonomy"
+  ],
+  "ResponsibleFor": [
+   "Personnel",
+   "Traceability"
+  ],
+  "ResponsibleRoleKind": [
+   "Personnel",
+   "Traceability"
+  ],
+  "Risk": [
+   "Parameters",
+   "Parameters"
+  ],
+  "RiskProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "RoleKind": [
+   "Resources",
+   "Structure"
+  ],
+  "Rule": [
+   "Architecture Management",
+   "Constraints"
+  ],
+  "RuleKind": [
+   "Architecture Management",
+   "Constraints"
+  ],
+  "SameAs": [
+   "Architecture Management",
+   "Information"
+  ],
+  "SecurityConstraint": [
+   "Security",
+   "Constraints"
+  ],
+  "SecurityControl": [
+   "Security",
+   "Motivation"
+  ],
+  "SecurityControlAssessmentProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "SecurityControlFamily": [
+   "Security",
+   "Motivation"
+  ],
+  "SecurityControlProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "SecurityEnclave": [
+   "Security",
+   "Taxonomy"
+  ],
+  "SecurityImpactProperties": [
+   "Parameters",
+   "Measurements Library"
+  ],
+  "SecurityProcess": [
+   "Security",
+   "Processes"
+  ],
+  "SecurityProcessAction": [
+   "Security",
+   "Processes"
+  ],
+  "SecurityRisk": [
+   "Security",
+   "Constraints"
+  ],
+  "Sequence": [
+   "Architecture Management",
+   "Traceability"
+  ],
+  "Service": [
+   "Services",
+   "Taxonomy"
+  ],
+  "ServiceArchitecture": [
+   "Services",
+   "Taxonomy"
+  ],
+  "ServiceConnector": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceContract": [
+   "Services",
+   "Constraints"
+  ],
+  "ServiceControlFlow": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceExchange": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceExchangeItem": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceExchangeKind": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceFunction": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceFunctionAction": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceFunctionEdge": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceInterface": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceMessage": [
+   "Services",
+   "Sequences"
+  ],
+  "ServiceMethod": [
+   "Services",
+   "Structure"
+  ],
+  "ServiceObjectFlow": [
+   "Services",
+   "Processes"
+  ],
+  "ServiceParameter": [
+   "Services",
+   "Structure"
+  ],
+  "ServicePolicy": [
+   "Services",
+   "Constraints"
+  ],
+  "ServicePort": [
+   "Services",
+   "Structure"
+  ],
+  "ServiceRole": [
+   "Services",
+   "Structure"
+  ],
+  "ServiceSignal": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceSignalProperty": [
+   "Services",
+   "Connectivity"
+  ],
+  "ServiceStateDescription": [
+   "Services",
+   "States"
+  ],
+  "Software": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "Stakeholder": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "Standard": [
+   "Standards",
+   "Taxonomy"
+  ],
+  "StandardOperationalActivity": [
+   "Operational",
+   "Processes"
+  ],
+  "StatusIndicators": [
+   "Projects",
+   "Structure"
+  ],
+  "StrategicAsset": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "StrategicConstraint": [
+   "Strategic",
+   "Constraints"
+  ],
+  "StrategicExchange": [
+   "Strategic",
+   "Connectivity"
+  ],
+  "StrategicExchangeItem": [
+   "Strategic",
+   "Connectivity"
+  ],
+  "StrategicInformation": [
+   "Strategic",
+   "Information"
+  ],
+  "StrategicPhase": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "StructuralPart": [
+   "Strategic",
+   "Structure"
+  ],
+  "SubjectOfForecast": [
+   "Resources",
+   "Roadmap"
+  ],
+  "SubjectOfOperationalConstraint": [
+   "Operational",
+   "Constraints"
+  ],
+  "SubjectOfResourceConstraint": [
+   "Resources",
+   "Constraints"
+  ],
+  "SubjectOfSecurityConstraint": [
+   "Security",
+   "Constraints"
+  ],
+  "SubjectOfStrategicConstraint": [
+   "Strategic",
+   "Constraints"
+  ],
+  "Supports": [
+   "Services",
+   "Traceability"
+  ],
+  "System": [
+   "Resources",
+   "Taxonomy"
+  ],
+  "Technology": [
+   "Resources",
+   "Roadmap"
+  ],
+  "TemporalPart": [
+   "Strategic",
+   "Structure"
+  ],
+  "UAFElement": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "ValueItem": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "ValueItemKind": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "ValueStream": [
+   "Strategic",
+   "Processes"
+  ],
+  "VersionOfConfiguration": [
+   "Resources",
+   "Roadmap"
+  ],
+  "VersionSuccession": [
+   "Resources",
+   "Roadmap"
+  ],
+  "VersionedElement": [
+   "Resources",
+   "Roadmap"
+  ],
+  "View": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "Viewpoint": [
+   "Summary and Overview",
+   "Summary and Overview"
+  ],
+  "VisionStatement": [
+   "Strategic",
+   "Taxonomy"
+  ],
+  "WholeLifeConfiguration": [
+   "Resources",
+   "Roadmap"
+  ],
+  "WholeLifeConfigurationKind": [
+   "Resources",
+   "Roadmap"
+  ],
+  "WholeLifeEnterprise": [
+   "Strategic",
+   "Taxonomy"
+  ]
+ },
+ "read_from": [
+  "formal-25-10-01.pdf",
+  "formal-25-10-03.pdf",
+  "dtc-24-11-07.xml"
+ ]
+}

@@ -1,0 +1,69 @@
+[
+  {
+    "Name": "FCA PLN 5.0.5",
+    "description": "Functional configuration audit for the 5.0.5 release Status: Complete.",
+    "auditKind": "Functional configuration audit",
+    "auditDate": "2026-02-18",
+    "performedBy": "Parker Pemberton",
+    "outcome": "3 minor, all closed"
+  },
+  {
+    "Name": "PCA PLN 5.0.5",
+    "description": "Physical configuration audit for the 5.0.5 release Status: Complete.",
+    "auditKind": "Physical configuration audit",
+    "auditDate": "2026-02-19",
+    "performedBy": "Parker Pemberton",
+    "outcome": "1 minor, closed"
+  },
+  {
+    "Name": "PLN 6.0.0 product baseline check, 14 August 2026",
+    "description": "The baseline release audit of the PLN 6.0.0 product baseline proposal, which raised AAI-2026-0012 and AAI-2026-0013. From the originating audit the action items under it name in text, so the record is as grounded as those action items and no more.",
+    "auditKind": "Baseline release audit",
+    "baseline": "PLN 6.0.0 Product Baseline",
+    "auditDate": "2026-08-14",
+    "outcome": "Two findings open"
+  },
+  {
+    "Name": "Library integrity audit, 30 June 2026",
+    "description": "The library integrity audit that raised AAI-2026-0009. From the originating audit the action items under it name in text, so the record is as grounded as those action items and no more.",
+    "auditKind": "Library integrity audit",
+    "auditDate": "2026-06-30",
+    "outcome": "One finding open"
+  },
+  {
+    "Name": "Physical configuration audit, 12 May 2026",
+    "description": "The physical configuration audit that raised AAI-2026-0004. From the originating audit the action items under it name in text, so the record is as grounded as those action items and no more.",
+    "auditKind": "Physical configuration audit",
+    "auditDate": "2026-05-12",
+    "outcome": "One finding open"
+  },
+  {
+    "Name": "Physical configuration audit, build build_123, 2026-09-07",
+    "description": "The comparison the evidence run 841c307e-6625-5fec-83e2-a47e1e4b7d0f made for build build_123: 3 traces resolve to no component instance; 0 component instances map to no source path; the model allocation comparison did not run, so its differences are unknown rather than zero. Its as-coded side rested on a parts list a person supplied, which the run says, so every difference is as answerable as that list. Written by the run rather than by a person. The functional audit, requirements against the verification that covers each, is in the requirements trace and the test plan trace rather than in this record.",
+    "auditKind": "Physical configuration audit",
+    "auditDate": "2026-09-07",
+    "evidenceRun": "841c307e-6625-5fec-83e2-a47e1e4b7d0f",
+    "build": "build_123",
+    "discrepancyCount": 3,
+    "outcome": "3 differences reported"
+  },
+  {
+    "Name": "Physical configuration audit, build build_123, 2026-09-11",
+    "description": "The comparison the evidence run 841c307e-6625-5fec-83e2-a47e1e4b7d0f made for build build_123: 3 traces resolve to no component instance; 0 component instances map to no source path; the model allocation comparison did not run, so its differences are unknown rather than zero; the functional side: 4 requirements name a test case, 16 state none and are unverified, and 2456 tests ran with no requirement. Its as-coded side rested on a parts list a person supplied, which the run says, so every difference is as answerable as that list. Written by the run rather than by a person. The functional side is counted from the verification export the same run loaded, and report.js test-plan-trace lists it per requirement.",
+    "auditKind": "Physical configuration audit",
+    "auditDate": "2026-09-11",
+    "evidenceRun": "841c307e-6625-5fec-83e2-a47e1e4b7d0f",
+    "build": "build_123",
+    "discrepancyCount": 19,
+    "outcome": "19 differences reported"
+  },
+  {
+    "Name": "Physical configuration audit, database expc, 6.0.0 to 6.0.0.03, 2026-09-17T07:20:02Z",
+    "description": "The comparison of the expc design at 6.0.0 with the design at 6.0.0.03: 808 changes between expc 6.0.0 and 6.0.0.03: 573 added, 235 removed, 0 retyped; 7 requested and 801 unrequested; 0 structural requests not shown; 2 requested changes a design export cannot show. The requested side read DBCR_80003.txt, so a change is unrequested against that file rather than against every request the team raised. Written by report.js database-design-changes rather than by a person, and a person accepting it while it reports differences states who and why.",
+    "auditKind": "Physical configuration audit",
+    "auditDate": "2026-09-17",
+    "database": "expc",
+    "discrepancyCount": 801,
+    "outcome": "801 unrequested changes reported"
+  }
+]

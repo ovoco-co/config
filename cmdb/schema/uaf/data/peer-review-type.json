@@ -1,0 +1,51 @@
+[
+  {
+    "Name": "Requirements/Conops",
+    "description": "A review of requirements or a concept of operations paper.",
+    "requiredParticipants": "PSM, Chief Engineer, software representatives, SEM",
+    "announcedTo": "PM, QE, SUM and user training developers",
+    "phase": "REQ"
+  },
+  {
+    "Name": "Design",
+    "description": "A preliminary design review, PD.",
+    "requiredParticipants": "Chief Engineer, software representatives, the requirements or conops author for traceability",
+    "announcedTo": "PSM, SEM, QE, SUM and user training developers",
+    "phase": "PD"
+  },
+  {
+    "Name": "Implementation",
+    "description": "A code and unit test review, CUT.",
+    "requiredParticipants": "Chief Engineer, the preliminary design paper author for traceability, software representatives",
+    "announcedTo": "PSM, SEM, QE, SUM and user training developers",
+    "phase": "CUT"
+  },
+  {
+    "Name": "Integration",
+    "description": "An integration test review.",
+    "requiredParticipants": "Chief Engineer, software representatives",
+    "announcedTo": "PSM, SEM, QE, SVT tester",
+    "phase": "IT"
+  },
+  {
+    "Name": "System Verification Test",
+    "description": "A system verification test review.",
+    "requiredParticipants": "SEM, software representatives",
+    "announcedTo": "PSM, QE, SVT testers",
+    "phase": "IT"
+  },
+  {
+    "Name": "Version Description Document",
+    "description": "A review of the version description document.",
+    "requiredParticipants": "CM, DM, software representatives, SEM or Chief Engineer",
+    "announcedTo": "QE",
+    "phase": "Delivery"
+  },
+  {
+    "Name": "Training / SUM",
+    "description": "A review of training material or the software user manual.",
+    "requiredParticipants": "SUM and user training developers, software representatives",
+    "announcedTo": "SEM, PSM, QE",
+    "phase": "Delivery"
+  }
+]

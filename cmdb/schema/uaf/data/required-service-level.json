@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "LUM availability",
+    "description": "Enterprise database availability during test windows Status: Met. Response time: 4 hours.",
+    "service": "LUM",
+    "endDate": "2026-06-30",
+    "measure": "Availability",
+    "value": "99.5%"
+  },
+  {
+    "Name": "PLN defect response",
+    "description": "Response time for priority 1 discrepancies Status: At Risk. Response time: 24 hours.",
+    "service": "PLN",
+    "endDate": "2026-06-30",
+    "measure": "Availability"
+  }
+]

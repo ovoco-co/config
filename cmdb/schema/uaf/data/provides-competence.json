@@ -1,0 +1,69 @@
+[
+  {
+    "Name": "Orion Penrose, configuration management",
+    "description": "Runs the configuration management process for the team.",
+    "person": "Orion Penrose",
+    "competence": "Configuration management",
+    "skillLevel": "Senior Practitioner",
+    "issuedDate": "2026-07-21"
+  },
+  {
+    "Name": "Ashby Coldwell, software engineering management",
+    "description": "Directs the software engineering work.",
+    "person": "Ashby Coldwell",
+    "competence": "Software engineering",
+    "skillLevel": "Subject Matter Expert",
+    "issuedDate": "2026-07-21"
+  },
+  {
+    "Name": "Delaney Eastwick, information assurance",
+    "description": "Sets the security rules for the team.",
+    "person": "Delaney Eastwick",
+    "competence": "Information assurance",
+    "skillLevel": "Senior Practitioner",
+    "issuedDate": "2026-07-21"
+  },
+  {
+    "Name": "Teagan Upton, data management",
+    "description": "Runs data management for the team.",
+    "person": "Teagan Upton",
+    "competence": "Data management",
+    "skillLevel": "Practitioner",
+    "issuedDate": "2026-07-21"
+  },
+  {
+    "Name": "Aiden Abernathy, software development",
+    "description": "Develops and integrates the delivered software.",
+    "person": "Aiden Abernathy",
+    "competence": "Software engineering",
+    "skillLevel": "Practitioner",
+    "issuedDate": "2026-07-21"
+  },
+  {
+    "Name": "Orion Penrose, CM fundamentals",
+    "description": "Configuration management fundamentals and the team's practice.",
+    "person": "Orion Penrose",
+    "competence": "Configuration Management Fundamentals",
+    "provider": "Learning Together and Development",
+    "issuedDate": "2026-07-28",
+    "qualifiesFor": "Configuration Lead"
+  },
+  {
+    "Name": "Teagan Upton, record model",
+    "description": "The record model, the tiers, and which store a record belongs in.",
+    "person": "Teagan Upton",
+    "competence": "Record model and the CMDB",
+    "provider": "In-House Training",
+    "issuedDate": "2026-08-20",
+    "qualifiesFor": "Steward"
+  },
+  {
+    "Name": "Delaney Eastwick, transfer procedure",
+    "description": "The approved path for moving data into the classified domain.",
+    "person": "Delaney Eastwick",
+    "competence": "Cross domain transfer procedure",
+    "provider": "Site",
+    "issuedDate": "2026-08-05",
+    "qualifiesFor": "Transfer Agent"
+  }
+]

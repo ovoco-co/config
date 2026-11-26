@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "SRR",
+    "description": "System requirements review."
+  },
+  {
+    "Name": "PDR",
+    "description": "Preliminary design review."
+  },
+  {
+    "Name": "CDR",
+    "description": "Critical design review."
+  },
+  {
+    "Name": "TRR",
+    "description": "Test readiness review."
+  },
+  {
+    "Name": "None",
+    "description": "Established outside a review."
+  }
+]

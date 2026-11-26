@@ -1,0 +1,1402 @@
+[
+  {
+    "name": "Strategic",
+    "parent": null,
+    "description": "The capabilities the team provides."
+  },
+  {
+    "name": "Capability",
+    "parent": "Strategic",
+    "description": "An ability the team provides, such as configuration management or route planning. UAF element: Capability (Strategic, Taxonomy)."
+  },
+  {
+    "name": "Services",
+    "parent": null,
+    "description": "The services the team runs and shares, the levels each must meet, and the contracts that govern their use."
+  },
+  {
+    "name": "Service",
+    "parent": "Services",
+    "description": "A service the team runs, shared by the team and by every contract, client, FMS partner, commander, and service member it serves, such as source control or the CM database. UAF element: Service (Services, Taxonomy)."
+  },
+  {
+    "name": "Service Policy",
+    "parent": "Services",
+    "description": "A rule a service is governed by. UAF element: ServicePolicy (Services, Constraints)."
+  },
+  {
+    "name": "Resource Service",
+    "parent": "Services",
+    "description": "A service a resource provides in support of a higher service, such as backup, storage or account provisioning. UAF element: ResourceService (Resources, Taxonomy), which implements a Service."
+  },
+  {
+    "name": "Service Contract",
+    "parent": "Services",
+    "description": "A contract that governs the use of services. It names the services it covers and the organization that provides them. Its consumers are everyone who uses them, and its billing is what they cost. UAF element: ServiceContract with BillingItem measures (Services, Constraints)."
+  },
+  {
+    "name": "Required Service Level",
+    "parent": "Services",
+    "description": "A level a service must meet, such as monthly availability. UAF element: RequiredServiceLevel (Actual Resources, Constraints)."
+  },
+  {
+    "name": "Actual Service",
+    "parent": "Services",
+    "description": "The service as actually delivered by actual resources over a period. UAF element: ActualService (Actual Resources, Constraints)."
+  },
+  {
+    "name": "Provided Service Level",
+    "parent": "Services",
+    "description": "A level an actual service delivered over a period. UAF element: ProvidedServiceLevel (Actual Resources, Constraints)."
+  },
+  {
+    "name": "Resources",
+    "parent": null,
+    "description": "Kinds of systems, software, and hardware, the products among them, with their parts, versions, and baselines. A product is a kind of system; a site's system is a real one."
+  },
+  {
+    "name": "Software",
+    "parent": "Resources",
+    "description": "A kind of software, a product's component or software the team runs, such as Route Planner or IIS. UAF element: Software (Resources, Taxonomy)."
+  },
+  {
+    "name": "Hardware Model",
+    "parent": "Resources",
+    "description": "A kind of hardware, such as a server or workstation model, a switch, or a storage array. UAF element: ResourceArtifact (Resources, Taxonomy)."
+  },
+  {
+    "name": "System",
+    "parent": "Resources",
+    "description": "A kind of system: a product such as PLN, or a system the team runs, such as the Azure DevOps host. UAF element: System (Resources, Taxonomy)."
+  },
+  {
+    "name": "Technology",
+    "parent": "Resources",
+    "description": "A technology domain, such as virtualization or containers. UAF element: Technology (Resources, Roadmap)."
+  },
+  {
+    "name": "Resource Role",
+    "parent": "Resources",
+    "description": "One part a kind of system is made of: the software, hardware or system that fills the part, and the kind of part it is. UAF element: ResourceRole (Resources, Structure)."
+  },
+  {
+    "name": "Resource Exchange",
+    "parent": "Resources",
+    "description": "A flow that can exist between two parts of a system, such as data from the build agent to the evidence store. UAF element: ResourceExchange with ExchangeProperties (Resources, Connectivity)."
+  },
+  {
+    "name": "Version",
+    "parent": "Resources",
+    "description": "One version of a kind of system, software, or hardware: a product version, a build of a component, or an operating system release. UAF elements: VersionOfConfiguration and VersionSuccession (Resources, Roadmap)."
+  },
+  {
+    "name": "Resource Constraint",
+    "parent": "Resources",
+    "description": "A rule a real resource meets, such as a branch policy, the deployment gate, or who may push a tag to a repository. UAF element: ResourceConstraint (Resources, Constraints)."
+  },
+  {
+    "name": "Actual Resources",
+    "parent": null,
+    "description": "The real things: servers, installed software, site systems, libraries, repositories, and the material that moves between them. Each has dates."
+  },
+  {
+    "name": "Actual Resource",
+    "parent": "Actual Resources",
+    "description": "One real thing of a kind: a server, a virtual machine, a database, a workstation, an installed copy of software, or a lab. UAF element: ActualResource (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Actual Resource Role",
+    "parent": "Actual Resources",
+    "description": "One thing installed in or built into another for a period, such as IIS on a server or a server in a lab. UAF element: ActualResourceRole (Actual Resources, Structure), from UAF's Modeling Language, Part 2."
+  },
+  {
+    "name": "Actual Resource Relationship",
+    "parent": "Actual Resources",
+    "description": "A real flow between two real things, realizing a resource exchange. UAF element: ActualResourceRelationship (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Security",
+    "parent": null,
+    "description": "Enclaves, security controls and access rules, and the assessments and authorizations of each enclave and system."
+  },
+  {
+    "name": "Security Enclave",
+    "parent": "Security",
+    "description": "A kind of enclave: information systems under one authority and security policy, such as a restricted network or the development network. UAF element: SecurityEnclave (Security, Taxonomy)."
+  },
+  {
+    "name": "Actual Enclave",
+    "parent": "Security",
+    "description": "One real enclave, such as the team's development network. UAF element: ActualResource of a SecurityEnclave (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Security Control Family",
+    "parent": "Security",
+    "description": "A family of security controls, such as Access Control. UAF element: SecurityControlFamily (Security, Motivation)."
+  },
+  {
+    "name": "Security Control",
+    "parent": "Security",
+    "description": "One security control, such as AC-2. UAF element: SecurityControl with SecurityControlProperties (Security, Motivation)."
+  },
+  {
+    "name": "Security Constraint",
+    "parent": "Security",
+    "description": "An access rule: the clearance, credential or training a person needs to get an account or to enter a place. UAF element: SecurityConstraint (Security, Constraints)."
+  },
+  {
+    "name": "Security Control Assessment",
+    "parent": "Security",
+    "description": "One assessment of security controls on a real thing or enclave. UAF element: SecurityControlAssessmentProperties (Security), with SecurityImpactProperties."
+  },
+  {
+    "name": "Authorization",
+    "parent": "Security",
+    "description": "An authorization to operate a real thing or enclave, such as an ATO or an IATT, with its impact levels. It extends UAF, which has no element for it, and uses the SecurityImpactProperties measures."
+  },
+  {
+    "name": "Personnel",
+    "parent": null,
+    "description": "Everyone the team works with, the team, client contacts, commanders, and service members, with their positions, duties, qualifications, and access."
+  },
+  {
+    "name": "Post",
+    "parent": "Personnel",
+    "description": "A kind of job, such as SWE Level 2 or ISSO Level 3. UAF element: Post (Personnel, Taxonomy)."
+  },
+  {
+    "name": "Responsibility",
+    "parent": "Personnel",
+    "description": "A kind of duty, such as CM Lead for a product line or ISSO for an enclave. UAF element: Responsibility (Personnel, Taxonomy)."
+  },
+  {
+    "name": "Competence",
+    "parent": "Personnel",
+    "description": "A set of abilities: a certification, a course, or a skill. UAF element: Competence (Personnel, Constraints)."
+  },
+  {
+    "name": "Actual Organization",
+    "parent": "Personnel",
+    "description": "One real organization: the company, a team, a vendor, a customer, a command, an FMS partner, an agency, or a board. UAF element: ActualOrganization (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Actual Person",
+    "parent": "Personnel",
+    "description": "One real person: a team member, a client contact, a commander, or a service member. UAF element: ActualPerson (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Actual Post",
+    "parent": "Personnel",
+    "description": "One specific position, filled or open; an open one is a requisition. UAF element: ActualPost (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Fills Post",
+    "parent": "Personnel",
+    "description": "A person filling a position over a period. UAF element: FillsPost (Personnel, Roadmap)."
+  },
+  {
+    "name": "Actual Responsibility",
+    "parent": "Personnel",
+    "description": "A duty assigned to a person, a position or a team for a period. UAF element: ActualResponsibility (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Requires Competence",
+    "parent": "Personnel",
+    "description": "A competence a position requires, such as Security+ for an ISSO position. UAF element: RequiresCompetence (Personnel, Constraints)."
+  },
+  {
+    "name": "Provides Competence",
+    "parent": "Personnel",
+    "description": "A certification a person earned, a course they finished, or a skill an assessor rated. UAF element: ProvidesCompetence (Actual Resources, Constraints)."
+  },
+  {
+    "name": "Clearance",
+    "parent": "Personnel",
+    "description": "A security clearance granted to a person, with its dates. It extends UAF, which has no element for it, as a dated record about an ActualPerson."
+  },
+  {
+    "name": "Credential",
+    "parent": "Personnel",
+    "description": "An identity credential issued to a person, such as a CAC or a hardware token. It extends UAF, which has no element for it, as a dated record about an ActualPerson."
+  },
+  {
+    "name": "Account Access",
+    "parent": "Personnel",
+    "description": "A person's account on a real enclave or system, such as an email account on the office network. UAF element: ActualResourceRole, from UAF's Modeling Language, Part 2, as an ActualPerson's part in a real enclave or system."
+  },
+  {
+    "name": "Facility Access",
+    "parent": "Personnel",
+    "description": "A person's access to a place over a period. It extends UAF as a dated record about an ActualPerson."
+  },
+  {
+    "name": "Actual Risk",
+    "parent": "Security",
+    "description": "One risk to a real thing, such as a finding from a security scan or a risk to the program. Its kind is a Risk, and a SecurityRisk where it is a security risk (Security, Constraints). UAF element: ActualRisk with RiskProperties (Parameters)."
+  },
+  {
+    "name": "Projects",
+    "parent": null,
+    "description": "Planned work and its milestones: changes, releases, board decisions, and the work breakdown."
+  },
+  {
+    "name": "Project",
+    "parent": "Projects",
+    "description": "A kind of planned work, such as a server refresh, a software upgrade, or a training course. UAF element: Project (Projects, Taxonomy)."
+  },
+  {
+    "name": "Actual Project",
+    "parent": "Projects",
+    "description": "One planned endeavor, with dates and an owner; a change to a resource is one. UAF element: ActualProject (Projects, Roadmap)."
+  },
+  {
+    "name": "Actual Project Milestone",
+    "parent": "Projects",
+    "description": "One milestone of a project, and what it does to which real things. UAF element: ActualProjectMilestone (Projects, Roadmap)."
+  },
+  {
+    "name": "Standards",
+    "parent": null,
+    "description": "The standards and policies the team works to, and its controlled documents."
+  },
+  {
+    "name": "Standard",
+    "parent": "Standards",
+    "description": "A standard, policy or procedure the team works to. UAF element: Standard (Standards, Taxonomy)."
+  },
+  {
+    "name": "Protocol",
+    "parent": "Standards",
+    "description": "A protocol a flow or connection uses. UAF element: Protocol (Standards, Taxonomy)."
+  },
+  {
+    "name": "Parameters",
+    "parent": null,
+    "description": "Places, measures, and the values measured."
+  },
+  {
+    "name": "Actual Location",
+    "parent": "Parameters",
+    "description": "One real place: a site named for its command, a building, a room, a SCIF, or a data center. UAF element: ActualLocation (Parameters)."
+  },
+  {
+    "name": "Measure",
+    "parent": "Parameters",
+    "description": "A quantity that is measured, with its unit, such as RAM in GB or availability in percent. UAF element: Measurement (Parameters)."
+  },
+  {
+    "name": "Actual Measurement",
+    "parent": "Parameters",
+    "description": "One value measured, required or estimated for one subject on one date. UAF element: ActualMeasurement (Parameters)."
+  },
+  {
+    "name": "Lookup Types",
+    "parent": null,
+    "description": "Lookup and picklist values"
+  },
+  {
+    "name": "Readiness Kind",
+    "parent": "Lookup Types",
+    "description": "Where a real thing stands in its life. UAF elements: the ResourceReadinessKind and ActualMilestoneKind enumerations."
+  },
+  {
+    "name": "Role Kind",
+    "parent": "Lookup Types",
+    "description": "The kind of part one thing is in another. UAF element: the RoleKind enumeration (Resources, Structure), from UAF's Modeling Language, Part 2."
+  },
+  {
+    "name": "Criticality",
+    "parent": "Lookup Types",
+    "description": "How much the team depends on a service or a resource. UAF element: the Criticality measure of MotivationalMeasurements, in the Measurements Library."
+  },
+  {
+    "name": "Software Kind",
+    "parent": "Lookup Types",
+    "description": "What a piece of software is to the team. This list extends UAF: the values of Software's `softwareKind`."
+  },
+  {
+    "name": "Relationship Kind",
+    "parent": "Lookup Types",
+    "description": "A kind of relationship between real things. This list extends UAF: the values of Actual Resource Relationship's `relationshipKind`."
+  },
+  {
+    "name": "Document State",
+    "parent": "Lookup Types",
+    "description": "Where a document stands. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Measurement Kind",
+    "parent": "Lookup Types",
+    "description": "Whether a value is actual, required or an estimate. UAF element: the ActualMeasurementKind enumeration."
+  },
+  {
+    "name": "Project Kind",
+    "parent": "Lookup Types",
+    "description": "A kind of project. UAF element: the ProjectKind enumeration."
+  },
+  {
+    "name": "Rule Kind",
+    "parent": "Lookup Types",
+    "description": "A kind of rule. UAF element: the RuleKind enumeration."
+  },
+  {
+    "name": "Responsible Role Kind",
+    "parent": "Lookup Types",
+    "description": "Manager or owner. UAF element: the ResponsibleRoleKind enumeration."
+  },
+  {
+    "name": "Pricing Type",
+    "parent": "Lookup Types",
+    "description": "How a cost is charged. UAF element: PricingType (Measurements Library)."
+  },
+  {
+    "name": "Periodicity",
+    "parent": "Lookup Types",
+    "description": "How often. UAF element: Periodicity (Measurements Library)."
+  },
+  {
+    "name": "Location Kind",
+    "parent": "Lookup Types",
+    "description": "A kind of place. This list extends UAF: the values of Actual Location's `locationKind`."
+  },
+  {
+    "name": "Security Level",
+    "parent": "Lookup Types",
+    "description": "A classification level. It extends UAF, and is read with the ClassificationAttributes measures. This list extends UAF: the values of Resource Exchange's `classification`, Actual Resource Relationship's `classification`, Security Enclave's `securityLevel`, Actual Location's `securityLevel`, and Information's `classification`."
+  },
+  {
+    "name": "Service Family",
+    "parent": "Lookup Types",
+    "description": "A grouping of services. This list extends UAF: the values of Service's `serviceFamily`."
+  },
+  {
+    "name": "Contract Kind",
+    "parent": "Lookup Types",
+    "description": "A kind of service contract. This list extends UAF: the values of Service Contract's `contractKind`."
+  },
+  {
+    "name": "Organization Type",
+    "parent": "Lookup Types",
+    "description": "A kind of organization. This list extends UAF: the values of Actual Organization's `organizationType`."
+  },
+  {
+    "name": "Competence Kind",
+    "parent": "Lookup Types",
+    "description": "A kind of competence. This list extends UAF: the values of Competence's `competenceKind`."
+  },
+  {
+    "name": "Competence Status",
+    "parent": "Lookup Types",
+    "description": "Where a held competence stands. This list extends UAF: the values of Provides Competence's `competenceStatus`."
+  },
+  {
+    "name": "Actual Post Status",
+    "parent": "Lookup Types",
+    "description": "Where a position stands. This list extends UAF: the values of Actual Post's `postStatus`."
+  },
+  {
+    "name": "Employee Type",
+    "parent": "Lookup Types",
+    "description": "Government, contractor or military. This list extends UAF: the values of Actual Person's `employeeType`."
+  },
+  {
+    "name": "Employment Status",
+    "parent": "Lookup Types",
+    "description": "Where a person stands in a position. This list extends UAF: the values of Fills Post's `employmentStatus`."
+  },
+  {
+    "name": "Support Type",
+    "parent": "Lookup Types",
+    "description": "How a person is placed. This list extends UAF: the values of Fills Post's `supportType`."
+  },
+  {
+    "name": "Rank",
+    "parent": "Lookup Types",
+    "description": "A military rank. This list extends UAF: the values of Actual Person's `rank`."
+  },
+  {
+    "name": "Clearance Level",
+    "parent": "Lookup Types",
+    "description": "A clearance level. This list extends UAF: the values of Security Constraint's `requiredClearance`, Actual Post's `clearanceRequired`, and Clearance's `clearanceLevel`."
+  },
+  {
+    "name": "Clearance Status",
+    "parent": "Lookup Types",
+    "description": "Where a clearance stands. This list extends UAF: the values of Clearance's `clearanceStatus`."
+  },
+  {
+    "name": "Investigation Type",
+    "parent": "Lookup Types",
+    "description": "A background investigation. This list extends UAF: the values of Clearance's `investigationType`."
+  },
+  {
+    "name": "Credential Type",
+    "parent": "Lookup Types",
+    "description": "A kind of credential. This list extends UAF: the values of Security Constraint's `requiredCredential` and Credential's `credentialType`."
+  },
+  {
+    "name": "Credential Status",
+    "parent": "Lookup Types",
+    "description": "Where a credential stands. This list extends UAF: the values of Credential's `credentialStatus`."
+  },
+  {
+    "name": "Account Type",
+    "parent": "Lookup Types",
+    "description": "A kind of account. It extends UAF; the access rules of each account type are Security Constraints. This list extends UAF: the values of Security Constraint's `appliesTo` and Account Access's `accountType`."
+  },
+  {
+    "name": "Account Status",
+    "parent": "Lookup Types",
+    "description": "Where an account stands. This list extends UAF: the values of Account Access's `accountStatus`."
+  },
+  {
+    "name": "Facility Access Type",
+    "parent": "Lookup Types",
+    "description": "A kind of physical access. This list extends UAF: the values of Facility Access's `accessType`."
+  },
+  {
+    "name": "Facility Access Status",
+    "parent": "Lookup Types",
+    "description": "Where a physical access stands. This list extends UAF: the values of Facility Access's `accessStatus`."
+  },
+  {
+    "name": "Authorization Type",
+    "parent": "Lookup Types",
+    "description": "A kind of authorization. This list extends UAF: the values of Authorization's `authorizationType`."
+  },
+  {
+    "name": "Authorization Status",
+    "parent": "Lookup Types",
+    "description": "Where an authorization stands. This list extends UAF: the values of Authorization's `authorizationStatus`."
+  },
+  {
+    "name": "Document Type",
+    "parent": "Lookup Types",
+    "description": "A kind of document. This list extends UAF: the values of Information's `documentType`."
+  },
+  {
+    "name": "Operational",
+    "parent": null,
+    "description": "The processes the team runs."
+  },
+  {
+    "name": "Architecture Management",
+    "parent": null,
+    "description": "The other names an element is known by."
+  },
+  {
+    "name": "Function",
+    "parent": "Resources",
+    "description": "What a kind of system or software does, such as route product generation. UAF element: Function (Resources, Processes)."
+  },
+  {
+    "name": "Resource Interface",
+    "parent": "Resources",
+    "description": "An interface between two kinds of software, so a change to either side names it. UAF element: ResourceInterface (Resources, Connectivity)."
+  },
+  {
+    "name": "Operational Activity",
+    "parent": "Operational",
+    "description": "A process the team runs, such as configuration status accounting. UAF element: OperationalActivity (Operational, Processes)."
+  },
+  {
+    "name": "Project Activity",
+    "parent": "Projects",
+    "description": "One element of the work breakdown structure. UAF element: ProjectActivity (Projects, Processes)."
+  },
+  {
+    "name": "Alias",
+    "parent": "Architecture Management",
+    "description": "Another name an element is known by: a CI number, a part number, a serial or lot number, a UID, or a crossing number. UAF element: Alias (Architecture Management)."
+  },
+  {
+    "name": "Whole Life Configuration",
+    "parent": "Resources",
+    "description": "A line of versions, such as PLN 5.x. UAF element: WholeLifeConfiguration (Resources, Roadmap)."
+  },
+  {
+    "name": "Fielded Capability",
+    "parent": "Actual Resources",
+    "description": "One real system at one site, such as North Site T4. UAF element: FieldedCapability, a kind of ActualResource (Actual Resources, Taxonomy)."
+  },
+  {
+    "name": "Capability Configuration",
+    "parent": "Resources",
+    "description": "What a kind of system at a site is assembled from: the version and components it should run. UAF element: CapabilityConfiguration (Resources, Taxonomy)."
+  },
+  {
+    "name": "Baseline Member",
+    "parent": "Resources",
+    "description": "One member of a baseline: a component build, a requirement version, or a document. It extends UAF, whose VersionOfConfiguration ties a version to its product line and takes no document or requirement."
+  },
+  {
+    "name": "Information",
+    "parent": "Standards",
+    "description": "A controlled document, such as a CDRL deliverable, a plan, or a configuration identification document, with its markings. UAF element: Information, with ClassificationAttributes measures (Architecture Management, Information)."
+  },
+  {
+    "name": "Requirements",
+    "parent": null,
+    "description": "Requirements and their versions, paragraphs, tests, and evidence. UAF leaves requirements to SysML, so these types extend UAF."
+  },
+  {
+    "name": "Deliverables",
+    "parent": null,
+    "description": "Contracts, their orders and line items, and their deliverables. These types extend UAF; a contract governs the services through Service Contracts."
+  },
+  {
+    "name": "Change Records",
+    "parent": null,
+    "description": "Changes recorded outside cm-kit's own work items. These types extend UAF."
+  },
+  {
+    "name": "Audits And Reviews",
+    "parent": null,
+    "description": "Audits, reviews, and checks, with their findings. These types extend UAF."
+  },
+  {
+    "name": "Status Accounting",
+    "parent": null,
+    "description": "The kit's own records of imports, reports, and edits. These types extend UAF."
+  },
+  {
+    "name": "Skill Level",
+    "parent": "Lookup Types",
+    "description": "The level a person reached in a discipline, from entry to subject matter expert. This list extends UAF: the values of Provides Competence's `skillLevel`."
+  },
+  {
+    "name": "Store Kind",
+    "parent": "Lookup Types",
+    "description": "The kind of store a copy of a report is kept in. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Baseline",
+    "parent": "Resources",
+    "description": "Approved configuration at a point in time: one version of a product line. A kind of VersionOfConfiguration."
+  },
+  {
+    "name": "Product Status",
+    "parent": "Lookup Types",
+    "description": "Lifecycle status for products This list extends UAF: the values of System's `status`."
+  },
+  {
+    "name": "Version Status",
+    "parent": "Lookup Types",
+    "description": "Lifecycle status for product versions This list extends UAF: the values of Version's `versionStatus` and Function's `status`."
+  },
+  {
+    "name": "Deployment Status",
+    "parent": "Lookup Types",
+    "description": "Status of a deployment This list extends UAF: the values of Capability Configuration's `deploymentStatus`."
+  },
+  {
+    "name": "Environment Type",
+    "parent": "Lookup Types",
+    "description": "Deployment environment classification This list extends UAF: the values of Actual Resource's `environment`, Actual Location's `environment`, and Fielded Capability's `environment`."
+  },
+  {
+    "name": "Document Status",
+    "parent": "Lookup Types",
+    "description": "Document lifecycle state This list extends UAF: the values of Information's `documentState`."
+  },
+  {
+    "name": "Priority",
+    "parent": "Lookup Types",
+    "description": "Priority levels This list extends UAF: the values of Requirement Version's `priority`."
+  },
+  {
+    "name": "Baseline Type",
+    "parent": "Lookup Types",
+    "description": "Types of configuration baselines This list extends UAF: the values of Baseline's `baselineType`."
+  },
+  {
+    "name": "Baseline Status",
+    "parent": "Lookup Types",
+    "description": "Status of baselines This list extends UAF: the values of Baseline's `status`."
+  },
+  {
+    "name": "Component Origin",
+    "parent": "Lookup Types",
+    "description": "Where a component instance came from, and whether it was built here This list extends UAF: the values of Version's `origin`."
+  },
+  {
+    "name": "Service Branch",
+    "parent": "Lookup Types",
+    "description": "A branch of the armed services. This list extends UAF: the values of Rank's `serviceBranch`."
+  },
+  {
+    "name": "Pay Grade",
+    "parent": "Lookup Types",
+    "description": "A pay grade, either military, or civilian. This list extends UAF: the values of Actual Person's `payGrade` and Rank's `payGrade`."
+  },
+  {
+    "name": "Board Decision",
+    "parent": "Projects",
+    "description": "One decision of a board. It names which board met and on what date, what the board decided, and who attended. A kind of ActualProjectMilestone."
+  },
+  {
+    "name": "Acceptance",
+    "parent": "Projects",
+    "description": "One acceptance of a nonconformance on a controlled branch: what is accepted, why, for how long, and the board's disposition of it. Each disposition and a withdrawal is a later record that supersedes the one before, so each stays readable. A kind of ActualProjectMilestone."
+  },
+  {
+    "name": "Board Decision Outcome",
+    "parent": "Lookup Types",
+    "description": "What a board decided. This list extends UAF: the values of Board Decision's `decision` and Acceptance's `decision`."
+  },
+  {
+    "name": "Change Class",
+    "parent": "Lookup Types",
+    "description": "The class of a change a board decides, where the program sorts its changes as major and minor. This list extends UAF: the values of Board Decision's `changeClass`."
+  },
+  {
+    "name": "Baseline Milestone",
+    "parent": "Lookup Types",
+    "description": "The review a baseline corresponds to This list extends UAF: the values of Baseline's `milestone`."
+  },
+  {
+    "name": "Delivery Method",
+    "parent": "Lookup Types",
+    "description": "How a delivery reached a site This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Control Change",
+    "parent": "Projects",
+    "description": "The dated decision that put a product line under control in Git under Azure DevOps. Keyed on the line because the decision applies to PLN 6.x as a whole rather than to one release of it. A correction is a later record, so the earlier one stays readable. A kind of ActualProjectMilestone."
+  },
+  {
+    "name": "Management Baseline",
+    "parent": "Resources",
+    "description": "A baseline the team places under control, covering configuration, organization, cost, schedule, or technical performance, as one version of what it covers at a point in time. A kind of VersionOfConfiguration."
+  },
+  {
+    "name": "Software Library",
+    "parent": "Actual Resources",
+    "description": "One tier of the software configuration management library system, from the developer's own area through to the delivered product library. A kind of ActualResource."
+  },
+  {
+    "name": "Library Transaction",
+    "parent": "Actual Resources",
+    "description": "A check in, a check out, or a promotion between library tiers. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Change Commitment Record",
+    "parent": "Change Records",
+    "description": "The record committing a schedule change against a WBS element and its deliverable. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Management Baseline Type",
+    "parent": "Lookup Types",
+    "description": "Configuration, organization, cost, schedule, or technical performance. This list extends UAF: the values of Management Baseline's `baselineType`."
+  },
+  {
+    "name": "Library Tier",
+    "parent": "Lookup Types",
+    "description": "Tier of the software library, and the level of control that tier applies This list extends UAF: the values of Software Library's `tier`."
+  },
+  {
+    "name": "Library Transaction Type",
+    "parent": "Lookup Types",
+    "description": "Check in, check out, promote, or release. This list extends UAF: the values of Library Transaction's `transactionType`."
+  },
+  {
+    "name": "Serialization Type",
+    "parent": "Lookup Types",
+    "description": "Date, lot, or sequence. This list extends UAF: the values of Alias's `serializationType`."
+  },
+  {
+    "name": "Interchangeability",
+    "parent": "Lookup Types",
+    "description": "Whether a part change preserved interchangeability. This list extends UAF: the values of Alias's `interchangeable`."
+  },
+  {
+    "name": "Assessment Type",
+    "parent": "Lookup Types",
+    "description": "Types of assessments This list extends UAF: the values of Security Control Assessment's `assessmentKind` and Assessment's `assessmentType`."
+  },
+  {
+    "name": "Assessment Status",
+    "parent": "Lookup Types",
+    "description": "Status of assessments This list extends UAF: the values of Security Control Assessment's `assessmentStatus` and Assessment's `status`."
+  },
+  {
+    "name": "Security Waiver",
+    "parent": "Security",
+    "description": "A recorded exception to a security control, with who authorized it and the condition that would close it. A kind of SecurityConstraint."
+  },
+  {
+    "name": "Scan Finding Category",
+    "parent": "Lookup Types",
+    "description": "A severity category a scan reports, and whether an open finding in it blocks clearance. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Refresh Run",
+    "parent": "Status Accounting",
+    "description": "One run of the mirror from the corporate identity system. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Import Run",
+    "parent": "Status Accounting",
+    "description": "One run of the reconciling import. It records which file was imported into which record type and the key fields it matched rows on. It also keeps the comment given for the run and the records the run touched. A record changed by an import states no reason of its own, and this is where the reason is. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Dependency Mirror",
+    "parent": "Actual Resources",
+    "description": "A dated snapshot of an external package source, with the packages present when it was taken. A kind of ActualResource."
+  },
+  {
+    "name": "Dependency Mirror Package",
+    "parent": "Resources",
+    "description": "One package in one mirror snapshot, with its version, and its hash. A kind of VersionOfConfiguration."
+  },
+  {
+    "name": "Transfer",
+    "parent": "Actual Resources",
+    "description": "One movement of material between a classified and an unclassified domain. It records who asked for the transfer and who performed it, what authorized it, and how it went. An authorized transfer the transfer agent has not yet performed is a Transfer too. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Transfer Item",
+    "parent": "Actual Resources",
+    "description": "One thing a transfer moved. It resolves to a configuration item where a record exists, and is retained by name where none does, because a transfer moving an unrecorded item is a fact about the transfer rather than a reason to drop it. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Transfer Verification",
+    "parent": "Audits And Reviews",
+    "description": "One verification performed for a transfer, with the hash each end computed. Both ends, because a single hash proves the file was read and not that it arrived unchanged. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Transfer Media",
+    "parent": "Actual Resources",
+    "description": "One piece of physical media, with its identifier, type, and marking. It links to every transfer it moved, and retains where it went. A kind of ActualResource."
+  },
+  {
+    "name": "Transfer Direction",
+    "parent": "Lookup Types",
+    "description": "Which way material moved. Up means toward the classified domain and down means away from it. This list extends UAF: the values of Transfer's `direction` and Distribution's `direction`."
+  },
+  {
+    "name": "Transfer Mechanism",
+    "parent": "Lookup Types",
+    "description": "How material crossed. Media or a network, and where it was a network, which one. This list extends UAF: the values of Transfer's `mechanism` and Distribution's `dispatchMechanism`."
+  },
+  {
+    "name": "Transfer Outcome",
+    "parent": "Lookup Types",
+    "description": "How a transfer ended, including the ways it did not happen. This list extends UAF: the values of Transfer's `outcome`."
+  },
+  {
+    "name": "Seal Condition",
+    "parent": "Lookup Types",
+    "description": "The state of a tamper seal when a distribution was opened. Recorded so a recipient compares a serial rather than judging appearance. This list extends UAF: the values of Distribution's `sealConditionOnArrival`."
+  },
+  {
+    "name": "Media Type",
+    "parent": "Lookup Types",
+    "description": "What kind of physical media moved a transfer. UAF element: the mediaType measure of ResourceInformationProperties, in the Measurements Library."
+  },
+  {
+    "name": "Media Disposition",
+    "parent": "Lookup Types",
+    "description": "Where a piece of media went after it was used. This list extends UAF: the values of Transfer Media's `disposition`."
+  },
+  {
+    "name": "Record Origin",
+    "parent": "Lookup Types",
+    "description": "Whether a record was ingested from a tool or entered by a person. This list extends UAF: the values of Transfer's `recordOrigin` and Transfer Verification's `recordOrigin`."
+  },
+  {
+    "name": "Distribution Request",
+    "parent": "Actual Resources",
+    "description": "A request for a product version to reach a recipient. Approving a request and validating it are separate acts, and both are recorded against this. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Distribution",
+    "parent": "Actual Resources",
+    "description": "One outbound or inbound movement of a product to a recipient, from the request through dispatch to confirmed receipt. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Distribution Verification",
+    "parent": "Audits And Reviews",
+    "description": "A verification performed before release, kept apart from the intake verification a library item records. The two check different things at different moments. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Distribution Incident",
+    "parent": "Actual Resources",
+    "description": "Tampering, damage, or a recipient who did not open or use a package. Kept, because a distribution that arrived and went unused did not work. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Distribution Protection",
+    "parent": "Actual Resources",
+    "description": "The protection applied to a distribution and who applied it, and the channel and date a key traveled by. Record the key itself elsewhere: this record names how it traveled. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Distribution Stage",
+    "parent": "Lookup Types",
+    "description": "Where a distribution stands, from requested through dispatched to received. This list extends UAF: the values of Distribution's `stage`."
+  },
+  {
+    "name": "Incident Kind",
+    "parent": "Lookup Types",
+    "description": "What went wrong with a distribution. This list extends UAF: the values of Distribution Incident's `incidentKind`."
+  },
+  {
+    "name": "Network Type",
+    "parent": "Lookup Types",
+    "description": "Classification of network segments This list extends UAF: the values of Actual Enclave's `networkType`."
+  },
+  {
+    "name": "Requirement",
+    "parent": "Requirements",
+    "description": "Requirement identity, the reference number. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Requirement Version",
+    "parent": "Requirements",
+    "description": "A committed requirement record, immutable once written. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Specification Paragraph",
+    "parent": "Requirements",
+    "description": "A numbered paragraph of a specification. Groups the requirements under it and prescribes the qualification method that applies to all of them. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "CDRL",
+    "parent": "Deliverables",
+    "description": "A contract data requirements list item. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Library Item",
+    "parent": "Actual Resources",
+    "description": "An artifact as accepted into the controlled library. A kind of ActualResource."
+  },
+  {
+    "name": "Document Review Report",
+    "parent": "Audits And Reviews",
+    "description": "A document review and its dispositioned comments. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Requirement Type",
+    "parent": "Lookup Types",
+    "description": "Level of the requirement, system through unit This list extends UAF: the values of Requirement's `requirementType`."
+  },
+  {
+    "name": "Requirement Status",
+    "parent": "Lookup Types",
+    "description": "Lifecycle state of a requirement version This list extends UAF: the values of Requirement Version's `status`."
+  },
+  {
+    "name": "Verification Method",
+    "parent": "Lookup Types",
+    "description": "How a requirement is to be verified This list extends UAF: the values of Requirement's `verificationMethod`, Specification Paragraph's `qualificationMethods`, and Verification Evidence's `qualificationMethod`."
+  },
+  {
+    "name": "CDRL Frequency",
+    "parent": "Lookup Types",
+    "description": "How often a CDRL is delivered UAF element: Periodicity (Measurements Library)."
+  },
+  {
+    "name": "Library Item Type",
+    "parent": "Lookup Types",
+    "description": "Kind of artifact held in the library This list extends UAF: the values of Library Item's `libraryItemType`."
+  },
+  {
+    "name": "Distribution Status",
+    "parent": "Lookup Types",
+    "description": "Whether a library item may be distributed This list extends UAF: the values of Library Item's `distributionStatus`."
+  },
+  {
+    "name": "Review Status",
+    "parent": "Lookup Types",
+    "description": "State of a document review This list extends UAF: the values of Document Review Report's `reviewStatus`."
+  },
+  {
+    "name": "ERB Status",
+    "parent": "Lookup Types",
+    "description": "A status the engineering review board uses, and whether it counts as open or closed. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Peer Review Type",
+    "parent": "Lookup Types",
+    "description": "The kind of peer review, with the roles each requires at the table and the roles announced to. From the peer review invitation guidelines. This list extends UAF: the values of Document Review Report's `reviewType`."
+  },
+  {
+    "name": "Peer Review Role",
+    "parent": "Lookup Types",
+    "description": "A role at a peer review, from the defect and issue report form. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Defect Category",
+    "parent": "Lookup Types",
+    "description": "Whether a peer review defect is operational or non-operational, and who audits it, from the defect and issue report form. This list extends UAF: the values of Document Review Comment's `defectCategory`."
+  },
+  {
+    "name": "Defect Type",
+    "parent": "Lookup Types",
+    "description": "The type of a peer review defect, with the two-letter code the form uses. This list extends UAF: the values of Document Review Comment's `defectType`."
+  },
+  {
+    "name": "Problem Cause",
+    "parent": "Lookup Types",
+    "description": "A preventable cause of a problem, from the list the plan defines. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Lifecycle Phase",
+    "parent": "Lookup Types",
+    "description": "A phase of the software lifecycle, used to record where a defect was introduced and where it was found. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Baseline Manifest Row",
+    "parent": "Resources",
+    "description": "One file of a baseline as the build states it: the path, the checksum, and the component the file to component map resolved, read from the release tag. The manifest is the as-coded side of the physical configuration audit and the source of the version description contents section. It extends UAF, whose VersionOfConfiguration ties a version to its product line and takes no file."
+  },
+  {
+    "name": "Baseline Check",
+    "parent": "Audits And Reviews",
+    "description": "What checking a proposed baseline found, including a result that found no fault. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Release",
+    "parent": "Projects",
+    "description": "What is delivered, against the baseline it delivers. A release is not a product version: a version is what a site runs. A kind of ActualProjectMilestone."
+  },
+  {
+    "name": "Release State History",
+    "parent": "Projects",
+    "description": "One recorded transition of a release between states. Append only. A kind of ActualProjectMilestone."
+  },
+  {
+    "name": "Release Designation",
+    "parent": "Lookup Types",
+    "description": "Whether a release is a major, a planned minor, or an unplanned correction. This list extends UAF: the values of Release's `designation`."
+  },
+  {
+    "name": "Authorization Path",
+    "parent": "Lookup Types",
+    "description": "Whether a release was authorized through the standard path or another one. This list extends UAF: the values of Release's `authorizationPath`."
+  },
+  {
+    "name": "Baseline Finding Type",
+    "parent": "Lookup Types",
+    "description": "What a baseline check can find. This list extends UAF: the values of Baseline Check's `findingType`."
+  },
+  {
+    "name": "Document Review Comment",
+    "parent": "Audits And Reviews",
+    "description": "One comment raised at a document review, with the disposition it was given. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Comment Disposition",
+    "parent": "Lookup Types",
+    "description": "What a review comment was dispositioned as This list extends UAF: the values of Document Review Comment's `disposition`."
+  },
+  {
+    "name": "CDRL Variant",
+    "parent": "Deliverables",
+    "description": "One classification variant of a deliverable. The deliverable keeps its identity across them. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Contract",
+    "parent": "Deliverables",
+    "description": "A contract the team works under, prime or subcontract. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Delivery Order",
+    "parent": "Deliverables",
+    "description": "A delivery order or task order issued under a contract. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "CLIN",
+    "parent": "Deliverables",
+    "description": "A contract line item, on a contract or under one of its orders. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Data Item Description",
+    "parent": "Deliverables",
+    "description": "A data item description at one revision. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Charge Code",
+    "parent": "Deliverables",
+    "description": "A code hours are charged to in the company timekeeping system. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Library Receipt",
+    "parent": "Actual Resources",
+    "description": "Material received into the library, with what it was accepted against and by whom. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Library Receipt Document",
+    "parent": "Actual Resources",
+    "description": "Documentation or an assertion supplied with received material. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Configuration Audit",
+    "parent": "Audits And Reviews",
+    "description": "An audit as the traceability process records it: one comparison of what a build contains against what the documents and the authorizations say it contains, produced by the pipeline's run over the evidence rather than by a meeting, with the differences as its findings. The statement of work requires an internal configuration audit for each software release with the results posted to the Data Accession List, and a physical configuration audit reading the SRS, IDD, SVD, and quality control records against the as-coded item; the run that produces both sides and compares them is that audit. The whole traceability process is the audit. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Audit Action Item",
+    "parent": "Audits And Reviews",
+    "description": "A finding with an owner and a due date. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Deliverable Direction",
+    "parent": "Lookup Types",
+    "description": "Whether a deliverable is owed by the team or owed to it This list extends UAF: the values of CDRL's `direction`."
+  },
+  {
+    "name": "Contract Status",
+    "parent": "Lookup Types",
+    "description": "Whether a contract or a line item is active or closed This list extends UAF: the values of Contract's `status` and CLIN's `status`."
+  },
+  {
+    "name": "Charge Code Status",
+    "parent": "Lookup Types",
+    "description": "Whether hours may still be charged to a charge code This list extends UAF: the values of Charge Code's `status`."
+  },
+  {
+    "name": "CLIN Contract Type",
+    "parent": "Lookup Types",
+    "description": "How a contract line item is priced This list extends UAF: the values of CLIN's `contractType`."
+  },
+  {
+    "name": "Receipt Outcome",
+    "parent": "Lookup Types",
+    "description": "Whether received material was accepted, accepted with an exception, or rejected This list extends UAF: the values of Library Receipt's `outcome`."
+  },
+  {
+    "name": "Audit Kind",
+    "parent": "Lookup Types",
+    "description": "What kind of audit raised a finding This list extends UAF: the values of Configuration Audit's `auditKind` and Audit Action Item's `auditKind`."
+  },
+  {
+    "name": "Action Item Status",
+    "parent": "Lookup Types",
+    "description": "Where an action item stands This list extends UAF: the values of Audit Action Item's `status`."
+  },
+  {
+    "name": "Install Tool",
+    "parent": "Lookup Types",
+    "description": "The tool that produced an install kit. Both CM plans name InstallShield, WISE, and Wix Toolset. This list extends UAF: the values of Library Item's `producedBy`."
+  },
+  {
+    "name": "Test Status",
+    "parent": "Lookup Types",
+    "description": "Whether a test is current or withdrawn from the test set. A withdrawn test keeps its declaration and its runs. This list extends UAF: the values of Test's `testStatus`."
+  },
+  {
+    "name": "Test",
+    "parent": "Requirements",
+    "description": "A test declared before it is run, stating what it is for and which document declares it. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Verification Evidence",
+    "parent": "Requirements",
+    "description": "Evidence for a qualification method satisfied by an artifact rather than by a run, such as analysis, or inspection. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Repository",
+    "parent": "Actual Resources",
+    "description": "One Git repository under Azure DevOps that the team's source is in, with the classification it is approved for. A commit recorded without one names a place that the split removes. A kind of ActualResource."
+  },
+  {
+    "name": "Repository Split",
+    "parent": "Actual Resources",
+    "description": "The dated mapping from a repository that existed before a split to the repositories that replace it. Rows written before the split are not rewritten, so a commit recorded against the old repository resolves by following the mapping forward. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Split Destination",
+    "parent": "Actual Resources",
+    "description": "One repository a split produced. A split into several repositories has several of these and is recorded once. A kind of ActualResourceRelationship."
+  },
+  {
+    "name": "Process Change Request",
+    "parent": "Change Records",
+    "description": "A request to change how the team works, dispositioned by the EXP SEPG or the EXP PPG. Not a software change record, so the move of change records to Azure DevOps does not reach it. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Process Change Response",
+    "parent": "Change Records",
+    "description": "One dated response to a process change request. A record deferred three times has three of these, in order, rather than one status that lost the first two. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Process Change Signature",
+    "parent": "Change Records",
+    "description": "One signatory on a process change request. A record naming seven has seven of these, so who approved a change is answerable rather than buried in a text field. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "EXPC Change Request",
+    "parent": "Change Records",
+    "description": "A change to the EXPC system, raised by Office Alpha and affecting the co-contractors. Dispositioned at an Office Alpha meeting before the team allocates any requirement from it. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "EXPC Affected Organization",
+    "parent": "Change Records",
+    "description": "One organization a EXPC change request affects. A request affecting no part of the team is still recorded, with the team absent from its list. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Process Board",
+    "parent": "Lookup Types",
+    "description": "The body that dispositions a process change request. EXP SEPG and EXP PPG today, and a new one is added here rather than in the schema. This list extends UAF: the values of Process Change Request's `board`."
+  },
+  {
+    "name": "Process Change Form",
+    "parent": "Lookup Types",
+    "description": "Which printed form a process change request was raised on. The forms ask for different fields, so a field one form lacks reads as absent rather than as an unanswered question. This list extends UAF: the values of Process Change Request's `form`."
+  },
+  {
+    "name": "Process Change Disposition",
+    "parent": "Lookup Types",
+    "description": "What a board decided about a process change request. Separate from the nine change record statuses, which govern software change records. This list extends UAF: the values of Process Change Request's `disposition` and Process Change Response's `disposition`."
+  },
+  {
+    "name": "Software Level",
+    "parent": "Lookup Types",
+    "description": "The software level TRK states on a requirement. A through E and TQL-1 through TQL-5, plus N/A and TBD, which are answers rather than absences. This list extends UAF: the values of Requirement's `softwareLevel`."
+  },
+  {
+    "name": "Development Assurance Level",
+    "parent": "Lookup Types",
+    "description": "The development assurance level TRK states on a requirement. Its values match Software Level's today, and the two are separate fields, so they are separate lookups. This list extends UAF: the values of Requirement's `developmentAssuranceLevel`."
+  },
+  {
+    "name": "Level Of Rigor",
+    "parent": "Lookup Types",
+    "description": "The level of rigor TRK states on a requirement. 1 through 5, plus N/A and TBD. This list extends UAF: the values of Requirement's `levelOfRigor`."
+  },
+  {
+    "name": "Requirement Parent Kind",
+    "parent": "Lookup Types",
+    "description": "Whether a parent is where a requirement belongs in the document or where it derives from. TRK states the two in different fields and they answer different questions. This list extends UAF: the values of Requirement Parent's `parentKind`."
+  },
+  {
+    "name": "Requirement Parent",
+    "parent": "Requirements",
+    "description": "One parent of one requirement, so a requirement deriving from several names several. A parent absent from the store is kept by identifier and reported, unless it is external. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Requirement Supplemental Reference",
+    "parent": "Requirements",
+    "description": "One supplemental information artifact a requirement refers to, by the identifier TRK states. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Unmapped Requirement Field",
+    "parent": "Requirements",
+    "description": "A field arriving on a requirement that the schema has no home for, with its value. Recorded so the next field TRK adds is met at the load rather than found later by an auditor. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Planned Set",
+    "parent": "Status Accounting",
+    "description": "What was planned to be reviewed or tested for a scope. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Report Cadence",
+    "parent": "Status Accounting",
+    "description": "How often status is produced for a phase. It differs by phase, and one figure would make a slower phase look like a miss. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Standard Report",
+    "parent": "Status Accounting",
+    "description": "A defined output the team already produces, named so it is produced rather than assembled. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Report Dependency",
+    "parent": "Status Accounting",
+    "description": "One table, and where known one attribute, that a standard report reads. A text value cannot be checked against a schema change, and this can. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Planned Set Basis",
+    "parent": "Lookup Types",
+    "description": "What a planned set counts This list extends UAF: the values of Planned Set's `basis`."
+  },
+  {
+    "name": "Phase",
+    "parent": "Lookup Types",
+    "description": "The phase a cadence belongs to This list extends UAF: the values of Report Cadence's `phase`."
+  },
+  {
+    "name": "Capability Status",
+    "parent": "Lookup Types",
+    "description": "Lifecycle status for capabilities This list extends UAF: the values of Capability's `readiness`."
+  },
+  {
+    "name": "Partner Configuration",
+    "parent": "Resources",
+    "description": "One FMS partner's configuration, which is the record FMS work names. It names the common build the partner's PLN ships on and the partner's country tag, release marking, and build option. It lists the components left out of the build for that partner and names the decision that records its disclosure answer. A kind of CapabilityConfiguration."
+  },
+  {
+    "name": "Component Parent Change",
+    "parent": "Change Records",
+    "description": "One move of a component from one parent to another, with the date, who made it, and the decision behind it. The CI number does not change. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Commit Source",
+    "parent": "Lookup Types",
+    "description": "Where the commit on a produced report was read from: the report itself where it states one, and the run that produced it otherwise, with the row saying which. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Report Scope",
+    "parent": "Lookup Types",
+    "description": "What a produced report is about. A row states the scope, so a report naming no release is read as one about every release rather than as one whose release the person recording it left out. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Controlled Branch",
+    "parent": "Actual Resources",
+    "description": "A branch the team names as controlled for a product line, with the policies in force on it. A branch is controlled because this record names it, whatever the branch is called. A kind of ActualResource. Each policy in force on the branch is a Resource Constraint record."
+  },
+  {
+    "name": "Change Arrival",
+    "parent": "Change Records",
+    "description": "One commit reaching one controlled branch, with how it arrived and the outcome. A report leaves no row, so a later reader cannot see what a check found at the time it ran, and this is that row. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Accepted Commit",
+    "parent": "Change Records",
+    "description": "One commit on a controlled branch accepted under an acceptance, with the status it had when proposed. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Problem Declaration",
+    "parent": "Change Records",
+    "description": "The problems a release declared on its day, with the count and the area path read. It extends UAF: Information is the nearest UAF name, and a declaration records a decision rather than a document."
+  },
+  {
+    "name": "Excerpt Mark",
+    "parent": "Change Records",
+    "description": "One mark that leaves a change out of a release's excerpt of changes, with the reason. It extends UAF: Information is the nearest UAF name, and a mark records a decision rather than a document."
+  },
+  {
+    "name": "Override",
+    "parent": "Change Records",
+    "description": "A completed pull request where a blocking policy was bypassed, with who did it and the reason recorded. This is a state of its own, because folding it into authorized reports the team as cleaner than it is. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Arrival Outcome",
+    "parent": "Lookup Types",
+    "description": "What a check found about one commit reaching a controlled branch. Four values, kept apart: an override and an unresolvable commit each have their own. This list extends UAF: the values of Change Arrival's `outcome`."
+  },
+  {
+    "name": "Release Marking",
+    "parent": "Lookup Types",
+    "description": "One term of the release marking vocabulary the security classification guide states. The vocabulary comes from the guide, so each value names the guide paragraph it was read from. UAF element: the DisseminationControls measure of ClassificationAttributes, in the Measurements Library."
+  },
+  {
+    "name": "Country Tag",
+    "parent": "Lookup Types",
+    "description": "One FMS partner's TRK country tag, such as `partner_a`, with the FMS case it marks and the label the site matrices use. The list every per-partner TRK report filter is built from. This list extends UAF: the values of Partner Configuration's `countryTag`."
+  },
+  {
+    "name": "FMS Build Option",
+    "parent": "Lookup Types",
+    "description": "How an FMS partner's code reaches its build: a common build, removed at build time, shipped switched off, or a mix. This list extends UAF: the values of Partner Configuration's `buildOption`."
+  },
+  {
+    "name": "Classification Domain",
+    "parent": "Lookup Types",
+    "description": "One classification domain the team or a party it works with operates in. The model takes any number of domains rather than assuming two, and the lookup is where they are named once so every record that names a side references it rather than spelling it. This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "CR Type",
+    "parent": "Lookup Types",
+    "description": "The customer's kind of change as the tracker records it, stated on the Feature a customer change request is This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Feature State",
+    "parent": "Lookup Types",
+    "description": "A state a Feature may stand in, with the front category it stands under This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Bug State",
+    "parent": "Lookup Types",
+    "description": "A state a Bug may stand in, with the front category it stands under This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Feature Field",
+    "parent": "Lookup Types",
+    "description": "A field the Feature states on the front beyond the ones its type gives it, with its kind of value, its list, and when it is required This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Bug Field",
+    "parent": "Lookup Types",
+    "description": "A field the Bug states on the front beyond the ones its type gives it, with its kind of value, its list, and when it is required This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "Relation",
+    "parent": "Lookup Types",
+    "description": "Which reference attribute on which type is a dependency, and which way it is followed This list extends UAF, and no attribute of the model uses it."
+  },
+  {
+    "name": "DevOps Project",
+    "parent": "Actual Resources",
+    "description": "A project on the change front, stating the work items, the repositories, and the pipelines for one part of the team. A kind of ActualResource."
+  },
+  {
+    "name": "Pipeline",
+    "parent": "Actual Resources",
+    "description": "A pipeline in a project, which builds or deploys and runs the gate the configuration management team owns. A kind of ActualResource."
+  },
+  {
+    "name": "Record Edit Action",
+    "parent": "Lookup Types",
+    "description": "What an edit did to its record: added it, changed it, removed it, attested it, or rejected it. This list extends UAF: the values of Record Edit's `action`."
+  },
+  {
+    "name": "Record Edit",
+    "parent": "Status Accounting",
+    "description": "One edit a person made to a CM database record through the CM interface: who, when, which record, and each field's value before and after. The amend writes it with the edit, and no later amend changes it. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "Alias Kind",
+    "parent": "Lookup Types",
+    "description": "What kind of identifier an Alias is. This list extends UAF: the values of Alias's `aliasKind`."
+  },
+  {
+    "name": "Platform Role",
+    "parent": "Lookup Types",
+    "description": "The kind of platform a configuration is fielded on, such as a planning workstation. This list extends UAF: the values of Capability Configuration's `platformRole`."
+  },
+  {
+    "name": "Acceptance Class",
+    "parent": "Lookup Types",
+    "description": "How serious an accepted nonconformance is. This list extends UAF: the values of Acceptance's `acceptanceClass`."
+  },
+  {
+    "name": "Control Kind",
+    "parent": "Lookup Types",
+    "description": "How control of a branch began. This list extends UAF: the values of Control Change's `controlKind`."
+  },
+  {
+    "name": "Audited Kind",
+    "parent": "Lookup Types",
+    "description": "How the commit control began at was reached. This list extends UAF: the values of Control Change's `auditedKind`."
+  },
+  {
+    "name": "Effectivity",
+    "parent": "Lookup Types",
+    "description": "What an acceptance covers. This list extends UAF: the values of Acceptance's `effectivity`."
+  },
+  {
+    "name": "Release Decision Kind",
+    "parent": "Lookup Types",
+    "description": "What a release decision decided. This list extends UAF: the values of Board Decision's `releaseDecisionKind`."
+  },
+  {
+    "name": "Problem Source",
+    "parent": "Lookup Types",
+    "description": "What gave the day a release declared its problems. This list extends UAF: the values of Problem Declaration's `declaredOnSource`."
+  },
+  {
+    "name": "Transfer State",
+    "parent": "Lookup Types",
+    "description": "Where a transfer stands. This list extends UAF: the values of Transfer's `transferState`."
+  },
+  {
+    "name": "Decision Origin",
+    "parent": "Lookup Types",
+    "description": "How a decision reached the CM database. This list extends UAF: the values of Acceptance's `decisionOrigin`, Accepted Commit's `decisionOrigin`, Problem Declaration's `decisionOrigin`, Excerpt Mark's `decisionOrigin`, Control Change's `decisionOrigin`, Release State History's `decisionOrigin`, Audit Action Item's `decisionOrigin`, Board Decision's `decisionOrigin`, and Transfer's `decisionOrigin`."
+  },
+  {
+    "name": "Assessment",
+    "parent": "Audits And Reviews",
+    "description": "A process or quality audit, such as an SQA audit or a CMMI appraisal. It extends UAF, which has no element for it."
+  }
+]

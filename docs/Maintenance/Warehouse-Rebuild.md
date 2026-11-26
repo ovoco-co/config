@@ -157,7 +157,7 @@ Each dimension's line reads `0 opened, 0 closed, 0 retired`, and each fact's lin
 
 ## Examples
 
-On the development computer, the warehouse in `CM_TEST`, which the workspace `C:\cm\projects\proto-workspace` names, was rebuilt. Its rows all come from the loads. `cmdb backup`, run in Git Bash in a CMDB-kit workspace that names `CM_TEST`, backed the database up first.
+On the development computer, the warehouse in `CM_TEST`, which the workspace `C:\cm\projects\proto-workspace` names, was rebuilt. Its rows all come from the loads. `cm cmdb backup`, run in Git Bash in a CMDB-kit workspace that names `CM_TEST`, backed the database up first.
 
 ```text
 CM_TEST: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_TEST_20261114T212234.bak, verified

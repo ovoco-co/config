@@ -41,7 +41,7 @@ Load the sheet of the shared services the team runs, and see which are near the 
 
 This section needs the following.
 
-- The services sheet, `services.csv`. Where the team runs CMDB-kit, its `cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See Exchange Write on Exchange, in the User Guide of CMDB-kit's manual. The write leaves out a service with no owner in the CMDB, and names it. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
+- The services sheet, `services.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See Exchange Write on Exchange, in the User Guide of CMDB-kit's manual. The write leaves out a service with no owner in the CMDB, and names it. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
 - The facts of each service. You need its owner, its host, and its version. You also need the day its support ends and the names of the services it depends on.
 
 Take the sheet from the folder the exchange wrote it in. Add no row to it by hand. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Record a missing service in the CMDB instead, with its owner, and write the exchange again.

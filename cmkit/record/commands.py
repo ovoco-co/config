@@ -84,7 +84,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         action="append",
         default=[],
         metavar="<docs-folder>",
-        help="another kit's docs folder to add to the manual, such as CMDB-kit's",
+        help="another kit's docs folder to add to the manual, such as atcv1's",
     )
     exported = verbs.add_parser(
         "export", help="write the records as CSV files for the warehouse, in the output folder"

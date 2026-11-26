@@ -127,7 +127,7 @@ Git Bash:
 read -rs CMDB_PASSWORD && export CMDB_PASSWORD
 ```
 
-The command shows no line after the prompt. In PowerShell the first line reads the password without showing it, and the second puts its text in the variable. A mistyped password shows when a command signs in. `cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Set the variable again.
+The command shows no line after the prompt. In PowerShell the first line reads the password without showing it, and the second puts its text in the variable. A mistyped password shows when a command signs in. `cm cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Set the variable again.
 
 Where CMDB-kit's settings file has a `rebuild_user` line, a backup and a rebuild sign in as that login, so set its password too, in `CMDB_REBUILD_PASSWORD` unless a `rebuild_password_variable` line names another.
 
@@ -188,12 +188,12 @@ Dry run: nothing written
 
 With the variable removed from the window, `Test-Path Env:CM_TOKEN` showed `False`, and `cm record fields Feature` showed `Environment variable CM_TOKEN is not set` and exited 2.
 
-The system's CMDB-kit workspace signs in with the SQL login `cmdbkit`. With a wrong value in `CMDB_PASSWORD`, and then with none, `cmdb tables check` exited 2.
+The system's CMDB-kit workspace signs in with the SQL login `cmdbkit`. With a wrong value in `CMDB_PASSWORD`, and then with none, `cm cmdb tables check` exited 2.
 
 ```text
-PS C:\cm\projects\cm-workspace> cmdb --workspace C:\cm\projects\cmdb-workspace tables check
+PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
 Cannot reach CM on localhost:1433: ("Login failed for user 'cmdbkit'.", None)
-PS C:\cm\projects\cm-workspace> cmdb --workspace C:\cm\projects\cmdb-workspace tables check
+PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
 CMDB_PASSWORD is not set
 ```
 
@@ -214,13 +214,13 @@ No longer on the server: 0
 
 The calendar of Custom defined offers no day before today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it showed `http://<server>/DefaultCollection refused the credential (401)` and exited 2.
 
-The prompts of CMDB-kit Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash showed no prompt and no characters. With the right passwords, `cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
+The prompts of CMDB-kit Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash showed no prompt and no characters. With the right passwords, `cm cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
 
 For Token For Your Account, a token with Work Items (Read) and Code (Read) was set as `CM_TOKEN` in the Environment Variables dialog, under User variables. The New User Variable dialog had the boxes Variable name and Variable value. The window that was open before showed `False`. A window opened afterward from the desktop showed `True` in PowerShell and `set` in Git Bash, and `cm record fields Feature` showed the fields. The variable was then deleted and each token made for the run revoked.
 
 ## Check
 
-The token check shows the Feature type's fields, and each variable check shows `True` or `set`. On Bravo, `cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and shows the database's name and whether its tables are ready.
+The token check shows the Feature type's fields, and each variable check shows `True` or `set`. On Bravo, `cm cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and shows the database's name and whether its tables are ready.
 
 ## Troubleshooting
 
@@ -233,6 +233,6 @@ The token check shows the Feature type's fields, and each variable check shows `
 | New Token is absent from the page, or the page does not open | Your account cannot make tokens on this server | Ask the server's administrator |
 | `Failed to add session token`, after you select Create | The browser is signed in to the server with a token. The server makes a token for a browser signed in with an account alone | Sign in to the server with your Windows account, and make the token again |
 | The token's text is gone and you did not copy it | The server shows the text once | Revoke that token and make another |
-| `Login failed for user`, then the login's name, from `cmdb` | The password in the variable is not the login's, or was mistyped at the prompt | Set the password again. See CMDB-kit Password. |
+| `Login failed for user`, then the login's name, from `cm cmdb` | The password in the variable is not the login's, or was mistyped at the prompt | Set the password again. See CMDB-kit Password. |
 | A window opened afterward lacks the variable you set for your account | The window was started by a program that was open before you set it, such as a terminal or an editor | Close that program, and open the window from the Start menu |
-| `CMDB_PASSWORD is not set`, from `cmdb` | CMDB-kit's password was not set in this terminal | Set the password. See CMDB-kit Password. |
+| `CMDB_PASSWORD is not set`, from `cm cmdb` | CMDB-kit's password was not set in this terminal | Set the password. See CMDB-kit Password. |

@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "T5",
+    "description": "A Tier 5 background investigation, for Top Secret"
+  },
+  {
+    "Name": "T5R",
+    "description": "A Tier 5 reinvestigation"
+  },
+  {
+    "Name": "T3",
+    "description": "A Tier 3 background investigation, for Secret"
+  },
+  {
+    "Name": "T3R",
+    "description": "A Tier 3 reinvestigation"
+  },
+  {
+    "Name": "SSBI",
+    "description": "A single scope background investigation"
+  },
+  {
+    "Name": "SSBI-PR",
+    "description": "A periodic reinvestigation of a single scope background investigation"
+  }
+]

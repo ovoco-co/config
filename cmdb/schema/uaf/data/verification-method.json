@@ -1,0 +1,40 @@
+[
+  {
+    "Name": "Test",
+    "description": "Verified by executing a test"
+  },
+  {
+    "Name": "Review",
+    "description": "Verified by inspection of the record or design"
+  },
+  {
+    "Name": "Analysis",
+    "description": "Verified by analysis or modelling"
+  },
+  {
+    "Name": "Demonstration",
+    "description": "Verified by observed operation"
+  },
+  {
+    "Name": "Inspection",
+    "description": "Verified by physical or visual examination"
+  },
+  {
+    "Name": "Not Applicable",
+    "description": "The requirement is not independently verified"
+  },
+  {
+    "Name": "To Be Determined",
+    "description": "Method not yet decided"
+  },
+  {
+    "Name": "N/A",
+    "description": "The requirement states that no verification method applies.",
+    "prescribable": false
+  },
+  {
+    "Name": "TBD",
+    "description": "The requirement states that the method is undecided.",
+    "prescribable": false
+  }
+]

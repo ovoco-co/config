@@ -1,0 +1,212 @@
+[
+  {
+    "Name": "PLN, Workflow Control",
+    "whole": "PLN",
+    "filledBy": "Workflow Control",
+    "roleName": "Workflow Control",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "PLN, Data Management",
+    "whole": "PLN",
+    "filledBy": "Data Management",
+    "roleName": "Data Management",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "PLN, Common Runtime",
+    "whole": "PLN",
+    "filledBy": "Common Runtime",
+    "roleName": "Common Runtime",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "PLN, Route Builder",
+    "whole": "PLN",
+    "filledBy": "Route Builder",
+    "roleName": "Route Builder",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM Web Services",
+    "whole": "LUM",
+    "filledBy": "LUM Web Services",
+    "roleName": "LUM Web Services",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM Database",
+    "whole": "LUM",
+    "filledBy": "LUM Database",
+    "roleName": "LUM Database",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "TRK, TRK Core",
+    "whole": "TRK",
+    "filledBy": "TRK Core",
+    "roleName": "TRK Core",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "TRK, TRK Adaption Plugins",
+    "whole": "TRK",
+    "filledBy": "TRK Adaption Plugins",
+    "roleName": "TRK Adaption Plugins",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "TRK, TRK Generic Plugins",
+    "whole": "TRK",
+    "filledBy": "TRK Generic Plugins",
+    "roleName": "TRK Generic Plugins",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "TRK, TRK Report Engine",
+    "whole": "TRK",
+    "filledBy": "TRK Report Engine",
+    "roleName": "TRK Report Engine",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "TRK, TRK Extension",
+    "whole": "TRK",
+    "filledBy": "TRK Extension",
+    "roleName": "TRK Extension",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "TRK, TRK Container",
+    "whole": "TRK",
+    "filledBy": "TRK Container",
+    "roleName": "TRK Container",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "TRK, TRK Unique ID Service",
+    "whole": "TRK",
+    "filledBy": "TRK Unique ID Service",
+    "roleName": "TRK Unique ID Service",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "PLN, PLN Installation",
+    "whole": "PLN",
+    "filledBy": "PLN Installation",
+    "roleName": "PLN Installation",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM Common Support",
+    "whole": "LUM",
+    "filledBy": "LUM Common Support",
+    "roleName": "LUM Common Support",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM ORB",
+    "whole": "LUM",
+    "filledBy": "LUM ORB",
+    "roleName": "LUM ORB",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM ORB Distributable",
+    "whole": "LUM",
+    "filledBy": "LUM ORB Distributable",
+    "roleName": "LUM ORB Distributable",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM DTED",
+    "whole": "LUM",
+    "filledBy": "LUM DTED",
+    "roleName": "LUM DTED",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM RPF",
+    "whole": "LUM",
+    "filledBy": "LUM RPF",
+    "roleName": "LUM RPF",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM VO",
+    "whole": "LUM",
+    "filledBy": "LUM VO",
+    "roleName": "LUM VO",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM EQP",
+    "whole": "LUM",
+    "filledBy": "LUM EQP",
+    "roleName": "LUM EQP",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM Country",
+    "whole": "LUM",
+    "filledBy": "LUM Country",
+    "roleName": "LUM Country",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM CRD",
+    "whole": "LUM",
+    "filledBy": "LUM CRD",
+    "roleName": "LUM CRD",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM MPM",
+    "whole": "LUM",
+    "filledBy": "LUM MPM",
+    "roleName": "LUM MPM",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "LUM, LUM Defense",
+    "whole": "LUM",
+    "filledBy": "LUM Defense",
+    "roleName": "LUM Defense",
+    "roleKind": "Component"
+  },
+  {
+    "Name": "SCCM site server",
+    "whole": "SCCM site",
+    "roleName": "Site server",
+    "filledBy": "Configuration Manager",
+    "roleKind": "Platform"
+  },
+  {
+    "Name": "SCCM site Distribution Point",
+    "whole": "SCCM site",
+    "roleName": "Distribution Point",
+    "filledBy": "Configuration Manager",
+    "roleKind": "Part"
+  },
+  {
+    "Name": "SCCM site Management Point",
+    "whole": "SCCM site",
+    "roleName": "Management Point",
+    "filledBy": "Configuration Manager",
+    "roleKind": "Part"
+  },
+  {
+    "Name": "SCCM site Software Update Point",
+    "whole": "SCCM site",
+    "roleName": "Software Update Point",
+    "filledBy": "Configuration Manager",
+    "roleKind": "Part"
+  },
+  {
+    "Name": "SCCM site SMS Provider",
+    "whole": "SCCM site",
+    "roleName": "SMS Provider",
+    "filledBy": "Configuration Manager",
+    "roleKind": "Part"
+  }
+]

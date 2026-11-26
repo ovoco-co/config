@@ -1,0 +1,110 @@
+[
+  {
+    "Name": "Omni-Scene distribution",
+    "description": "Distributes omni-scene scenes with their instance and child data",
+    "performedBy": "DSS",
+    "version": "PLN 6.0.0",
+    "status": "In Test"
+  },
+  {
+    "Name": "Route product generation",
+    "description": "Generates scene and DEM route products",
+    "performedBy": "PLN",
+    "version": "PLN 5.0.5",
+    "status": "Current"
+  },
+  {
+    "Name": "REFDB identifier assignment",
+    "description": "Obtains and assigns REFDB identifiers for route products",
+    "performedBy": "PLN",
+    "version": "PLN 5.0.5",
+    "status": "Current"
+  },
+  {
+    "Name": "Web service data consolidation",
+    "description": "Consolidates component data behind one service interface",
+    "performedBy": "LUM",
+    "version": "LUM 6.0.0",
+    "status": "In Test"
+  },
+  {
+    "Name": "PLN.DM",
+    "description": "DM subsystem",
+    "performedBy": "PLN"
+  },
+  {
+    "Name": "PLN.MRP",
+    "description": "MRP subsystem",
+    "performedBy": "PLN"
+  },
+  {
+    "Name": "PLN.PC",
+    "description": "PC subsystem",
+    "performedBy": "PLN"
+  },
+  {
+    "Name": "PLN.SAE",
+    "description": "SAE subsystem",
+    "performedBy": "PLN"
+  },
+  {
+    "Name": "LUM.CRD",
+    "description": "CRD subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.Common",
+    "description": "Common subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.Country",
+    "description": "Country subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.DTED",
+    "description": "DTED subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.Defense",
+    "description": "Defense subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.EQP",
+    "description": "EQP subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.MPM",
+    "description": "MPM subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.ORB",
+    "description": "ORB subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.NOB_Distributable",
+    "description": "NOB_Distributable subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.RPF",
+    "description": "RPF subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "LUM.VO",
+    "description": "VO subsystem",
+    "performedBy": "LUM"
+  },
+  {
+    "Name": "PLN.Install",
+    "description": "Install subsystem",
+    "performedBy": "PLN"
+  }
+]

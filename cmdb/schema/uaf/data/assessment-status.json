@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Planned",
+    "description": "Scheduled"
+  },
+  {
+    "Name": "In Progress",
+    "description": "Under way"
+  },
+  {
+    "Name": "Remediation",
+    "description": "Findings issued, fixes in progress"
+  },
+  {
+    "Name": "Complete",
+    "description": "Findings issued"
+  },
+  {
+    "Name": "Closed",
+    "description": "Findings dispositioned"
+  }
+]

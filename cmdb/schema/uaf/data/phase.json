@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Requirements",
+    "description": "Before the allocated baseline is approved"
+  },
+  {
+    "Name": "Design",
+    "description": "Between the allocated baseline and the critical design review"
+  },
+  {
+    "Name": "Implementation",
+    "description": "Coding and unit test"
+  },
+  {
+    "Name": "Formal Qualification Test",
+    "description": "Qualification against the allocated baseline"
+  },
+  {
+    "Name": "Delivery",
+    "description": "Release preparation and delivery"
+  },
+  {
+    "Name": "Sustainment",
+    "description": "After delivery, correcting what the field reports"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Sequence",
+    "description": "Numbered in the order units are produced."
+  },
+  {
+    "Name": "Date",
+    "description": "Numbered from the date of production."
+  },
+  {
+    "Name": "Lot",
+    "description": "Numbered by the batch produced under one constant system of processes."
+  }
+]

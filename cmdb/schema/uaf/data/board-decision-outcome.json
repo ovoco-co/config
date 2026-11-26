@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "Approved",
+    "description": "Approved as submitted"
+  },
+  {
+    "Name": "Approved with findings",
+    "description": "Approved with findings the board accepted, which stay visible"
+  },
+  {
+    "Name": "Deferred",
+    "description": "Held for a later meeting"
+  },
+  {
+    "Name": "Returned",
+    "description": "Sent back for rework"
+  },
+  {
+    "Name": "Disapproved",
+    "description": "Refused"
+  },
+  {
+    "Name": "Proposed",
+    "description": "Proposed and not yet decided"
+  },
+  {
+    "Name": "Closed",
+    "description": "Decided earlier and now closed"
+  }
+]

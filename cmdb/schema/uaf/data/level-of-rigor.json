@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "1",
+    "description": "Level of rigor 1."
+  },
+  {
+    "Name": "2",
+    "description": "Level of rigor 2."
+  },
+  {
+    "Name": "3",
+    "description": "Level of rigor 3."
+  },
+  {
+    "Name": "4",
+    "description": "Level of rigor 4."
+  },
+  {
+    "Name": "5",
+    "description": "Level of rigor 5."
+  },
+  {
+    "Name": "N/A",
+    "description": "The requirement states that no level of rigor applies."
+  },
+  {
+    "Name": "TBD",
+    "description": "The requirement states that the level of rigor is undecided."
+  }
+]

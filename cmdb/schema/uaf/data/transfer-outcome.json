@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Completed",
+    "description": "The transfer ran and the material arrived.",
+    "performed": true
+  },
+  {
+    "Name": "Failed",
+    "description": "The transfer ran and did not complete. The failure is retained with it.",
+    "performed": true
+  },
+  {
+    "Name": "Authorized Not Performed",
+    "description": "The transfer was authorized and never ran. Recorded, because an authorization with no transfer against it is a different thing from one that failed.",
+    "performed": false
+  },
+  {
+    "Name": "Cancelled",
+    "description": "The transfer was withdrawn before it ran.",
+    "performed": false
+  }
+]

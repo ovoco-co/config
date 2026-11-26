@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Scheduled",
+    "description": "Review arranged, not yet held"
+  },
+  {
+    "Name": "In Review",
+    "description": "Reviewers are working"
+  },
+  {
+    "Name": "Comments Open",
+    "description": "Held, with comments still to disposition"
+  },
+  {
+    "Name": "Closed",
+    "description": "Every comment dispositioned"
+  }
+]

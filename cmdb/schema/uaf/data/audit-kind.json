@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Functional configuration audit",
+    "description": "Whether the product does what the requirements say"
+  },
+  {
+    "Name": "Physical configuration audit",
+    "description": "Whether the built product matches its documentation"
+  },
+  {
+    "Name": "Baseline release audit",
+    "description": "Whether a baseline was assembled and approved properly"
+  },
+  {
+    "Name": "Library integrity audit",
+    "description": "Whether the library holds what it claims to"
+  },
+  {
+    "Name": "Content audit",
+    "description": "Whether the records match what they describe"
+  }
+]

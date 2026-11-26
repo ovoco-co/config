@@ -170,12 +170,12 @@ LAYOUT: Values = {
     "atc-wheel-folder": "C:\\cm\\kits\\atc-wheels",
     "kit-env": "C:\\cm\\env\\kit-env",
     "atc-env": "C:\\cm\\env\\atc-env",
-    "cmdb-env": "C:\\cm\\env\\cmdb-env",
-    "cmdb-kit-folder": "C:\\cm\\kits\\cmdb-kit",
-    "cmdb-wheel-folder": "C:\\cm\\kits\\cmdb-wheels",
     "dml-folder": "C:\\cm\\dml",
     "agent-folder": "C:\\cm\\agent",
 }
+# The lines of the CMDB module's own environment, wheel folder, and clone, which it has no longer
+# since it ships in cm-kit's release. A manual section that keeps one has it named unused no more.
+RETIRED = frozenset({"cmdb-env", "cmdb-wheel-folder", "cmdb-kit-folder"})
 
 
 def stated(settings: settings_module.Settings) -> tuple[Values, dict[str, str]]:
@@ -218,34 +218,37 @@ def powershell_values(settings: settings_module.Settings, common: Values) -> Val
 
 
 OUTLINE = "Outline.md"
+# Each module's docs folder in the repository, with the folder of the manual its pages go in. The
+# CMDB's pages keep a folder of their own, since they have a manual of their own, Manual.md and all.
+MODULES = {"core": "", "platform": "", "cmdb": "CMDB"}
 
 
-def folders(docs: Path, others: Sequence[Path] = ()) -> list[Path]:
-    """Return the folders of the manual's pages: the docs folder, the module folders, others.
+def folders(docs: Path, others: Sequence[Path] = ()) -> list[tuple[Path, str]]:
+    """Return the folders of the manual's pages, each with its place in the manual.
 
-    Outcomes: the docs folder; then `core/docs` and `platform/docs` beside it, each where the
-    kit repository has it; then each other folder given, such as CMDB-kit's or atcv1's pages.
+    Outcomes: the docs folder; then each module's docs folder beside it, where the repository has
+    it; then each other folder given, such as atcv1's pages, at the manual's top.
     """
-    found = [docs]
-    for module in ("core", "platform"):
+    found = [(docs, "")]
+    for module, place in MODULES.items():
         folder = docs.parent / module / "docs"
         if folder.is_dir():
-            found.append(folder)
-    return [*found, *others]
+            found.append((folder, place))
+    return [*found, *((other, "") for other in others)]
 
 
-def _pages(roots: list[Path]) -> list[tuple[Path, Path]]:
+def _pages(roots: list[tuple[Path, str]]) -> list[tuple[Path, Path]]:
     """Return each file of the folders with its path in the manual; refuse a path two share."""
-    seen: dict[Path, Path] = {}
-    for root in roots:
+    seen: dict[Path, tuple[Path, Path]] = {}
+    for root, place in roots:
         for source in sorted(p for p in root.rglob("*") if p.is_file()):
-            rest = source.relative_to(root)
+            rest = Path(place) / source.relative_to(root)
             if rest == Path(OUTLINE):
                 continue
             if rest in seen:
-                raise Refused(f"{rest.as_posix()} is in both {seen[rest].parent} and {root}")
-            seen[rest] = root
-    return [(root / rest, rest) for rest, root in seen.items()]
+                raise Refused(f"{rest.as_posix()} is in both {seen[rest][1].parent} and {root}")
+            seen[rest] = (source, root)
+    return [(source, rest) for rest, (source, _) in seen.items()]
 
 
 def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path] = ()) -> Report:
@@ -260,7 +263,7 @@ def build(settings: settings_module.Settings, docs: Path, others: Sequence[Path]
         if not other.is_dir():
             raise Refused(f"No folder {other}; give the other kit's docs folder")
     roots = folders(docs, others)
-    if not any((root / HOME).is_file() for root in roots):
+    if not any((root / HOME).is_file() for root, place in roots if not place):
         raise Refused(f"{docs} has no {HOME}; give the kit's docs folder")
     out = settings.output_folder / FOLDER
     if docs.resolve() == out.resolve() or out.resolve() in docs.resolve().parents:
@@ -313,7 +316,7 @@ def _filled(
         used |= page_used
         left |= page_left
     given = set(settings.manual) | set(settings.manual_bash) | set(settings.manual_powershell)
-    report.unused = sorted(given - used)
+    report.unused = sorted(given - used - RETIRED)
     report.powershell_left = kitmanual.powershell_left(
         common, settings.manual_powershell, left, used
     )

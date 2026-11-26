@@ -153,3 +153,22 @@ def test_a_pytest_step_has_a_temp_folder_of_its_own_and_removes_it_after(tmp_pat
     roots = [folder for folder in where.parents if folder.name.startswith("kit-gate-")]
     assert len(roots) == 1
     assert not roots[0].exists()
+
+
+def test_a_writers_step_checks_its_own_package_against_its_own_list(tmp_path: Path) -> None:
+    folder = tmp_path / "cmdb" / "cmdbkit"
+    folder.mkdir(parents=True)
+    write = 'import pytds\nSQL = "INSERT INTO t VALUES (1)"\n'
+    (folder / "load.py").write_text(write, encoding="utf-8")
+    (folder / "stray.py").write_text(write, encoding="utf-8")
+    probe = Step(
+        "cmdb-writers",
+        (),
+        kind="writers",
+        package="cmdb/cmdbkit",
+        writers=("cmdb/cmdbkit/load.py",),
+    )
+    result = run_step(probe, sys.executable, tmp_path, tmp_path / "ev", package="cmkit")
+    assert result.outcome == "fail"
+    assert "cmdb/cmdbkit/stray.py:2: INSERT" in result.log.read_text(encoding="utf-8")
+    assert "load.py" not in result.log.read_text(encoding="utf-8")

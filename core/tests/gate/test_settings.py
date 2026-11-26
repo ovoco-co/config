@@ -75,3 +75,25 @@ def test_missing_table_refused(tmp_path: Path) -> None:
         read(path)
     with pytest.raises(BadSettings, match=r"no \[tool.kit-gate\] in"):
         find(tmp_path)
+
+
+def test_a_writers_step_names_its_own_package_and_writers(tmp_path: Path) -> None:
+    (tmp_path / "cmdb" / "cmdbkit").mkdir(parents=True)
+    (tmp_path / "cmdb" / "cmdbkit" / "load.py").write_text("", encoding="utf-8")
+    text = STEPS + (
+        '\n[[tool.kit-gate.steps]]\nname = "cmdb-writers"\nkind = "writers"\ncommands = []\n'
+        'package = "cmdb/cmdbkit"\ndatabase-writers = ["cmdb/cmdbkit/load.py"]\n'
+    )
+    step = read(write(tmp_path, text), tmp_path).steps[-1]
+    assert (step.package, step.writers) == ("cmdb/cmdbkit", ("cmdb/cmdbkit/load.py",))
+
+
+def test_a_step_s_writer_that_does_not_exist_is_refused(tmp_path: Path) -> None:
+    text = STEPS + (
+        '\n[[tool.kit-gate.steps]]\nname = "cmdb-writers"\nkind = "writers"\ncommands = []\n'
+        'package = "cmdb/cmdbkit"\ndatabase-writers = ["cmdb/cmdbkit/gone.py"]\n'
+    )
+    with pytest.raises(
+        BadSettings, match="the database writer cmdb/cmdbkit/gone.py does not exist"
+    ):
+        read(write(tmp_path, text), tmp_path)

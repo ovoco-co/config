@@ -7,8 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from kitcore import sqlserver as database
-
+from cmkit import extensions
 from cmkit.decision.files import FOLDER, DecisionFile
 from cmkit.errors import Failure
 from cmkit.warehouse import catalog
@@ -16,7 +15,6 @@ from cmkit.warehouse import catalog
 ENTERED, MERGED, WRITTEN = "entered", "merged", "written"
 STAMPS = ("id", "name", "created_at", "updated_at")
 RECORDED, RECORDED_BY = "recordedAt", "recordedByAsWritten"
-SCHEMA = "cm"
 
 
 class BadFile(Failure):
@@ -185,8 +183,9 @@ def in_effect(found: list[Read]) -> list[Read]:
 
 
 def entered(connection: Any, types: list[str]) -> list[DecisionFile]:
-    """Return the decisions of the types the CM database's tables have, read with SELECT alone."""
-    listing = catalog.listing_of(catalog.rows_of(connection, SCHEMA))
+    """Return the decisions of the types the CM database's tables have, read through the CMDB."""
+    access = extensions.cmdb_access()
+    listing = access.tables(connection)
     names: dict[str, dict[int, str]] = {}
     found = []
     for type_name in types:
@@ -195,11 +194,7 @@ def entered(connection: Any, types: list[str]) -> list[DecisionFile]:
         if listed is None:
             continue
         for target in set(listed.references.values()) - set(names):
-            names[target] = dict(
-                database.query(connection, f"SELECT [id], [name] FROM [{SCHEMA}].[{target}]")
-            )
-        columns = list(listed.columns)
-        selected = ", ".join(f"[{c}]" for c in columns)
-        for row in database.query(connection, f"SELECT {selected} FROM [{SCHEMA}].[{table}]"):
-            found.append(from_row(type_name, listed, dict(zip(columns, row, strict=True)), names))
+            names[target] = access.names(connection, target)
+        for row in access.rows(connection, table, list(listed.columns)):
+            found.append(from_row(type_name, listed, row, names))
     return found

@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "New",
+    "description": "Raised and not yet approved. Intake creates a customer change request's Feature here.",
+    "sequence": 1,
+    "frontCategory": "Proposed",
+    "frontColor": "b2b2b2"
+  },
+  {
+    "Name": "Approved",
+    "description": "Committed at PI Planning, with the work not yet started. The Product Owner makes the move, and the move into Approved is the approval of record the deployment gate reads.",
+    "sequence": 2,
+    "frontCategory": "Proposed",
+    "frontColor": "5688E0",
+    "decisionGroup": "Product Owner"
+  },
+  {
+    "Name": "Active",
+    "description": "Being worked: its Stories and Bugs are under way.",
+    "sequence": 3,
+    "frontCategory": "InProgress",
+    "frontColor": "007acc"
+  },
+  {
+    "Name": "Resolved",
+    "description": "Its work is done and waiting to be closed.",
+    "sequence": 4,
+    "frontCategory": "InProgress",
+    "frontColor": "ff9d00"
+  },
+  {
+    "Name": "Closed",
+    "description": "Done.",
+    "sequence": 5,
+    "frontCategory": "Completed",
+    "frontColor": "339933"
+  },
+  {
+    "Name": "Removed",
+    "description": "Taken off the backlog without being worked.",
+    "sequence": 6,
+    "frontCategory": "Removed",
+    "frontColor": "ffffff"
+  }
+]

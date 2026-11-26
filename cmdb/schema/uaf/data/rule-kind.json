@@ -1,0 +1,34 @@
+[
+  {
+    "Name": "StructuralAssertion",
+    "description": "A rule about what things are and how they connect"
+  },
+  {
+    "Name": "ActionAssertion",
+    "description": "A rule about what may or must be done"
+  },
+  {
+    "Name": "Derivation",
+    "description": "A rule that works out one value from others"
+  },
+  {
+    "Name": "Contract",
+    "description": "A rule agreed in a contract"
+  },
+  {
+    "Name": "Constraint",
+    "description": "A limit that must hold"
+  },
+  {
+    "Name": "Guidance",
+    "description": "Advice to follow"
+  },
+  {
+    "Name": "SecurityPolicy",
+    "description": "A security policy"
+  },
+  {
+    "Name": "Caveat",
+    "description": "A warning about a limit"
+  }
+]

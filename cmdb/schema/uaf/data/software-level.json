@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "A",
+    "description": "Software level A."
+  },
+  {
+    "Name": "B",
+    "description": "Software level B."
+  },
+  {
+    "Name": "C",
+    "description": "Software level C."
+  },
+  {
+    "Name": "D",
+    "description": "Software level D."
+  },
+  {
+    "Name": "E",
+    "description": "Software level E."
+  },
+  {
+    "Name": "TQL-1",
+    "description": "Tool qualification level 1."
+  },
+  {
+    "Name": "TQL-2",
+    "description": "Tool qualification level 2."
+  },
+  {
+    "Name": "TQL-3",
+    "description": "Tool qualification level 3."
+  },
+  {
+    "Name": "TQL-4",
+    "description": "Tool qualification level 4."
+  },
+  {
+    "Name": "TQL-5",
+    "description": "Tool qualification level 5."
+  },
+  {
+    "Name": "N/A",
+    "description": "The requirement states that no level applies. An answer rather than an absence."
+  },
+  {
+    "Name": "TBD",
+    "description": "The requirement states that the level is undecided. An answer rather than an absence."
+  }
+]

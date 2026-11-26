@@ -1,0 +1,40 @@
+[
+  {
+    "Name": "Dell PowerEdge R750",
+    "description": "Rack server used across the lab",
+    "manufacturer": "Dell",
+    "modelNumber": "R750",
+    "formFactor": "2U Rack",
+    "supportEndsOn": "2029-12-31"
+  },
+  {
+    "Name": "Dell PowerEdge R650",
+    "description": "Rack server, compute nodes",
+    "manufacturer": "Dell",
+    "modelNumber": "R650",
+    "formFactor": "1U Rack",
+    "supportEndsOn": "2029-12-31"
+  },
+  {
+    "Name": "Rack Server Model A",
+    "description": "The rack server model the shared service hosts are built on. Model name: PowerEdge R750.",
+    "modelNumber": "R750",
+    "hardwareType": "Rack server",
+    "approved": true,
+    "approvedDate": "2024-03-01",
+    "endOfLife": "2031-03-01",
+    "supportEndsOn": "2030-03-01",
+    "manufacturer": "Dell"
+  },
+  {
+    "Name": "Workstation Model A",
+    "description": "The workstation model the configuration management team is issued. Model name: Precision 3660.",
+    "modelNumber": "3660",
+    "hardwareType": "Workstation",
+    "approved": true,
+    "approvedDate": "2024-06-01",
+    "endOfLife": "2030-06-01",
+    "supportEndsOn": "2030-03-01",
+    "manufacturer": "Dell"
+  }
+]

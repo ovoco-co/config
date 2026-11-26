@@ -1,0 +1,21 @@
+[
+  {
+    "Name": "Critical",
+    "description": "The team stops without it"
+  },
+  {
+    "Name": "High",
+    "description": "The team stops or a delivery slips if this item is unavailable. A change against it needs a board.",
+    "rank": "1"
+  },
+  {
+    "Name": "Medium",
+    "description": "Work is slowed and no delivery slips. A change against it needs a stated window.",
+    "rank": "2"
+  },
+  {
+    "Name": "Low",
+    "description": "One person or one task is affected. A change against it needs a record and no window.",
+    "rank": "3"
+  }
+]

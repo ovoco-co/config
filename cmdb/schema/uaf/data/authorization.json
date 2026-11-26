@@ -1,0 +1,21 @@
+[
+  {
+    "Name": "ATO CCS 2026",
+    "description": "Authority to operate for the fielded baseline",
+    "authorizationType": "ATO",
+    "authorizationStatus": "Active",
+    "issueDate": "2026-01-05",
+    "expirationDate": "2029-01-04",
+    "authorizingOfficial": "Office Alpha"
+  },
+  {
+    "Name": "Azure DevOps Server 2022 Authority To Operate",
+    "description": "The authority to operate the collection runs under on the team network.",
+    "subject": "Azure DevOps Server 2022",
+    "authorizationType": "ATO",
+    "authorizationStatus": "Active",
+    "issueDate": "2025-10-01",
+    "expirationDate": "2028-09-30",
+    "authorizingOfficial": "Information Assurance Office"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Accepted",
+    "description": "The comment was accepted and the document changed"
+  },
+  {
+    "Name": "Accepted with change",
+    "description": "Accepted, and the change made differs from what was asked"
+  },
+  {
+    "Name": "Rejected",
+    "description": "Not accepted, with the reason recorded on the response"
+  },
+  {
+    "Name": "Duplicate",
+    "description": "The same point as another comment on the same review"
+  },
+  {
+    "Name": "Withdrawn",
+    "description": "Withdrawn by whoever raised it"
+  },
+  {
+    "Name": "Open",
+    "description": "Not yet dispositioned. A review closes only when none is left open"
+  }
+]

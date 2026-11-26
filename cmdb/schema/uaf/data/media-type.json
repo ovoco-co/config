@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Optical Disc",
+    "description": "A write-once or rewritable optical disc."
+  },
+  {
+    "Name": "Removable Drive",
+    "description": "An external or removable hard drive."
+  },
+  {
+    "Name": "USB Device",
+    "description": "A USB mass storage device."
+  },
+  {
+    "Name": "Tape",
+    "description": "Magnetic tape."
+  }
+]

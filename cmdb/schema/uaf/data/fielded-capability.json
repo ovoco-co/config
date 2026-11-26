@@ -1,0 +1,92 @@
+[
+  {
+    "Name": "Example Test Site planning system",
+    "description": "The planning system at the test site. Network level: Controlled unclassified.",
+    "location": "Example Test Site",
+    "systemCode": "TEST-SYS",
+    "enclave": "Unclassified development network",
+    "environment": "Operational",
+    "readiness": "InService",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "Example Test Site accredited system",
+    "description": "The accredited side at the test site. A site holding systems on two networks is why installed state resolves per system rather than per site. Network level: Classified.",
+    "location": "Example Test Site",
+    "systemCode": "TEST-ACC",
+    "enclave": "Accredited network",
+    "environment": "Operational",
+    "readiness": "InService",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "South Site planning system",
+    "description": "The fielded system at the south site. Network level: Controlled unclassified.",
+    "location": "South Site",
+    "systemCode": "SOUTH-SYS",
+    "enclave": "Field network",
+    "environment": "Operational",
+    "readiness": "InService",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "North Site planning system",
+    "description": "The fielded system at the north site. Network level: Controlled unclassified.",
+    "location": "North Site",
+    "systemCode": "NORTH-SYS",
+    "enclave": "Field network",
+    "environment": "Operational",
+    "readiness": "InService",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "Example Integrator Two Integration Lab system",
+    "description": "The integration system at the subcontractor. Network level: Unclassified.",
+    "location": "Example Integrator Two Integration Lab",
+    "systemCode": "PIL-INT",
+    "enclave": "Subcontractor lab network",
+    "environment": "Integration",
+    "readiness": "InService",
+    "resourceType": "LUM"
+  },
+  {
+    "Name": "CCS Evaluation Instance TRK",
+    "location": "CCS Evaluation Instance",
+    "resourceType": "TRK"
+  },
+  {
+    "Name": "Example Planning Center PLN",
+    "location": "Example Planning Center",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "Example Integrator One Laboratory PLN",
+    "location": "Example Integrator One Laboratory",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "EXP Test Suite PLN",
+    "location": "EXP Test Suite",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "Partner A Support Activity PLN",
+    "location": "Partner A Support Activity",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "Planning Cell One PLN",
+    "location": "Planning Cell One",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "Planning Cell Two PLN",
+    "location": "Planning Cell Two",
+    "resourceType": "PLN"
+  },
+  {
+    "Name": "Planning Cell Three PLN",
+    "location": "Planning Cell Three",
+    "resourceType": "PLN"
+  }
+]

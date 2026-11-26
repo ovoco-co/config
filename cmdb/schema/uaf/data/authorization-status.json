@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Active",
+    "description": "In force"
+  },
+  {
+    "Name": "Expired",
+    "description": "No longer in force"
+  },
+  {
+    "Name": "In Renewal",
+    "description": "Being renewed"
+  },
+  {
+    "Name": "Pending",
+    "description": "Asked for, and not yet issued"
+  }
+]

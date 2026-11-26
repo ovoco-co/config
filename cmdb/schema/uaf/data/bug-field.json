@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "Found In Release",
+    "description": "The release the problem was found in.",
+    "valueKind": "string",
+    "sequence": 1
+  },
+  {
+    "Name": "Site Found",
+    "description": "The site the problem was found at, from the tracker.",
+    "valueKind": "string",
+    "sequence": 2
+  },
+  {
+    "Name": "Board Priority",
+    "description": "The review board's priority, from the tracker.",
+    "valueKind": "integer",
+    "sequence": 3
+  },
+  {
+    "Name": "Cause",
+    "description": "The cause of a problem, from the project plan's list, which the corrective action screening reads.",
+    "valueKind": "string",
+    "sequence": 4,
+    "listFrom": "schema/uaf/data/problem-cause.json"
+  },
+  {
+    "Name": "Story Points",
+    "description": "The Bug's size in story points, on the same scale as a Story's, so the work counts in velocity.",
+    "valueKind": "double",
+    "sequence": 5
+  },
+  {
+    "Name": "Proposed Fix",
+    "description": "The steps being taken to resolve the problem, in Azure DevOps's own field Microsoft.VSTS.CMMI.ProposedFix, which the SVD's Possible Problems And Known Errors states for each problem a release declares.",
+    "valueKind": "html",
+    "sequence": 6
+  },
+  {
+    "Name": "Workaround",
+    "description": "How to recognize, avoid, or correct the problem until it is fixed, in the custom field Custom.Workaround, which the SVD's Possible Problems And Known Errors states for each problem a release declares.",
+    "valueKind": "html",
+    "sequence": 7
+  }
+]

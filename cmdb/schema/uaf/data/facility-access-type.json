@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "SCIF",
+    "description": "Access to a sensitive compartmented information facility"
+  },
+  {
+    "Name": "Building",
+    "description": "Access to a building"
+  },
+  {
+    "Name": "Badge",
+    "description": "A badge for a place"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Current",
+    "description": "The version fielded now"
+  },
+  {
+    "Name": "In Test",
+    "description": "Under formal qualification test"
+  },
+  {
+    "Name": "Previous",
+    "description": "Superseded but still fielded somewhere"
+  },
+  {
+    "Name": "Retired",
+    "description": "No longer fielded"
+  }
+]

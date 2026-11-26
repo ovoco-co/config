@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "FFP",
+    "description": "Firm fixed price: the price is set, whatever the cost."
+  },
+  {
+    "Name": "CPFF",
+    "description": "Cost plus fixed fee: the cost is paid back with a fee set at the start."
+  },
+  {
+    "Name": "T&M",
+    "description": "Time and materials: hours at set rates, with materials at cost."
+  },
+  {
+    "Name": "Cost",
+    "description": "Cost with no fee, as for travel."
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "Name": "FAKE.26G0001.26F0001.0001.ENG",
+    "description": "Fake code: engineering work. Made up: a fake value for rehearsal, not read from any contract document.",
+    "code": "FAKE.26G0001.26F0001.0001.ENG",
+    "contract": "N00000-26G0001",
+    "deliveryOrder": "N00000-26G0001 26F0001",
+    "clin": "N00000-26G0001 26F0001 CLIN 0001",
+    "status": "Closed"
+  },
+  {
+    "Name": "FAKE.26G0001.26F0001.0002.CM",
+    "description": "Fake code: configuration management and data work on the CDRLs. Made up: a fake value for rehearsal, not read from any contract document.",
+    "code": "FAKE.26G0001.26F0001.0002.CM",
+    "contract": "N00000-26G0001",
+    "deliveryOrder": "N00000-26G0001 26F0001",
+    "clin": "N00000-26G0001 26F0001 CLIN 0002",
+    "status": "Closed"
+  },
+  {
+    "Name": "FAKE.26G0001.26F0001.0003.TRV",
+    "description": "Fake code: travel. Made up: a fake value for rehearsal, not read from any contract document.",
+    "code": "FAKE.26G0001.26F0001.0003.TRV",
+    "contract": "N00000-26G0001",
+    "deliveryOrder": "N00000-26G0001 26F0001",
+    "clin": "N00000-26G0001 26F0001 CLIN 0003",
+    "status": "Closed"
+  },
+  {
+    "Name": "FAKE.4400-2119.0001.0001.DATA",
+    "description": "Fake code: receiving the subcontractor's deliverables. Made up: a fake value for rehearsal, not read from any contract document.",
+    "code": "FAKE.4400-2119.0001.0001.DATA",
+    "contract": "4400-2119",
+    "deliveryOrder": "4400-2119 0001",
+    "clin": "4400-2119 0001 CLIN 0001",
+    "status": "Closed"
+  }
+]

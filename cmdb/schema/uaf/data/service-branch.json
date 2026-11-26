@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Air Force",
+    "description": "United States Air Force"
+  },
+  {
+    "Name": "Army",
+    "description": "United States Army"
+  },
+  {
+    "Name": "Coast Guard",
+    "description": "United States Coast Guard"
+  },
+  {
+    "Name": "Marine Corps",
+    "description": "United States Marine Corps"
+  },
+  {
+    "Name": "Navy",
+    "description": "United States Navy"
+  },
+  {
+    "Name": "Space Force",
+    "description": "United States Space Force"
+  }
+]

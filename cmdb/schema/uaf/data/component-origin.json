@@ -1,0 +1,22 @@
+[
+  {
+    "Name": "Built Here",
+    "description": "Produced by the team's own build"
+  },
+  {
+    "Name": "Co-Contractor",
+    "description": "Supplied by another organization on the contract"
+  },
+  {
+    "Name": "COTS",
+    "description": "Commercial off the shelf"
+  },
+  {
+    "Name": "GOTS",
+    "description": "Government off the shelf"
+  },
+  {
+    "Name": "Transitive",
+    "description": "Pulled in as a dependency of something else, not chosen directly"
+  }
+]

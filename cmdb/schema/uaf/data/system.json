@@ -1,0 +1,164 @@
+[
+  {
+    "Name": "CCS",
+    "description": "Command and Control System, the system of systems In production since 2025-10-01.",
+    "productType": "System of Systems",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "PLN",
+    "description": "Planning System. Prepares planning databases, generates missions, distributes to LUM The technology reads VB.NET for PLN 6.x. In production since 2025-10-01.",
+    "productType": "Planning",
+    "technology": "VB.NET, Oracle",
+    "status": "Active",
+    "companionProducts": [
+      "DSS",
+      "LUM"
+    ],
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "DSS",
+    "description": "Mission Distribution System. Creates and distributes Command Information for C2 operations In production since 2025-10-01.",
+    "productType": "Distribution",
+    "technology": "Java",
+    "status": "Active",
+    "companionProducts": [
+      "PLN",
+      "COMMS"
+    ],
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "LUM",
+    "description": "CCS Enterprise Database. Consolidates data and provides web services across components In production since 2025-10-01.",
+    "productType": "Data Services",
+    "technology": "Oracle, REST",
+    "status": "Active",
+    "companionProducts": [
+      "PLN",
+      "DSS"
+    ],
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "COMMS",
+    "description": "CCS Communications System. the team protocol and EDM, connects CCS to the Example Network In production since 2025-10-01.",
+    "productType": "Communications",
+    "technology": "C++",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "NTS",
+    "description": "Targeting and Navigation Toolset. Geopositioning, mensuration, and scene map production In production since 2025-10-01.",
+    "productType": "Targeting",
+    "technology": "C++",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "PWS",
+    "description": "Precision Targeting Workstation. Derives precise coordinates and maintains the targeting database In production since 2025-10-01.",
+    "productType": "Targeting",
+    "technology": "C++",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "TKT",
+    "description": "CCS Task Management Tool. Workflow coordination, decision support, and status board In production since 2025-10-01.",
+    "productType": "Workflow",
+    "technology": "Java",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "XGUARD",
+    "description": "Multi-Level Secure Guard. Controlled transfer between SCI and collateral workspaces In production since 2025-10-01.",
+    "productType": "Cross Domain",
+    "technology": "GOTS",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "TRK",
+    "description": "Trace Kit. Traces lifecycle artifacts to each other and produces the evidence set per build. Maintained upstream by Example Tools Group. The team runs a fork carrying the Azure DevOps work In production since 2025-10-01.",
+    "productType": "Traceability",
+    "technology": "Python, TypeScript",
+    "status": "In Development",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "EXPC",
+    "description": "Example Mission Center, the system the team supports: it prepares planning databases, generates missions, supports planning, execution, and reconstruction. The build states CCS as the system of systems, and whether EXPC and CCS are one system under two names is for the CM Lead. In production since 2025-10-01.",
+    "productType": "System of Systems",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "EEI",
+    "description": "EXPC Enterprise Infrastructure, the LUM based infrastructure that supports every interaction with the LUM components and provides data distribution by workgroup, planning, execution and reporting, logging, indications and warnings, and alerts. In production since 2025-10-01.",
+    "productType": "Infrastructure",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "GIS",
+    "description": "Geographic Information System, data mining and geographic display of EXPC data from the LUM: the KML Query Application and the GeoAggregation service and database. In production since 2025-10-01.",
+    "productType": "Display",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "EDM",
+    "description": "EXPC Distribution Manager, the interface through which EXPC configurations reach the communications infrastructure and satellite data links. The build's COMMS record names EDM within it, so whether EDM is a product or a component of COMMS is for the CM Lead. In production since 2025-10-01.",
+    "productType": "Communications",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "SAT",
+    "description": "Intelligence Situational Awareness Tool, which acquires the intelligence source threat information and generates and maintains the Threat Database used in planning. In production since 2025-10-01.",
+    "productType": "Intelligence",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "TKS",
+    "description": "Tasking Management Service, the applications that support task management across EXPC: planning, tracking, visualization, notification, and reporting. The build states TKT, the CCS Task Management Tool, and whether TKS and TKT are one product under two names is for the CM Lead. In production since 2025-10-01.",
+    "productType": "Workflow",
+    "status": "Active",
+    "criticality": "High",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "CMDBKIT",
+    "description": "Configuration management record store and reporting kit. Builds the record model, loads the warehouses, and produces the audits and the delivered trace. It is put under the trace it builds, so its own requirements are verified the way the team's are. In production since 2026-08-01.",
+    "productType": "Configuration Management",
+    "technology": "Node.js, SQL Server",
+    "status": "In Development",
+    "criticality": "Medium",
+    "supportEndsOn": "2030-09-30"
+  },
+  {
+    "Name": "SCCM site",
+    "description": "A Configuration Manager site"
+  }
+]

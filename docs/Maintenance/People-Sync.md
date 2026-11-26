@@ -145,14 +145,14 @@ PowerShell:
 
 ```powershell
 Set-Location <cmdb-workspace-folder>
-cmdb exchange people <records-folder> --out <workbook-file>
+cm cmdb exchange people <records-folder> --out <workbook-file>
 ```
 
 Git Bash:
 
 ```bash
 cd <cmdb-workspace-folder>
-cmdb exchange people <records-folder> --out <workbook-file>
+cm cmdb exchange people <records-folder> --out <workbook-file>
 ```
 
 The command shows what it read, the records it proposes, and the records it lists for you to end. It writes the workbook and changes no record. Its last line names the workbook. This example leaves out the lines that name each record.
@@ -161,10 +161,10 @@ The command shows what it read, the records it proposes, and the records it list
 Read account.csv: 26 accounts. Read group_member.csv: 42 memberships
 Actual Person proposed: 26
 Account Access proposed: 26
-Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read people.xlsx
+Wrote people.xlsx; review the proposed rows, then run cm cmdb workbooks read people.xlsx
 ```
 
-Review the workbook, then take it in with `cmdb workbooks read <workbook-file>`. CMDB-kit's manual has both under cm-kit Accounts, as Review and Workbook Read. A proposed `Account Access` row has the person, the domain, and the sign-in name. Choose its `accountType` and `accountStatus` from the lists the workbook offers in those columns, and fill `grantedDate` where you know it. The read writes CMDB-kit's data files, and the records reach the CM database with its next load.
+Review the workbook, then take it in with `cm cmdb workbooks read <workbook-file>`. CMDB-kit's manual has both under cm-kit Accounts, as Review and Workbook Read. A proposed `Account Access` row has the person, the domain, and the sign-in name. Choose its `accountType` and `accountStatus` from the lists the workbook offers in those columns, and fill `grantedDate` where you know it. The read writes CMDB-kit's data files, and the records reach the CM database with its next load.
 
 ### Lines In The Workbook
 
@@ -201,7 +201,7 @@ group_member  group_member.csv  11
 Wrote C:\cm\projects\proto-workspace\output\records\manifest.json
 ```
 
-In `C:\cm\projects\cmdb-workspace`, `cmdb exchange people` read that folder and proposed both people and both accounts.
+In `C:\cm\projects\cmdb-workspace`, `cm cmdb exchange people` read that folder and proposed both people and both accounts.
 
 ```text
 Read account.csv: 2 accounts. Read group_member.csv: 11 memberships
@@ -215,7 +215,7 @@ Already recorded: 0
 Not proposed: 0
 Groups not recorded: Account Access has no attribute for a group
 In the records and not in the export: 0
-Wrote people.xlsx; review the proposed rows, then run cmdb workbooks read people.xlsx
+Wrote people.xlsx; review the proposed rows, then run cm cmdb workbooks read people.xlsx
 ```
 
 The workbook was deleted unread, so the system's person records stayed as they were.
@@ -233,7 +233,7 @@ No longer on the server: 1
   EXAMPLE\cm-reader (cm-reader): was in Readers
 ```
 
-The account export wrote 25 accounts, and `cmdb exchange people` proposed a person and an account for each in `people.xlsx`. In the review, each proposed `Account Access` row took `Development Network` from the list of `accountType`, and `Granted` from the list of `accountStatus`. The read with `--dry-run` named the files it would write, and the read wrote them.
+The account export wrote 25 accounts, and `cm cmdb exchange people` proposed a person and an account for each in `people.xlsx`. In the review, each proposed `Account Access` row took `Development Network` from the list of `accountType`, and `Granted` from the list of `accountStatus`. The read with `--dry-run` named the files it would write, and the read wrote them.
 
 ```text
 Actual Person: added 25, filled 0 blanks
@@ -254,7 +254,7 @@ Changed: 2
 No longer on the server: 0
 ```
 
-The next load read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`, and `cm record status` read `account` 26 and `group_member` 42. `cmdb exchange people` then proposed one person and one account, and read `Already recorded: 25`.
+The next load read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`, and `cm record status` read `account` 26 and `group_member` 42. `cm cmdb exchange people` then proposed one person and one account, and read `Already recorded: 25`.
 
 ## Check
 

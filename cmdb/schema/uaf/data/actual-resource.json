@@ -1,0 +1,419 @@
+[
+  {
+    "Name": "pln-build-01",
+    "description": "Build host for the PLN baseline",
+    "hostname": "pln-build-01",
+    "address": "10.20.4.11",
+    "environment": "Development",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "pln-fqt-01",
+    "description": "Formal qualification test host",
+    "hostname": "pln-fqt-01",
+    "address": "10.20.6.21",
+    "environment": "Test",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "lum-db-01",
+    "description": "Enterprise database host",
+    "hostname": "lum-db-01",
+    "address": "10.20.6.40",
+    "environment": "Test",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "LUMDB 5.0.5",
+    "description": "Consolidated enterprise data store for the 5.0.5 baseline",
+    "environment": "Test",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "resourceType": "Oracle"
+  },
+  {
+    "Name": "REFDB",
+    "description": "The reference database referenced during route planning",
+    "environment": "Test",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "resourceType": "Oracle"
+  },
+  {
+    "Name": "LUM_RPF_DB",
+    "description": "Database LUM_RPF_DB, named by a database change request.",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "expc",
+    "description": "Database expc, named by a database change request.",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "pln-build-vm-01",
+    "description": "Build agent for the PLN pipeline",
+    "environment": "Development",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "lum-svc-vm-01",
+    "description": "LUM web services host under test",
+    "environment": "Test",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "SA1",
+    "description": "Primary site for the planning build estate Version 2403. Site type: Primary.",
+    "identifier": "SA1",
+    "readiness": "InService",
+    "resourceType": "SCCM site"
+  },
+  {
+    "Name": "SB2",
+    "description": "Secondary site for remote office content distribution Version 2403. Site type: Secondary.",
+    "identifier": "SB2",
+    "readiness": "InService",
+    "resourceType": "SCCM site"
+  },
+  {
+    "Name": "Azure DevOps Server 2022",
+    "description": "The work item, repository and pipeline front the team works in, and the front the change record is raised on.",
+    "identifier": "SS-00001",
+    "readiness": "InService",
+    "address": "http://<ado-server>/DefaultCollection",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "resourceType": "Azure DevOps Server 2022"
+  },
+  {
+    "Name": "SQL Server 2022",
+    "description": "The database engine the record store and both warehouses are databases on.",
+    "identifier": "SS-00002",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "resourceType": "SQL Server 2022"
+  },
+  {
+    "Name": "CMDB Kit",
+    "description": "The configuration management kit itself, which states the model, the loaders, the reports and the checks.",
+    "identifier": "SS-00003",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2026-08-24",
+    "resourceType": "CMDB Kit"
+  },
+  {
+    "Name": "Tableau",
+    "description": "The reporting tool the unclassified domain reads the warehouse views through.",
+    "identifier": "SS-00004",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01",
+    "resourceType": "Tableau"
+  },
+  {
+    "Name": "Docker Desktop",
+    "description": "The container platform the evidence collection, the build agent, and the reference instance run on.",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01",
+    "resourceType": "Docker Desktop"
+  },
+  {
+    "Name": "Windows Subsystem for Linux",
+    "description": "The Linux environment the tooling runs in and reaches the database server from.",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01",
+    "resourceType": "Windows Subsystem for Linux"
+  },
+  {
+    "Name": "iTop",
+    "description": "The configuration management database read as a reference, on a development workstation alone.",
+    "readiness": "InService",
+    "criticality": "Low",
+    "startDate": "2026-09-11",
+    "resourceType": "iTop"
+  },
+  {
+    "Name": "Azure DevOps Server",
+    "description": "The Azure DevOps Server 2022 host, which states the work items, the repositories, the pipelines and the agents. Role: Application. Manufacturer: Dell. Model: PowerEdge R750. Environment: Operational.",
+    "identifier": "SS-00005",
+    "readiness": "InService",
+    "serialNumber": "STANDIN-ADO-01",
+    "resourceType": "Rack Server Model A",
+    "address": "10.30.10.11",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "assetTag": "TAP-ASSET-5510"
+  },
+  {
+    "Name": "Record Store Database Server",
+    "description": "The SQL Server 2022 instance the record store and the warehouses are databases on. Role: Database. Manufacturer: Dell. Model: PowerEdge R750. Environment: Operational.",
+    "identifier": "SS-00006",
+    "readiness": "InService",
+    "serialNumber": "STANDIN-SQL-01",
+    "resourceType": "Rack Server Model A",
+    "address": "10.30.10.21",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "assetTag": "TAP-ASSET-5511"
+  },
+  {
+    "Name": "Build Agent Host",
+    "description": "The host the pipeline agents run on. Role: Build agent. Manufacturer: Dell. Model: PowerEdge R750. Environment: Operational.",
+    "identifier": "SS-00007",
+    "readiness": "InService",
+    "serialNumber": "STANDIN-AGT-01",
+    "resourceType": "Rack Server Model A",
+    "address": "10.30.10.31",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "assetTag": "TAP-ASSET-5512"
+  },
+  {
+    "Name": "Unclassified Reporting Server",
+    "description": "The unclassified host the reporting warehouse and the Tableau reader reach. Role: Database. Manufacturer: Dell. Model: PowerEdge R750. Environment: Operational.",
+    "identifier": "SS-00008",
+    "readiness": "InService",
+    "serialNumber": "STANDIN-UNC-01",
+    "resourceType": "Rack Server Model A",
+    "address": "10.20.10.21",
+    "criticality": "Medium",
+    "startDate": "2025-10-01",
+    "assetTag": "TAP-ASSET-5513"
+  },
+  {
+    "Name": "Evaluation Collection VM",
+    "description": "The virtual machine the evaluation Azure DevOps collection runs on. Proving a process change before the team adopts it",
+    "identifier": "SS-00009",
+    "hostname": "cm-eval-ado",
+    "readiness": "InService",
+    "address": "<ado-server>",
+    "criticality": "Low",
+    "startDate": "2026-08-24"
+  },
+  {
+    "Name": "iTop Reference VM",
+    "description": "The virtual machine the iTop 3.3 reference instance runs on, read as a design and never as a source of records. Reading the iTop data model against the build",
+    "identifier": "SS-00010",
+    "hostname": "cm-itop-ref",
+    "readiness": "InService",
+    "address": "<address>",
+    "criticality": "Low",
+    "startDate": "2026-09-11"
+  },
+  {
+    "Name": "CM Lead Workstation",
+    "description": "The workstation the configuration management lead works from. Manufacturer: Dell. Model: Precision 3660.",
+    "identifier": "SS-00011",
+    "hostname": "cm-lead-ws",
+    "assetTag": "STANDIN-WS-001",
+    "serialNumber": "STANDIN-WS-001",
+    "resourceType": "Workstation Model A",
+    "address": "10.30.20.11",
+    "enclave": "CM Restricted Segment",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "CM Operational",
+    "description": "Where the record store, the warehouses and the Azure DevOps collection the team uses run. Active: True. The configuration management records the team works from",
+    "identifier": "SS-00012",
+    "environment": "Operational",
+    "enclave": "CM Restricted Segment",
+    "criticality": "High",
+    "startDate": "2025-10-01",
+    "readiness": "InService"
+  },
+  {
+    "Name": "CM Unclassified Reporting",
+    "description": "Where the unclassified warehouse and the reporting a reader outside the team reaches run. Active: True. Reporting and the delivered identity records",
+    "identifier": "SS-00013",
+    "environment": "Operational",
+    "enclave": "CM Unclassified Segment",
+    "criticality": "Medium",
+    "startDate": "2025-10-01",
+    "readiness": "InService"
+  },
+  {
+    "Name": "CM Laboratory",
+    "description": "Where a process change is proved before the team adopts it. Active: True. Proving a change to the process or the model",
+    "identifier": "SS-00014",
+    "environment": "Test",
+    "enclave": "CM Laboratory Segment",
+    "criticality": "Low",
+    "startDate": "2026-08-24",
+    "readiness": "InService"
+  },
+  {
+    "Name": "SQL Server instance on the record store host",
+    "description": "The instance serving the record store and both warehouses. 1433",
+    "resourceType": "SQL Server 2022",
+    "identifier": "SQLEXPRESS",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "Azure DevOps Server web tier",
+    "description": "The web tier the collection answers requests through. Support ends 2027-10-12.",
+    "resourceType": "Azure DevOps Server 2022",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "iTop reference web server",
+    "description": "The web server inside the iTop reference container, which answers on port 8000 of a development workstation.",
+    "resourceType": "iTop",
+    "readiness": "InService",
+    "criticality": "Low",
+    "startDate": "2026-09-11"
+  },
+  {
+    "Name": "DefaultCollection",
+    "description": "The collection the team raises work items and pull requests in.",
+    "address": "http://<ado-server>/DefaultCollection",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "iTop reference instance",
+    "description": "The iTop instance read to compare the kit against a working configuration management database. It serves a development workstation alone.",
+    "address": "http://localhost:8000/",
+    "readiness": "InService",
+    "criticality": "Low",
+    "startDate": "2026-09-11"
+  },
+  {
+    "Name": "Hypervisor on the build agent host",
+    "description": "The Linux environment the tooling runs in and reaches the database server from.",
+    "resourceType": "Windows Subsystem for Linux",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "Docker Desktop on the build agent host",
+    "description": "The container platform the images run on. Container platform: Docker. Role: Running the evidence collection, the build agent, and the reference instance.",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "TRK evidence container",
+    "description": "The running evidence collection. Descriptor: adapters/trk-evidence/compose.yml.",
+    "version": "TRK evidence image",
+    "readiness": "InService",
+    "criticality": "Medium",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "Build agent container",
+    "description": "The running pipeline agent. Descriptor: azure-pipelines-drift.yml.",
+    "version": "Build agent image",
+    "readiness": "InService",
+    "criticality": "High",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "iTop reference container",
+    "description": "The running reference instance, read to compare the kit against iTop. Descriptor: tools/itop/compose.yml.",
+    "version": "iTop community image",
+    "readiness": "InService",
+    "criticality": "Low",
+    "startDate": "2026-09-11"
+  },
+  {
+    "Name": "pln-build-01 RHEL 8",
+    "version": "RHEL 8",
+    "readiness": "InService"
+  },
+  {
+    "Name": "pln-fqt-01 RHEL 8",
+    "version": "RHEL 8",
+    "readiness": "InService"
+  },
+  {
+    "Name": "lum-db-01 RHEL 8",
+    "version": "RHEL 8",
+    "readiness": "InService"
+  },
+  {
+    "Name": "pln-build-vm-01 RHEL 8",
+    "version": "RHEL 8",
+    "readiness": "InService"
+  },
+  {
+    "Name": "lum-svc-vm-01 RHEL 8",
+    "version": "RHEL 8",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Azure DevOps Server Windows Server 2022",
+    "version": "Windows Server 2022",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Record Store Database Server Windows Server 2022",
+    "version": "Windows Server 2022",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Build Agent Host Windows Server 2022",
+    "version": "Windows Server 2022",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Unclassified Reporting Server Windows Server 2022",
+    "version": "Windows Server 2022",
+    "readiness": "InService"
+  },
+  {
+    "Name": "Evaluation Collection VM Windows Server 2022",
+    "version": "Windows Server 2022",
+    "readiness": "InService"
+  },
+  {
+    "Name": "iTop Reference VM Ubuntu 24.04",
+    "version": "Ubuntu 24.04",
+    "readiness": "InService"
+  },
+  {
+    "Name": "CM Lead Workstation Windows 11",
+    "version": "Windows 11",
+    "readiness": "InService"
+  },
+  {
+    "Name": "CM Lead Workstation Git and the Azure DevOps CLI",
+    "resourceType": "Git and the Azure DevOps CLI",
+    "version": "Git and the Azure DevOps CLI 2.45",
+    "startDate": "2025-10-01"
+  },
+  {
+    "Name": "CM Lead Workstation Tableau Desktop",
+    "resourceType": "Tableau Desktop",
+    "version": "Tableau Desktop 2025.1",
+    "startDate": "2025-10-01"
+  }
+]

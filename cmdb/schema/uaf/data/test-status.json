@@ -1,0 +1,10 @@
+[
+  {
+    "Name": "Current",
+    "description": "In the test set."
+  },
+  {
+    "Name": "Withdrawn",
+    "description": "Removed from the test set. Its declaration and its runs stay, because a run that happened does not unhappen."
+  }
+]

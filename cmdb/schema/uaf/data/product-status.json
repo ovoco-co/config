@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Active",
+    "description": "Fielded and supported"
+  },
+  {
+    "Name": "In Development",
+    "description": "Being built, not yet fielded"
+  },
+  {
+    "Name": "Sustainment",
+    "description": "Fielded, corrective maintenance only"
+  },
+  {
+    "Name": "Retired",
+    "description": "Withdrawn from service"
+  }
+]

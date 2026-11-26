@@ -1,0 +1,12 @@
+[
+  {
+    "Name": "Operational",
+    "description": "A defect that would result in failure of the software element or an observable departure from the specification.",
+    "auditedBy": "Software review technical lead"
+  },
+  {
+    "Name": "Non-Operational",
+    "description": "A defect that would affect only the non-functional aspects of the software element.",
+    "auditedBy": "Quality inspector"
+  }
+]

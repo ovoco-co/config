@@ -1,0 +1,34 @@
+[
+  {
+    "Name": "Development",
+    "description": "Services for the developers Development Support: The services the software teams build and test against."
+  },
+  {
+    "Name": "Configuration Management",
+    "description": "Services for configuration management Configuration Management Tooling: The services the configuration management team runs so the team can raise a change, build a baseline, and answer an audit."
+  },
+  {
+    "Name": "Infrastructure",
+    "description": "Servers, networks and hosting"
+  },
+  {
+    "Name": "Security",
+    "description": "Security services"
+  },
+  {
+    "Name": "Personnel",
+    "description": "Services for the team's people"
+  },
+  {
+    "Name": "Business Service",
+    "description": "Service delivering direct business value to customers"
+  },
+  {
+    "Name": "Technical Service",
+    "description": "Infrastructure or platform service supporting business services"
+  },
+  {
+    "Name": "Reporting",
+    "description": "The services that answer a question from the record rather than from a person."
+  }
+]

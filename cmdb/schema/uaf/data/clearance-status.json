@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Active",
+    "description": "Granted and in force"
+  },
+  {
+    "Name": "Inactive",
+    "description": "Granted, and not in force now"
+  },
+  {
+    "Name": "Pending",
+    "description": "Asked for, and not yet granted"
+  },
+  {
+    "Name": "None",
+    "description": "No clearance held"
+  }
+]

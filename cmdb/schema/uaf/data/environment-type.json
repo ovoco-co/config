@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Development",
+    "description": "Developer workstations and build hosts"
+  },
+  {
+    "Name": "Integration",
+    "description": "Where components are brought together"
+  },
+  {
+    "Name": "Test",
+    "description": "Formal qualification test"
+  },
+  {
+    "Name": "Operational",
+    "description": "Fielded site"
+  }
+]

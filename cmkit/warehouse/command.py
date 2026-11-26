@@ -11,7 +11,7 @@ from typing import Any
 from kitcore import sqlserver as database
 from kitcore.sqlserver import Place
 
-from cmkit import output, table
+from cmkit import extensions, output, table
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
@@ -28,24 +28,22 @@ from cmkit.warehouse import (
     sql,
     summary,
 )
-from cmkit.warehouse.sql import quote
 
 
 def cm_listing(found: Settings, environ: Mapping[str, str]) -> catalog.Listing:
-    """Return what the CM database has in the schema of the CM tables."""
+    """Return what the CM database has in the schema of the CM tables, through the CMDB module."""
+    access = extensions.cmdb_access()
     with database.connect(
         found.warehouse_place, found.warehouse_cm_database, environ
     ) as connection:
-        return catalog.listing_of(catalog.rows_of(connection, CM_SCHEMA))
+        listing: catalog.Listing = access.tables(connection)
+        return listing
 
 
 def warehouse_listing(found: Settings, environ: Mapping[str, str]) -> catalog.Listing:
     """Return what the warehouse database has in the warehouse's schema."""
     with database.connect(found.warehouse_place, found.warehouse_database, environ) as connection:
         return catalog.listing_of(catalog.rows_of(connection, found.warehouse_schema))
-
-
-CM_SCHEMA = "cm"
 
 
 def run_statements(found: Settings, environ: Mapping[str, str], statements: list[str]) -> int:
@@ -192,8 +190,8 @@ def drop(
 def cm_records(
     found: Settings, environ: Mapping[str, str], planned: plan.Plan
 ) -> dict[str, list[records.Row]]:
-    """Return each dimension's records, read from the CM tables with SELECT alone."""
-    schema = quote(CM_SCHEMA)
+    """Return each dimension's records, read from the CM tables through the CMDB module."""
+    access = extensions.cmdb_access()
     found_records: dict[str, list[records.Row]] = {}
     with database.connect(
         found.warehouse_place, found.warehouse_cm_database, environ
@@ -202,34 +200,19 @@ def cm_records(
         for dimension in planned.dimensions:
             targets = {t for a in dimension.attributes for _, t in a.targets}
             for target in targets - set(names):
-                names[target] = dict(
-                    database.query(connection, f"SELECT [id], [name] FROM {schema}.{quote(target)}")
-                )
+                names[target] = access.names(connection, target)
             plain = [
                 column
                 for a in dimension.attributes
                 if a.kind != "references"
                 for column in ([c for c, _ in a.targets] if a.kind == "reference" else [a.source])
             ]
-            columns = ["id", "name", *plain]
-            rows = [
-                dict(zip(columns, row, strict=True))
-                for row in database.query(
-                    connection,
-                    f"SELECT {load.listed(columns)} FROM {schema}.{quote(dimension.source)}",
-                )
-            ]
+            rows = access.rows(connection, dimension.source, ["id", "name", *plain])
             links: dict[str, list[records.Row]] = {}
             for attribute in dimension.attributes:
                 if attribute.kind == "references":
                     linked = ["source_id", "position", *(c for c, _ in attribute.targets)]
-                    links[attribute.source] = [
-                        dict(zip(linked, row, strict=True))
-                        for row in database.query(
-                            connection,
-                            f"SELECT {load.listed(linked)} FROM {schema}.{quote(attribute.source)}",
-                        )
-                    ]
+                    links[attribute.source] = access.rows(connection, attribute.source, linked)
             found_records[dimension.table] = records.records_of(dimension, rows, names, links)
     return found_records
 

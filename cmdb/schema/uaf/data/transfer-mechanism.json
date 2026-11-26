@@ -1,0 +1,12 @@
+[
+  {
+    "Name": "Approved Transfer",
+    "description": "The approved network path the Data Transfer Agent runs.",
+    "isPhysical": false
+  },
+  {
+    "Name": "Media",
+    "description": "Physical media. The crossings table names it for the dependency mirrors and the tooling changes, which are the two largest crossings.",
+    "isPhysical": true
+  }
+]
