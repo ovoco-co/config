@@ -13,8 +13,8 @@ Type each value in place of its placeholder, without the angle brackets.
 | `<cm-kit-address>` | The address of cm-kit's repository: the address of the page you read this manual from, up to the repository's name, such as the address before `/blob/` or `/tree/`. On Bravo, the folder of the copy the transfer brought |
 | `<additions-address>` | The address of the repository of the additions to ATC, beside cm-kit's under the same owner, with `atcv1` in place of `cm-kit`. On Bravo, the folder of the copy the transfer brought |
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build. The README of your additions names it under ATC |
-| `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` |
-| `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` |
+| `<atc-release>` | The version of ATC as its maker releases it, such as `6.14.0` |
+| `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` |
 | `<collection>` | The address of the collection on Azure DevOps Server, such as `https://<server>/DefaultCollection` |
 | `<project>` | The project the work items and the code are in |
 | `<repository>` | Each of the team's repositories, one clone for each |

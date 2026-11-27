@@ -13,8 +13,8 @@ The table lists the values that stay the same from one run to the next, in the o
 | `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it | The configuration management lead | [Computer](Computer.md) |
 | `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead | [Computer](Computer.md) |
 | `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC | [Computer](Computer.md) |
-| `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` | The pipeline engineer | [Computer](Computer.md) |
-| `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` | The pipeline engineer | [Computer](Computer.md) |
+| `<atc-release>` | The version of ATC as its maker releases it, such as `6.14.0` | The pipeline engineer | [Computer](Computer.md) |
+| `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` | The pipeline engineer | [Computer](Computer.md) |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file | [Computer](Computer.md) |
 | `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file | [Computer](Computer.md) |
 | `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository | The configuration management lead, from the settings file | [Computer](Computer.md) |

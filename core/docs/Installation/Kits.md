@@ -10,8 +10,8 @@ On Alpha you build each wheel folder from the clones, then install from the fold
 | --- | --- |
 | `<index-address>` | The address of the package index Alpha reaches, where it is not the internet |
 | `<python-version>` | The Python version of the computers that run ATC, such as `3.14`. `py --list` shows the versions on a computer |
-| `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` |
-| `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` |
+| `<atc-release>` | The version of ATC as its maker releases it, such as `6.14.0` |
+| `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` |
 | `<additions-package>` | The name of the package of your additions, as the name of its wheel in ATC's wheel folder gives it, up to its first `-` |
 | `<arrival-folder>` | On Bravo, the folder the receiver copied the first transfer's files into |
 
@@ -218,9 +218,10 @@ PowerShell:
 
 ```powershell
 Copy-Item -Recurse -Force <arrival-folder>\cm-wheels, <arrival-folder>\atc-wheels C:\cm\kits\
-New-Item -ItemType Directory -Force <kit-repository>\core, <kit-repository>\cmdb
+New-Item -ItemType Directory -Force <kit-repository>\core, <kit-repository>\platform, <kit-repository>\cmdb
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs <kit-repository>\docs
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-core-docs <kit-repository>\core\docs
+Copy-Item -Recurse -Force <arrival-folder>\cm-kit-platform-docs <kit-repository>\platform\docs
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-cmdb-docs <kit-repository>\cmdb\docs
 ```
 
@@ -228,9 +229,10 @@ Git Bash:
 
 ```bash
 cp -r <arrival-folder>/cm-wheels <arrival-folder>/atc-wheels /c/cm/kits/
-mkdir -p <kit-repository>/core <kit-repository>/cmdb
+mkdir -p <kit-repository>/core <kit-repository>/platform <kit-repository>/cmdb
 cp -r <arrival-folder>/cm-kit-docs <kit-repository>/docs
 cp -r <arrival-folder>/cm-kit-core-docs <kit-repository>/core/docs
+cp -r <arrival-folder>/cm-kit-platform-docs <kit-repository>/platform/docs
 cp -r <arrival-folder>/cm-kit-cmdb-docs <kit-repository>/cmdb/docs
 ```
 

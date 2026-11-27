@@ -856,7 +856,7 @@ Read the build's log step by step. `<id>` is the pull request's id, and `<work-i
 | --- | --- | --- |
 | `Assert git is present` | Each form | `git version` and the version. In the Windows form, then `bash:` and the path of the `bash.exe` Git for Windows installs |
 | `Assert the wheel folder is named` | Each form | The names of the wheel files |
-| `Install ATC and the additions package` | Each form | `additions package:` and `ATC build:` with each wheel's filename, then `installed, and listed the wheels` where the step installed, or `installed already` where the wheels match the last install. Then a line that ends with `ATC Version:` and the version of your build, such as `6.13.0+local.2`, then the last line of your additions' install, which in this page's example reads `additions scripts:` and a folder |
+| `Install ATC and the additions package` | Each form | `additions package:` and `ATC build:` with each wheel's filename, then `installed, and listed the wheels` where the step installed, or `installed already` where the wheels match the last install. Then a line that ends with `ATC Version:` and the version of your build, such as `6.14.0+local.1`, then the last line of your additions' install, which in this page's example reads `additions scripts:` and a folder |
 | `Determine branch protection` | Each form | `policy lookup HTTP status: 200` |
 | `Link the pull request to its change` | Each form | `Pull request <id> linked to <work-item> (Feature)`, or `Pull request <id> is linked to <work-item> already` where a person or an earlier build linked it first |
 | `Validate the configuration` | Each form | `Issues to address: 0` |

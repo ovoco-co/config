@@ -108,7 +108,7 @@ A command is the kit's program, then the module, then a verb, as in `cm record s
 
 Add `--json` after `cm` or `cm cmdb` to show a result as JSON, for a command that has a JSON form. `cm record create`, `issue`, and `model`, `cm pipeline template`, `cm document bundle`, `cm transfer approve`, `cm excerpt mark`, `cm governance assign`, `accept`, `settle`, and `decisions`, and `cm release exception` and `promote` show text either way. Add `--workspace <workspace-folder>` after `cm` or `cm cmdb` to name the workspace folder when the terminal is in another folder. [Commands](../Reference/Commands.md) lists cm-kit's commands with their options.
 
-`atc-lab` takes the arguments ATC's own command takes. Before it calls ATC, it checks for ATC's known defects, and stops with exit code 2 and a message that names the cause when it finds one.
+`atc-lab` takes the arguments ATC's own command takes. Before it calls ATC, it checks for ATC's known defects, and stops with exit code 64 and a message that names the cause when it finds one. Where ATC runs, `atc-lab` returns ATC's own code.
 
 ## Kit Summary
 

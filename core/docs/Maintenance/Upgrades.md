@@ -165,9 +165,9 @@ cm --workspace <workspace-folder> workspace upgrade --kit <kit-version>
 cm --workspace <workspace-folder> record status
 ```
 
-The first command builds the environment `envs\cm-kit-<kit-version>` in the workspace folder, where the workspace has none, and shows `Built` and the folder. The dry run then shows the store's format and the kit's, such as `record.db is format 2; cm-kit writes format 2`. A line follows for each migration it would run and each table and column it would add. Then comes `Would pin cm-kit` and the version, with each module package and its version after `with`. It ends with `Dry run: nothing changed`.
+The dry run shows the store's format and the kit's, such as `record.db is format 2; cm-kit writes format 2`. A line follows for each migration it would run and each table and column it would add. Then comes `Would pin cm-kit` and the version, with each module package and its version after `with`. It ends with `Dry run: nothing changed`.
 
-The upgrade waits for the commands running in the workspace to finish. It shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-192757`. Keep that folder's name until the next backup, since Earlier Kit puts it back. Then it shows each migration it ran, each table and column it added, and the store's format. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before.
+The upgrade first builds the environment `envs\cm-kit-<kit-version>` in the workspace folder, where the workspace has none. It shows `Built`, the folder, and each module package built into it, with the wheel folder. Then it waits for the commands running in the workspace to finish, and shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-192757`. Keep that folder's name until the next backup, since Earlier Kit puts it back. Then it shows each migration it ran, each table and column it added, and the store's format. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before.
 
 The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts. See Store Format on [Records](../User-Guide/cm-kit/Records.md).
 
@@ -357,7 +357,7 @@ The first command shows `Folder:` and each folder, with a line for each wheel. A
 
 ### Transfer
 
-Move the wheel folders and the manual as a transfer. Its folder of files has `cm-wheels`, with `atc-wheels` where ATC changed. It also has the manual, in `cm-kit-docs`, `cm-kit-core-docs`, and `cm-kit-cmdb-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
+Move the wheel folders and the manual as a transfer. Its folder of files has `cm-wheels`, with `atc-wheels` where ATC changed. It also has the manual, in `cm-kit-docs`, `cm-kit-core-docs`, `cm-kit-platform-docs`, and `cm-kit-cmdb-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
 
 ### Arrival
 
@@ -368,6 +368,7 @@ PowerShell:
 ```powershell
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs\* <kit-repository>\docs
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-core-docs\* <kit-repository>\core\docs
+Copy-Item -Recurse -Force <arrival-folder>\cm-kit-platform-docs\* <kit-repository>\platform\docs
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-cmdb-docs\* <kit-repository>\cmdb\docs
 ```
 
@@ -376,6 +377,7 @@ Git Bash:
 ```bash
 cp -r <arrival-folder>/cm-kit-docs/. <kit-repository>/docs
 cp -r <arrival-folder>/cm-kit-core-docs/. <kit-repository>/core/docs
+cp -r <arrival-folder>/cm-kit-platform-docs/. <kit-repository>/platform/docs
 cp -r <arrival-folder>/cm-kit-cmdb-docs/. <kit-repository>/cmdb/docs
 ```
 
@@ -537,7 +539,7 @@ cat <additions-clone>/lab/ATC_BUILD
 ls <atc-wheel-folder>/atc-*.whl
 ```
 
-The fetch shows `[new tag]` and the tag for each tag your copy lacked. Then comes the build, such as `6.13.0+local.3`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed. Make ATC's wheel folder again. See ATC Wheel Folder on [Kits](../Installation/Kits.md).
+The fetch shows `[new tag]` and the tag for each tag your copy lacked. Then comes the build, such as `6.14.0+local.1`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed. Make ATC's wheel folder again. See ATC Wheel Folder on [Kits](../Installation/Kits.md).
 
 ### Additions Wheel
 
@@ -768,6 +770,15 @@ Folder: C:\cm\kits\cmdb-wheels
 Would delete 0 wheels. Run with --delete to delete them
 ```
 
+On Nov 26, 2026 the sections from Wheels to Workspace Upgrade brought the development computer from cm-kit 0.17.0 to 0.18.0. The four wheels built from cm-kit's clone into `C:\cm\kits\cm-wheels`. The installs put cm-kit, the CMDB module, the platform module, and `kit-core` at 0.18.0 in `C:\cm\env\kit-env`. The upgrade of `cm-workspace` showed `Built C:\cm\projects\cm-workspace\envs\cm-kit-0.18.0 with cm-kit 0.18.0, cm-kit-platform 0.18.0, cmdb-kit 0.18.0 from C:\cm\kits\cm-wheels`, and pinned cm-kit 0.18.0 from 0.17.0. Earlier Wheels then listed two wheels to delete, and `--delete` ended with `Deleted 2 wheels`.
+
+```text
+Folder: C:\cm\kits\cm-wheels
+  cm_kit-0.17.2-py3-none-any.whl                unused
+  kit_core-0.8.0-py3-none-any.whl               unused
+Would delete 2 wheels. Run with --delete to delete them
+```
+
 ## Check
 
 `cm --version` and `cm cmdb --version` show the later versions. Each workspace folder's `workspace.toml` names the later cm-kit version, and `cm workspace environment` shows `Each installed wheel matches its copy`. `cm settings check` shows no row with `Other settings ref`, and one build of each product repository installed the later wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. Where ATC changed, the settings repository's step template and each product repository's own ATC pipeline file are the later ones. On Bravo, the transfer shows `intact`, and the same checks pass.
@@ -799,4 +810,4 @@ Would delete 0 wheels. Run with --delete to delete them
 | `couldn't find remote ref HEAD`, from the fetch of ATC's tags | `<atc-mirror>` is a bundle file or a repository with no `HEAD` | Run `git -C <atc-source> fetch <atc-mirror> "refs/tags/*:refs/tags/*"` |
 | `fatal: could not read Username for`, then the remote's address and `terminal prompts disabled` | The clone's `origin` asks for a sign-in the terminal cannot give | Pull from a remote your account reads with no sign-in, and name that remote and its branch after `pull` |
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
-| A folder named `cm-kit-docs`, `cm-kit-core-docs`, or `cm-kit-cmdb-docs` inside a `docs` folder on Bravo | The manual's folder was copied in place of its contents | Delete that folder, and copy the contents. See Arrival under Bravo |
+| A folder named `cm-kit-docs`, `cm-kit-core-docs`, `cm-kit-platform-docs`, or `cm-kit-cmdb-docs` inside a `docs` folder on Bravo | The manual's folder was copied in place of its contents | Delete that folder, and copy the contents. See Arrival under Bravo |

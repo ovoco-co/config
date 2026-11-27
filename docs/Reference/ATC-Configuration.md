@@ -289,7 +289,7 @@ An identifier that starts with `lab.plugins.` is your copy of an ATC report. The
 
 The runs for this page wrote the first five. The others were not run for this page.
 
-`atc-lab` checks each `applied_filter` before ATC starts. ATC writes an empty report and exits 0 for a filter it cannot read, so `atc-lab` stops the run with exit code 2 and names the report. To select by tag, write `tags any_in ["llr"]`, which ATC's release and your build both read. The form `"llr" in tags` passed under your build `6.13.0+local.1` and stopped the run under ATC's release 6.13.0 alone.
+`atc-lab` checks each `applied_filter` before ATC starts. ATC writes an empty report and exits 0 for a filter it cannot read, so `atc-lab` stops the run with exit code 64 and names the report. To select by tag, write `tags any_in ["llr"]`, which ATC's release and your build both read. The form `"llr" in tags` passed under your build `6.13.0+local.1` and stopped the run under ATC's release 6.13.0 alone.
 
 ## Quality Gates
 
@@ -351,7 +351,7 @@ The command line gives a run its identity, before the command's name. ATC writes
 
 ## Commands
 
-Run ATC as `atc-lab`. It takes the arguments `atc` takes and passes them on. Before it starts ATC it makes the checks in the next table, and it stops with exit code 2 and a message when one fails.
+Run ATC as `atc-lab`. It takes the arguments `atc` takes and passes them on. Before it starts ATC it makes the checks in the next table, and it stops with exit code 64 and a message when one fails. Where ATC runs, `atc-lab` returns ATC's own code. ATC 6.14.0 returns 2 from `adapt` and `pre_build` where adapted artifacts fail validation, and still writes them.
 
 | Check | Stops the run when |
 | --- | --- |
@@ -399,7 +399,7 @@ Each row here passed `validate` or exited 0 in a run for this page while it left
 | A `plugin_id` that starts with `lab.` on a computer without your additions | `validate` reports `unrecognized plugin_id` and exits 1 | Install the additions beside ATC |
 | The `generic.custom` section left out | The pull request gets no ATC status, and no step fails | Keep the section, with the name `ADO gate status` |
 | `include_authors` left out | The authorship export is empty | Add the line under `command_data` |
-| `-p` given a value that is no whole number | `atc-lab` stops with `is not a whole number` and exit code 2 | Give a whole number, such as `1` for a run by hand |
+| `-p` given a value that is no whole number | `atc-lab` stops with `is not a whole number` and exit code 64 | Give a whole number, such as `1` for a run by hand |
 | `-i` or `-p` left out | The run takes `build_123` or `9999999`, and the store step refuses it | Give both on each run |
 | Two runs by hand with different build identifiers and one output folder | The output folder has both runs, and the store step stores them as one set with no export list | Delete `atc_output` before a run you mean to store |
 

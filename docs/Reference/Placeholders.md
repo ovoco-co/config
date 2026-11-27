@@ -198,8 +198,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<specification>` | The name of a specification your requirements trace to | The requirements developer |
 | `<prefix>` | The text a parent in that specification starts with in ATC's requirement files | The requirements developer |
 | `<requirement-file>` | The path of a requirement file in your repository, which is a file whose name ends in `.req.md` | The requirements developer |
-| `<atc-release>` | The version of ATC as its maker releases it, such as `6.13.0` | The pipeline engineer |
-| `<atc-build>` | The version of your build of ATC, such as `6.13.0+local.2` | The pipeline engineer |
+| `<atc-release>` | The version of ATC as its maker releases it, such as `6.14.0` | The pipeline engineer |
+| `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` | The pipeline engineer |
 | `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
 | `<model-folder>` | CMDB-kit's earlier model folder, which the `folder` line of the `model` section named before a model move | The configuration management lead |

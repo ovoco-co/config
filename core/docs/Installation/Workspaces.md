@@ -569,6 +569,16 @@ Bring the lines into the settings repository by a Feature and a pull request. Th
 
 After the pull request completes, `cm pipeline definitions` shows `yes` in the `Listed` column of the repository's pipelines. The first build of a pipeline in the other project waits for the right to read the settings repository. Select View, then Permit, then Permit again on the build's page.
 
+A project that limits each pipeline's build token to the project also needs its build service to read the settings repository. Without it, the build stops at the checkout of the settings repository. A project administrator of the settings repository's project gives the right:
+
+- Open the settings repository's project, select Project settings at the bottom left, then Repositories under Repos.
+- Select `<settings-repository>`, then the Security tab.
+- In the search box, type `<project> Build Service`, and select `<project> Build Service (<collection>)`, where `<project>` is the other project.
+- Set Read to Allow. The change saves itself.
+- Select Permissions under General, then the Users tab, and search for the same account. Select it, and set View project-level information to Allow. A build service that cannot see the project cannot see its repositories, even with Read on one of them.
+
+Queue the build again.
+
 ### Earlier Store
 
 Where the other project had a workspace folder of its own, bring its records into the app's store. `<earlier-workspace>` is that folder, with its `record.db` and its `settings.toml`. Run the dry run first.
@@ -773,4 +783,5 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `No record store in <earlier-workspace>; give the earlier workspace's folder` | The folder given to `cm record join` has no `record.db` | Give the earlier workspace's folder |
 | `Remove <folder>; the join could not, and it has a copy of the earlier store` | Windows kept the join's copy of the earlier store in use | Delete the folder the message names. The join itself finished |
 | `The tag <tag> is in <repository> of <project> and in <repository> of <project>; give the tag a name no other repository has` | Repositories of two projects have a tag of one name | Give one of the tags another name on the server, then load the tags again |
+| `TF401019: The Git repository with name or identifier <settings-repository> does not exist`, at the checkout of the settings repository | The pipeline's project limits its build token to the project, and its build service cannot read the settings repository | Give `<project> Build Service (<collection>)` Read on the settings repository and View project-level information on its project. See Repository In Another Project |
 | `This step is not one cmdb command` | `--run` was given for a step done in Excel or with Codex, or whose command has a placeholder | Walk that section of the page |
