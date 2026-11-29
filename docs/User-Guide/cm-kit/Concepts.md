@@ -9,8 +9,6 @@ This page explains the ideas that cm-kit's chapters rest on. The store keeps wha
 A configuration item's number is the CMDB module's, an alias of kind `CI Number` on the item's record, which the CMDB module's data files and its workbooks show.
 
 - The start command writes the settings file from your values and makes the store, and a second start with the same values leaves the folder as it was.
-- The resume command reads the workspace folder against the order of [User Guide](../../User-Guide.md), lists the steps it shows done, and names the next step with its command.
-- The restart command empties the store's rows and the output folder in place, keeping the settings file, so the steps start again from the first.
 - The create command makes the store, or brings a store with a lower format number to the kit's format and adds the tables and columns it lacks. See Store.
 - The status command shows the row count of the record types.
 - The load command reads the server and writes what it records. See Loads.
@@ -90,7 +88,7 @@ A report reads the store, so it describes the server as the loads found it when 
 | `cm record load files` | The files each commit on the default repository's integration branch changed. The model excerpt, `cm change show`, and `cm release contents --files` read them | The same as the code load, and the code load before it |
 | `cm pipeline collect` | The run records under ATC's evidence store, and the evidence of each run. It is where you run ATC | The `atc` section of the settings file. It reads the runs from the evidence store. In the app's workspace, it needs a token with Code (Read), to read the repositories' settings |
 
-Put the token in the `CM_TOKEN` environment variable first, or in the variable the settings file's `token_variable` line names. See Work Item Load on [Records](Records.md). Run the commands in the workspace folder.
+Put the token kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. See Work Item Load on [Records](Records.md). Run the commands in the workspace folder.
 
 PowerShell:
 

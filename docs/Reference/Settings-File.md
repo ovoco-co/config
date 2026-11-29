@@ -204,7 +204,7 @@ The section name is `work_tracking`. The commands that read or write the server 
 | --- | --- | --- |
 | `collection` | The address of the collection on Azure DevOps Server. It starts with `http://` or `https://` and runs as one unbroken string of characters | Required |
 | `project` | The name of the project, with one settings file. The split layout refuses the line, and gives each repository's project in its table under `repositories` | Required with one settings file |
-| `token_variable` | The environment variable the kit reads the personal access token from | `CM_TOKEN` |
+| `token_variable` | The name of the secret: Credential Manager keeps it as `cm-kit/` and this name, and a build passes it as a variable of this name | `CM_TOKEN` |
 | `approved_state` | The work item state that means the product owner approved a change. An approval stands from the move into this state. Capital letters do not matter in the name | `Approved` |
 | `withdrawn_states` | The states that end an approval when a change is moved to one. A move back to the state the change started in ends it too, by the kit's own rule | `["Removed"]` |
 | `approvers` | The names of the people who may approve a change, as the server shows them. With the line, a move into the approved state by another person does not count | Each person who can move the change into the approved state |
@@ -679,10 +679,10 @@ The section name is `warehouse`. The `cm warehouse` commands need it, and they a
 | `schema` | The schema the warehouse's tables go in | `wh` |
 | `rebuildable` | `true` where `cm warehouse tables drop` may drop the warehouse's tables, because every row of them comes from the loads | `false` |
 | `rebuild_user` | The login `cm warehouse tables drop` signs in as for its drop, with `sql`. It is a login set up for rebuilds, with the right to drop the warehouse's tables | The `user` line |
-| `rebuild_password_variable` | The variable you set to the rebuild login's password | `CM_WAREHOUSE_REBUILD_PASSWORD` |
+| `rebuild_password_variable` | The name of the secret: Credential Manager keeps it as `cm-kit/` and this name, and a build passes it as a variable of this name | `CM_WAREHOUSE_REBUILD_PASSWORD` |
 | `authentication` | How the kit signs in to SQL Server. The value is `sql` or `windows` | `sql` |
 | `user` | The SQL login the kit signs in as, with `sql` | Required for `sql` |
-| `password_variable` | The environment variable the kit reads the password from, with `sql` | `CM_WAREHOUSE_PASSWORD` |
+| `password_variable` | The name of the secret: Credential Manager keeps it as `cm-kit/` and this name, and a build passes it as a variable of this name | `CM_WAREHOUSE_PASSWORD` |
 | `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, such as your company's root certificate, in Base-64 form. With the line, the kit encrypts the connection and checks the server's certificate. A path that does not start at a drive or at `/` is read from the workspace folder | The kit opens the connection unencrypted |
 
 The two ways of signing in suit two kinds of computer.
@@ -739,7 +739,7 @@ The section name is `designs`, then a dot and the name you give the database, as
 | `folders` | The folders of the repository the database's scripts are in, from the top of the repository, as a list such as `["<scripts-folder>"]`. They are the folders the DBA group's `filename_patterns` cover, written as the pattern with its leading slash and its `/*` taken off. The lead chooses each folder and gives it to the project administrator for the policy. See Database Change on [Development](../User-Guide/cm-kit/Development.md). A leading slash or `./` and a backslash are read as the same folder, and a blank folder is refused. `cm release design-audit` reads the files under them whose names end `.sql` | Required for `cm release design-audit` |
 | `authentication` | How the kit signs in to SQL Server. The value is `sql` or `windows`, as in the Warehouse Section | `sql` |
 | `user` | The SQL login the kit signs in as, with `sql` | Required for `sql` |
-| `password_variable` | The environment variable the kit reads the password from, with `sql` | `CM_DESIGN_PASSWORD` |
+| `password_variable` | The name of the secret: Credential Manager keeps it as `cm-kit/` and this name, and a build passes it as a variable of this name | `CM_DESIGN_PASSWORD` |
 | `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, as in the Warehouse Section | The kit opens the connection unencrypted |
 
 ```toml

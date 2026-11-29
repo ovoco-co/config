@@ -280,7 +280,7 @@ The load reads `Added: 0`, `Changed: 0`, and `No longer on the server: 0`. The s
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set` | The token variable is unset in this terminal | Set the token. See Token on [Tokens](../Installation/Tokens.md) |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
 | `refused the credential (401)` | The token is wrong or expired, or it lacks the scope Identity (Read) | Make a token with the scope, or renew it. See [Token Renewal](Token-Renewal.md) |
 | `Settings file names no work_tracking.collection`, or `work_tracking.project` | The settings file lacks the line | Add the line. See [Settings File](../Reference/Settings-File.md) |
 | `No record store` | The terminal is in another folder than the workspace folder, or the store is yet to be made | Run `cm record create`, or go to the workspace folder |

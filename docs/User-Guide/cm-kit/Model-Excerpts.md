@@ -157,7 +157,7 @@ List the components and interfaces a change touched, and write their names to a 
 
 This section needs the following.
 
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable.
+- A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. Work Item Load on [Records](Records.md) shows how to set the variable.
 - The file to component map and the interfaces sheet, loaded. See File To Component Map. The database designer loads both before the first excerpt, which comes before the first release's check of the component lists. Until they are loaded, `cm excerpt check` reads `not produced` for each change.
 - The id of the change, which is a Feature or a Bug whose Parent field is blank.
 

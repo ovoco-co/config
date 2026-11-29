@@ -16,7 +16,7 @@ This section needs the following.
 
 ### Token
 
-Put the token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. `<token>` is the token's text, which the server shows once when you make the token. The kit reads the token from the variable each time a command runs.
+Put the token kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. `<token>` is the token's text, which the server shows once when you make the token. The kit reads the token from the variable each time a command runs.
 
 PowerShell:
 
@@ -175,8 +175,8 @@ Its check of the model gave one warning: the members of the package `Relations` 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | That variable is unset in this terminal | Set the variable. See Work Item Load. |
-| `<collection> refused the credential (401)` | The token is wrong, expired, or lacks the scope | Make a token with Work Items (Read) and set the variable again |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, or the same for the variable the `token_variable` line names | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../../Installation/Tokens.md). |
+| `<collection> refused the credential (401)` | The token is wrong, expired, or lacks the scope | Make a token with Work Items (Read) and store it again. See Stored Token on Tokens. |
 | `Could not reach <collection>` | The server is down, or the address in the settings file is wrong | Open the address in a browser, and correct the `collection` line |
 | `Settings file names no work_tracking.collection` | The settings file lacks the `work_tracking` section | Add the section |
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |

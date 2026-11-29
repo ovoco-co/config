@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from kitcore import credentials
 from kitcore.errors import Failure
 
 LOGIN_TIMEOUT = 15
@@ -46,8 +47,9 @@ def sign_in(place: Place, environ: Mapping[str, str]) -> dict[str, Any]:
     """Return the driver's sign-in arguments for the place's way of signing in.
 
     Outcomes: the Windows sign-in, named by the place's server and port, or the SQL login, each
-    with the certificate check where the place names a certificate; Refused where the password
-    variable is not set or the certificate file is absent.
+    with the certificate check where the place names a certificate. The SQL login's password is
+    the password variable's, or where the variable is not set, Credential Manager's cm-kit/ and
+    the variable's name. Refused where neither has it, or the certificate file is absent.
     """
     checked = encryption(place)
     if place.authentication == "windows":
@@ -55,9 +57,9 @@ def sign_in(place: Place, environ: Mapping[str, str]) -> dict[str, Any]:
 
         auth = pytds.login.SspiAuth(server_name=place.server, port=place.port)
         return {"auth": auth, **checked}
-    password = environ.get(place.password_variable, "")
+    password = credentials.secret(place.password_variable, environ)
     if not password:
-        raise Refused(f"{place.password_variable} is not set")
+        raise Refused(credentials.missing(place.password_variable))
     return {"user": place.user, "password": password, **checked}
 
 

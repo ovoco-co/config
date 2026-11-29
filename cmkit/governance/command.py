@@ -1,11 +1,12 @@
 """Run the governance commands."""
 
 import json
-import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from kitcore import credentials
 
 from cmkit import settings as settings_module
 from cmkit import table
@@ -361,9 +362,9 @@ def _run_of(settings: settings_module.Settings, start: str, through: str) -> lis
         repository = settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(settings.token_variable)
+    token = credentials.secret(settings.token_variable)
     if not token:
-        raise Failure(f"Environment variable {settings.token_variable} is not set")
+        raise Failure(credentials.missing(settings.token_variable))
     client = Client(collection, token)
     with store.connect(settings.folder) as db:
         named = [

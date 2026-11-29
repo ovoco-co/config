@@ -1,12 +1,13 @@
 """Compare the branch policies the server applies with those the settings file states."""
 
 import json
-import os
 import re
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
+
+from kitcore import credentials
 
 from cmkit import branching, gates, output, table
 from cmkit import settings as settings_module
@@ -726,9 +727,9 @@ def command(
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(settings.token_variable)
+    token = credentials.secret(settings.token_variable)
     if not token:
-        raise Failure(f"Environment variable {settings.token_variable} is not set")
+        raise Failure(credentials.missing(settings.token_variable))
     try:
         client = Client(collection, token)
         report = check(settings, client, _now(), client if write else None)

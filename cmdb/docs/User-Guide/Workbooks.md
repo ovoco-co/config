@@ -44,7 +44,6 @@ Hand a team a workbook of the records it keeps, and take the returned workbook i
 
 This section also needs these.
 
-- The settings file's `familiar` line under `model`, naming the folder of the model from before the move to the UAF model. A team that keeps its workbook from before the move needs the line. See Model Section on [Settings File](../Reference/Settings-File.md). The team then fills in that workbook as it always has.
 - Before the cutover, the data files. After it, a working set, `<working-set-folder>`, from Amendment on [Round Trip](Round-Trip.md). After the cutover the data files are out of date, and the write reads them where `--from` is left out, so give `--from` every time.
 
 #### Teams
@@ -95,7 +94,7 @@ Git Bash:
 cm cmdb workbooks read <workbook-file> --dry-run
 ```
 
-The command prints a line for each type it filled or added to, then each mark, then `Would write` and the data files. For a sheet of the model from before the move, such as Site System, the line names the sheet and the type its rows went into, such as `Site System sheet -> Fielded Capability: added 1, filled 2 blanks`, and a sheet whose rows are all recorded reads `Site System sheet: nothing new`. The error stream counts the marks, and the command exits 1 when there are any. Exit 1 here means marks to decide, not a fault.
+The command prints a line for each type it filled or added to, then each mark, then `Would write` and the data files. The error stream counts the marks, and the command exits 1 when there are any. Exit 1 here means marks to decide, not a fault.
 
 #### Workbook Read
 
@@ -116,8 +115,6 @@ After the cutover, add `--into <working-set-folder>`, then amend from the workin
 #### Marks
 
 A value the team changed with a higher grade than the recorded one replaces it, and the read prints `replaced`. A changed value with a lower grade is left out, and the read prints `kept` and `left out`. See Value Precedence under Workbook Files on [File Layouts](../Reference/File-Layouts.md). A mark is a value the team changed with the same grade, or ungraded on both sides, a value it cleared, or a note. The read leaves the record as it was. For each mark, change the record in its data file or the working set, or leave it, and tell the team.
-
-A blank cell on a sheet of the model from before the move leaves the recorded value. A row there that matches more than one record reads `the same as <name>; <name>`, and the read skips it. Ask the team which record it is, and give the row that record's Name.
 
 #### Result
 
@@ -375,9 +372,6 @@ For each rejected record, the read prints `Rejected:` and the record. The attest
 | `<workbook-file> exists; name a new file` | The file to write exists | Give another name |
 | `<team> keeps no type; run cm cmdb workbooks teams` | The team's name is misspelled | Type it as the teams step printed it |
 | `<workbook-file>, sheet <sheet>: no type has this sheet` | The team added a sheet | Delete the sheet, or move its contents to the type's sheet |
-| `<workbook-file>, sheet <sheet>: no type has this sheet; an earlier model's sheet needs model.familiar` | The sheet is of the model from before the move, and the settings file lacks the `familiar` line | Add the `familiar` line under `model`, naming that model's folder |
-| `<model-folder> has no move-map.json; name the folder of the new model` | The model folder was moved before the move wrote its map into it | Copy `move-map.json` from `<kit-folder>\schema\uaf` into the model folder |
-| `<sheet> sheet: <type> <name>: <attribute> has no place in <type>` among the faults | A column of the sheet from before the move is outside the UAF model | Leave the column blank in that row, or ask the CM Lead to add the column to the map |
 | `<workbook-file>, sheet <sheet>: columns the type lacks: <name>` | The team added a column | Delete the column the message names |
 | `<count> faults. No file written`, after each fault by sheet, row, and column | A row the read would write breaks a rule | Fix each cell the lines name in the workbook, with the team where it is the team's, save, and run the dry run again |
 | `No type <name>; the closest are <names>` | A type in `--types` is misspelled | Type it as the closest name shows, in quotation marks where it has spaces |

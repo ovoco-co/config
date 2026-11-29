@@ -1,8 +1,9 @@
 """Run the settings verbs: each takes the parsed arguments and returns the exit code and text."""
 
 import argparse
-import os
 from datetime import UTC, datetime
+
+from kitcore import credentials
 
 from cmkit import api, output, settings, settings_check, settings_show
 from cmkit import pin as pin_module
@@ -20,9 +21,9 @@ def check(args: argparse.Namespace) -> tuple[int, str]:
     if server is None:
         raise Failure(f"{workspace_module.settings_file(folder)} is not the app's settings file")
     collection, variable = server
-    token = os.environ.get(variable)
+    token = credentials.secret(variable)
     if not token:
-        raise Failure(f"Environment variable {variable} is not set")
+        raise Failure(credentials.missing(variable))
     try:
         branch = str(app.get("settings", {}).get("branch", "main"))
         facts = settings_check.read_facts(

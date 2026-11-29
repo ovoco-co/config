@@ -171,21 +171,21 @@ This section needs the following.
 
 ### Password
 
-Set the password, where the section's `authentication` is `sql`. Skip this step for `windows`. The kit reads the password from the variable `CM_DESIGN_PASSWORD`. A `password_variable` line in the section names another variable for the kit to read, so put that name in place of `CM_DESIGN_PASSWORD` in the command. `<sql-password>` is the password of the login the section's `user` names.
+Keep the password in Credential Manager, where the section's `authentication` is `sql`. Skip this step for `windows`. The kit reads it as `cm-kit/CM_DESIGN_PASSWORD`. A `password_variable` line in the section names another, so put that name in place of `CM_DESIGN_PASSWORD` in the command. The command asks for the password of the login the section's `user` names.
 
 PowerShell:
 
 ```powershell
-$env:CM_DESIGN_PASSWORD = "<sql-password>"
+cmdkey /generic:cm-kit/CM_DESIGN_PASSWORD /user:CM_DESIGN_PASSWORD /pass
 ```
 
 Git Bash:
 
 ```bash
-export CM_DESIGN_PASSWORD='<sql-password>'
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/CM_DESIGN_PASSWORD /user:CM_DESIGN_PASSWORD /pass
 ```
 
-The next prompt appears when the command ends. The variable lasts as long as the terminal window.
+The command shows `CMDKEY: Credential added successfully.`
 
 ### Dry Run
 
@@ -286,7 +286,7 @@ This section needs the following.
 - The release's tag and the tag of the release before in the store, with the code load run. Release Audit on [Releases](Releases.md) shows both loads, which need a token.
 - A reading of the delivered database at each of the two releases. See Design Comparison. Each reading is taken after the DBA group applies that release's scripts to the delivered database at the tag and tells you, and before the group applies the next release's scripts. See Release Scripts. First Audited Release says which release the audits begin at.
 - A `folders` line in the database's `designs` section. It lists the folders of the repository that the database's scripts are in. You name the folders with the DBA group, and the project administrator covers the same folders with the required reviewers policy's path filter. See the Database folders row on [Exchanges](../../Reference/Exchanges.md), and Designs Section on [Settings File](../../Reference/Settings-File.md) for the line.
-- A clone of the repository on this computer, named by the `clone` line of the repository's table. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). The audit reads each commit's scripts from the clone. The audit fetches a commit the clone lacks from the server, with a personal access token with the scope Code (Read), in the `CM_TOKEN` environment variable or the variable the settings file's `token_variable` line names. Set the variable when the clone may be behind the server, or is a shallow clone. Work Item Load on [Records](Records.md) shows how to set it. The audit reads the clone and the store alone, so it skips the SQL password.
+- A clone of the repository on this computer, named by the `clone` line of the repository's table. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). The audit reads each commit's scripts from the clone. The audit fetches a commit the clone lacks from the server, with a personal access token with the scope Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. Set the variable when the clone may be behind the server, or is a shallow clone. Work Item Load on [Records](Records.md) shows how to set it. The audit reads the clone and the store alone, so it skips the SQL password.
 
 Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds. See Release Before under Release Kinds on [Concepts](Concepts.md). To compare with another release, add `--since <base-tag>`, where `<base-tag>` is that release's tag.
 
@@ -347,7 +347,7 @@ Each change not requested and each request not shown is a finding of the release
 | `Settings file names no designs.<database>` | The settings file lacks a section of that name | Add the section, or give the name the section has |
 | `Settings file names no designs.<database>.server`, or `designed`, `delivered`, or `user` | The section lacks a line it needs | Add the line |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Run the tag load |
-| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | The SQL login's password is unset in this terminal | Set the password. See Password under Design Comparison. |
+| `Cannot reach <design-database> on <design-server>:<sql-port>: CM_DESIGN_PASSWORD is not set, and Credential Manager has no cm-kit/CM_DESIGN_PASSWORD`, or the same with `<delivered-database>`, or with the variable the section's `password_variable` line names | Credential Manager has no password for the SQL login | Store the password. See Password under Design Comparison. |
 | `Cannot reach <design-database> on <design-server>:<sql-port>: no answer within 15 seconds` | The server is down or blocked, or listens on another port | Check the server's name and its port in the section |
 | `Cannot reach <design-database> on <design-server>:<sql-port>:`, then the server's reason, such as `Login failed` | The database is absent, or the login cannot open it | Check the database's name in the section, and have the DBA group give the login access |
 | `The design of <design-database> on <design-server> has no table` | SQL Server shows a login only the objects it has a permission on, and this login lacks a permission on the database's objects. Or the database's tables are still to be made | Have the DBA group give the login `VIEW DEFINITION` on the database, then read it again. See Design Databases on [CM Tables](../../Configuration/CM-Tables.md). |

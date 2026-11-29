@@ -1,8 +1,8 @@
 # Tokens
 
-Give the kits the credentials they sign in with. cm-kit signs in to Azure DevOps Server with a personal access token, a password the server makes for your account with the scopes you choose and a day it ends. The CMDB module signs in to the CM database with Windows sign-in on Alpha, and on Bravo with a SQL login where the lab's SQL Server takes one. With either sign-in, a `certificate` line in a settings file has the kit encrypt the connection and check the SQL Server's certificate. See Server Certificate on [CM Tables](../Configuration/CM-Tables.md). The configuration management lead does this after [Accounts](Accounts.md), in each domain, on that domain's server. After this page, a terminal has the token and the password the kits read, and a check proves the server takes the token. A token acts within the permissions of the account that made it, and [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the server.
+Give the kits the credentials they sign in with. cm-kit signs in to Azure DevOps Server with a personal access token, a password the server makes for your account with the scopes you choose and a day it ends. The CMDB module signs in to the CM database with Windows sign-in on Alpha, and on Bravo with a SQL login where the lab's SQL Server takes one. With either sign-in, a `certificate` line in a settings file has the kit encrypt the connection and check the SQL Server's certificate. See Server Certificate on [CM Tables](../Configuration/CM-Tables.md). The configuration management lead does this after [Accounts](Accounts.md), in each domain, on that domain's server. After this page, Windows Credential Manager keeps the token and the password the kits read, for your account alone, and a check proves the server takes the token. A token acts within the permissions of the account that made it, and [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the server.
 
-Make a token for one kind of work, with only the scopes that work needs, and set it in the terminal before that work. Server Project needs the widest token, and the loads and the reports the narrowest.
+Make a token for one kind of work, with only the scopes that work needs. Server Project needs the widest token, and the loads and the reports the narrowest. Keep the narrow token in Credential Manager, and give a wider one to the one terminal that does its work.
 
 ## Scopes
 
@@ -24,7 +24,7 @@ The server's page labels the second level of a scope with an ampersand, as `Read
 | Record a release's bill of materials from the build | `cm release sbom` | Build (Read) |
 | Audit a release's database design, where the clone lacks a commit | `cm release design-audit` | Code (Read) |
 
-A dry run of one of these commands reads the server, so it needs the token too. In the app's workspace, each command reads each repository's `cm-repository.toml` from the server, so each needs a token with Code (Read). The token of each row above has that scope, or add it. In a workspace with a single settings file, a command that reads only the store or a file runs whether the variable is set or not. Where the token lacks a scope a command needs, the server refuses it with `refused the credential (401)`, as it refuses a wrong or expired token. The answer `(403)` means your account lacks the permission, whatever the token's scopes.
+A dry run of one of these commands reads the server, so it needs the token too. In the app's workspace, each command reads each repository's `cm-repository.toml` from the server, so each needs a token with Code (Read). The token of each row above has that scope, or add it. In a workspace with a single settings file, a command that reads only the store or a file runs without the token. Where the token lacks a scope a command needs, the server refuses it with `refused the credential (401)`, as it refuses a wrong or expired token. The answer `(403)` means your account lacks the permission, whatever the token's scopes.
 
 ## Token
 
@@ -48,11 +48,27 @@ Under Scopes, leave Custom defined selected. The form shows the scopes used most
 
 Select Create. The button is gray until the token has a name and a scope.
 
-The server opens a dialog with the title `Success!` and the token's name. It shows the token's text once, in a box with a copy button beside it, and warns that it will not show the text again. Copy it, and keep it where only you can read it. Select Close after you have set the variable. The list then shows the token with its scopes under its name.
+The server opens a dialog with the title `Success!` and the token's name. It shows the token's text once, in a box with a copy button beside it, and warns that it will not show the text again. Copy it, and keep it where only you can read it. Select Close once the token is stored. The list then shows the token with its scopes under its name.
 
-### Token Variable
+### Stored Token
 
-Put the token in the variable cm-kit reads, `CM_TOKEN` unless the settings file's `token_variable` line names another. `<token>` is the token's text. The kit reads the token from the variable, and keeps it there alone.
+Keep the token in Credential Manager, under `cm-kit/` and the variable's name, `CM_TOKEN` unless the settings file's `token_variable` line names another. The kits read it from there in each terminal you open. The command asks for the token: paste it and press Enter. The text stays off the screen and out of the command history.
+
+PowerShell:
+
+```powershell
+cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
+```
+
+Git Bash:
+
+```bash
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
+```
+
+The command shows `CMDKEY: Credential added successfully.` A second run replaces the token.
+
+A variable of that name, set in a terminal, comes before the stored token, for that terminal alone. Give a token with write or manage scopes, such as the one for Server Project, to its terminal that way, and revoke it when its work is done. `<token>` is the token's text.
 
 PowerShell:
 
@@ -66,27 +82,25 @@ Git Bash:
 export <token-variable>=<token>
 ```
 
-The next prompt appears when the command ends. The variable lasts until you close the terminal.
-
 ## Token Check
 
-### Variable
+### Stored
 
-Check that the terminal has the variable. The check prints one word, and keeps the token's text off the screen.
+Check that Credential Manager has the token. The check names the credential and keeps the token's text off the screen.
 
 PowerShell:
 
 ```powershell
-Test-Path Env:<token-variable>
+cmdkey /list:cm-kit/<token-variable>
 ```
 
 Git Bash:
 
 ```bash
-[ -n "$<token-variable>" ] && echo set
+MSYS_NO_PATHCONV=1 cmdkey /list:cm-kit/<token-variable>
 ```
 
-PowerShell shows `True`, and Bash shows `set`.
+The list shows `Target: LegacyGeneric:target=cm-kit/<token-variable>`. Where it shows `* NONE *`, store the token. See Stored Token.
 
 ### Server
 
@@ -112,59 +126,37 @@ The kit shows a table with the headings `Field`, `Reference name`, and `Allowed 
 
 Do this on Bravo.
 
-The CMDB module signs in to Bravo's SQL Server with a SQL login. Put the login's password in the variable the CMDB module reads, `CMDB_PASSWORD` unless its settings file's `password_variable` line names another. The commands that reach the database read it from the terminal. Type the password and press Enter. PowerShell shows `Password:` and an asterisk for each character you type. Git Bash leaves the line blank while you type. On Alpha, the CMDB module signs in with your Windows account, so Alpha skips this section.
+The CMDB module signs in to Bravo's SQL Server with a SQL login. Keep the login's password in Credential Manager, under `cm-kit/` and the variable the CMDB module reads, `CMDB_PASSWORD` unless its settings file's `password_variable` line names another. The command asks for the password: type it and press Enter. On Alpha, the CMDB module signs in with your Windows account, so Alpha skips this section.
 
 PowerShell:
 
 ```powershell
-$secure = Read-Host -AsSecureString "Password"
-$env:CMDB_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
+cmdkey /generic:cm-kit/CMDB_PASSWORD /user:CMDB_PASSWORD /pass
 ```
 
 Git Bash:
 
 ```bash
-read -rs CMDB_PASSWORD && export CMDB_PASSWORD
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/CMDB_PASSWORD /user:CMDB_PASSWORD /pass
 ```
 
-After you press Enter, the next prompt appears. In PowerShell the first line reads the password and shows an asterisk for each character, and the second puts its text in the variable. A mistyped password shows when a command signs in. `cm cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Set the variable again.
+The command shows `CMDKEY: Credential added successfully.` A mistyped password shows when a command signs in. `cm cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Store the password again.
 
-A settings file with a `rebuild_user` line has a backup and a rebuild sign in as that login. Set its password too, in `CMDB_REBUILD_PASSWORD` unless a `rebuild_password_variable` line names another.
+A settings file with a `rebuild_user` line has a backup and a rebuild sign in as that login. Keep its password too, under `cm-kit/CMDB_REBUILD_PASSWORD` unless a `rebuild_password_variable` line names another.
 
 PowerShell:
 
 ```powershell
-$secure = Read-Host -AsSecureString "Password"
-$env:CMDB_REBUILD_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
+cmdkey /generic:cm-kit/CMDB_REBUILD_PASSWORD /user:CMDB_REBUILD_PASSWORD /pass
 ```
 
 Git Bash:
 
 ```bash
-read -rs CMDB_REBUILD_PASSWORD && export CMDB_REBUILD_PASSWORD
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/CMDB_REBUILD_PASSWORD /user:CMDB_REBUILD_PASSWORD /pass
 ```
 
-After you press Enter, the next prompt appears.
-
-## Token For Your Account
-
-A variable set in a terminal ends with the terminal. A token for the loads and the reports, with read scopes alone, can be set for your account, so each terminal you open has it. In the app's workspace, give it Code (Read) at least, so the reports can read the settings. Keep a token with write or manage scopes, such as the one for Server Project, in the terminal alone, and revoke it when its work is done.
-
-On Windows, open the Start menu, type `environment`, and select Edit environment variables for your account. `rundll32 sysdm.cpl,EditEnvironmentVariables` in the Run box opens the same dialog. The title of the dialog is Environment Variables, and its upper list is User variables for your account. Select the New button under that list, not the one under System variables. The New User Variable dialog has Variable name and Variable value. Type the variable's name, paste the token as the value, and select OK in both dialogs. A window you open afterward has the variable. A window that was open does not, and neither does a program it starts.
-
-PowerShell:
-
-```powershell
-Test-Path Env:<token-variable>
-```
-
-Git Bash:
-
-```bash
-[ -n "$<token-variable>" ] && echo set
-```
-
-In a window opened after you set the variable, PowerShell shows `True`, and Bash shows `set`.
+A build passes each password as a secret variable of the same name, and the kits read the variable there. See [Pipelines](../../docs/Configuration/Pipelines.md).
 
 ## Examples
 
@@ -186,9 +178,8 @@ Dry run: nothing written
 ...
 ```
 
-With the variable removed from the window, `Test-Path Env:CM_TOKEN` showed `False`, and `cm record fields Feature` showed `Environment variable CM_TOKEN is not set` and exited 2.
 
-The system's CMDB workspace signs in with the SQL login `cmdbkit`. With a wrong value in `CMDB_PASSWORD`, and then with the variable unset, `cm cmdb tables check` exited 2.
+The system's CMDB workspace signs in with the SQL login `cmdbkit`. With a wrong password, and then with none, `cm cmdb tables check` exited 2.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
@@ -214,25 +205,23 @@ No longer on the server: 0
 
 The calendar of Custom defined starts at today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it showed `http://<server>/DefaultCollection refused the credential (401)` and exited 2.
 
-The prompts of CMDB Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash left the line blank while the password was typed. With the right passwords, `cm cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
+With the right passwords, `cm cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
 
-For Token For Your Account, a token with Work Items (Read) and Code (Read) was set as `CM_TOKEN` in the Environment Variables dialog, under User variables. The New User Variable dialog had the boxes Variable name and Variable value. The window that was open before showed `False`. A window opened afterward from the desktop showed `True` in PowerShell and `set` in Git Bash, and `cm record fields Feature` showed the fields. The variable was then deleted and each token made for the run revoked.
 
 ## Check
 
-The token check shows the Feature type's fields, and each variable check shows `True` or `set`. On Bravo, `cm cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and shows the database's name and whether its tables are ready.
+The token check shows the Feature type's fields, and the stored check names `cm-kit/<token-variable>`. On Bravo, `cm cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and shows the database's name and whether its tables are ready.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set` | The variable is unset in this terminal, or the terminal was open before you set the variable for your account | Set the variable, or open another terminal |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token. |
 | `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs | Check that you pasted the whole token. Look at its expiration and its scopes on the Personal access tokens page, and make a token where one of them is short. See Scopes. |
 | `<collection> refused the credential (403)` | Your account lacks the permission for what the command does, such as a write to a project where you are not a project administrator | Ask the project administrator for the permission |
 | `refused the credential (401)` from a command that worked before | The token expired | Renew it. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | New Token is absent from the page, or the page does not open | Your account cannot make tokens on this server | Ask the server's administrator |
 | `Failed to add session token`, after you select Create | The browser is signed in to the server with a token. The server makes a token for a browser signed in with an account alone | Sign in to the server with your Windows account, and make the token again |
 | The token's text is gone and you did not copy it | The server shows the text once | Revoke that token and make another |
-| `Login failed for user`, then the login's name, from `cm cmdb` | The password in the variable is not the login's, or was mistyped at the prompt | Set the password again. See CMDB Password. |
-| A window opened afterward lacks the variable you set for your account | The window was started by a program that was open before you set it, such as a terminal or an editor | Close that program, and open the window from the Start menu |
-| `CMDB_PASSWORD is not set`, from `cm cmdb` | The CMDB module's password was not set in this terminal | Set the password. See CMDB Password. |
+| `Login failed for user`, then the login's name, from `cm cmdb` | The stored password is not the login's, or was mistyped at the prompt | Store the password again. See CMDB Password. |
+| `CMDB_PASSWORD is not set, and Credential Manager has no cm-kit/CMDB_PASSWORD`, from `cm cmdb` | Credential Manager has no CMDB password for your account | Store the password. See CMDB Password. |

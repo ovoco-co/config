@@ -8,7 +8,7 @@ A kit command that fails to connect exits 2. `<collection>` is the address of th
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set` | `CM_TOKEN` is unset in this terminal | Set the variable. See [Tokens](../Installation/Tokens.md). |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
 | `<collection> refused the credential (401)` | The token is wrong, expired, or lacks a scope the command needs. The server answers the three the same way | Do the check under Token Check. Then look at the token's expiration and scopes on the server, and make a token where one is short |
 | `<collection> refused the credential (403)` | The token's account lacks the permission for what the command does, such as a write to a project where the account is not a project administrator. A token that lacks a scope gets `(401)` instead | Ask the project administrator for the permission |
 | `Could not reach <collection>`, then `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed` | The server's certificate comes from an authority this computer does not trust | Do the fix under Trusted Certificate |
@@ -323,7 +323,7 @@ On the development computer, the messages were produced with `cm record fields F
 
 | Terminal | Message | Exit code |
 | --- | --- | --- |
-| `CM_TOKEN` unset | `Environment variable CM_TOKEN is not set` | 2 |
+| `CM_TOKEN` unset | `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | 2 |
 | `CM_TOKEN` set to a made-up value | `http://<server>/DefaultCollection refused the credential (401)` | 2 |
 | `HTTP_PROXY` naming `http://127.0.0.1:9`, a port that refuses each connection | `Could not reach http://<server>/DefaultCollection: [WinError 10061] No connection could be made because the target machine actively refused it` | 2 |
 | The same, with `NO_PROXY` naming `<server>` | The fields of the Feature type, in PowerShell and in Git Bash | 0 |

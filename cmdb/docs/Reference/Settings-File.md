@@ -24,7 +24,7 @@ The section name is `database`. `server` and `name` are required.
 | `name` | The CM database | Required |
 | `authentication` | `sql` for a SQL login, or `windows` for the Windows account you are signed in as | `sql` |
 | `user` | The login, for `sql` | Required for `sql` |
-| `password_variable` | The variable you set to the password | `CMDB_PASSWORD` |
+| `password_variable` | The name of the secret: Credential Manager keeps it as `cm-kit/` and this name, and a build passes it as a variable of this name | `CMDB_PASSWORD` |
 | `rebuildable` | `true` where `cm cmdb rebuild` may drop and build the `cm` tables | `false` |
 | `backup_folder` | The server's folder for backup files | The server's default backup folder |
 | `rebuild_user` | The login `cm cmdb backup` and `cm cmdb rebuild` sign in as, for `sql`. Verifying a backup needs the right to create a database, so this login has the `dbcreator` role and is `db_owner` of the CM database, and the everyday login has neither | The `user` line |
@@ -73,7 +73,6 @@ The section name is `model`. `folder` is required.
 | --- | --- | --- |
 | `folder` | The model folder, with `schema-structure.json` and `schema-attributes.json` | Required |
 | `data` | The data files' folder | `data` under the model folder |
-| `familiar` | The pre-UAF model folder, whose sheets the teams fill in, under the workspace or as a whole path. `cm cmdb workbooks read` reads a sheet of the pre-UAF model through the map the move wrote into the model folder. A team keeps the workbook it had before the move to the UAF model | The workbooks read the `folder` line's model |
 
 ## Library Section
 

@@ -99,21 +99,21 @@ The kit shows both load reports, then the branch list, and the exit code is 0 wh
 
 ### Token For The Schedule's Account
 
-The task runs as `<service-account>`, so that account's own variables need the token. Open a PowerShell window as that account, and set the variable for it, where it lasts across sessions. Keep the token out of the script file. `runas` asks for the account's password.
+The task runs as `<service-account>`, so that account's own Credential Manager needs the token. Open a PowerShell window as that account and store the token there, under `cm-kit/` and the token variable's name. Keep the token out of the script file. `runas` asks for the account's password, then `cmdkey` asks for the token.
 
 PowerShell:
 
 ```powershell
-runas /user:<service-account> "powershell.exe -NoExit -Command [Environment]::SetEnvironmentVariable('<token-variable>', '<token>', 'User')"
+runas /user:<service-account> "powershell.exe -NoExit -Command cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass"
 ```
 
 Git Bash:
 
 ```bash
-runas //user:<service-account> "powershell.exe -NoExit -Command [Environment]::SetEnvironmentVariable('<token-variable>', '<token>', 'User')"
+MSYS_NO_PATHCONV=1 runas /user:<service-account> "powershell.exe -NoExit -Command cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass"
 ```
 
-A PowerShell window opens as the account, sets the variable, and stays open. Close it.
+A PowerShell window opens as the account, shows `CMDKEY: Credential added successfully.`, and stays open. Close it. The task keeps the account's password, so its runs read the account's Credential Manager.
 
 ### Service Account Rights
 
@@ -276,7 +276,7 @@ To run another check on the schedule, add its command to the script after the lo
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Environment variable CM_TOKEN is not set`, in the load report | The token variable is missing from the service account's variables | Give it the token. See Schedule. |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, in the load report | The service account's Credential Manager has no token | Store it for the account. See Schedule. |
 | `refused the credential (401)` | The token expired | Renew it, for the service account too. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | `record.db is in use by another run` | A person ran a command while the script was writing | Let the next scheduled run go ahead |
 | `record.db is format 1; cm-kit`, then the version, `writes format 2`, in the load report | A higher cm-kit version was installed, and the store waits for its upgrade | Run `cm workspace upgrade` in the workspace. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md) |

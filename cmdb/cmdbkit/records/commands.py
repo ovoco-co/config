@@ -8,7 +8,7 @@ from typing import Any
 
 from cmdbkit import attest, database, model, settings
 from cmdbkit.names import name_of
-from cmdbkit.records import add, approvals, changes, check, files, held, load, move, rows
+from cmdbkit.records import add, approvals, changes, check, files, held, load, rows
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import export, guard
 from cmdbkit.tables import compare, listing, plan
@@ -255,40 +255,6 @@ def check_records(
     )
     show(as_json, result, lines)
     return FOUND if findings else OK
-
-
-def move_records(
-    found: settings.Settings, model_folder: Path, out: Path, dry_run: bool, as_json: bool
-) -> int:
-    """Move the workspace's records onto a new model by its map, and print the report."""
-    the_map = move.read_map(model_folder)
-    if out.exists() and not dry_run:
-        raise settings.Refused(f"{out} already exists; name a new folder for the moved model")
-    old = model.load(found.model_folder)
-    new = model.load(model_folder)
-    faults = move.map_faults(the_map, old, new)
-    if faults:
-        raise settings.Refused("The map names what the models lack: " + "; ".join(faults))
-    seeded = move.seeded_of(new, move.lists_of(new, model_folder / "data"))
-    found_records = files.read(old, found.data_folder)
-    moved = move.move_all(old, found_records.records, new, seeded, the_map, found.name)
-    lines = [
-        line
-        for section, held_lines in moved.report.items()
-        for line in (f"{section}:", *(f"  {h}" for h in held_lines))
-    ]
-    placed = "Not placed" not in moved.report
-    if not placed:
-        lines.append(
-            f"Moved nothing: {len(moved.report['Not placed'])} records or values have no place"
-        )
-    elif dry_run:
-        lines.append(f"Would move {moved.count} records")
-    else:
-        move.write_folder(moved, model_folder, out)
-        lines.append(f"Moved {moved.count} records into {out}")
-    show(as_json, {"report": moved.report, "records": moved.count, "out": str(out)}, lines)
-    return OK if placed else FOUND
 
 
 def load_records(

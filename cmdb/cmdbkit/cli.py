@@ -71,10 +71,6 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
             return records.show_approvals(
                 found, source, arguments.expiring, arguments.missing, arguments.today, as_json
             )
-        if verb == "move":
-            return records.move_records(
-                found, Path(arguments.model), Path(arguments.out), arguments.dry_run, as_json
-            )
         if verb == "add":
             return records.add_records(
                 found, Path(arguments.source), arguments.dry_run, environ, as_json

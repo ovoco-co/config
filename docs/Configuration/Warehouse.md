@@ -79,21 +79,21 @@ Where the file has a `warehouse` section already, the kit leaves the file as it 
 
 Do this on Bravo.
 
-Where the `warehouse` section names a SQL login, set its password in the terminal. On Alpha, with Windows sign-in, skip this step.
+Where the `warehouse` section names a SQL login, keep its password in Credential Manager, under `cm-kit/CM_WAREHOUSE_PASSWORD`, or `cm-kit/` and the name the settings file's `password_variable` line gives. The command asks for the password. On Alpha, with Windows sign-in, skip this step.
 
 PowerShell:
 
 ```powershell
-$env:CM_WAREHOUSE_PASSWORD = "<sql-password>"
+cmdkey /generic:cm-kit/CM_WAREHOUSE_PASSWORD /user:CM_WAREHOUSE_PASSWORD /pass
 ```
 
 Git Bash:
 
 ```bash
-export CM_WAREHOUSE_PASSWORD='<sql-password>'
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/CM_WAREHOUSE_PASSWORD /user:CM_WAREHOUSE_PASSWORD /pass
 ```
 
-The next prompt appears when the command ends. The variable lasts as long as the terminal window. Where the settings file has a `password_variable` line, set the variable that line names in place of `CM_WAREHOUSE_PASSWORD`.
+The command shows `CMDKEY: Credential added successfully.` The kits read the password in each terminal you open. A build passes it as a secret variable of the same name instead.
 
 The `warehouse` section states the SQL Server and the CM database, so fill the manual again. See cm-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). The `manual` lines for `sql-server` and `cm-database` can stay, and give the same values.
 
@@ -219,10 +219,6 @@ Where the database differs, the kit shows `<warehouse-database>:` and a line for
 
 Run the build under Tables Built to put each right. It drops the replaced indexes first, then adds the columns, indexes, and checks, and sets the descriptions. The tables keep each row they had.
 
-#### Dimensions Before UAF
-
-A warehouse built before the CMDB module moved to the UAF model lacks dimensions the plan adds, such as `dim_system` and `dim_information`, and columns the plan adds to `dim_site`, `dim_site_system`, and `dim_product_version`. It also has each dimension of the model before UAF, such as `dim_product`, which the check lists as a table the plan does not state. Run the build under Tables Built, then load the dimensions. See Warehouse on [Reports](../User-Guide/cm-kit/Reports.md). Those dimensions stay, and the loads leave them as they are. [Warehouse Tables](../Reference/Warehouse-Tables.md) names the dimension that takes each one's place.
-
 ## CM Table Changes
 
 Build the warehouse tables again, from Plan under Warehouse Tables, after the CMDB module adds or changes a CM table a dimension reads. See CM Tables on [Upgrades](../Maintenance/Upgrades.md).
@@ -301,4 +297,4 @@ The tables the login built belong to `dbo`, the schema's owner. The login and it
 | A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table a dimension reads | Build the CM tables, then plan again |
 | `wh.<table>.<column> is` a type, `and the plan states` another | A column has another type than the plan | Change the column, then check again |
 | `the settings file is as it was`, after a message about a line | A value given to `cm warehouse settings` is refused, such as a SQL login given with `--user` left out | Run the command again with the value the message asks for |
-| `wh.<table> is not a table the plan states` | The schema `wh` has a table the kit does not write, such as a dimension from before the CMDB module's UAF model | For a dimension from before the UAF model, point each dashboard that reads it at the dimension that takes its place, then drop it. For another table, move it to another schema, or name another schema in the settings file's `schema` line |
+| `wh.<table> is not a table the plan states` | The schema `wh` has a table the kit does not write | Move it to another schema, or name another schema in the settings file's `schema` line |

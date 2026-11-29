@@ -261,7 +261,7 @@ This section needs the following.
 - The media build, with the bill of materials steps. See [Pipelines](../../Configuration/Pipelines.md).
 - A media build of the release's tag that passed, with the artifacts `media`, `sbom`, and `cm-evidence`. See First Release on [Pipelines](../../Configuration/Pipelines.md).
 - A terminal set up for the kits, with the tags loaded. See [Workspaces](../../Installation/Workspaces.md).
-- A personal access token with the scope Build (Read), in the variable the settings file's `token_variable` line names, `CM_TOKEN` by default. The kit reads the build's files with it. See [Tokens](../../Installation/Tokens.md).
+- A personal access token with the scope Build (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. The kit reads the build's files with it. See [Tokens](../../Installation/Tokens.md).
 
 ### Record
 
@@ -837,7 +837,7 @@ PROTO-SVD-0007  A         C:\cm\dml\proto\docs\configuration\current\PROTO-SVD-0
 | `The file is a CycloneDX file; the kit reads SPDX 2.2 or 2.3 in JSON`, or another form after `The file is` | The file is not the bill of materials the task writes | Give the `manifest.spdx.json` file the task wrote |
 | `No build of <tag> in <project>` | The settings file's project lacks a build of the tag | Check that the media build's `trigger` has the tag's form, and that the tag is on the server |
 | `No completed build of <tag> kept _manifest/spdx_2.2/manifest.spdx.json`, then the builds read | The release check stopped the build before the task, or the build lacks the step that publishes the task's folder | Settle the release and queue the media build again on the tag, or add the publish step. See First Release and Media Build on [Pipelines](../../Configuration/Pipelines.md). |
-| `Environment variable CM_TOKEN is not set`, or the variable the settings file names | The token's variable is unset in this terminal | Set the token. See [Tokens](../../Installation/Tokens.md). |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, or the variable the settings file names | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../../Installation/Tokens.md). |
 | `No bill of materials is recorded for <tag>; run cm release sbom <tag>` | The comparison reads a recorded bill of materials | Record it first |
 | `No release values are loaded for <tag>; run cm release values` | The check reads the release values sheet | Load the sheet the CMDB module's exchange wrote |
 | `No media is recorded for <tag>; run cm release media` | The media comparison reads the media record | Record the media first |

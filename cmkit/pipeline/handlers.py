@@ -2,9 +2,10 @@
 
 import argparse
 import json
-import os
 from dataclasses import asdict
 from datetime import UTC, datetime
+
+from kitcore import credentials
 
 from cmkit import api, branching, output, settings, table
 from cmkit import workspace as workspace_module
@@ -80,7 +81,7 @@ def decisions(args: argparse.Namespace) -> tuple[int, str]:
             " workspace needs the app's settings file"
         )
     collection, variable = server
-    client = SettingsClient(collection, os.environ.get(variable, ""))
+    client = SettingsClient(collection, credentials.secret(variable) or "")
     return 0, settle.take(found, found.folder, client.file_text)
 
 

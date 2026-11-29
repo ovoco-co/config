@@ -8,6 +8,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import credentials
+
 from cmkit import output, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
@@ -153,9 +155,9 @@ def command(
             settings.require_repository()
         except settings_module.SettingMissing as error:
             raise Failure(str(error)) from error
-        token = os.environ.get(settings.token_variable)
+        token = credentials.secret(settings.token_variable)
         if not token:
-            raise Failure(f"Environment variable {settings.token_variable} is not set")
+            raise Failure(credentials.missing(settings.token_variable))
         reader = Client(collection, token)
     try:
         result = run(settings, reader, settings.folder, tag, load)

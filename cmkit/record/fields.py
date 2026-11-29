@@ -1,7 +1,8 @@
 """The fields of a work item type on the server, with their reference names."""
 
-import os
 from typing import Any
+
+from kitcore import credentials
 
 from cmkit import settings as settings_module
 from cmkit import table
@@ -30,9 +31,9 @@ def command(settings: settings_module.Settings, kind: str, as_json: bool) -> tup
         collection, project = settings.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(settings.token_variable)
+    token = credentials.secret(settings.token_variable)
     if not token:
-        raise Failure(f"Environment variable {settings.token_variable} is not set")
+        raise Failure(credentials.missing(settings.token_variable))
     try:
         found = Client(collection, token).type_fields(project, kind)
     except (CredentialRefused, Unreachable, NoWorkItemType, ServerError) as error:

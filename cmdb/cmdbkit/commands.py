@@ -12,7 +12,7 @@ from cmdbkit import __version__
 
 NAME = "cmdb"
 HELP = "the CM database and its records"
-CM_KIT = "==0.20.0"
+CM_KIT = "==0.21.0"
 HANDLER = "cmdbkit.cli:dispatch_module"
 # cm's lock file, so cm cmdb and the cmdb command take one lock on a workspace.
 LOCK_FILE = "cm.lock"
@@ -77,10 +77,6 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     )
     verb.add_argument("--today", help="the day to count from, written 2026-11-15")
     verb.add_argument("--from", dest="source", help="a working set's folder; default the data")
-    verb = verbs.add_parser("move", help="move the records onto a new model, by its map")
-    verb.add_argument("model", help="the new model's folder, with its move-map.json")
-    verb.add_argument("--out", required=True, help="a new folder for the moved model and records")
-    verb.add_argument("--dry-run", action="store_true", help="print the report, write nothing")
     verb = verbs.add_parser("load", help="make the tables match the records")
     verb.add_argument("--dry-run", action="store_true", help="print the changes, make none")
     verb = verbs.add_parser("add", help="enter decision files by adding records only")

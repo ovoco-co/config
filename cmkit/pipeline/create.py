@@ -1,9 +1,10 @@
 """Make the pull request pipeline on its file and grant it the file's agent pool."""
 
 import json
-import os
 from dataclasses import asdict, dataclass
 from typing import Any
+
+from kitcore import credentials
 
 from cmkit import settings as settings_module
 from cmkit import table
@@ -201,9 +202,9 @@ def command(
         found.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(found.token_variable)
+    token = credentials.secret(found.token_variable)
     if not token:
-        raise Failure(f"Environment variable {found.token_variable} is not set")
+        raise Failure(credentials.missing(found.token_variable))
     try:
         rows = _setup(found, Client(collection, token), branch, write, "/" + file.lstrip("/"), name)
     except (CredentialRefused, Unreachable, ServerError) as error:

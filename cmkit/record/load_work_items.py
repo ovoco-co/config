@@ -1,10 +1,11 @@
 """The work item loader: reads a project from the server and writes the store."""
 
 import json
-import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
+
+from kitcore import credentials
 
 from cmkit import output
 from cmkit import settings as settings_module
@@ -401,9 +402,9 @@ def command(
         collection, _ = settings.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(settings.token_variable)
+    token = credentials.secret(settings.token_variable)
     if not token:
-        raise Failure(f"Environment variable {settings.token_variable} is not set")
+        raise Failure(credentials.missing(settings.token_variable))
     client = Client(collection, token)
     try:
         if workspace_module.store(settings.folder).is_file():

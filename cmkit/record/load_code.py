@@ -1,12 +1,13 @@
 """The code loader: the branch's commits and pull requests into the store."""
 
 import json
-import os
 import re
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
+
+from kitcore import credentials
 
 from cmkit import branching, output
 from cmkit import settings as settings_module
@@ -608,9 +609,9 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(settings.token_variable)
+    token = credentials.secret(settings.token_variable)
     if not token:
-        raise Failure(f"Environment variable {settings.token_variable} is not set")
+        raise Failure(credentials.missing(settings.token_variable))
     client = Client(collection, token)
     try:
         if workspace_module.store(settings.folder).is_file():

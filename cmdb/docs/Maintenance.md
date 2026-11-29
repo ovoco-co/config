@@ -10,7 +10,6 @@ The table names the page of cm-kit's manual for each piece of that work, in its 
 | The workspace's model taken to the installed kit's model with `cm cmdb model upgrade` | Upgrades, under CMDB Model. |
 | The CM database backed up and restored | Backups, under Database Backup, and Restores, under Database Restore. |
 | The CM database rebuilt from the data files with `cm cmdb rebuild`, before its cutover | Round Trip, in the User Guide, under Rebuild. |
-| The records moved onto the UAF model with `cm cmdb records move` | Model Migration. |
 
 After an upgrade, `cm cmdb --version` prints the version of the kit the environment has. See Options For Every Command on [Commands](Reference/Commands.md).
 

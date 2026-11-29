@@ -199,7 +199,7 @@ With a file that was not there, the CMDB module showed `No certificate file:` an
 | --- | --- | --- |
 | `Cannot reach <cm-database> on <sql-server>:<sql-port>` | The server did not answer, refused the sign-in, or lacks a database of that name | Check the `server` line and the port. Ask the DBA group whether the account or the login has a user in the database |
 | `Settings file names no warehouse.server` | cm-kit's settings file is still to get its `warehouse` section | Do Warehouse Settings on [Warehouse](../Configuration/Warehouse.md), then run the check again |
-| `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set`, or `CMDB_PASSWORD is not set` | The section names a SQL login, and the terminal's password variable is unset | Set the variable. See SQL Login. |
+| `Cannot reach <cm-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set, and Credential Manager has no cm-kit/CM_WAREHOUSE_PASSWORD`, or the same for `CMDB_PASSWORD` | The section names a SQL login, and Credential Manager has no password for it | Store the password. See SQL Login. |
 | `Settings file warehouse.authentication has to be sql or windows` | The `authentication` line has another value | Write `sql` or `windows` |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate, then check that the line names that file. See Company Certificate. |
 | `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is the certificate of another authority, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name |

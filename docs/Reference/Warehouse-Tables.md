@@ -6,16 +6,16 @@ The warehouse's tables are in the schema `wh`, or in the schema the settings fil
 
 A dimension is a table of the configuration items of one type, read from that type's CM table in the CM database.
 
-| Table | CM table it reads | Configuration items of the type | Before the CMDB module's UAF model |
-| --- | --- | --- | --- |
-| `dim_system` | `system` | System, which is a product | `dim_product` |
-| `dim_software` | `software` | Software, which is a product component | `dim_component` |
-| `dim_product_version` | `version` | Version, which is a release | `dim_product_version` |
-| `dim_site` | `actual_location` | Actual Location, which is a site | `dim_site` |
-| `dim_site_system` | `fielded_capability` | Fielded Capability, which is a site system | `dim_site_system` |
-| `dim_capability_configuration` | `capability_configuration` | Capability Configuration, which is a deployment | `dim_deployment_instance` |
-| `dim_information` | `information` | Information, which is a document | `dim_document` |
-| `dim_service` | `service` | Service, which is a shared service | `dim_shared_service` |
+| Table | CM table it reads | Configuration items of the type |
+| --- | --- | --- |
+| `dim_system` | `system` | System, which is a product |
+| `dim_software` | `software` | Software, which is a product component |
+| `dim_product_version` | `version` | Version, which is a release |
+| `dim_site` | `actual_location` | Actual Location, which is a site |
+| `dim_site_system` | `fielded_capability` | Fielded Capability, which is a site system |
+| `dim_capability_configuration` | `capability_configuration` | Capability Configuration, which is a deployment |
+| `dim_information` | `information` | Information, which is a document |
+| `dim_service` | `service` | Service, which is a shared service |
 
 Each dimension has the columns of the next table. Between `name` and `effective_from` it has a column for each reference, number, flag, date, and text column of its CM table, apart from `id`, `name`, `created_at`, and `updated_at`. A column of another type is left out.
 

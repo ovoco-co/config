@@ -225,7 +225,7 @@ The script written with `--empty` left off had 472 statements, the 473 of `--emp
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `The settings file does not mark <warehouse-database> rebuildable; the drop needs warehouse.rebuildable = true` | The `warehouse` section lacks the line `rebuildable = true` | Add the line to a warehouse whose every row comes from the loads |
-| `Cannot reach <warehouse-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_REBUILD_PASSWORD is not set` | The section names a `rebuild_user`, and its password is not set in this terminal | Set the variable to the rebuild login's password, and run the drop again |
+| `Cannot reach <warehouse-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_REBUILD_PASSWORD is not set, and Credential Manager has no cm-kit/CM_WAREHOUSE_REBUILD_PASSWORD` | The section names a `rebuild_user`, and Credential Manager has no password for it | Set the variable to the rebuild login's password, and run the drop again |
 | `--confirm names <name>, and the settings file names <warehouse-database>` | The name typed back differs from the warehouse's database | Type the database's name exactly |
 | `Cannot reach <warehouse-database> on <sql-server>:<sql-port>` | The server or the database is absent, or the sign-in is refused | Set the password again, or check the sign-in's login on the server |
 | A `DROP TABLE` or a create statement, then the server's reason | The login lacks the right | Give the DBA group the statements, as the steps give for Alpha |

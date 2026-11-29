@@ -1388,7 +1388,7 @@ It returns these exit codes.
 
 ## Server Access
 
-These commands send requests to the server, so they need a personal access token in the `CM_TOKEN` environment variable. The table gives the scopes the token needs for each. In a workspace with a single settings file, the other commands read the store or a file you give them, so `CM_TOKEN` can stay unset. In the app's workspace, each command reads each repository's `cm-repository.toml` from the server, so each needs a token with Code (Read).
+These commands send requests to the server, so they need a personal access token kept in Credential Manager as `cm-kit/CM_TOKEN`. The table gives the scopes the token needs for each. In a workspace with a single settings file, the other commands read the store or a file you give them, so `CM_TOKEN` can stay unset. In the app's workspace, each command reads each repository's `cm-repository.toml` from the server, so each needs a token with Code (Read).
 
 | Command | Scopes |
 | --- | --- |

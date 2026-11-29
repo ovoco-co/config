@@ -11,11 +11,11 @@ from xml.etree.ElementTree import ParseError
 from kitcore.messages import message_of
 
 from cmdbkit import attest, model, settings
-from cmdbkit.records import check, files, move, numbers
+from cmdbkit.records import check, files, numbers
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sources import cited, text
 from cmdbkit.tables.plan import kind_of, targets_of
-from cmdbkit.workbooks import familiar, intake, layout, places, provenance, questions, teams, xlsx
+from cmdbkit.workbooks import intake, layout, places, provenance, questions, teams, xlsx
 
 ALIAS = "Alias"
 ANSWER_GRADE = "C"
@@ -509,10 +509,6 @@ def read_workbook(
     answered: list[questions.Answer] = []
     left_open = 0
     where: dict[str, places.Place] = {}
-    earlier_lines: list[str] = []
-    from_earlier: set[str] = set()
-    not_placed: list[str] = []
-    earlier_model = None if found.familiar_folder is None else model.load(found.familiar_folder)
     read_sheets = sheets_of(path)
     evidence_grades = given_grades(read_sheets)
     for sheet in read_sheets:
@@ -525,63 +521,8 @@ def read_workbook(
             evidence_given = sheet.rows[2:]
             continue
         type_name = layout.type_of_sheet(sheet.name, types)
-        earlier = earlier_model and layout.type_of_sheet(sheet.name, earlier_model.types())
-        heads = [intake.text_of(c) for c in (sheet.rows[0] if sheet.rows else []) if c is not None]
-        if (
-            earlier_model is not None
-            and earlier
-            and familiar.is_earlier(found_model, earlier_model, type_name, earlier, heads)
-        ):
-            moved = familiar.taken(
-                found_model,
-                earlier_model,
-                move.read_map(found.model_folder),
-                move.seeded_of(found_model, move.lists_of(found_model, folder)),
-                earlier,
-                sheet.rows,
-                found.name,
-                {t: m.records for t, m in taken.items()}
-                | {t: r for t, r in current.records.items() if t not in taken},
-            )
-            not_placed += [f"{sheet.name} sheet: {line}" for line in moved.not_placed]
-            for moved_type, returned in moved.returned.items():
-                base = (
-                    taken[moved_type].records
-                    if moved_type in taken
-                    else current.records[moved_type]
-                )
-                before = taken.get(moved_type)
-                merged = intake.merged(
-                    found_model,
-                    moved_type,
-                    base,
-                    returned,
-                    stated=True,
-                    adding_only=moved_type in moved.adding_only,
-                )
-                added, filled = merged.added, merged.filled
-                if before is not None:
-                    merged.added += before.added
-                    merged.filled += before.filled
-                    merged.marks[:0] = before.marks
-                taken[moved_type] = merged
-                from_earlier.add(moved_type)
-                where[moved_type] = places.Place(sheet.name, returned)
-                if added or filled:
-                    earlier_lines.append(
-                        f"{sheet.name} sheet -> {moved_type}: added {added}, "
-                        f"filled {filled} blank{'' if filled == 1 else 's'}"
-                    )
-            if not any(line.startswith(f"{sheet.name} sheet -> ") for line in earlier_lines):
-                earlier_lines.append(f"{sheet.name} sheet: nothing new")
-            continue
         if type_name is None:
-            hint = (
-                ""
-                if earlier_model is not None
-                else "; an earlier model's sheet needs model.familiar"
-            )
-            raise settings.Refused(f"{path}, sheet {sheet.name}: no type has this sheet{hint}")
+            raise settings.Refused(f"{path}, sheet {sheet.name}: no type has this sheet")
         returned = intake.rows_of(found_model, type_name, sheet.rows)
         if returned.unknown:
             raise settings.Refused(
@@ -596,7 +537,6 @@ def read_workbook(
             held_grade=held_grades(folder, type_name),
             given_grade=row_grades(type_name, returned, evidence_grades),
         )
-        from_earlier.discard(type_name)
         where[type_name] = places.Place(sheet.name, returned)
     answer_faults, answer_values, closed = take_answers(
         found_model, folder, current, taken, answered
@@ -614,7 +554,6 @@ def read_workbook(
     after = files.Found({**current.records, **{t: m.records for t, m in taken.items()}})
     faults = (
         answer_faults
-        + not_placed
         + places.repeats(where)
         + [places.placed(found_model, f, where) for f in check.findings(found_model, after)]
     )
@@ -651,11 +590,10 @@ def read_workbook(
             files.write(folder, type_name, merged.records)
         for type_name, kept in graded.items():
             provenance.write_entries(folder, type_name, kept)
-    lines = earlier_lines + [
+    lines = [
         f"{t}: added {m.added}, filled {m.filled} blank{'' if m.filled == 1 else 's'}"
         + (f", replaced {plural(len(m.replaced), 'value')}" if m.replaced else "")
         for t, m in changed.items()
-        if t not in from_earlier
     ]
     lines += [
         f"{'Would issue' if dry_run else 'Issued'} {a['Name']} to {numbers.item_of(a)}"

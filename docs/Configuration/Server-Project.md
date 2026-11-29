@@ -403,7 +403,7 @@ Check that the server enforces the branch policies the settings file states, on 
 This section needs the following.
 
 - The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Installation/Workspaces.md) says what another terminal needs. The settings file has the `work_tracking` section and the `code` section.
-- A personal access token in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, with the scopes Code (Read), Build (Read), and Identity (Read). The command reads the policies, the pipeline's name, and the reviewer groups' names. Work Item Load on [Records](../User-Guide/cm-kit/Records.md) shows how to set the variable.
+- A personal access token kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, with the scopes Code (Read), Build (Read), and Identity (Read). The command reads the policies, the pipeline's name, and the reviewer groups' names. Work Item Load on [Records](../User-Guide/cm-kit/Records.md) shows how to set the variable.
 - The settings file's `policies` section. See Policies.
 - Each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists.
 
@@ -626,6 +626,6 @@ The folder `output/evidence` has a file named `policies-`, then the time. It nam
 | `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone from the server | Correct the line to the branch's name on the server's Branches page |
 | `<collection> answered 404 for`, then the address and `TF200016` | The project the `project` line names is missing from the server | Correct the `project` line |
 | `<collection> answered 404 for`, then the address and `TF401019` | A repository the settings file names is missing from the project | Correct the `repository` line, or the line under `code.repositories` |
-| `Environment variable <token-variable> is not set` | The token is not in the environment | Set it. See Work Item Load on [Records](../User-Guide/cm-kit/Records.md). |
+| `<token-variable> is not set, and Credential Manager has no cm-kit/<token-variable>` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
 | `<collection> refused the credential (401)` | The token expired, or lacks a scope the command needs | Make another token. See [Tokens](../Installation/Tokens.md). |
 | `Could not reach <collection>`, then the reason | The server is not reachable from this computer | Check the `collection` line and the network |

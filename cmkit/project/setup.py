@@ -1,9 +1,10 @@
 """Compare the project's process with what the settings file needs, and add what it lacks."""
 
 import json
-import os
 from dataclasses import dataclass
 from typing import Any, Protocol
+
+from kitcore import credentials
 
 from cmkit import settings as settings_module
 from cmkit import table
@@ -470,9 +471,9 @@ def command(found: settings_module.Settings, write: bool, as_json: bool) -> tupl
         collection, _ = found.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(found.token_variable)
+    token = credentials.secret(found.token_variable)
     if not token:
-        raise Failure(f"Environment variable {found.token_variable} is not set")
+        raise Failure(credentials.missing(found.token_variable))
     client = Client(collection, token)
     try:
         group_rows, permission_rows = check_access(found, client, write)

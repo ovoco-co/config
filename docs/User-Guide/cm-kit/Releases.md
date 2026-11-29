@@ -171,7 +171,7 @@ Load a release's tag, list what the release installs, and audit it before it shi
 
 This section needs the following.
 
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable.
+- A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. Work Item Load on [Records](Records.md) shows how to set the variable.
 - The release's tag on the server. The build engineers make it, in Git or on the repository's Tags page.
 - The build engineers' tag forms, to state in the settings file. The forms are their naming convention, and the tags the repository has show them. Release Kinds on [Concepts](Concepts.md) gives a working set under Tag Forms, and Release Types gives the patterns for them, in the order the kit needs.
 - The control day recorded before you audit the first release. See Control Change on [Governance](Governance.md). The first release you audit reaches the commits made before the rule that the tags before it leave out. The audit flags each of them until the day is recorded. Each release after it adds commits made under the rule alone, so its audit judges each of them by its change alone. The branch check and the gate judge the whole branch, so they need the day in any case.
@@ -1253,7 +1253,7 @@ The kit repository's `src/setup/examples` folder has these releases with picture
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags. See Release Audit. |
 | A problem the team knows was open is missing | The work items were loaded before it was made, or its type or CR Type is not one the declaration reads | Before the declaration, load the work items again and run the dry run. After it, load the work items and declare again. See Declaration Made Again under Known Problems. |
 | `The project <project> has no area <area-path>; give the path as a work item's Area field shows it, the project's name then each level after a backslash` | The path after `--area`, or on the repository's `area` line of the settings file, is missing from the project's areas | Copy the path from a work item's Area field on the server, and put it in single quotes |
-| `Environment variable CM_TOKEN is not set`, from `cm release problems` | The declaration has an area, and the kit reads the project's areas from the server | Set the token. See [Tokens](../../Installation/Tokens.md). |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, from `cm release problems` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../../Installation/Tokens.md). |
 | `<tag> has no declaration to make again; leave --again out` | `--again` was given for a release whose problems have yet to be declared | Run the command again with `--again`, `--by`, and `--reason` left out |
 | `Give --by and --reason with --again: who declares again, and why` | `--again` was given with one of the two left out | Add both |
 | `--by and --reason go with --again` | One of the two was given, and `--again` was left out | Add `--again`, or leave both out |

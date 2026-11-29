@@ -3,8 +3,8 @@
 cm-kit shows that a build has only approved changes in it. It reads the approval the product
 owner records, ties each commit to it, and stops a build that has an unapproved change.
 
-The manual under `docs/` is written for the people who run it. To try the kit, start at
-`docs/Introduction/First-Run.md`. The model under `model/` states the mission, the capability each module
+The manual under `docs/` is written for the people who run it. To check one repository's branch
+first, start at `docs/Introduction/First-Run.md`. The model under `model/` states the mission, the capability each module
 serves, and the framework view each module creates.
 
 ## Build Order

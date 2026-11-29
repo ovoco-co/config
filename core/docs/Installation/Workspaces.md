@@ -286,7 +286,7 @@ The command ends at the next prompt.
 
 Bring the settings repository's clone up to date in the app's workspace. See Current Clone.
 
-Set the token for the work at hand. See Token on [Tokens](Tokens.md). On Bravo, where the CMDB module signs in with a SQL login, set its password. See CMDB Password on Tokens. A token set for your account is in each terminal already.
+The kits read the token and the passwords from Credential Manager, in each terminal you open. See Stored Token and CMDB Password on [Tokens](Tokens.md). For work that needs a wider token, such as Server Project, set the token in this terminal alone. See Stored Token.
 
 ## Settings Repository
 
@@ -752,8 +752,8 @@ Run each start command again. cm-kit shows the folder and `is already started; n
 | `No settings file: <path>` | A command runs in another folder than the workspace | Go to the workspace folder, or name it with `--workspace` |
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
 | `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each terminal you open | In PowerShell, `$env:CMDB_WORKSPACE` shows the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
-| `Environment variable CM_TOKEN is not set` | The token variable is unset in this terminal | Set the token. See Tokens. |
-| `CMDB_PASSWORD is not set`, from `cm cmdb tables check` | The CMDB module's password is not set in this terminal | Set it. See CMDB Password on Tokens. |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
+| `CMDB_PASSWORD is not set, and Credential Manager has no cm-kit/CMDB_PASSWORD`, from `cm cmdb tables check` | Credential Manager has no CMDB password for your account | Store it. See CMDB Password on [Tokens](../Installation/Tokens.md). |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Settings file <workspace-folder>/settings.toml is not valid TOML` | A line added by hand has a fault | Correct the line the message names |
 | `Run: cm record create` on cm-kit Workspace | The store is yet to be made in the folder, or the store lacks a table the installed kit adds | Run `cm record create`. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). |

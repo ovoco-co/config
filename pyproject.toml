@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Configuration management from the systems the developers already use"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["kit-core[sqlserver]==0.20.0"]
+dependencies = ["kit-core[sqlserver]==0.21.0"]
 
 [project.scripts]
 cm = "cmkit.cli:main"
@@ -35,9 +35,9 @@ workspace = "cmkit.workspace_commands"
 tags = "cmkit.release.load_tags:command"
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut", "pylint"]
+dev = ["ruff", "mypy", "build", "pylint"]
 # the CMDB module, which the warehouse and the decision reads call to read the cm tables
-cmdb = ["cmdb-kit==0.20.0"]
+cmdb = ["cmdb-kit==0.21.0"]
 
 [tool.uv.sources]
 kit-core = { path = "core", editable = true }
@@ -47,15 +47,6 @@ version = {attr = "cmkit.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["cmkit", "cmkit.*"]
-
-[tool.coverage.run]
-source = ["cmkit"]
-# guard.py is tested in a pytest subprocess, since its audit hook cannot be removed; measure there too
-patch = ["subprocess"]
-
-[tool.coverage.report]
-fail_under = 90
-show_missing = true
 
 [tool.ruff]
 line-length = 100

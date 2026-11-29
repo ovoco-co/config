@@ -9,7 +9,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<authority-name>` | The name of the authority that signed the SQL Server's certificate. Windows lists it among the trusted root authorities | The DBA group |
 | `<database-certificate>` | The file of the certificate of the authority that signed the SQL Server's certificate, in Base-64 form | The database designer saves it, and the lead writes it in the settings file |
 | `<kit-repository>` | The folder your copy of the kit's repository is in | You |
-| `<secret-name>` | The name of a secret the integration tests need, as the test area file lists it in `TEST_SECRETS` | The test area file |
 | `<projects-folder>` | The folder your clones and the workspace folder go in, side by side | You |
 | `<wheel-folder>` | The folder the kit's wheel is copied to and installed from | You |
 | `<kit-env>` | The folder of the virtual environment the kit is installed in | You |
@@ -59,7 +58,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<increment-iteration-path>` | The iteration path of a program increment, as the server shows it | The configuration management lead, from the settings file |
 | `<sprint>` | The name of a sprint's iteration under its increment's iteration, such as `Sprint 1` | The project administrator |
 | `<approved-state>` | The name of the work item state that means the product owner approved a change, as the `approved_state` line of the settings file has it. The kit fills it from that line, and with `Approved` while the settings file leaves the line out | The project administrator, and the lead writes it in the settings file |
-| `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and shows the variable's name alone | The configuration management lead, from the settings file |
+| `<token-variable>` | The name of your token's secret, such as `CM_TOKEN`. Credential Manager keeps the token as `cm-kit/` and this name, and a build passes it as a variable of this name. The kit shows the name alone | The configuration management lead, from the settings file |
+| `<secret-name>` | The name of one of the kits' secrets, such as `CM_TOKEN` or `CM_WAREHOUSE_PASSWORD`, which Credential Manager keeps as `cm-kit/` and the name | Secrets Into Credential Manager on Upgrades |
 | `<token>` | The text of a personal access token for the server | You |
 | `<certificate-file>` | The path of the certificate of the authority that signed the server's certificate, as a file in PEM form | The pipeline engineer |
 | `<export-folder>` | The folder of change request documents from the customer's tracker | The requirements developer |
@@ -201,7 +201,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` | The pipeline engineer |
 | `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
-| `<moved-folder>` | A folder for the CMDB module's moved model that does not exist yet, such as `model-uaf` in the CMDB module's workspace | The configuration management lead |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
 | `<atc-source>` | The folder of your clone of ATC from ATC's GitLab | You |

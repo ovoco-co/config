@@ -19,7 +19,6 @@ class Step:
     kind: str = "run"
     tool: str = ""
     env: dict[str, str] = field(default_factory=dict)
-    pytest: bool = False
     compare_with: str = ""
     # a writers step of another package than the gate's: that package and its writers
     package: str = ""
@@ -28,11 +27,10 @@ class Step:
 
 @dataclass(frozen=True)
 class GateSettings:
-    """The steps in run order, the allowed skips, the database writers, and the build output."""
+    """The steps in run order, the database writers, and the build output."""
 
     steps: tuple[Step, ...]
     package: str = ""
-    allowed_skips: dict[str, str] = field(default_factory=dict)
     database_writers: tuple[str, ...] = ()
     build_output: tuple[str, ...] = ()
 
@@ -45,7 +43,6 @@ def _step(table: dict[str, Any]) -> Step:
         kind=str(table.get("kind", "run")),
         tool=str(table.get("tool", "")),
         env={str(key): str(value) for key, value in table.get("env", {}).items()},
-        pytest=bool(table.get("pytest", False)),
         compare_with=str(table.get("compare-with", "")),
         package=str(table.get("package", "")),
         writers=tuple(str(item) for item in table.get("database-writers", [])),
@@ -75,10 +72,6 @@ def read(path: Path, repository: Path | None = None) -> GateSettings:
     for name in names:
         if names.count(name) > 1:
             raise BadSettings(f"{path.name}: the step {name} is named twice")
-    skips = {str(k): str(v).strip() for k, v in table.get("allowed-skips", {}).items()}
-    for test, reason in skips.items():
-        if not reason:
-            raise BadSettings(f"{path.name}: the allowed skip {test} has no reason")
     writers = tuple(str(item) for item in table.get("database-writers", []))
     for writer in [*writers, *(w for step in steps for w in step.writers)]:
         if not (root / writer).is_file():
@@ -86,7 +79,6 @@ def read(path: Path, repository: Path | None = None) -> GateSettings:
     return GateSettings(
         steps=steps,
         package=str(table.get("package", "")),
-        allowed_skips=skips,
         database_writers=writers,
         build_output=tuple(str(item) for item in table.get("build-output", [])),
     )

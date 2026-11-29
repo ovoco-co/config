@@ -240,36 +240,6 @@ Exit codes:
 - 1: the report lists a row.
 - 2: `--expiring` is not a whole number of days, `--today` is not a day, or the data folder is absent.
 
-### `cm cmdb records move`
-
-Moves the workspace's records onto another model, by the map in that model's folder, and writes the moved model and records to a folder of their own.
-
-PowerShell:
-
-```powershell
-cm cmdb records move <new-model-folder> --out <moved-folder> --dry-run
-cm cmdb records move <new-model-folder> --out <moved-folder>
-```
-
-Git Bash:
-
-```bash
-cm cmdb records move <new-model-folder> --out <moved-folder> --dry-run
-cm cmdb records move <new-model-folder> --out <moved-folder>
-```
-
-Options:
-
-- `<new-model-folder>`: the folder of the model the records move to, with its `move-map.json`, such as `<kit-folder>\schema\uaf` in a clone of the kit, or `<kit-env>\share\cmdb-kit\schema\uaf` where the kit came from a wheel folder.
-- `--out <moved-folder>`: a folder that does not exist yet. The command writes that model's files there, and a `data` folder with the moved records.
-- `--dry-run`: prints the report and leaves the files as they were.
-
-Exit codes:
-
-- 0: every record and value has a place, and the records moved, or with `--dry-run` would move.
-- 1: a record or a value lacks a place in the target model. The command stops before writing a file.
-- 2: the target model's folder lacks its map, the map names a type or attribute the models lack, or a data file is not JSON. A real run also returns 2 when the out folder exists.
-
 ### `cm cmdb records load`
 
 Makes the CM tables match the data files.

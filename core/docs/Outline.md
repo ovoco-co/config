@@ -189,8 +189,7 @@ Manual\
 │   │   ├── Scopes
 │   │   ├── Token
 │   │   ├── Token Check
-│   │   ├── CMDB Password
-│   │   └── Token For Your Account
+│   │   └── CMDB Password
 │   └── Closed-Network.md                                    Bravo's files by transfer                 cm-kit: transfer
 │       ├── Files Folder
 │       ├── Downloads
@@ -535,11 +534,13 @@ Manual\
 ├── Maintenance.md                                           the part's opening page                   kit-core
 ├── Maintenance\                                             upkeep
 │   ├── Upgrades.md                                          cm-kit and ATC upgrades                   kit-core
-│   │   ├── Kits To Upgrade
+│   │   ├── Order
+│   │   ├── Terminal
 │   │   ├── Wheels
 │   │   ├── Wheel Folders
 │   │   ├── Kit Install
 │   │   ├── Workspace Upgrade
+│   │   ├── Secrets Into Credential Manager (only when moving to 0.21.0)
 │   │   ├── CMDB Model (only when the CMDB module changed)
 │   │   ├── CM Tables (only when the CMDB module changed)
 │   │   ├── Version Line
@@ -589,10 +590,6 @@ Manual\
 │   │   ├── Build
 │   │   ├── Load
 │   │   └── Rebuild Check
-│   ├── Model-Migration.md                                   records onto the kit's model              cmdb: model
-│   │   ├── Backup
-│   │   ├── Move
-│   │   └── Database
 │   ├── Gate-Thresholds.md                                   to write: quality gates each increment    atcv1
 │   │   ├── Gate Figures
 │   │   ├── Threshold Change
@@ -671,7 +668,7 @@ Each table gives a part's pages, with the kind, the readers, and the objective. 
 | Roles | Explanation | Every role | Find their role's inputs, its work, and what the kits read from it |
 | Traceability | Explanation | Lead, analyst | Follow a customer request to the build that delivered it |
 | Limits | Explanation | Lead | Say what each check proves and what it does not |
-| First Run | Tutorial | Lead, pipeline engineer | Take a test repository from a kit install to a checked branch |
+| First Run | Tutorial | Lead, pipeline engineer | Take one repository from a kit install to a checked branch |
 
 ### Installation
 
@@ -761,7 +758,6 @@ Each Reference page is a catalog the reader looks up while working. Its readers 
 | Gate Runs | How-to | Developer | Run a kit's gate on a clone, and record a passing run for the merge |
 | Pipeline Changes | How-to | Pipeline engineer | Update a pipeline after a change |
 | Warehouse Rebuild | How-to | Lead | Rebuild the warehouse from the records |
-| Model Migration | How-to | Analyst | Move the records onto the installed kit's model |
 | Gate Thresholds | How-to | Pipeline engineer | Change the quality gate thresholds with the chief engineer's approval |
 | Server Setting Changes | How-to | Lead | Change a server setting and record the change |
 | People Sync | How-to | Lead | Keep the server groups matched with the CMDB |

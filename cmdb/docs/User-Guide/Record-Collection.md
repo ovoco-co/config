@@ -741,8 +741,6 @@ The outline puts each thing into one of these types:
 
 #### Kit's Model In The Workspace
 
-Where the command under Component Types showed `No type System; the closest are Site System`, the workspace's model predates the UAF model. Move its records to the UAF model first. See Model Migration, in the Maintenance part of cm-kit's manual. Then write `trial\types.md` again with the command under Component Types.
-
 Where the command wrote the page, open `trial\types.md` and check that each type's table lists the attributes the prompts name.
 
 | Type | Attributes the prompts name |
@@ -2607,7 +2605,6 @@ The values are usually in these, in order of trust. Take a value from the first 
 | `<type> <attribute>: is of a kind the kit does not know` | An attribute's definition is not one of the forms in Schema Changes, such as `"type": "text"` | Write it in one of those forms |
 | Codex offers to write a script | Codex was opened in another folder, or the folder lacks `AGENTS.md` | Open Codex in the workspace, and write the rules. See Rules For Codex under Record Drafts. |
 | Codex writes a file outside `trial`, or calls a customer a site | `AGENTS.md` lacks the `Folders` and `Words` sections, which the kit writes | Write the rules again. See Rules For Codex under Record Drafts. |
-| `No type System; the closest are Site System` | The workspace's model predates the UAF model | Move the records first. See Model Migration, in the Maintenance part of cm-kit's manual. |
 | `trial\types.md` lacks an attribute the prompts name | The workspace's model was copied from a kit version that lacked the attribute | Bring the attributes into the model. See Kit's Model In The Workspace. |
 | `<path> is there already; leave it, or move it away first` | `cm cmdb start --agents` found an `AGENTS.md` | Rename it, and run the command again |
 | Codex writes records before it writes `trial\mapping.md` | `AGENTS.md` lacks the rule `sort before you write`, which the kit writes | Move the records it wrote out of `trial`, write the rules again, and paste the sort prompt again. See Rules For Codex. |

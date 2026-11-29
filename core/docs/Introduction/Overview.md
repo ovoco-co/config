@@ -7,7 +7,7 @@ The configuration management system is cm-kit, with its modules, and the additio
 - The platform module, `cm platform`, lists the platform team's baselines from the CMDB records. It is the package `cm-kit-platform`, installed beside cm-kit.
 - The additions to ATC, the Python package `atc-additions`, give the command `atc-lab`, which runs ATC. ATC traces a repository's requirements, code, test cases, and test results against each other. The additions also run ATC in a build on Azure DevOps Server.
 
-To try the system on one repository, follow [First Run](First-Run.md).
+To check one repository's branch, from the kit's install, follow [First Run](First-Run.md).
 
 ## Users
 

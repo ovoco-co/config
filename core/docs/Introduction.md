@@ -10,4 +10,4 @@ This part says what the configuration management system does, who works with it,
 | [Limits](Introduction/Limits.md) | What each check covers, and what its result does not claim |
 | [First Run](Introduction/First-Run.md) | A first run on one repository, from the kit's install to a checked branch |
 
-Read the pages in order the first time. A manager deciding whether to adopt the system can stop after Limits. A person trying the kit on one repository goes on to First Run.
+Read the pages in order the first time. A manager deciding whether to adopt the system can stop after Limits. The configuration management lead goes on to First Run, for one repository's branch.

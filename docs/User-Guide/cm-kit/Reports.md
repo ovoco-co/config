@@ -74,7 +74,7 @@ For the monthly status report, which the project manager reads, take the change 
 
 This section needs the following.
 
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the work item load and the code load. See Loads. Work Item Load on [Records](Records.md) shows how to set the variable. The report commands themselves read the store. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. With a single settings file, they read the store alone, so they run whether the token variable is set or unset.
+- A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, for the work item load and the code load. See Loads. Work Item Load on [Records](Records.md) shows how to set the variable. The report commands themselves read the store. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. With a single settings file, they read the store alone, so they run whether the token variable is set or unset.
 
 ### Loads
 

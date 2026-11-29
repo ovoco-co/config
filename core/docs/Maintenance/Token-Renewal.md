@@ -10,26 +10,26 @@ Make the replacement token, with the same scopes as the expiring one. See Token 
 
 ### Places It Is Set
 
-Put the replacement token in each place the expiring token was set. Set the variable again in each terminal that has it open, or open another terminal.
+Put the replacement token in each place the expiring token was kept. Store it in Credential Manager first. The command replaces the old token, and each terminal reads the new one.
 
 PowerShell:
 
 ```powershell
-$env:<token-variable> = "<token>"
+cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
 ```
 
 Git Bash:
 
 ```bash
-export <token-variable>=<token>
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
 ```
 
 The next prompt appears when the command ends. Then the other places the token can be.
 
 | Place | Action |
 | --- | --- |
-| Your Windows account | Open Edit environment variables for your account, select the token variable, select Edit, and paste the token |
-| The scheduled checks' service account | Set the variable. See Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md). |
+| Your Windows account | Store the replacement token in Credential Manager. The command replaces the old one. See Stored Token on [Tokens](../Installation/Tokens.md). |
+| The scheduled checks' service account | Store the replacement token for the account. See Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md). |
 | Each pipeline with the build's token: the pull request build, the ATC pipeline, the media build, and a deploying pipeline with the gate | Open Pipelines, the pipeline, Edit, then Variables, select `cm-token`, and replace its value with the replacement token. Keep this value secret stays selected. Select OK, then Save. The page shows `Changes applied to the pipeline for all runs` |
 
 ### Replacement Token Check
@@ -87,4 +87,4 @@ The replacement token's row shows its expiry day. A load, `cm record fields Feat
 | --- | --- | --- |
 | `refused the credential (401)`, after the renewal | A place still has the expiring token, or the replacement token lacks a scope | Set the replacement token in that place, or compare its scopes with the expiring token's |
 | `refused the credential (401)` in a build | The pipeline's `cm-token` still has the expiring token | Replace the variable's value on that pipeline |
-| `Environment variable CM_TOKEN is not set`, in a scheduled run | The service account's variable was removed, not replaced | Set it again for the service account |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, in a scheduled run | The service account's stored token was removed, not replaced | Store it again for the account |

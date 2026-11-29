@@ -612,7 +612,7 @@ The product owner approved Feature 3753. The build engineer queued the pipeline 
 | `<acceptance-id> is <disposition>; it cannot be approved` | The acceptance is approved, disapproved, or closed already | Leave an approved acceptance as it is. Propose another one for a disapproved or closed one |
 | `Give <acceptance-id> one of --approve` and the others | The identifier was given, and the disposition was left out | Add the disposition the chief engineer gave |
 | `has no acceptance to withdraw` | The commit form withdraws an acceptance cm-kit 0.1.0 made, and this commit's acceptances came from a version after it | Withdraw the acceptance by its identifier |
-| `Environment variable <token-variable> is not set` | Proposing a run reads the server | Set the token. See [Tokens](../../Installation/Tokens.md). |
+| `<token-variable> is not set, and Credential Manager has no cm-kit/<token-variable>` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../../Installation/Tokens.md). |
 | `No work items in the store; run cm record load work-items` | The list needs the loads | Run the loads |
 | `unrecognized arguments`, then part of a value | A value with a space in it is missing its quotation marks | Put quotation marks round the value |
 | `End day <report-end-day> is more than <count> days after <day>` | The end day is further ahead than `report_period_days` allows | Choose an earlier end day. A longer period is a change to the branch's policy |

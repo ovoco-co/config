@@ -1094,7 +1094,7 @@ git restore --staged --worktree <requirement-file>
 | `atc-lab: command not found`, or `atc-lab is not recognized` | ATC's environment is not on the terminal's path | Put it on the path. See [Workspaces](../Installation/Workspaces.md). |
 | `UnicodeEncodeError`, then `charmap`, from `validate` in Windows PowerShell | The output goes through a pipe or into a file with `PYTHONUTF8` unset | Set `$env:PYTHONUTF8 = '1'` and run it again |
 | A traceback that ends in `encodings\cp1252.py`, from `validate` in Git Bash | Git Bash has `PYTHONUTF8` unset | Run `export PYTHONUTF8=1` and run it again |
-| `Environment variable`, a name, and `is not set`, from the step `Link the pull request to its change` | The settings file's `token_variable` line names another variable than the `env` blocks set | Write the line's name in place of `CM_TOKEN` in each `env` block |
+| A name, then `is not set, and Credential Manager has no`, from the step `Link the pull request to its change` | The settings file's `token_variable` line names another variable than the `env` blocks set | Write the line's name in place of `CM_TOKEN` in each `env` block |
 | `Configuration file not found:` and a path | The terminal is in another folder than the top of the clone | Run from the top of the clone |
 | `unrecognized plugin_id` and a name that starts with `lab.` | The additions are missing from ATC's environment | Install them. See [Kits](../Installation/Kits.md). |
 | `did not extract any artifacts. Skipping it` for a folder that has files | The folder in `directory_paths` is mistyped, or the terminal is below the top of the clone | Correct the folder, and run from the top |

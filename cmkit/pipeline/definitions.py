@@ -1,12 +1,13 @@
 """cm pipeline definitions: each pipeline on the collection that runs ATC, with its pin."""
 
 import json
-import os
 import re
 from collections.abc import Collection, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+
+from kitcore import credentials
 
 from cmkit import settings as settings_module
 from cmkit import table
@@ -187,9 +188,9 @@ def command(settings: settings_module.Settings, as_json: bool) -> tuple[int, str
         collection, _ = settings.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = os.environ.get(settings.token_variable)
+    token = credentials.secret(settings.token_variable)
     if not token:
-        raise Failure(f"Environment variable {settings.token_variable} is not set")
+        raise Failure(credentials.missing(settings.token_variable))
     listed = listed_repositories(settings, settings.folder)
     try:
         found = rows_of(Client(collection, token), listed)

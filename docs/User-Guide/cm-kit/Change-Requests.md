@@ -49,7 +49,7 @@ This section needs the following.
 - The export folder, with one document for a change request, as the tracker wrote it. You take the export from the customer's tracker, or the customer sends it to you. [Export Format](../../Reference/Export-Format.md) shows the layout of a document.
 - A field on the Feature work item type for the change request's number, and one for each other export field you want copied. [Server Requirements](../../Reference/Server-Requirements.md) says how a field gets its reference name.
 - `Edit work items in this node` on the project's area, and `Contribute` and `Create branch` on the repository, which let `cm intake create` make a Feature and its branch. [Server Requirements](../../Reference/Server-Requirements.md) lists them under Permissions. Where the server refuses the create, the project administrator gives the permission.
-- A personal access token with the scopes Work Items (Read and write) and Code (Read and write), in the `CM_TOKEN` environment variable or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable. The convert command reads the export folder alone. `cm record fields` and `cm intake create` need the token.
+- A personal access token with the scopes Work Items (Read and write) and Code (Read and write), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. Work Item Load on [Records](Records.md) shows how to set the variable. The convert command reads the export folder alone. `cm record fields` and `cm intake create` need the token.
 
 ### Field Reference Names
 
@@ -515,7 +515,7 @@ TST-0001: found 1460, branch created
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `No export documents in <export-folder>` | The folder is missing, or it lacks a file ending in `.md` | Correct the folder in the command |
-| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | The variable is unset in this terminal. `cm record fields` and `cm intake create` need one | Set the variable. See Work Item Load on [Records](Records.md). |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, or the same for the variable the `token_variable` line names | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../../Installation/Tokens.md). |
 | `Skipped:` names a document with `cannot name a file` | The change request's number has a slash or another character a filename cannot have | Have the number corrected in the tracker and exported again |
 | `Skipped:` names a document with `not UTF-8 text` | The document is saved in another encoding | Save it as UTF-8 |
 | `Settings file names no intake.export_type`, or another `intake` line | The `intake` section lacks that line | Add the line. See Intake Sections. |

@@ -1,29 +1,84 @@
 # Upgrades
 
-Upgrade cm-kit, with the CMDB module, or ATC's additions. `<current-version>` is the cm-kit version your workspaces pin, such as `0.17.0`. `<target-version>` is the version you move them to, such as `0.18.0`. The ATC section names the additions' two versions. The configuration management lead does the upgrade, and the pipeline engineer works with you on ATC. After this page, your computer, your workspaces, and the builds run cm-kit `<target-version>`, and Bravo has the same wheels as Alpha.
+Move the system to a new release of cm-kit. A release of cm-kit includes the CMDB module, `kit-core`, and the platform module, so they move together. The configuration management lead does the upgrade, for each release the lead takes. The lead does part of it with the team, and does ATC's part with the pipeline engineer. After this page, the lead's computer, the workspaces, the builds, and Bravo all run the new release.
 
-Kits To Upgrade says which sections each kit needs. Leave out the sections of a kit you are not upgrading.
+`<current-version>` is the release the workspaces run now, the version each workspace's `workspace.toml` names, such as `0.19.1`. `<target-version>` is the release you move to, such as `0.21.0`.
+
+The upgrade comes in passes, which Order lists with the sections each one takes. Between passes, everything keeps working, so you can stop after any pass. Where a section applies to some computers alone, its first lines say how to tell.
+
+ATC's additions have releases of their own, apart from cm-kit's. ATC, at the end of the page, upgrades them.
 
 ## Before You Begin
 
-- The clones from [Computer](../Installation/Computer.md), and a terminal set up for the kits. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+For every pass:
+
+- The clones from [Computer](../Installation/Computer.md), and a terminal with the kit's commands on its path. See Terminal.
 - The system's wheel folders, which the agent installs from. `<wheel-folder>` is cm-kit's, which has the CMDB module's wheel too, and `<atc-wheel-folder>` is ATC's.
 - The line `kit.wheels` in `cm-local.toml` of each workspace folder, naming `<wheel-folder>`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
+
+For the Builds pass, and for ATC:
+
 - A Feature for the upgrade, approved by a product owner. `<id>` is its id. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
 - A second account to approve each Feature and each pull request the upgrade opens. The product owner approves the Feature from an account other than the one that made it. A member of each required reviewer group other than you approves each pull request. The server counts the votes of reviewers other than the pull request's author.
 - The last build of each repository's integration branch passed. See Integration Branch Check on [Development](../User-Guide/cm-kit/Development.md).
 
-## Kits To Upgrade
+## Order
 
-Each kit is upgraded on its own. Upgrade one, or more than one in the same pass.
+An upgrade of cm-kit comes in passes, in this order. Each pass ends at a stop point, where everything works as it is, so you can stop there and take up the next pass another day. cm-kit, `kit-core`, the platform module, and the CMDB module have one version, so they move together.
 
-### cm-kit
+### Lead's Computer
 
-Follow each section from Wheels to Bravo. cm-kit, `kit-core`, the platform module, and the CMDB module have one version, so they move together. Do CMDB Model and CM Tables where the computer keeps the CM database.
+The configuration management lead does this pass alone, on the computer the lead runs the kits on. Do these sections in order:
+
+- Terminal.
+- Wheels. Its Packages part has a check that tells you whether to skip it.
+- Wheel Folders.
+- Kit Install, then Filled Manuals.
+- Workspace Upgrade, in each of cm-kit's workspace folders.
+- Secrets Into Credential Manager, once, in the first upgrade to 0.21.0 or later.
+- CMDB Model, then CM Tables, where the computer keeps the CMDB module's workspace. CMDB Model starts with the check that tells you whether to skip both.
+
+Stop point: `cm --version` shows `<target-version>`, and the lead's commands run it. The builds still install `<current-version>`, since they read the version the settings repository's version line pins, not the lead's computer. They keep working as they did.
+
+### Builds
+
+The lead does this pass with the team, since the pull request needs a product owner's approval of the Feature and a reviewer's approval of the pull request. Do Version Line: First Line once where the settings repository lacks a line, then Pin Commit, then Build Check.
+
+Stop point: each build installs `<target-version>`, and Build Check's builds pass.
+
+### Bravo
+
+After Build Check. Do the sections of Bravo: Unused Wheels, Transfer, and Arrival. Then do Lead's Computer on Bravo, from Kit Install on.
+
+Stop point: Bravo's commands and builds run `<target-version>`.
 
 ### ATC
 
-Follow ATC alone, at the end of the page. It has an order of its own, since each pipeline names the additions version it installs.
+ATC's own upgrade, at the end of the page, where ATC's build or the additions changed. The pipeline engineer does it with you. It has an order of its own, since each pipeline names the additions version it installs.
+
+### Going Back
+
+Kit Rollback, at the end of the page, undoes Lead's Computer where a workspace upgrade went wrong.
+
+## Terminal
+
+Do this first, in the terminal you upgrade from, and again in each terminal you open for the upgrade. The kit's commands are in `<kit-env>\Scripts`, and a terminal finds `cm` only where that folder is on its path. Put it at the front of the path for this terminal.
+
+PowerShell:
+
+```powershell
+$env:Path = "<kit-env>\Scripts;" + $env:Path
+cm --version
+```
+
+Git Bash:
+
+```bash
+export PATH="<kit-env>/Scripts:$PATH"
+cm --version
+```
+
+`cm --version` shows the version installed now, `<current-version>` before Kit Install. `The term 'cm' is not recognized`, in PowerShell, or `cm: command not found`, in Git Bash, means the folder is not on the path: check `<kit-env>` and run the first line again. To have each new terminal set up already, put the first line in your PowerShell profile or in `~/.bashrc`. See New Terminal on [Workspaces](../Installation/Workspaces.md).
 
 ## Wheels
 
@@ -63,7 +118,7 @@ The pull shows the files it changed, or `Already up to date.` Each build shows `
 
 ### Packages
 
-Download the packages the kits install with into the wheel folder. The download skips a wheel the folder has, and fetches one it lacks.
+Skip this part where `<wheel-folder>` has the packages already: `Get-ChildItem <wheel-folder>\python_tds-*, <wheel-folder>\pyopenssl-*` in PowerShell, or `ls <wheel-folder>/python_tds-* <wheel-folder>/pyopenssl-*` in Git Bash, lists a wheel of each. Otherwise, download the packages the kits install with into the wheel folder. The download skips a wheel the folder has, and fetches one it lacks.
 
 PowerShell:
 
@@ -101,7 +156,7 @@ The next prompt appears when the copy ends.
 
 ## Kit Install
 
-Install cm-kit `<target-version>` in your own environment, which runs the `cm` you type and its alias `cmdb`. It takes two installs. The first puts the `<target-version>` wheels in place of the `<current-version>` ones and leaves the other packages alone. The second installs each package cm-kit `<target-version>` needs and the environment lacks, from the same folder. Leave out `cmdb-kit` and `[cmdb]` on a computer with cm-kit alone.
+Install cm-kit `<target-version>` in your own environment, which runs the `cm` you type and its alias `cmdb`. The `pip` lines name `<kit-env>` in full, so they run in any terminal. `cm --version` runs only in a terminal set up under Terminal. It takes two installs. The first puts the `<target-version>` wheels in place of the `<current-version>` ones and leaves the other packages alone. The second installs each package cm-kit `<target-version>` needs and the environment lacks, from the same folder. Leave out `cmdb-kit` and `[cmdb]` on a computer with cm-kit alone.
 
 ### cm-kit Install
 
@@ -173,9 +228,78 @@ The status shows a row for each record type, with `0` in the `Rows` column of ea
 
 Your workspace folder is a clone of the settings repository. So the upgrade changed the `workspace.toml` the builds read too, and Version Line brings that change to them.
 
+## Secrets Into Credential Manager
+
+Do this once, in the first upgrade to 0.21.0 or later, on each computer whose Windows account keeps a kit's secret in a variable set for the account. A cm-kit before 0.21.0 read each secret from a variable alone, and Token For Your Account on Tokens set the token that way. cm-kit 0.21.0 reads each secret from Credential Manager, as `cm-kit/` and the secret's name, and a variable set in a terminal still comes first. After this section, Credential Manager keeps each secret, and your account's variables keep none.
+
+`<secret-name>` is the name of one secret. The table gives the names a settings file uses unless a line names another, and the command that reads each.
+
+| Secret | Settings line that names another | Command that reads it |
+| --- | --- | --- |
+| `CM_TOKEN` | `token_variable` | `cm record fields Feature`, in cm-kit's workspace |
+| `CM_WAREHOUSE_PASSWORD` | `password_variable` of `warehouse` | `cm warehouse tables check`, in cm-kit's workspace |
+| `CMDB_PASSWORD` | `password_variable` of the CMDB module's `database` | `cm cmdb tables check`, in the CMDB module's workspace |
+| `CM_DESIGN_PASSWORD` | `password_variable` of a `designs` database | `cm release design-audit`, in cm-kit's workspace |
+
+### Secret Copy
+
+Copy each secret your account's variables keep into Credential Manager. The command reads the variable, so the secret's text stays off the screen and out of the command history.
+
+PowerShell:
+
+```powershell
+cmdkey /generic:cm-kit/<secret-name> /user:<secret-name> /pass:$env:<secret-name>
+```
+
+Git Bash:
+
+```bash
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/<secret-name> /user:<secret-name> /pass:"$<secret-name>"
+```
+
+The command shows `CMDKEY: Credential added successfully.`
+
+### Secret Check
+
+Take the variable out of this terminal alone, and run the command the table gives for the secret.
+
+PowerShell:
+
+```powershell
+Remove-Item Env:<secret-name>
+cm record fields Feature
+```
+
+Git Bash:
+
+```bash
+unset <secret-name>
+cm record fields Feature
+```
+
+The command signs in with the stored secret, and shows what it shows with the variable: for `cm record fields Feature`, the table of the Feature type's fields, and for a password's check, the database's name and `ready`. A message that ends `Credential Manager has no cm-kit/<secret-name>` means the copy did not take. Copy it again in a terminal that has the variable.
+
+### Account Variables
+
+Once each secret's check passes, take the variables off your account.
+
+PowerShell:
+
+```powershell
+[Environment]::SetEnvironmentVariable('<secret-name>', $null, 'User')
+```
+
+Git Bash:
+
+```bash
+powershell.exe -NoProfile -Command '[Environment]::SetEnvironmentVariable("<secret-name>", $null, "User")'
+```
+
+The next prompt appears when the command ends. A terminal opened afterward lacks the variable, and the kits read the secret from Credential Manager. A service account that runs the scheduled checks moves its token the same way, signed in as that account. See Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md).
+
 ## CMDB Model
 
-Do this in the CMDB module's workspace folder, where its settings file names the workspace's own `model` folder. A workspace that reads the installed kit's model has the `<target-version>` model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
+Do this in the CMDB module's workspace folder, where its settings file names the workspace's own `model` folder. Run the dry run first. Where it shows `Would add:` and then `types 0, attributes 0, values 0`, the model is up to date: skip the upgrade, the check, and CM Tables. A workspace that reads the installed kit's model has the `<target-version>` model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
 
 PowerShell:
 
@@ -197,7 +321,7 @@ The dry run shows `Would add:`, then a line for each type, attribute, and list v
 
 ## CM Tables
 
-Do this where the `<target-version>` model adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones. The script and the check sign in to the database. A CMDB workspace that signs in with a SQL login needs its password in `CMDB_PASSWORD` in this terminal first. See CMDB Password on [Tokens](../Installation/Tokens.md).
+Do this where the `<target-version>` model adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones. The script and the check sign in to the database. A CMDB workspace that signs in with a SQL login needs its password in Credential Manager first. See CMDB Password on [Tokens](../Installation/Tokens.md).
 
 PowerShell:
 
@@ -1021,7 +1145,7 @@ Would delete 2 wheels. Run with --delete to delete them
 
 ## Check
 
-`cm --version` and `cm cmdb --version` show `<target-version>`. Each workspace folder's `workspace.toml` names `<target-version>`, and `cm workspace environment` shows `Each installed wheel matches its copy`. The `Other settings ref` rows are gone from `cm settings check`, and one build of each product repository installed the `<target-version>` wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. After an ATC upgrade, the settings repository's step template and each product repository's own ATC pipeline file are those of `<target-additions>`. On Bravo, the transfer shows `intact`, and the same checks pass.
+`cm --version` and `cm cmdb --version` show `<target-version>`. Each workspace folder's `workspace.toml` names `<target-version>`, and `cm workspace environment` shows `Each installed wheel matches its copy`. Your account's variables keep no kit's secret, and `cmdkey /list` names each as `cm-kit/` and its name. The `Other settings ref` rows are gone from `cm settings check`, and one build of each product repository installed the `<target-version>` wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. After an ATC upgrade, the settings repository's step template and each product repository's own ATC pipeline file are those of `<target-additions>`. On Bravo, the transfer shows `intact`, and the same checks pass.
 
 ## Troubleshooting
 
@@ -1037,7 +1161,7 @@ Would delete 2 wheels. Run with --delete to delete them
 | `cm.lock is in use by another run`, from `cm workspace upgrade` | A command ran in the workspace for 30 seconds or more, such as a load or the scheduled checks | Wait for it to finish, and run the upgrade again |
 | `record.db is format`, then `reads`, the formats, and `Install the cm-kit release that wrote it` | cm-kit `<current-version>` opened a store `<target-version>` upgraded | Run the command in the workspace's pinned kit, or go back with Kit Rollback |
 | `ALTER TABLE only allows columns to be added that can contain nulls` | The `<target-version>` model requires an attribute, and the table has rows | See Troubleshooting on [CM Tables](../Configuration/CM-Tables.md) |
-| `CMDB_PASSWORD is not set`, from `cm cmdb tables script` or `cm cmdb tables check` | The CMDB module's workspace signs in with a SQL login, and the terminal lacks the `CMDB_PASSWORD` variable | Set it. See CMDB Password on [Tokens](../Installation/Tokens.md) |
+| `CMDB_PASSWORD is not set, and Credential Manager has no cm-kit/CMDB_PASSWORD`, from `cm cmdb tables script` or `cm cmdb tables check` | Credential Manager has no CMDB password for your account | Store it. See CMDB Password on [Tokens](../Installation/Tokens.md). |
 | `No workspace folder`, then a folder and `which cm-local.toml names`, from `cm workspace wheels` | A line under `workspaces` in `cm-local.toml` names a folder that is not there | Correct the line, and run the command again. The command deletes wheels only once each folder is there |
 | `Could not get the latest source version for repository` and `using ref refs/heads/<branch>`, in the Run pipeline panel | The pipeline's default branch is a branch deleted from the repository | Choose the integration branch in Branch/tag, and select Run. Then set the default branch. See Default Branch on [Pipelines](../Configuration/Pipelines.md) |
 | `git push` leaves the cursor under the command and keeps running | The repository's Git Large File Storage hook asks to sign in, and the terminal hides the sign-in prompt | Press Ctrl+C, and push with the token in a header. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md) |

@@ -1,8 +1,9 @@
 """Run the intake verbs: each takes the parsed arguments and returns the exit code and text."""
 
 import argparse
-import os
 from pathlib import Path
+
+from kitcore import credentials
 
 from cmkit import api, table
 from cmkit.ado import CredentialRefused, NoWorkItemType, ServerError, Unreachable
@@ -24,9 +25,9 @@ def create(args: argparse.Namespace) -> tuple[int, str]:
     """Create Features and branches."""
     s = api.settings_on(args)
     collection, _ = s.require_work_tracking()
-    token = os.environ.get(s.token_variable)
+    token = credentials.secret(s.token_variable)
     if not token:
-        raise Failure(f"Environment variable {s.token_variable} is not set")
+        raise Failure(credentials.missing(s.token_variable))
     client = intake_create.Client(collection, token)
     try:
         report = intake_create.run(s, client, s.folder, args.dry_run)

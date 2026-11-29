@@ -65,20 +65,6 @@ A workbook written from a trial's data, such as with `--from trial\data`, where 
 
 Each column but a number, a yes or no, or a date is formatted as text, and so is each cell the kit fills in it. A version typed as `8.10` is taken in as `8.10`, not as the number `8.1`, a part number `0123` keeps its zero, and a date typed in a text column stays as typed. The team can type over a value the sheet already has, and Excel 16 keeps it as typed when the workbook is saved.
 
-### Workbooks Of The Model Before UAF
-
-A team may keep filling in the workbook it had before the move to the UAF model, with its sheets such as Deployment Site, Site System, and Document. Name that model's folder in the settings file's `familiar` line. The read then takes each such sheet's rows through the map the move used, `move-map.json` in the model folder, so the read writes each row as the records the move would have made of it: a Site System row becomes a Fielded Capability at its site. The team works with the sheets and columns it knows, and the map gives each its UAF type.
-
-A sheet of the model before UAF is read with these differences from a sheet the kit writes.
-
-- A blank cell leaves the recorded value as it is.
-- A list adds the values it names, and keeps the values recorded.
-- A value that differs only in capitals, or a description the recorded one already contains, counts as the same value.
-- A row changes only its own record. The other records the map makes from it, such as a Responsibility, are added where the store lacks them, and otherwise left as recorded.
-- A row whose Name the store lacks, but whose identifying values are those of one recorded record, such as a Capability Configuration's site and version, fills that record.
-
-A sheet named for a type both models have is read as the type of the model before UAF where one of its columns belongs to that type alone.
-
 ### Filling In
 
 Give the team these rules with the workbook.

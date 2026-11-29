@@ -155,7 +155,7 @@ This section needs the following.
 
 - The name of the service, as the register spells it. The lead can give you the list from `cm service list`.
 - For the lead's check: the workspace folder, the register loaded, and the `service` section in the settings file. Service Register and [Settings File](../../Reference/Settings-File.md) cover them.
-- For the lead's load of the work items: a personal access token with the scope Work Items (Read) in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names.
+- For the lead's load of the work items: a personal access token with the scope Work Items (Read) kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives.
 
 ### Request
 
@@ -220,7 +220,7 @@ Make a change record for a shared service, see what the change reaches, and conf
 This section needs the following.
 
 - The workspace folder, with the register loaded and the `service` section in the settings file. Service Register and [Settings File](../../Reference/Settings-File.md) cover them.
-- A personal access token with the scope Work Items (Read) in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the work item load.
+- A personal access token with the scope Work Items (Read) kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, for the work item load.
 
 ### Affected Services
 

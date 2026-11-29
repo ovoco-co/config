@@ -35,8 +35,6 @@ With `--json` before the module, a command prints the same result as JSON for a 
 
 With `--missing`, a second list follows. Each row of it names a version that a proposed or approved baseline lists while the version's approval is lapsed or unrecorded, and the baselines that list it.
 
-`cm cmdb records move` prints its report a section at a time. A section is its name and a colon, then a line for each item, indented. The sections are Moved, Written, Mapped, Typed, Joined, Filled, Spelled, Folded, Kept, Left out, Differs, and Not placed, and a section appears when it has a line. The last line is `Moved`, the count of records, and the folder. With `--dry-run` it is `Would move` and the count. When the Not placed section lists a record or value, the last line is `Moved nothing` with their count, and the move stops before it makes the folder. See Dry Run on Model Migration, in the Maintenance part of cm-kit's manual, for what each section lists.
-
 `cm cmdb records load` prints a line for each table that changes, with the records added and changed and the links replaced. A row the database has and the files lack is a line ending `not in the files`. The last line gives the totals, or `no change`. A dry run prints `Would change:` above the lines.
 
 `cm cmdb records add` shows a line for each decision file. The line gives the file, then `added`, `unchanged`, or `refused`, then the record's type and Name. A refused file's line ends with the reason. A line follows for each written value kept as text, with the file, the attribute, the value, and `matches no` with the type it was checked against, ending `kept as text`. The last line gives the database, then the counts added, unchanged, refused, and kept as text. A dry run shows `Would add:` above the lines.

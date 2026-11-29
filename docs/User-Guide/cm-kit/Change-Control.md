@@ -5,7 +5,7 @@ Change ties a commit on the integration branch to the change it was made for, an
 ## Before You Begin
 
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable.
+- A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives. Work Item Load on [Records](Records.md) shows how to set the variable.
 
 ## Build Steps
 
@@ -280,7 +280,7 @@ It leaves these questions to other places.
 
 This section needs the following.
 
-- A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names, for the loads under Unit Test Audit. Work Item Load on [Records](Records.md) shows how to set the variable.
+- A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, for the loads under Unit Test Audit. Work Item Load on [Records](Records.md) shows how to set the variable.
 - For the `ATC` column, the `atc` section in the settings file and ATC's runs collected into the store. ATC Runs gives the steps.
 - The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done. See [Pipelines](../../Configuration/Pipelines.md). Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them. See [Settings File](../../Reference/Settings-File.md).
 
@@ -855,8 +855,8 @@ The product owner approved Feature 3685. The build engineer queued the pipeline 
 | `Commit <sha> is not on <integration-branch>, or on a release branch or a protected branch of <repository>, in the store` | The id is mistyped, or the commit is on a branch the branching scheme names neither as a release branch nor as protected | Copy the id from the branch's history on the server. For a branch the gate is to cover, add it to the scheme. See Branching Scheme on [Repositories](../../Configuration/Repositories.md). |
 | `Give eight characters or more of the commit` | The id given is shorter than eight characters | Copy the id from `cm change list` |
 | `Commit <sha> matches <count> commits on <integration-branch>` | The eight or more characters given begin more than one commit's id | Give more of the id |
-| `Environment variable CM_TOKEN is not set`, or the same for the variable the `token_variable` line names | That variable is unset in the terminal | Set the variable, as the prerequisites say |
-| `refused the credential (401)` | The token expired or is mistyped | Make a new token on the server and set the variable again |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, or the same for the variable the `token_variable` line names | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../../Installation/Tokens.md). |
+| `refused the credential (401)` | The token expired or is mistyped | Make a new token on the server and store it again. See Stored Token on Tokens. |
 | `refused the credential (401)` | The pipeline's token expired | Ask the pipeline engineer to put a new token in the pipeline's `cm-token` variable |
 | `Commit <sha> is not on <integration-branch> in the store`, or the same with `or on a release branch or a protected branch` | The build was made from a branch the gate does not cover | Run the pipeline on the integration branch, or on a release branch or a protected branch of the branching scheme |
 | `Commit <sha> is not on <integration-branch> in the store`, with exit 2, in a build of a release branch the trigger started | The repository's branching lines leave out the release branches. With the split layout, they are in its `cm-repository.toml`, which the build reads from the integration branch. With one settings file, they are in the repository's copy of the settings file on the release branch | With the split layout, add the `branching` lines to `cm-repository.toml` and bring it to the integration branch by a pull request. With one settings file, add them to the copy on the integration branch, and promote it into the release branch. See Settings File In The Repository under Release And Protected Branches |

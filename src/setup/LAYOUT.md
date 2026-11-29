@@ -23,7 +23,6 @@ Each part below says whether it is built and proven on that computer, or still t
 | `C:\cm\projects\cm-workspace\inputs\exchange` | The sheets the CMDB module's exchange writes for cm-kit | `cm release values` and the other loads of the exchange's sheets | Built |
 | `C:\cm\projects\cmdb-workspace` | The CMDB module's workspace: `settings.toml` and the model and records it keeps in the CM database | Every `cm cmdb` command | Built. The CMDB module runs from cm-kit's environment, `C:\cm\env\kit-env` |
 | `C:\cm\evidence` | ATC's evidence store: one folder for each stored run | ATC's store step writes it, `cm pipeline collect` reads it | Built |
-| `C:\cm-test` | The test area: the test workspace `cm-workspace`, the test evidence store `evidence`, the test project's clone under `clones`, and `test.env` | Each kit's gate, `check.py`, which runs the integration tests only with the test area file `CM_TEST_ENV` names | Built |
 
 ## Database
 
@@ -49,7 +48,6 @@ schema. The `cm` tables hold the system's records, and the `wh` tables are loade
 | `settings/.azuredevops/` | The two pull request templates, at the top of the system project's repository | Built |
 | `inputs/cr-exports/TST-0001.md` | The change request export, in the workspace's `inputs\cr-exports` folder, and in the repository's `requirements\cr-exports` folder | Built: converted into Feature 1460 and the requirement `TST-0001` |
 | `svd/` | The section files of the SVD, `C:\cm\projects\cm-workspace\svd` | Built: `cm release svd` wrote the SVD of `Release-6.0.0-FR-B1` |
-| `settings/test.env` | The variable names the tests read, with no values. `TEST_SECRETS` names the secrets, which the shell sets and no file has | Built: cm-kit's integration tests, the CMDB module's among them, pass from it |
 
 ## Examples
 

@@ -9,6 +9,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import credentials
+
 from cmkit import csvfile, moment, output, settings, sheet, table
 from cmkit.ado import Client, Unreachable
 from cmkit.errors import Failure
@@ -45,10 +47,10 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
             found = settings.load(folder)
         else:
             collection, variable = server
-            token = os.environ.get(variable)
+            token = credentials.secret(variable)
             if not token:
                 raise Failure(
-                    f"Environment variable {variable} is not set. The kit reads each"
+                    f"{credentials.missing(variable)}. The kit reads each"
                     f" repository's {settings.REPOSITORY_FILE} from the server, so each command"
                     " needs a token with Code (Read)"
                 )

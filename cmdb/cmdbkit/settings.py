@@ -6,6 +6,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
+from kitcore import credentials
+
 FILE = "settings.toml"
 SIGN_INS = ("sql", "windows")
 KNOWN: dict[str, dict[str, type]] = {
@@ -23,7 +25,7 @@ KNOWN: dict[str, dict[str, type]] = {
         "rebuild_password_variable": str,
         "certificate": str,
     },
-    "model": {"folder": str, "data": str, "familiar": str},
+    "model": {"folder": str, "data": str},
     "library": {"folder": str},
 }
 KIND_WORDS: dict[type, str] = {str: "text", int: "a whole number", bool: "true or false"}
@@ -59,7 +61,6 @@ class Settings:
     rebuild_password_variable: str
     model_folder: Path
     data_folder: Path
-    familiar_folder: Path | None
     library_folder: str | None = None
     manual: dict[str, str] = field(default_factory=dict)
     manual_bash: dict[str, str] = field(default_factory=dict)
@@ -144,7 +145,6 @@ def unstarted(folder: Path, manual: dict[str, str]) -> Settings:
         rebuild_password_variable="CMDB_REBUILD_PASSWORD",
         model_folder=folder / "model",
         data_folder=folder / "model" / "data",
-        familiar_folder=None,
         manual=manual,
     )
 
@@ -166,9 +166,6 @@ def load(folder: Path) -> Settings:
     stated = raw["model"].get("data")
     data = model / "data" if stated is None else Path(stated)
     data = data if stated is None or data.is_absolute() else folder / data
-    earlier = raw["model"].get("familiar")
-    familiar = None if earlier is None else Path(earlier)
-    familiar = familiar if familiar is None or familiar.is_absolute() else folder / familiar
     return Settings(
         folder=folder,
         name=raw["workspace"]["name"],
@@ -187,7 +184,6 @@ def load(folder: Path) -> Settings:
         ),
         model_folder=model,
         data_folder=data,
-        familiar_folder=familiar,
         library_folder=raw.get("library", {}).get("folder"),
         certificate=_certificate(folder, database.get("certificate", "")),
         manual=manual,
@@ -217,8 +213,8 @@ def rebuilding(found: Settings) -> Settings:
 
 
 def password(found: Settings, environ: Mapping[str, str]) -> str:
-    """Return the password from the variable the settings file names, refusing an unset one."""
-    value = environ.get(found.password_variable, "")
+    """Return the settings file's password, from a build's variable or Credential Manager."""
+    value: str | None = credentials.secret(found.password_variable, environ)
     if not value:
-        raise Refused(f"{found.password_variable} is not set")
+        raise Refused(credentials.missing(found.password_variable))
     return value

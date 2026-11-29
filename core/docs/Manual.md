@@ -27,7 +27,7 @@ Find your role in the table, and start at the page in the second column. [Roles]
 | Reader | Start at |
 | --- | --- |
 | A manager deciding whether to adopt the system | [Overview](Introduction/Overview.md) |
-| A person trying the kit on one repository | [First Run](Introduction/First-Run.md) |
+| The configuration management lead, checking one repository's branch | [First Run](Introduction/First-Run.md) |
 | The person who sets the system up | [Computer](Installation/Computer.md), then each page of Installation and Configuration in order |
 | Configuration management lead | [Roles](Introduction/Roles.md), then [Records](User-Guide/cm-kit/Records.md) and [Change Control](User-Guide/cm-kit/Change-Control.md) |
 | Analyst | [Records](User-Guide/cm-kit/Records.md), then [Reports](User-Guide/cm-kit/Reports.md) |

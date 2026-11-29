@@ -1,6 +1,6 @@
 # First Run
 
-Take the kit from its repository to a checked branch on this one page. A person trying the kit for the first time does this on one computer, against an Azure DevOps Server project they can read. To set the system up for real, follow the pages of [Installation](../Installation.md) in its place. The run reads the server and leaves its work items, branches, and pull requests as they are. The pages for the single tasks, listed on [User Guide](../User-Guide.md), explain the same steps in more depth.
+Take the kit from its repository to a checked branch of one repository, on this one page. The configuration management lead does this on one computer, against an Azure DevOps Server project they can read. The pages of [Installation](../Installation.md) set up the whole system, with each repository, both workspaces, and the build agent. The run reads the server and leaves its work items, branches, and pull requests as they are. The pages for the single tasks, listed on [User Guide](../User-Guide.md), explain the same steps in more depth.
 
 ## Before You Begin
 
@@ -122,7 +122,7 @@ Git Bash:
 cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
 ```
 
-The kit shows `Made` and the folder, then `Wrote settings.toml` with each line it wrote and where its value came from. Then it shows `Created record.db` and the next step to run. It also writes `workspace.toml`, the workspace's pin. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
+The kit shows `Made` and the folder, then `Wrote settings.toml` with each line it wrote and where its value came from. Then it shows `Created record.db` and the command that fills the manual. It also writes `workspace.toml`, the workspace's pin. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 Go into the workspace folder.
 
@@ -138,18 +138,18 @@ Git Bash:
 cd <workspace-folder>
 ```
 
-Put your token in the environment variable the kit reads it from. `<token-variable>` is the variable the settings file's `token_variable` line names, which is `CM_TOKEN` unless the line names another.
+Keep your token in Credential Manager, where the kit reads it. `<token-variable>` is the name the settings file's `token_variable` line gives, which is `CM_TOKEN` unless the line names another. The command asks for the token: paste it and press Enter.
 
 PowerShell:
 
 ```powershell
-$env:<token-variable> = "<token>"
+cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
 ```
 
 Git Bash:
 
 ```bash
-export <token-variable>=<token>
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
 ```
 
 ## Loads
@@ -242,7 +242,7 @@ A project whose work items use another state name for approval shows `unapproved
 | PowerShell refuses to run `Activate.ps1` | The computer's execution policy blocks scripts | Run the kit by its full path, `<kit-env>\Scripts\cm`, in place of `cm` |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `is not valid TOML`, then the fault and its line | A value lacks a quotation mark, or a section name lacks a bracket | Correct the line the message names |
-| `Environment variable CM_TOKEN is not set` | The terminal's `CM_TOKEN` variable is unset | Set the variable. See Workspace. |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
 | `refused the credential (401)`, or `(403)` | The token is wrong, expired, or lacks a scope | Make a token with the scopes Before You Begin names |
 | `Could not reach`, then the address | The server is down, or the `collection` line is wrong | Open the address in a browser, and correct the line |
 | `Could not reach`, then the address and `certificate verify failed` | The server's certificate comes from an authority this computer does not trust | Have that authority's certificate added to the computer's trusted certificates |

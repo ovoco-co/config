@@ -116,8 +116,6 @@ def main(
             sys.executable,
             args.repository,
             logs,
-            allowed=settings.allowed_skips,
-            job=args.job,
             package=settings.package,
             writers=settings.database_writers,
         )
@@ -161,7 +159,6 @@ def _one_step(settings: GateSettings, name: str, repository: Path, out: TextIO) 
             sys.executable,
             repository,
             Path(logs),
-            allowed=settings.allowed_skips,
             package=settings.package,
             writers=settings.database_writers,
         )
