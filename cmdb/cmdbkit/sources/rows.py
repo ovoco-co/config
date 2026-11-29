@@ -96,7 +96,7 @@ def made(
         layout = by_key.get((kind, *(h.casefold() for h in headings)))
         found = result.setdefault(type_name, Made())
         if layout is None:
-            found.differ.append(f"{layout_id}: no table in trial\\text has its headings now")
+            found.differ.append(f"{layout_id}: no table in cmdb\\trial\\text has its headings now")
             continue
         touched = taken(model, layout, type_name, group, found, texts)
         grade = (grades or {}).get(layout_id, "")

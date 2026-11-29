@@ -13,9 +13,8 @@ The manuals take these folders as the default. A folder placeholder that the set
 | `C:\cm\kits\atc-wheels` | ATC's wheels and the additions' wheel | `<atc-wheel-folder>` |
 | `C:\cm\env\kit-env` | The Python environment cm-kit and the CMDB module run in | `<kit-env>` |
 | `C:\cm\env\atc-env` | The Python environment ATC runs in | `<atc-env>` |
-| `C:\cm\projects` | Each repository's clone and the two workspaces | `<projects-folder>` |
-| `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
-| `C:\cm\projects\cmdb-workspace` | The CMDB module's workspace | `<cmdb-workspace-folder>` |
+| `C:\cm\projects` | Each repository's clone and the workspace | `<projects-folder>` |
+| `C:\cm\projects\cm-workspace` | cm-kit's workspace, with the CMDB module's folder `cmdb` | `<workspace-folder>` |
 | `C:\cm\agent` | The build agent, on the computer that runs one. A short path, since a build makes deep folders under it | `<agent-folder>` |
 | `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
-| `C:\cm\dml` | The definitive media library, where each release's media is kept. The CMDB module's settings file names it in its `library` section. See Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) | `<dml-folder>` |
+| `C:\cm\dml` | The definitive media library, where each release's media is kept. The `library` line of the `cmdb` section of cm-kit's settings names it. See Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) | `<dml-folder>` |

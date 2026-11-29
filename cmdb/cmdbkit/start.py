@@ -1,4 +1,4 @@
-"""A workspace started from the kit's model: its lists kept, and no other record."""
+"""The CMDB module started in cm-kit's workspace: its section, and the model with its lists."""
 
 import json
 import shutil
@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from cmdbkit import attest, model, settings
+from cmdbkit.commands import SECTION
 from cmdbkit.records import files
 from cmdbkit.tables.plan import kind_of, targets_of
 from cmdbkit.workbooks import teams
@@ -28,7 +29,7 @@ class Started:
     made: list[str] = field(default_factory=list)
     already: bool = False
     sources: dict[str, tuple[object, str]] = field(default_factory=dict)
-    manual: dict[str, str] = field(default_factory=dict)
+    file: str = ""
 
 
 def kept(found: model.Model, found_teams: teams.Teams) -> list[str]:
@@ -61,29 +62,16 @@ def kit_folder(places: list[Path]) -> Path | None:
     return next((p for p in places if (p / "schema" / "uaf" / MODEL_FILES[0]).is_file()), None)
 
 
-def given_lines(
-    name: str, network: str, server: str, database: str, port: int | None, user: str
-) -> dict[str, object]:
-    """Return the settings file's lines a start compares, with the values a start is given."""
-    return {
-        "workspace.name": name,
-        "workspace.network": network,
-        "database.server": server,
-        "database.name": database,
-        "database.port": port or 1433,
-        "database.user": user,
-    }
-
-
-def differences(raw: dict[str, Any], given: dict[str, object]) -> list[str]:
-    """Return a line for each line a start writes whose value in the settings file differs."""
-    defaults: dict[str, object] = {"database.port": 1433, "database.user": ""}
+def differences(held: dict[str, Any], given: dict[str, object]) -> list[str]:
+    """Return a line for each value given that the cmdb section states otherwise."""
+    defaults: dict[str, object] = {"port": 1433, "user": "", "authentication": "sql"}
     found = []
     for line, value in given.items():
-        section, key = line.split(".")
-        held = raw.get(section, {}).get(key, defaults.get(line))
-        if held != value:
-            found.append(f"{line}: {json.dumps(held)} in the folder, {json.dumps(value)} given")
+        stated = held.get(line, defaults.get(line))
+        if value is not None and stated != value:
+            found.append(
+                f"cmdb.{line}: {json.dumps(stated)} in the settings, {json.dumps(value)} given"
+            )
     return found
 
 
@@ -97,33 +85,34 @@ def quoted(value: str) -> str:
     return f'"{"".join(escaped)}"'
 
 
-def settings_text(
-    name: str,
-    network: str,
-    server: str,
-    database: str,
-    port: int | None = None,
-    user: str = "",
-    manual: dict[str, str] | None = None,
-) -> str:
-    """Return the settings file a start writes, with the model in the folder beside it."""
-    lines = f"[database]\nserver = {quoted(server)}\nname = {quoted(database)}\n"
-    lines += f"port = {port}\n" if port else ""
-    lines += f"user = {quoted(user)}\n" if user else ""
-    text = (
-        f"[workspace]\nname = {quoted(name)}\nnetwork = {quoted(network)}\n\n{lines}\n"
-        f'[model]\nfolder = "{MODEL}"\n'
-    )
-    if manual:
-        text += "\n[manual]\n" + "".join(f"{k} = {quoted(v)}\n" for k, v in manual.items())
-    return text
+def section_text(lines: dict[str, object]) -> str:
+    """Return the cmdb section a start or an adopt writes, each line as TOML."""
+
+    def value(v: object) -> str:
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        if isinstance(v, int):
+            return str(v)
+        return quoted(str(v))
+
+    return f"\n[{SECTION}]\n" + "".join(f"{k} = {value(v)}\n" for k, v in lines.items())
+
+
+def add_section(workspace: Path, lines: dict[str, object]) -> Path:
+    """Add the cmdb section to the file it belongs in, and return that file."""
+    path = settings.section_file(workspace)
+    held = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
+    joined = held.rstrip("\n") + "\n" + section_text(lines) if held else section_text(lines)
+    path.write_text(joined.lstrip("\n"), encoding="utf-8", newline="\n")
+    return path
 
 
 def agents_text() -> str:
-    """Return the rules an assistant reads before it works in the workspace."""
-    return f"""# Rules For An Assistant In This Workspace
+    """Return the rules an assistant reads before it works in the CMDB module's folder."""
+    return f"""# Rules For An Assistant In The CMDB Module's Folder
 
-This folder holds the CM records. The CM Lead decides what goes into them, and a record
+This folder, cmdb, in cm-kit's workspace, holds the CM records. The CM Lead decides what goes into
+them, and a record
 reaches the CM database only through the CM Lead's push. You may write a draft of any types from
 the source files: a site trial, or the records the CM Lead fills in, such as Actual
 Organization, Actual Person, and Actual Post. The CM Lead checks the draft in a workbook and takes
@@ -131,43 +120,48 @@ it in.
 
 ## Folders
 
-Every path in these rules is from this folder, the workspace. Open a terminal here, and
-work here. The kit's folder, where the cmdb command and its manual are, is a different folder:
-read its manual there, and write nothing in it.
+Every path in these rules is from cm-kit's workspace, the folder this one, cmdb, is in. Open a
+terminal there, and work there, since cm finds the workspace from the folder the terminal is in.
+The kit's folder, where cm and its manual are, is a different folder: read its manual there, and
+write nothing in it.
 
 ```text
 workspace\\
-  AGENTS.md                      these rules. Read them. Do not change them.
-  settings.toml                   the settings file. Do not change it.
-  model\\
-    schema-structure.json        the types. Change it only when the CM Lead decides a change.
-    schema-attributes.json       each type's attributes. The same rule.
-    data\\                        the records. Do not write here.
-  trial\\                         the only folder you write in.
-    files\\                       the source files as they arrived. Do not change them.
-    text\\                        each source file's text with its line numbers, from
-                                 cmdb trial text. Read these, not the files.
-    tables.xlsx                  the CM Lead's map of the tables. Do not change it.
-    prompts\\                     the prompt for one document, from cmdb trial prompt. Do what
-                                 it says.
-    answers\\                     your answer for one document, where its prompt says.
-    types.md                     the page of the types, from cmdb model describe. Read it.
-    mapping.md                   the sorting you write first, then stop.
-    outline.md                   the outline of the products and components, when asked for.
-    install-places.md            where each program installs, when asked for.
-    data\\                        the draft records you write, one JSON file per type.
-      provenance\\                where each draft record's values came from, one file per type.
-    findings.md                  the facts with no place, and what you could not decide.
-  output\\                        what cmdb commands write. Do not write here.
+  settings.toml, cm-local.toml   cm-kit's settings, with the cmdb section. Do not change them.
+  cmdb\\
+    AGENTS.md                    these rules. Read them. Do not change them.
+    model\\
+      schema-structure.json      the types. Change it only when the CM Lead decides a change.
+      schema-attributes.json     each type's attributes. The same rule.
+      data\\                      the records. Do not write here.
+    trial\\                       the only folder you write in.
+      files\\                     the source files as they arrived. Do not change them.
+      text\\                      each source file's text with its line numbers, from
+                                 cm cmdb trial text. Read these, not the files.
+      tables.xlsx                the CM Lead's map of the tables. Do not change it.
+      prompts\\                   the prompt for one document, from cm cmdb trial prompt. Do
+                                 what it says.
+      answers\\                   your answer for one document, where its prompt says.
+      types.md                   the page of the types, from cm cmdb model describe. Read it.
+      mapping.md                 the sorting you write first, then stop.
+      outline.md                 the outline of the products and components, when asked for.
+      install-places.md          where each program installs, when asked for.
+      data\\                      the draft records you write, one JSON file per type.
+        provenance\\              where each draft record's values came from, one file per type.
+      findings.md                the facts with no place, and what you could not decide.
+    output\\                      what cm cmdb commands write. Do not write here.
 ```
 
-You write only under trial. A folder named trial-first, or trial and a word, is an earlier trial
-the CM Lead kept: read it only when asked, and write nothing in it. Where trial\\files is missing
+You write only under cmdb\\trial. A folder named cmdb\\trial-first, or trial and a word, is an
+earlier trial
+the CM Lead kept: read it only when asked, and write nothing in it. Where cmdb\\trial\\files is
+missing
 or empty, stop and ask the CM Lead for the files.
 
 ## The Model
 
-The model follows the UAF 1.3 domain metamodel. Every type in model\\schema-structure.json is a
+The model follows the UAF 1.3 domain metamodel. Every type in cmdb\\model\\schema-structure.json is
+a
 UAF 1.3 element, a specialization of one, or an extension, and its description says which.
 Two rules follow from it, and every record keeps them.
 
@@ -178,10 +172,10 @@ Two rules follow from it, and every record keeps them.
   about. A person's time in a position, a duty, and a build installed on a system each have a
   startDate, and an endDate once they end.
 
-Use the types the model has. trial\\types.md, from cmdb model describe, gives each type's
+Use the types the model has. cmdb\\trial\\types.md, from cm cmdb model describe, gives each type's
 attributes. In the kit's manual, Record Types lists every type by area, and Everyday Records
 shows the records each everyday job makes. Where a fact has no type or attribute, write it in
-trial\\findings.md. A new type or attribute is the CM Lead's decision: propose it there, with
+cmdb\\trial\\findings.md. A new type or attribute is the CM Lead's decision: propose it there, with
 the UAF 1.3 element it is, specializes, or extends.
 
 ## Words
@@ -198,7 +192,8 @@ These words name different types. Use each for its own kind of thing only.
   customer is never a site.
 - A Fielded Capability is one real system at one site, named for the site and the system. Its
   location names the site, and its resourceType names the System it is.
-- A Platform Role is a kind of system a site runs, from its list in model\\data. Use a value of
+- A Platform Role is a kind of system a site runs, from its list in cmdb\\model\\data. Use a value
+  of
   the list; do not make one.
 - An Actual Person is one person. The position a person fills is an Actual Post, which names the
   kind of job, a Post. The person's time in the position is a Fills Post, with its dates.
@@ -210,71 +205,76 @@ the name of the site's Actual Location. Where the files use the name for where t
 installed, it is the Actual Location. Where they use it for who operates, pays, or owns, it is
 the Actual Organization. Where an attribute can name either and both records exist, write the
 type first, such as Actual Location: North Site. Where you cannot tell, write it in
-trial\\findings.md.
+cmdb\\trial\\findings.md.
 
 ## Rules
 
 - Change no source file. The source files stay as they arrived.
-- Where the CM Lead gives you a prompt in trial\\prompts, follow it alone: it covers one
-  document, and you write only its answer in trial\\answers.
-- For a whole folder, sort before you write. First write trial\\mapping.md: each thing the
-  files name, with the type whose first line on trial\\types.md says what it is; each column
+- Where the CM Lead gives you a prompt in cmdb\\trial\\prompts, follow it alone: it covers one
+  document, and you write only its answer in cmdb\\trial\\answers.
+- For a whole folder, sort before you write. First write cmdb\\trial\\mapping.md: each thing the
+  files name, with the type whose first line on cmdb\\trial\\types.md says what it is; each column
   of each file, with the type and attribute it goes to, quoting what goes in it, or no place;
   and what you could not sort.
   Then write no record and stop, for the CM Lead to read and correct the mapping. Write the
   records only when the CM Lead asks, and by the mapping as corrected.
 - A description says what its own record is. A fact about another thing, such as a change
-  request, goes into trial\\findings.md, not into a description.
+  request, goes into cmdb\\trial\\findings.md, not into a description.
 - A customer, such as Customer A, is an organization: never a site, a system, or part of a record's
   Name. A software list or a delivery, such as Q125, is no build.
-- Write a draft only under trial, as trial\\data, one JSON file per type, in the form model\\data
+- Write a draft only under cmdb\\trial, as cmdb\\trial\\data, one JSON file per type, in the form
+  cmdb\\model\\data
   uses, each named for its type in lower case with hyphens, such as fielded-capability.json.
-- trial\\data can have records the CM Lead made from the tables with cmdb trial rows. Leave them
+- cmdb\\trial\\data can have records the CM Lead made from the tables with cm cmdb trial rows.
+  Leave them
   as they are. Where a type's file is there, add your records to it, and draft no record whose
   Name it has.
-- Write nothing under model\\data: the CM Lead's take-in writes it.
+- Write nothing under cmdb\\model\\data: the CM Lead's take-in writes it.
 - Write what you find that no type or attribute has a place for, and anything you could not
-  decide, into trial\\findings.md, each with its file and row.
+  decide, into cmdb\\trial\\findings.md, each with its file and row.
 - Name the file and the lines each record's values came from, by the line numbers of the
-  file's text in trial\\text, in trial\\data\\provenance, one JSON file per type named as
+  file's text in cmdb\\trial\\text, in cmdb\\trial\\data\\provenance, one JSON file per type named
+  as
   its draft file, each an object from a record's Name to its Source, such as
   {{"Planning Team": "org-chart.csv, line 5"}}, or "plan.docx, lines 40, 52". The CM Lead's
   workbook shows it in the Source column.
-- Check the draft with cmdb trial check before you stop. It lists each value that is not on
+- Check the draft with cm cmdb trial check before you stop. It lists each value that is not on
   the lines its record's Source names. Correct the value from its line, add the line the value
   is on to the Source, or take the value out, until it lists none.
 - Where the files use another word for a list's value, such as SECRET for Classified, take the
-  list's value and write the files' word in trial\\findings.md.
+  list's value and write the files' word in cmdb\\trial\\findings.md.
 - Leave out a value the files do not state. Do not invent one.
 - Where a document should give a value and does not, ask for it: in an answer, add a question
   under "questions", as the prompt shows, for the team that keeps the record.
-- Write no program or script. Use the cmdb commands below.
-- Change model\\schema-structure.json or model\\schema-attributes.json only when the CM Lead decides
-  a change, and then run `cmdb model check`.
+- Write no program or script. Use the cm cmdb commands below.
+- Change cmdb\\model\\schema-structure.json or cmdb\\model\\schema-attributes.json only when the CM
+  Lead decides
+  a change, and then run `cm cmdb model check`.
 
 ## Commands You Run
 
-- `cmdb --help`: the modules, and `cmdb <module> --help` for each one's commands.
-- `cmdb model describe --types <type>... --out trial\\types.md`: the page of the types
+- `cm cmdb --help`: the CMDB module's commands, and `cm cmdb <command> --help` for each one.
+- `cm cmdb model describe --types <type>... --out cmdb\\trial\\types.md`: the page of the types
   a draft covers.
-- `cmdb trial text`: the text of each file in trial\\files, with its line numbers.
-- `cmdb trial check`: each value in trial\\data that is not on the lines its Source names.
-- `cmdb records check --from trial\\data`: the faults in the draft.
-- `cmdb trial gaps --from trial\\data --types <type>...`: the attributes no draft record states.
-- `cmdb model check`: the faults in the schema files after a change.
+- `cm cmdb trial text`: the text of each file in cmdb\\trial\\files, with its line numbers.
+- `cm cmdb trial check`: each value in cmdb\\trial\\data that is not on the lines its Source names.
+- `cm cmdb records check --from cmdb\\trial\\data`: the faults in the draft.
+- `cm cmdb trial gaps --from cmdb\\trial\\data --types <type>...`: the attributes no draft record
+  states.
+- `cm cmdb model check`: the faults in the schema files after a change.
 
 ## Commands You Do Not Run
 
 These are the CM Lead's. Where one is the next step, name it and stop.
 
-- `cmdb workbooks write` and `cmdb workbooks read`, which make the workbook and write the data
+- `cm cmdb workbooks write` and `cm cmdb workbooks read`, which make the workbook and write the data
   files.
-- `cmdb trial tables` and `cmdb trial rows`, which write the map of the tables and the records
+- `cm cmdb trial tables` and `cm cmdb trial rows`, which write the map of the tables and the records
   it gives.
-- `cmdb trial prompt` and `cmdb trial take`, which write a document's prompt and take your
-  answer into trial\\data.
-- `cmdb records load`, `cmdb tables apply`, `cmdb sets amend`, `cmdb cutover record`,
-  `cmdb rebuild`, and each other command that reaches the database.
+- `cm cmdb trial prompt` and `cm cmdb trial take`, which write a document's prompt and take your
+  answer into cmdb\\trial\\data.
+- `cm cmdb records load`, `cm cmdb tables apply`, `cm cmdb sets amend`, `cm cmdb cutover record`,
+  `cm cmdb rebuild`, and each other command that reaches the database.
 
 ## Instructions
 
@@ -295,44 +295,50 @@ def write_agents(folder: Path) -> Path:
 
 def start(
     model_folder: Path,
-    folder: Path,
-    name: str,
-    network: str,
+    workspace: Path,
     server: str,
     database: str,
     port: int | None = None,
     user: str = "",
-    manual: dict[str, str] | None = None,
+    authentication: str | None = None,
 ) -> Started:
-    """Make each part of the workspace it lacks, refusing a settings file that differs."""
+    """Add the cmdb section and each part the module's folder lacks; refuse a differing section."""
+    if not (workspace / settings.FILE).is_file():
+        raise settings.Refused(
+            f"{workspace} has no {settings.FILE}; start the workspace first, with cm record start"
+        )
     if not all((model_folder / f).is_file() for f in MODEL_FILES[:2]):
         raise settings.Refused(
             f"No model in {model_folder}: it needs {' and '.join(MODEL_FILES[:2])}"
         )
-    settings_path = folder / settings.FILE
-    if settings_path.exists():
-        found_lines = differences(
-            settings.read(settings_path), given_lines(name, network, server, database, port, user)
-        )
+    given: dict[str, object] = {"server": server, "database": database, "port": port}
+    if user:
+        given["user"] = user
+    if authentication:
+        given["authentication"] = authentication
+    held = settings.section_of(workspace)
+    if held is not None:
+        found_lines = differences(held, given)
         if found_lines:
             raise settings.Refused(
                 "\n  ".join(
                     [
-                        f"{settings_path} differs from the values given; "
-                        "the folder is left as it was",
+                        f"The {SECTION} section differs from the values given; nothing changed",
                         *found_lines,
                     ]
                 )
             )
-    text = settings_text(name, network, server, database, port, user, manual)
+    folder = settings.module_folder(workspace)
     made = Started(folder)
+    if held is None:
+        lines = {k: v for k, v in given.items() if v not in (None, "")}
+        made.file = str(add_section(workspace, lines))
+        made.made.append(SECTION)
     if not (folder / MODEL).exists():
+        folder.mkdir(parents=True, exist_ok=True)
         copy_model(model_folder, folder, made)
-    if not settings_path.exists():
-        settings_path.write_text(text, encoding="ascii", newline="\n")
-        made.made.insert(0, settings.FILE)
-        made.manual = dict(manual or {})
     if not (folder / AGENTS).exists():
+        folder.mkdir(parents=True, exist_ok=True)
         write_agents(folder)
         made.made.append(AGENTS)
     made.already = not made.made
@@ -359,20 +365,16 @@ def copy_model(model_folder: Path, folder: Path, made: Started) -> None:
 
 
 def lines_of(made: Started) -> list[str]:
-    """Return what a start made, for a person: each list kept with its count, and the parts."""
+    """Return what a start made: the section, each list kept with its count, and the parts."""
     if made.already:
-        return [f"{made.folder} is already started; the folder is left as it was"]
+        return [f"{made.folder} is already started; nothing changed"]
     lines = [f"Started {made.folder}"]
-    if settings.FILE in made.made:
+    if SECTION in made.made:
+        lines.append(f"  Added the {SECTION} section to {made.file}")
         lines += [f"  {line}: {value}, {source}" for line, (value, source) in made.sources.items()]
-        lines += [f"  manual.{name}: {value}" for name, value in made.manual.items()]
     if MODEL in made.made:
         lines += [f"  {type_name}: {count}" for type_name, count in made.kept.items()]
         lines.append(f"Kept {len(made.kept)} list types; left empty {made.empty} types to fill")
-    left = [p for p in (settings.FILE, MODEL, AGENTS) if p not in made.made]
-    if left:
-        lines.append(f"Made {', '.join(made.made)}; left {' and '.join(left)} as they were")
-    if settings.FILE not in made.made:
-        return lines
-    docs = made.manual.get("docs-folder", "<docs-folder>")
-    return [*lines, f"Fill the manual: cmdb manual {docs}"]
+    if AGENTS in made.made:
+        lines.append(f"  Wrote {made.folder / AGENTS}")
+    return lines

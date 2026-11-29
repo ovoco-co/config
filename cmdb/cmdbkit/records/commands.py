@@ -1,4 +1,4 @@
-"""The `cmdb records` commands: check, move, load, and add."""
+"""The `cm cmdb records` commands: check, move, load, and add."""
 
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
@@ -49,7 +49,7 @@ def checked_records(
         plural = "s" if len(findings) > 1 else ""
         raise settings.Refused(
             f"The records have {len(findings)} finding{plural}; "
-            f"run cmdb records check{f' --from {source}' if source else ''}"
+            f"run cm cmdb records check{f' --from {source}' if source else ''}"
         )
     return found_model, found_records
 
@@ -63,7 +63,7 @@ def prepare(
     if lacking:
         raise settings.Refused(
             f"{found.database} lacks {len(lacking)} statements of the table "
-            "plan; run cmdb tables check"
+            "plan; run cm cmdb tables check"
         )
     wanted = rows.wanted(found_model, found_records)
     have = held.read(connection, found_plan)
@@ -267,7 +267,7 @@ def load_records(
         if cutover:
             raise settings.Refused(
                 f"{found.database} passed {cutover}; the data files are no "
-                "longer the record. Amend from a working set with cmdb sets "
+                "longer the record. Amend from a working set with cm cmdb sets "
                 "amend --from <working-set-folder>"
             )
         prepared = prepare(connection, found, found_model, found_records)
@@ -349,7 +349,7 @@ def add_records(
             if lacking:
                 raise settings.Refused(
                     f"{found.database} lacks {len(lacking)} statements of the table "
-                    "plan; run cmdb tables check"
+                    "plan; run cm cmdb tables check"
                 )
             have = held.read(connection, found_plan)
             existing = export.records_of(found_model, have.rows)

@@ -1,6 +1,6 @@
 # First Run
 
-Take the kit from its repository to a checked branch of one repository, on this one page. The configuration management lead does this on one computer, against an Azure DevOps Server project they can read. The pages of [Installation](../Installation.md) set up the whole system, with each repository, both workspaces, and the build agent. The run reads the server and leaves its work items, branches, and pull requests as they are. The pages for the single tasks, listed on [User Guide](../User-Guide.md), explain the same steps in more depth.
+Take the kit from its repository to a checked branch of one repository, on this one page. The configuration management lead does this on one computer, against an Azure DevOps Server project they can read. The pages of [Installation](../Installation.md) set up the whole system, with each repository, the workspace, and the build agent. The run reads the server and leaves its work items, branches, and pull requests as they are. The pages for the single tasks, listed on [User Guide](../User-Guide.md), explain the same steps in more depth.
 
 ## Before You Begin
 

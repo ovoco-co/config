@@ -1,21 +1,38 @@
-"""The cmdb module of cm: its nouns and verbs, its options, and the workspace it keeps.
+"""The cmdb module of cm: its nouns and verbs, its options, and its section of the settings.
 
 It imports only the standard library, so cm lists the module without loading the CMDB's code.
 """
 
 import argparse
-import os
-from pathlib import Path
 from typing import Any
 
 from cmdbkit import __version__
 
 NAME = "cmdb"
 HELP = "the CM database and its records"
-CM_KIT = "==0.21.0"
+CM_KIT = "==0.22.0"
 HANDLER = "cmdbkit.cli:dispatch_module"
-# cm's lock file, so cm cmdb and the cmdb command take one lock on a workspace.
-LOCK_FILE = "cm.lock"
+# The module's section of cm-kit's settings file: each line with the kind of value it takes.
+SECTION = "cmdb"
+SECTION_LINES: dict[str, type] = {
+    "server": str,
+    "port": int,
+    "database": str,
+    "authentication": str,
+    "user": str,
+    "password_variable": str,
+    "rebuildable": bool,
+    "backup_folder": str,
+    "rebuild_user": str,
+    "rebuild_password_variable": str,
+    "certificate": str,
+    "model": str,
+    "data": str,
+    "library": str,
+}
+REQUIRED = ("server", "database")
+SIGN_INS = ("sql", "windows")
+KIND_WORDS: dict[type, str] = {str: "text", int: "a whole number", bool: "true or false"}
 # The commands that only read the workspace, so two of them run at once; each other writes.
 READS = frozenset(
     {
@@ -28,27 +45,54 @@ READS = frozenset(
 )
 
 
+def check_section(lines: dict[str, Any]) -> list[str]:
+    """Return the faults of the cmdb section: a line of the wrong kind, a blank, or one missing.
+
+    Outcomes: each line whose value is not of its kind or is blank text is named, then each
+    required line the section lacks, then a sign-in other than sql or windows; an empty list for
+    a section with every required line, each of its kind.
+    """
+    faults = []
+    for line, value in lines.items():
+        kind = SECTION_LINES.get(line)
+        if kind is None:
+            continue
+        if not isinstance(value, kind) or (isinstance(value, bool) and kind is not bool):
+            faults.append(f"{SECTION}.{line}: must be {KIND_WORDS[kind]}")
+        elif isinstance(value, str) and not value.strip():
+            faults.append(f"{SECTION}.{line}: is blank")
+    faults += [f"{SECTION}.{line}: is required" for line in REQUIRED if line not in lines]
+    if lines.get("authentication", "sql") not in SIGN_INS:
+        faults.append(f"{SECTION}.authentication: must be sql or windows")
+    return faults
+
+
+# cm-kit reads and checks the module's section of its settings file with these.
+APP_SECTIONS = {SECTION: (tuple(SECTION_LINES), check_section)}
+
+
 def add_options(parser: argparse.ArgumentParser) -> None:
     """Add the options the CMDB's commands take before their noun."""
-    parser.add_argument("--workspace", help="the workspace; default CMDB_WORKSPACE or here")
     parser.add_argument("--json", action="store_true", help="print the result as JSON")
     parser.add_argument("--version", action="version", version=f"cmdb {__version__}")
 
 
 def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     """Add the CMDB's nouns, each with its verbs, which the parsed arguments name verb_dest."""
-    verb = nouns.add_parser("start", help="make a workspace from the kit's model")
-    verb.add_argument("folder", help="the new workspace")
+    verb = nouns.add_parser(
+        "start", help="add the cmdb section and the kit's model to the workspace"
+    )
     verb.add_argument("--model", help="the kit's model folder")
-    verb.add_argument("--name", help="the name the settings file records")
-    verb.add_argument("--network", help="the security domain the records serve")
     verb.add_argument("--server", help="the SQL Server")
     verb.add_argument("--database", help="the CM database's name")
-    verb.add_argument(
-        "--agents", action="store_true", help="write only the agent rules into the folder"
-    )
     verb.add_argument("--port", type=int, help="the server's port, where it is not 1433")
     verb.add_argument("--user", default="", help="the SQL login")
+    verb.add_argument(
+        "--authentication", choices=SIGN_INS, help="sql, a SQL login, or windows, the account"
+    )
+    verb = nouns.add_parser("adopt", help="move an old CMDB workspace into this workspace")
+    verb.add_argument("old", help="the old CMDB workspace's folder, with its settings.toml")
+    verb.add_argument("--dry-run", action="store_true", help="print what it would move, move none")
 
     verbs = nouns.add_parser("tables", help="the tables the model needs").add_subparsers(
         dest=verb_dest, required=True
@@ -113,7 +157,7 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     ).add_subparsers(dest=verb_dest, required=True)
     verb = verbs.add_parser("list", help="list the records whose attestation is due")
     which = verb.add_mutually_exclusive_group(required=True)
-    which.add_argument("--team", help="the team, as cmdb workbooks teams names it")
+    which.add_argument("--team", help="the team, as cm cmdb workbooks teams names it")
     which.add_argument("--types", nargs="+", help="the types to list")
     verb.add_argument("--from", dest="source", help="a working set's folder; default the data")
 
@@ -122,7 +166,7 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     )
     verb = verbs.add_parser("sample", help="write a wave's sample for checking against sources")
     which = verb.add_mutually_exclusive_group(required=True)
-    which.add_argument("--team", help="the team, as cmdb workbooks teams names it")
+    which.add_argument("--team", help="the team, as cm cmdb workbooks teams names it")
     which.add_argument("--types", nargs="+", help="the types of the wave")
     verb.add_argument("--name", help="the wave's name; default the team, or the types named")
     verb.add_argument("--out", required=True, help="the new sample workbook's file")
@@ -140,7 +184,7 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     verbs.add_parser("teams", help="list each team with the types it keeps")
     verb = verbs.add_parser("write", help="write a team's workbook, or one of the types named")
     which = verb.add_mutually_exclusive_group(required=True)
-    which.add_argument("--team", help="the team, as cmdb workbooks teams names it")
+    which.add_argument("--team", help="the team, as cm cmdb workbooks teams names it")
     which.add_argument("--types", nargs="+", help="the types to fill, in any order")
     verb.add_argument("--out", required=True, help="the new workbook's file")
     verb.add_argument("--from", dest="source", help="a working set's folder; default the data")
@@ -210,14 +254,14 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
         "tables", help="write trial\\tables.xlsx: each table's layout, and a map"
     )
     which = verb.add_mutually_exclusive_group(required=True)
-    which.add_argument("--team", help="the team, as cmdb workbooks teams names it")
+    which.add_argument("--team", help="the team, as cm cmdb workbooks teams names it")
     which.add_argument("--types", nargs="+", help="the types the map may name")
     verbs.add_parser("rows", help="make the records the map gives into trial\\data")
     verbs.add_parser("check", help="list each value of trial\\data not on the lines it cites")
     verb = verbs.add_parser("prompt", help="write the prompt Codex reads for one document")
     verb.add_argument("file", help="the document, as it is under trial\\files")
     which = verb.add_mutually_exclusive_group(required=True)
-    which.add_argument("--team", help="the team, as cmdb workbooks teams names it")
+    which.add_argument("--team", help="the team, as cm cmdb workbooks teams names it")
     which.add_argument("--types", nargs="+", help="the types to draft")
     verb.add_argument("--second", action="store_true", help="write the prompt for a second reading")
     verb.add_argument(
@@ -231,9 +275,6 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     verb = verbs.add_parser("take", help="take Codex's answer for one document into trial\\data")
     verb.add_argument("file", help="the document, as it is under trial\\files")
 
-    verb = nouns.add_parser("manual", help="write the manual with the settings file's values")
-    verb.add_argument("docs", help="the folder of the manual, with Manual.md at its top")
-
     nouns.add_parser("backup", help="back up the database and verify the backup")
     verb = nouns.add_parser("rebuild", help="drop the cm tables, build them, and load the records")
     verb.add_argument("--confirm", required=True, help="the database's name, typed back")
@@ -245,11 +286,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     return dict.fromkeys(verbs.choices, HANDLER)
 
 
-def lock_file(folder: Path) -> Path:
-    """Return the lock file of a CMDB workspace."""
-    return folder / LOCK_FILE
-
-
 def reads(noun: str, verb: str | None) -> bool:
     """Return whether a command only reads the workspace, so it takes the lock shared."""
     return (noun, verb) in READS
@@ -258,11 +294,3 @@ def reads(noun: str, verb: str | None) -> bool:
 def shared(args: argparse.Namespace) -> bool:
     """Return whether a cm cmdb command takes the lock shared, where the noun is cm's verb."""
     return reads(args.verb, getattr(args, "cmdb_verb", None))
-
-
-def workspace_folder(args: argparse.Namespace) -> Path | None:
-    """Return the CMDB workspace a cm cmdb command reads, or None where it has no settings file."""
-    from cmdbkit import settings
-
-    folder = settings.workspace_folder(args.workspace, os.environ, Path.cwd())
-    return folder if (folder / settings.FILE).is_file() else None

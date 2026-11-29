@@ -61,7 +61,7 @@ The `Evidence` sheet gives a value its own source where it differs from its reco
 
 ### Trial Columns
 
-A workbook written from a trial's data, such as with `--from trial\data`, where the trial has its text in `trial\text`, has two more columns. `Lines` gives the lines the row's Source names, each led by its number, so you read the source beside the values. `Check` names each attribute whose value is not on those lines, and the rows with a `Check` come first on their sheet. Check those values against their lines first. The read leaves both columns out of the records.
+A workbook written from a trial's data, such as with `--from cmdb\trial\data`, where the trial has its text in `cmdb\trial\text`, has two more columns. `Lines` gives the lines the row's Source names, each led by its number, so you read the source beside the values. `Check` names each attribute whose value is not on those lines, and the rows with a `Check` come first on their sheet. Check those values against their lines first. The read leaves both columns out of the records.
 
 Each column but a number, a yes or no, or a date is formatted as text, and so is each cell the kit fills in it. A version typed as `8.10` is taken in as `8.10`, not as the number `8.1`, a part number `0123` keeps its zero, and a date typed in a text column stays as typed. The team can type over a value the sheet already has, and Excel 16 keeps it as typed when the workbook is saved.
 
@@ -103,7 +103,7 @@ The folder has one data file for each type that has records, and `manifest.json`
 
 | In the file | Meaning |
 | --- | --- |
-| `workspace` | The settings file's `name` line |
+| `workspace` | The `name` line of the `workspace` section of cm-kit's settings |
 | `database`, `server` | The database the working set came from, and the server it is on. The amend refuses a working set from another database |
 | `collation` | The database's collation, which decides how names compare |
 | `taken_at` | The time of the export by the server's clock, in UTC. The amend compares it with the cutover and the database's last write |
@@ -219,7 +219,7 @@ A report's Name and `reportNumber` are the document, the revision, and `review`,
 | --- | --- |
 | `Updates`, in the expected installs | Blank |
 | `Approved By`, in the revisions | The document's author |
-| `File`, in the revisions | The location of the document's own library item, before the location of a suite that lists the document, with the settings file's library folder in front. Where that is a folder, cm-kit skips the row |
+| `File`, in the revisions | The location of the document's own library item, before the location of a suite that lists the document, with the library folder of the `cmdb` section in front. Where that is a folder, cm-kit skips the row |
 
 ## Decision Files
 
@@ -269,24 +269,24 @@ A later record of a decision names the one before in `supersedes`. A withdrawal 
 
 ## Trial Files
 
-The trial folder, `trial` in the workspace, has your source files and the drafts made from them. The `cm cmdb trial` commands, Codex, and you work in it. A record in it reaches the CM database only when you take a workbook in. This section gives each file the trial commands write and read.
+The trial folder, `cmdb\trial` in the workspace, has your source files and the drafts made from them. The `cm cmdb trial` commands, Codex, and you work in it. A record in it reaches the CM database only when you take a workbook in. This section gives each file the trial commands write and read.
 
 ### Folder Layout
 
 | Path | Written by | Contents |
 | --- | --- | --- |
-| `trial\files` | You | The source files as they came, in folders of your own if you like |
-| `trial\text` | `cm cmdb trial text` | Each source file's text, with its line numbers, named for the file with `.txt` after it |
-| `trial\tables.xlsx` | `cm cmdb trial tables`, then you | The layouts of the tables and your map of them |
-| `trial\prompts` | `cm cmdb trial prompt` | The prompt for one document, named for the document with `.md` after it, or for each part of a long one with `.part1.md` and on |
-| `trial\answers` | Codex | Codex's answer for one document, named for the document with `.json` after it, a part's with `.part1.json` and on, and a second reading's with `.second.json` after those |
-| `trial\questions.json` | `cm cmdb trial take` | The questions Codex asked in its answers, one for each record and attribute, which a workbook written from the trial asks on its Questions sheet |
-| `trial\data` | `cm cmdb trial rows`, `cm cmdb trial take`, Codex, and `cm cmdb workbooks read` with `--into trial\data` | The draft records, one JSON file per type, in the form of the model's data files |
-| `trial\data\provenance` | The same commands, and Codex | Each draft record's Source and grade, one file per type |
-| `trial\types.md` | `cm cmdb model describe` | The page of the types a draft covers, which Codex reads |
-| `trial\mapping.md` | Codex | Codex's sorting of a whole folder's files into types, for you to correct before it drafts |
-| `trial\findings.md` | Codex, or you | The facts outside each type's attributes, and the questions still to decide |
-| `trial\outline.md`, `trial\install-places.md` | Codex | The outline of the products and components, and where each program installs |
+| `cmdb\trial\files` | You | The source files as they came, in folders of your own if you like |
+| `cmdb\trial\text` | `cm cmdb trial text` | Each source file's text, with its line numbers, named for the file with `.txt` after it |
+| `cmdb\trial\tables.xlsx` | `cm cmdb trial tables`, then you | The layouts of the tables and your map of them |
+| `cmdb\trial\prompts` | `cm cmdb trial prompt` | The prompt for one document, named for the document with `.md` after it, or for each part of a long one with `.part1.md` and on |
+| `cmdb\trial\answers` | Codex | Codex's answer for one document, named for the document with `.json` after it, a part's with `.part1.json` and on, and a second reading's with `.second.json` after those |
+| `cmdb\trial\questions.json` | `cm cmdb trial take` | The questions Codex asked in its answers, one for each record and attribute, which a workbook written from the trial asks on its Questions sheet |
+| `cmdb\trial\data` | `cm cmdb trial rows`, `cm cmdb trial take`, Codex, and `cm cmdb workbooks read` with `--into cmdb\trial\data` | The draft records, one JSON file per type, in the form of the model's data files |
+| `cmdb\trial\data\provenance` | The same commands, and Codex | Each draft record's Source and grade, one file per type |
+| `cmdb\trial\types.md` | `cm cmdb model describe` | The page of the types a draft covers, which Codex reads |
+| `cmdb\trial\mapping.md` | Codex | Codex's sorting of a whole folder's files into types, for you to correct before it drafts |
+| `cmdb\trial\findings.md` | Codex, or you | The facts outside each type's attributes, and the questions still to decide |
+| `cmdb\trial\outline.md`, `cmdb\trial\install-places.md` | Codex | The outline of the products and components, and where each program installs |
 
 ### Text Files
 
@@ -320,7 +320,7 @@ A layout's tables are found again in the text by their kind and headings each ti
 
 ### Worked Examples
 
-A prompt shows at most one record of each type it drafts, and three in all, from the records in the workspace's data folder. A record qualifies where its Source, in the data folder's `provenance` folder, names one file whose text is in `trial\text`, at most fifteen of its lines, and where every value but its description is on those lines. The kit takes the record from the same document first, then from the same folder under `trial\files`, then from any document, and among those the record with the most values.
+A prompt shows at most one record of each type it drafts, and three in all, from the records in the workspace's data folder. A record qualifies where its Source, in the data folder's `provenance` folder, names one file whose text is in `cmdb\trial\text`, at most fifteen of its lines, and where every value but its description is on those lines. The kit takes the record from the same document first, then from the same folder under `cmdb\trial\files`, then from any document, and among those the record with the most values.
 
 ### Answer File
 
@@ -332,8 +332,8 @@ An answer is a JSON object with a key for each type, each a list of records. A r
 
 `cm cmdb trial take` refuses a type the model lacks, a record whose `Name` is blank, a record whose lines are not lines of the document, and an attribute the type lacks, and takes the rest. A date is read as `cm cmdb trial rows` reads it.
 
-An answer can also have `questions`, a list beside the types. Each question is an object with its `type`, the record's `name`, the `attribute`, the `question`, and `lines`, the lines where the document speaks of it. The take keeps them in `trial\questions.json`, and refuses one whose type or attribute the model lacks.
+An answer can also have `questions`, a list beside the types. Each question is an object with its `type`, the record's `name`, the `attribute`, the `question`, and `lines`, the lines where the document speaks of it. The take keeps them in `cmdb\trial\questions.json`, and refuses one whose type or attribute the model lacks.
 
 ### Source
 
-A Source names a file by its path under `trial\files`, a comma, and its lines, such as `crs/CR-0101.md, lines 1, 5, 6`. Several files are joined with a semicolon. `cm cmdb trial check` reads the lines a Source names, a range such as `lines 40-52` included, and finds a file by its path, or by its name where only one file has it. A Source that names a CSV file's row counts its heading row as row 1.
+A Source names a file by its path under `cmdb\trial\files`, a comma, and its lines, such as `crs/CR-0101.md, lines 1, 5, 6`. Several files are joined with a semicolon. `cm cmdb trial check` reads the lines a Source names, a range such as `lines 40-52` included, and finds a file by its path, or by its name where only one file has it. A Source that names a CSV file's row counts its heading row as row 1.

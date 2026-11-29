@@ -166,10 +166,10 @@ Manual\
 │   │   ├── Service Account Environments
 │   │   ├── Command Path
 │   │   └── Release Alone
-│   ├── Workspaces.md                                        workspace folders, settings, terminal     kit-core
+│   ├── Workspaces.md                                        workspace folder, settings, terminal      kit-core
 │   │   ├── cm-kit Workspace
 │   │   ├── Site Modules (to write)
-│   │   ├── CMDB Workspace
+│   │   ├── CMDB Section
 │   │   ├── New Terminal
 │   │   ├── Settings Repository
 │   │   ├── Workspace Folder Choice
@@ -177,7 +177,6 @@ Manual\
 │   ├── Filled-Manuals.md                                    manual copies with your values            kit-core
 │   │   ├── Missing Values
 │   │   ├── cm-kit Manual
-│   │   ├── CMDB Module Pages
 │   │   ├── Filled Copies
 │   │   ├── Values The Settings File States
 │   │   └── Values For Each Shell
@@ -541,6 +540,7 @@ Manual\
 │   │   ├── Kit Install
 │   │   ├── Workspace Upgrade
 │   │   ├── Secrets Into Credential Manager (only when moving to 0.21.0)
+│   │   ├── CMDB Workspace Into cm-kit's (only when moving to 0.22.0)
 │   │   ├── CMDB Model (only when the CMDB module changed)
 │   │   ├── CM Tables (only when the CMDB module changed)
 │   │   ├── Version Line

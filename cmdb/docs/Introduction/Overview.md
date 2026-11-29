@@ -4,9 +4,9 @@ The kit is the CMDB module of the command-line program `cm`, typed as `cm cmdb`.
 
 ## Workspace
 
-Each workspace is a folder with a settings file, `settings.toml`. The file names the workspace and the security domain it is in. It names the SQL Server, the CM database, and how to sign in. It also names the model folder. [Settings File](../Reference/Settings-File.md) lists every line. The command finds the folder by `--workspace`, then by the variable `CMDB_WORKSPACE`, then by the folder the terminal is in.
+The kit works in cm-kit's workspace, and keeps its own files in the folder `cmdb` in it. Its settings are the `cmdb` section of cm-kit's settings, in `cm-local.toml` in the app's workspace, or in `settings.toml` in a workspace with a single settings file. cm-kit's `workspace` section names the workspace and the security domain it is in. The `cmdb` section names the SQL Server, the CM database, and how to sign in. It also names the model folder. [Settings File](../Reference/Settings-File.md) lists every line. The command finds the workspace by `cm --workspace`, then by the variable `CM_WORKSPACE`, then by the folder the terminal is in.
 
-The command writes the scripts it makes under `output/scripts` in the workspace. Every other result goes to the database, to the data folder, or to a file or folder you name.
+The command writes the scripts it makes under `cmdb/output/scripts` in the workspace. Every other result goes to the database, to the data folder, or to a file or folder you name.
 
 ## Modules
 
@@ -24,4 +24,4 @@ Every command prints its result for a person. With `--json` before the module na
 
 ## Sign-In
 
-The command signs in to SQL Server with a SQL login or with the Windows account you are signed in as. The settings file names which. It reads a password from a variable you set in the terminal.
+The command signs in to SQL Server with a SQL login or with the Windows account you are signed in as. The `cmdb` section names which. It reads a password from a variable you set in the terminal.

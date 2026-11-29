@@ -1,4 +1,4 @@
-"""The `cmdb trial` commands that read the source files: text, tables, rows, and check."""
+"""The `cm cmdb trial` commands that read the source files: text, tables, rows, and check."""
 
 import zipfile
 from collections.abc import Callable
@@ -31,9 +31,12 @@ def trial_of(found: settings.Settings) -> Path:
 
 
 def shown(path: Path, found: settings.Settings) -> str:
-    """Return a path as the CM Lead types it: from the workspace, with backslashes."""
+    """Return a path as the CM Lead types it: from cm-kit's workspace, with backslashes.
+
+    The module's folder is in the workspace, so a trial path starts with the folder cmdb.
+    """
     try:
-        return str(path.relative_to(found.folder)).replace("/", "\\")
+        return str(path.relative_to(found.folder.parent)).replace("/", "\\")
     except ValueError:
         return str(path)
 
@@ -72,7 +75,7 @@ def text_folder(found: settings.Settings) -> Path:
     """Return the trial's text folder, refusing where there is none."""
     folder = trial_of(found) / text.FOLDER
     if not folder.is_dir():
-        raise settings.Refused(f"No folder {shown(folder, found)}; run cmdb trial text")
+        raise settings.Refused(f"No folder {shown(folder, found)}; run cm cmdb trial text")
     return folder
 
 
@@ -92,7 +95,7 @@ def write_tables(
     else:
         types = teams.load(found_model).types_of(str(team))
         if not types:
-            raise settings.Refused(f"{team} keeps no type; run cmdb workbooks teams")
+            raise settings.Refused(f"{team} keeps no type; run cm cmdb workbooks teams")
     found_tables = tables.read(folder)
     layouts = tables.layouts_of(found_tables)
     proposed = maps.write(path, found_model, layouts, types)
@@ -133,7 +136,7 @@ def make_rows(found: settings.Settings, as_json: bool) -> int:
     """Make the records the map gives into the trial's data, with each one's lines."""
     path = trial_of(found) / maps.FILE
     if not path.is_file():
-        raise settings.Refused(f"No {shown(path, found)}; run cmdb trial tables")
+        raise settings.Refused(f"No {shown(path, found)}; run cm cmdb trial tables")
     found_model = model.load(found.model_folder)
     try:
         listed, map_rows = maps.read(path)
@@ -206,12 +209,12 @@ def make_rows(found: settings.Settings, as_json: bool) -> int:
         )
         lines += [
             f"{type_name} {name}: no longer in {', '.join(rows.files_of(held[name]))}; "
-            "left in trial\\data"
+            "left in cmdb\\trial\\data"
             for name in gone
         ]
         lines += from_tables.differ
         lines += [
-            f"{m.type} {m.name}: {m.attribute}: trial\\data has {m.recorded!r}; "
+            f"{m.type} {m.name}: {m.attribute}: cmdb\\trial\\data has {m.recorded!r}; "
             f"the tables give {m.returned!r}"
             for m in taken.marks
         ]
@@ -280,7 +283,7 @@ def check_values(found: settings.Settings, as_json: bool) -> int:
     out = [f"{o.type} {o.name}: {o.attribute} {o.value!r} is not on {o.source}" for o in off]
     out += [f"{u}: no Source" for u in unsourced]
     out += [
-        f"{file}: cited by {plural(count, 'record')}; trial\\text has no such file"
+        f"{file}: cited by {plural(count, 'record')}; cmdb\\trial\\text has no such file"
         for file, count in sorted(no_text.items())
     ]
     out.append(
@@ -303,7 +306,7 @@ def types_of(found_model: model.Model, team: str | None, names: list[str] | None
         return named_types(found_model, names)
     types = teams.load(found_model).types_of(str(team))
     if not types:
-        raise settings.Refused(f"{team} keeps no type; run cmdb workbooks teams")
+        raise settings.Refused(f"{team} keeps no type; run cm cmdb workbooks teams")
     return types
 
 
@@ -315,7 +318,7 @@ def source_lines(found: settings.Settings, file: str) -> tuple[str, list[str]]:
     if not path.is_file():
         raise settings.Refused(
             f"No text of {relative} in {shown(folder, found)}; name a file under trial\\files "
-            "as it is there, and run cmdb trial text"
+            "as it is there, and run cm cmdb trial text"
         )
     return relative, text.unnumbered(path.read_text(encoding="utf-8"))
 
@@ -509,7 +512,7 @@ def take_answer(found: settings.Settings, file: str, as_json: bool) -> int:
             f"blank{'' if merged_records.filled == 1 else 's'}"
         )
         out += [
-            f"{m.type} {m.name}: {m.attribute}: trial\\data has {m.recorded!r}; "
+            f"{m.type} {m.name}: {m.attribute}: cmdb\\trial\\data has {m.recorded!r}; "
             f"the answer gives {m.returned!r}"
             for m in merged_records.marks
         ]
@@ -562,7 +565,7 @@ def list_alike(found: settings.Settings, names: list[str] | None, as_json: bool)
     for type_name in types:
         named = [
             (str(r["Name"]), place)
-            for place, records in (("trial\\data", drafted), ("the records", held))
+            for place, records in (("cmdb\\trial\\data", drafted), ("the records", held))
             for r in records.get(type_name, [])
             if r.get("Name")
         ]

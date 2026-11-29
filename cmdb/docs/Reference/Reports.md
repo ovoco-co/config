@@ -55,9 +55,7 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 
 ## Workspace
 
-`cm cmdb start` prints `Started` and the folder. Under it, a new settings file gives a line for each value it wrote with its source, `given`, `the folder's name`, or `the default`. It gives a line that starts `manual.` for each line of the `manual` section. Each list type it kept follows with its count of values, then `Kept` with the count of list types and `left empty` with the count of types to fill. Where it made only some parts, it prints `Made`, the parts it made, and the parts it left as they were. A start that wrote the settings file ends with `Fill the manual: cm cmdb manual` and the kit's `docs` folder. Where the folder is started with the same values, it prints `is already started`. Where the settings file differs, the error stream has `differs from the values given` and a line for each differing line, with the folder's value and the given one.
-
-`cm cmdb start --agents` prints `Wrote` and the file.
+`cm cmdb start` prints `Started` and the module's folder, `cmdb` in the workspace. Where it added the `cmdb` section, it prints `Added the cmdb section to` and cm-kit's settings file, then a line for each value it wrote with its source, `given` or `the default`. Where it copied the model, each list type it kept follows with its count of values, then `Kept` with the count of list types and `left empty` with the count of types to fill. Where it wrote the rules for Codex, it prints `Wrote` and `cmdb\AGENTS.md`. Where the workspace is started with the same values, it prints `is already started`. Where the `cmdb` section differs, the error stream has `differs from the values given` and a line for each differing line, with the section's value and the given one.
 
 ## Model
 
@@ -82,10 +80,10 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 | Line | Contents |
 | --- | --- |
 | The type's line | The records added and the blanks filled. Then the rows with a blank Name, and the records their files dropped, when the type has some |
-| `no longer in` | A record its files dropped, as the type, the Name, the files, and `left in trial\data` |
+| `no longer in` | A record its files dropped, as the type, the Name, the files, and `left in cmdb\trial\data` |
 | `kept` | A value the rows of one record give differently, with the value it kept, and the file and line of the other |
-| `no table in trial\text has its headings now` | A layout of the map whose table the text dropped |
-| `trial\data has` | A value that differs from the one `trial\data` has, with `the tables give` and the other value |
+| `no table in cmdb\trial\text has its headings now` | A layout of the map whose table the text dropped |
+| `cmdb\trial\data has` | A value that differs from the one `cmdb\trial\data` has, with `the tables give` and the other value |
 | `replaced`, or `kept` and `left out` | A value the grades decided, with both values and grades. See Value Precedence on [File Layouts](File-Layouts.md) |
 | `No Name row, so no records:` | Each layout and type whose map rows lack a `Name` row |
 | `Wrote` | The count of data files, and the folder |
@@ -101,10 +99,10 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 | Line | Contents |
 | --- | --- |
 | The type's line | The records added and the blanks filled, for each type the answer gives |
-| `trial\data has` | A value that differs from the one `trial\data` has, with `the answer gives` and the other value |
+| `cmdb\trial\data has` | A value that differs from the one `cmdb\trial\data` has, with `the answer gives` and the other value |
 | `kept` and `left out` | A recorded value of a higher grade than a draft's, which stays |
 | `Refused:` | A part of the answer the kit refused, with why |
-| `Kept` | The count of questions the answer asks, kept for the workbook in `trial\questions.json` |
+| `Kept` | The count of questions the answer asks, kept for the workbook in `cmdb\trial\questions.json` |
 | A line for each reading set apart | Where there is a second answer: a value the readings give differently, or a value or record one reading alone gives, with whether it was taken |
 | `Two readings:` | The count of values agreed, taken from one reading, and left out |
 | `is not on` | A value not on its lines, as `cm cmdb trial check` prints it |
@@ -145,14 +143,14 @@ A fault in a row is printed before those lines, at its sheet, its row, and its c
 
 ## Manual
 
-Before the workspace is started, `cm cmdb manual` first prints `No settings file in`, the folder, and `filled from the default folder layout`. Then it prints these lines. A line reads `none` when its check passed.
+`cm record manual` fills the CMDB module's pages with the rest of cm-kit's manual. See Filled Manuals, in the Installation part of cm-kit's manual. Before the workspace is started, it first prints `No settings file in`, the folder, and `filled from the default folder layout`. Then it prints these lines. A line reads `none` when its check passed.
 
 | Line | Contents |
 | --- | --- |
 | `Manual filled:` | The count of pages, and of blocks it filled with your values |
 | `Values unused:` | Each line of the `manual` section whose placeholder is absent from the pages |
 | `A settings line would fill:` | Each placeholder a line of the settings file gives, where the file lacks the line, with the line's section and name |
-| `Lines with several entries:` | `none`. The line is for a settings line that gives one placeholder several values. Each line of the CMDB module's settings file gives one value. cm-kit's fill prints the same lines in the same order, and its settings file has such lines |
+| `Lines with several entries:` | Each settings line that gives one placeholder several values. Each line of the `cmdb` section gives one value, and other sections of cm-kit's settings have such lines |
 | `For the PowerShell blocks:` | Each placeholder whose value is a Linux path and that lacks a `manual.powershell` line |
 | `The reader's:` | Each placeholder left for the reader to type |
 | `Folder:` | The folder it wrote |

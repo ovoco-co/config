@@ -1,6 +1,6 @@
 # Workspaces
 
-Make each kit's workspace folder and write its settings file, then open a terminal for the work in both. A workspace folder is the folder a kit reads its settings file from and writes its records in. cm-kit's workspace has its settings file and its store, `record.db`. The CMDB module's workspace has its settings file, its copy of the model, and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, each kit finds its workspace folder and settings file. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
+Make cm-kit's workspace folder and write its settings file, add the CMDB module's section to it, then open a terminal for the work. A workspace folder is the folder cm-kit and its modules read their settings from and write their records in. It has cm-kit's settings file, its store, `record.db`, and the CMDB module's folder, `cmdb`, with the module's copy of the model and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, cm-kit and the CMDB module find the workspace folder and its settings. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
 
 ## Values
 
@@ -149,122 +149,105 @@ The kit shows a table with the columns `Record type` and `Rows`, one row for eac
 
 At the end of Installation each row reads `0`. Later the rows count what the loads and the records brought in.
 
-## CMDB Workspace
+## CMDB Section
 
-Make the CMDB module's workspace folder for the network's CM database, check its settings file, and name the folder in a variable so one terminal serves cm-kit and the CMDB module.
+Add the CMDB module to cm-kit's workspace, for the network's CM database. `cm cmdb start` writes the module's `cmdb` section into `cm-local.toml`, or into `settings.toml` in a workspace with a single settings file, and copies the kit's model into the workspace's `cmdb` folder. The module then works in cm-kit's workspace, from the same terminal. The wheel contains the kit's model, so leave `--model` out.
 
-### Alpha
+Choose the sign-in the network's SQL Server takes, and do that subsection: Windows Sign-In, where the kits sign in with the Windows account they run as, or SQL Login, where the server takes a login and its password. The defaults are a SQL Server on this computer and the database `CM`. Give the server and the database where the network's differ.
 
-Do this on Alpha.
+### Windows Sign-In
 
-Make the CMDB module's workspace folder for Alpha's CM database. The defaults are a SQL Server on this computer and the database `CM`, which Alpha has neither of, so give the server and the database. Alpha's kits sign in to the database with the Windows service account they run as, so leave `--user` out. The wheel contains the kit's model, so leave `--model` out.
+Do this where the SQL Server takes Windows sign-in.
 
 PowerShell:
 
 ```powershell
-cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
+cd <workspace-folder>
+cm cmdb start --server <sql-server> --database <cm-database> --authentication windows
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
+cd <workspace-folder>
+cm cmdb start --server <sql-server> --database <cm-database> --authentication windows
 ```
 
-The command shows `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. Where it wrote lines into the `manual` section, they follow. Then comes each list it kept with its count of values, then a line that starts `Kept`, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists alone, and `AGENTS.md`, the rules Codex reads.
-
-Then turn on Windows sign-in. Open `<cmdb-workspace-folder>\settings.toml` and add `authentication = "windows"` under `[database]`, with the `user` line left out. The section then reads like this.
+The command shows `Started` and the module's folder, `<workspace-folder>\cmdb`, then `Added the cmdb section to` and the file it wrote, and a line for each value with where it came from, such as `server: localhost, the default` for a value you left out. Then comes each list it kept with its count of values, a line that starts `Kept`, and `Wrote` with `AGENTS.md`, the rules Codex reads. The `cmdb` folder has `model`, the workspace's copy of the model with the lists alone, and `AGENTS.md`. The section reads like this.
 
 ```toml
-[database]
+[cmdb]
 server = "<sql-server>"
-name = "<cm-database>"
+database = "<cm-database>"
 authentication = "windows"
 ```
 
-### Bravo
+### SQL Login
 
-Do this on Bravo.
-
-Make the CMDB module's workspace folder for Bravo's CM database, on the lab's SQL Server. Give `--user` for a server that takes a SQL login. The start takes the login name alone. Each command that signs in reads it from `CMDB_PASSWORD` in the terminal. See [Tokens](Tokens.md). Leave `--user` out and add the `authentication` line as on Alpha for a server that takes Windows sign-in.
+Do this where the SQL Server takes a SQL login. Give `--user`, the login's name. Each command that signs in reads the login's password from Credential Manager. See CMDB Password on [Tokens](Tokens.md).
 
 PowerShell:
 
 ```powershell
-cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
+cd <workspace-folder>
+cm cmdb start --server <sql-server> --database <cm-database> --user <sql-user>
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
+cd <workspace-folder>
+cm cmdb start --server <sql-server> --database <cm-database> --user <sql-user>
 ```
 
-The command shows the same lines as on Alpha. A settings file with a SQL login signs in with it, and leaves the `authentication` line out.
+The command shows the same lines as under Windows Sign-In. The section names the login, and leaves the `authentication` line out, since a SQL login is the default.
+
+```toml
+[cmdb]
+server = "<sql-server>"
+database = "<cm-database>"
+user = "<sql-user>"
+```
 
 ### Port
 
-Do this on both networks.
+Where the SQL Server listens on another port than 1433, add `--port <sql-port>` to the `cm cmdb start` command, or a `port` line in the `cmdb` section. A server on 1433 needs neither.
 
-Where the SQL Server listens on another port than 1433, add `--port <sql-port>` to the `cm cmdb start` command, or a `port` line under `[database]` in the settings file. A server on 1433 needs neither.
+### Section Check
 
-### Settings File Check
-
-Read the settings file and the model, which are files in the folder.
+Read the section and the model, which are files in the workspace.
 
 PowerShell:
 
 ```powershell
-cm cmdb --workspace <cmdb-workspace-folder> tables plan
+cm cmdb tables plan
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb --workspace <cmdb-workspace-folder> tables plan
+cm cmdb tables plan
 ```
 
 The command shows the database's name with the count of its tables and link tables in `cm`, and exits 0.
 
-### One Terminal For Both Workspaces
-
-cm-kit and the CMDB module each read the workspace of the folder the terminal is in, unless a variable names another. Name the CMDB module's workspace in its variable, and work from cm-kit's folder, so each kit finds its own workspace from one terminal.
-
-PowerShell:
-
-```powershell
-$env:CMDB_WORKSPACE = "<cmdb-workspace-folder>"
-cd <workspace-folder>
-```
-
-Git Bash:
-
-```bash
-export CMDB_WORKSPACE=<cmdb-workspace-folder>
-cd <workspace-folder>
-```
-
-The next prompt appears, and the terminal is in cm-kit's workspace.
-
 ### Tables Check
 
-With the password set where the CMDB module takes one, read whether the CM database's tables are ready. The first command reads the settings file and the model again, which shows the variable names the workspace.
+With the password stored where the module signs in with a SQL login, read whether the CM database's tables are ready.
 
 PowerShell:
 
 ```powershell
-cm cmdb tables plan
 cm cmdb tables check
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb tables plan
 cm cmdb tables check
 ```
 
-`tables plan` shows the database's name with the count of its tables and link tables in `cm`. `tables check` shows the database's name and `ready` once [CM Tables](../Configuration/CM-Tables.md) has built the tables, and otherwise what the database lacks.
+The command shows the database's name and `ready` once [CM Tables](../Configuration/CM-Tables.md) has built the tables, and otherwise what the database lacks.
 
 ## New Terminal
 
@@ -460,15 +443,13 @@ Git shows `Fast-forward` and the files the pull request changed, or `Already up 
 
 ## Workspace Folder Choice
 
-Each kit looks for its workspace folder in this order, and uses the first it finds.
+cm-kit and its modules, the CMDB module among them, look for the workspace folder in this order, and use the first they find.
 
-| Order | cm-kit | The CMDB module |
-| --- | --- | --- |
-| First | The folder after `--workspace`, between `cm` and the module | The folder after `--workspace`, between `cm cmdb` and the module |
-| Second | The folder in the variable `CM_WORKSPACE` | The folder in the variable `CMDB_WORKSPACE` |
-| Third | The folder the terminal is in | The folder the terminal is in |
+- The folder after `--workspace`, between `cm` and the module.
+- The folder in the variable `CM_WORKSPACE`.
+- The folder the terminal is in.
 
-A misspelled variable stays in each terminal you open, so check it when a kit reads another folder than you meant.
+A misspelled variable stays in each terminal you open, so check it when the kit reads another folder than you meant.
 
 ### Workspace Line
 
@@ -718,7 +699,7 @@ In Git Bash, in a folder made for the run, the start with `--user cmdbkit` wrote
 
 ## Check
 
-Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. The CMDB module shows `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and the CMDB module's has `settings.toml`, `model`, and `AGENTS.md`.
+Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. The CMDB module shows `<workspace-folder>\cmdb is already started; nothing changed`, and exits 0. Each leaves its files as they were. The workspace folder has `settings.toml`, `record.db`, and the `cmdb` folder, with `model` and `AGENTS.md`, and the `cmdb` section is in `cm-local.toml`, or in `settings.toml` in a workspace with a single settings file.
 
 `cm record status` shows its table, and `cm cmdb tables plan` shows the database's name.
 
@@ -727,7 +708,7 @@ Run each start command again. cm-kit shows the folder and `is already started; n
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `settings.toml differs from the values given; nothing changed`, then a line for each value | cm-kit's folder has a settings file with another value | Give the value the file has, or start a folder of its own for the other values |
-| `<cmdb-workspace-folder>\settings.toml differs from the values given; the folder is left as it was` | The CMDB module's folder was started with other values, each named on a line below the message | Give the values the folder has, or change the line in `settings.toml` by hand |
+| `The cmdb section differs from the values; nothing changed`, then a line for each value | The workspace's `cmdb` section states other values, each named on a line below the message | Give the values the section has, or change the line in the section by hand |
 | `No folder <path>; make it first` | The folder the workspace folder goes in is absent | Make that folder. See Folders on [Computer](Computer.md). |
 | `<clone-folder> is no clone with an origin` | The folder after `--clone` is another folder than a clone, or `origin` is missing from its clone's remotes | Give the folder of the repository's clone |
 | `<clone-folder> is a clone of a repository in <project>; each clone has to be in <project>, the first clone's project` | A clone is of a repository in another project | Start the workspace with the first project's clones. Then add the other project's repositories to the app's file. See Several Projects |
@@ -751,13 +732,13 @@ Run each start command again. cm-kit shows the folder and `is already started; n
 | `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a bare number, such as `1433` |
 | `No settings file: <path>` | A command runs in another folder than the workspace | Go to the workspace folder, or name it with `--workspace` |
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
-| `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each terminal you open | In PowerShell, `$env:CMDB_WORKSPACE` shows the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
+| `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` stays in each terminal you open | In PowerShell, `$env:CM_WORKSPACE` shows the variable, and in Bash `echo $CM_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
 | `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
 | `CMDB_PASSWORD is not set, and Credential Manager has no cm-kit/CMDB_PASSWORD`, from `cm cmdb tables check` | Credential Manager has no CMDB password for your account | Store it. See CMDB Password on [Tokens](../Installation/Tokens.md). |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Settings file <workspace-folder>/settings.toml is not valid TOML` | A line added by hand has a fault | Correct the line the message names |
 | `Run: cm record create` on cm-kit Workspace | The store is yet to be made in the folder, or the store lacks a table the installed kit adds | Run `cm record create`. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). |
-| `Next: cm-kit's manual, Workspaces, under CMDB Workspace: no settings.toml` | The CMDB module looked in another folder than its workspace | Set `CMDB_WORKSPACE`. |
+| `<workspace-folder> has no cmdb section in cm-local.toml or settings.toml`, then how to start it | The CMDB module looked in a workspace without its section | Run the command in the workspace with the section, or add the section. See CMDB Section. |
 | `output/manual/Manual.md is older than settings.toml; fill it again` | The filled copy was written before the workspace was started, or before a change to the settings file. Either kit shows the line | Fill that kit's manual again. See [Filled Manuals](Filled-Manuals.md). |
 | `not checked:` and the reason | The CMDB module's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of the CMDB module's settings file. See [Tokens](Tokens.md). |
 | `projects.<project> names a project no repository of the repositories section is in` | The app's file has a project table, and each listed repository is in another project | Correct the project's name, or add its repositories. See Project Lines |

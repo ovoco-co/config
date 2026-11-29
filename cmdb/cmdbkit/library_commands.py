@@ -1,4 +1,4 @@
-"""The `cmdb library` commands: write Library Items and Receipts from cm-kit's output."""
+"""The `cm cmdb library` commands: write Library Items and Receipts from cm-kit's output."""
 
 import json
 import sys

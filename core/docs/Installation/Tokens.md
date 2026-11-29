@@ -126,7 +126,7 @@ The kit shows a table with the headings `Field`, `Reference name`, and `Allowed 
 
 Do this on Bravo.
 
-The CMDB module signs in to Bravo's SQL Server with a SQL login. Keep the login's password in Credential Manager, under `cm-kit/` and the variable the CMDB module reads, `CMDB_PASSWORD` unless its settings file's `password_variable` line names another. The command asks for the password: type it and press Enter. On Alpha, the CMDB module signs in with your Windows account, so Alpha skips this section.
+The CMDB module signs in to Bravo's SQL Server with a SQL login. Keep the login's password in Credential Manager, under `cm-kit/` and the variable the CMDB module reads, `CMDB_PASSWORD` unless the `password_variable` line of its `cmdb` section names another. The command asks for the password: type it and press Enter. On Alpha, the CMDB module signs in with your Windows account, so Alpha skips this section.
 
 PowerShell:
 
@@ -142,7 +142,7 @@ MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/CMDB_PASSWORD /user:CMDB_PASSWORD /pas
 
 The command shows `CMDKEY: Credential added successfully.` A mistyped password shows when a command signs in. `cm cmdb tables check` then exits 2 with `Login failed for user` and the login's name. Store the password again.
 
-A settings file with a `rebuild_user` line has a backup and a rebuild sign in as that login. Keep its password too, under `cm-kit/CMDB_REBUILD_PASSWORD` unless a `rebuild_password_variable` line names another.
+A `cmdb` section with a `rebuild_user` line has a backup and a rebuild sign in as that login. Keep its password too, under `cm-kit/CMDB_REBUILD_PASSWORD` unless a `rebuild_password_variable` line names another.
 
 PowerShell:
 
@@ -210,7 +210,7 @@ With the right passwords, `cm cmdb tables check` showed `CM: ready` and exited 0
 
 ## Check
 
-The token check shows the Feature type's fields, and the stored check names `cm-kit/<token-variable>`. On Bravo, `cm cmdb --workspace <cmdb-workspace-folder> tables check` signs in to the database, and shows the database's name and whether its tables are ready.
+The token check shows the Feature type's fields, and the stored check names `cm-kit/<token-variable>`. On Bravo, `cm cmdb tables check` signs in to the database, and shows the database's name and whether its tables are ready.
 
 ## Troubleshooting
 

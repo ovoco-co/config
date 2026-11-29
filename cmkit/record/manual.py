@@ -161,7 +161,6 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
 # no manual line names.
 LAYOUT: Values = {
     "projects-folder": "C:\\cm\\projects",
-    "cmdb-workspace-folder": "C:\\cm\\projects\\cmdb-workspace",
     "kit-repository": "C:\\cm\\kits\\cm-kit",
     "docs-folder": "C:\\cm\\kits\\cm-kit\\docs",
     "atc-source": "C:\\cm\\kits\\atc",

@@ -4,7 +4,7 @@ Copy the system's records to a safe place. The CM database has the CMDB module's
 
 ## Before You Begin
 
-- A terminal set up for the kits, and a time between kit commands in the workspaces. See [Workspaces](../Installation/Workspaces.md).
+- A terminal set up for the kits, and a time between kit commands in the workspace. See [Workspaces](../Installation/Workspaces.md).
 - A folder to keep the copies in, on another disk or a drive that is backed up. `<backup-folder>` is the folder for this copy, such as a folder named for the day.
 
 ## Database Backup
@@ -13,7 +13,7 @@ Copy the system's records to a safe place. The CM database has the CMDB module's
 
 Do this on Bravo.
 
-Back up the CM database with the CMDB module. The command backs up the database with a checksum, reads the backup back to verify it, and needs a login that may back up the database and create a database, which verifying needs. Where the everyday login lacks those rights, the `rebuild_user` line of the CMDB module's settings file names the login that has them, and its password goes in `CMDB_REBUILD_PASSWORD`. See [Tokens](../Installation/Tokens.md).
+Back up the CM database with the CMDB module. The command backs up the database with a checksum, reads the backup back to verify it, and needs a login that may back up the database and create a database, which verifying needs. Where the everyday login lacks those rights, the `rebuild_user` line of the `cmdb` section names the login that has them, and its password goes in `CMDB_REBUILD_PASSWORD`. See [Tokens](../Installation/Tokens.md).
 
 PowerShell:
 
@@ -27,7 +27,7 @@ Git Bash:
 cm cmdb backup
 ```
 
-The command shows the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of the CMDB module's settings file names, or the server's default backup folder. Keep the path it shows and the time with your records, since your computer may not read that folder.
+The command shows the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of the `cmdb` section names, or the server's default backup folder. Keep the path it shows and the time with your records, since your computer may not read that folder.
 
 ### Alpha
 

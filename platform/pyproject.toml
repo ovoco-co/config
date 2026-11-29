@@ -7,7 +7,7 @@ name = "cm-kit-platform"
 dynamic = ["version"]
 description = "The platform team's configuration management, as a module of cm"
 requires-python = ">=3.12"
-dependencies = ["cm-kit==0.21.0", "cmdb-kit==0.21.0"]
+dependencies = ["cm-kit==0.22.0", "cmdb-kit==0.22.0"]
 
 [project.entry-points."cm.modules"]
 platform = "cm_platform"

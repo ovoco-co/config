@@ -1,4 +1,4 @@
-"""The `cmdb tables` commands: plan, script, check, and apply."""
+"""The `cm cmdb tables` commands: plan, script, check, and apply."""
 
 from collections.abc import Mapping
 from dataclasses import asdict
@@ -88,7 +88,7 @@ def apply(
     """Create what the CM database lacks, or with a dry run print the statements."""
     found_plan = planned(found)
     if not found_plan.ready:
-        raise settings.Refused("The model does not map to the plan; run cmdb tables plan")
+        raise settings.Refused("The model does not map to the plan; run cm cmdb tables plan")
     name = found.database
     with database.connect(found, name, environ) as connection:
         statements = compare.lacking(found_plan, listing.read(connection, plan.SCHEMA))

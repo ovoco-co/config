@@ -36,7 +36,8 @@ The configuration management lead does this pass alone, on the computer the lead
 - Kit Install, then Filled Manuals.
 - Workspace Upgrade, in each of cm-kit's workspace folders.
 - Secrets Into Credential Manager, once, in the first upgrade to 0.21.0 or later.
-- CMDB Model, then CM Tables, where the computer keeps the CMDB module's workspace. CMDB Model starts with the check that tells you whether to skip both.
+- CMDB Workspace Into cm-kit's, once, in the first upgrade to 0.22.0 or later, where the computer has an old CMDB workspace.
+- CMDB Model, then CM Tables, where the computer keeps the CM database. CMDB Model starts with the check that tells you whether to skip both.
 
 Stop point: `cm --version` shows `<target-version>`, and the lead's commands run it. The builds still install `<current-version>`, since they read the version the settings repository's version line pins, not the lead's computer. They keep working as they did.
 
@@ -156,7 +157,7 @@ The next prompt appears when the copy ends.
 
 ## Kit Install
 
-Install cm-kit `<target-version>` in your own environment, which runs the `cm` you type and its alias `cmdb`. The `pip` lines name `<kit-env>` in full, so they run in any terminal. `cm --version` runs only in a terminal set up under Terminal. It takes two installs. The first puts the `<target-version>` wheels in place of the `<current-version>` ones and leaves the other packages alone. The second installs each package cm-kit `<target-version>` needs and the environment lacks, from the same folder. Leave out `cmdb-kit` and `[cmdb]` on a computer with cm-kit alone.
+Install cm-kit `<target-version>` in your own environment, which runs the `cm` you type. The `pip` lines name `<kit-env>` in full, so they run in any terminal. `cm --version` runs only in a terminal set up under Terminal. It takes two installs. The first puts the `<target-version>` wheels in place of the `<current-version>` ones and leaves the other packages alone. The second installs each package cm-kit `<target-version>` needs and the environment lacks, from the same folder. Leave out `cmdb-kit` and `[cmdb]` on a computer with cm-kit alone.
 
 ### cm-kit Install
 
@@ -198,7 +199,7 @@ The install ends with `Successfully installed` and `cm-kit-platform` with its ve
 
 ### Filled Manuals
 
-Fill the manuals again, so your filled copies have the `<target-version>` pages. See cm-kit Manual and CMDB Module Pages on [Filled Manuals](../Installation/Filled-Manuals.md). cm-kit `<target-version>` can read settings lines `<current-version>` did not. Read [Settings File](../Reference/Settings-File.md) in the filled manual, and add each line your work needs.
+Fill the manuals again, so your filled copies have the `<target-version>` pages. See cm-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md), which fills the CMDB module's pages too. cm-kit `<target-version>` can read settings lines `<current-version>` did not. Read [Settings File](../Reference/Settings-File.md) in the filled manual, and add each line your work needs.
 
 ## Workspace Upgrade
 
@@ -238,7 +239,7 @@ Do this once, in the first upgrade to 0.21.0 or later, on each computer whose Wi
 | --- | --- | --- |
 | `CM_TOKEN` | `token_variable` | `cm record fields Feature`, in cm-kit's workspace |
 | `CM_WAREHOUSE_PASSWORD` | `password_variable` of `warehouse` | `cm warehouse tables check`, in cm-kit's workspace |
-| `CMDB_PASSWORD` | `password_variable` of the CMDB module's `database` | `cm cmdb tables check`, in the CMDB module's workspace |
+| `CMDB_PASSWORD` | `password_variable` of the `cmdb` section | `cm cmdb tables check`, in cm-kit's workspace |
 | `CM_DESIGN_PASSWORD` | `password_variable` of a `designs` database | `cm release design-audit`, in cm-kit's workspace |
 
 ### Secret Copy
@@ -297,9 +298,65 @@ powershell.exe -NoProfile -Command '[Environment]::SetEnvironmentVariable("<secr
 
 The next prompt appears when the command ends. A terminal opened afterward lacks the variable, and the kits read the secret from Credential Manager. A service account that runs the scheduled checks moves its token the same way, signed in as that account. See Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md).
 
+## CMDB Workspace Into cm-kit's
+
+Do this once, in the first upgrade to 0.22.0 or later, on the computer that has an old CMDB workspace: a folder of its own with the CMDB module's `settings.toml`, such as `C:\cm\projects\cmdb-workspace`. A cm-kit before 0.22.0 kept the CMDB module in that folder. cm-kit 0.22.0 keeps it in cm-kit's workspace: its settings as the `cmdb` section, in `cm-local.toml`, and its model, trial, and output in the workspace's `cmdb` folder. After this section, the old folder is in a backup and gone, and each `cm cmdb` command runs in cm-kit's workspace.
+
+`<old-folder>` is the old CMDB workspace.
+
+### Adopt
+
+See first what the move does, then move. Run it in cm-kit's workspace.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+cm cmdb adopt <old-folder> --dry-run
+cm cmdb adopt <old-folder>
+cm cmdb records check
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+cm cmdb adopt <old-folder> --dry-run
+cm cmdb adopt <old-folder>
+cm cmdb records check
+```
+
+The dry run shows `Would add the cmdb section to` and the file, each line of the section, and `Would move` for each of `model`, `trial`, and `output` the old folder has, then `Dry run: nothing changed`. The adopt shows the same lines with `Did`. The records check shows the count of records and `no finding`, read from the moved model.
+
+The adopt refuses, and changes nothing, where the old folder states another network or another CM database than cm-kit's settings, and names each. Correct the one that is wrong, then adopt again.
+
+### Old Folder
+
+The old folder keeps its `settings.toml`, its `AGENTS.md`, and its old filled manual. Copy the folder to a backup, check the copy, then remove the folder. `<backup-folder>` is a folder for the copy, such as one named for today in `D:\backups`.
+
+PowerShell:
+
+```powershell
+Copy-Item -Recurse <old-folder> <backup-folder>\cmdb-workspace
+(Get-ChildItem -Recurse -File <old-folder>).Count
+(Get-ChildItem -Recurse -File <backup-folder>\cmdb-workspace).Count
+Remove-Item -Recurse -Force <old-folder>
+```
+
+Git Bash:
+
+```bash
+cp -r <old-folder> <backup-folder>/cmdb-workspace
+find <old-folder> -type f | wc -l
+find <backup-folder>/cmdb-workspace -type f | wc -l
+rm -rf <old-folder>
+```
+
+The two counts are the same before you remove the folder. Where they differ, copy again before you remove anything. Take `CMDB_WORKSPACE` off your account too, where it is set, since nothing reads it. See Account Variables under Secrets Into Credential Manager.
+
 ## CMDB Model
 
-Do this in the CMDB module's workspace folder, where its settings file names the workspace's own `model` folder. Run the dry run first. Where it shows `Would add:` and then `types 0, attributes 0, values 0`, the model is up to date: skip the upgrade, the check, and CM Tables. A workspace that reads the installed kit's model has the `<target-version>` model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
+Do this in cm-kit's workspace, where the `cmdb` section names the workspace's own model folder, `cmdb\model` unless you changed it. Run the dry run first. Where it shows `Would add:` and then `types 0, attributes 0, values 0`, the model is up to date: skip the upgrade, the check, and CM Tables. A workspace that reads the installed kit's model has the `<target-version>` model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
 
 PowerShell:
 
@@ -337,7 +394,7 @@ cm cmdb tables plan
 cm cmdb tables script
 ```
 
-The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in the CMDB module's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the `<target-version>` model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
+The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `cmdb/output/scripts/<cm-database>.sql` in cm-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the `<target-version>` model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
 
 PowerShell:
 

@@ -1,4 +1,11 @@
-"""The settings file: the database, the sign-in, the model, and the manual's values."""
+"""The CMDB module's settings: the cmdb section of cm-kit's settings file, in cm-kit's workspace.
+
+The section is in `cm-local.toml` where the workspace has one, since the CM database is kept on the
+lead's computer alone, and in `settings.toml` otherwise. The workspace's name and network are
+cm-kit's own, from its `workspace` section, and the manual's values are cm-kit's `manual` lines.
+The module keeps its model, its trial, and its output in a folder of its own in the workspace,
+`cmdb`.
+"""
 
 import tomllib
 from collections.abc import Mapping
@@ -8,34 +15,13 @@ from typing import Any
 
 from kitcore import credentials
 
+from cmdbkit.commands import SECTION, SECTION_LINES, check_section
+
 FILE = "settings.toml"
-SIGN_INS = ("sql", "windows")
-KNOWN: dict[str, dict[str, type]] = {
-    "workspace": {"name": str, "network": str},
-    "database": {
-        "server": str,
-        "port": int,
-        "name": str,
-        "authentication": str,
-        "user": str,
-        "password_variable": str,
-        "rebuildable": bool,
-        "backup_folder": str,
-        "rebuild_user": str,
-        "rebuild_password_variable": str,
-        "certificate": str,
-    },
-    "model": {"folder": str, "data": str},
-    "library": {"folder": str},
-}
-KIND_WORDS: dict[type, str] = {str: "text", int: "a whole number", bool: "true or false"}
-REQUIRED = (
-    ("workspace", "name"),
-    ("workspace", "network"),
-    ("database", "server"),
-    ("database", "name"),
-    ("model", "folder"),
-)
+LOCAL_FILE = "cm-local.toml"
+# The module's own folder in cm-kit's workspace, which its model, trial, and output are in.
+FOLDER = "cmdb"
+MODEL = "model"
 
 
 class Refused(Exception):
@@ -44,7 +30,7 @@ class Refused(Exception):
 
 @dataclass(frozen=True)
 class Settings:
-    """What the settings file states, with the folder it is in."""
+    """What the cmdb section states, with the module's folder in cm-kit's workspace."""
 
     folder: Path
     name: str
@@ -69,123 +55,127 @@ class Settings:
 
 
 def workspace_folder(option: str | None, environ: Mapping[str, str], current: Path) -> Path:
-    """Return the workspace: the option, then `CMDB_WORKSPACE`, then the current folder."""
-    chosen = option or environ.get("CMDB_WORKSPACE")
+    """Return cm-kit's workspace: the option, then `CM_WORKSPACE`, then the current folder."""
+    chosen = option or environ.get("CM_WORKSPACE")
     return Path(chosen) if chosen else current
 
 
+def module_folder(workspace: Path) -> Path:
+    """Return the module's own folder in cm-kit's workspace."""
+    return workspace / FOLDER
+
+
 def read(path: Path) -> dict[str, Any]:
-    """Return the settings file's sections, refusing a file that is missing or not TOML."""
+    """Return a settings file's sections, or none where it is missing; refuse one not TOML."""
     if not path.is_file():
-        raise Refused(f"No settings file: {path}")
+        return {}
     try:
         return tomllib.loads(path.read_text(encoding="utf-8-sig"))
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
         raise Refused(f"Settings file {path}: {error}") from error
 
 
-def manual_lines(
-    raw: dict[str, Any],
-) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
-    """Return the manual section's lines and its bash and powershell parts', each value text."""
-    section = raw.get("manual", {})
-    bash = section.get("bash", {}) if isinstance(section, dict) else {}
-    powershell = section.get("powershell", {}) if isinstance(section, dict) else {}
-    found: list[dict[str, str]] = []
-    parts = (("manual", section), ("manual.bash", bash), ("manual.powershell", powershell))
-    for name, lines in parts:
-        if not isinstance(lines, dict):
-            raise Refused(f"Settings file {name}: not a section the kit knows")
-        own = lines is bash or lines is powershell
-        kept = {k: v for k, v in lines.items() if own or k not in ("bash", "powershell")}
-        for line, value in kept.items():
-            if not isinstance(value, str):
-                raise Refused(f"Settings file {name}.{line}: must be text")
-        found.append(kept)
-    return found[0], found[1], found[2]
+def section_file(workspace: Path) -> Path:
+    """Return the file the cmdb section belongs in.
 
-
-def checked(raw: dict[str, Any]) -> dict[str, Any]:
-    """Return the sections, refusing one the kit does not know or of the wrong kind."""
-    for section, lines in raw.items():
-        if section == "manual":
-            continue
-        if section not in KNOWN or not isinstance(lines, dict):
-            raise Refused(f"Settings file {section}: not a section the kit knows")
-        for line, value in lines.items():
-            kind = KNOWN[section].get(line)
-            if kind is None:
-                raise Refused(f"Settings file {section}.{line}: not a line the kit knows")
-            if not isinstance(value, kind) or (isinstance(value, bool) and kind is not bool):
-                raise Refused(f"Settings file {section}.{line}: must be {KIND_WORDS[kind]}")
-            if isinstance(value, str) and not value.strip():
-                raise Refused(f"Settings file {section}.{line}: is blank")
-    for section, line in REQUIRED:
-        if line not in raw.get(section, {}):
-            raise Refused(f"Settings file {section}.{line}: is required")
-    return raw
-
-
-def unstarted(folder: Path, manual: dict[str, str]) -> Settings:
-    """Return the settings of a folder with no settings file: the folder, the model folder a
-    start makes in it, and the manual lines."""
-    return Settings(
-        folder=folder,
-        name="",
-        network="",
-        server="",
-        port=1433,
-        database="",
-        authentication="sql",
-        user="",
-        password_variable="CMDB_PASSWORD",
-        rebuildable=False,
-        backup_folder="",
-        rebuild_user="",
-        rebuild_password_variable="CMDB_REBUILD_PASSWORD",
-        model_folder=folder / "model",
-        data_folder=folder / "model" / "data",
-        manual=manual,
+    Outcomes: the local file, where the workspace has one, or where its settings file is the app's,
+    which the settings repository shares; else the settings file.
+    """
+    local = workspace / LOCAL_FILE
+    shared = read(workspace / FILE)
+    return (
+        local
+        if local.is_file() or isinstance(shared.get("repositories"), dict)
+        else workspace / FILE
     )
 
 
-def load(folder: Path) -> Settings:
-    """Return the settings the settings file in the folder states."""
-    raw = checked(read(folder / FILE))
-    manual, manual_bash, manual_powershell = manual_lines(raw)
-    database = raw["database"]
-    sign_in = database.get("authentication", "sql")
-    if sign_in not in SIGN_INS:
+def section_of(workspace: Path) -> dict[str, Any] | None:
+    """Return the cmdb section of the workspace's settings, or None where neither file has one.
+
+    Refused where both files have one, since the CM database is named once.
+    """
+    local = read(workspace / LOCAL_FILE).get(SECTION)
+    shared = read(workspace / FILE).get(SECTION)
+    if local is not None and shared is not None:
         raise Refused(
-            f"Settings file database.authentication: must be sql or windows, not {sign_in}"
+            f"Both {LOCAL_FILE} and {FILE} have a {SECTION} section; keep the one in {LOCAL_FILE}"
         )
-    model = Path(raw["model"]["folder"])
+    found = local if local is not None else shared
+    if found is not None and not isinstance(found, dict):
+        raise Refused(f"Settings file {SECTION}: not a section of lines")
+    return found
+
+
+def started(workspace: Path) -> bool:
+    """Return whether the workspace's settings have the cmdb section."""
+    return section_of(workspace) is not None
+
+
+def manual_lines(raw: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    """Return cm-kit's manual lines and their bash and powershell parts, each value text."""
+    section = raw.get("manual", {})
+    if not isinstance(section, dict):
+        return {}, {}, {}
+
+    def text(lines: Any) -> dict[str, str]:
+        items = lines.items() if isinstance(lines, dict) else []
+        return {str(k): v for k, v in items if isinstance(v, str)}
+
+    return text(section), text(section.get("bash")), text(section.get("powershell"))
+
+
+def checked(lines: dict[str, Any]) -> dict[str, Any]:
+    """Return the cmdb section's lines, refusing a line the module does not know or a bad value."""
+    for line in lines:
+        if line not in SECTION_LINES:
+            raise Refused(f"Settings file {SECTION}.{line}: not a line the module knows")
+    faults = check_section(lines)
+    if faults:
+        raise Refused(f"Settings file {faults[0]}")
+    return lines
+
+
+def load(workspace: Path) -> Settings:
+    """Return the settings the cmdb section of cm-kit's workspace states."""
+    found = section_of(workspace)
+    if found is None:
+        raise Refused(
+            f"{workspace} has no {SECTION} section in {LOCAL_FILE} or {FILE};"
+            " start it with cm cmdb start, or move an old CMDB workspace in with cm cmdb adopt"
+        )
+    lines = checked(found)
+    shared = read(workspace / FILE)
+    own = shared.get("workspace")
+    own = own if isinstance(own, dict) else {}
+    local = read(workspace / LOCAL_FILE)
+    manual, manual_bash, manual_powershell = manual_lines(local if "manual" in local else shared)
+    folder = module_folder(workspace)
+    model = Path(lines.get("model", MODEL))
     model = model if model.is_absolute() else folder / model
     if not model.is_dir():
         raise Refused(f"No model folder: {model}")
-    stated = raw["model"].get("data")
+    stated = lines.get("data")
     data = model / "data" if stated is None else Path(stated)
     data = data if stated is None or data.is_absolute() else folder / data
     return Settings(
         folder=folder,
-        name=raw["workspace"]["name"],
-        network=raw["workspace"]["network"],
-        server=database["server"],
-        port=database.get("port", 1433),
-        database=database["name"],
-        authentication=sign_in,
-        user=database.get("user", ""),
-        password_variable=database.get("password_variable", "CMDB_PASSWORD"),
-        rebuildable=database.get("rebuildable", False),
-        backup_folder=database.get("backup_folder", ""),
-        rebuild_user=database.get("rebuild_user", ""),
-        rebuild_password_variable=database.get(
-            "rebuild_password_variable", "CMDB_REBUILD_PASSWORD"
-        ),
+        name=str(own.get("name", workspace.name)),
+        network=str(own.get("network", "local")),
+        server=lines["server"],
+        port=lines.get("port", 1433),
+        database=lines["database"],
+        authentication=lines.get("authentication", "sql"),
+        user=lines.get("user", ""),
+        password_variable=lines.get("password_variable", "CMDB_PASSWORD"),
+        rebuildable=lines.get("rebuildable", False),
+        backup_folder=lines.get("backup_folder", ""),
+        rebuild_user=lines.get("rebuild_user", ""),
+        rebuild_password_variable=lines.get("rebuild_password_variable", "CMDB_REBUILD_PASSWORD"),
         model_folder=model,
         data_folder=data,
-        library_folder=raw.get("library", {}).get("folder"),
-        certificate=_certificate(folder, database.get("certificate", "")),
+        library_folder=lines.get("library"),
+        certificate=_certificate(folder, lines.get("certificate", "")),
         manual=manual,
         manual_powershell=manual_powershell,
         manual_bash=manual_bash,
@@ -193,7 +183,7 @@ def load(folder: Path) -> Settings:
 
 
 def _certificate(folder: Path, given: str) -> str:
-    """Return the certificate file's path, from the workspace folder where it is not absolute."""
+    """Return the certificate file's path, from the module's folder where it is not absolute."""
     if not given:
         return ""
     path = Path(given)

@@ -70,7 +70,7 @@ Each kit signs in to SQL Server one of two ways. The settings file of each kit s
 | Windows sign-in | The Windows account the kit runs as. That is your own account in your terminal, and the service account in a build or a scheduled check | Windows signs the account in | The server knows the domain's Windows accounts, as Alpha's does |
 | SQL login | A login that SQL Server itself keeps, `<sql-user>` | In a variable of the terminal alone | The server takes SQL logins, as a lab's server on Bravo can |
 
-cm-kit states the sign-in in the `warehouse` section of its settings file, which [Warehouse](../Configuration/Warehouse.md) adds under Warehouse Settings. The CMDB module states it in the `database` section of its own settings file, which [Workspaces](Workspaces.md) writes under CMDB Workspace. Give both kits the same way on one domain.
+cm-kit states the sign-in in the `warehouse` section of its settings file, which [Warehouse](../Configuration/Warehouse.md) adds under Warehouse Settings. The CMDB module states it in the `cmdb` section of cm-kit's settings, which [Workspaces](Workspaces.md) writes under CMDB Section. Give both kits the same way on one domain.
 
 ### Windows Sign-In
 
@@ -86,9 +86,9 @@ authentication = "windows"
 The CMDB module's section reads like this.
 
 ```toml
-[database]
+[cmdb]
 server = "<sql-server>"
-name = "<cm-database>"
+database = "<cm-database>"
 authentication = "windows"
 ```
 
@@ -108,9 +108,9 @@ user = "<sql-user>"
 The CMDB module's section reads like this.
 
 ```toml
-[database]
+[cmdb]
 server = "<sql-server>"
-name = "<cm-database>"
+database = "<cm-database>"
 user = "<sql-user>"
 ```
 
@@ -133,7 +133,7 @@ The DBA group decides the login's rights in the CM database. The table names the
 | Work | Right it needs | Where the login lacks it |
 | --- | --- | --- |
 | Building the CM tables and the warehouse's tables | The right to create tables in the database | The kit writes a script, and a DBA runs it. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). |
-| A backup with the CMDB module | The right to back up the database, and to create a database, which verifying the backup needs | The `rebuild_user` line of the CMDB module's settings file names a login that has them, or the DBA group makes the backup. See [Backups](../Maintenance/Backups.md). |
+| A backup with the CMDB module | The right to back up the database, and to create a database, which verifying the backup needs | The `rebuild_user` line of the `cmdb` section names a login that has them, or the DBA group makes the backup. See [Backups](../Maintenance/Backups.md). |
 | A rebuild of the CM database before its cutover, or of the warehouse | The right to drop and create the tables | The `rebuild_user` line names a login for rebuilds. See Rebuild on Round Trip, in the CMDB module's User Guide, and [Warehouse Rebuild](../Maintenance/Warehouse-Rebuild.md). |
 
 ## Groups
@@ -142,19 +142,19 @@ The kits read approvals and votes from groups of the server's project, such as t
 
 ## Check
 
-Run each kit's check of its tables. Each check signs in to the database first, so it proves the sign-in. The CMDB module's check runs once [Workspaces](Workspaces.md) has written the `database` section. cm-kit's check runs once [Warehouse](../Configuration/Warehouse.md) has written the `warehouse` section. Until then it shows `Settings file names no warehouse.server`, so come back to it from that page.
+Run each kit's check of its tables. Each check signs in to the database first, so it proves the sign-in. The CMDB module's check runs once [Workspaces](Workspaces.md) has written the `cmdb` section. cm-kit's check runs once [Warehouse](../Configuration/Warehouse.md) has written the `warehouse` section. Until then it shows `Settings file names no warehouse.server`, so come back to it from that page.
 
 PowerShell:
 
 ```powershell
-cm cmdb --workspace <cmdb-workspace-folder> tables check
+cm cmdb tables check
 cm warehouse tables check
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb --workspace <cmdb-workspace-folder> tables check
+cm cmdb tables check
 cm warehouse tables check
 ```
 

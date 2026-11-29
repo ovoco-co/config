@@ -1,4 +1,4 @@
-"""The `cmdb model` commands: describe and check."""
+"""The `cm cmdb model` commands: describe and check."""
 
 from pathlib import Path
 

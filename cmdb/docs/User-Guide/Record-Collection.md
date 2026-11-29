@@ -8,15 +8,15 @@ The sections run in the order the work goes. Find where you are in the table, an
 | --- | --- | --- |
 | Plan | You start, before any record | The wave plan names the teams, the leads, and the confirm-by days of each wave |
 | Sources | The plan is written | The source inventory names a source for each area |
-| Schema Fit | Before the first workbook. Its Findings has a decision for each fact the model lacks a place for | `cm cmdb records check --from trial\data` ends with `no finding`, and `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`. See Trial Check |
+| Schema Fit | Before the first workbook. Its Findings has a decision for each fact the model lacks a place for | `cm cmdb records check --from cmdb\trial\data` ends with `no finding`, and `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`. See Trial Check |
 | Codex Drafts | The trial's records are to come from documents' text, by Codex. Skip it where you took the trial records by hand | `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source` |
-| First Workbook, on [Workbooks](Workbooks.md) | Schema Fit is done, and the records in `trial\data` are to be kept | The workbook is taken in, and the records are in the data folder |
+| First Workbook, on [Workbooks](Workbooks.md) | Schema Fit is done, and the records in `cmdb\trial\data` are to be kept | The workbook is taken in, and the records are in the data folder |
 | Waves | The teams hand over their records, a wave at a time | Each wave's records are loaded, and each wave but the Lists wave passed its sample check |
 | Team Records | The records are in, and each team keeps its own | Each team has its workbook round |
 
 ## Before You Begin
 
-- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in cm-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `cmdb\trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 
 ## Plan
 
@@ -288,7 +288,7 @@ People often think they agree on what a word means when they do not. Two teams c
 
 Read the team the first line of each of its types in the wave from [Record Types](../Reference/Record-Types.md). Ask the team what it means by each, in its own words, with an example. Write down each place the team's meaning and the type's differ.
 
-Settle each difference before the team starts. Either the team takes the type's meaning, or the database designer changes the model, through a model change with its own pull request. A meaning the team and Codex both need goes into the rules Codex reads, `AGENTS.md` in the workspace.
+Settle each difference before the team starts. Either the team takes the type's meaning, or the database designer changes the model, through a model change with its own pull request. A meaning the team and Codex both need goes into the rules Codex reads, `cmdb\AGENTS.md` in the workspace.
 
 ### Sample Size
 
@@ -469,7 +469,7 @@ For one site of your choice, please send what you have, in any form:
 - the site's systems, with each system's network and level.
 ```
 
-Save what comes back in `trial\files` in the workspace, as it arrived. Where `trial` has this site's files already, leave them, and run the steps again over the same folder. For another site's files, rename `trial` first, such as to `trial-first`.
+Save what comes back in `cmdb\trial\files` in the workspace, as it arrived. Where `cmdb\trial` has this site's files already, leave them, and run the steps again over the same folder. For another site's files, rename `cmdb\trial` first, such as to `trial-first`.
 
 ### Site Types
 
@@ -489,49 +489,49 @@ The site paperwork feeds these types. Each record of a type is one of these thin
 PowerShell:
 
 ```powershell
-cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out trial\types.md
+cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out cmdb\trial\types.md
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out trial/types.md
+cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out cmdb/trial/types.md
 ```
 
-The command shows `Wrote trial\types.md: 6 types`. The page has a section per type with a row per attribute. Its section How These Types Link says which type names which, such as a Fielded Capability naming its Actual Location in `location`. Its section Types These Name lists the other types these types name, such as System and Actual Enclave, each with its description. The command makes the `trial` folder where it does not exist.
+The command shows `Wrote cmdb\trial\types.md: 6 types`. The page has a section per type with a row per attribute. Its section How These Types Link says which type names which, such as a Fielded Capability naming its Actual Location in `location`. Its section Types These Name lists the other types these types name, such as System and Actual Enclave, each with its description. The command makes the `cmdb\trial` folder where it does not exist.
 
 ### Trial Records By Hand
 
-Use one route for a trial. Both write into `trial\data` and `trial\findings.md`, which `AGENTS.md` and the Codex prompts name.
+Use one route for a trial. Both write into `cmdb\trial\data` and `cmdb\trial\findings.md`, which `cmdb\AGENTS.md` and the Codex prompts name.
 
 To write the trial by hand, write a workbook of the site types.
 
 PowerShell:
 
 ```powershell
-cm cmdb workbooks write --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out trial\site.xlsx
+cm cmdb workbooks write --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out cmdb\trial\site.xlsx
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb workbooks write --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out trial/site.xlsx
+cm cmdb workbooks write --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out cmdb/trial/site.xlsx
 ```
 
-The command shows `Wrote trial\site.xlsx: 6 sheets of types, 0 records`.
+The command shows `Wrote cmdb\trial\site.xlsx: 6 sheets of types, 0 records`.
 
-Fill one row per item from the paperwork, with the file and row in Source, such as `systems.csv, row 2`. A column that takes a list value offers the list in a drop-down. A column that names another record takes that record's Name, from its own sheet in this workbook or from your data folder. Where the record it names is in neither, such as the System Example Planner that a Fielded Capability's `resourceType` names, leave the cell blank and write the Name in Note to CM. Where one row of the paperwork names several systems, write one row per system, unless the column takes several records, which the Kind column of `trial\types.md` shows as `several`, and then separate the Names with `; `. Where the paperwork states a fact the columns lack a place for, write it in Note to CM. Then take the workbook into the trial folder, which the command makes.
+Fill one row per item from the paperwork, with the file and row in Source, such as `systems.csv, row 2`. A column that takes a list value offers the list in a drop-down. A column that names another record takes that record's Name, from its own sheet in this workbook or from your data folder. Where the record it names is in neither, such as the System Example Planner that a Fielded Capability's `resourceType` names, leave the cell blank and write the Name in Note to CM. Where one row of the paperwork names several systems, write one row per system, unless the column takes several records, which the Kind column of `cmdb\trial\types.md` shows as `several`, and then separate the Names with `; `. Where the paperwork states a fact the columns lack a place for, write it in Note to CM. Then take the workbook into the trial folder, which the command makes.
 
 PowerShell:
 
 ```powershell
-cm cmdb workbooks read trial\site.xlsx --into trial\data
+cm cmdb workbooks read cmdb\trial\site.xlsx --into cmdb\trial\data
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb workbooks read trial/site.xlsx --into trial/data
+cm cmdb workbooks read cmdb/trial/site.xlsx --into cmdb/trial/data
 ```
 
 The command writes the trial records. It shows a line for each sheet with the records it added, such as `Fielded Capability: added 2, filled 0 blanks`. Where a row breaks a rule, it shows the fault by sheet, row, and column and writes the records anyway, since in a trial a fault is a finding. It calls each note, and each value that differs from a record already kept, a mark. The output runs in this order.
@@ -542,38 +542,38 @@ The command writes the trial records. It shows a line for each sheet with the re
 - A line starting `Wrote`, with the count of data files and the count of marks.
 - The count of marks, such as `1 mark to decide`, on the error stream. The count leaves the faults out. Where the output goes to a file or another program, this line can come first.
 
-It exits 1 when there are faults or marks. Make `trial\findings.md`, a plain text file, and copy each fault and each note line into it. Findings works from it. A file of the paperwork that the sheets lack a row for, such as the change request or the hardware package list, goes into `findings.md` by its filename, with what it states that the types lack a place for.
+It exits 1 when there are faults or marks. Make `cmdb\trial\findings.md`, a plain text file, and copy each fault and each note line into it. Findings works from it. A file of the paperwork that the sheets lack a row for, such as the change request or the hardware package list, goes into `findings.md` by its filename, with what it states that the types lack a place for.
 
 ### Trial Records With Codex
 
-Codex can write the trial in place of Trial Records By Hand. Follow Record Drafts under Codex Drafts, by its steps for a whole folder. Do Rules For Codex, then Text Of The Files, since the sort prompt reads the text in `trial\text`. Open Codex in the workspace. The files and `trial\types.md` are in place already, so go on from Sort Prompt to Value Check Against The Source. When Codex has written the findings, come back to Trial Check below.
+Codex can write the trial in place of Trial Records By Hand. Follow Record Drafts under Codex Drafts, by its steps for a whole folder. Do Rules For Codex, then Text Of The Files, since the sort prompt reads the text in `cmdb\trial\text`. Open Codex in the workspace. The files and `cmdb\trial\types.md` are in place already, so go on from Sort Prompt to Value Check Against The Source. When Codex has written the findings, come back to Trial Check below.
 
 ### Trial Check
 
 PowerShell:
 
 ```powershell
-cm cmdb records check --from trial\data
-cm cmdb trial gaps --from trial\data --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item"
+cm cmdb records check --from cmdb\trial\data
+cm cmdb trial gaps --from cmdb\trial\data --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item"
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb records check --from trial/data
-cm cmdb trial gaps --from trial/data --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item"
+cm cmdb records check --from cmdb/trial/data
+cm cmdb trial gaps --from cmdb/trial/data --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item"
 ```
 
 The check reads the trial over your data folder, so a list value or a record the data folder already has is found there. It names each fault in the trial records by type and Name, such as `Fielded Capability North Site T5: no-such-record: enclave: Blue`, and ends with the count of records and the count of findings. See Check Rules on [Record Types](../Reference/Record-Types.md) for what each rule means. These rules come up in a trial.
 
 - `no-such-record`: the value names a record that neither the trial nor the data folder has. Add that record to the trial, or write the fact in Note to CM.
-- `same-identity`, or `another record has the same` from the take-in: records share the attributes that identify a record of the type, which the Identity column of `trial\types.md` numbers. Where two real items share them, such as one build installed twice on one system on one day, in two folders, the identity lacks an attribute, and that is a finding for Findings. Where a link you left blank is part of the identity, such as a Version's `of`, the blank alone can make records look alike. Fill the link once its record exists, before treating it as a finding. Each take-in shows a fault in the trial's records again, by its type and Name, until you settle it.
+- `same-identity`, or `another record has the same` from the take-in: records share the attributes that identify a record of the type, which the Identity column of `cmdb\trial\types.md` numbers. Where two real items share them, such as one build installed twice on one system on one day, in two folders, the identity lacks an attribute, and that is a finding for Findings. Where a link you left blank is part of the identity, such as a Version's `of`, the blank alone can make records look alike. Fill the link once its record exists, before treating it as a finding. Each take-in shows a fault in the trial's records again, by its type and Name, until you settle it.
 
 The gaps list gives each type's count of trial records, such as `Fielded Capability: 2 records`. Below it, `not stated:` lists the attributes each record leaves blank, and a line for each other attribute says how many records state it, such as `enclave: 1 of 2`. A type that has zero trial records reads `no trial records`.
 
 ### Findings
 
-Decide each fact the schema lacks a place for, each attribute in `not stated`, and each open item, and write the decision beside its line in `trial\findings.md`:
+Decide each fact the schema lacks a place for, each attribute in `not stated`, and each open item, and write the decision beside its line in `cmdb\trial\findings.md`:
 
 - A fact the schema lacks a place for: add an attribute, or a type where the fact is about a thing of its own, such as a hardware package.
 - An attribute the trial leaves unstated: keep it where a report or another file needs it, and drop it otherwise.
@@ -581,7 +581,7 @@ Decide each fact the schema lacks a place for, each attribute in `not stated`, a
 
 ### Schema Changes
 
-Make the decided changes in `model\schema-structure.json` and `model\schema-attributes.json`, by hand or with Codex. A type you add is one more entry at the end of the list in `schema-structure.json`, with its name, its parent area, and a description of one record. [Record Types](../Reference/Record-Types.md) lists the areas and the types under each, such as Resources for a kind of thing and Actual Resources for one real thing. Its attributes are one more entry in `schema-attributes.json`, under the type's name. An attribute is an entry under its type, with a description and its kind:
+Make the decided changes in `cmdb\model\schema-structure.json` and `cmdb\model\schema-attributes.json`, by hand or with Codex. A type you add is one more entry at the end of the list in `schema-structure.json`, with its name, its parent area, and a description of one record. [Record Types](../Reference/Record-Types.md) lists the areas and the types under each, such as Resources for a kind of thing and Actual Resources for one real thing. Its attributes are one more entry in `schema-attributes.json`, under the type's name. An attribute is an entry under its type, with a description and its kind:
 
 | The attribute takes | Write |
 | --- | --- |
@@ -645,20 +645,20 @@ The command shows the UAF Mapping section, a row for each type. The row of a typ
 PowerShell:
 
 ```powershell
-cm cmdb workbooks write --types "Hardware Package" "Fielded Capability" --from trial\data --out trial\site-2.xlsx
+cm cmdb workbooks write --types "Hardware Package" "Fielded Capability" --from cmdb\trial\data --out cmdb\trial\site-2.xlsx
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb workbooks write --types "Hardware Package" "Fielded Capability" --from trial/data --out trial/site-2.xlsx
+cm cmdb workbooks write --types "Hardware Package" "Fielded Capability" --from cmdb/trial/data --out cmdb/trial/site-2.xlsx
 ```
 
-The command shows `Wrote trial\site-2.xlsx: 2 sheets of types,` and the count of trial records the sheets show. The Fielded Capability sheet shows the trial's records, each with the Source it gave the first time, and the added column blank. Fill the added sheet and column, and take the workbook into `trial\data` as before.
+The command shows `Wrote cmdb\trial\site-2.xlsx: 2 sheets of types,` and the count of trial records the sheets show. The Fielded Capability sheet shows the trial's records, each with the Source it gave the first time, and the added column blank. Fill the added sheet and column, and take the workbook into `cmdb\trial\data` as before.
 
 ### Second Site
 
-Ask the Field Service Lead for a second site's paperwork, rename `trial`, such as to `trial-first`, and run the steps again against the changed schema. A second site is advised before filling in the records, and is not required. A second site shows whether a change fits more than one site. A finding the second site does not repeat may belong to that one site rather than to the schema.
+Ask the Field Service Lead for a second site's paperwork, rename `cmdb\trial`, such as to `trial-first`, and run the steps again against the changed schema. A second site is advised before filling in the records, and is not required. A second site shows whether a change fits more than one site. A finding the second site does not repeat may belong to that one site rather than to the schema.
 
 ### Result
 
@@ -676,7 +676,7 @@ cm cmdb model check
 cm cmdb records check
 ```
 
-The first shows `no fault`, and the second's last line ends `no finding`. These check the schema and your data folder. The trial in `trial\data` is checked under Trial Check, and its faults are findings, not a reason to stop. Keep the site paperwork in `trial\files` unchanged, and `trial\findings.md` with your decisions. The records in `trial\data` are for reading: the site records you keep come later, through First Workbook on [Workbooks](Workbooks.md), once the schema fits.
+The first shows `no fault`, and the second's last line ends `no finding`. These check the schema and your data folder. The trial in `cmdb\trial\data` is checked under Trial Check, and its faults are findings, not a reason to stop. Keep the site paperwork in `cmdb\trial\files` unchanged, and `cmdb\trial\findings.md` with your decisions. The records in `cmdb\trial\data` are for reading: the site records you keep come later, through First Workbook on [Workbooks](Workbooks.md), once the schema fits.
 
 ## Codex Drafts
 
@@ -689,38 +689,38 @@ A second prompt finds where each program installs. The CM Lead does this before 
 This section also needs these.
 
 - The developer documentation. An export of the developers' wiki is the usual start. The software design document and the version description documents add the component list and the installed files, and the installers' documentation says where each program goes.
-- Codex, with the rules in `AGENTS.md`. See Rules For Codex under Record Drafts. The outline prompt reads the `Folders` and `Words` sections of those rules.
+- Codex, with the rules in `cmdb\AGENTS.md`. See Rules For Codex under Record Drafts. The outline prompt reads the `Folders` and `Words` sections of those rules.
 
 #### Documentation In The Trial Folder
 
-Copy the documentation into `trial\files` in the workspace, as it came. Where `trial` has the documentation already, leave it, and run the prompts again over the same folder. To keep the first outline beside the second, rename `trial` first, such as to `trial-first`.
+Copy the documentation into `cmdb\trial\files` in the workspace, as it came. Where `cmdb\trial` has the documentation already, leave it, and run the prompts again over the same folder. To keep the first outline beside the second, rename `cmdb\trial` first, such as to `trial-first`.
 
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force trial\files
+New-Item -ItemType Directory -Force cmdb\trial\files
 ```
 
 Git Bash:
 
 ```bash
-mkdir -p trial/files
+mkdir -p cmdb/trial/files
 ```
 
 #### Component Types
 
-Write the page of the types the outline sorts into, `trial\types.md`. Codex reads it beside the documentation, to learn what each type is and what goes in each attribute.
+Write the page of the types the outline sorts into, `cmdb\trial\types.md`. Codex reads it beside the documentation, to learn what each type is and what goes in each attribute.
 
 PowerShell:
 
 ```powershell
-cm cmdb model describe --types "System" "Software" "Resource Role" "Version" "Actual Resource" "Actual Resource Role" "Information" "Library Item" --out trial\types.md
+cm cmdb model describe --types "System" "Software" "Resource Role" "Version" "Actual Resource" "Actual Resource Role" "Information" "Library Item" --out cmdb\trial\types.md
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb model describe --types "System" "Software" "Resource Role" "Version" "Actual Resource" "Actual Resource Role" "Information" "Library Item" --out trial/types.md
+cm cmdb model describe --types "System" "Software" "Resource Role" "Version" "Actual Resource" "Actual Resource Role" "Information" "Library Item" --out cmdb/trial/types.md
 ```
 
 The command shows `Wrote`, the page, and `8 types`.
@@ -741,7 +741,7 @@ The outline puts each thing into one of these types:
 
 #### Kit's Model In The Workspace
 
-Where the command wrote the page, open `trial\types.md` and check that each type's table lists the attributes the prompts name.
+Where the command wrote the page, open `cmdb\trial\types.md` and check that each type's table lists the attributes the prompts name.
 
 | Type | Attributes the prompts name |
 | --- | --- |
@@ -757,21 +757,21 @@ Where every table lists them, the folder's model is up to date: go on to Codex I
 
 Where any is missing, the folder's model is the copy `cm cmdb start` made from a kit version that lacked them. You can still write the outline, since the prompt explains each column. The draft records need the attributes, so bring them into the model now, in one of two ways.
 
-Where the folder's model is still as `cm cmdb start` made it, copy the kit's two schema files over the folder's. The model changed if you did Schema Changes in Schema Fit, or edited either file by hand. First keep the folder's files in `model-before`, then copy the kit's in. `<model-folder>` is the folder the settings file's `model` section names, `model` unless you changed it. The kit's model is in `<kit-folder>\schema\uaf` where you have a clone of the kit's repository. Where you installed the kit from a wheel folder, it is in `<kit-env>\share\cmdb-kit\schema\uaf`, so write that folder in place of `<kit-folder>\schema\uaf` in the commands.
+Where the folder's model is still as `cm cmdb start` made it, copy the kit's two schema files over the folder's. The model changed if you did Schema Changes in Schema Fit, or edited either file by hand. First keep the folder's files in `cmdb\model-before`, then copy the kit's in. `<model-folder>` is the folder the `cmdb` section's `model` line names, `cmdb\model` unless you changed it. The kit's model is in `<kit-folder>\schema\uaf` where you have a clone of the kit's repository. Where you installed the kit from a wheel folder, it is in `<kit-env>\share\cmdb-kit\schema\uaf`, so write that folder in place of `<kit-folder>\schema\uaf` in the commands.
 
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force model-before
-Copy-Item <model-folder>\schema-structure.json, <model-folder>\schema-attributes.json model-before\
+New-Item -ItemType Directory -Force cmdb\model-before
+Copy-Item <model-folder>\schema-structure.json, <model-folder>\schema-attributes.json cmdb\model-before\
 Copy-Item <kit-folder>\schema\uaf\schema-structure.json, <kit-folder>\schema\uaf\schema-attributes.json <model-folder>\
 ```
 
 Git Bash:
 
 ```bash
-mkdir -p model-before
-cp <model-folder>/schema-structure.json <model-folder>/schema-attributes.json model-before/
+mkdir -p cmdb/model-before
+cp <model-folder>/schema-structure.json <model-folder>/schema-attributes.json cmdb/model-before/
 cp <kit-folder>/schema/uaf/schema-structure.json <kit-folder>/schema/uaf/schema-attributes.json <model-folder>/
 ```
 
@@ -799,35 +799,35 @@ The model check shows `no fault`, or names each fault with its type and attribut
 
 Where the CM database already has its tables, build them again for the columns you added. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
 
-Then write `trial\types.md` again with the command under Component Types, and check the attributes once more.
+Then write `cmdb\trial\types.md` again with the command under Component Types, and check the attributes once more.
 
 #### Codex In The Workspace
 
-Open Codex with the workspace as the folder it works in, so it reads `AGENTS.md` there.
+Open Codex with the workspace as the folder it works in, so it reads `cmdb\AGENTS.md`.
 
 #### Outline Prompt
 
 Paste this into Codex as it stands:
 
 ```text
-You are writing one file, trial\outline.md. You are not writing records, scripts, or programs.
+You are writing one file, cmdb\trial\outline.md. You are not writing records, scripts, or programs.
 Follow these rules the whole time.
 
 Where you are
 - You are in the workspace. Every path below is from this folder.
-- AGENTS.md in this folder has a section called Folders and a section called Words. Read
+- cmdb\AGENTS.md has a section called Folders and a section called Words. Read
   them first. Folders says what each folder holds and which one you may write in. Words says
   what an organization, a location, a site, and a system each are.
-- The files to read are in trial\files. Before anything else, list that folder. Where it is
+- The files to read are in cmdb\trial\files. Before anything else, list that folder. Where it is
   missing or empty, stop and tell the CM Lead.
-- You write in trial and nowhere else.
+- You write in cmdb\trial and nowhere else.
 
 Rules
-- Read every file in trial\files from start to end before you write anything.
-- Read trial\types.md. It has a section for each type, with a table of what goes in each
+- Read every file in cmdb\trial\files from start to end before you write anything.
+- Read cmdb\trial\types.md. It has a section for each type, with a table of what goes in each
   attribute. Its last section, Types These Name, lists the types those types link to,
   such as the lists some attributes take their values from.
-- Write only trial\outline.md. Do not write or change any other file.
+- Write only cmdb\trial\outline.md. Do not write or change any other file.
 - Do not write a script or a program, and do not offer to write one. Read the files yourself.
 - Do not run a `cm cmdb` command.
 - Write only what a file states. Do not guess, and do not fill a gap from what is usual.
@@ -901,10 +901,10 @@ Clues that place a thing
   Do not choose between them. Write each reading.
 
 The ten parts
-Write trial\outline.md with these ten parts, in this order. Put each part under a heading line
+Write cmdb\trial\outline.md with these ten parts, in this order. Put each part under a heading line
 that starts with ## and gives the part as written below, such as: ## Part 1: Systems
 Make each part a table with exactly the columns given, in the order given.
-Most columns are attributes from trial\types.md. whole, in Parts 1 to 4, is the whole of the
+Most columns are attributes from cmdb\trial\types.md. whole, in Parts 1 to 4, is the whole of the
 Resource Role that puts the row's thing in the larger one. server, in Part 7, becomes the
 Actual Resource Role that puts the database on its server. Source, delivered in Part 4, and
 level in Parts 6 and 7 are for the CM Lead to read, and are not attributes.
@@ -1033,14 +1033,14 @@ When you have written all ten parts, check each of these, and correct what you f
 - No row is a company, a person, or a version number.
 
 Then write this line, with the count of rows in each part, and stop:
-Done: trial\outline.md, with the count of rows in each part.
+Done: cmdb\trial\outline.md, with the count of rows in each part.
 ```
 
-Codex writes `trial\outline.md` and stops, and `trial\data` stays as it was.
+Codex writes `cmdb\trial\outline.md` and stops, and `cmdb\trial\data` stays as it was.
 
 #### Outline Review
 
-Open `trial\outline.md` and read each row against the file and line its Source gives. Check these points.
+Open `cmdb\trial\outline.md` and read each row against the file and line its Source gives. Check these points.
 
 - Each system in Part 1 is made of products, and each product in Part 2 is a configuration item of its own, not a system above it or a component below it.
 - Each component in Part 3 has as its whole the product or the component the documentation puts it in.
@@ -1055,23 +1055,23 @@ Correct a wrong row in the file itself. Write your answer beside each row of Par
 The outline lists the programs. Where each one installs comes from the installers' documentation and the version description documents, and this second prompt has Codex look there. Paste this into Codex as it stands:
 
 ```text
-You are writing one file, trial\install-places.md. You are not writing records, scripts, or
+You are writing one file, cmdb\trial\install-places.md. You are not writing records, scripts, or
 programs. Follow these rules the whole time.
 
 Where you are
 - You are in the workspace. Every path below is from this folder.
-- AGENTS.md in this folder has a section called Folders and a section called Words. Read
+- cmdb\AGENTS.md has a section called Folders and a section called Words. Read
   them first. Folders says what each folder holds and which one you may write in. Words says
   what an organization, a location, a site, and a system each are.
-- The files to read are in trial\files. Before anything else, list that folder. Where it is
+- The files to read are in cmdb\trial\files. Before anything else, list that folder. Where it is
   missing or empty, stop and tell the CM Lead.
-- You write in trial and nowhere else.
+- You write in cmdb\trial and nowhere else.
 
 Rules
-- Read trial\outline.md as it stands. The CM Lead has corrected it, so its names are the
+- Read cmdb\trial\outline.md as it stands. The CM Lead has corrected it, so its names are the
   ones to use.
-- Read every file in trial\files from start to end before you write anything.
-- Write only trial\install-places.md. Do not write or change any other file.
+- Read every file in cmdb\trial\files from start to end before you write anything.
+- Write only cmdb\trial\install-places.md. Do not write or change any other file.
 - Do not write a script or a program, and do not offer to write one.
 - Do not run a `cm cmdb` command.
 - Write only what a file states. Do not guess.
@@ -1080,7 +1080,7 @@ Rules
 - Give every answer its source: the file name, then the line or page.
 
 The three parts
-Write trial\install-places.md with these three parts, in this order. Put each part under a
+Write cmdb\trial\install-places.md with these three parts, in this order. Put each part under a
 heading line that starts with ## and gives the part as written below, such as:
 ## Part 1: Kinds Of Machine
 
@@ -1094,7 +1094,7 @@ Shares a machine with names each other Kind that a file says can run on the same
 or reads not stated.
 
 Part 2: Where Each Program Goes
-One row for each program in Part 4 of trial\outline.md, in the same order.
+One row for each program in Part 4 of cmdb\trial\outline.md, in the same order.
 | Program | Kind of machine | Installer or feature | Runs as a service | Installed by | Source |
 Kind of machine is a Kind from Part 1. Where a program goes on two kinds, write both.
 Installer or feature is the installer, or the feature of an installer, that puts the program
@@ -1115,25 +1115,25 @@ and the versions.
 Check your work
 When you have written all three parts, check each of these, and correct what you find:
 - Every part has its heading, and every table has every column, in the order given.
-- Every program in Part 4 of trial\outline.md has a row in Part 2.
+- Every program in Part 4 of cmdb\trial\outline.md has a row in Part 2.
 - Every Kind of machine in Part 2 is a Kind in Part 1.
 - Every answer has a Source, or reads not stated with the document to ask for.
 
 Then write this line, with the count of rows in each part, and stop:
-Done: trial\install-places.md, with the count of rows in each part.
+Done: cmdb\trial\install-places.md, with the count of rows in each part.
 ```
 
-Codex writes `trial\install-places.md` and stops. Read each answer against the file and line its Source gives. For each answer that reads not stated, ask for the document it names.
+Codex writes `cmdb\trial\install-places.md` and stops. Read each answer against the file and line its Source gives. For each answer that reads not stated, ask for the document it names.
 
 Compare each Kind in Part 1 with the platform roles, in `<model-folder>\data\platform-role.json`. A kind of machine that matches a platform role takes that role's name. Where a kind differs from each platform role, decide whether it is a platform role to add or another name for one on the list.
 
-The install places stay in `trial\install-places.md`, beside the outline, until the schema has an attribute for them. The answer to the last question in Part 3 decides which type that attribute goes on. Where each program stayed on the same kind of machine in every version, the attribute goes on Software. Where a program moved from one kind of machine to another between versions, it goes on Version, the build of one version.
+The install places stay in `cmdb\trial\install-places.md`, beside the outline, until the schema has an attribute for them. The answer to the last question in Part 3 decides which type that attribute goes on. Where each program stayed on the same kind of machine in every version, the attribute goes on Software. Where a program moved from one kind of machine to another between versions, it goes on Version, the build of one version.
 
 #### Result
 
 The trial folder has `outline.md` and `install-places.md` as you corrected them, and each row of Part 10 of the outline has your answer.
 
-Next, have Codex draft the component records from the outline, with `--types` naming the types the outline uses. See Record Drafts, from Type Descriptions. The sort prompt there reads `trial\outline.md` and takes its sorting.
+Next, have Codex draft the component records from the outline, with `--types` naming the types the outline uses. See Record Drafts, from Type Descriptions. The sort prompt there reads `cmdb\trial\outline.md` and takes its sorting.
 
 ### Record Drafts
 
@@ -1150,41 +1150,41 @@ This section also needs these.
 
 #### Rules For Codex
 
-Codex reads `AGENTS.md` in the workspace, the rules `cm cmdb start` wrote. They say which folders Codex writes in, the commands it runs, and the commands it leaves to you. Open `AGENTS.md` and look for the sections `Folders` and `Words`, the rule `sort before you write`, and the command `cm cmdb trial take`. Where the file has all four, go on to the next step. A file that lacks any of them needs writing again. Rename the file, such as to `AGENTS-old.md`, and write it again:
+Codex reads `cmdb\AGENTS.md` in the workspace, the rules `cm cmdb start` wrote. They say which folders Codex writes in, the commands it runs, and the commands it leaves to you. Open `cmdb\AGENTS.md` and look for the sections `Folders` and `Words`, the rule `sort before you write`, and the command `cm cmdb trial take`. Where the file has all four, go on to the next step. A file that lacks any of them needs writing again. Rename the file, such as to `AGENTS-old.md`, and write it again:
 
 PowerShell:
 
 ```powershell
-cm cmdb start <workspace-folder> --agents
+cm cmdb start
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb start <workspace-folder> --agents
+cm cmdb start
 ```
 
 The command shows `Wrote` and the file.
 
 #### Trial Files
 
-Copy the source files into `trial\files` in the workspace, as they came. The prompts below read them there. Where `trial` has the files already, leave them, and run the prompts again over the same folder. To keep the first draft beside the second, rename `trial` first, such as to `trial-first`, and for component records keep `trial\outline.md` and `trial\install-places.md` in the new `trial` folder, since the sort prompt reads the outline.
+Copy the source files into `cmdb\trial\files` in the workspace, as they came. The prompts below read them there. Where `cmdb\trial` has the files already, leave them, and run the prompts again over the same folder. To keep the first draft beside the second, rename `cmdb\trial` first, such as to `trial-first`, and for component records keep `cmdb\trial\outline.md` and `cmdb\trial\install-places.md` in the new `cmdb\trial` folder, since the sort prompt reads the outline.
 
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force trial\files
+New-Item -ItemType Directory -Force cmdb\trial\files
 ```
 
 Git Bash:
 
 ```bash
-mkdir -p trial/files
+mkdir -p cmdb/trial/files
 ```
 
 #### Text Of The Files
 
-Write each file's text, with its line numbers, into `trial\text`. Codex reads the text, and names each value's lines by these numbers. Where you walked Tables From Documents on [Records](Records.md) over the same files, the text is there already.
+Write each file's text, with its line numbers, into `cmdb\trial\text`. Codex reads the text, and names each value's lines by these numbers. Where you walked Tables From Documents on [Records](Records.md) over the same files, the text is there already.
 
 PowerShell:
 
@@ -1198,15 +1198,15 @@ Git Bash:
 cm cmdb trial text
 ```
 
-The command shows a line for each file it does not read, and why, then `Wrote` and the count of files. A picture is not read, and Codex reads it in `trial\files` where it shows records.
+The command shows a line for each file it does not read, and why, then `Wrote` and the count of files. A picture is not read, and Codex reads it in `cmdb\trial\files` where it shows records.
 
 #### Codex In The Workspace
 
-Open Codex with the workspace as the folder it works in, so it reads `AGENTS.md` there.
+Open Codex with the workspace as the folder it works in, so it reads `cmdb\AGENTS.md`.
 
 #### Prompt For One Document
 
-Have the kit write the prompt for one document. Name the document as it is under `trial\files`, and the types to draft from it. Name a few types, the ones the document gives, since Codex does better with fewer.
+Have the kit write the prompt for one document. Name the document as it is under `cmdb\trial\files`, and the types to draft from it. Name a few types, the ones the document gives, since Codex does better with fewer.
 
 PowerShell:
 
@@ -1220,9 +1220,9 @@ Git Bash:
 cm cmdb trial prompt <file> --types <type> <type>
 ```
 
-The command shows `Wrote` and the prompt file under `trial\prompts`. Then it gives the count of the document's lines and of types, and the line to paste into Codex.
+The command shows `Wrote` and the prompt file under `cmdb\trial\prompts`. Then it gives the count of the document's lines and of types, and the line to paste into Codex.
 
-A long document gets a prompt for each part, since Codex reads a long prompt less carefully toward its end. A part has at most the number of lines `--lines` gives, 250 by default, with the mapped tables left out. The kit cuts the document at its headings, and each part takes whole sections up to that number. A longer section is cut at that number. Each part's prompt is named with `.part1.md`, `.part2.md`, and on, and names the headings the part comes under. The command shows a paste line for each part. To make the parts smaller or larger, give `--lines <count>`, such as `--lines 150`, from 50 up. The prompt has the document's lines with their numbers. A table whose records the kit made from the map is one line saying so, so Codex reads only the rest. It also has the types' attributes, and the Names already in `trial\data` and the workspace's records of those types and of the types they name, so Codex links to them by the same Name.
+A long document gets a prompt for each part, since Codex reads a long prompt less carefully toward its end. A part has at most the number of lines `--lines` gives, 250 by default, with the mapped tables left out. The kit cuts the document at its headings, and each part takes whole sections up to that number. A longer section is cut at that number. Each part's prompt is named with `.part1.md`, `.part2.md`, and on, and names the headings the part comes under. The command shows a paste line for each part. To make the parts smaller or larger, give `--lines <count>`, such as `--lines 150`, from 50 up. The prompt has the document's lines with their numbers. A table whose records the kit made from the map is one line saying so, so Codex reads only the rest. It also has the types' attributes, and the Names already in `cmdb\trial\data` and the workspace's records of those types and of the types they name, so Codex links to them by the same Name.
 
 Each prompt also shows worked examples where it can: records you took in already, each with the lines it came from and the answer that gives it. Codex follows an example better than a rule. The kit takes at most one record of each type and three in all. It prefers a record from the same document, then the same folder, then any document, and among those the record with the most values. A record is an example only where its Source names one file and every value but its description is on its lines. To leave the examples out, give `--no-examples`.
 
@@ -1231,10 +1231,10 @@ Each prompt also shows worked examples where it can: records you took in already
 Paste the line the command showed into Codex, such as the line below. For a document in parts, paste each part's line in turn, after Codex stops on the one before.
 
 ```text
-Read trial\prompts\plans\support-plan.md.md and do what it says.
+Read cmdb\trial\prompts\plans\support-plan.md.md and do what it says.
 ```
 
-Codex writes its answer into `trial\answers`, named for the document with `.json` after it, and stops. The answer gives each record's values and the lines they came from.
+Codex writes its answer into `cmdb\trial\answers`, named for the document with `.json` after it, and stops. The answer gives each record's values and the lines they came from.
 
 #### Second Reading
 
@@ -1256,7 +1256,7 @@ The command writes the prompt again, named with `.second.md`, and shows its past
 
 #### Answer Taken In
 
-Have the kit take Codex's answer into `trial\data`.
+Have the kit take Codex's answer into `cmdb\trial\data`.
 
 PowerShell:
 
@@ -1272,29 +1272,29 @@ cm cmdb trial take <file>
 
 For a document in parts, the command takes every part's answer as one answer, and a Name in two parts is one record. It refuses until every part has its answer, and names the part that lacks one. Where there is a second answer, the command compares the two first. It takes a value both answers give alike, in any capitals or any form of the same day. It leaves out a value the two give differently, and shows both readings. A value or a record only one answer gives is taken where it is on its lines, and showed either way. Its line `Two readings:` gives the count of values agreed, taken from one reading, and left out.
 
-The command shows a line for each type with the records it added and the blanks it filled. It writes each record's Source from the lines Codex gave, and grades each record D, a draft still to be confirmed by a person, keeping a higher grade a record has already. Raise the grade in the workbook once you check the row against its source. Then it shows a line for each value that differs from the one `trial\data` has, each part of the answer it refused, such as an attribute the type lacks or a line the document does not have, and each value that is not on its lines. The last line is the count of records taken and of values not on their lines. The command exits 0 when it took the whole answer, every value is on its lines, and the readings kept every value, and 1 otherwise.
+The command shows a line for each type with the records it added and the blanks it filled. It writes each record's Source from the lines Codex gave, and grades each record D, a draft still to be confirmed by a person, keeping a higher grade a record has already. Raise the grade in the workbook once you check the row against its source. Then it shows a line for each value that differs from the one `cmdb\trial\data` has, each part of the answer it refused, such as an attribute the type lacks or a line the document does not have, and each value that is not on its lines. The last line is the count of records taken and of values not on their lines. The command exits 0 when it took the whole answer, every value is on its lines, and the readings kept every value, and 1 otherwise.
 
-Where Codex asked questions in its answer, about values the document should give and does not, the command keeps them in `trial\questions.json` and shows `Kept` and their count. A workbook written from the trial asks them on its Questions sheet, for the team that keeps the record.
+Where Codex asked questions in its answer, about values the document should give and does not, the command keeps them in `cmdb\trial\questions.json` and shows `Kept` and their count. A workbook written from the trial asks them on its Questions sheet, for the team that keeps the record.
 
-Read each value it lists against its line in `trial\text`, and correct it in the workbook when you check the rows. The workbook shows each row's lines in its `Lines` column, and names those values in its `Check` column. Then write the prompt for the next document. Each answer adds to `trial\data`, so the next prompt lists the Names the documents before it gave.
+Read each value it lists against its line in `cmdb\trial\text`, and correct it in the workbook when you check the rows. The workbook shows each row's lines in its `Lines` column, and names those values in its `Check` column. Then write the prompt for the next document. Each answer adds to `cmdb\trial\data`, so the next prompt lists the Names the documents before it gave.
 
 #### Type Descriptions
 
-The steps from here draft a whole folder at once, in two passes, with `trial\mapping.md` between them. Use them for a site trial, or where the records of one thing are spread over many documents. Write the page of the types to draft, `trial\types.md`, which Codex reads beside the files. For a site trial, these are the site types.
+The steps from here draft a whole folder at once, in two passes, with `cmdb\trial\mapping.md` between them. Use them for a site trial, or where the records of one thing are spread over many documents. Write the page of the types to draft, `cmdb\trial\types.md`, which Codex reads beside the files. For a site trial, these are the site types.
 
 PowerShell:
 
 ```powershell
-cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" "Version" "Library Item" --out trial\types.md
+cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" "Version" "Library Item" --out cmdb\trial\types.md
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" "Version" "Library Item" --out trial/types.md
+cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" "Version" "Library Item" --out cmdb/trial/types.md
 ```
 
-For other types, name them in place of the site types, such as `--types "Actual Organization" "Actual Person" "Actual Post" "Fills Post"` for the people and organizations. For component records, name the types the outline uses. See Component Types under Component Outline. The command shows `Wrote`, the page, and its count of types, such as `Wrote trial\types.md: 6 types`.
+For other types, name them in place of the site types, such as `--types "Actual Organization" "Actual Person" "Actual Post" "Fills Post"` for the people and organizations. For component records, name the types the outline uses. See Component Types under Component Outline. The command shows `Wrote`, the page, and its count of types, such as `Wrote cmdb\trial\types.md: 6 types`.
 
 #### Sort Prompt
 
@@ -1303,28 +1303,28 @@ Open Codex in the workspace if it is not open. See Codex In The Workspace.
 Paste this into Codex as it stands:
 
 ```text
-You are writing one file, trial\mapping.md. You are not writing records yet, and you are
+You are writing one file, cmdb\trial\mapping.md. You are not writing records yet, and you are
 not writing scripts or programs. Follow these rules the whole time.
 
 Where you are
 - You are in the workspace. Every path below is from this folder.
-- AGENTS.md in this folder has a section called Folders and a section called Words. Read
+- cmdb\AGENTS.md has a section called Folders and a section called Words. Read
   them first. Folders says what each folder holds and which one you may write in. Words says
   what an organization, a location, a site, and a system each are.
-- The files to read are in trial\files. Before anything else, list that folder. Where it is
+- The files to read are in cmdb\trial\files. Before anything else, list that folder. Where it is
   missing or empty, stop and tell the CM Lead.
-- Each file's text, with its line numbers, is in trial\text, named for the file with .txt
-  after it. Read the text, not the file. A picture has no text: read it in trial\files.
-- trial\data can have records the CM Lead made from the tables. A thing whose Name a file in
-  trial\data has gets no row in Things.
-- You write in trial and nowhere else.
+- Each file's text, with its line numbers, is in cmdb\trial\text, named for the file with .txt
+  after it. Read the text, not the file. A picture has no text: read it in cmdb\trial\files.
+- cmdb\trial\data can have records the CM Lead made from the tables. A thing whose Name a file in
+  cmdb\trial\data has gets no row in Things.
+- You write in cmdb\trial and nowhere else.
 
 Rules
 - Read the text of every file from start to end before you write anything.
-- Read trial\types.md. It has a section for each type you may sort into, with a table of what
+- Read cmdb\trial\types.md. It has a section for each type you may sort into, with a table of what
   goes in each attribute. Its last section, Types These Name, lists the types those types link
   to. A type under Types These Name gets no record in this draft.
-- For component records, trial\outline.md is there too. Read it. The CM Lead has corrected
+- For component records, cmdb\trial\outline.md is there too. Read it. The CM Lead has corrected
   it. Take each thing it names with the part it is in, and sort only what it leaves out.
   A row of Part 1 or Part 2 is a System. A row of Part 3 or Part 4 is a Software, and the
   product or component it is in is a Resource Role, with the product or component in whole
@@ -1334,13 +1334,13 @@ Rules
   is taken in, so a drafted row has none. The CM Lead's answers in Part 10 settle the rows they name.
 - A link that can name two types, such as whole, takes the type first where a System and a
   Software share the Name, such as: System: Product X
-- Write only trial\mapping.md. Do not write or change any other file.
+- Write only cmdb\trial\mapping.md. Do not write or change any other file.
 - Do not write a script or a program, and do not offer to write one. Read the files yourself.
 - Do not run a `cm cmdb` command.
 - Sort by what the thing is, as each type's description says, not by a column's heading.
 - One record is one thing of its type.
 - Copy each name exactly as the file spells it.
-- Give every row its source: the file name, then the number trial\text gives the line, such
+- Give every row its source: the file name, then the number cmdb\trial\text gives the line, such
   as: site-systems.csv, line 4
 
 How to tell what a site thing is
@@ -1411,22 +1411,22 @@ request or a hardware package, belongs in findings, never in a description. In t
 write it under Not sorted, with its source, and say which thing it is about.
 
 The three parts
-Write trial\mapping.md with these three parts, in this order. Put each part under a heading
+Write cmdb\trial\mapping.md with these three parts, in this order. Put each part under a heading
 line that starts with ## and gives the part as written below, such as: ## Things
 Make each part a table with exactly the columns given, in the order given.
 
 Things
 Each thing the files name, one row each.
 | Thing | Type | Why | Source |
-Type is a type with a section of its own on trial\types.md, or: No record
-Why quotes the words of trial\types.md that say the thing is of that type. For No record,
+Type is a type with a section of its own on cmdb\trial\types.md, or: No record
+Why quotes the words of cmdb\trial\types.md that say the thing is of that type. For No record,
 Why says what the thing is, such as the customer, and where its name goes, such as in
 deliveredIn, or in findings.
 
 Columns
 Each column of each file, and each kind of line in a file with no columns, one row each.
 | File | Column | Type | Attribute | What goes in it |
-What goes in it quotes the attribute's line on trial\types.md. For a column with no place,
+What goes in it quotes the attribute's line on cmdb\trial\types.md. For a column with no place,
 write: no place, in Type, Attribute, and What goes in it.
 
 Not sorted
@@ -1438,21 +1438,21 @@ Check your work
 When you have written all three parts, check each of these, and correct what you find:
 - Every part has its heading, and every table has every column, in the order given.
 - Every row has a Source, or in Columns, a File.
-- Every Type in Things and Columns has a section of its own on trial\types.md, or reads
+- Every Type in Things and Columns has a section of its own on cmdb\trial\types.md, or reads
   No record or no place.
 - No customer, service, or government office is an Actual Location, a Fielded Capability, or
   part of a Name.
 - No software list or delivery is a Version.
 
 Then write this line, with the count of rows in each part, and stop:
-Done: trial\mapping.md, with the count of rows in each part.
+Done: cmdb\trial\mapping.md, with the count of rows in each part.
 ```
 
-Codex writes `trial\mapping.md` and stops, and `trial\data` stays as it was.
+Codex writes `cmdb\trial\mapping.md` and stops, and `cmdb\trial\data` stays as it was.
 
 #### Mapping Corrections
 
-Open `trial\mapping.md` and read each row against the line its Source gives, in the file's text in `trial\text`. Check each of these.
+Open `cmdb\trial\mapping.md` and read each row against the line its Source gives, in the file's text in `cmdb\trial\text`. Check each of these.
 
 - Each Actual Location is a place, not the customer.
 - Each enclave is a network's name, not an owner.
@@ -1467,26 +1467,26 @@ Correct a wrong row in the file itself. Write your answer beside each row under 
 Paste this into Codex as it stands:
 
 ```text
-You are writing the draft records into trial\data, their sources into
-trial\data\provenance, and trial\findings.md. Follow these rules the whole time.
+You are writing the draft records into cmdb\trial\data, their sources into
+cmdb\trial\data\provenance, and cmdb\trial\findings.md. Follow these rules the whole time.
 
 Where you are
 - You are in the workspace. Every path below is from this folder.
-- You write in trial and nowhere else.
+- You write in cmdb\trial and nowhere else.
 
 Rules
-- Read trial\mapping.md as it stands. The CM Lead has corrected it, and the CM Lead's answers
+- Read cmdb\trial\mapping.md as it stands. The CM Lead has corrected it, and the CM Lead's answers
   under Not sorted settle the rows they name.
-- Read trial\types.md, and the text in trial\text of the files trial\mapping.md names.
-- Write records only of the types with a section of their own on trial\types.md. Write none
-  of a type under Types These Name, and none for a thing trial\mapping.md marks No record.
-- Put each value only where trial\mapping.md sorts it.
+- Read cmdb\trial\types.md, and the text in cmdb\trial\text of the files cmdb\trial\mapping.md names.
+- Write records only of the types with a section of their own on cmdb\trial\types.md. Write none
+  of a type under Types These Name, and none for a thing cmdb\trial\mapping.md marks No record.
+- Put each value only where cmdb\trial\mapping.md sorts it.
 - Leave out any value the files do not state. Do not invent one.
 - Do not write a script or a program, and do not offer to write one.
 - Run no `cm cmdb` command but cm cmdb trial check, and change nothing under model.
 
 The records
-Write one JSON file per type into trial\data, named for the type in lower case with hyphens,
+Write one JSON file per type into cmdb\trial\data, named for the type in lower case with hyphens,
 such as fielded-capability.json. Each file is a list of records like this one:
 
   {"Name": "North Site T4", "location": "North Site", "resourceType": "Product X",
@@ -1495,25 +1495,25 @@ such as fielded-capability.json. Each file is a list of records like this one:
 - A link to one record is that record's Name.
 - A link to several records is a list of Names, such as ["b412", "b413"].
 - An attribute that takes a list's value takes one of the values in that list's file in
-  model\data. Where the files use another word for it, such as Fielded for Installed, write
+  cmdb\model\data. Where the files use another word for it, such as Fielded for Installed, write
   the list's value, and note the files' word in findings.
-- A link to a record that neither trial\data nor model\data has stays out of the record.
+- A link to a record that neither cmdb\trial\data nor cmdb\model\data has stays out of the record.
   List it in findings.
-- A type's file can be in trial\data already. Add your records to it, and leave the records
+- A type's file can be in cmdb\trial\data already. Add your records to it, and leave the records
   it has as they are. Draft no record whose Name it has. Do the same with its provenance file.
 
 The sources
-For each type, write a file of the same name in trial\data\provenance. It is an object from
-each record's Name to the file and the numbers trial\text gives the lines its values came
+For each type, write a file of the same name in cmdb\trial\data\provenance. It is an object from
+each record's Name to the file and the numbers cmdb\trial\text gives the lines its values came
 from. Name every line a value is on:
 
   {"North Site T4": "site-systems.csv, line 4", "Route Planner": "plan.docx, lines 40, 52"}
 
 The findings
-Write trial\findings.md with two lists, each under its own heading line.
+Write cmdb\trial\findings.md with two lists, each under its own heading line.
 ## Facts With No Place
 Each fact in the files that no type or attribute has a place for, each with its file and
-line. Put here each thing trial\mapping.md marks No record, such as a customer, each column
+line. Put here each thing cmdb\trial\mapping.md marks No record, such as a customer, each column
 it marks no place, such as an owner, and each fact under Not sorted about another thing,
 such as a change request or a hardware package.
 ## Not Decided
@@ -1521,8 +1521,8 @@ Each thing you could not decide, each with its file and line.
 
 Check your work
 - For each type, read three records against the rows they came from and against
-  trial\mapping.md. Correct each value that is not where the mapping sorts it.
-- Every record in trial\data has an entry in its provenance file.
+  cmdb\trial\mapping.md. Correct each value that is not where the mapping sorts it.
+- Every record in cmdb\trial\data has an entry in its provenance file.
 - Run cm cmdb trial check. It lists each value that is not on the lines its record's source
   names. For each value of a record you wrote, read the line again, and correct the value,
   add the line the value is on to the source, or take the value out. Leave each line about
@@ -1530,7 +1530,7 @@ Check your work
   what you could not settle under Not Decided.
 
 Then write this line, with the count of records of each type, and stop:
-Done: trial\data, with the count of records of each type.
+Done: cmdb\trial\data, with the count of records of each type.
 ```
 
 Codex writes the records, their sources, and the findings, and stops.
@@ -1551,15 +1551,15 @@ Git Bash:
 cm cmdb trial check
 ```
 
-The command shows a line for each value whose words are not on its record's lines, then each record whose Source is blank, as `<type> <name>: no Source`. Then it shows each file a Source names that `trial\text` lacks. The last line has the count of values checked and of those not on their lines. It exits 0 when every value is on its lines and 1 when it lists a value, a record, or a file. Read each value it lists against its line in `trial\text`, and correct it in the workbook when you check the rows.
+The command shows a line for each value whose words are not on its record's lines, then each record whose Source is blank, as `<type> <name>: no Source`. Then it shows each file a Source names that `cmdb\trial\text` lacks. The last line has the count of values checked and of those not on their lines. It exits 0 when every value is on its lines and 1 when it lists a value, a record, or a file. Read each value it lists against its line in `cmdb\trial\text`, and correct it in the workbook when you check the rows.
 
 #### Result
 
-For one document at a time, `trial\answers` has an answer for each document, and `trial\data` the records the kit took from them. For a whole folder, the trial folder has `mapping.md` as you corrected it, `data` with one file per type and its `provenance` folder, and `findings.md`. `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`, or lists only values you mean to correct or confirm in the workbook.
+For one document at a time, `cmdb\trial\answers` has an answer for each document, and `cmdb\trial\data` the records the kit took from them. For a whole folder, the trial folder has `mapping.md` as you corrected it, `data` with one file per type and its `provenance` folder, and `findings.md`. `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`, or lists only values you mean to correct or confirm in the workbook.
 
 Before you write the workbook, list the likely duplicates. See Likely Duplicates under Tables From Documents on [Records](Records.md).
 
-Next, for a site trial, go on with Trial Check in Schema Fit. For records to keep, write the workbook from the draft with `--from trial\data`. See First Workbook on [Workbooks](Workbooks.md), from Workbook. Each row comes with the Source Codex wrote in `trial\data\provenance`, and the take-in keeps it. As you check the rows, write each word you decided in `trial\findings.md` into the record's description. For example, where the files call the customer `Govt` and Codex used the list's word Customer, write `Govt` in the description.
+Next, for a site trial, go on with Trial Check in Schema Fit. For records to keep, write the workbook from the draft with `--from cmdb\trial\data`. See First Workbook on [Workbooks](Workbooks.md), from Workbook. Each row comes with the Source Codex wrote in `cmdb\trial\data\provenance`, and the take-in keeps it. As you check the rows, write each word you decided in `cmdb\trial\findings.md` into the record's description. For example, where the files call the customer `Govt` and Codex used the list's word Customer, write `Govt` in the description.
 
 ## Waves
 
@@ -1567,7 +1567,7 @@ Bring the records in, one wave at a time, in the order of Wave Plan under Plan. 
 
 ### Wave Files
 
-A wave's files say which types each team fills in. Write one text file for each team with types in the wave. The file has the team's types in that wave, one type's name on each line, and a blank line nowhere in it. Copy them from the team's list under Wave Plan. Keep a wave's files together, in a folder for the wave under `waves` in the workspace. `<wave-folder>` is that folder, such as `waves\directory`, and `<types-file>` is one team's file in it, such as `waves\directory\project-management.txt`. The commands under Wave read the types from these files, so the commands you type name the file in place of the types.
+A wave's files say which types each team fills in. Write one text file for each team with types in the wave. The file has the team's types in that wave, one type's name on each line, and a blank line nowhere in it. Copy them from the team's list under Wave Plan. Keep a wave's files together, in a folder for the wave under `cmdb\waves` in the workspace. `<wave-folder>` is that folder, such as `cmdb\waves\directory`, and `<types-file>` is one team's file in it, such as `cmdb\waves\directory\project-management.txt`. The commands under Wave read the types from these files, so the commands you type name the file in place of the types.
 
 Make the wave's folder.
 
@@ -1583,7 +1583,7 @@ Git Bash:
 mkdir -p <wave-folder>
 ```
 
-Then write each team's file in Notepad or another text editor, and save it in the folder. For the Directory wave, `waves\directory\project-management.txt` has these lines.
+Then write each team's file in Notepad or another text editor, and save it in the folder. For the Directory wave, `cmdb\waves\directory\project-management.txt` has these lines.
 
 ```text
 Post
@@ -2603,14 +2603,13 @@ The values are usually in these, in order of trust. Take a value from the first 
 | `<type> <attribute>: has no description` | An attribute you added lacks its `description` | Write one |
 | `<type>: has attributes declared twice` | A type has a second entry in `schema-attributes.json`, often an attribute added as its own entry | Move the attribute into the type's first entry, and delete the second |
 | `<type> <attribute>: is of a kind the kit does not know` | An attribute's definition is not one of the forms in Schema Changes, such as `"type": "text"` | Write it in one of those forms |
-| Codex offers to write a script | Codex was opened in another folder, or the folder lacks `AGENTS.md` | Open Codex in the workspace, and write the rules. See Rules For Codex under Record Drafts. |
-| Codex writes a file outside `trial`, or calls a customer a site | `AGENTS.md` lacks the `Folders` and `Words` sections, which the kit writes | Write the rules again. See Rules For Codex under Record Drafts. |
-| `trial\types.md` lacks an attribute the prompts name | The workspace's model was copied from a kit version that lacked the attribute | Bring the attributes into the model. See Kit's Model In The Workspace. |
-| `<path> is there already; leave it, or move it away first` | `cm cmdb start --agents` found an `AGENTS.md` | Rename it, and run the command again |
-| Codex writes records before it writes `trial\mapping.md` | `AGENTS.md` lacks the rule `sort before you write`, which the kit writes | Move the records it wrote out of `trial`, write the rules again, and paste the sort prompt again. See Rules For Codex. |
-| `No folder trial\data; there is no draft to check` | `cm cmdb trial check` ran before Codex wrote the draft | Paste the drafting prompt first. See Drafting Prompt. |
-| `No text of <file> in trial\text; name a file under trial\files as it is there, and run cm cmdb trial text` | The document is named another way, or its text is not written | Name it from `trial\files` down, such as `plans\support-plan.md`, or write the text. See Text Of The Files. |
-| `No trial\answers\<file>.json; give Codex the prompt first` | Codex has not answered, or wrote the answer elsewhere | Give Codex the prompt, and check where it wrote the answer. See Prompt Run. |
+| Codex offers to write a script | Codex was opened in another folder, or the workspace lacks `cmdb\AGENTS.md` | Open Codex in the workspace, and write the rules. See Rules For Codex under Record Drafts. |
+| Codex writes a file outside `cmdb\trial`, or calls a customer a site | `cmdb\AGENTS.md` lacks the `Folders` and `Words` sections, which the kit writes | Write the rules again. See Rules For Codex under Record Drafts. |
+| `cmdb\trial\types.md` lacks an attribute the prompts name | The workspace's model was copied from a kit version that lacked the attribute | Bring the attributes into the model. See Kit's Model In The Workspace. |
+| Codex writes records before it writes `cmdb\trial\mapping.md` | `cmdb\AGENTS.md` lacks the rule `sort before you write`, which the kit writes | Move the records it wrote out of `cmdb\trial`, write the rules again, and paste the sort prompt again. See Rules For Codex. |
+| `No folder cmdb\trial\data; there is no draft to check` | `cm cmdb trial check` ran before Codex wrote the draft | Paste the drafting prompt first. See Drafting Prompt. |
+| `No text of <file> in cmdb\trial\text; name a file under cmdb\trial\files as it is there, and run cm cmdb trial text` | The document is named another way, or its text is not written | Name it from `cmdb\trial\files` down, such as `plans\support-plan.md`, or write the text. See Text Of The Files. |
+| `No cmdb\trial\answers\<file>.json; give Codex the prompt first` | Codex has not answered, or wrote the answer elsewhere | Give Codex the prompt, and check where it wrote the answer. See Prompt Run. |
 | `Refused: <type> <name>: lines <lines> are not lines of the file` | Codex gave a line the document does not have, or left the line out | Read the record's lines in the prompt, and correct the answer, or give Codex the prompt again |
 | `Refused: <type> <name>: no attribute <attribute>; the closest are <names>` | Codex named an attribute the type lacks | Correct the attribute's name in the answer, and take it in again |
 | `--lines <count>: a part needs at least 50 lines` | `cm cmdb trial prompt` was given `--lines` with a number under 50 | Give 50 or more |

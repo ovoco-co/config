@@ -1,4 +1,4 @@
-"""The `cmdb attest list` command: the records whose attestation is due."""
+"""The `cm cmdb attest list` command: the records whose attestation is due."""
 
 from datetime import date
 from pathlib import Path

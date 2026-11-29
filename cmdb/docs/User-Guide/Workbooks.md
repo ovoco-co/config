@@ -4,7 +4,7 @@ This chapter hands each team its records in a workbook and takes the workbook ba
 
 ## Before You Begin
 
-- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in cm-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `cmdb\trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 
 ## Team Workbooks
 
@@ -138,9 +138,9 @@ Fill a workbook with the records from your files, and take it in. The CM Lead do
 
 This section also needs these.
 
-- The schema fitted to your site paperwork, where your site records differ from the kit's. It is fitted when, in the CMDB module's workspace, `cm cmdb records check --from trial\data` ends with `no finding` and `cm cmdb trial check` counts 0 values not on their lines. With both passing, go on with this section. When either fails, see Schema Fit on [Record Collection](Record-Collection.md).
+- The schema fitted to your site paperwork, where your site records differ from the kit's. It is fitted when, in cm-kit's workspace, `cm cmdb records check --from cmdb\trial\data` ends with `no finding` and `cm cmdb trial check` counts 0 values not on their lines. With both passing, go on with this section. When either fails, see Schema Fit on [Record Collection](Record-Collection.md).
 - Your files on this computer: workbooks, CSV files, and Markdown and text files.
-- A freshly made CM database before its cutover, the one the settings file names.
+- A freshly made CM database before its cutover, the one the `cmdb` section of cm-kit's settings names.
 - Excel.
 
 #### Kinds Of Work
@@ -187,21 +187,21 @@ A part's place in its product is a Resource Role. Once that role is taken in, th
 
 Write one workbook for the types you are filling, into a file that does not exist yet. Name a type with spaces in quotation marks.
 
-The trial's notes and decisions are in `trial\findings.md`, not in the workbook. Write each decided word, such as SECRET for Classified, into the record's description as you check the rows. Write the workbook from the trial, with `--from trial\data`, once you fitted the schema to a site. Each type the trial has comes with the trial's records and each row's Source, so you don't type the site's rows again. Each other type comes from your data folder, with the records it has so far. A draft Codex wrote is in the trial too, and comes the same way. See Record Drafts on [Record Collection](Record-Collection.md). Where the trial has the text of its files, each sheet also shows each row's source lines in `Lines`, and names in `Check` each attribute whose value is not on them. Those rows come first. Read each of them against its lines before the rest.
+The trial's notes and decisions are in `cmdb\trial\findings.md`, not in the workbook. Write each decided word, such as SECRET for Classified, into the record's description as you check the rows. Write the workbook from the trial, with `--from cmdb\trial\data`, once you fitted the schema to a site. Each type the trial has comes with the trial's records and each row's Source, so you don't type the site's rows again. Each other type comes from your data folder, with the records it has so far. A draft Codex wrote is in the trial too, and comes the same way. See Record Drafts on [Record Collection](Record-Collection.md). Where the trial has the text of its files, each sheet also shows each row's source lines in `Lines`, and names in `Check` each attribute whose value is not on them. Those rows come first. Read each of them against its lines before the rest.
 
 PowerShell:
 
 ```powershell
-cm cmdb workbooks write --types "Actual Organization" "Actual Person" "Actual Post" "Fills Post" "Actual Responsibility" System Software Version Information "Actual Location" "Fielded Capability" "Actual Resource Role" Baseline --from trial\data --out <workbook-file>
+cm cmdb workbooks write --types "Actual Organization" "Actual Person" "Actual Post" "Fills Post" "Actual Responsibility" System Software Version Information "Actual Location" "Fielded Capability" "Actual Resource Role" Baseline --from cmdb\trial\data --out <workbook-file>
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb workbooks write --types "Actual Organization" "Actual Person" "Actual Post" "Fills Post" "Actual Responsibility" System Software Version Information "Actual Location" "Fielded Capability" "Actual Resource Role" Baseline --from trial/data --out <workbook-file>
+cm cmdb workbooks write --types "Actual Organization" "Actual Person" "Actual Post" "Fills Post" "Actual Responsibility" System Software Version Information "Actual Location" "Fielded Capability" "Actual Resource Role" Baseline --from cmdb/trial/data --out <workbook-file>
 ```
 
-Leave out `--from trial\data` for a workspace that skipped the trial. The command prints a line such as `Wrote <workbook-file>: 13 sheets of types, 0 records`. The count of records is the rows the trial and the data folder put on the sheets. The sheets come in the order to fill them, not the order `--types` gives. The workbook also has the `Fill Order` sheet first, and a hidden sheet of the lists the drop-downs offer. Check each row from the trial against the paperwork, and fill the rest from the source files.
+Leave out `--from cmdb\trial\data` for a workspace that skipped the trial. The command prints a line such as `Wrote <workbook-file>: 13 sheets of types, 0 records`. The count of records is the rows the trial and the data folder put on the sheets. The sheets come in the order to fill them, not the order `--types` gives. The workbook also has the `Fill Order` sheet first, and a hidden sheet of the lists the drop-downs offer. Check each row from the trial against the paperwork, and fill the rest from the source files.
 
 #### Workbook Values
 
@@ -265,11 +265,11 @@ Git Bash:
 cm cmdb workbooks read <workbook-file>
 ```
 
-The command prints the same lines as the dry run, ending with `Wrote 13 data files in <path>`. It writes a data file for each type that gained records, under `model\data`, and the Source of each row under `model\data\provenance`. Taking the same workbook in again leaves each file as it was, and ends with `Wrote 0 data files in <path>`.
+The command prints the same lines as the dry run, ending with `Wrote 13 data files in <path>`. It writes a data file for each type that gained records, under `cmdb\model\data`, and the Source of each row under `cmdb\model\data\provenance`. Taking the same workbook in again leaves each file as it was, and ends with `Wrote 0 data files in <path>`.
 
 #### First Load
 
-Set the password in this terminal. See CMDB Password on Tokens, in the Installation part of cm-kit's manual. Then build the CM tables in the database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual. Run the plan, then the apply where your login may create tables, or the script where it may not, and then the check. Then load the records. See Load on [Records](Records.md). The database then has your records and the model's lists alone. The load's count of records includes the lists' values. `cm cmdb records check` counts them right after `cm cmdb start` makes the workspace, and the load's count is that figure plus the rows you filled.
+Set the password in this terminal. See CMDB Password on Tokens, in the Installation part of cm-kit's manual. Then build the CM tables in the database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual. Run the plan, then the apply where your login may create tables, or the script where it may not, and then the check. Then load the records. See Load on [Records](Records.md). The database then has your records and the model's lists alone. The load's count of records includes the lists' values. `cm cmdb records check` counts them right after `cm cmdb start` adds the model to the workspace, and the load's count is that figure plus the rows you filled.
 
 #### Result
 

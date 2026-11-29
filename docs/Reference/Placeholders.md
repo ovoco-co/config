@@ -16,7 +16,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<all-users-python>` | The `python.exe` of a Python installed for all users, such as `C:\Python314\python.exe`. In Git Bash, the same with forward slashes, such as `/c/Python314/python.exe` | You |
 | `<python-folder>` | The folder of a Python installed for all users, such as `C:\Python314` | You |
 | `<email-address>` | Your email address, which Git writes on your commits | You |
-| `<workspace-folder>` | The folder with the settings file, the store, and the output folder | You, and the lead's is the folder the settings file is in |
+| `<workspace-folder>` | The folder with the settings file, the store, and the output folder. The CMDB module keeps its files in its `cmdb` folder in it | You, and the lead's is the folder the settings file is in |
 | `<work-item-type>` | The name of a work item type on the server, such as `Feature` | The project administrator |
 | `<text>` | A word to look for in what a command shows, such as part of a field's name | You |
 | `<objects-file>` | The archive of the large files delivered beside a bundle | The command's output, or a message of the kit |
@@ -172,7 +172,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<docs-folder>` | The kit's `docs` folder, in the kit's repository | You |
 | `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it | The configuration management lead |
 | `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead |
-| `<cmdb-workspace-folder>` | The CMDB module's workspace folder, with its settings file and its `model` folder | The CMDB's owner |
 | `<workbook-file>` | The workbook the CMDB module's `cm cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
 | `<store-share>` | A folder on a server share that you and the service account can write, where the scheduled copy of the store goes each evening | You, with the server's administrators |
@@ -228,7 +227,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<state>` | The name of a work item state, such as `New` | The project administrator |
 | `<sql-server>` | The name of the SQL Server the warehouse is on, as the settings file's `warehouse.server` gives it | The database designer, and the lead writes it in the settings file |
 | `<sql-port>` | The port that SQL Server listens on, as the settings file's `warehouse.port` or a `designs` section's `port` gives it, 1433 by default | The database designer, and the lead writes it in the settings file |
-| `<cm-database>` | The name of the CM database, where the CMDB module keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file |
+| `<cm-database>` | The name of the CM database, where the CMDB module keeps the configuration items, as the settings file's `cmdb.database` gives it | The database designer, and the lead writes it in the settings file |
 | `<warehouse-database>` | The name of the database the warehouse is in. It is the settings file's `warehouse.database`, or the CM database while the file leaves that line out | The database designer, and the lead writes it in the settings file |
 | `<schema>` | The schema the warehouse's tables are in, `wh` unless the `warehouse.schema` line names another | The configuration management lead, who sets that line |
 | `<sql-user>` | The name of a SQL login, for a command that signs in to SQL Server | The database designer, or the DBA group for a design database, and the lead writes it in the settings file |

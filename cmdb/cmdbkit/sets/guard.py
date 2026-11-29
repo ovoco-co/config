@@ -14,7 +14,7 @@ from cmdbkit.tables.sql import literal
 PROPERTY = "cm_cutover"
 LAST_WRITE = "cm_last_write"
 ROUTE = (
-    "Export the database with cmdb sets export, make the change in the working set, and "
+    "Export the database with cm cmdb sets export, make the change in the working set, and "
     "amend from it."
 )
 

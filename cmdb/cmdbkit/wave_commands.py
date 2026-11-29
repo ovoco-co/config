@@ -1,4 +1,4 @@
-"""The `cmdb wave` commands: draw a wave's sample, and record the sample once checked."""
+"""The `cm cmdb wave` commands: draw a wave's sample, and record the sample once checked."""
 
 import random
 import zipfile
@@ -28,7 +28,7 @@ def wave_types(
     found_teams = teams.load(found_model)
     types = [t for t in found_teams.types_of(str(team)) if not found_teams.is_lookup(t)]
     if not types:
-        raise settings.Refused(f"{team} keeps no type; run cmdb workbooks teams")
+        raise settings.Refused(f"{team} keeps no type; run cm cmdb workbooks teams")
     return name or str(team), types
 
 

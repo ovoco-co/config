@@ -4,7 +4,7 @@ This chapter takes the CM database to files and back. Before the cutover the dat
 
 ## Before You Begin
 
-- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in cm-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `cmdb\trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 - The CM tables built in the CM database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
 
 ## Working Sets
@@ -41,7 +41,7 @@ The backup command backs up the database and verifies the backup. The amend need
 
 #### Rebuild Command
 
-The rebuild command backs the database up, drops each table in `cm`, builds the tables from the model, and loads the data files. It prints the backup file's path before it drops a table. Restore that file where the rebuild stops. It runs only on a database the settings file marks `rebuildable`, and After Cutover says why it refuses past the cutover.
+The rebuild command backs the database up, drops each table in `cm`, builds the tables from the model, and loads the data files. It prints the backup file's path before it drops a table. Restore that file where the rebuild stops. It runs only on a database the `cmdb` section marks `rebuildable`, and After Cutover says why it refuses past the cutover.
 
 ### Master Record
 
@@ -97,7 +97,7 @@ The steps are in the sections of this chapter that follow.
 
 Back up the CM database and verify the backup. The CM Lead does this before each amend that changes a row, which refuses until the database has a full backup since its last write. An amend is a write, so the next amend needs a backup of its own.
 
-This section also needs a login allowed to back up the database and verify the backup. Verifying needs the right to create a database. Where the everyday login lacks it, the settings file's `rebuild_user` line names the login that has it. See Database Section on [Settings File](../Reference/Settings-File.md).
+This section also needs a login allowed to back up the database and verify the backup. Verifying needs the right to create a database. Where the everyday login lacks it, the `cmdb` section's `rebuild_user` line names the login that has it. See CMDB Section on [Settings File](../Reference/Settings-File.md).
 
 PowerShell:
 
@@ -111,7 +111,7 @@ Git Bash:
 cm cmdb backup
 ```
 
-The command backs up the database with a checksum, reads the backup back to verify it, and prints `backed up to`, the file's path on the server, and `verified`. The file goes to the folder the settings file's `backup_folder` line names, or to the server's default backup folder.
+The command backs up the database with a checksum, reads the backup back to verify it, and prints `backed up to`, the file's path on the server, and `verified`. The file goes to the folder the `cmdb` section's `backup_folder` line names, or to the server's default backup folder.
 
 ### Result
 
@@ -248,7 +248,7 @@ Drop the CM tables, build them from the model, and load the records from the dat
 
 This section needs the following.
 
-- The database not past its cutover, and marked `rebuildable = true` in the `database` section of the settings file. See Database Section on [Settings File](../Reference/Settings-File.md).
+- The database not past its cutover, and marked `rebuildable = true` in the `cmdb` section of cm-kit's settings. See CMDB Section on [Settings File](../Reference/Settings-File.md).
 - A login allowed to back up the database, verify the backup, and drop and create its tables. Where the everyday login lacks the right to verify, the `rebuild_user` line names the login that has it, with its password set. See CMDB Password on Tokens, in the Installation part of cm-kit's manual.
 
 ### Database Rebuild
@@ -310,7 +310,7 @@ The command prints the database and `no cutover`.
 
 ### Cutover Record
 
-Type the database's name back after `--confirm`, as the settings file spells it.
+Type the database's name back after `--confirm`, as the `cmdb` section's `database` line spells it.
 
 PowerShell:
 
@@ -362,7 +362,7 @@ The command prints the cutover. From now on Load on [Records](Records.md) refuse
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `The settings file does not mark <cm-database> rebuildable` | The `database` section lacks the line `rebuildable = true` | Add the line, for a database before its cutover |
+| `The settings file does not mark <cm-database> rebuildable` | The `cmdb` section lacks the line `rebuildable = true` | Add the line, for a database before its cutover |
 | `BACKUP DATABASE`, then the statement and, at its end, the server's reason | The login may not back up, or the folder is not one the server can write | Grant the login the permission, or give `backup_folder` a folder the server writes |
 | `RESTORE VERIFYONLY`, then the statement and `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login that has the `dbcreator` role, and set its password. See CMDB Password on Tokens, in the Installation part of cm-kit's manual. |
 | `Stopped at <step>` | That step refused or found a fault. A refusal's reason follows this line, and a finding's lines are above it | Read the step's message, and find it in this table |

@@ -30,13 +30,13 @@ After these, the CM Lead loads the records until the cutover. See Load on [Recor
 
 | Section | Result of a second run |
 | --- | --- |
-| CMDB Workspace on Workspaces, in cm-kit's manual | With the same values, `cm cmdb start` prints that the folder is already started. With other values, it names each differing line. Either way it leaves the folder as it was. Where a part is missing, it makes that part alone. |
-| Schema Fit on [Record Collection](User-Guide/Record-Collection.md) | Writes `trial\types.md` again. Taking the trial workbook into `trial\data` again adds and fills only what differs. The checks only read. |
+| CMDB Section on Workspaces, in cm-kit's manual | With the same values, `cm cmdb start` prints that the workspace is already started. With other values, it names each differing line of the `cmdb` section. Either way it leaves the section and the `cmdb` folder as they were. Where a part is missing, it makes that part alone. |
+| Schema Fit on [Record Collection](User-Guide/Record-Collection.md) | Writes `cmdb\trial\types.md` again. Taking the trial workbook into `cmdb\trial\data` again adds and fills only what differs. The checks only read. |
 | Tables From Documents on [Records](User-Guide/Records.md) | Writes the text of the files again. The tables workbook refuses to write over your map, so keep it or rename it. Making the records again adds the records the database lacks and fills blanks, and prints each value that differs, leaving the database's value as it is. |
-| Record Drafts on [Record Collection](User-Guide/Record-Collection.md) | Codex writes `trial\mapping.md`, `trial\findings.md`, and the files in `trial\data` again, over the files of the last draft. A type's file the second draft leaves unwritten stays in `trial\data`, so delete that folder first to draft again from the start. |
-| Component Outline on [Record Collection](User-Guide/Record-Collection.md) | Codex writes `trial\outline.md` and `trial\install-places.md` again, over the files of the last outline. |
+| Record Drafts on [Record Collection](User-Guide/Record-Collection.md) | Codex writes `cmdb\trial\mapping.md`, `cmdb\trial\findings.md`, and the files in `cmdb\trial\data` again, over the files of the last draft. A type's file the second draft leaves unwritten stays in `cmdb\trial\data`, so delete that folder first to draft again from the start. |
+| Component Outline on [Record Collection](User-Guide/Record-Collection.md) | Codex writes `cmdb\trial\outline.md` and `cmdb\trial\install-places.md` again, over the files of the last outline. |
 | First Workbook on [Workbooks](User-Guide/Workbooks.md) | Writing a workbook refuses a file that exists, so give the workbook another name. Taking a workbook in again fills the blank values and adds the rows the records lack. A value that differs from the recorded one replaces it where its grade is higher, and is otherwise left out or printed as a mark. The same workbook taken in twice leaves the files as the first run left them. |
-| CMDB Module Pages on Filled Manuals, in cm-kit's manual | Writes the filled copy again, in place of the last filled copy. |
+| cm-kit Manual on Filled Manuals, in cm-kit's manual | Writes the filled copy again, in place of the last filled copy. |
 | CM Tables on CM Tables, in cm-kit's manual | Creates only what the database lacks. The plan and the check only read. |
 | Load on [Records](User-Guide/Records.md) | Adds and changes only the rows that differ from the data files. It names each row the database has and the files lack, and leaves that row in place. |
 

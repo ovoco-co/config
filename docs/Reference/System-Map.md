@@ -14,7 +14,6 @@ A change goes through the configuration management system from the customer's ch
 | `<media-folder>` | The folder of the release's media |
 | `<release-values-file>` | The release values sheet the CMDB module's exchange writes |
 | `<records-folder>` | The folder of the record export, `output\records` in the workspace folder |
-| `<cmdb-workspace-folder>` | The CMDB module's workspace folder |
 
 Fill the manual. `<docs-folder>` is the kit's `docs` folder.
 
@@ -146,19 +145,19 @@ ls <workspace-folder>/output/reports
 
 ## Configuration Items
 
-The CMDB module keeps the configuration items as data files in its workspace folder, and `cm cmdb records load` writes them into the `cm` tables of the CM database. `cm cmdb exchange write` writes the sheets cm-kit loads, the release values sheet among them. Run these in a terminal with the CMDB module's environment active, as the CMDB module's pages gives.
+The CMDB module keeps the configuration items as data files in its `cmdb` folder in the workspace folder, and `cm cmdb records load` writes them into the `cm` tables of the CM database. `cm cmdb exchange write` writes the sheets cm-kit loads, the release values sheet among them. Run these in cm-kit's workspace, in a terminal with the kit's commands on its path.
 
 PowerShell:
 
 ```powershell
-Get-ChildItem <cmdb-workspace-folder>\model\data
+Get-ChildItem <workspace-folder>\cmdb\model\data
 cm cmdb records load
 ```
 
 Git Bash:
 
 ```bash
-ls <cmdb-workspace-folder>/model/data
+ls <workspace-folder>/cmdb/model/data
 cm cmdb records load
 ```
 
@@ -280,7 +279,7 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 
 ## CM Database Tables
 
-The CM database has the configuration items in its `cm` tables, one table for each type of the CMDB module's model. A `cm` table has a row for each record of its type in the CMDB module's workspace. The data folder of the CMDB module's workspace has a file for each type with records, which the Configuration Items stage lists. A `cm` table whose name has two underscores, such as `service__policies`, links the records of one type to others by one attribute. It has a row for each record of its type that names a record in that attribute.
+The CM database has the configuration items in its `cm` tables, one table for each type of the CMDB module's model. A `cm` table has a row for each record of its type in the workspace's `cmdb` folder. The data folder of the CMDB module's model, `cmdb\model\data`, has a file for each type with records, which the Configuration Items stage lists. A `cm` table whose name has two underscores, such as `service__policies`, links the records of one type to others by one attribute. It has a row for each record of its type that names a record in that attribute.
 
 The warehouse's tables are in the `wh` schema, or the schema the settings file's `warehouse` section names. A dimension has the rows of the `cm` table it reads. A fact has the rows its store table had at the export.
 

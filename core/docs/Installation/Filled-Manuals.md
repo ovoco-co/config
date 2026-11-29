@@ -2,7 +2,7 @@
 
 Write a copy of the manual with your values in place of each placeholder, so you can copy and paste each command of the pages after this one as it stands. The configuration management lead does this after [Workspaces](Workspaces.md), and again when a page adds a section to a settings file or a value changes. After this page, you follow the rest of the setup from the filled copy.
 
-cm-kit fills its copy from cm-kit's settings. That copy has each part of the manual that cm-kit and `kit-core` keep, with the CMDB module and ATC commands on those pages, and the CMDB module's pages under `CMDB`. The CMDB module fills a copy of its own pages from its own settings file, with the values of its workspace and its database, which cm-kit's settings do not state. The fill reads the settings files and the pages. Where the settings are split among files, the fill reads the repositories' files from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it reads the files on this computer alone.
+cm-kit fills one copy from cm-kit's settings. It has each part of the manual that cm-kit and `kit-core` keep, with the CMDB module and ATC commands on those pages, and the CMDB module's pages in its `CMDB` folder, filled from the same settings. The fill reads the settings files and the pages. Where the settings are split among files, the fill reads the repositories' files from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it reads the files on this computer alone.
 
 A first copy of cm-kit's manual came from the default folder layout, before the workspace was started. See cm-kit on [Kits](Kits.md). The fill on this page replaces it with a copy that has your values.
 
@@ -26,7 +26,6 @@ The `manual` section is in the file of the person who fills the manual, the conf
 | Split among the app's file, the local file, and each repository's file. The app's `settings.toml` has a `repositories` section | `<workspace-folder>\cm-local.toml`. The kit refuses a `manual` section in the app's `settings.toml` |
 | One settings file, which leaves out the `repositories` section | `<workspace-folder>\settings.toml` |
 
-The CMDB module's settings file is `<cmdb-workspace-folder>\settings.toml`. The CMDB module fills its folders from its own default layout, so its `manual` section needs a line only for a folder kept elsewhere.
 
 ### Lines To Add
 
@@ -83,25 +82,9 @@ The kit shows the count of pages and of blocks it filled, then the lines that sa
 
 The filled copy has the default repository's values. A page that is done once for each repository, such as [Pipelines](../Configuration/Pipelines.md), is followed with them for the default repository. For each other repository, follow the page again with that repository's values in place of the default's. The placeholders that take a repository's values are in the `<repository>` row of Values The Settings File States. A command that records for one repository reads the default repository unless it is told another, so for another repository give `--repository` and that repository's name after the command. The commands are `cm change list`, `cm intake create`, `cm pipeline audit`, `cm pipeline create`, `cm status parents`, and the `cm governance` commands that take the option.
 
-## CMDB Module Pages
-
-PowerShell:
-
-```powershell
-cm cmdb --workspace <cmdb-workspace-folder> manual <kit-repository>\cmdb\docs
-```
-
-Git Bash:
-
-```bash
-cm cmdb --workspace <cmdb-workspace-folder> manual <kit-repository>/cmdb/docs
-```
-
-The command shows the count of pages and of blocks it filled, then the `Values unused` line, the lines that name what it left, and last the folder it wrote, `output\manual` in the CMDB module's workspace.
-
 ## Filled Copies
 
-Open `<workspace-folder>\output\manual\Manual.md` and `<cmdb-workspace-folder>\output\manual\Manual.md`, and follow the rest of Installation and Configuration from cm-kit's copy. Under a command with a placeholder that has a value, the copy has the line `PowerShell, with your values:` or `Bash, with your values:`, then the command with the value in place. A command made of fixed text alone is shown once, since it is ready to paste. The running text and the examples of output keep their placeholders, and the Values table of a page names each one.
+Open `<workspace-folder>\output\manual\Manual.md`, and follow the rest of Installation and Configuration from it. The CMDB module's pages are in `<workspace-folder>\output\manual\CMDB`, starting at its `Manual.md`. Under a command with a placeholder that has a value, the copy has the line `PowerShell, with your values:` or `Bash, with your values:`, then the command with the value in place. A command made of fixed text alone is shown once, since it is ready to paste. The running text and the examples of output keep their placeholders, and the Values table of a page names each one.
 
 Fill the manual again with the same command after a page adds a section to a settings file, such as the warehouse, the policies, or ATC.
 

@@ -6,8 +6,8 @@ The CMDB module creates tables only where its sign-in may. On Alpha, the kits' s
 
 ## Before You Begin
 
-- The CM database on the server, with zero tables or with part of them, which the DBA group makes. The name is `<cm-database>`, as you gave it to the CMDB module under CMDB Workspace on [Workspaces](../Installation/Workspaces.md).
-- A terminal set up for the kits, with the CMDB module's workspace in `CMDB_WORKSPACE`, and on Bravo the CMDB module's password set. See [Workspaces](../Installation/Workspaces.md). These commands reach SQL Server alone, with the CMDB module's sign-in.
+- The CM database on the server, with zero tables or with part of them, which the DBA group makes. The name is `<cm-database>`, as you gave it to the CMDB module under CMDB Section on [Workspaces](../Installation/Workspaces.md).
+- A terminal set up for the kits, in cm-kit's workspace folder, and on Bravo the CMDB module's password set. See [Workspaces](../Installation/Workspaces.md). These commands reach SQL Server alone, with the CMDB module's sign-in.
 
 ## Values
 
@@ -54,7 +54,7 @@ Git Bash:
 cm cmdb tables script --empty
 ```
 
-The command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in the CMDB module's workspace, and the count of its statements. Give the file to a DBA, who connects to `<cm-database>`, in SQL Server Management Studio or with `sqlcmd -d <cm-database>`, and runs it. The script runs in the database the DBA connects to, and each batch ends with `GO`.
+The command shows `Wrote`, the path of `cmdb/output/scripts/<cm-database>.sql` in the workspace folder, and the count of its statements. Give the file to a DBA, who connects to `<cm-database>`, in SQL Server Management Studio or with `sqlcmd -d <cm-database>`, and runs it. The script runs in the database the DBA connects to, and each batch ends with `GO`.
 
 ### Tables Built
 

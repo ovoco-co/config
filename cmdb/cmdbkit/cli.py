@@ -1,21 +1,19 @@
-"""The cmdb command: it reads the arguments, calls a module's command, and returns its code."""
+"""cm cmdb: it reads the parsed arguments, calls a command of the module, and returns its code."""
 
 import argparse
 import os
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from kitcore.lock import LockTimeout, WorkspaceLock
 from kitcore.messages import message_of
 
 from cmdbkit import (
+    adopt,
     attest_commands,
-    commands,
     database,
     library_commands,
-    manual_commands,
     model_upgrade,
     settings,
     start,
@@ -35,22 +33,15 @@ from cmdbkit.tables import commands as tables
 from cmdbkit.workbooks import commands as workbooks
 
 
-def parser() -> argparse.ArgumentParser:
-    """Return the command's arguments."""
-    top = argparse.ArgumentParser(prog="cmdb", description="The CM database and its records.")
-    commands.add_options(top)
-    commands.add_nouns(top.add_subparsers(dest="noun", required=True))
-    return top
-
-
 def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
     """Run the command the arguments name."""
+    folder = settings.workspace_folder(getattr(arguments, "workspace", None), environ, Path.cwd())
     if arguments.noun == "start":
-        return run_start(arguments)
-    folder = settings.workspace_folder(arguments.workspace, environ, Path.cwd())
-    if arguments.noun == "manual" and not (folder / settings.FILE).is_file():
-        unstarted = settings.unstarted(folder.absolute(), kit_manual_lines())
-        return manual_commands.fill_manual(unstarted, Path(arguments.docs), arguments.json, False)
+        return run_start(arguments, folder)
+    if arguments.noun == "adopt":
+        done = adopt.adopt(folder, Path(arguments.old), arguments.dry_run)
+        show(arguments.json, done.__dict__, adopt.lines_of(done))
+        return OK
     found = settings.load(folder)
     noun, verb, as_json = arguments.noun, getattr(arguments, "verb", None), arguments.json
     source = Path(arguments.source) if getattr(arguments, "source", None) else None
@@ -201,43 +192,30 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
             arguments.dry_run,
             as_json,
         )
-    if noun == "manual":
-        return manual_commands.fill_manual(found, Path(arguments.docs), as_json)
     if noun == "backup":
         return sets.backup(found, environ, as_json)
     return sets.rebuild_database(found, arguments.confirm, environ, as_json)
 
 
 def start_values(
-    arguments: argparse.Namespace, folder: Path, kit: Path
+    arguments: argparse.Namespace, workspace: Path, kit: Path
 ) -> tuple[dict[str, Any], dict[str, tuple[object, str]]]:
-    """Return start's values and each one's source: given, the folder's file, or the default.
+    """Return start's values and each one's source: given, the section, or the default.
 
-    A new folder takes the defaults; a started one takes the values its settings file states.
+    A workspace without the section takes the defaults; one with it takes the values it states.
     """
-    names = ("name", "network", "server", "database", "port", "user")
+    names = ("server", "database", "port", "user", "authentication")
     chosen: dict[str, Any] = {n: getattr(arguments, n) for n in names if getattr(arguments, n)}
     sources: dict[str, tuple[object, str]] = {n: (v, "given") for n, v in chosen.items()}
-    path = folder / settings.FILE
-    if path.exists():
-        raw = settings.read(path)
-        held = {
-            "name": raw.get("workspace", {}).get("name"),
-            "network": raw.get("workspace", {}).get("network"),
-            "server": raw.get("database", {}).get("server"),
-            "database": raw.get("database", {}).get("name"),
-            "port": raw.get("database", {}).get("port"),
-            "user": raw.get("database", {}).get("user"),
-        }
-        for n, value in held.items():
-            if n not in chosen and value:
-                chosen[n] = value
-        chosen["model"] = arguments.model or str(folder / start.MODEL)
+    held = settings.section_of(workspace)
+    if held is not None:
+        for n in names:
+            if n not in chosen and held.get(n):
+                chosen[n] = held[n]
+        chosen["model"] = arguments.model or str(settings.module_folder(workspace) / start.MODEL)
         return chosen, sources
     own = kit / "schema" / "uaf"
     defaults: dict[str, tuple[object, str]] = {
-        "name": (folder.name, "the folder's name"),
-        "network": ("local", "the default"),
         "server": ("localhost", "the default"),
         "database": ("CM", "the default"),
     }
@@ -247,46 +225,24 @@ def start_values(
     chosen["model"] = arguments.model or (
         str(own) if (own / start.MODEL_FILES[0]).is_file() else None
     )
-    order = ("name", "network", "server", "database", "port", "user")
-    return chosen, {n: sources[n] for n in order if n in sources}
+    return chosen, {n: sources[n] for n in names if n in sources}
 
 
-def kit_manual_lines() -> dict[str, str]:
-    """Return the manual lines for the kit's folder and its docs, where the kit has its manual."""
+def run_start(arguments: argparse.Namespace, workspace: Path) -> int:
+    """Add the cmdb section and the kit's model to cm-kit's workspace, and print what it did."""
     places = start.kit_places()
     kit = start.kit_folder(places) or places[0]
-    if not (kit / "docs" / "Manual.md").is_file():
-        return {}
-    return {"kit-folder": str(kit), "docs-folder": str(kit / "docs")}
-
-
-def run_start(arguments: argparse.Namespace) -> int:
-    """Make a workspace, or write its agent rules, and print what it did."""
-    if arguments.agents:
-        path = start.write_agents(Path(arguments.folder))
-        show(arguments.json, {"file": str(path)}, [f"Wrote {path}"])
-        return OK
-    folder = Path(arguments.folder)
-    places = start.kit_places()
-    kit = start.kit_folder(places) or places[0]
-    chosen, sources = start_values(arguments, folder, kit)
-    lacking = [
-        f"--{n}" for n in ("model", "name", "network", "server", "database") if not chosen.get(n)
-    ]
-    if lacking:
-        raise settings.Refused(f"cmdb start needs {', '.join(lacking)}")
-    new = not (folder / settings.FILE).exists()
-    manual = kit_manual_lines() if new else {}
+    chosen, sources = start_values(arguments, workspace, kit)
+    if not chosen.get("model"):
+        raise settings.Refused("cm cmdb start needs --model, the kit's model folder")
     made = start.start(
         Path(chosen["model"]),
-        folder,
-        chosen["name"],
-        chosen["network"],
+        workspace,
         chosen["server"],
         chosen["database"],
         chosen.get("port"),
         chosen.get("user") or "",
-        manual,
+        chosen.get("authentication"),
     )
     made.sources = sources
     show(arguments.json, made.__dict__ | {"folder": str(made.folder)}, start.lines_of(made))
@@ -315,30 +271,8 @@ def run(arguments: argparse.Namespace) -> int:
         return FAILED
 
 
-LOCK_WAIT = 30.0
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command and return its exit code, holding the workspace's lock as cm cmdb does.
-
-    A command that only reads takes the lock shared, and each other takes it alone. start, and a
-    folder with no settings file, take none.
-    """
-    arguments = parser().parse_args(argv)
-    folder = settings.workspace_folder(arguments.workspace, os.environ, Path.cwd())
-    if arguments.noun == "start" or not (folder / settings.FILE).is_file():
-        return run(arguments)
-    shared = commands.reads(arguments.noun, getattr(arguments, "verb", None))
-    try:
-        with WorkspaceLock(commands.lock_file(folder), timeout=LOCK_WAIT, shared=shared):
-            return run(arguments)
-    except LockTimeout as error:
-        print(str(error), file=sys.stderr)
-        return FAILED
-
-
 def dispatch_module(args: argparse.Namespace) -> tuple[int, str]:
-    """Run a cm cmdb command as the cmdb command runs it; it prints its own output.
+    """Run a cm cmdb command; it prints its own output.
 
     Inside cm, the CMDB's noun is cm's verb, and its verb is cmdb_verb.
     """
@@ -347,7 +281,3 @@ def dispatch_module(args: argparse.Namespace) -> tuple[int, str]:
         **{**found, "noun": found["verb"], "verb": found.get("cmdb_verb")}
     )
     return run(arguments), ""
-
-
-if __name__ == "__main__":
-    sys.exit(main())

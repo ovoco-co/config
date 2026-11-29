@@ -26,7 +26,7 @@ def export_set(
     with database.connect(found, found.database, environ) as connection:
         if compare.lacking(found_plan, listing.read(connection, plan.SCHEMA)):
             raise settings.Refused(
-                f"{found.database} lacks part of the table plan; run cmdb tables check"
+                f"{found.database} lacks part of the table plan; run cm cmdb tables check"
             )
         now, server, collation = database.query(
             connection,

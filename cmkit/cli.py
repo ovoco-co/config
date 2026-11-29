@@ -151,7 +151,13 @@ def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
     folder = settings.workspace_folder(args.workspace)
     if not workspace_module.store(folder).is_file():
         return nullcontext()
-    return WorkspaceLock(workspace_module.lock_file(folder), timeout=LOCK_WAIT, shared=True)
+    # a module whose command writes, such as the CMDB module's records load, takes the lock alone
+    module = next(
+        (m.found for m in (*extensions.KIT_MODULES, *extensions.LOADED) if m.name == args.noun),
+        None,
+    )
+    shared = module.shared(args) if module is not None and hasattr(module, "shared") else True
+    return WorkspaceLock(workspace_module.lock_file(folder), timeout=LOCK_WAIT, shared=shared)
 
 
 def _module_lock(args: argparse.Namespace, own: str) -> AbstractContextManager[object]:

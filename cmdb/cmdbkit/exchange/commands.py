@@ -1,4 +1,4 @@
-"""The `cmdb exchange` commands: write the files cm-kit reads, and read its accounts and its
+"""The `cm cmdb exchange` commands: write the files cm-kit reads, and read its accounts and its
 reviews sheet."""
 
 from datetime import date
@@ -117,7 +117,9 @@ def propose_people(
         xlsx.write(
             out, book_sheets(found_model, types, held, source, base, True, added=proposal.sources)
         )
-        lines.append(f"Wrote {out}; review the proposed rows, then run cmdb workbooks read {out}")
+        lines.append(
+            f"Wrote {out}; review the proposed rows, then run cm cmdb workbooks read {out}"
+        )
     else:
         lines.append("No record to propose and none to end, so no workbook is written")
     result = {

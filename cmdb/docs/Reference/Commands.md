@@ -2,15 +2,10 @@
 
 Each `cm cmdb` command has a heading of its own here. Under it, each form of the command is on its own line to copy, then its options and the codes it returns. Exit Codes, the last section of this page, gives the meaning of each code. [Reports](Reports.md) says what each command prints.
 
-## Command Alias
-
-`cmdb` is an alias of `cm cmdb`. It runs the same command, with the same options, in the same workspace, so a script or a pipeline step that types `cmdb` keeps working. The pages of this manual type `cm cmdb`.
-
 ## Options For Every Command
 
-These options go between `cm cmdb` and the module, as in `cm cmdb --json tables plan`.
+These options go between `cm cmdb` and the module, as in `cm cmdb --json tables plan`. The workspace is cm-kit's: the one `--workspace` names between `cm` and `cmdb`, as in `cm --workspace <workspace-folder> cmdb tables plan`, else the folder in `CM_WORKSPACE`, else the folder the terminal is in. The module reads its `cmdb` section there, and keeps its model, trial, and output in the workspace's `cmdb` folder.
 
-- `--workspace <workspace-folder>`: names the workspace. The command reads the variable `CMDB_WORKSPACE` in its place, then the folder the terminal is in.
 - `--json`: prints the result as JSON for a script.
 
 `--help` after any module or command prints its options.
@@ -70,7 +65,7 @@ Exit codes:
 
 ### `cm cmdb tables script`
 
-Writes `output/scripts/<database>.sql`, the statements the database lacks.
+Writes `cmdb/output/scripts/<database>.sql`, the statements the database lacks.
 
 PowerShell:
 
@@ -154,7 +149,7 @@ PowerShell:
 ```powershell
 cm cmdb records check
 cm cmdb records check --from <working-set-folder>
-cm cmdb records check --from trial\data
+cm cmdb records check --from cmdb\trial\data
 cm cmdb records check --grades
 ```
 
@@ -163,7 +158,7 @@ Git Bash:
 ```bash
 cm cmdb records check
 cm cmdb records check --from <working-set-folder>
-cm cmdb records check --from trial/data
+cm cmdb records check --from cmdb/trial/data
 cm cmdb records check --grades
 ```
 
@@ -490,39 +485,65 @@ Exit codes:
 
 ### `cm cmdb start`
 
-Makes the workspace from the kit's model: the workspace's copy of the model with its lists and those records alone, a settings file, and `AGENTS.md`, the rules an assistant reads in the folder. It runs before a settings file exists. A value left out takes its default in a folder that lacks a settings file, and the settings file's value in a started one, so a second run with the folder alone leaves the folder as it was. A settings file the command writes also gets a `manual` section with the kit's folder and its `docs` folder, where the kit runs from its own folder, and the last line printed is the command that fills the manual. A run on a folder missing one of its three parts makes that part alone, after checking the settings file.
+Adds the CMDB module to cm-kit's workspace: the `cmdb` section of the settings, written into `cm-local.toml`, or into `settings.toml` in a workspace with a single settings file, and the workspace's `cmdb` folder, with the kit's model with its lists and those records alone, and `AGENTS.md`, the rules an assistant reads. It runs in a workspace cm-kit started. A value left out takes its default where the section is missing, and the section's value where it is there, so a second run leaves the workspace as it was. A run where the section or a part of the folder is missing makes that part alone, after checking the section.
 
 PowerShell:
 
 ```powershell
-cm cmdb start <workspace-folder> --user <sql-user>
-cm cmdb start <workspace-folder> --model <model-folder> --name <workspace-name> --network <network> --server <sql-server> --database <database> --port <sql-port> --user <sql-user>
-cm cmdb start <workspace-folder> --agents
+cm cmdb start --user <sql-user>
+cm cmdb start --model <model-folder> --server <sql-server> --database <database> --port <sql-port> --user <sql-user>
+cm cmdb start --server <sql-server> --database <database> --authentication windows
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb start <workspace-folder> --user <sql-user>
-cm cmdb start <workspace-folder> --model <model-folder> --name <workspace-name> --network <network> --server <sql-server> --database <database> --port <sql-port> --user <sql-user>
-cm cmdb start <workspace-folder> --agents
+cm cmdb start --user <sql-user>
+cm cmdb start --model <model-folder> --server <sql-server> --database <database> --port <sql-port> --user <sql-user>
+cm cmdb start --server <sql-server> --database <database> --authentication windows
 ```
 
 Options:
 
 - `--model <model-folder>`: names the kit's model folder, by default the kit's own.
-- `--name <workspace-name>`: the value of the settings file's `name` line, by default the folder's name.
-- `--network <network>`: the security domain the database is in, by default `local`.
 - `--server <sql-server>`: the SQL Server, by default `localhost`.
 - `--database <database>`: the CM database's name, by default `CM`.
 - `--port <sql-port>`: the server's port, where it is not 1433.
 - `--user <sql-user>`: the SQL login.
-- `--agents`: writes only `AGENTS.md`, into a folder already started.
+- `--authentication <sign-in>`: `sql`, a SQL login, the default, or `windows`, the account the kit runs as.
 
 Exit codes:
 
-- 0: the folder is started, made only its missing parts, or was already started with these values. `--agents` wrote `AGENTS.md`.
-- 2: the folder's settings file differs from the values given, or cannot be read, or the model folder lacks a model, or a value has a character a settings file cannot keep. `--agents` found `AGENTS.md` in the folder already. The folder is left as it was.
+- 0: the section and the folder are made, only their missing parts are made, or both were there with these values.
+- 2: the workspace has no `settings.toml`, the section states another value than one given, the model folder lacks a model, or a value has a character a settings file cannot keep. The workspace is left as it was.
+
+### `cm cmdb adopt`
+
+Moves an old CMDB workspace, from a cm-kit before 0.22.0, into cm-kit's workspace. It writes the old settings file's `database`, `model`, and `library` lines as the `cmdb` section, and moves the old workspace's `model`, `trial`, and `output` into the workspace's `cmdb` folder, leaving the old filled manual. It writes `AGENTS.md` into the `cmdb` folder. The old folder keeps its settings file, for you to back up and remove.
+
+PowerShell:
+
+```powershell
+cm cmdb adopt <old-folder> --dry-run
+cm cmdb adopt <old-folder>
+```
+
+Git Bash:
+
+```bash
+cm cmdb adopt <old-folder> --dry-run
+cm cmdb adopt <old-folder>
+```
+
+Options:
+
+- `<old-folder>`: the old CMDB workspace, with its `settings.toml`.
+- `--dry-run`: prints the section it would write and the folders it would move, and changes nothing.
+
+Exit codes:
+
+- 0: the section is written and the folders moved, or with `--dry-run` would be.
+- 2: the workspace has a `cmdb` section already, the old folder is not an old CMDB workspace, the old file states another network or CM database than cm-kit's settings, or a folder it would move is in the `cmdb` folder already. Nothing is changed.
 
 ### `cm cmdb model describe`
 
@@ -532,14 +553,14 @@ PowerShell:
 
 ```powershell
 cm cmdb model describe --types <type> <type> --out <file>
-cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out trial\types.md
+cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out cmdb\trial\types.md
 ```
 
 Git Bash:
 
 ```bash
 cm cmdb model describe --types <type> <type> --out <file>
-cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out trial/types.md
+cm cmdb model describe --types "Actual Location" "Fielded Capability" "Capability Configuration" "Actual Resource Role" Version "Library Item" --out cmdb/trial/types.md
 ```
 
 Options:
@@ -630,18 +651,18 @@ Reads the trial records in a folder. For each type named, it gives the type's co
 PowerShell:
 
 ```powershell
-cm cmdb trial gaps --from trial\data --types <type> <type>
+cm cmdb trial gaps --from cmdb\trial\data --types <type> <type>
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb trial gaps --from trial/data --types <type> <type>
+cm cmdb trial gaps --from cmdb/trial/data --types <type> <type>
 ```
 
 Options:
 
-- `--from <path>`: the trial's data folder, such as `trial\data`.
+- `--from <path>`: the trial's data folder, such as `cmdb\trial\data`.
 - `--types <type>`: the types the trial covers.
 
 Exit codes:
@@ -652,7 +673,7 @@ Exit codes:
 
 ### `cm cmdb trial text`
 
-Writes each file in the workspace's `trial\files` as text, with its line numbers, into `trial\text`, named for the file with `.txt` after it. It reads Markdown, text, CSV, workbook, and Word files. It reads a JSON file that is an SPDX or CycloneDX bill of materials, or a list of records, as a table. It lists each other file as not read, with what to do with it.
+Writes each file in the workspace's `cmdb\trial\files` as text, with its line numbers, into `cmdb\trial\text`, named for the file with `.txt` after it. It reads Markdown, text, CSV, workbook, and Word files. It reads a JSON file that is an SPDX or CycloneDX bill of materials, or a list of records, as a table. It lists each other file as not read, with what to do with it.
 
 PowerShell:
 
@@ -669,11 +690,11 @@ cm cmdb trial text
 Exit codes:
 
 - 0: the text is written.
-- 2: `trial\files` is missing from the workspace.
+- 2: `cmdb\trial\files` is missing from the workspace.
 
 ### `cm cmdb trial tables`
 
-Finds each table in `trial\text`, sorts the tables by layout, and writes `trial\tables.xlsx` with a Layouts sheet and a Map sheet. On the Map sheet it proposes, for each layout, the type whose attributes two or more of its headings name.
+Finds each table in `cmdb\trial\text`, sorts the tables by layout, and writes `cmdb\trial\tables.xlsx` with a Layouts sheet and a Map sheet. On the Map sheet it proposes, for each layout, the type whose attributes two or more of its headings name.
 
 PowerShell:
 
@@ -697,11 +718,11 @@ Options:
 Exit codes:
 
 - 0: the workbook is written.
-- 2: `trial\text` is missing, `trial\tables.xlsx` exists, or a type or team is unknown.
+- 2: `cmdb\trial\text` is missing, `cmdb\trial\tables.xlsx` exists, or a type or team is unknown.
 
 ### `cm cmdb trial rows`
 
-Makes the records the Map sheet of `trial\tables.xlsx` gives, merges them by Name with the records in `trial\data`, and writes the data files and their provenance there.
+Makes the records the Map sheet of `cmdb\trial\tables.xlsx` gives, merges them by Name with the records in `cmdb\trial\data`, and writes the data files and their provenance there.
 
 PowerShell:
 
@@ -718,11 +739,11 @@ cm cmdb trial rows
 Exit codes:
 
 - 0: the records are written.
-- 2: `trial\tables.xlsx` is missing, or a map row names a layout, type, attribute, or heading that is not there.
+- 2: `cmdb\trial\tables.xlsx` is missing, or a map row names a layout, type, attribute, or heading that is not there.
 
 ### `cm cmdb trial check`
 
-Reads the lines each record in `trial\data` names in its provenance, and lists each value whose words are not on them, each record whose Source is blank, and each file the Sources name that `trial\text` lacks.
+Reads the lines each record in `cmdb\trial\data` names in its provenance, and lists each value whose words are not on them, each record whose Source is blank, and each file the Sources name that `cmdb\trial\text` lacks.
 
 PowerShell:
 
@@ -740,11 +761,11 @@ Exit codes:
 
 - 0: every value is on its lines.
 - 1: the command lists a value, a record, or a file.
-- 2: `trial\data` is missing.
+- 2: `cmdb\trial\data` is missing.
 
 ### `cm cmdb trial prompt`
 
-Writes the prompt Codex reads for one document into `trial\prompts`, named for the document with `.md` after it. The prompt has the document's lines with their numbers, a table the map makes records of as one line, the types' attributes, and the Names already recorded of those types and of the types they name.
+Writes the prompt Codex reads for one document into `cmdb\trial\prompts`, named for the document with `.md` after it. The prompt has the document's lines with their numbers, a table the map makes records of as one line, the types' attributes, and the Names already recorded of those types and of the types they name.
 
 PowerShell:
 
@@ -768,7 +789,7 @@ cm cmdb trial prompt <file> --types <type> <type> --no-examples
 
 Options:
 
-- `<file>`: the document, as it is under `trial\files`.
+- `<file>`: the document, as it is under `cmdb\trial\files`.
 - `--types <type>`: the types to draft.
 - `--team <team>`: the team whose types to draft, in place of `--types`.
 - `--second`: write the prompt for a second reading, named with `.second.md`, whose answer is named with `.second.json`.
@@ -778,11 +799,11 @@ Options:
 Exit codes:
 
 - 0: the prompt is written.
-- 2: the document's text is missing from `trial\text`, a type or team is unknown, `--lines` is under 50, or `trial\tables.xlsx` is not a workbook the kit can read.
+- 2: the document's text is missing from `cmdb\trial\text`, a type or team is unknown, `--lines` is under 50, or `cmdb\trial\tables.xlsx` is not a workbook the kit can read.
 
 ### `cm cmdb trial alike`
 
-Lists, for each type, the Names in `trial\data` and in the records that are likely one thing: the same once capitals, spaces, and punctuation are set aside, or one slip apart in one word of five letters or more. The command compares only Names with the same numbers, so it keeps versions apart.
+Lists, for each type, the Names in `cmdb\trial\data` and in the records that are likely one thing: the same once capitals, spaces, and punctuation are set aside, or one slip apart in one word of five letters or more. The command compares only Names with the same numbers, so it keeps versions apart.
 
 PowerShell:
 
@@ -810,7 +831,7 @@ Exit codes:
 
 ### `cm cmdb trial take`
 
-Reads Codex's answer for one document from `trial\answers`, takes its records into `trial\data` with a Source from the lines the answer gives, and checks each value against those lines. For a document in parts, it takes all the parts' answers as one. Where a second answer is there, it takes only the values the two give alike, and the values one gives that are on their lines.
+Reads Codex's answer for one document from `cmdb\trial\answers`, takes its records into `cmdb\trial\data` with a Source from the lines the answer gives, and checks each value against those lines. For a document in parts, it takes all the parts' answers as one. Where a second answer is there, it takes only the values the two give alike, and the values one gives that are on their lines.
 
 PowerShell:
 
@@ -826,7 +847,7 @@ cm cmdb trial take <file>
 
 Options:
 
-- `<file>`: the document, as it is under `trial\files`.
+- `<file>`: the document, as it is under `cmdb\trial\files`.
 
 Exit codes:
 
@@ -969,7 +990,7 @@ PowerShell:
 cm cmdb workbooks write --team <team> --out <workbook-file>
 cm cmdb workbooks write --types <type> <type> --out <workbook-file>
 cm cmdb workbooks write --team <team> --out <workbook-file> --from <working-set-folder>
-cm cmdb workbooks write --types <type> <type> --out <workbook-file> --from trial\data
+cm cmdb workbooks write --types <type> <type> --out <workbook-file> --from cmdb\trial\data
 cm cmdb workbooks write --team <team> --out <workbook-file> --attest
 ```
 
@@ -979,7 +1000,7 @@ Git Bash:
 cm cmdb workbooks write --team <team> --out <workbook-file>
 cm cmdb workbooks write --types <type> <type> --out <workbook-file>
 cm cmdb workbooks write --team <team> --out <workbook-file> --from <working-set-folder>
-cm cmdb workbooks write --types <type> <type> --out <workbook-file> --from trial/data
+cm cmdb workbooks write --types <type> <type> --out <workbook-file> --from cmdb/trial/data
 cm cmdb workbooks write --team <team> --out <workbook-file> --attest
 ```
 
@@ -989,7 +1010,7 @@ Options:
 - `--types <type>`: the types to fill, in any order.
 - `--out <workbook-file>`: the file of the workbook the command writes.
 - `--attest`: adds the columns `Attest` and `Attested by` to each sheet, for the team to attest its rows.
-- `--from <working-set-folder>`: writes it from a working set. A folder that lacks a manifest, such as `trial\data`, is read over the data files, and each row's Source comes from its provenance.
+- `--from <working-set-folder>`: writes it from a working set. A folder that lacks a manifest, such as `cmdb\trial\data`, is read over the data files, and each row's Source comes from its provenance.
 
 Exit codes:
 
@@ -1006,7 +1027,7 @@ PowerShell:
 cm cmdb workbooks read <workbook-file> --dry-run
 cm cmdb workbooks read <workbook-file>
 cm cmdb workbooks read <workbook-file> --into <working-set-folder>
-cm cmdb workbooks read <workbook-file> --into trial\data
+cm cmdb workbooks read <workbook-file> --into cmdb\trial\data
 ```
 
 Git Bash:
@@ -1015,7 +1036,7 @@ Git Bash:
 cm cmdb workbooks read <workbook-file> --dry-run
 cm cmdb workbooks read <workbook-file>
 cm cmdb workbooks read <workbook-file> --into <working-set-folder>
-cm cmdb workbooks read <workbook-file> --into trial/data
+cm cmdb workbooks read <workbook-file> --into cmdb/trial/data
 ```
 
 Options:
@@ -1031,34 +1052,6 @@ Exit codes:
 - 2: the read refuses, and leaves the files as they were. The file is not a workbook, a sheet's name differs from each type, or a sheet has a column its type lacks. Outside a trial folder, a row has a fault. A Grade is not A, B, C, or D, or a row of the Evidence sheet names a type, a record, or an attribute that is not there.
 
 ## Manual
-
-### `cm cmdb manual`
-
-Writes a copy of the manual into `output/manual` in the workspace. Each command that has a placeholder the settings file gives is shown again with your values. It reads the `manual` section of the settings file for other placeholders.
-
-A workspace folder that lacks a settings file gets the copy too. The command fills the folders from the default folder layout, and makes the workspace folder where it is absent. Its first line then names the folder.
-
-PowerShell:
-
-```powershell
-cm cmdb manual <docs-folder>
-```
-
-Git Bash:
-
-```bash
-cm cmdb manual <docs-folder>
-```
-
-Options:
-
-- `<docs-folder>`: the folder of the manual, with `Manual.md` at its top, such as `docs` in the kit's folder.
-
-Exit codes:
-
-- 0: the copy is written.
-- 1: a line of the `manual` section names a placeholder missing from each page. The copy is written.
-- 2: `Manual.md` is missing from the folder, or the folder is the copy itself, a page is not UTF-8, or the `manual` section has a `password` or `token` line or a quotation mark in a value.
 
 ## Library
 

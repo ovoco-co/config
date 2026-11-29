@@ -11,7 +11,7 @@ The accounts stay in the store on this computer. `cm record export` leaves the r
 - A terminal in cm-kit's workspace folder. See [Workspaces](../Installation/Workspaces.md).
 - A token with the scope Identity (Read), set in the terminal. See Token on [Tokens](../Installation/Tokens.md).
 - Membership of Project Administrators, for a change to a group's members.
-- The CMDB module installed, with its workspace, where the team keeps person records in the CMDB. See [Workspaces](../Installation/Workspaces.md).
+- The CMDB module installed and started in the workspace, where the team keeps person records in the CMDB. See [Workspaces](../Installation/Workspaces.md).
 
 ## Load
 
@@ -139,19 +139,19 @@ Its last line names the `manifest.json` it wrote beside `account.csv` and `group
 
 ### Proposed Records
 
-Have the CMDB module propose the person records, in the CMDB module's workspace folder, `<cmdb-workspace-folder>`. `<workbook-file>` is the workbook the command makes, such as `people.xlsx`.
+Have the CMDB module propose the person records, in the same workspace folder, `<workspace-folder>`. `<workbook-file>` is the workbook the command makes, such as `people.xlsx`.
 
 PowerShell:
 
 ```powershell
-Set-Location <cmdb-workspace-folder>
+Set-Location <workspace-folder>
 cm cmdb exchange people <records-folder> --out <workbook-file>
 ```
 
 Git Bash:
 
 ```bash
-cd <cmdb-workspace-folder>
+cd <workspace-folder>
 cm cmdb exchange people <records-folder> --out <workbook-file>
 ```
 

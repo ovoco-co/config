@@ -410,7 +410,7 @@ The `home` line names the folder of the install for all users, such as `C:\Pytho
 
 ### Path
 
-Put the two environments' `Scripts` folders at the front of the terminal's path, so that `cm` and its alias `cmdb` come from cm-kit's environment, and `atc` and `atc-lab` from ATC's. Activating one environment's script switches off the one active before it, so one path line serves both. The line lasts for the window. Put it in your PowerShell profile, the file `$PROFILE` names, or in `~/.bashrc` for Git Bash, to have it in each window you open.
+Put the two environments' `Scripts` folders at the front of the terminal's path, so that `cm` comes from cm-kit's environment, and `atc` and `atc-lab` from ATC's. Activating one environment's script switches off the one active before it, so one path line serves both. The line lasts for the window. Put it in your PowerShell profile, the file `$PROFILE` names, or in `~/.bashrc` for Git Bash, to have it in each window you open.
 
 PowerShell:
 
@@ -428,7 +428,7 @@ The next prompt appears when the command ends.
 
 ### Window For Each Kit
 
-Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, where its settings file is. `cm cmdb` runs in the CMDB's workspace folder. `atc` and `atc-lab` run in the additions' clone. cm-kit's clone, `<kit-repository>`, has the source and the manual, and the kits' commands run in the folders above. A window for each kit keeps each in its folder. Where the commands are on the path, each window has all three. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
+Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, where its settings file is, and `cm cmdb` runs there too. `atc` and `atc-lab` run in the additions' clone. cm-kit's clone, `<kit-repository>`, has the source and the manual, and the kits' commands run in the folders above. A window for each kit keeps each in its folder. Where the commands are on the path, each window has both kits' commands. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
 
 In the first window, go to cm-kit's workspace.
 
@@ -444,21 +444,7 @@ Git Bash:
 cd <workspace-folder>
 ```
 
-In the second window, go to the CMDB's workspace. The folder is absent until [Workspaces](Workspaces.md) makes it, so open this window after that page.
-
-PowerShell:
-
-```powershell
-Set-Location <cmdb-workspace-folder>
-```
-
-Git Bash:
-
-```bash
-cd <cmdb-workspace-folder>
-```
-
-In the third window, set `PYTHONUTF8` and go to the additions' clone.
+In the second window, set `PYTHONUTF8` and go to the additions' clone.
 
 PowerShell:
 
@@ -598,7 +584,7 @@ atc-lab version
 | `No matching distribution found for cmdb-kit` | The CMDB module's wheel is missing from `<wheel-folder>` | Build the wheels into the folder again under cm-kit Wheel Folder |
 | `No matching distribution found for python-tds`, or for `pyOpenSSL`, `cryptography`, or `cffi` | A kit's wheel folder lacks the wheel of that package, or has it for another Python version | Download the packages into that folder, on a computer with the same Python version. See cm-kit Wheel Folder. |
 | `atc-lab version` shows `ATC Version:` and `<atc-release>`, ending at the release number, such as `6.14.0` | ATC's release wheel went into the environment in place of your build's | Do ATC again from its first line, with your build's wheel in the first install command |
-| `ModuleNotFoundError: No module named 'atc'`, or `cmdb` or `cm` not found | The environments are not at the front of the path in this window | Run the line under Command Path |
+| `ModuleNotFoundError: No module named 'atc'`, or `cm` not found | The environments are not at the front of the path in this window | Run the line under Command Path |
 | `No suitable Python runtime found`, after `py` | The versions `py --list` shows leave out the one asked for | Install the Python version ATC's wheel folder was made for |
 | `ERROR: Could not find a version that satisfies the requirement`, then `<additions-package>` and `(from versions: none)` | The additions' name typed is not the one in the folder, such as `atc_additions` for a folder with `atc_program_additions` | Type the name. See ATC. |
 | `ERROR: Could not find a version that satisfies the requirement`, then another package's name | The wheel folder lacks that package, or lacks it for your Python version and system, such as a folder of `win_amd64` wheels installed from WSL | Use a computer and a Python version the folder was made for, or make a folder for them |

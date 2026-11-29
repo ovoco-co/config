@@ -1,4 +1,4 @@
-"""The `cmdb trial` command: the attributes a trial's records leave unstated."""
+"""The `cm cmdb trial` command: the attributes a trial's records leave unstated."""
 
 from pathlib import Path
 

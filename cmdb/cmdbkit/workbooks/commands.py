@@ -1,4 +1,4 @@
-"""The `cmdb workbooks` commands: teams, write, and read."""
+"""The `cm cmdb workbooks` commands: teams, write, and read."""
 
 import difflib
 import sys
@@ -155,7 +155,7 @@ def write_workbook(
     else:
         types = teams.load(found_model).types_of(str(team))
         if not types:
-            raise settings.Refused(f"{team} keeps no type; run cmdb workbooks teams")
+            raise settings.Refused(f"{team} keeps no type; run cm cmdb workbooks teams")
     base = found.data_folder
     records = (
         files.read_over(found_model, source, base) if source else files.read(found_model, base)

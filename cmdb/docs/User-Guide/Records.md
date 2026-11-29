@@ -4,7 +4,7 @@ This chapter keeps the records in the data files and loads them into the CM tabl
 
 ## Before You Begin
 
-- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in cm-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `cmdb\trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 - The CM tables built in the CM database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
 
 ## Record Files
@@ -48,7 +48,7 @@ The plan command gives each record type that has attributes a table, and names e
 
 #### Script Command
 
-The script command writes the statements of what the database lacks under `output/scripts`. For a database still to be built, the script creates every table. For a database that has part of the tables it creates only what the database lacks, and sets each description that differs from the model.
+The script command writes the statements of what the database lacks under `cmdb/output/scripts`. For a database still to be built, the script creates every table. For a database that has part of the tables it creates only what the database lacks, and sets each description that differs from the model.
 
 #### Apply Command
 
@@ -97,7 +97,7 @@ Each table and column has the description the model gives its type or attribute,
 | Command | Result |
 | --- | --- |
 | `cm cmdb tables plan` | Prints the tables the model needs, and each attribute that stays out of the columns |
-| `cm cmdb tables script` | Writes the script of what the database lacks under `output/scripts` |
+| `cm cmdb tables script` | Writes the script of what the database lacks under `cmdb/output/scripts` |
 | `cm cmdb tables apply` | Creates what the database lacks |
 | `cm cmdb tables check` | Reports what the database lacks or states otherwise |
 
@@ -395,7 +395,7 @@ The library's records are filed under Actual Resources. A record names another b
 
 A Library Item's kind comes from the Library Item Type list. A release's folder is a `Product Suite`. It contains a `Product Media` item for `build`, a `Source Package` item for the bundle, and a `Documentation Suite` item for the documents the release delivers. A document revision is a `Document`.
 
-A place in the DML, in a Library Item's `libraryLocation` and a Version's `dmlPath`, is written from the folder of the DML, with forward slashes, such as `pln/scm-master-library/Release-6.0.0-FR-B1/`. A folder's place ends with a slash, and a `Document` item's place is the path of its file. The settings file's `library` section names the folder of the DML, so the exchange can give cm-kit the whole path of a document's file. See Library Section on [Settings File](../Reference/Settings-File.md).
+A place in the DML, in a Library Item's `libraryLocation` and a Version's `dmlPath`, is written from the folder of the DML, with forward slashes, such as `pln/scm-master-library/Release-6.0.0-FR-B1/`. A folder's place ends with a slash, and a `Document` item's place is the path of its file. The `library` line of the `cmdb` section names the folder of the DML, so the exchange can give cm-kit the whole path of a document's file. See CMDB Section on [Settings File](../Reference/Settings-File.md).
 
 A Library Item's distribution status comes from the Distribution Status list. It reads `Held` while the item waits for a check, such as the verification of a release's media, `Releasable` once the item may go out, `Distributed` once a copy has gone, and `Withdrawn` when the release is retired. An item is accepted into the library, with `acceptedBy` and `acceptedDate`, once it passes its intake checks, and may still be `Held`.
 
@@ -735,23 +735,23 @@ This section also needs these.
 
 ### Trial Files
 
-Copy the files into `trial\files` in the workspace, as they came. Folders inside it are fine.
+Copy the files into `cmdb\trial\files` in the workspace, as they came. Folders inside it are fine.
 
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force trial\files
+New-Item -ItemType Directory -Force cmdb\trial\files
 ```
 
 Git Bash:
 
 ```bash
-mkdir -p trial/files
+mkdir -p cmdb/trial/files
 ```
 
 ### Text Of The Files
 
-Write each file's text, with its line numbers, into `trial\text`.
+Write each file's text, with its line numbers, into `cmdb\trial\text`.
 
 PowerShell:
 
@@ -765,11 +765,11 @@ Git Bash:
 cm cmdb trial text
 ```
 
-The command prints a line for each file it does not read, and why, then `Wrote`, the count of files, and `trial\text`. Each text file is named for its file with `.txt` after it, such as `trial\text\registers\documents.xlsx.txt`. A workbook's text gives each sheet under a line `## Sheet` and its name, and each row as a table row. A cell that the workbook shows as a date reads as its day, such as `2025-01-13`, and with its time where the cell has one. A Word file's text gives its paragraphs and its tables in the order the file has them. Every record the kit or Codex drafts names its lines by these numbers, so run the command again whenever you add a file.
+The command prints a line for each file it does not read, and why, then `Wrote`, the count of files, and `cmdb\trial\text`. Each text file is named for its file with `.txt` after it, such as `cmdb\trial\text\registers\documents.xlsx.txt`. A workbook's text gives each sheet under a line `## Sheet` and its name, and each row as a table row. A cell that the workbook shows as a date reads as its day, such as `2025-01-13`, and with its time where the cell has one. A Word file's text gives its paragraphs and its tables in the order the file has them. Every record the kit or Codex drafts names its lines by these numbers, so run the command again whenever you add a file.
 
 A JSON export is read as a table too. A software bill of materials in SPDX gives a row for each package, with its SPDXID, name, version, supplier, license, checksum, and package URL. One in CycloneDX gives a row for each component. Any other JSON file that lists records, such as a tool's export of its hosts, gives a column for each key. A nested value is written on one line, as JSON. The text of each opens with a line saying what it is, such as `# SPDX-2.3 packages of` and the document's name. A JSON file that is a settings file or a single object, in place of a list of records, is not read.
 
-A picture is not read. Where a picture shows records, such as a screen of a tool, type its rows into a workbook in `trial\files` and run the command again.
+A picture is not read. Where a picture shows records, such as a screen of a tool, type its rows into a workbook in `cmdb\trial\files` and run the command again.
 
 ### Tables Workbook
 
@@ -787,13 +787,13 @@ Git Bash:
 cm cmdb trial tables --team <team>
 ```
 
-To name the types yourself, give `--types <type> <type>` in place of `--team`. The command prints `Found`, the count of tables and of layouts, then `Wrote trial\tables.xlsx` and the count of layouts it proposed a map for.
+To name the types yourself, give `--types <type> <type>` in place of `--team`. The command prints `Found`, the count of tables and of layouts, then `Wrote cmdb\trial\tables.xlsx` and the count of layouts it proposed a map for.
 
 A layout is every table with the same column headings, such as one register kept in several files. A form, a table of a Field column and a Value column, is one record, and forms with mostly the same fields are one layout, so a folder of change request exports is one layout however many requests it has.
 
 ### Layout Map
 
-Open `trial\tables.xlsx`. The Layouts sheet lists each layout, the layout with the most rows first: its identifier, such as `L4`, its kind, `rows` or `form`, its count of tables and of rows, the file and line of its first table, and its headings. The Map sheet has a row for each attribute a layout gives.
+Open `cmdb\trial\tables.xlsx`. The Layouts sheet lists each layout, the layout with the most rows first: its identifier, such as `L4`, its kind, `rows` or `form`, its count of tables and of rows, the file and line of its first table, and its headings. The Map sheet has a row for each attribute a layout gives.
 
 Where the kit matched two or more headings to one type's attributes, the Map sheet already has that type's rows for the layout: a `Name` row, then a row for each attribute, with `From` filled where a heading matched and `Samples` showing the values it gives. Read each proposal against its samples. Correct a wrong row, fill the `From` of each attribute the layout gives, and delete the rows of a proposal you do not want. For a layout the Map sheet lacks rows for, add the rows yourself.
 
@@ -832,7 +832,7 @@ Save the workbook under the same name.
 
 ### Draft Records
 
-Have the kit write the records the map gives into `trial\data`.
+Have the kit write the records the map gives into `cmdb\trial\data`.
 
 PowerShell:
 
@@ -846,11 +846,11 @@ Git Bash:
 cm cmdb trial rows
 ```
 
-The command prints a line for each type, with the records it added and the blanks it filled in records `trial\data` had, and the count of rows whose Name is blank, as `<count> rows with no Name`. A Name on several rows is one record. Where its rows give an attribute different values, the command keeps the first and prints the other with its file and line. A date in a common form, such as `14/May/25` or `May 14, 2025`, is written as the day, `2025-05-14`. The last line is `Wrote` and the count of data files.
+The command prints a line for each type, with the records it added and the blanks it filled in records `cmdb\trial\data` had, and the count of rows whose Name is blank, as `<count> rows with no Name`. A Name on several rows is one record. Where its rows give an attribute different values, the command keeps the first and prints the other with its file and line. A date in a common form, such as `14/May/25` or `May 14, 2025`, is written as the day, `2025-05-14`. The last line is `Wrote` and the count of data files.
 
-Each record's lines are in `trial\data\provenance`, as the file and its line numbers, such as `registers/documents.md, lines 12, 40`. A `From` with text of its own, such as a contract number, also names the first line of the file that has the text. The workbook shows these lines in its Source column, and the text of the lines in its Lines column.
+Each record's lines are in `cmdb\trial\data\provenance`, as the file and its line numbers, such as `registers/documents.md, lines 12, 40`. A `From` with text of its own, such as a contract number, also names the first line of the file that has the text. The workbook shows these lines in its Source column, and the text of the lines in its Lines column.
 
-Run the command again after you change the map. It adds the records the changed map finds, and fills blanks. A value that differs from the one `trial\data` has replaces it where the layout's grade is higher than the value's, such as a contract table graded A over a Codex draft graded D, and the command prints `replaced`. Otherwise it keeps the value it has and prints the other.
+Run the command again after you change the map. It adds the records the changed map finds, and fills blanks. A value that differs from the one `cmdb\trial\data` has replaces it where the layout's grade is higher than the value's, such as a contract table graded A over a Codex draft graded D, and the command prints `replaced`. Otherwise it keeps the value it has and prints the other.
 
 ### Value Check Against The Source
 
@@ -868,13 +868,13 @@ Git Bash:
 cm cmdb trial check
 ```
 
-The command prints a line for each value whose words are not on its record's lines. The line opens with the record's type and Name, and ends with the lines its Source names. A date counts as on its line in any form. A description is not checked. Where a record's identity values run together make its Name, such as the number and revision letter of a data item description in `DI-IPSC-81433A`, and the Name is on its lines, those values count as on them too. A reference that names its type first, such as `Software: MDS`, counts as on its lines where the Name after the type is. Then it lists each record whose Source is blank, as `<type> <name>: no Source`, and each file a Source names that `trial\text` lacks. The last line is the count of values checked and of those not on their lines. The command exits 0 when every value is on its lines and 1 when it lists any.
+The command prints a line for each value whose words are not on its record's lines. The line opens with the record's type and Name, and ends with the lines its Source names. A date counts as on its line in any form. A description is not checked. Where a record's identity values run together make its Name, such as the number and revision letter of a data item description in `DI-IPSC-81433A`, and the Name is on its lines, those values count as on them too. A reference that names its type first, such as `Software: MDS`, counts as on its lines where the Name after the type is. Then it lists each record whose Source is blank, as `<type> <name>: no Source`, and each file a Source names that `cmdb\trial\text` lacks. The last line is the count of values checked and of those not on their lines. The command exits 0 when every value is on its lines and 1 when it lists any.
 
 A value the map gives from a heading is on its line. A value it lists is text from the map that the file's lines lack, or a value a person or Codex wrote. Correct the map or the value, or confirm it yourself when you check the workbook.
 
 ### Repeated Export
 
-A list a tool exports again and again, such as the hosts a monitoring tool sees or the software a scanner finds, keeps its records current the same way. Save each export over the one before it in `trial\files`, under the same name, so the map reads it. Then write the text and make the records again.
+A list a tool exports again and again, such as the hosts a monitoring tool sees or the software a scanner finds, keeps its records current the same way. Save each export over the one before it in `cmdb\trial\files`, under the same name, so the map reads it. Then write the text and make the records again.
 
 PowerShell:
 
@@ -890,11 +890,11 @@ cm cmdb trial text
 cm cmdb trial rows
 ```
 
-Rows adds the records the export adds, fills blanks, and prints each value that differs from the one `trial\data` has. It also prints each record that is missing from the files it read, as `no longer in` and the files, and counts them on the type's line. It leaves those records in `trial\data`, since a missing row can be the export's filter as well as a thing taken away. Decide each one, and record a thing taken away through your change process. A record found again gets its lines in the new export as its Source, and keeps its lines in other files.
+Rows adds the records the export adds, fills blanks, and prints each value that differs from the one `cmdb\trial\data` has. It also prints each record that is missing from the files it read, as `no longer in` and the files, and counts them on the type's line. It leaves those records in `cmdb\trial\data`, since a missing row can be the export's filter as well as a thing taken away. Decide each one, and record a thing taken away through your change process. A record found again gets its lines in the new export as its Source, and keeps its lines in other files.
 
 ### Likely Duplicates
 
-Have the kit list the Names of each type that are likely one thing, in `trial\data` and in your records.
+Have the kit list the Names of each type that are likely one thing, in `cmdb\trial\data` and in your records.
 
 PowerShell:
 
@@ -908,13 +908,13 @@ Git Bash:
 cm cmdb trial alike
 ```
 
-To compare only some types, give `--types <type> <type>`. The command prints a line for each likely pair: the type, each Name with where it is, `trial\data` or `the records`, and how alike they are, up to `1.00`. The last line is the count of pairs, or `No likely pair`. It exits 1 when it lists a pair, and 0 otherwise.
+To compare only some types, give `--types <type> <type>`. The command prints a line for each likely pair: the type, each Name with where it is, `cmdb\trial\data` or `the records`, and how alike they are, up to `1.00`. The last line is the count of pairs, or `No likely pair`. It exits 1 when it lists a pair, and 0 otherwise.
 
 Two Names are likely one thing where they are the same once capitals, spaces, and punctuation are set aside, such as `PEO(U&W)` and `PEO (U&W)`. They are also likely one where they differ in one word of five letters or more by one slip, such as `Route Office` and `Route Ofice`. The command compares only Names with the same numbers, so two versions of one product stay apart. It also keeps apart short codes and identifiers that differ in a letter. For each pair that is one thing, give its rows one Name when you check the workbook, the Name of the record it is.
 
 ### Result
 
-`trial\data` has a file for each type you mapped, and `trial\data\provenance` a file of the same name. `cm cmdb trial check` exits 0, or lists only values you mean to confirm. Next, have Codex draft what the tables do not give. See Record Drafts on [Record Collection](Record-Collection.md). Where the tables give all you need, write the workbook from the draft with `--from trial\data`. See First Workbook on [Workbooks](Workbooks.md), from Workbook.
+`cmdb\trial\data` has a file for each type you mapped, and `cmdb\trial\data\provenance` a file of the same name. `cm cmdb trial check` exits 0, or lists only values you mean to confirm. Next, have Codex draft what the tables do not give. See Record Drafts on [Record Collection](Record-Collection.md). Where the tables give all you need, write the workbook from the draft with `--from cmdb\trial\data`. See First Workbook on [Workbooks](Workbooks.md), from Workbook.
 
 ## Examples
 
@@ -985,14 +985,14 @@ The contract and the release are made up, so the data files were put back afterw
 | `The receipts file has no receipt <reference>` | The receipts file was written before the receipt was recorded, or the reference is spelled another way | Write the receipts file again, and give the reference cm-kit printed |
 | `Library Receipt <reference> names <item>; give --item <item>` | The reference's receipt names another item | Give that item, or record the delivery under a receipt of its own |
 | A file `is not the output cm-kit writes` | The file is another command's output, or was changed by hand | Write it again with the `cm` command under Media Listing or Received Item |
-| `No folder trial\files; copy the source files there` | The files are not in the trial folder | Copy them. See Trial Files. |
-| `<file>: not read; save it as a Word file, a workbook, or text, and run the command again` | The file is a PDF, or a `.doc` or `.xls` file | Save it as the message says, in `trial\files`, and write the text again |
-| `No folder trial\text; run cm cmdb trial text` | The text of the files is not written | Write it. See Text Of The Files. |
-| `trial\tables.xlsx exists; your map is in it. Rename it to write it again` | The workbook is there from the last run | Keep it and go on, or rename it, such as to `tables-first.xlsx`, and write it again |
+| `No folder cmdb\trial\files; copy the source files there` | The files are not in the trial folder | Copy them. See Trial Files. |
+| `<file>: not read; save it as a Word file, a workbook, or text, and run the command again` | The file is a PDF, or a `.doc` or `.xls` file | Save it as the message says, in `cmdb\trial\files`, and write the text again |
+| `No folder cmdb\trial\text; run cm cmdb trial text` | The text of the files is not written | Write it. See Text Of The Files. |
+| `cmdb\trial\tables.xlsx exists; your map is in it. Rename it to write it again` | The workbook is there from the last run | Keep it and go on, or rename it, such as to `tables-first.xlsx`, and write it again |
 | `Map, <layout> <type> <attribute>: <type> has no attribute <attribute>; the closest are <names>` | An attribute on the Map sheet is misspelled | Type it as the closest name shows |
 | `Map, <layout> <type> <attribute>: <layout> has no heading <heading>; the closest are <names>` | A `From` names a heading the layout lacks | Type the heading as the Layouts sheet gives it, inside braces |
 | `No Name row, so no records: <layout> <type>` | A layout and type on the Map sheet lack a `Name` row with a `From` | Fill the `Name` row's `From`, or delete the layout's rows for that type |
-| `<layout>: no table in trial\text has its headings now` | A file changed after the workbook was written, and its table's headings changed | Write the workbook again, under another name, and copy your map rows into it |
+| `<layout>: no table in cmdb\trial\text has its headings now` | A file changed after the workbook was written, and its table's headings changed | Write the workbook again, under another name, and copy your map rows into it |
 | `<file>: refused <type> <name>: the model has no type <type>` | The workspace's model is from a lower cm-kit version than the one that wrote the file | Take the workspace's model to the kit's with `cm cmdb model upgrade`. See CMDB Model on Upgrades, in the Maintenance part of cm-kit's manual |
 | `<file>: refused <type> <name>: <type> <name> is on file with other values: <attributes>` | The record went in on a past run, and the file changed since | Leave the record as it went in. Record a decision in cm-kit that supersedes it |
 | `<file>: refused <type> <name>: the number <number> is <name>'s` | Two leads gave two decisions one number at once | Record the second decision again in cm-kit, which numbers it after the one on file |

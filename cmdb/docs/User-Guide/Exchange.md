@@ -4,7 +4,7 @@ This chapter writes the files cm-kit reads from the records, and reads the accou
 
 ## Before You Begin
 
-- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in cm-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `cmdb\trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 
 ## Exchange Files
 
@@ -41,7 +41,7 @@ Write the sheets cm-kit loads from the records, and hand each to the person who 
 
 This section also needs these.
 
-- cm-kit installed with its own workspace and store, `<cm-kit-folder>`. See cm-kit Workspace on Workspaces, in the Installation part of cm-kit's manual.
+- cm-kit installed with its workspace and store, `<cm-kit-folder>`. See cm-kit Workspace on Workspaces, in the Installation part of cm-kit's manual.
 - After the cutover, a working set, `<working-set-folder>`. The data files are out of date then, and the write reads them where `--from` is left out.
 
 ### Sheets
@@ -138,7 +138,7 @@ The files have each account's name. Where the CMDB module is in another security
 
 ### Proposed Records
 
-Run the command in the CMDB module's workspace. `<workbook-file>` is the workbook to write, a file that is not there yet.
+Run the command in the workspace the CMDB module works in, `<workspace-folder>`. `<workbook-file>` is the workbook to write, a file that is not there yet.
 
 PowerShell:
 

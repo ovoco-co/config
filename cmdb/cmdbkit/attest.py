@@ -79,7 +79,7 @@ def load(folder: Path) -> Cycles:
         teams_given, types_given = {"": None}, {}
     days = [found.get("default", 180), *teams_given.values(), *types_given.values()]
     if not all(isinstance(d, int) and not isinstance(d, bool) and d > 0 for d in days):
-        raise Refused(f"{folder / FILE} has a fault; run cmdb model check")
+        raise Refused(f"{folder / FILE} has a fault; run cm cmdb model check")
     return Cycles(days[0], dict(teams_given), dict(types_given))
 
 

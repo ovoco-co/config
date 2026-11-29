@@ -48,7 +48,7 @@ The additions to ATC add the commit to each ATC report, convert a change request
 
 ## Workspace Folder
 
-cm-kit and the CMDB module each run from a folder you make, called the workspace folder. Each writes its files under its own workspace folder alone. ATC runs in the clone of the repository it traces.
+cm-kit runs from a folder you make, called the workspace folder, and the CMDB module runs in the same folder. cm-kit writes its files under the workspace folder alone, and the CMDB module under the workspace's `cmdb` folder. ATC runs in the clone of the repository it traces.
 
 cm-kit's workspace folder keeps these files and folders.
 
@@ -60,9 +60,9 @@ cm-kit's workspace folder keeps these files and folders.
 - `backups` keeps the copies of the store the kit makes before it changes the store's tables.
 - `output` keeps the files the kit writes for you to keep or hand on, such as the reports and the evidence files. Record Store on [Concepts](../User-Guide/cm-kit/Concepts.md) lists its folders.
 
-The CMDB module's workspace folder keeps these files and folders.
+The CMDB module reads the `cmdb` section of cm-kit's settings, in `cm-local.toml`, or in `settings.toml` in a workspace with a single settings file. The section names the CM database on its SQL Server. It also says how to sign in, and names the model folder. The module's `cmdb` folder in the workspace folder keeps these files and folders.
 
-- `settings.toml` is the settings file. It names the workspace and the CM database on its SQL Server. It also says how to sign in, and names the model folder.
+- `AGENTS.md` keeps the rules Codex reads.
 - `model` keeps the model, which states the record types and their attributes, with the data files of the records.
 - `output\scripts` keeps the scripts the kit writes to build tables.
 - `trial` keeps the source documents of a record collection, their numbered text, and the records drafted from them.
@@ -77,7 +77,7 @@ A command is the kit's program, then the module, then a verb, as in `cm record s
 - `1` means the command ran, and its output lists an item for a person to look at.
 - `2` means the command could not run. It shows the reason.
 
-Add `--json` after `cm` or `cm cmdb` to show a result as JSON, where the command has a JSON form. Add `--workspace <workspace-folder>` after `cm` or `cm cmdb` to name the workspace folder when the terminal is in another folder. [Commands](../Reference/Commands.md) lists cm-kit's commands with their options, and [Reports](../Reference/Reports.md) says which commands have a JSON form.
+Add `--json` after `cm` or `cm cmdb` to show a result as JSON, where the command has a JSON form. Add `--workspace <workspace-folder>` after `cm` to name the workspace folder when the terminal is in another folder. [Commands](../Reference/Commands.md) lists cm-kit's commands with their options, and [Reports](../Reference/Reports.md) says which commands have a JSON form.
 
 `atc-lab` takes the arguments ATC's own command takes. Before it calls ATC, it checks for ATC's known defects. Where it finds one, it stops with exit code 64 and a message that names the cause. Where ATC runs, `atc-lab` returns ATC's own code.
 

@@ -933,6 +933,13 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         )
     code_form = _code_form(data, code, table, text)
     cm_database = text("warehouse", warehouse, "cm_database")
+    in_cmdb = _cmdb_database(path.parent, data)
+    if cm_database and in_cmdb and cm_database.casefold() != in_cmdb.casefold():
+        raise BadSettingsFile(
+            f"warehouse.cm_database names {cm_database} and cmdb.database names {in_cmdb};"
+            " name the CM database once, in the cmdb section"
+        )
+    cm_database = cm_database or in_cmdb
     out = text("output", output, "folder")
     if out and (Path(out).is_absolute() or ".." in Path(out).parts):
         raise BadSettingsFile(
@@ -1610,7 +1617,8 @@ def _settings_project(app: dict[str, Any], entries: dict[str, dict[str, Any]]) -
 def _local_placement(data: dict[str, Any]) -> None:
     """Refuse a line of the local file outside its own sections and lines."""
     for section, lines in data.items():
-        if section in ("clones", "manual", "workspaces"):
+        # the cmdb section is the CMDB module's, kept here on the computer with the CM database
+        if section in ("clones", "manual", "workspaces", "cmdb"):
             continue
         keys = list(lines) if isinstance(lines, dict) else [""]
         for line in keys:
@@ -1621,6 +1629,20 @@ def _local_placement(data: dict[str, Any]) -> None:
                     f"{section}.{line} belongs in {SETTINGS_FILE}, not {LOCAL_FILE}"
                 )
             raise BadSettingsFile(f"{LOCAL_FILE} has no line {section}.{line}")
+
+
+def _cmdb_database(folder: Path, data: dict[str, Any]) -> str:
+    """Return the CM database the CMDB module's cmdb section names, or "" where none does.
+
+    The section is in the local file where the workspace has one, else in the settings file.
+    """
+    section = data.get("cmdb")
+    if not isinstance(section, dict):
+        path = workspace_module.local_file(folder)
+        local = _toml(path.read_bytes().decode("utf-8-sig"), path) if path.is_file() else {}
+        section = local.get("cmdb")
+    named = section.get("database") if isinstance(section, dict) else None
+    return named.strip() if isinstance(named, str) else ""
 
 
 def _read_local(folder: Path) -> dict[str, Any]:
