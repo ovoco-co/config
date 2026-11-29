@@ -731,12 +731,13 @@ The pipeline's page then lacks the Run pipeline button, and lists its runs as be
 
 ### ATC Clones
 
-Pull the additions' clone. The last two commands show the build of ATC the additions need, and the ATC wheels in `<atc-wheel-folder>`.
+Pull the additions' clone and its patches. The last two commands show the build of ATC the additions need, and the ATC wheels in `<atc-wheel-folder>`.
 
 PowerShell:
 
 ```powershell
 git -C <additions-clone> pull --ff-only
+git -C <additions-clone>\patches pull --ff-only
 Get-Content <additions-clone>\lab\ATC_BUILD
 Get-ChildItem <atc-wheel-folder>\atc-*.whl | Select-Object Name
 ```
@@ -745,11 +746,12 @@ Git Bash:
 
 ```bash
 git -C <additions-clone> pull --ff-only
+git -C <additions-clone>/patches pull --ff-only
 cat <additions-clone>/lab/ATC_BUILD
 ls <atc-wheel-folder>/atc-*.whl
 ```
 
-The pull shows the files it changed. Then comes the build, such as `6.14.0+local.1`, and the names of ATC's wheels. A list where each wheel's name has another build means ATC's build changed. Ask the additions' development team for that build's wheel and its hash, and copy it into ATC's wheel folder. See ATC Build Wheel on [Kits](../Installation/Kits.md). Then set `atc-build` in the `manual` section to that build. Fill the manual again, so its pages name the build. See Lines To Add and cm-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md).
+The pull shows the files it changed. Then comes the build, such as `6.14.0+local.1`, and the names of ATC's wheels. A list where each wheel's name has another build means ATC's build changed. Build that build's wheel into ATC's wheel folder. See ATC Build Wheel on [Kits](../Installation/Kits.md). Then set `atc-build` in the `manual` section to that build. Fill the manual again, so its pages name the build. See Lines To Add and cm-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ### Additions Wheel
 

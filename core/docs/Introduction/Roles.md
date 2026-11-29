@@ -27,7 +27,7 @@ The kit reads the moves into the approved state and the values of the fields you
 
 ### Your Work
 
-You set up the build agent and the pipelines. [Build Agent](../Configuration/Build-Agent.md) and [Pipelines](../Configuration/Pipelines.md) have the steps, and [ATC](../Configuration/ATC.md) adds ATC to the pipeline. You also make ATC's wheel folder from the wheel of your ATC build, which the additions' development team gives you. [Kits](../Installation/Kits.md) has the steps, under ATC Wheel Folder.
+You set up the build agent and the pipelines. [Build Agent](../Configuration/Build-Agent.md) and [Pipelines](../Configuration/Pipelines.md) have the steps, and [ATC](../Configuration/ATC.md) adds ATC to the pipeline. You also build your ATC's wheel from your clone of ATC and the program's patches, and make ATC's wheel folder. [Kits](../Installation/Kits.md) has the steps, under ATC Wheel Folder.
 
 For ATC's evidence, the store step writes to the folder the lead names. Where the pipeline extends the compliance stage, the stage takes the folder from the `evidence_store` line of the app's settings file, so the lead changes it there and writes the stage again. With one settings file, you set the store step's `evidenceRoot` variable to that folder, and to the restored store's path after a restore. Where the lead's computer cannot open that folder, you bring the lead its contents before a collect. Evidence Store on [ATC](../Configuration/ATC.md) explains how the folder and the settings file go together.
 

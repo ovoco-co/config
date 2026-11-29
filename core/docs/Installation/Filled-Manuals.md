@@ -37,6 +37,7 @@ These values are the same on each install, and this section alone states them. [
 ```toml
 [manual]
 python-version = "<python-version>"
+atc-release = "<atc-release>"
 atc-build = "<atc-build>"
 additions-package = "<additions-package>"
 agent-pool = "<agent-pool>"

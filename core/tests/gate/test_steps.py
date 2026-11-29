@@ -189,6 +189,10 @@ def test_a_pytest_step_fails_naming_a_temp_folder_it_could_not_remove(
     assert result.reason.startswith("left its temp folder ")
     assert "kit-gate-" in result.reason
     assert result.reason in result.log.read_text(encoding="utf-8")
+    left = Path(result.reason.removeprefix("left its temp folder "))
+    monkeypatch.undo()
+    shutil.rmtree(left)
+    assert not left.exists()
 
 
 def test_a_writers_step_checks_its_own_package_against_its_own_list(tmp_path: Path) -> None:

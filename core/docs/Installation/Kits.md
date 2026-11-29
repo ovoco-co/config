@@ -2,7 +2,7 @@
 
 Install cm-kit with the CMDB module, ATC with your additions, and the platform module where its team uses it. The configuration management lead or the pipeline engineer does this once on each computer that runs the kits, after [Computer](Computer.md). After this page, each kit runs from its own environment, and a terminal finds each kit's command by name.
 
-On Alpha you build each wheel folder from the clones, with the wheel of your ATC build that the additions' development team gives you, then install from the folders. A wheel folder is a folder of wheel files, the files Python installs a package from, so pip reads each package from the folder. On Bravo the wheel folders arrive in the first transfer, and you install from them as they are. Check a wheel folder before you install from it. See [Package Source](Package-Source.md).
+On Alpha you build each wheel folder from the clones, ATC's wheel among them from your clone of ATC and the program's patches, then install from the folders. A wheel folder is a folder of wheel files, the files Python installs a package from, so pip reads each package from the folder. On Bravo the wheel folders arrive in the first transfer, and you install from them as they are. Check a wheel folder before you install from it. See [Package Source](Package-Source.md).
 
 ## Values
 
@@ -12,7 +12,7 @@ On Alpha you build each wheel folder from the clones, with the wheel of your ATC
 | `<python-version>` | The Python version of the computers that run ATC, such as `3.14`. `py --list` shows the versions on a computer |
 | `<atc-release>` | The version of ATC as its maker releases it, such as `6.14.0` |
 | `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` |
-| `<atc-build-wheel>` | The path of the wheel of your ATC build, which the additions' development team gives you |
+| `<patches-address>` | The address of the repository of the program's patches to ATC, `atc-patches`, beside your additions' repository under the same owner |
 | `<additions-package>` | The name of the package of your additions, as the name of its wheel in ATC's wheel folder gives it, up to its first `-` |
 | `<arrival-folder>` | On Bravo, the folder the receiver copied the first transfer's files into |
 
@@ -61,32 +61,82 @@ ATC goes onto a computer in three parts.
 | Part | What it is |
 | --- | --- |
 | ATC's release, `<atc-release>` | ATC as its maker releases it |
-| Your build of ATC, `<atc-build>` | That release with your fixes in it. The additions' development team builds its wheel and gives it to you |
+| Your build of ATC, `<atc-build>` | That release with your fixes in it, built from `<atc-source>` at the release tag and the patches in `atc-patches` |
 | Your additions | The command `atc-lab`, your report plugins, the store script, and the pipeline definitions, built from `<additions-clone>` |
 
 Your build's wheel lists the packages ATC needs. The additions go into the same environment, since they run the ATC they find there. The rest of this section makes ATC's wheel folder, the folder pip reads each package from when a computer installs ATC.
 
 ### ATC Build Wheel
 
-Copy the wheel of your ATC build into ATC's wheel folder, and check its hash. Your fixes change ATC's own code, so they stay with the additions' development team, and the additions' clone has the additions' code alone. The team builds the wheel and gives you its file with its SHA-256 hash. `<atc-build-wheel>` is the path of the file the team gave, `atc-<atc-build>-py3-none-any.whl`. In Git Bash, write it with forward slashes.
+Build the wheel of your ATC build from your clone of ATC and the program's patches. Your fixes change ATC's own code, so they are patch files, kept in a repository of their own, `atc-patches`, apart from the additions. `<atc-source>` is your clone of ATC from ATC's GitLab, and `<patches-address>` is the address of the patches' repository.
+
+#### Build Environment
+
+Make the Python environment the build runs in, in the additions' clone. The build writes ATC's schema files with a Python that has the packages ATC needs. These commands read the names of those packages from ATC's `pyproject.toml` and install them in `.venv`. Do this once for the clone, and again after `.venv` was deleted or ATC's release changed.
 
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force <atc-wheel-folder>
-Copy-Item <atc-build-wheel> <atc-wheel-folder>
-(Get-FileHash <atc-wheel-folder>\atc-<atc-build>-py3-none-any.whl -Algorithm SHA256).Hash.ToLower()
+cd <additions-clone>
+py -<python-version> -m venv .venv
+.venv\Scripts\python -c "import tomllib, pathlib; source = pathlib.Path(r'<atc-source>'); pathlib.Path('.venv/atc-requirements.txt').write_text(chr(10).join(tomllib.loads((source / 'pyproject.toml').read_text())['project']['dependencies']))"
+.venv\Scripts\python -m pip install -r .venv\atc-requirements.txt
 ```
 
 Git Bash:
 
 ```bash
-mkdir -p <atc-wheel-folder>
-cp <atc-build-wheel> <atc-wheel-folder>/
-sha256sum <atc-wheel-folder>/atc-<atc-build>-py3-none-any.whl
+cd <additions-clone>
+py -<python-version> -m venv .venv
+.venv/Scripts/python -c "import tomllib, pathlib; source = pathlib.Path(r'<atc-source>'); pathlib.Path('.venv/atc-requirements.txt').write_text(chr(10).join(tomllib.loads((source / 'pyproject.toml').read_text())['project']['dependencies']))"
+.venv/Scripts/python -m pip install -r .venv/atc-requirements.txt
 ```
 
-The last command shows the hash, and `sha256sum` adds an asterisk and the file's name after it. The hash matches the one the team gave. A hash that differs means the file changed on its way. Delete the copy, and ask the team for the file again.
+The install ends with `Successfully installed`, naming `pydantic` and `lxml` among the packages.
+
+#### Patches
+
+Clone the patches' repository into the additions' clone, as its `patches` folder. The additions' clone leaves that folder out of its own files, so the build sees a clean clone.
+
+PowerShell:
+
+```powershell
+git clone <patches-address> <additions-clone>\patches
+```
+
+Git Bash:
+
+```bash
+git clone <patches-address> <additions-clone>/patches
+```
+
+Git shows `Cloning into` and the folder. Where the folder is there already, pull it instead, with `git -C <additions-clone>\patches pull --ff-only`, or `git -C <additions-clone>/patches pull --ff-only` in Git Bash.
+
+#### Build
+
+Check your clone of ATC out at the release tag, then build. The build takes the clone's files at that tag into a folder of its own, applies each patch in the order the patches' `series` file gives, and writes the wheel into ATC's wheel folder. Your clone of ATC stays as it was.
+
+PowerShell:
+
+```powershell
+git -C <atc-source> fetch --tags
+git -C <atc-source> checkout v<atc-release>
+cd <additions-clone>
+New-Item -ItemType Directory -Force <atc-wheel-folder>
+.venv\Scripts\python -m lab.assemble.build_atc --source <atc-source> --output <atc-wheel-folder>
+```
+
+Git Bash:
+
+```bash
+git -C <atc-source> fetch --tags
+git -C <atc-source> checkout v<atc-release>
+cd <additions-clone>
+mkdir -p <atc-wheel-folder>
+.venv/Scripts/python -m lab.assemble.build_atc --source <atc-source> --output <atc-wheel-folder>
+```
+
+The build shows `commit` and the additions' commit with `tip of main`, then `applied` and each patch's name. It ends with `built atc-<atc-build>-py3-none-any.whl with BUILD_COMMIT` and the commit.
 
 ### Additions Wheel
 
@@ -428,7 +478,7 @@ The next prompt appears when each command ends. Where the build agent runs by ha
 
 ## Release Alone
 
-A team that runs ATC's release as its maker ships it makes ATC's wheel folder with the release's wheel alone, which the additions' development team gives in place of a build's. Copy and check the release's wheel, `atc-<atc-release>-py3-none-any.whl`, under ATC Build Wheel, and install it in place of your build's under ATC. `atc-lab version` then reads `ATC Version:` and `<atc-release>`. The release keeps ATC's defects that a build fixes, which the README of your additions lists.
+A team that runs ATC's release as its maker ships it makes ATC's wheel folder with the release's wheel alone. With an empty patches folder, the build under ATC Build Wheel shows `patches/ is empty` and builds zero wheels, and the release's wheel, `atc-<atc-release>-py3-none-any.whl`, as ATC's makers publish it, goes into ATC's wheel folder in place of your build's. Install it in place of your build's under ATC. `atc-lab version` then reads `ATC Version:` and `<atc-release>`. The release keeps ATC's defects that a build fixes, which the README of your additions lists.
 
 ## Examples
 
@@ -461,7 +511,16 @@ pre_commit-4.7.0-py2.py3-none-any.whl
 
 So `<atc-build>` was `6.13.0+local.2` and `<additions-package>` was `atc_additions`. ATC's environment, `C:\cm\env\atc-env`, was deleted and made again. The first install ended with `Successfully installed` and named `atc-6.13.0+local.2`, and the second named `atc_additions-0.2.10` and `pre-commit-4.7.0`. With the three `Scripts` folders on the path, Check showed `cm 0.4.0`, `cmdb 0.3.0`, and a line that ends `ATC Version: 6.13.0+local.2`, in PowerShell and in Git Bash.
 
-ATC Build Wheel ran for build `6.14.0+local.1`, with the wheel the additions' development team gave in `C:\cm\kits\atc-delivery-0.2.15`. In PowerShell and in Git Bash, the copy ended at the next prompt, and the hash read `9c266190478fd83b89f73f199d6654f7ce216ba6b696d005b4bb02bd6f9f624f`, the one the team gave. Git Bash added ` *` and the file's path after it. A `cp` of a missing file's path showed `cp: cannot stat`, the path, and `No such file or directory`.
+ATC Build Wheel ran on Nov 28, 2026, in the additions' clone `C:\cm\kits\atcv1` at additions 0.2.16. ATC's GitLab is out of this computer's reach, so a Git repository made from the 6.14.0 release zip and tagged `v6.14.0` stood in for the clone of ATC. Build Environment's install found each package in place. Patches cloned `atc-patches` into `patches`, and `git status` then listed zero files, since the additions' own files leave that folder out. The build ran in PowerShell, then in Git Bash, each into a folder of its own:
+
+```text
+commit 3c2e7974d052d5b496b32d151fb7c22b2dc3d1d6, tip of main
+applied 0001-Parse-the-documented-tag-filter-and-stop-a-report-wh.patch
+applied 0002-Write-the-quality-gate-results.patch
+built atc-6.14.0+local.1-py3-none-any.whl with BUILD_COMMIT 3c2e7974d052d5b496b32d151fb7c22b2dc3d1d6
+```
+
+Each of the wheel's files matched, byte for byte, those of the `atc-6.14.0+local.1` wheel in `C:\cm\kits\atc-wheels`, built on Nov 27 from the release archive. `BUILD_COMMIT` and its line in `RECORD` differed, since each names the commit its build came from.
 
 `py -m venv` ran on the system's cm-kit and CMDB-kit environments as they were, in PowerShell and in Git Bash. It exited 0 and left each environment's packages in it. The install that followed showed `Looking in links:`, a `Requirement already satisfied` line for each package, and the kit's version. A window of the system had cm-kit running at the time, so `py -m venv` on cm-kit's environment also showed a line about the environment's `python.exe`, and left the file as it was.
 
@@ -528,7 +587,10 @@ atc-lab version
 | `Invalid requirement: './lab'` | The terminal is in another folder than the additions' clone | Go to `<additions-clone>` and build again |
 | `either --no-deps must be set, or --only-binary=:all: must be set` | A download command lacks `--only-binary=:all:` | Run the download again as the step gives it |
 | `[WinError 5] Access is denied`, naming `cm_kit.egg-info` | The last build left the folder, and Windows refuses a write over a file in it | Run the step from its first line, which deletes the folder. Close the terminal or editor that has the clone open when the delete says a file is in use |
-| `Cannot find path`, naming the wheel, from `Copy-Item` in ATC Build Wheel, or `No such file or directory` from `cp` | `<atc-build-wheel>` is not the path of the file the additions' development team gave | List the folder you saved the file in, and type its path as it shows |
+| `the clone at`, the folder, `is at`, a tag or commit, and `check out v<atc-release>` | Your clone of ATC is checked out at another tag or commit | Fetch the tags and check out `v<atc-release>` in `<atc-source>`, then build again |
+| `is not a git clone of ATC`, after the folder | `--source` names a folder that is not a clone of ATC | Give the folder of your clone of ATC |
+| `changes no commit holds:`, then a file or folder | The additions' clone has a change of its own, or a file its own files leave out | Commit or put away the change, and build again |
+| `does not apply to`, after a patch's name, then a file | The patches do not fit your clone at that tag | Pull the patches, and check that `<atc-source>` is at `v<atc-release>` |
 | `No matching distribution found for`, then a package's name | The folder lacks that package for the computer's system or Python version, or the name typed is not the folder's | List the folder again, or download the package under Packages |
 | `is not a supported wheel on this platform` | The folder was made for another system or Python version | Use a computer and a Python version the folder was made for, or make a folder for them |
 | `Could not find a version that satisfies the requirement cm-kit` | cm-kit's wheel is missing from `<wheel-folder>` | Copy the wheel there, or correct the folder in the command |

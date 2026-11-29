@@ -212,7 +212,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<other-trial-folder>` | The folder of a trial to put in CMDB-kit's workspace in place of the one there, with its `data`, `files`, and `text` folders | The configuration management lead |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
-| `<atc-build-wheel>` | The path of the wheel of your ATC build | The additions' development team |
+| `<atc-source>` | The folder of your clone of ATC from ATC's GitLab | You |
+| `<patches-address>` | The address of the repository of the program's patches to ATC, `atc-patches` | The configuration management lead |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
 | `<repository-clone>` | The folder of your clone of a product repository, a repository whose builds run the kit | You |
 | `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page shows | The command's output, or a message of the kit |

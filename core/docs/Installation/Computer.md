@@ -38,6 +38,7 @@ The manuals take these folders as the default. A folder placeholder that the set
 | --- | --- | --- |
 | `C:\cm\kits\cm-kit` | cm-kit's clone, with its manual in `docs` and the CMDB module in `cmdb` | `<kit-repository>` |
 | `C:\cm\kits\atcv1` | The clone of the additions to ATC | `<additions-clone>` |
+| `C:\cm\kits\atc` | Your clone of ATC from ATC's GitLab, which the build of your ATC reads | `<atc-source>` |
 | `C:\cm\kits\cm-wheels` | cm-kit's wheel, the CMDB module's, and the wheels they need | `<wheel-folder>` |
 | `C:\cm\kits\atc-wheels` | ATC's wheels and the additions' wheel | `<atc-wheel-folder>` |
 | `C:\cm\env\kit-env` | The Python environment cm-kit and the CMDB module run in | `<kit-env>` |
