@@ -1,4 +1,4 @@
-"""Load the CDRL list CMDB-kit's exchange writes, for the submissions load to check against."""
+"""Load the CDRL list the CMDB module's exchange writes, for the submissions check."""
 
 from pathlib import Path
 

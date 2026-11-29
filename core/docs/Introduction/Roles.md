@@ -1,8 +1,12 @@
 # Roles
 
-Each role that works with the system has a section below. Your Work says what the role does. Handed To You and Handed On name what passes between the role and others. Read By The Kit says what the kits take from the role's work. Where a section says the kit, it means cm-kit. [Glossary](../Reference/Glossary.md) lists each role in its Roles table, and [Manual](../Manual.md) names each role's first page under First Page For Each Reader. [Exchanges](../Reference/Exchanges.md) describes each handoff between roles in one place.
+Each role that works with the system has a section below. Starting Point says what the role already knows and can do, and what it wants from the system, so each page can say what its reader brings. Your Work says what the role does. Handed To You and Handed On name what passes between the role and others. Read By The Kit says what the kits take from the role's work. Where a section says the kit, it means cm-kit. [Glossary](../Reference/Glossary.md) lists each role in its Roles table, and [Manual](../Manual.md) names each role's first page under First Page For Each Reader. [Exchanges](../Reference/Exchanges.md) describes each handoff between roles in one place.
 
 ## Project Administrator
+
+### Starting Point
+
+You run projects on the server: groups, permissions, policies, and iterations. The kit's settings file is new to you. You want the project set up the way the kit reads it, once, without coming back to fix it.
 
 ### Your Work
 
@@ -24,6 +28,10 @@ You give the lead each name as the server shows it. The lead then checks the pol
 The kit reads the moves into the approved state and the values of the fields you added. It reads the group each vote counted for, and the branch policies.
 
 ## Pipeline Engineer
+
+### Starting Point
+
+You write and run the server's YAML pipelines and keep a build agent. Building ATC and the kit's wheels is new to you. You want each build to run ATC and the gate and keep their evidence where the lead names.
 
 ### Your Work
 
@@ -49,6 +57,10 @@ For ATC's evidence, the store step writes to the folder the lead names. Where th
 The kit reads the pipeline's name from the build validation policy. It reads the token the pipeline's `env` line passes from its `cm-token` variable to the variable the settings file's `token_variable` line names, which is `CM_TOKEN` unless the line names another. With the split layout, it reads `settings.toml` and `workspace.toml` from the settings repository, at the tag the pipeline file's `ref:` line names, and `cm-repository.toml` from the top of the integration branch. With one settings file, it reads `settings.toml` at the top of the repository. It also reads the evidence store.
 
 ## Requirements Developer
+
+### Starting Point
+
+You turn the customer's change requests into requirements, and you work in Git and on the server's work items. The kit's export and ATC's requirement files are new to you. You want each change request to be a Feature with a branch and a complete requirement file.
 
 ### Your Work
 
@@ -80,6 +92,10 @@ The kit reads the `intake` sections of the settings file and the export's docume
 
 ## Product Owner
 
+### Starting Point
+
+You decide which changes the team works, on the server's board. You need no Git and no command line. You want each approval you give to count, and to see which changes wait on you.
+
 ### Your Work
 
 You approve a change by moving its work item into the approved state on the server. Your approval says the team refined the change and it is ready to work. The customer's board approved each change request before it reached the team, and your approval comes after that one.
@@ -106,7 +122,7 @@ A Feature for a database change takes the requirement file of the change it serv
 ### Handed To You
 
 - A Feature to approve, by its id, from the person who made it. The requirements developer sends the ids of Features made from change requests. A developer sends the id of a Feature for a database change. The pipeline engineer sends the id of the Feature for the pipeline setup. See [Pipelines](../Configuration/Pipelines.md) and [ATC](../Configuration/ATC.md).
-- A stopped build's `unapproved` or `bypassed` row, from the build engineer. See Stopped Builds on [Change Control](../User-Guide/cm-kit/Change-Control.md).
+- A stopped build's `unapproved` or `bypassed` row, from the build engineer. See Stopped Builds on [Change Control](../Troubleshooting/Change-Control.md).
 
 A Feature made from a change request is titled with the request's number and title. The fields the export maps are filled in, and its description is the text of the document's `## Description` section. The requirement file has the request's rows, and the requirements developer names it to you with its branch. You approve a setup Feature on its description, which says what its pull request brings, and on the pull request's files.
 
@@ -117,6 +133,10 @@ Where you will not approve a change whose work is merged, the commit goes to the
 The pull request that brings the requirement files to the integration branch completes after you approve the Feature it links. The person who completes it keeps that order. The server's branch policies read the pull request's link and its build, not the Feature's state. The configuration management lead can send you the approved changes report, which lists the changes in the approved state. Requirement Files on ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says where the file is, and Product Owner on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
 
 ## Responsible Engineer
+
+### Starting Point
+
+You know the product's safety and security concerns. You need no Git and no command line. You want each requirement that bears on safety or security marked as one before it is worked.
 
 ### Your Work
 
@@ -136,9 +156,13 @@ ATC reads your answers on the requirement file's safety and security lines. It r
 
 ## Developer
 
+### Starting Point
+
+You write the product's code and tests in Git and open pull requests on the server. ATC and the trace comments it reads may be new to you. You want your commit accepted and your build passing on the first push.
+
 ### Your Work
 
-Your work is on the server and in the repository, and the kit reads it there. Developer Work on [Development](../User-Guide/cm-kit/Development.md) follows your work from the change that asks for it to the build of the integration branch. Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) and ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) have the steps.
+Your work is on the server and in the repository, and the kit reads it there. Developer Work on [Development](../User-Guide/cm-kit/Development.md) follows your work from the change that asks for it to the build of the integration branch. Pull Request on [Development](../User-Guide/cm-kit/Development.md) and ATC Files on [Development](../User-Guide/cm-kit/Development.md) have the steps.
 
 ### Handed To You
 
@@ -157,6 +181,10 @@ The kit reads your work from the server and the repository. It reads the pull re
 
 ## Reviewer
 
+### Starting Point
+
+You read code and vote on pull requests on the server. You need no command line for the votes. You want your vote to count and the matrix or transfer you read to be the right one.
+
 ### Your Work
 
 You read a pull request and vote on it. Review on [Development](../User-Guide/cm-kit/Development.md) has the steps. The kit counts two votes as approvals, Approve and Approve with suggestions, and reads who voted and when. The server does not count a vote from the account that opened the pull request, so you vote from another account than the author's.
@@ -170,6 +198,10 @@ For a transfer, you read the files before they cross between networks, and the r
 A pull request completed before a person other than its author approved it reads `self-approved` or `no approval` in the peer review report and the unit test audit, and the team lead answers for it. Where the configuration management lead asks you to read merged work after such a finding, your reading goes in the lead's note, which is the one record of it.
 
 ## Team Lead
+
+### Starting Point
+
+You lead developers and review their pull requests on the server. You want each pull request into the integration branch to meet the definition of done before you approve it.
 
 ### Your Work
 
@@ -213,6 +245,10 @@ A pull request completed with the branch policies bypassed and its change unappr
 
 ## Project Lead
 
+### Starting Point
+
+You lead the project and approve pull requests on the server with the team lead. You want the unit test audit to pass on the votes you give.
+
 ### Your Work
 
 You approve each pull request into the integration branch with the team lead, and the two approvals are the unit test audit. Before you vote, read the definition of done in the description, and its unit test evidence item. Review on [Development](../User-Guide/cm-kit/Development.md) has the steps.
@@ -232,16 +268,20 @@ Where you approved and the vote did not count, one of these happened. You opened
 
 ## Build Engineer
 
+### Starting Point
+
+You know Git tags and the server's pipelines. You want each release tagged at the right commit and each stopped build moving again.
+
 ### Your Work
 
-You tag each release's commit, and you act when the gate stops a build. Release Tag on [Releases](../User-Guide/cm-kit/Releases.md) and Stopped Builds on [Change Control](../User-Guide/cm-kit/Change-Control.md) have the steps.
+You tag each release's commit, and you act when the gate stops a build. Release Tag on [Releases](../User-Guide/cm-kit/Releases.md) and Stopped Builds on [Change Control](../Troubleshooting/Change-Control.md) have the steps.
 
 ### Handed To You
 
 - The commit a release is built from, which the configuration management lead names when the release is due. For a release the lead names by its version alone, tag the head of the integration branch in the form the repository's tags follow, and tell the lead the commit and the form. See Release Tag on [Releases](../User-Guide/cm-kit/Releases.md).
 - A build that fails at the gate's step.
 - The name of each pipeline that runs the gate, from the pipeline engineer.
-- A request for a build of the integration branch at a commit, from the lead, such as the one a tag marks, so the store gets a run of that commit. See Build Of One Commit on [Change Control](../User-Guide/cm-kit/Change-Control.md).
+- A request for a build of the integration branch at a commit, from the lead, such as the one a tag marks, so the store gets a run of that commit. See Build Of One Commit on [Change Control](../Troubleshooting/Change-Control.md).
 
 ### Handed On
 
@@ -253,9 +293,13 @@ The kit reads the tag's name, which it matches against the forms the settings fi
 
 ## Configuration Management Lead
 
+### Starting Point
+
+You know configuration management practice, Git, PowerShell, and the server. You run the kits on your computer. You want every change tied to an approval, every release recorded and audited, and the status reports true.
+
 ### Your Work
 
-You run cm-kit, and you keep the CM database with CMDB-kit. [Installation](../Installation.md) sets the system up, and [User Guide](../User-Guide.md) groups your daily pages by occasion, from loading the work to a release. [Exchanges](../Reference/Exchanges.md) lists each handoff. This table gives the ones that come to you and the ones you make.
+You run cm-kit, and you keep the CM database with the CMDB module. [Installation](../Installation.md) sets the system up, and [User Guide](../User-Guide.md) groups your daily pages by occasion, from loading the work to a release. [Exchanges](../Reference/Exchanges.md) lists each handoff. This table gives the ones that come to you and the ones you make.
 
 | From or to | What |
 | --- | --- |
@@ -268,7 +312,7 @@ You run cm-kit, and you keep the CM database with CMDB-kit. [Installation](../In
 | From the security manager | The blocking categories, and each exception with its reference |
 | From the chief engineer | The decisions you record, each written in the form the Decision Form table under Chief Engineer gives |
 | From the analyst | The result of each check and each report the analyst ran, and a flagged row of the branch check or the unit test audit |
-| From the service owners | The facts of each shared service for the register, in the columns [Service Files](../Reference/Service-Files.md) lists, through CMDB-kit's exchange where the team runs it |
+| From the service owners | The facts of each shared service for the register, in the columns [Service Files](../Reference/Service-Files.md) lists, through the CMDB module's exchange where the team runs it |
 | From the server | The service requests and service changes, which the work item load reads from the work item types the settings file's `service` section names |
 | To the project administrator | A policy that reads `absent` or `different`, a person the server refuses, and the work item types and the field you chose for the service requests and changes |
 | To the service owners | The support report before the monthly status report, and the requests that name their services |
@@ -299,6 +343,10 @@ The kit reads your settings file, the names you type after `--by`, `--owner`, `-
 
 ## Analyst
 
+### Starting Point
+
+You know the configuration management lead's questions and can run commands in PowerShell or Git Bash. You work from the lead's workspace folders. You want each check run and each report shown on time.
+
 ### Your Work
 
 You run the loads and the checks with the configuration management lead, from the lead's workspace folder for each project, and you show the status reports. [User Guide](../User-Guide.md) names you beside the lead on those pages, and [Questions](../Reference/Questions.md) lists the lead's questions, which are yours too.
@@ -310,12 +358,16 @@ You give the lead the result of each check and each report you run, with the fil
 | Finding | Where it shows | Who acts or decides |
 | --- | --- | --- |
 | A commit that reads `unauthorized` | The branch check. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md) | The chief engineer |
-| A commit that reads `unlinked` | The branch check | The developer, who links the pull request to work under a Feature or a parentless Bug. See Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md). Where the project keeps its changes as work items of another type, the configuration management lead, who names the type in the `change_types` line |
+| A commit that reads `unlinked` | The branch check | The developer, who links the pull request to work under a Feature or a parentless Bug. See Pull Request on [Development](../User-Guide/cm-kit/Development.md). Where the project keeps its changes as work items of another type, the configuration management lead, who names the type in the `change_types` line |
 | A commit that reads `unapproved` | The branch check | The product owner, who approves the change. Where the owner will not approve it, the chief engineer |
 | A commit that reads `bypassed` | The branch check | The product owner, who approves the change, or the chief engineer. The team lead says why the pull request was completed with the policies bypassed |
 | A pull request the unit test audit flags | Unit Test Audit on [Change Control](../User-Guide/cm-kit/Change-Control.md) | The team lead, or the project lead for its own approval |
 
 ## Chief Engineer
+
+### Starting Point
+
+You decide for the program: findings, control days, pushed commits, and the Software Version Description. You need no command line. You want each decision you make recorded once, in the form the kit reads.
 
 ### Release Findings
 
@@ -343,7 +395,7 @@ A commit whose change the product owner will not approve comes to you the same w
 
 ### Software Version Description
 
-You review the Software Version Description before it goes. The lead gives you its evidence, which is the list of what the release contains and the audit with its open findings. See [Deliverable Evidence](../Reference/Deliverable-Evidence.md). Order Of Work on Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) says which kinds of release take the review. Chief Engineer on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
+You review the Software Version Description before it goes. The lead gives you its evidence, which is the list of what the release contains and the audit with its open findings. See [Deliverable Evidence](../Reference/Deliverable-Evidence.md). Order Of Work on Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) says which kinds of release take the review. Chief Engineer on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
 
 ### Decision Form
 
@@ -365,6 +417,10 @@ The lead records each decision with the kit. Give the lead each decision in writ
 | Review of the Software Version Description | That the description may go with the release, or what stops it | In the lead's note, which is the review's one record |
 
 ## DBA Group
+
+### Starting Point
+
+You write and review SQL scripts for the program's databases and run them on the database servers. The kit's database folders and readings are new to you. You want each script merged, proved, and at the release's tag in the delivered database.
 
 ### Your Work
 
@@ -405,6 +461,10 @@ The kit reads three things from your work. It reads the scripts under the folder
 
 ## Systems Engineering Lead
 
+### Starting Point
+
+You keep the architecture model in your modeling tool. You need no command line. You want the excerpt for a change to show the components the change touched.
+
 ### Your Work
 
 You extract the part of the architecture model that a change touched, as an excerpt, in your modeling tool. Extract the components and interfaces the names file lists from the architecture model, in the form your modeling tool writes, and keep the excerpt with the model.
@@ -419,13 +479,17 @@ A `component` row names a component the change's files belong to, spelled as the
 
 ### Read By The Kit
 
-The kit keeps the component list and the names file. The excerpt stays with the model, outside the kit. Decisions on [Governance](../User-Guide/cm-kit/Governance.md) lists the component list check among the readings that say a release is ready, and `cm excerpt check` reads whether each change has its list.
+The kit keeps the component list and the names file. The excerpt stays with the model, outside the kit. Decisions on [Concepts](../User-Guide/cm-kit/Concepts.md) lists the component list check among the readings that say a release is ready, and `cm excerpt check` reads whether each change has its list.
 
 ## Product Security Engineer
 
+### Starting Point
+
+You scan releases and build the monthly and quarterly updates. You want your results loaded in the form the kit reads, so a release's scan row is right.
+
 ### Your Work
 
-You scan a release and report its findings, and you build the monthly and quarterly updates. The configuration management lead loads your results into the kit. An update you build is tagged and recorded like a release. See Order Of Work under Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md).
+You scan a release and report its findings, and you build the monthly and quarterly updates. The configuration management lead loads your results into the kit. An update you build is tagged and recorded like a release. See Order Of Work under Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 ### Handed To You
 
@@ -439,9 +503,13 @@ Where a scan tool writes a SARIF file, you can give the lead that file in place 
 
 ### Read By The Kit
 
-The kit reads the sheet or the file through the lead's load, and keeps a release scan record for a tool and a category. See Scans And Promotion on [Releases](../User-Guide/cm-kit/Releases.md). It records the tool and the category, and leaves out who ran the scan. `cm release status` reads `clear`, `blocked`, or `exception` from those records, and the lead can tell you which.
+The kit reads the sheet or the file through the lead's load, and keeps a release scan record for a tool and a category. See Scans on [Releases](../User-Guide/cm-kit/Releases.md). It records the tool and the category, and leaves out who ran the scan. `cm release status` reads `clear`, `blocked`, or `exception` from those records, and the lead can tell you which.
 
 ## Security Manager
+
+### Starting Point
+
+You set the program's security policy. You need no command line. You want each release with a blocking finding stopped until you grant an exception.
 
 ### Your Work
 
@@ -456,13 +524,17 @@ You name the categories of finding that stop a release, and you grant an excepti
 
 You give the lead the categories, and the lead writes them on the settings file's `blocking_categories` line. See Release Section on [Settings File](../Reference/Settings-File.md).
 
-For an exception, you give the lead, in writing, your name as the server shows it and a reference that says where the exception is written down, such as a memo's number. The lead records it with `cm release exception`. See Scans And Promotion on [Releases](../User-Guide/cm-kit/Releases.md). The lead can record it only while the release's scans read `blocked`. An exception stays with the release when another scans sheet is loaded. The lead brings you each blocking finding that sheet adds. Give another reference for an exception that still stands, and the lead records it in place of the first.
+For an exception, you give the lead, in writing, your name as the server shows it and a reference that says where the exception is written down, such as a memo's number. The lead records it with `cm release exception`. See Scans on [Releases](../User-Guide/cm-kit/Releases.md). The lead can record it only while the release's scans read `blocked`. An exception stays with the release when another scans sheet is loaded. The lead brings you each blocking finding that sheet adds. Give another reference for an exception that still stands, and the lead records it in place of the first.
 
 ### Read By The Kit
 
 The kit reads the `blocking_categories` line, and the name and the reference the lead types after `--by` and `--reference`. It keeps the exception as a release decision record, and `cm release status` then reads `exception` with your name and the reference.
 
 ## Field Service Lead
+
+### Starting Point
+
+You schedule installs at the sites. You need no command line. You want each site running the release it should, and each difference found before the site does.
 
 ### Your Work
 
@@ -488,6 +560,10 @@ The kit reads the sheet of what each site system should run and the install tabl
 
 ## Field Service Representative
 
+### Starting Point
+
+You install releases at sites. You need no command line. You want each install reported once, in the table the lead loads.
+
 ### Your Work
 
 You install releases and updates at a site, and report each install. The configuration management lead loads your install table into the kit.
@@ -506,13 +582,17 @@ The kit reads the table through the lead's load, and keeps an install record for
 
 ## Records Team
 
+### Starting Point
+
+You know the records your team keeps, such as people or software. You need no command line, only the workbook. You want your records in the CM database right, and confirmed on each cycle.
+
 ### Your Work
 
 A records team is a team that keeps record types in the CM database, such as the people records or the software records. You fill in the workbook of the record types your team keeps, and return it. On the cycle the configuration management lead keeps, you confirm that your records are still right.
 
 ### Handed To You
 
-- The workbook of your team's record types, from the configuration management lead, written by CMDB-kit from the records the database has.
+- The workbook of your team's record types, from the configuration management lead, written by the CMDB module from the records the database has.
 - The records due for your confirmation, on the lead's cycle.
 
 ### Handed On
@@ -521,13 +601,17 @@ You return the filled workbook to the lead, with each record your team added or 
 
 ### Read By The Kit
 
-CMDB-kit reads the returned workbook through the lead's run, into the data files or into a working set. It checks each record against the model before the lead loads it into the CM tables.
+The CMDB module reads the returned workbook through the lead's run, into the data files or into a working set. It checks each record against the model before the lead loads it into the CM tables.
 
 ## Platform Maintainer
 
+### Starting Point
+
+You keep the platform team's records and can run `cm` commands. You want the platform's baselines in the CM database to match what the platform ships.
+
 ### Your Work
 
-You keep the platform team's records. They are the CMDB-kit records of the platform's Systems, versions, documents, and baselines, in the CM database, as every team's records are. You keep them through the platform team's workbook. You read the platform baselines with `cm platform list` and `cm platform show`. See Platform Baselines in the platform module's pages.
+You keep the platform team's records. They are the CMDB records of the platform's Systems, versions, documents, and baselines, in the CM database, as every team's records are. You keep them through the platform team's workbook. You read the platform baselines with `cm platform list` and `cm platform show`. See Platform Baselines in the platform module's pages.
 
 ### Handed To You
 

@@ -4,11 +4,11 @@ from typing import Any
 
 from cm_platform import baselines, sections
 
-__version__ = "0.19.1"
+__version__ = "0.20.0"
 
 NAME = "platform"
 HELP = "the platform team's baselines, fielded and lab"
-CM_KIT = "==0.19.1"
+CM_KIT = "==0.20.0"
 APP_SECTIONS = {"platform": (sections.APP_LINES, sections.check_app)}
 SECTIONS: dict[str, object] = {}
 

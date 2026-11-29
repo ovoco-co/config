@@ -1,6 +1,6 @@
 # Workspaces
 
-Make each kit's workspace folder and write its settings file, then open a terminal for the work in both. A workspace folder is the folder a kit reads its settings file from and writes its records in. cm-kit's workspace has its settings file and its store, `record.db`. CMDB-kit's workspace has its settings file, its copy of the model, and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, each kit finds its workspace folder and settings file, and the next step of the setup. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
+Make each kit's workspace folder and write its settings file, then open a terminal for the work in both. A workspace folder is the folder a kit reads its settings file from and writes its records in. cm-kit's workspace has its settings file and its store, `record.db`. The CMDB module's workspace has its settings file, its copy of the model, and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, each kit finds its workspace folder and settings file. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
 
 ## Values
 
@@ -9,7 +9,7 @@ Make each kit's workspace folder and write its settings file, then open a termin
 | `<network>` | A short name for the domain, `alpha` or `bravo`. The kits write it in their evidence files and reports, and cm-kit starts each transfer's reference with it, so each domain's folders take their own |
 | `<sql-server>` | The SQL Server that has the CM database. On Alpha it is the shared SQL Server service, and on Bravo the lab's SQL Server |
 | `<cm-database>` | The CM database on that server |
-| `<sql-user>` | On Bravo, the SQL login CMDB-kit signs in with, where Bravo's SQL Server takes a SQL login |
+| `<sql-user>` | On Bravo, the SQL login the CMDB module signs in with, where Bravo's SQL Server takes a SQL login |
 | `<default-repository>` | The repository a cm-kit command reads when you leave out `--repository`, such as the one most of the work is in |
 | `<repository>` | Each other repository of the team, one `--clone` for each |
 
@@ -37,7 +37,7 @@ Add `--clone <projects-folder>\<repository>` to the line for each other reposito
 cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
 ```
 
-Where the kit made the workspace folder, it shows `Made` and the folder. The folder is there already where First Filled Manual on [Kits](Kits.md) wrote your copy into it. The kit then shows `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md).
+Where the kit made the workspace folder, it shows `Made` and the folder. The folder is there already where First Filled Manual on [Kits](Kits.md) wrote your copy into it. The kit then shows `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md).
 
 ### Workspace Pin
 
@@ -149,15 +149,15 @@ The kit shows a table with the columns `Record type` and `Rows`, one row for eac
 
 At the end of Installation each row reads `0`. Later the rows count what the loads and the records brought in.
 
-## CMDB-kit Workspace
+## CMDB Workspace
 
-Make CMDB-kit's workspace folder for the network's CM database, check its settings file, and name the folder in a variable so one terminal serves both kits.
+Make the CMDB module's workspace folder for the network's CM database, check its settings file, and name the folder in a variable so one terminal serves cm-kit and the CMDB module.
 
 ### Alpha
 
 Do this on Alpha.
 
-Make CMDB-kit's workspace folder for Alpha's CM database. The defaults are a SQL Server on this computer and the database `CM`, which Alpha has neither of, so give the server and the database. Alpha's kits sign in to the database with the Windows service account they run as, so leave `--user` out. The wheel contains the kit's model, so leave `--model` out.
+Make the CMDB module's workspace folder for Alpha's CM database. The defaults are a SQL Server on this computer and the database `CM`, which Alpha has neither of, so give the server and the database. Alpha's kits sign in to the database with the Windows service account they run as, so leave `--user` out. The wheel contains the kit's model, so leave `--model` out.
 
 PowerShell:
 
@@ -186,7 +186,7 @@ authentication = "windows"
 
 Do this on Bravo.
 
-Make CMDB-kit's workspace folder for Bravo's CM database, on the lab's SQL Server. Give `--user` for a server that takes a SQL login. The start takes the login name alone. Each command that signs in reads it from `CMDB_PASSWORD` in the terminal. See [Tokens](Tokens.md). Leave `--user` out and add the `authentication` line as on Alpha for a server that takes Windows sign-in.
+Make the CMDB module's workspace folder for Bravo's CM database, on the lab's SQL Server. Give `--user` for a server that takes a SQL login. The start takes the login name alone. Each command that signs in reads it from `CMDB_PASSWORD` in the terminal. See [Tokens](Tokens.md). Leave `--user` out and add the `authentication` line as on Alpha for a server that takes Windows sign-in.
 
 PowerShell:
 
@@ -228,7 +228,7 @@ The command shows the database's name with the count of its tables and link tabl
 
 ### One Terminal For Both Workspaces
 
-cm-kit and CMDB-kit each read the workspace of the folder the terminal is in, unless a variable names another. Name CMDB-kit's workspace in its variable, and work from cm-kit's folder, so each kit finds its own workspace from one terminal.
+cm-kit and the CMDB module each read the workspace of the folder the terminal is in, unless a variable names another. Name the CMDB module's workspace in its variable, and work from cm-kit's folder, so each kit finds its own workspace from one terminal.
 
 PowerShell:
 
@@ -248,7 +248,7 @@ The next prompt appears, and the terminal is in cm-kit's workspace.
 
 ### Tables Check
 
-With the password set where CMDB-kit takes one, read whether the CM database's tables are ready. The first command reads the settings file and the model again, which shows the variable names the workspace.
+With the password set where the CMDB module takes one, read whether the CM database's tables are ready. The first command reads the settings file and the model again, which shows the variable names the workspace.
 
 PowerShell:
 
@@ -286,51 +286,7 @@ The command ends at the next prompt.
 
 Bring the settings repository's clone up to date in the app's workspace. See Current Clone.
 
-Set the token for the work at hand. See Token on [Tokens](Tokens.md). On Bravo, where CMDB-kit signs in with a SQL login, set its password. See CMDB-kit Password on Tokens. A token set for your account is in each terminal already.
-
-## Next Step
-
-Each kit reads its workspace folder, lists the steps the folder shows done, and names the next one. Do this at the end of Installation to see that both workspaces are ready, and again whenever you come back to the work after a break.
-
-PowerShell:
-
-```powershell
-cm record resume
-cm cmdb resume
-```
-
-Git Bash:
-
-```bash
-cm record resume
-cm cmdb resume
-```
-
-cm-kit shows a table with a row for each step the folder shows done. Under it, `Next:` names the first step not done. `Page:` gives the page and the section to open, with the page's path in the filled copy of the manual. `Run:` gives the step's command where the kit has one. The command exits 0 when each step is done or left out, and 1 while a step is not done or has findings. Next Step on [Records](../User-Guide/cm-kit/Records.md) says what each column and line means.
-
-CMDB-kit shows a `Done:` line for each step done, in the order of its manual, such as `Done: cm-kit's manual, CM Database, CM Tables:` and what shows it. Then `Next:` names the page, its section after `under`, and what is missing, such as `Next: Records, Load, under Records Load:`. A step whose page is in this manual starts with `cm-kit's manual`, and a step of CMDB-kit's own manual starts with its chapter. A last line gives the command to run. Where the step is work in Excel or with Codex, that line reads `Walk that section of the manual`. The command exits 1 while a step is left, and 0 once each is done.
-
-Open the page each `Next:` line names and do it. The kit can run the next command for you when that command takes the values the settings file has.
-
-PowerShell:
-
-```powershell
-cm record resume --run
-cm cmdb resume --run
-```
-
-Git Bash:
-
-```bash
-cm record resume --run
-cm cmdb resume --run
-```
-
-cm-kit shows `Running:` and the command, then what that command shows. When its next page needs a value from you, or is done on the server's web pages or in a repository, it shows the page and stops there. CMDB-kit does the same for a step that is one `cm cmdb` command with each value filled. For a step done in Excel or with Codex, or with a placeholder, it shows `This step is not one cmdb command` with the page and section to do, and exits 2.
-
-The CM tables build and the records load each have a dry run. To see what they would change first, run them from [CM Tables](../Configuration/CM-Tables.md), not with `--run`.
-
-Run both listings again after each page, until the next page is one you are not ready for.
+Set the token for the work at hand. See Token on [Tokens](Tokens.md). On Bravo, where the CMDB module signs in with a SQL login, set its password. See CMDB Password on Tokens. A token set for your account is in each terminal already.
 
 ## Settings Repository
 
@@ -506,7 +462,7 @@ Git shows `Fast-forward` and the files the pull request changed, or `Already up 
 
 Each kit looks for its workspace folder in this order, and uses the first it finds.
 
-| Order | cm-kit | CMDB-kit |
+| Order | cm-kit | The CMDB module |
 | --- | --- | --- |
 | First | The folder after `--workspace`, between `cm` and the module | The folder after `--workspace`, between `cm cmdb` and the module |
 | Second | The folder in the variable `CM_WORKSPACE` | The folder in the variable `CMDB_WORKSPACE` |
@@ -704,14 +660,14 @@ The kit lists the integration branches of that project's repositories alone. A c
 
 ## Examples
 
-On the development computer, the system's two workspaces were started already, cm-kit's in `C:\cm\projects\cm-workspace` with the four repositories of the project `CM-System`, and CMDB-kit's in `C:\cm\projects\cmdb-workspace` with the database `CM` on the computer's SQL Server. The start command of cm-kit Workspace, run again with `--dry-run`, the four clones, and each repository's integration branch, left the folder as it was.
+On the development computer, the system's two workspaces were started already, cm-kit's in `C:\cm\projects\cm-workspace` with the four repositories of the project `CM-System`, and the CMDB module's in `C:\cm\projects\cmdb-workspace` with the database `CM` on the computer's SQL Server. The start command of cm-kit Workspace, run again with `--dry-run`, the four clones, and each repository's integration branch, left the folder as it was.
 
 ```text
 PS C:\cm\projects> cm --workspace C:\cm\projects\cm-workspace record start --dry-run --network north --clone C:\cm\projects\CM-System --clone C:\cm\projects\Route-Planner --clone C:\cm\projects\Data-Viewer --clone C:\cm\projects\Workflow-Control --repository CM-System=DevMaster --repository Route-Planner=Route-Planner-Dev --repository Data-Viewer=Data-Viewer-Dev --repository Workflow-Control=Workflow-Control-Dev --name "CM System"
 C:\cm\projects\cm-workspace is already started; nothing changed
 ```
 
-The checks of CMDB-kit's workspace, from cm-kit's folder with `CMDB_WORKSPACE` set, each exited 0.
+The checks of the CMDB module's workspace, from cm-kit's folder with `CMDB_WORKSPACE` set, each exited 0.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm cmdb tables plan
@@ -720,29 +676,9 @@ PS C:\cm\projects\cm-workspace> cm cmdb tables check
 CM: ready
 ```
 
-`cm record resume` listed the steps done, three with findings, and exited 1.
-
-```text
-Step                                        State     Shown by
-Kits                                        done      cm 0.4.0
-cm-kit Workspace                            done      CM System, north, 70 record types
-Filled Manuals                              done      output/manual/Manual.md
-Tokens                                      done      CM_TOKEN is set
-...
-Branch List (Workflow-Control)              findings  code load finished 2026-11-14T16:05:03Z, 37 commits; 3 commits: unauthorized 3; see Branch List (Workflow-Control)
-...
-Next: Status Reports
-Page: Reports, under Status Reports, C:\cm\projects\cm-workspace\output\manual\User-Guide\Reports.md
-Run: cm status changes
-Not seen from this folder: Deployment Gate; Developer Computers; ATC Files For A Change; Scheduled Checks
-Other work in the store: Transfers 3, Warehouse, Map rows 18, Component lists 4
-```
-
-`cm record resume --run` showed `Running: cm status changes`, then the report and the file it wrote, and exited 0. The next listing named `cm status approved`. `cm cmdb resume` showed two `Done:` lines and `Next: Record Collection, Schema Fit, under Site Paperwork: trial/files has no file`, then `Walk that section of the manual`. With `--run` it added `This step is not one cmdb command; walk Record Collection, Schema Fit, under Site Paperwork`, and exited 2. Git Bash showed the same lines.
-
 ### Fresh Folders
 
-The same day, the system's second cm-kit workspace, `C:\cm\projects\proto-workspace`, and CMDB-kit's workspace were each moved out of the way and started again in a folder made for the run. Each was put back from its copy afterward.
+The same day, the system's second cm-kit workspace, `C:\cm\projects\proto-workspace`, and the CMDB module's workspace were each moved out of the way and started again in a folder made for the run. Each was put back from its copy afterward.
 
 The start in PowerShell with the one clone alone took the clone's default branch, `main`, as the integration branch.
 
@@ -760,7 +696,7 @@ Wrote settings.toml
   manual.clone-folder: C:\cm\projects\Proto
 ```
 
-Then came `Created record.db with` and the count of record types, `Run cm record resume to see the next step`, and the command that fills the manual. The same command again showed `is already started; nothing changed` and exited 0. With `--repository Proto=DevMaster --name Proto` added, the kit refused, named each value that differed, and exited 2.
+Then came `Created record.db with` and the count of record types, and the command that fills the manual. The same command again showed `is already started; nothing changed` and exited 0. With `--repository Proto=DevMaster --name Proto` added, the kit refused, named each value that differed, and exited 2.
 
 ```text
 settings.toml differs from the values given; nothing changed
@@ -770,7 +706,7 @@ code.integration_branch: the file has main, start was given DevMaster
 
 In Git Bash, in a second folder made for the run, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it showed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
 
-CMDB-kit's start in PowerShell, with `--user` left out, showed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` showed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built before the model had its table descriptions, so the check listed the descriptions it lacks.
+The CMDB module's start in PowerShell, with `--user` left out, showed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` showed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built before the model had its table descriptions, so the check listed the descriptions it lacks.
 
 ```text
 CM:
@@ -782,18 +718,16 @@ In Git Bash, in a folder made for the run, the start with `--user cmdbkit` wrote
 
 ## Check
 
-Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. CMDB-kit shows `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
+Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. The CMDB module shows `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and the CMDB module's has `settings.toml`, `model`, and `AGENTS.md`.
 
-`cm record status` shows its table, `cm cmdb tables plan` shows the database's name, and both `resume` commands name a next page or show that each step is done. Where cm-kit's next page reads the server and the token variable is unset in the terminal, the kit adds the line `Set <token-variable> first`.
-
-Each listing's `Next:` line names the page after the one you did. Once each page is done, cm-kit's last line reads `Each step of the walk is done`, or `Each step of the walk is done, with findings open` where a row reads `findings`, and CMDB-kit's reads `Every step is done`.
+`cm record status` shows its table, and `cm cmdb tables plan` shows the database's name.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `settings.toml differs from the values given; nothing changed`, then a line for each value | cm-kit's folder has a settings file with another value | Give the value the file has, or start a folder of its own for the other values |
-| `<cmdb-workspace-folder>\settings.toml differs from the values given; the folder is left as it was` | CMDB-kit's folder was started with other values, each named on a line below the message | Give the values the folder has, or change the line in `settings.toml` by hand |
+| `<cmdb-workspace-folder>\settings.toml differs from the values given; the folder is left as it was` | The CMDB module's folder was started with other values, each named on a line below the message | Give the values the folder has, or change the line in `settings.toml` by hand |
 | `No folder <path>; make it first` | The folder the workspace folder goes in is absent | Make that folder. See Folders on [Computer](Computer.md). |
 | `<clone-folder> is no clone with an origin` | The folder after `--clone` is another folder than a clone, or `origin` is missing from its clone's remotes | Give the folder of the repository's clone |
 | `<clone-folder> is a clone of a repository in <project>; each clone has to be in <project>, the first clone's project` | A clone is of a repository in another project | Start the workspace with the first project's clones. Then add the other project's repositories to the app's file. See Several Projects |
@@ -809,8 +743,8 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `Could not create record.db`, then the fault | The disk is full, or another program has the folder open. The kit removed the settings file it wrote | Free the disk or close the program, then run the command again |
 | `record.db is in use by another run` | Another command has the store open | Wait for it to finish, then start again |
 | `cm cmdb start needs`, then the names of the lines | A line the settings file needs was left out | Give each option the message names |
-| `Settings file`, a section and a line, then `not a line the kit knows` | A line added to CMDB-kit's settings file is misspelled | Correct it as CMDB-kit's settings file reference spells it, such as `authentication` |
-| `Settings file`, a section and a line, then `is required`, from `cm cmdb` | CMDB-kit's settings file lacks a line it needs | Add the line. CMDB-kit's settings file reference gives each one |
+| `Settings file`, a section and a line, then `not a line the kit knows` | A line added to the CMDB module's settings file is misspelled | Correct it as the CMDB module's settings file reference spells it, such as `authentication` |
+| `Settings file`, a section and a line, then `is required`, from `cm cmdb` | The CMDB module's settings file lacks a line it needs | Add the line. The CMDB module's settings file reference gives each one |
 | `No model folder: <path>`, from `cm cmdb` | The `folder` line of the `model` section names a folder that is absent | Give the model folder's path, from the workspace or in full |
 | `No data folder: <path>`, from `cm cmdb` | The `data` line names a folder that is absent | Give the data folder's path |
 | `No model in <path>`, from `cm cmdb start` | `--model` names a folder that lacks a model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
@@ -819,13 +753,13 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
 | `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each terminal you open | In PowerShell, `$env:CMDB_WORKSPACE` shows the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
 | `Environment variable CM_TOKEN is not set` | The token variable is unset in this terminal | Set the token. See Tokens. |
-| `CMDB_PASSWORD is not set`, from `cm cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See CMDB-kit Password on Tokens. |
+| `CMDB_PASSWORD is not set`, from `cm cmdb tables check` | The CMDB module's password is not set in this terminal | Set it. See CMDB Password on Tokens. |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Settings file <workspace-folder>/settings.toml is not valid TOML` | A line added by hand has a fault | Correct the line the message names |
 | `Run: cm record create` on cm-kit Workspace | The store is yet to be made in the folder, or the store lacks a table the installed kit adds | Run `cm record create`. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). |
-| `Next: cm-kit's manual, Workspaces, under CMDB-kit Workspace: no settings.toml` | CMDB-kit looked in another folder than its workspace | Set `CMDB_WORKSPACE`. |
+| `Next: cm-kit's manual, Workspaces, under CMDB Workspace: no settings.toml` | The CMDB module looked in another folder than its workspace | Set `CMDB_WORKSPACE`. |
 | `output/manual/Manual.md is older than settings.toml; fill it again` | The filled copy was written before the workspace was started, or before a change to the settings file. Either kit shows the line | Fill that kit's manual again. See [Filled Manuals](Filled-Manuals.md). |
-| `not checked:` and the reason | CMDB-kit's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of CMDB-kit's settings file. See [Tokens](Tokens.md). |
+| `not checked:` and the reason | The CMDB module's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of the CMDB module's settings file. See [Tokens](Tokens.md). |
 | `projects.<project> names a project no repository of the repositories section is in` | The app's file has a project table, and each listed repository is in another project | Correct the project's name, or add its repositories. See Project Lines |
 | A line's name, then `is the app's alone; a project table takes the lines of the project's process and rules` | A project table has a line of the app's server, store, or warehouse | Take the line out of the project table |
 | `No repository the settings list is in the project <project>` | `--project` names a project outside the listed repositories | Give a project the app's list names |
@@ -834,4 +768,3 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `Remove <folder>; the join could not, and it has a copy of the project workspace's store` | Windows kept the join's copy of the store of `<project-workspace>` in use | Delete the folder the message names. The join itself finished |
 | `The tag <tag> is in <repository> of <project> and in <repository> of <project>; give the tag a name no other repository has` | Repositories of two projects have a tag of one name | Give one of the tags another name on the server, then load the tags again |
 | `TF401019: The Git repository with name or identifier <settings-repository> does not exist`, at the checkout of the settings repository | The pipeline's project limits its build token to the project, and its build service cannot read the settings repository | Give `<project> Build Service (<collection>)` Read on the settings repository and View project-level information on its project. See Repository In Another Project |
-| `This step is not one cmdb command` | `--run` was given for a step done in Excel or with Codex, or whose command has a placeholder | Walk that section of the page |

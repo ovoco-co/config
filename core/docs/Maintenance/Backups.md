@@ -1,6 +1,6 @@
 # Backups
 
-Copy the system's records to a safe place. The CM database has CMDB-kit's records and, in the schema `wh`, the warehouse, so a backup of the database covers both. cm-kit's store, `record.db`, has the decisions recorded with a command, which only that command writes, and the workspace's evidence files and transfer manifests are written once. The configuration management lead does this on a schedule, after each transfer request and each receipt, and before each CMDB-kit amend, which refuses until the database has a full backup since its last write. After this page, a checked copy of each record is in a backup folder, ready for [Restores](Restores.md).
+Copy the system's records to a safe place. The CM database has the CMDB module's records and, in the schema `wh`, the warehouse, so a backup of the database covers both. cm-kit's store, `record.db`, has the decisions recorded with a command, which only that command writes, and the workspace's evidence files and transfer manifests are written once. The configuration management lead does this on a schedule, after each transfer request and each receipt, and before each the CMDB module amend, which refuses until the database has a full backup since its last write. After this page, a checked copy of each record is in a backup folder, ready for [Restores](Restores.md).
 
 ## Before You Begin
 
@@ -13,7 +13,7 @@ Copy the system's records to a safe place. The CM database has CMDB-kit's record
 
 Do this on Bravo.
 
-Back up the CM database with CMDB-kit. The command backs up the database with a checksum, reads the backup back to verify it, and needs a login that may back up the database and create a database, which verifying needs. Where the everyday login lacks those rights, the `rebuild_user` line of CMDB-kit's settings file names the login that has them, and its password goes in `CMDB_REBUILD_PASSWORD`. See [Tokens](../Installation/Tokens.md).
+Back up the CM database with the CMDB module. The command backs up the database with a checksum, reads the backup back to verify it, and needs a login that may back up the database and create a database, which verifying needs. Where the everyday login lacks those rights, the `rebuild_user` line of the CMDB module's settings file names the login that has them, and its password goes in `CMDB_REBUILD_PASSWORD`. See [Tokens](../Installation/Tokens.md).
 
 PowerShell:
 
@@ -27,7 +27,7 @@ Git Bash:
 cm cmdb backup
 ```
 
-The command shows the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of CMDB-kit's settings file names, or the server's default backup folder. Keep the path it shows and the time with your records, since your computer may not read that folder.
+The command shows the database's name, `backed up to`, the file's path on the SQL Server computer, and `verified`. The file goes to the folder the `backup_folder` line of the CMDB module's settings file names, or the server's default backup folder. Keep the path it shows and the time with your records, since your computer may not read that folder.
 
 ### Alpha
 
@@ -282,7 +282,7 @@ The check covers the runs the copied `record.db` has. A run that ATC stored afte
 
 On the development computer, the system's two cm-kit workspaces were backed up in Windows PowerShell. They were `C:\cm\projects\cm-workspace` and `C:\cm\projects\proto-workspace`. The backup folder of the day was `C:\cm\backups\2026-11-14`, with a folder for each workspace in it. Both workspaces name the same evidence store, `C:\cm\evidence`, so one copy of it went into `C:\cm\backups\2026-11-14\atc-evidence-store`.
 
-`cm cmdb backup`, run in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`, backed up the CM database.
+`cm cmdb backup`, run in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`, backed up the CM database.
 
 ```text
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T155847.bak, verified
@@ -329,7 +329,7 @@ Stored at             Repository  Build  Branch               Commit    Result  
 2026-11-14T16:50:39Z  Proto       2108   DevMaster            0b5f9314  passed  6.13.0+local.2  30     intact
 ```
 
-`cm cmdb backup`, run in Git Bash in CMDB-kit's workspace, showed the same line as in PowerShell.
+`cm cmdb backup`, run in Git Bash in the CMDB module's workspace, showed the same line as in PowerShell.
 
 ```text
 CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T210225.bak, verified

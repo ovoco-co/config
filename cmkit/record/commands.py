@@ -1,4 +1,4 @@
-"""The record module's verbs: the record store, its loaders, and the walk of the manual."""
+"""The record module's verbs: the record store and its loaders."""
 
 from typing import Any
 
@@ -10,8 +10,6 @@ CM_KIT = f"=={__version__}"
 LAYER = 1
 COMMANDS = [
     ("record start", "write the settings file from its values and create the store"),
-    ("record resume [--run]", "list the steps done and name the next, or run it"),
-    ("record restart [--yes] [--dry-run]", "empty the store's rows and the output folder"),
     ("record create", "create the record store in the workspace folder"),
     ("record status", "count the rows of each record type"),
     ("record join <project-workspace> [--dry-run]", "copy a project workspace's records in"),
@@ -59,11 +57,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     )
     started.add_argument("--integration-branch", help="the branch pull requests complete into")
     started.add_argument("--dry-run", action="store_true", help="print what it would make")
-    resumed = verbs.add_parser("resume", help="list the steps done and name the next")
-    resumed.add_argument("--run", action="store_true", help="run the next step's command")
-    restarted = verbs.add_parser("restart", help="empty the store's rows and the output folder")
-    restarted.add_argument("--yes", action="store_true", help="empty without the question")
-    restarted.add_argument("--dry-run", action="store_true", help="print the list alone")
     verbs.add_parser("create", help="create the record store in the workspace folder")
     verbs.add_parser("status", help="count the rows of each record type")
     joining = verbs.add_parser("join", help="copy a project workspace's records into the store")
@@ -114,8 +107,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     )
     return {
         "start": "cmkit.record.handlers:start",
-        "resume": "cmkit.record.handlers:resume",
-        "restart": "cmkit.record.handlers:restart",
         "create": "cmkit.record.handlers:create",
         "status": "cmkit.record.handlers:status",
         "join": "cmkit.record.handlers:join",

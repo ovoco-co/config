@@ -1,13 +1,13 @@
 # CM Tables
 
-Build the tables of the CM database, where CMDB-kit keeps the configuration items in the schema `cm`. The database designer does this, with the configuration management lead, after [Build Agent](Build-Agent.md) and before [Warehouse](Warehouse.md), since the warehouse's dimensions read these tables. On Bravo, a member of the DBA group also gives the lead read access to the design databases. After this page, the CM database has each table CMDB-kit's model states, and the lead's commands can read the design databases.
+Build the tables of the CM database, where the CMDB module keeps the configuration items in the schema `cm`. The database designer does this, with the configuration management lead, after [Build Agent](Build-Agent.md) and before [Warehouse](Warehouse.md), since the warehouse's dimensions read these tables. On Bravo, a member of the DBA group also gives the lead read access to the design databases. After this page, the CM database has each table the CMDB module's model states, and the lead's commands can read the design databases.
 
-CMDB-kit creates tables only where its sign-in may. On Alpha, the kits' service account may create tables in the Dev database alone, so for the system's database, Prod, and for Test, CMDB-kit writes a script and a DBA runs it. On Bravo, create the tables with CMDB-kit where the lab's SQL Server lets the sign-in, and otherwise write the script the same way.
+The CMDB module creates tables only where its sign-in may. On Alpha, the kits' service account may create tables in the Dev database alone, so for the system's database, Prod, and for Test, the CMDB module writes a script and a DBA runs it. On Bravo, create the tables with the CMDB module where the lab's SQL Server lets the sign-in, and otherwise write the script the same way.
 
 ## Before You Begin
 
-- The CM database on the server, with zero tables or with part of them, which the DBA group makes. The name is `<cm-database>`, as you gave it to CMDB-kit under CMDB-kit Workspace on [Workspaces](../Installation/Workspaces.md).
-- A terminal set up for the kits, with CMDB-kit's workspace in `CMDB_WORKSPACE`, and on Bravo CMDB-kit's password set. See [Workspaces](../Installation/Workspaces.md). These commands reach SQL Server alone, with CMDB-kit's sign-in.
+- The CM database on the server, with zero tables or with part of them, which the DBA group makes. The name is `<cm-database>`, as you gave it to the CMDB module under CMDB Workspace on [Workspaces](../Installation/Workspaces.md).
+- A terminal set up for the kits, with the CMDB module's workspace in `CMDB_WORKSPACE`, and on Bravo the CMDB module's password set. See [Workspaces](../Installation/Workspaces.md). These commands reach SQL Server alone, with the CMDB module's sign-in.
 
 ## Values
 
@@ -22,7 +22,7 @@ CMDB-kit creates tables only where its sign-in may. On Alpha, the kits' service 
 
 ### Plan
 
-Show the tables CMDB-kit's model needs.
+Show the tables the CMDB module's model needs.
 
 PowerShell:
 
@@ -54,7 +54,7 @@ Git Bash:
 cm cmdb tables script --empty
 ```
 
-The command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. Give the file to a DBA, who connects to `<cm-database>`, in SQL Server Management Studio or with `sqlcmd -d <cm-database>`, and runs it. The script runs in the database the DBA connects to, and each batch ends with `GO`.
+The command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in the CMDB module's workspace, and the count of its statements. Give the file to a DBA, who connects to `<cm-database>`, in SQL Server Management Studio or with `sqlcmd -d <cm-database>`, and runs it. The script runs in the database the DBA connects to, and each batch ends with `GO`.
 
 ### Tables Built
 
@@ -139,7 +139,7 @@ It shows `1` where the login has the permission in that database, and `0` where 
 
 ## Examples
 
-On the development computer, CMDB-kit's system workspace names the CM database `CM`, signed in with a SQL login. `cm cmdb tables plan` showed `CM: 250 tables and 40 link tables in cm`, and `cm cmdb tables check` showed `CM: ready`. The dry run of the apply showed one comment line.
+On the development computer, the CMDB module's system workspace names the CM database `CM`, signed in with a SQL login. `cm cmdb tables plan` showed `CM: 250 tables and 40 link tables in cm`, and `cm cmdb tables check` showed `CM: ready`. The dry run of the apply showed one comment line.
 
 ```text
 -- The database is ready. It has every table, key, index, and description the plan states.
@@ -184,7 +184,7 @@ The users were dropped afterward, and the settings file was put back.
 | --- | --- | --- |
 | `The model does not map to the plan; run cm cmdb tables plan` | The plan cannot give an attribute a column | Plan the CM tables again, and fix the model. See CM Tables. |
 | A statement, then the server's reason | The server refused a statement, such as for lack of permission | Write the script, and have a DBA run it |
-| `ALTER TABLE only allows columns to be added that can contain nulls`, after an `ALTER TABLE` | The model requires an attribute, and the table has rows | On a rehearsal database, fill the attribute in the data files and rebuild the database. See [Rehearsals](../Maintenance/Rehearsals.md). On a database past its cutover, add the column allowing nulls, fill it, then make it required |
+| `ALTER TABLE only allows columns to be added that can contain nulls`, after an `ALTER TABLE` | The model requires an attribute, and the table has rows | Before the cutover, fill the attribute in the data files and rebuild the database. See Rebuild on Round Trip, in the CMDB module's User Guide. On a database past its cutover, add the column allowing nulls, fill it, then make it required |
 | `Exception calling "ToBase64String"`, then `Value cannot be null` | Windows' root authorities lack the name you gave | Ask the DBA group for the authority's name again |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate. See Server Certificate. Then check the line names that file |
 | `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is not the certificate of the authority that signed the server's certificate, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name. Save the certificate again, and write the full name on the `server` line |

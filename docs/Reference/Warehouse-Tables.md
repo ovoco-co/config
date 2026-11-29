@@ -6,7 +6,7 @@ The warehouse's tables are in the schema `wh`, or in the schema the settings fil
 
 A dimension is a table of the configuration items of one type, read from that type's CM table in the CM database.
 
-| Table | CM table it reads | Configuration items of the type | Before CMDB-kit's UAF model |
+| Table | CM table it reads | Configuration items of the type | Before the CMDB module's UAF model |
 | --- | --- | --- | --- |
 | `dim_system` | `system` | System, which is a product | `dim_product` |
 | `dim_software` | `software` | Software, which is a product component | `dim_component` |
@@ -48,7 +48,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `dim_iteration` | Each iteration of the project, from the export's `iteration` file, its path as `name`, written as a work item names it. An export that lacks the file leaves the dimension as it was | `start` and `finish`, its first and last day, NULL where the iteration's dates are blank on the server. `increment`, the program increment of the settings file's `work_tracking.increments` section whose iteration path is the iteration's, or one above it |
 | `dim_area_path` | Each area path the work items' revisions name, which names a team | The columns each dimension has, and those alone |
 
-`dim_information`'s `delivered_under` is the Name of the CDRL the document is delivered under. CMDB-kit's Name for a CDRL starts with the contract number and the delivery order's number, then gives the CDRL's number and title. So two contracts' `A001` read as two values. A dashboard counts a contract's documents by the contract number at the start of `delivered_under`.
+`dim_information`'s `delivered_under` is the Name of the CDRL the document is delivered under. The CMDB module's Name for a CDRL starts with the contract number and the delivery order's number, then gives the CDRL's number and title. So two contracts' `A001` read as two values. A dashboard counts a contract's documents by the contract number at the start of `delivered_under`.
 
 ## Work Item Transitions
 

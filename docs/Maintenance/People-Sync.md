@@ -11,7 +11,7 @@ The accounts stay in the store on this computer. `cm record export` leaves the r
 - A terminal in cm-kit's workspace folder. See [Workspaces](../Installation/Workspaces.md).
 - A token with the scope Identity (Read), set in the terminal. See Token on [Tokens](../Installation/Tokens.md).
 - Membership of Project Administrators, for a change to a group's members.
-- CMDB-kit installed, with its workspace, where the team keeps person records in the CMDB. See [Workspaces](../Installation/Workspaces.md).
+- The CMDB module installed, with its workspace, where the team keeps person records in the CMDB. See [Workspaces](../Installation/Workspaces.md).
 
 ## Load
 
@@ -109,7 +109,7 @@ Run the load again. The report names the account with the change you made.
 
 ## CMDB Workbook
 
-Bring the load's differences to the CMDB with two commands. cm-kit writes its two account files, and CMDB-kit proposes the person records from them in a workbook. CMDB-kit's manual has the steps in full. See its User Guide, Exchange, cm-kit Accounts.
+Bring the load's differences to the CMDB with two commands. cm-kit writes its two account files, and the CMDB module proposes the person records from them in a workbook. The CMDB module's pages have the steps in full. See its User Guide, Exchange, cm-kit Accounts.
 
 ### Account Files
 
@@ -139,7 +139,7 @@ Its last line names the `manifest.json` it wrote beside `account.csv` and `group
 
 ### Proposed Records
 
-Have CMDB-kit propose the person records, in CMDB-kit's workspace folder, `<cmdb-workspace-folder>`. `<workbook-file>` is the workbook the command makes, such as `people.xlsx`.
+Have the CMDB module propose the person records, in the CMDB module's workspace folder, `<cmdb-workspace-folder>`. `<workbook-file>` is the workbook the command makes, such as `people.xlsx`.
 
 PowerShell:
 
@@ -164,17 +164,17 @@ Account Access proposed: 26
 Wrote people.xlsx; review the proposed rows, then run cm cmdb workbooks read people.xlsx
 ```
 
-Review the workbook, then take it in with `cm cmdb workbooks read <workbook-file>`. CMDB-kit's manual has both under cm-kit Accounts, as Review and Workbook Read. A proposed `Account Access` row has the person, the domain, and the sign-in name. Choose its `accountType` and `accountStatus` from the lists the workbook offers in those columns, and fill `grantedDate` where you know it. The read writes CMDB-kit's data files, and the records reach the CM database with its next load.
+Review the workbook, then take it in with `cm cmdb workbooks read <workbook-file>`. The CMDB module's pages have both under cm-kit Accounts, as Review and Workbook Read. A proposed `Account Access` row has the person, the domain, and the sign-in name. Choose its `accountType` and `accountStatus` from the lists the workbook offers in those columns, and fill `grantedDate` where you know it. The read writes the CMDB module's data files, and the records reach the CM database with its next load.
 
 ### Lines In The Workbook
 
-| Line of the load | CMDB-kit's command | Your part |
+| Line of the load | The CMDB module's command | Your part |
 | --- | --- | --- |
 | `Added` | It proposes an `Actual Person` row for each display name that the person records lack as a Name. It proposes an `Account Access` row with the person in `accountFor` and the sign-in name in `accountName` | Review each proposed row, and fill the person's other values |
 | `No longer on the server` | It lists the account's record under `In the records and not in the export`, for you to end | Write the day the account ended in the row's `expirationDate`, and choose its status. For a person who left the team, give the person's Fills Post its `endDate` |
 | `Changed`, with `display name was` | It proposes a person named for the display name the server has, since it compares by Name | By hand: change the person's Name on the `Actual Person` sheet, and delete the proposed row of that name |
 
-CMDB-kit records one Account Access for an account, and the server keeps the groups. So a `joined` or `left` line stays on the server, and the groups the command shows after `in` are for you to read.
+CMDB records one Account Access for an account, and the server keeps the groups. So a `joined` or `left` line stays on the server, and the groups the command shows after `in` are for you to read.
 
 ## Examples
 

@@ -36,7 +36,7 @@ class DecisionFile:
     items: list[dict[str, Any]] = field(default_factory=list)
 
     def content(self) -> dict[str, Any]:
-        """Return the file's fields, as CMDB-kit's add reads them."""
+        """Return the file's fields, as the CMDB module's add reads them."""
         stated: dict[str, Any] = {
             "name": self.name,
             "type": self.type,

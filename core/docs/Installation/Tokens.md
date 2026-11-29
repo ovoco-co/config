@@ -1,6 +1,6 @@
 # Tokens
 
-Give the kits the credentials they sign in with. cm-kit signs in to Azure DevOps Server with a personal access token, a password the server makes for your account with the scopes you choose and a day it ends. CMDB-kit signs in to the CM database with Windows sign-in on Alpha, and on Bravo with a SQL login where the lab's SQL Server takes one. With either sign-in, a `certificate` line in a settings file has the kit encrypt the connection and check the SQL Server's certificate. See Server Certificate on [CM Tables](../Configuration/CM-Tables.md). The configuration management lead does this after [Accounts](Accounts.md), in each domain, on that domain's server. After this page, a terminal has the token and the password the kits read, and a check proves the server takes the token. A token acts within the permissions of the account that made it, and [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the server.
+Give the kits the credentials they sign in with. cm-kit signs in to Azure DevOps Server with a personal access token, a password the server makes for your account with the scopes you choose and a day it ends. The CMDB module signs in to the CM database with Windows sign-in on Alpha, and on Bravo with a SQL login where the lab's SQL Server takes one. With either sign-in, a `certificate` line in a settings file has the kit encrypt the connection and check the SQL Server's certificate. See Server Certificate on [CM Tables](../Configuration/CM-Tables.md). The configuration management lead does this after [Accounts](Accounts.md), in each domain, on that domain's server. After this page, a terminal has the token and the password the kits read, and a check proves the server takes the token. A token acts within the permissions of the account that made it, and [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the server.
 
 Make a token for one kind of work, with only the scopes that work needs, and set it in the terminal before that work. Server Project needs the widest token, and the loads and the reports the narrowest.
 
@@ -108,11 +108,11 @@ cm record fields Feature
 
 The kit shows a table with the headings `Field`, `Reference name`, and `Allowed values`, and a row for each field of the type. A token with only the Code scope is checked with `cm record load code --dry-run`, whose second line reads `Dry run: nothing written`.
 
-## CMDB-kit Password
+## CMDB Password
 
 Do this on Bravo.
 
-CMDB-kit signs in to Bravo's SQL Server with a SQL login. Put the login's password in the variable CMDB-kit reads, `CMDB_PASSWORD` unless its settings file's `password_variable` line names another. The commands that reach the database read it from the terminal. Type the password and press Enter. PowerShell shows `Password:` and an asterisk for each character you type. Git Bash leaves the line blank while you type. On Alpha, CMDB-kit signs in with your Windows account, so Alpha skips this section.
+The CMDB module signs in to Bravo's SQL Server with a SQL login. Put the login's password in the variable the CMDB module reads, `CMDB_PASSWORD` unless its settings file's `password_variable` line names another. The commands that reach the database read it from the terminal. Type the password and press Enter. PowerShell shows `Password:` and an asterisk for each character you type. Git Bash leaves the line blank while you type. On Alpha, the CMDB module signs in with your Windows account, so Alpha skips this section.
 
 PowerShell:
 
@@ -188,7 +188,7 @@ Dry run: nothing written
 
 With the variable removed from the window, `Test-Path Env:CM_TOKEN` showed `False`, and `cm record fields Feature` showed `Environment variable CM_TOKEN is not set` and exited 2.
 
-The system's CMDB-kit workspace signs in with the SQL login `cmdbkit`. With a wrong value in `CMDB_PASSWORD`, and then with the variable unset, `cm cmdb tables check` exited 2.
+The system's CMDB workspace signs in with the SQL login `cmdbkit`. With a wrong value in `CMDB_PASSWORD`, and then with the variable unset, `cm cmdb tables check` exited 2.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
@@ -214,7 +214,7 @@ No longer on the server: 0
 
 The calendar of Custom defined starts at today, so the token past its day was made through the server's interface for programs, signed in with the same Windows account. `cm record fields Feature` with it showed `http://<server>/DefaultCollection refused the credential (401)` and exited 2.
 
-The prompts of CMDB-kit Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash left the line blank while the password was typed. With the right passwords, `cm cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
+The prompts of CMDB Password were typed into a Windows PowerShell console and a Git Bash console. PowerShell showed `Password:` and an asterisk for each character. Git Bash left the line blank while the password was typed. With the right passwords, `cm cmdb tables check` showed `CM: ready` and exited 0. With a mistyped password, it showed the `Login failed` line above and exited 2.
 
 For Token For Your Account, a token with Work Items (Read) and Code (Read) was set as `CM_TOKEN` in the Environment Variables dialog, under User variables. The New User Variable dialog had the boxes Variable name and Variable value. The window that was open before showed `False`. A window opened afterward from the desktop showed `True` in PowerShell and `set` in Git Bash, and `cm record fields Feature` showed the fields. The variable was then deleted and each token made for the run revoked.
 
@@ -233,6 +233,6 @@ The token check shows the Feature type's fields, and each variable check shows `
 | New Token is absent from the page, or the page does not open | Your account cannot make tokens on this server | Ask the server's administrator |
 | `Failed to add session token`, after you select Create | The browser is signed in to the server with a token. The server makes a token for a browser signed in with an account alone | Sign in to the server with your Windows account, and make the token again |
 | The token's text is gone and you did not copy it | The server shows the text once | Revoke that token and make another |
-| `Login failed for user`, then the login's name, from `cm cmdb` | The password in the variable is not the login's, or was mistyped at the prompt | Set the password again. See CMDB-kit Password. |
+| `Login failed for user`, then the login's name, from `cm cmdb` | The password in the variable is not the login's, or was mistyped at the prompt | Set the password again. See CMDB Password. |
 | A window opened afterward lacks the variable you set for your account | The window was started by a program that was open before you set it, such as a terminal or an editor | Close that program, and open the window from the Start menu |
-| `CMDB_PASSWORD is not set`, from `cm cmdb` | CMDB-kit's password was not set in this terminal | Set the password. See CMDB-kit Password. |
+| `CMDB_PASSWORD is not set`, from `cm cmdb` | The CMDB module's password was not set in this terminal | Set the password. See CMDB Password. |

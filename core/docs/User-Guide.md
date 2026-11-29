@@ -6,10 +6,10 @@ The chapters of cm-kit's modules come first, in the order the work reaches them.
 
 | Page | What it covers |
 | --- | --- |
-| [Records](User-Guide/cm-kit/Records.md) | The record store, its loads, and the walk that names the next step. |
+| [Concepts](User-Guide/cm-kit/Concepts.md) | The ideas the chapters rest on, such as the rule that ties each commit to an approved change. |
+| [Records](User-Guide/cm-kit/Records.md) | The work item load and the model export. |
 | [Change Requests](User-Guide/cm-kit/Change-Requests.md) | A customer change request becomes an approved Feature with its branch. |
-| [Development](User-Guide/cm-kit/Development.md) | A developer's change, from its branch to the integration branch. |
-| [ATC Files](User-Guide/cm-kit/ATC-Files.md) | The ATC files a developer writes for a change, and a commit or a run ATC refuses. |
+| [Development](User-Guide/cm-kit/Development.md) | A developer's change, from its branch to the integration branch, with the ATC files it needs. |
 | [Change Control](User-Guide/cm-kit/Change-Control.md) | Each commit on an integration branch tied to an approved change, and the build that checks it. |
 | [Governance](User-Guide/cm-kit/Governance.md) | The control change of each branch, the acceptances, and the decisions the builds read. |
 | [Releases](User-Guide/cm-kit/Releases.md) | A release tagged, audited, and promoted. |
@@ -32,4 +32,4 @@ The platform module's chapter is for the platform team's computers.
 
 ## First Use
 
-Once the pages of Installation and Configuration are done, do three sections in this order: Work Item Load on [Records](User-Guide/cm-kit/Records.md), then Branch List on [Change Control](User-Guide/cm-kit/Change-Control.md), then Control Change on [Governance](User-Guide/cm-kit/Governance.md). Read them in the filled manual from there on. See [Filled Manuals](Installation/Filled-Manuals.md). After the three, Next Step on Records names the section a workspace folder needs next.
+Once the pages of Installation and Configuration are done, do three sections in this order: Work Item Load on [Records](User-Guide/cm-kit/Records.md), then Branch List on [Change Control](User-Guide/cm-kit/Change-Control.md), then Control Change on [Governance](User-Guide/cm-kit/Governance.md). Read them in the filled manual from there on. See [Filled Manuals](Installation/Filled-Manuals.md).

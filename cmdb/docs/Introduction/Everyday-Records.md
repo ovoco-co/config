@@ -272,7 +272,7 @@ An identifier, such as a CI number, a part number, or a serial number, is an Ali
 
 A configuration item is a Software record that fills a Component role in a System: a Resource Role whose `roleKind` is `Component` names it in `filledBy`. The kit gives each configuration item its CI number. When `cm cmdb workbooks read` takes in a configuration item whose CI number is blank, it adds an Alias with the next number, `CI-` and five digits, the day in `issuedDate`, and `reissuable` false, and its report names the number and the item. The next number is one after the highest `CI-` number the records have, a retired number included, so each number is issued once in the data files. The kit numbers the Software records that fill a Component role and are in service. A Software record outside a Component role, such as a tool the team uses, and a retired one, whose `retiredDate` is stated, stay unnumbered. An item whose number alone is retired, with its `retiredDate`, and that stays in service gets the next number at the next read. `cm cmdb records check` names a configuration item whose CI number is blank, such as one typed into a data file by hand, and exits 1 until the next workbook is taken in.
 
-A read into a trial folder or a working set issues numbers there, for the rehearsal. The read into the data files issues them again, from the data files' own highest number.
+A read into a trial folder or a working set issues numbers there, for the trial. The read into the data files issues them again, from the data files' own highest number.
 
 An issued number's Source is blank, since the kit gave it. The kit alone issues a number. Each workbook written afterward with an Alias sheet counts the issued numbers among its rows with a blank Source.
 

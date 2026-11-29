@@ -178,7 +178,7 @@ Would install cffi-2.1.1 cm-kit-0.4.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycpa
 Would install cffi-2.1.1 cmdb-kit-0.3.0 cryptography-50.0.2 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
 ```
 
-On Nov 17, 2026, with cm-kit 0.12.5 and CMDB-kit 0.3.5 in the folders, Folder Check in PowerShell named `kit-core` among cm-kit's packages.
+On Nov 17, 2026, with cm-kit 0.12.5 and `cmdb-kit` 0.3.5 in the folders, Folder Check in PowerShell named `kit-core` among cm-kit's packages.
 
 ```text
 Would install cffi-2.1.1 cm-kit-0.18.0 cmdb-kit-0.18.0 cryptography-50.0.2 kit-core-0.18.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
@@ -210,7 +210,7 @@ The Bash block in Git Bash showed `Looking in indexes: https://pypi.org/simple/`
 
 ## Check
 
-`pip install --dry-run` with `--no-index` ends with `Would install` for cm-kit's folder and for CMDB-kit's folder, on Alpha. The same check ends with `Would install` at Bravo's Python version for each folder a transfer moves.
+`pip install --dry-run` with `--no-index` ends with `Would install` for cm-kit's folder and for the CMDB module's folder, on Alpha. The same check ends with `Would install` at Bravo's Python version for each folder a transfer moves.
 
 ## Troubleshooting
 

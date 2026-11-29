@@ -332,7 +332,6 @@ The table lists the commands that read commits, pull requests, or tags, with the
 | `cm status parents` | The latest ATC run of a branch of the default repository, or with `--repository`, of that repository. With a tag, the run of the tag's commit |
 | `cm excerpt components` | The pull requests of each repository, and the files the files load read from the default repository's branch, or with `--repository` the one named |
 | `cm excerpt check` | The tags and pull requests of each repository, and the files the files load read from the default repository's branch, or with `--repository` the one named |
-| `cm record resume` | Each repository, where it checks the branch steps: Branch List, Control Change, and Branch And Pull Request. Each shows once for each repository, with the repository's name after the step. Its release steps judge the newest tag on the integration branch of that tag's repository |
 | `cm pipeline link` | One repository: the one `--repository` names, else in a build the one the build checked out, else the default repository's |
 | `cm pipeline audit` | The default repository. With `--repository <repository>`, the one named |
 | `cm pipeline create` | The default repository. With `--repository <repository>`, the one named, whose pipeline its table's `build` line names |
@@ -555,7 +554,7 @@ For a project that keeps its requests and changes in types it already has, choos
 | `change_type` | A type with the approved state, which is `Feature` or `Bug` on a project whose other types lack it. A work item of that type is a service change where its service field is filled, and other work of that type is not listed |
 | `service_field` | A field on the form of both types, such as `System.Tags`. A person can fill a field in the browser only where it is on the type's form |
 
-A service change made as a Bug needs a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with its Parent link blank as a change to the product, and the change status report lists it. See Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md).
+A service change made as a Bug needs a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with its Parent link blank as a change to the product, and the change status report lists it. See Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 ```toml
 [service]
@@ -592,15 +591,6 @@ The section name is `release.types`. A line gives a release type's name in quota
 ```
 
 With the section left out, `cm release list` shows a blank type for the tags.
-
-## Release Steps Left Out
-
-The section name is `release.leave_out`. A line gives a release type's name, as the `release.types` section names it, and a list of the steps of the walk a release of that type does not take, spelled as `cm record resume` shows them. The kit also reads a step by a former title of its page, such as `Record And Verify Media`. Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) says under Order Of Work which steps each kind of release usually takes, and your plan decides. When the newest tag is of a type that has a line, `cm record resume` shows each step on the line as `not taken by <type> releases` and names the next step after it. A type the section leaves out takes every step.
-
-```toml
-[release.leave_out]
-"Engineering" = ["Known Problems", "Excerpt", "Scans And Promotion", "Media", "Delivery Bundle"]
-```
 
 ## SVD Section
 
@@ -684,7 +674,7 @@ The section name is `warehouse`. The `cm warehouse` commands need it, and they a
 | --- | --- | --- |
 | `server` | The SQL Server's name, as the network finds it | Required |
 | `port` | The port SQL Server listens on, a number from 1 to 65535 | `1433` |
-| `cm_database` | The name of the CM database, where CMDB-kit keeps the CM tables | Required |
+| `cm_database` | The name of the CM database, where the CMDB module keeps the CM tables | Required |
 | `database` | The name of the database the warehouse's tables go in, on the same server | The CM database |
 | `schema` | The schema the warehouse's tables go in | `wh` |
 | `rebuildable` | `true` where `cm warehouse tables drop` may drop the warehouse's tables, because every row of them comes from the loads | `false` |

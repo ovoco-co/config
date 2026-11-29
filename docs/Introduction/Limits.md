@@ -1,6 +1,6 @@
 # Limits
 
-The kit's claim is that a build has only approved changes in it. Each check covers some of a build's commits, and a person who relies on a result reads which ones below. Read Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md) and Decisions on [Governance](../User-Guide/cm-kit/Governance.md) first.
+The kit's claim is that a build has only approved changes in it. Each check covers some of a build's commits, and a person who relies on a result reads which ones below. Read Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) and Decisions on [Concepts](../User-Guide/cm-kit/Concepts.md) first.
 
 ## Coverage Of Each Check
 

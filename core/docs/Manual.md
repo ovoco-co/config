@@ -1,6 +1,6 @@
 # Manual
 
-This manual covers cm-kit, and it installs, configures, and maintains the whole configuration management system. The system is cm-kit, CMDB-kit, and ATC with its additions. It is for the people who set the system up, the people who run it, and the people whose work it reads. After this page you know which part of the manual your work is in, and which page to start at.
+This manual covers cm-kit, and it installs, configures, and maintains the whole configuration management system. The system is cm-kit, the CMDB module, and ATC with its additions. It is for the people who set the system up, the people who run it, and the people whose work it reads. After this page you know which part of the manual your work is in, and which page to start at.
 
 cm-kit is a command-line program named `cm`. It reads the work items, pull requests, and commits that Azure DevOps Server records. It reports whether each commit on an integration branch came from an approved change. It also keeps the rest of the configuration management record, such as the status reports, the audit of a release, and what each site runs.
 
@@ -37,11 +37,11 @@ Find your role in the table, and start at the page in the second column. [Roles]
 | Product owner | Product Owner on [Roles](Introduction/Roles.md), which says how to approve a change |
 | Responsible engineer | Requirement Files on [Change Requests](User-Guide/cm-kit/Change-Requests.md) |
 | Developer, reviewer, team lead, or project lead | [Development](User-Guide/cm-kit/Development.md) |
-| Build engineer | Release Tag on [Releases](User-Guide/cm-kit/Releases.md), and Stopped Builds on [Change Control](User-Guide/cm-kit/Change-Control.md) |
+| Build engineer | Release Tag on [Releases](User-Guide/cm-kit/Releases.md), and Stopped Builds on [Change Control](Troubleshooting/Change-Control.md) |
 | Chief engineer | [Governance](User-Guide/cm-kit/Governance.md) |
 | DBA group | [Database Designs](User-Guide/cm-kit/Database-Designs.md) |
 | Systems engineering lead | Excerpt on [Model Excerpts](User-Guide/cm-kit/Model-Excerpts.md) |
-| Product security engineer or security manager | Scans And Promotion on [Releases](User-Guide/cm-kit/Releases.md) |
+| Product security engineer or security manager | Scans on [Releases](User-Guide/cm-kit/Releases.md) |
 | Field service lead or field service representative | [Sites](User-Guide/cm-kit/Sites.md) |
 | Records team | Records Team on [Roles](Introduction/Roles.md), which says how a team's workbook comes and goes |
 | Platform maintainer | Platform Maintainer on [Roles](Introduction/Roles.md) |

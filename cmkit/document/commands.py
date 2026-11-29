@@ -13,7 +13,7 @@ COMMANDS = [
     ("document verify", "check each registered file against its checksum"),
     ("document reviews <sheet>", "load the reviews of document revisions"),
     ("document list", "list the revisions with the state of their reviews"),
-    ("document cdrls <sheet>", "load the CDRL list CMDB-kit's exchange writes"),
+    ("document cdrls <sheet>", "load the CDRL list the CMDB module's exchange writes"),
     ("document submissions <sheet>", "load the sheet of deliverable submissions"),
     ("document deliveries", "report the status of each deliverable"),
     ("document bundle <tag>", "build a Git bundle of a release tag for delivery"),

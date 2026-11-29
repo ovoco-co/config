@@ -6,253 +6,9 @@ Release treats each tag in the store as a release. It lists the releases, lists 
 
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
-## Release Kinds
-
-### Behavior
-
-Release reads each tag in the store as a release, and Record's tag load writes the tags. See Tag.
-
-- The list command shows one row for a tag, with its release type and the release before it. See Release Before. The release type comes from the tag's name, by the types in your settings file. See Types In The Settings File.
-- The contents command lists the changes a release installs. What a release adds is the commits its tag reaches that the tag of the release before it does not, and the command lists the change behind those commits, with its change request, its state, and its approval.
-- The audit command judges those same commits with Change's rule and shows the status of each. It exits 1 when a commit on the branch has a status that does not pass. [Reports](../../Reference/Reports.md) lists the statuses under Branch List. It writes an evidence file and a release audit record, so the result stays with the release. It judges a release on its repository's integration branch. See Off Branch Commits. It refuses, with exit 2, a tag whose repository the settings file does not name, and a tag whose branch has zero commits in the store, as before the branch's first code load. A repository taken out of the settings file keeps the tags it had, so `cm release list` still lists them, and the audit of one of them is refused. [Settings File](../../Reference/Settings-File.md) says under Code Repositories Section what the audit reads for that branch, and [Reports](../../Reference/Reports.md) says under Release Audit how its report names the repository.
-- The media command records the files of a release's media with a hash of each.
-- The verify command checks a copy of the media against that record.
-- The scans command loads the count of findings each scan tool reported, from a sheet a person fills in or from the tool's own SARIF file.
-- The exception command records a named person's exception to those findings.
-- The promote command records the decision to promote the release.
-- The status command shows the release's state, row by row, from its scans and media to its baseline and promotion, and exits 1 while the scans block the release or the baseline is not confirmed. See Release Readiness under Decisions on [Governance](Governance.md). With the `evidence_store` line of the `atc` section in the settings file, the status command also shows the result of the ATC run of the commit the release is built from, and exits 1 when that run failed.
-- The SBOM command, `cm release sbom`, records the software bill of materials the release's media build wrote, from the build or from the file, with its packages, its files, and their hashes, and the security advisories it gives. It compares the packages with those of the release before it and with the CMDB's components and supplied products, and the files with the media record. Software Bill Of Materials on [Release Delivery](Release-Delivery.md) gives the steps.
-- The design command reads the design of a database at a release from SQL Server's own list of the database's objects, and keeps it in the store. It reads one side at a time, the design database or the delivered database, as the settings file's `designs` section names them.
-- The design check command compares the two readings of a release, keeps each difference as a finding of the release, and exits 1 when they differ, which means the Database Design Description describes another database than the one that ships. Design Comparison on [Database Designs](Database-Designs.md) gives the steps.
-- The design audit command compares the delivered database's readings at a release and at the release before. It reads the database scripts of each commit the release audit judges for the release, and credits each difference to the change of the commit whose script asked for it. It keeps each difference that zero scripts asked for, and each script's request missing from the design, as a finding of the release, and exits 1 for either. Design Audit on [Database Designs](Database-Designs.md) gives the steps.
-
-### Tag
-
-The build engineers tag the commit a release is built from. Record's tag load reads the tags of each repository the settings file names. For a tag it writes the commit the tag marks, with the person who tagged it and the time, and the commits the tag reaches, which are the marked commit and the commits before it in history.
-
-A tag stays on its commit, since a release that changes after its audit is not the release that was audited. The load report lists a tag under `Moved tags` where it marks another commit than the one the store has, and where it moved from one repository the settings file names to another. The kit replaces such a tag's row and its commits. The report lists a tag absent from the server once, under `Absent from the server`, and the kit deletes it from the store. The load exits 1 for a moved tag and for an absent one. [Settings File](../../Reference/Settings-File.md) says under Code Repositories Section how the load treats a tag of a repository the settings file does not name.
-
-### Release Kinds
-
-You ship more than one kind of release, and the kind decides who receives it and how much checking it gets. The table gives the usual kinds. Your plan and its contract say which of them it makes.
-
-| Kind | Purpose | Goes to |
-| --- | --- | --- |
-| Engineering release | A build for integration work, made before the formal tests | The other organizations you exchange software with, and the integration events |
-| Post release | The build that passed the formal qualification test, with the planned work of its increment | The customer |
-| Final release | The post release with the corrections from the customer's testing that the chief engineer approved | The customer |
-| Maintenance release | Fixes for problems reported after a final release | The customer |
-| Patch release | A fix on top of a release, for testing outside the team. The version number stays the same | The outside testers |
-| Update | Security fixes and other changes installed on a site system on top of its release. The product security engineers build one each month and each quarter, and out of turn when a fix cannot wait | The sites, and the other organizations that run the product |
-| Partner release | A post, final, or maintenance release built for one partner country | That partner |
-
-The post, final, and maintenance releases are the formal releases.
-
-#### Tag Forms
-
-The build engineers name a tag in a form that says which kind of release it marks. The forms below are one working set. Your own forms go in the settings file, and the kit reads them from there.
-
-| Kind | Form of the tag's name | Example |
-| --- | --- | --- |
-| Engineering release | `Release-`, the version, `-ER-B`, and the build number | `Release-1.0.0.06-ER-B4` |
-| Post release | `Release-`, a version of four parts, `-FR-B`, and the build number | `Release-1.0.0.05-FR-B5` |
-| Final release | `Release-`, a version of three parts that ends in 0, `-FR-B`, and the build number | `Release-1.0.0-FR-B2` |
-| Maintenance release | The same form as a final release, with one added to the third part of the version, tagged on the release branch | `Release-1.0.1-FR-B1` |
-| Patch release | `Patch-`, the version the patch goes on, `-P`, and the patch's number | `Patch-1.0.0.05-P1` |
-| Update | `Update-`, the month or the quarter, letters for the update's kind, `-B`, and the build number | `Update-2026.10-SEC-B1` and `Update-2026.Q4-SEC-B1` |
-| Partner release | The formal form, then a hyphen and the partner country's three-letter code | `Release-1.0.0.05-FR-B5-GBR` |
-
-A rebuild of a release gets the next build number and a tag of its own.
-
-A partner release often has the same source code as the release it is built from, with other data. Its tag then marks the same commit as that release's tag, and the kit judges both on the same commits. See Release Before. The media of each is recorded apart, so where their files differ, a copy of one does not pass the check of the other.
-
-#### Types In The Settings File
-
-You state the forms in the `release.types` section of the settings file. A line gives a type's name and a pattern for the tag names of that type. These lines give each form above a type.
-
-```toml
-[release.types]
-"Maintenance" = "Release-[0-9]+[.][0-9]+[.][1-9][0-9]*-FR-B[0-9]+"
-"Engineering" = "Release-.*-ER-B[0-9]+"
-"Formal" = "Release-.*-FR-B[0-9]+"
-"Partner" = "Release-.*-FR-B[0-9]+-[A-Z]+"
-"Patch" = "Patch-.*-P[0-9]+"
-"Update" = "Update-.*-B[0-9]+"
-```
-
-The kit gives a tag the first type whose pattern fits the tag's whole name. The patterns are regular expressions. [Settings File](../../Reference/Settings-File.md) describes the section.
-
-The post and final releases share the `Formal` line, and the version in the tag's name tells a person which of the two a tag marks. The `Maintenance` line is above the `Formal` line, since a maintenance tag fits both patterns and the line nearer the top decides. `cm release list` shows the type of each tag under `Type`, and exits 1 when a tag's name matches zero lines of the section, which is how a mistyped tag is caught. A type is the name the settings file gives a form, and the kind it stands for is the one the table under Release Kinds gives.
-
-### Release Before
-
-The kit works out the release before a release from history. It looks at the tags whose marked commit this release's tag reaches. Among them it takes the one that reaches the most commits, which is the nearest. It passes over a tag on the same commit as this release's tag, since such a tag reaches the same commits as this release. Name another release before it with `--since`. The kit accepts a tag on the same commit there. The release then adds 0 commits. The audit shows `(no rows)` and passes with `commits 0`.
-
-The first tagged release in a history is compared with the start of the repository.
-
-The kit takes the nearest tag whatever its type. A formal release tagged after an engineering release is compared with that engineering release. To see what a formal release adds since the formal release before it, name that release with `--since` on the contents, audit, findings, and component list check commands.
-
-### Off Branch Commits
-
-The audit judges the commits on the integration branch of the repository the release's tag is in. A release tagged on another branch can reach commits made on that branch, such as the merge that brought the work there. The audit lists such a commit with the status `off branch`. It counts those commits apart on its `Result` line and leaves them out of its pass or fail result, so read that count when the release was tagged on another branch.
-
-### Order Of Work
-
-The work for a release runs in this order, from its tag to the sites. The table names the person who does each step and the page with the commands.
-
-| Step | Done by | Page |
-| --- | --- | --- |
-| Tag the commit the release is built from, on the integration branch | Build engineer | Release Tag |
-| Load the tags, and check that the kit read the tag as a release of the right type | Configuration management lead | Release Audit |
-| List the changes the release installs, for the person who writes the document that describes the release | Configuration management lead | Release Audit |
-| Audit the commits the release adds | Configuration management lead | Release Audit |
-| Give each finding of the audit an owner and a due date, and have it fixed or accepted | Configuration management lead, with the chief engineer, who decides | Baseline Audit |
-| Confirm the baseline, once the findings say the release may ship | Configuration management lead | Baseline Audit |
-| Declare the problems the release ships with, once | Configuration management lead | Known Problems |
-| Write the Software Version Description from the records, once the problems are declared and the media is recorded | Configuration management lead | Software Version Description on [Release Delivery](Release-Delivery.md) |
-| Review the Software Version Description against the list of changes, the audit, and the findings list, before the description goes with the release | Chief engineer, on the evidence the configuration management lead gives | [Deliverable Evidence](../../Reference/Deliverable-Evidence.md) |
-| Check that each change in the release has its component list | Configuration management lead | Excerpt on [Model Excerpts](Model-Excerpts.md) |
-| Scan the release, load the results, and record an exception where the security manager grants one | Product security engineer for the scan, configuration management lead for the record | Scans And Promotion |
-| Read the ATC result of the release's commit, where you run ATC | Configuration management lead | ATC Runs on [Change Control](Change-Control.md) |
-| Build the media from the tag, in a build that stops while the release may not ship | Build engineers, with the pipeline engineer who sets the build up | [Pipelines](../../Configuration/Pipelines.md) |
-| Record the media with a hash of each file, in the release's folder in the definitive media library. The media is the files the release installs from, which the build engineer puts in one folder and names. The task page says what goes in it | Configuration management lead | Media on [Release Delivery](Release-Delivery.md) |
-| Install the recorded media on the test suite and verify it, before any copy is made | System verification test team | Media on [Release Delivery](Release-Delivery.md) |
-| Build the bundle with the source and its history, where the release is delivered with its source. It goes beside the media folder, not in it | Configuration management lead | Delivery Bundle on [Release Delivery](Release-Delivery.md) |
-| Make the zip of the media, write the hash file, make the copies, and check each copy before it ships | Configuration management lead | Media on [Release Delivery](Release-Delivery.md) |
-| Move the zip of the media with its hash file, the bundle where there is one, and the release's reports and documents to the network they ship from, with a record on both networks. The release's reports are the reports in `output/reports` with the release's tag in their file names, which are the release contents and the trace reports the configuration management lead produced for that tag | Requester, data transfer agent, and the person who receives the media | Transfer on [Transfers](Transfers.md) |
-| Record the documents submitted with the release | Data manager | Deliverables on [Documents](Documents.md) |
-| Record the customer's decision to promote the release. The kit refuses it until the baseline is confirmed | Configuration management lead | Scans And Promotion |
-| Record which release and updates each site system should run | Configuration management lead | Expected Installs on [Sites](Sites.md) |
-| Load the installs the sites report, and list the site systems that differ | Configuration management lead | Site Comparison on [Sites](Sites.md) |
-
-Decisions on [Governance](Governance.md) lists, under Release Readiness, what each check has to read before a release ships.
-
-A kind of release takes the steps its purpose needs. The table gives the usual split, and your plan decides.
-
-| Kind | Steps it takes |
-| --- | --- |
-| Post, final, maintenance, and partner releases | The whole order above |
-| Engineering release | The tag, the load, and the list of changes, then the audit of the commits. Where a Software Version Description goes with the release, the chief engineer reviews it on the audit's evidence. The lead records its media in the baseline library. Then the release is moved to the network it ships from |
-| Patch release | The tag, the load, and the list of changes, which goes to the outside testers. The lead records its media in the baseline library |
-| Update | The build engineer tags it before its build, and the lead records its media. Then it is moved to the sites, and the site steps follow |
-
-### Work Outside The Kit
-
-A release needs these things as well, and you keep them by other means.
-
-| Need | State in the kit |
-| --- | --- |
-| The document that describes the release | `cm release svd` writes it from the records, the CMDB's values, and the section files you write. The commercial products with their versions are in the CMDB's records and the text of the section files |
-| The list of problems open on the day of delivery | `cm release problems <tag>` records it, and the Software Version Description lists it. The customer's own copy of the list is the description that went |
-| The list of organizations that receive each kind of release | You keep the list. A transfer record names the people who asked for, read, and approved a move, and not the organization that received it |
-| The team lead's approval of an engineering release or a patch | The kit records two approvals of a release, the promotion decision and the scan exception |
-| The marking that says which partner may receive a release | Your release authority keeps it |
-| A check of the release as built against its documents | Done by hand |
-| A check that each database change has a change behind it | A database change is a Feature whose customer change request number is blank, which the product owner approves. Its script is in the repository, and its pull request is judged like other commits. A change made by hand on a database is outside the kit's record |
-| The trace from requirements to code and tests for the release | ATC's reports in the evidence store |
-| An update of commercial media alone, which the team leaves untagged | The media commands need a tag, so the media records cover tagged releases alone |
-| The notice of commercial products in a release whose support ends soon | `cm service support` covers the shared services the team runs, and not the products inside a release |
-
-### Commands
-
-| Command | Result |
-| --- | --- |
-| `cm release list` | Lists the tags as releases, with their types |
-| `cm release contents <tag>` | Lists the changes a release installs since the release before it |
-| `cm release audit <tag>` | Judges the commits a release adds, and exits 1 on a failure |
-| `cm release media <tag> <media-folder>` | Records a release's media with a hash of each file |
-| `cm release verify <tag> <copy-folder>` | Checks a copy of the media against the record |
-| `cm release scans <tag> <scans-file>` | Loads a release's scan results |
-| `cm release exception <tag>` | Records an exception to the scan findings |
-| `cm release promote <tag>` | Records the promotion decision |
-| `cm release sbom <tag> [<sbom-file>]` | Records a release's software bill of materials, from its media build or a file |
-| `cm release sbom <tag> --compare <base-tag>`, `--check`, or `--media` | Compares the bill of materials with that of the release `--compare` names, with the CMDB, or with the media |
-| `cm release status <tag>` | Shows the release's scans, media, bill of materials, and promotion |
-| `cm release design <tag> --database <database> --side designed\|delivered` | Reads one side of a database's design and keeps it for the release |
-| `cm release design-check <tag> --database <database>` | Compares the design database with the delivered database |
-| `cm release design-audit <tag> --database <database>` | Credits each change of a release's database design to the change that asked for it |
-
-Release Tag and Release Audit have the steps from the tag to the audit. Media on [Release Delivery](Release-Delivery.md) has the steps for the media. Scans And Promotion has the steps for the scans and the decision. [Reports](../../Reference/Reports.md) explains the columns. [Release Files](../../Reference/Release-Files.md) shows the layout of the scans sheet.
-
-### Records
-
-Release owns the records of its audits, of its media and its software bill of materials, and of its database design readings and findings. It also owns the records of the scan results, and of the scan exception and the promotion decision. It owns the evidence files whose names start with `release-audit-`, `design-check-`, or `design-audit-`, and the report files whose names start with `release-contents-`. Record owns the tag and tag commit records, since its loader writes them. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who tags a release and who receives the audit.
-
-The definitive media library, the DML, is the set of folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. The configuration management lead keeps the DML. Media on [Release Delivery](Release-Delivery.md) puts a release in it, and Receipt on [Transfers](Transfers.md) puts received software in it.
-
-### Tiers
-
-The library has tiers of software configuration management (SCM), and each one has more control than the one below it. CMDB-kit's Library Tier lookup names them.
-
-The Developer Storage Area is a developer's own working area, on the developer's computer and in the feature branches. The developer controls it.
-
-The Software Development Library is the integration branch in version control. The development team controls it, and a change reaches it through a pull request.
-
-The SCM Baseline Library has the work products under configuration control, apart from the people who made them. Only the configuration management analysts write to it, and a copy leaves it on the configuration control board's direction.
-
-The SCM Master Library has the versions the program approved for formal delivery to the customer. Only the configuration management analysts write to it, and a change to it needs an approved change request.
-
-The two lower tiers are in version control. The DML is the two upper tiers, and a document library beside them.
-
-### Releases In The Tiers
-
-A version that leaves the team goes into the DML, so the team can say which version each receiver has and check a copy against the record. The release's kind decides its tier. Release Kinds describes the kinds under Release Kinds.
-
-The releases the customer receives go in the master library. Those are the formal releases, which are the post, final, and maintenance releases. The partner releases built from them and the updates the sites install go there too. An engineering release and a patch release leave the team as informal deliveries, and go in the baseline library. Software another organization sent goes in the baseline library too. The DML takes tagged builds alone.
-
-### Folders
-
-The DML has one folder for each product. `<dml-folder>` is the folder of the DML, and `<product>` is the product's short name, both of which the configuration management lead gives. A release's folder is named for its tag, since the kit names each release by its tag and a rebuild gets a tag of its own. The drawing gives the folders, with one release folder shown in full.
-
-```text
-<dml-folder>\<product>\
-├── scm-master-library\                the SCM Master Library
-│   └── <tag>\                         one formal release
-│       ├── build\                     the media, which cm release media records
-│       ├── <zip-file>                 the zip of build, as it goes to a receiver
-│       ├── SHA256SUMS.txt             the hashes of the files that go out
-│       ├── <tag>.bundle               the source and its history, where the source is delivered
-│       ├── <tag>-lfs.tar              the large files the bundle leaves out, where there are any
-│       ├── sbom\                      the software bill of materials the media build wrote
-│       ├── docs\                      the documents the release delivers, as they shipped
-│       ├── components\                a folder for each component build, named for its version
-│       ├── certifications\            the scans, the exceptions, and the accreditation papers
-│       ├── reports\                   the release's reports and the audit's evidence files
-│       └── release-notes.md
-├── scm-baseline-library\              the SCM Baseline Library
-│   ├── releases\
-│   │   └── <tag>\                     an engineering or patch release, laid out as above
-│   └── received\
-│       └── <reference>\               one library receipt, named for its reference
-├── docs\                              the document library
-│   ├── <category>\                    such as specifications, design, configuration, or operations
-│   │   ├── current\                   the approved revision of each document
-│   │   └── archive\                   the revisions a later revision superseded
-│   └── drafts\                        working drafts and the PDFs for review
-└── intake\                            the files that wait for their checks
-```
-
-The media is the folder `build`, and the kit records its files. A copy goes to a receiver as one zip of that folder, on a CD or by an electronic transfer, with the hash file, the bundle, and the `reports` and `docs` folders beside it. The record keeps the folder and not the zip, since the bill of materials lists the files inside the media and `cm release sbom <tag> --media` compares them with the record.
-
-The bundle and the zip go beside `build`, not in it. The media record lists the media's files alone, so a file added to `build` after the record reads `not listed` when a copy is checked.
-
-### Document Library
-
-A controlled document's drafts go in `drafts`. The board approves a revision, and its file goes in the `current` folder of its category, where the records owner registers it. See Document Revision on [Documents](Documents.md). A release copies the revisions it delivers into its own `docs` folder.
-
-Each revision of a document moves the revision before it from `current` to `archive`. A revision stays in `archive` until the team moves it to long-term storage. The register keeps each file's path, so after a move the records owner writes the file's path in the revisions sheet and loads it again. See Document Revision on [Documents](Documents.md). The kit checks that the file is the one registered, takes the path, and names the revision on the report's `Moved` line.
-
-### Records Of The DML
-
-CMDB-kit keeps the records that say what each folder has. A Version record's `dmlPath` names the folder of a release. A Library Item record names an artifact accepted into the library, with its place and its checksum. It keeps the result of each intake check, and the person who accepted the item. Its distribution status reads `Held` until the item passes its last check, then `Releasable`, then `Distributed` once a copy has gone, or `Withdrawn`. An Information record's `dmlPath` names the place of a document revision.
-
-A Baseline record names the versions and the documents that make up a baseline, and those files are already in the DML. So the DML keeps a baseline's files in the folders of its releases and documents, and the record names them there. A product baseline's evidence goes in its release's `reports` folder, and the reports of the reviews and audits that approve a baseline go in the document library under `configuration`.
-
-A retired release keeps its folder. Its Version record gets the day it was withdrawn, and its Library Items read `Withdrawn`, so the kits' records of it can still be checked.
-
 ## Release Tag
 
-Mark the commit a release is built from with a tag, so the kit can read the release. A tag is a name fixed to one commit, such as `Release-1.0.0-FR-B2`. It says this exact code is that release. The tag stays on its commit while work goes on in the branch, so a developer, a build engineer, or the configuration management lead can check out the release's code by its name. The build engineer tags each release before its build, of the kinds Release Kinds lists under Release Kinds, and the configuration management team may tag as well. The configuration management lead then loads the tag and audits the release, and Release explains how the kit reads a tag.
+Mark the commit a release is built from with a tag, so the kit can read the release. A tag is a name fixed to one commit, such as `Release-1.0.0-FR-B2`. It says this exact code is that release. The tag stays on its commit while work goes on in the branch, so a developer, a build engineer, or the configuration management lead can check out the release's code by its name. The build engineer tags each release before its build, of the kinds Release Kinds on [Concepts](Concepts.md) lists, and the configuration management team may tag as well. The configuration management lead then loads the tag and audits the release, and Release explains how the kit reads a tag.
 
 The easiest way to tag is on the server's web page for the repository, in the browser alone. The steps give that way first, then the same tag made from a clone.
 
@@ -270,7 +26,7 @@ The configuration management lead can list them in the workspace instead, with `
 
 ### Name
 
-Name the tag in one of your team's forms. The forms are in Tag Forms under Release Kinds, and the configuration management lead writes them in the settings file. Write the name as one run of characters joined by hyphens and dots, such as `Release-1.0.0-ER-B4`. The server refuses a name with a space, a tilde, or a colon.
+Name the tag in one of your team's forms. The forms are in Tag Forms under Release Kinds on [Concepts](Concepts.md), and the configuration management lead writes them in the settings file. Write the name as one run of characters joined by hyphens and dots, such as `Release-1.0.0-ER-B4`. The server refuses a name with a space, a tilde, or a colon.
 
 | The release | The tag before it | The new tag |
 | --- | --- | --- |
@@ -392,8 +148,8 @@ Merge the release branch back into the integration branch by a pull request that
 | Leave a tag on its commit | A release that changes after its audit is another release. The tag load names a moved tag, and the release is audited again. For a rebuild, make a tag with the next build number |
 | Leave a tag in place when the gate stops the commit's build | The tag marks the commit whether its build passed or not. The commit the gate flagged is a finding of the lead's audit, and Gate on [Change Control](Change-Control.md) says who fixes it. A fix outside the code, such as an approval of the change, keeps the same tag, since the tag marks the commit. A build of a commit after it is another release, with the next build number |
 | Leave a mistyped tag in place | `Force push`, the permission that deletes a tag, is unset for every group. See Tags on [Server Requirements](../../Reference/Server-Requirements.md). Make a tag with the right name and the next build number, and tell the configuration management lead which tag was mistyped |
-| Name the tag in one of your forms | Where the settings file states forms, `cm release list` exits 1 for a tag outside them, and `cm record resume` lists each such tag as a finding of Release Tag |
-| Tag releases alone, and leave sprints and program increments to the iteration paths | A tag marks the commit a release is built from. Sprints and program increments are iteration paths on the server. A tag named for one is outside your forms, and the walk lists it |
+| Name the tag in one of your forms | Where the settings file states forms, `cm release list` exits 1 for a tag outside them |
+| Tag releases alone, and leave sprints and program increments to the iteration paths | A tag marks the commit a release is built from. Sprints and program increments are iteration paths on the server. A tag named for one is outside your forms, and `cm release list` lists it |
 | Make an annotated tag | A tag made with `git tag <tag>` alone is a lightweight tag, which records its commit alone. The kit then shows the account that pushed the tag and the time of the commit it marks |
 | Leave the tags made before the kit in place | The lead begins the audits with the first release due after the kit. Their commits were made before the rule, and read `before control` once the control day is recorded |
 
@@ -411,13 +167,13 @@ A lightweight tag records its commit alone, so `Tagged at` shows its commit's ti
 
 ## Release Audit
 
-Load a release's tag, list what the release installs, and audit it before it ships. The configuration management lead does this after the build engineers tag a release. See Release Tag. Where the audit fails, go on to Baseline Audit, which settles the findings. Release Kinds explains how the kit reads a tag, and [Reports](../../Reference/Reports.md) explains the columns.
+Load a release's tag, list what the release installs, and audit it before it ships. The configuration management lead does this after the build engineers tag a release. See Release Tag. Where the audit fails, go on to Baseline Audit, which settles the findings. Release Kinds on [Concepts](Concepts.md) explains how the kit reads a tag, and [Reports](../../Reference/Reports.md) explains the columns.
 
 This section needs the following.
 
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable.
 - The release's tag on the server. The build engineers make it, in Git or on the repository's Tags page.
-- The build engineers' tag forms, to state in the settings file. The forms are their naming convention, and the tags the repository has show them. Release Kinds gives a working set under Tag Forms, and under Release Type the patterns for them, in the order the kit needs.
+- The build engineers' tag forms, to state in the settings file. The forms are their naming convention, and the tags the repository has show them. Release Kinds on [Concepts](Concepts.md) gives a working set under Tag Forms, and Release Types gives the patterns for them, in the order the kit needs.
 - The control day recorded before you audit the first release. See Control Change on [Governance](Governance.md). The first release you audit reaches the commits made before the rule that the tags before it leave out. The audit flags each of them until the day is recorded. Each release after it adds commits made under the rule alone, so its audit judges each of them by its change alone. The branch check and the gate judge the whole branch, so they need the day in any case.
 
 ### Release Types
@@ -621,12 +377,12 @@ A release whose commits each pass reads `Result: pass`, and `cm release audit` e
 | Status | Cause | Fix |
 | --- | --- | --- |
 | `unauthorized` | The commit reached the integration branch by a direct push, outside a completed pull request | Have the chief engineer accept the commit on the branch. See Acceptance on [Governance](Governance.md). That clears the branch check and the gate too. The audit of the next release covers only what that release adds, so it does not list this commit again. To accept it as a finding of this release alone, see Baseline Audit. For a commit of another repository, [Settings File](../../Reference/Settings-File.md) says under Code Repositories Section how the chief engineer accepts it |
-| `unlinked` | The commit's pull request has zero links to a work item under a change. A change is a work item of a type the `change_types` line names, a Feature where the settings file leaves that line out, or a Bug whose Parent field is blank | Have the developer link the pull request to work under a change, then run the loads and audit again. See Branch And Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, name the type in the `change_types` line. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
+| `unlinked` | The commit's pull request has zero links to a work item under a change. A change is a work item of a type the `change_types` line names, a Feature where the settings file leaves that line out, or a Bug whose Parent field is blank | Have the developer link the pull request to work under a change, then run the loads and audit again. See Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, name the type in the `change_types` line. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
 | `unapproved` | The commit's change has yet to reach the approved state, or its approval ended when the change moved to one of the `withdrawn_states` | Ask the product owner to approve the change, run the work item load, and audit again |
 | `not merged back` | A commit a hotfix brought to the release branch, whose change has yet to be linked by a completed pull request into the integration branch | Merge the release branch back into the integration branch by a pull request that links the change, then load the code and audit again. Release Tag. |
 | `bypassed` | The commit's pull request was completed with the branch policies bypassed, and the change it links has yet to be approved, or it links zero changes | For a row that names the pull request alone, have the developer link it to a change first. Have the product owner approve the change and audit again, or have the chief engineer accept the finding |
 
-Release Kinds says under Off Branch Commits which commits the audit judges, and how it counts a commit that reads `off branch`. Release Kinds says under Behavior which records of the tag's branch the audit reads. For another repository, one the settings file names under `code.repositories`, [Settings File](../../Reference/Settings-File.md) says under Code Repositories Section when its branch has these records and how the chief engineer accepts a commit of it that the audit flags.
+Release Kinds on [Concepts](Concepts.md) says under Off Branch Commits which commits the audit judges, and how it counts a commit that reads `off branch`. It says under Behavior which records of the tag's branch the audit reads. For another repository, one the settings file names under `code.repositories`, [Settings File](../../Reference/Settings-File.md) says under Code Repositories Section when its branch has these records and how the chief engineer accepts a commit of it that the audit flags.
 
 The first release of a repository is compared with the start of the repository, so its audit includes the commit that started it. In the default repository that commit reads `unauthorized` until the control day is recorded, and `before control` after, as the Prerequisites say. In another repository the chief engineer accepts it. See Baseline Audit.
 
@@ -656,7 +412,7 @@ Plan scope: the whole iteration <iteration-path>; <repository> has no area line
 
 ## Baseline Audit
 
-Audit a release from its tag, give each finding an owner, record the chief engineer's decisions, and see whether the release may ship. The configuration management lead does this on each release tag before delivery. To audit a candidate build before it goes to test, have the build engineer tag the candidate first. Decisions on [Governance](Governance.md) explains the audit, and Decisions on [Governance](Governance.md) describes the commands for findings.
+Audit a release from its tag, give each finding an owner, record the chief engineer's decisions, and see whether the release may ship. The configuration management lead does this on each release tag before delivery. To audit a candidate build before it goes to test, have the build engineer tag the candidate first. Decisions on [Concepts](Concepts.md) explains the audit, and Decisions on [Concepts](Concepts.md) describes the commands for findings.
 
 This section needs the following.
 
@@ -825,9 +581,9 @@ The first release of a repository reaches the commit that started the repository
 
 ### Readiness
 
-The findings are about the commits of the release and the approvals behind them, and the kit shows `The release may ship` on those alone. A release is ready when several commands agree, and Decisions on [Governance](Governance.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
+The findings are about the commits of the release and the approvals behind them, and the kit shows `The release may ship` on those alone. A release is ready when several commands agree, and Decisions on [Concepts](Concepts.md) lists them under Release Readiness, each with the reading that means ready. The `Plan:` lines of the audit with `--iteration` are among them, and the chief engineer reads those in the audit's output or its evidence file.
 
-Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them. See [Trace Reports](Trace-Reports.md). Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. Decisions on [Governance](Governance.md) lists each report with the question it answers, under Trace Reports In An Audit.
+Where you run ATC, the audit of a release also has the release's trace reports, which say whether each requirement has code and a passing test and how each change traces to its tests. Produce them. See [Trace Reports](Trace-Reports.md). Each writes its tables as CSV files under `output/reports`, with the tag in each file's name. Decisions on [Concepts](Concepts.md) lists each report with the question it answers, under Trace Reports In An Audit.
 
 ### Approvals List
 
@@ -865,7 +621,7 @@ cm governance accept <tag> <commit> --withdraw
 
 ### Closed Release
 
-Close a release whose audit is decided, so the gate judges only the commits after it. The configuration management lead does this on the chief engineer's decision, once each finding of the release's audit is accepted or resolved. A closed release is the team's internal baseline of its development line, tied to the commit its tag marks. It neither sets nor changes a customer baseline, which changes only through the customer's change process. Decisions on [Governance](Governance.md) explains how the two relate.
+Close a release whose audit is decided, so the gate judges only the commits after it. The configuration management lead does this on the chief engineer's decision, once each finding of the release's audit is accepted or resolved. A closed release is the team's internal baseline of its development line, tied to the commit its tag marks. It neither sets nor changes a customer baseline, which changes only through the customer's change process. Decisions on [Concepts](Concepts.md) explains how the two relate.
 
 This section needs the following.
 
@@ -1102,9 +858,9 @@ Work item  Type  Category  Title                               State at delivery
 
 `cm release status <tag>` reads `declared` on its `Problems` row, with the count and the day, such as `3 on 2026-11-13`. A release that has not declared its problems reads `not declared`. The command exits 0 when it runs to the end, and 2 when it cannot run, with the message in the Troubleshooting table.
 
-## Scans And Promotion
+## Scans
 
-Load the results of a release's security scans, record an exception where one is granted, and record the customer's decision to promote the release. The configuration management lead does this after the product security engineers scan the release. Release Kinds describes the module, and [Release Files](../../Reference/Release-Files.md) shows the sheet's layout.
+Load the results of a release's security scans, and record an exception where one is granted. The configuration management lead does this after the product security engineers scan the release. Release Kinds on [Concepts](Concepts.md) describes the module, and [Release Files](../../Reference/Release-Files.md) shows the sheet's layout.
 
 This section needs the following.
 
@@ -1261,6 +1017,10 @@ cm governance findings <tag>
 
 The last line reads `The release may ship` or `The release may not ship`. Baseline Audit explains the findings.
 
+## Promotion
+
+Record the customer's decision to promote the release, once Scans shows whether the release may ship. The configuration management lead does this.
+
 ### Promotion Decision
 
 Record the decision as the customer gave it. `<name>` is the name of the person who decided, and `<decision>` is the decision in a few words, in quotation marks. Put quotation marks round a name that has a space in it.
@@ -1277,7 +1037,7 @@ Git Bash:
 cm release promote <tag> --by <name> --decision <decision>
 ```
 
-The kit shows `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it shows `The baseline of`, the tag, `is not confirmed; confirm it with cm release confirm first`, leaves the store as it was, and exits 1. Confirm it, then record the decision. See Baseline Audit. Decisions on [Governance](Governance.md) lists under Release Readiness the readings a release needs together.
+The kit shows `Promotion decision for`, the tag, `recorded, by`, and the name. Where the baseline is not confirmed, it shows `The baseline of`, the tag, `is not confirmed; confirm it with cm release confirm first`, leaves the store as it was, and exits 1. Confirm it, then record the decision. See Baseline Audit. Decisions on [Concepts](Concepts.md) lists under Release Readiness the readings a release needs together.
 
 Print the state again.
 
@@ -1310,7 +1070,7 @@ cm release status <tag>
 
 Release Status on [Reports](../../Reference/Reports.md) gives each row's `Detail` cell.
 
-`cm release status` exits 1 while the `Scans` row reads `blocked`, the `ATC` row reads `failed`, or the `Baseline` row reads other than `confirmed`, and 0 otherwise. The `Bill of materials`, `Gate`, and `Branch` rows do not change the exit code. The kit records a promotion with the scans `not loaded`. Decisions on [Governance](Governance.md) lists under Release Readiness what each row reads before a release ships.
+`cm release status` exits 1 while the `Scans` row reads `blocked`, the `ATC` row reads `failed`, or the `Baseline` row reads other than `confirmed`, and 0 otherwise. The `Bill of materials`, `Gate`, and `Branch` rows do not change the exit code. The kit records a promotion with the scans `not loaded`. Decisions on [Concepts](Concepts.md) lists under Release Readiness what each row reads before a release ships.
 
 Each sheet loaded for a release replaces its scan results. Each exception or promotion decision replaces the one before it. A sheet with a skipped row is not loaded at all. The kit names the row, exits 1, and leaves the release's loaded scan results as they were. So a finding with a typing fault in its row cannot drop out and let the release read `clear`. A recorded exception stays with the release when the next sheet loads. So a sheet that adds a blocking finding reads `exception` at once. Have the security manager look at the added finding. Record the exception again with another reference when it still stands.
 

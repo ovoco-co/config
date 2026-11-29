@@ -125,11 +125,10 @@ rebuild_user = "rebuilder"
 # puts it needs no line.
 [manual]
 python-version = "3.14"
-atc-release = "6.13.0"
-atc-build = "6.13.0+local.2"
+atc-release = "6.14.0"
+atc-build = "6.14.0+local.1"
 additions-package = "atc_additions"
 kit-repository = "C:\\cm\\kits\\cm-kit"
-cmdb-kit-folder = "C:\\cm\\kits\\cmdb-kit"
 additions-clone = "C:\\cm\\kits\\atcv1"
 atc-source = "C:\\cm\\kits\\atc"
 export-folder = "C:\\cm\\projects\\cm-workspace\\inputs\\cr-exports"

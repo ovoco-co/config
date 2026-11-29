@@ -32,3 +32,4 @@ The pages of this part are catalogs. Look a command, a settings line, a report, 
 | [Exchanges](Reference/Exchanges.md) | What passes from one role to another, and which module records it |
 | [Questions](Reference/Questions.md) | The questions each role asks, with the command that answers each and where the answer is in its output |
 | [Glossary](Reference/Glossary.md) | The kit's words and the roles this manual names |
+| [Folder Layout](Reference/Folder-Layout.md) | The folders the manuals take as the default, with the placeholder of each |

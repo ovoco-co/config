@@ -25,7 +25,7 @@ The table lists the values that stay the same from one run to the next, in the o
 | `<integration-branch>` | The name of the branch pull requests complete into | The configuration management lead, from the settings file | [Workspaces](Workspaces.md) |
 | `<clone-folder>` | The folder of a clone of the repository | You. The lead writes the lead's own under `clones` in `cm-local.toml` | [Workspaces](Workspaces.md) |
 | `<sql-server>` | The name of the SQL Server the warehouse is on, as the settings file's `warehouse.server` gives it | The database designer, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
-| `<cm-database>` | The name of the CM database, where CMDB-kit keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
+| `<cm-database>` | The name of the CM database, where the CMDB module keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
 | `<sql-user>` | The name of a SQL login, for a command that signs in to SQL Server | The database designer, or the DBA group for a design database, and the lead writes it in the settings file | [Workspaces](Workspaces.md) |
 | `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and shows the variable's name alone | The configuration management lead, from the settings file | [Tokens](Tokens.md) |
 | `<pipeline>` | The name of the pipeline that validates pull requests into the integration branch. See the server's Pipelines page. | The pipeline engineer. The repository's team writes it on the `build` line of its `cm-repository.toml` | [Server Project](../Configuration/Server-Project.md) |
@@ -48,7 +48,7 @@ The table lists the values that stay the same from one run to the next, in the o
 
 ## Folders
 
-The kit fills a folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, from the default folder layout, with each folder under `C:\cm`. See Folder Layout on [Computer](Computer.md). Where you keep a folder elsewhere, give it a line in the `manual` section. See Settings File Lines.
+The kit fills a folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, from the default folder layout, with each folder under `C:\cm`. See [Folder Layout](../Reference/Folder-Layout.md). Where you keep a folder elsewhere, give it a line in the `manual` section. See Settings File Lines.
 
 ## Settings File Lines
 
@@ -56,7 +56,7 @@ A value reaches the filled manual from one of four places.
 
 | Place | Values |
 | --- | --- |
-| The default folder layout | Each folder placeholder, unless the `manual` section gives the folder. See Folder Layout on [Computer](Computer.md) |
+| The default folder layout | Each folder placeholder, unless the `manual` section gives the folder. See [Folder Layout](../Reference/Folder-Layout.md) |
 | A section of the settings that the kit reads for its own work, such as `work_tracking`, `warehouse`, or a repository's own settings | The values the kit works with, such as the collection's address and each repository's name and branch. Values The Settings File States on [Filled Manuals](Filled-Manuals.md) lists each one |
 | The `manual` section | A folder you keep outside the default layout, and a value that this section alone states. With the settings split among files, the section is in `cm-local.toml`. With one settings file, it is in `settings.toml`. See Section's File on [Filled Manuals](Filled-Manuals.md) |
 | The terminal | A token or a password, which you set in the terminal alone. See [Tokens](Tokens.md) |

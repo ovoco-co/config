@@ -183,7 +183,7 @@ Before the computer has a service account, leave out `/RU <service-account> /RP`
 
 ### Unscheduled Run
 
-Start the task once, so you need not wait for the morning. Then read its result. See Failed Run. A task that runs as another account than yours needs a PowerShell window run as administrator to start or read it. From an ordinary window, `schtasks` shows `ERROR: Access is denied.`
+Start the task once, so you need not wait for the morning. Then read its result. See Failed Run on [Scheduled Checks](../Troubleshooting/Scheduled-Checks.md). A task that runs as another account than yours needs a PowerShell window run as administrator to start or read it. From an ordinary window, `schtasks` shows `ERROR: Access is denied.`
 
 PowerShell:
 
@@ -199,24 +199,6 @@ MSYS_NO_PATHCONV=1 schtasks /Run /TN "cm checks"
 
 `schtasks` shows `SUCCESS: Attempted to run the scheduled task "cm checks".` The task runs in the background, and its `Status` reads `Running` until the script ends.
 
-## Failed Run
-
-Read the last run's result each morning, or have your site's monitoring read it. The result is the script's exit code: `0` where each commit passes, `1` where a commit needs a person, and `2` where a load could not run.
-
-PowerShell:
-
-```powershell
-schtasks /Query /TN "cm checks" /V /FO LIST | Select-String "Last Run Time|Last Result"
-```
-
-Git Bash:
-
-```bash
-MSYS_NO_PATHCONV=1 schtasks /Query /TN "cm checks" /V /FO LIST | grep -E "Last Run Time|Last Result"
-```
-
-The command shows the time of the last run and its result. Before the task's first run, `Last Run Time` reads `11/30/1999 12:00:00 AM` and `Last Result` reads `267011`, which is Windows' code for a task that has not run yet. On a result of 1, read the branch list in the newest report under `output/reports`, and act on each row that does not pass. See Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md). On 2, read the load's report for the reason, such as an expired token. See [Token Renewal](../Maintenance/Token-Renewal.md). A run whose report is missing from the reports folder stopped before its first load, such as when the token variable is missing from the account the task runs as.
-
 ## Examples
 
 On the development computer, the workspace was the `Proto` project's, `C:\cm\projects\proto-workspace`, and `<kit-env>` was `C:\cm\env\kit-env`. The settings file has `token_variable = "ADO_PAT"`, so the token variable was `ADO_PAT`. `cm governance control`, run to read the policy, showed the policy in effect on the integration branch, with the control day the lead recorded. Control Day's dry run, with that day, showed the decision and left the store as it was.
@@ -230,7 +212,7 @@ Dry run: nothing written
 
 Script's PowerShell block wrote `cm-checks.ps1`. Its Bash block wrote the same lines with Unix line ends, so their SHA-256 hashes differed, and a comparison of their lines found them the same. Windows PowerShell runs either.
 
-Scheduler's Bash block first ran with `/RU` and `/RP` left out, so the task ran as the signed-in account. It made the task and showed the `SUCCESS` line. Failed Run's query in Git Bash then read the task before its first run.
+Scheduler's Bash block first ran with `/RU` and `/RP` left out, so the task ran as the signed-in account. It made the task and showed the `SUCCESS` line. The query of Failed Run on [Scheduled Checks](../Troubleshooting/Scheduled-Checks.md), in Git Bash, then read the task before its first run.
 
 ```text
 Next Run Time:                        11/15/2026 6:00:00 AM
@@ -240,7 +222,7 @@ Last Result:                          267011
 Run As User:                          cm-lead
 ```
 
-The task was deleted with `schtasks /Delete /TN "cm checks" /F` and made again with the PowerShell block. `ADO_PAT` was missing from the account's variables at that point. Unscheduled Run started the task, and Failed Run read `2`. The reports folder kept the files it had, since the script stopped before its first load.
+The task was deleted with `schtasks /Delete /TN "cm checks" /F` and made again with the PowerShell block. `ADO_PAT` was missing from the account's variables at that point. Unscheduled Run started the task, and its result read `2`. The reports folder kept the files it had, since the script stopped before its first load.
 
 ```text
 Last Run Time:                        11/14/2026 3:51:12 PM
@@ -258,7 +240,7 @@ Commit    Author  Date                  Pull request  Change  Type     Title    
 5d49d40a  cm-lead 2026-11-14T21:42:00Z  1528          3856    Feature  Point the ring count procedur...  Approved  cm-lead      2026-11-14T21:35:29.333Z  authorized
 ```
 
-Run By Hand's Bash block in Git Bash showed `0`. Unscheduled Run started the task again, and Failed Run's PowerShell and Bash blocks each read `0`. The reports folder had the `work-items-` and `code-` reports of that run.
+Run By Hand's Bash block in Git Bash showed `0`. Unscheduled Run started the task again, and the result read `0` in PowerShell and in Git Bash. The reports folder had the `work-items-` and `code-` reports of that run.
 
 ```text
 Last Run Time:                        11/14/2026 3:52:29 PM

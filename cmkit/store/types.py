@@ -216,8 +216,9 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     RecordType(
         name="pull_request",
         description=(
-            "One pull request into a repository's integration branch, with its status and"
-            " completion."
+            "One pull request into a repository's integration branch, one of its release"
+            " branches, or, with the protected load, one of its protected branches, with its"
+            " status and completion."
         ),
         loader="code",
         key=("id",),
@@ -508,7 +509,9 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="contract_deliverable",
-        description="One item of the contract data requirements list, from CMDB-kit's exchange.",
+        description=(
+            "One item of the contract data requirements list, from the CMDB module's exchange."
+        ),
         loader="document",
         key=("contract_key", "delivery_order_key", "cdrl_key"),
         fields=(

@@ -8,24 +8,26 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | --- | --- |
 | Acceptance | A record that a flagged commit or a run of them, or a report period, departs from the rule with the chief engineer's approval. It has an identifier, `A-` and a number, a classification, a cause, and a corrective action. It is the team's own disposition on its development line |
 | Accepted commit | A flagged commit on the integration branch that an approved or closed acceptance covers. It reads `accepted` and passes |
-| Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more |
+| Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | As of | The time of the oldest of the latest runs of the loads a status report reads. The report describes the store as of that time. The kit shows a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the showed day can be the day after the computer's own |
 | ATC | The traceability tool your builds run. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more |
 | ATC export | A file ATC writes in a run with what it found of one kind, such as the verification of each requirement. The collect reads the exports of a run into the store |
-| Baseline | A set of approved items at a known point. The kit's baseline is a release. Decisions on [Governance](../User-Guide/cm-kit/Governance.md) says more |
+| Baseline | A set of approved items at a known point. The kit's baseline is a release. Decisions on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Batch | The files of one transfer, approved together |
 | Blocking category | A category of scan finding that stops a release. The settings file names them |
 | Branch check | The list `cm change list` shows, read before integration testing |
 | Branch list | The table of commits the branch check shows |
+| Branch policy | A rule the server applies before a pull request can complete into a branch, such as a reviewer's approval |
+| Build service | The account the project's pipelines run as, `<project> Build Service (<collection>)` |
 | Bundle | One file with a repository's source and history as of a tag, which Git writes and can clone from |
 | Bundle file | The file ATC's store step writes beside a run's exports. It names each export file of the run. Its name ends `warehouse-export-bundle.export.json` |
 | Capability | A thing the kit is able to do, in the kit's model, which a module serves |
-| Change | A Feature, or a Bug at the top of its work item tree. Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more |
+| Change | A Feature, or a Bug at the top of its work item tree. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Change request | A customer's request for a change, as the customer's tracker exports it. Intake turns it into a Feature |
 | Checksum | A short value worked out from a file's contents. A changed file gives another value. The kit uses SHA-256 |
-| CM database | The SQL Server database where CMDB-kit keeps the configuration items, in its CM tables. The settings file's `warehouse` section names it |
-| CM tables | The tables of the CM database, one for each type of configuration item, which CMDB-kit builds and its `cm cmdb records load` fills. The kit reads them with `SELECT` statements alone |
-| CMDB-kit | The team's other kit, which keeps the configuration items in the CM database and writes the sheets the kit loads from them, such as the expected sheet and the revisions sheet. [Exchanges](Exchanges.md) names each sheet in the row of the exchange that writes it |
+| CM database | The SQL Server database where the CMDB module keeps the configuration items, in its CM tables. The settings file's `warehouse` section names it |
+| CM tables | The tables of the CM database, one for each type of configuration item, which the CMDB module builds and its `cm cmdb records load` fills. The kit reads them with `SELECT` statements alone |
+| The CMDB module | cm-kit's module typed as `cm cmdb`, which keeps the configuration items in the CM database and writes the sheets the kit loads from them, such as the expected sheet and the revisions sheet. [Exchanges](Exchanges.md) names each sheet in the row of the exchange that writes it |
 | Component | A named part of the product, as the architecture model names it |
 | Component list | The components and interfaces a change touched, which the Excerpt module produces |
 | Condition | A required line above the sub-cases of a test case in ATC's files. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC accepts any words there. [ATC Artifacts](ATC-Artifacts.md) shows the line under Test Cases |
@@ -41,7 +43,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type stands apart from the test cases, which an `RBUT` test names |
 | Decisions file | The file `cm governance decisions` writes, with the integration branch's governance decisions. A build reads it as `cm-decisions.json` at the top of the repository |
 | Default repository | The repository a cm-kit command reads when `--repository` is left out. The settings file names it on the `code` section's `default` line, or it is the one repository the file lists. See Code Repositories Section on [Settings File](Settings-File.md) |
-| Definitive media library | The DML, the folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) lays them out |
+| Definitive media library | The DML, the folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) lays them out |
 | Deliverable | A document owed by a due day |
 | Derived requirement | ATC's word for a high level or a low level requirement that starts its own trace. Its heading starts with `Derived`, and its `Derived Rationale` line says why it is there, in place of a requirement above it. [ATC Artifacts](ATC-Artifacts.md) shows one under Requirements |
 | Design element | A part of the design, written in ATC's files, that a requirement traces to |
@@ -49,7 +51,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Disposition | The state of a finding, which is open, overdue, accepted, or resolved. For a review comment, the author's answer that settles it |
 | Dry run | A run with `--dry-run`. It shows what the command would do, and leaves the files, the store, and the server as they were |
 | Equivalence class | An entry in the `Equivalence Class` column of a test case's inputs table or expected outputs table. The examples in this manual give one value there, and ATC's own documents also show a condition such as `> 9.9`. A sub-case uses values from those tables |
-| Evidence file | The file a gate run, a release audit, or `cm status evidence` writes under `output/evidence`. Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more |
+| Evidence file | The file a gate run, a release audit, or `cm status evidence` writes under `output/evidence`. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Evidence store | The folder ATC's store step keeps each run in, with a run record |
 | Excerpt | The part of the architecture model that a change touched. The kit gives its component list, and the systems engineering lead extracts that part of the model as an excerpt |
 | Export | A folder of documents from the customer's tracker, one for a change request. [Export Format](Export-Format.md) shows the layout |
@@ -58,8 +60,10 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Finding | A commit that a release audit flags, or a difference the database design audit or the design comparison found. A finding gets an owner and a due date, and ends when its cause is fixed, when it is accepted for the release, or when its commit is accepted on the branch. In a scan, a finding is a fault the scan tool reported. In other reports, the `Finding` column names what a person has to look at in that row |
 | Framework view | A view of the Unified Architecture Framework, which the kit's model names for each module |
 | Gate | The pipeline step that judges the commit a build is made from and the commits of the branch beneath it, and exits 1 to stop the build |
+| Group | A security group of the project, such as Contributors. A group's members take the group's permissions |
 | Hash | A SHA-256 checksum of a file, as the Transfer module names it |
 | HLR | A high level requirement, in ATC's words. The trace reports show it in a requirement's `Type` column |
+| Inherited process | A copy of a system process that you can change |
 | Intake check | A check you require of software received from outside, such as a virus scan |
 | Integration branch | The branch pull requests complete into, and the one builds are made from. Each repository has one, and the settings file names it |
 | Interface | A named connection between two components, as the architecture model names it |
@@ -70,7 +74,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Manifest | The file a transfer request writes, with the transfer's facts and its items. It travels with the files |
 | Manual verification | A file ATC reads in which a person records that a requirement was verified by demonstration, inspection, or analysis. The test trace reads `yes` under `By hand` for such a requirement |
 | Media | The files of a release as it ships, on a disc or another medium, which the kit records each with its hash. On the transfer pages, the disc or drive the files of a transfer move on |
-| Migration | One numbered change to the store's tables. A kit runs each migration the store lacks, in order, and the store lists each one it had. Store Format on [Records](../User-Guide/cm-kit/Records.md) says more |
+| Migration | One numbered change to the store's tables. A kit runs each migration the store lacks, in order, and the store lists each one it had. Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Module | A part of the kit that serves one part of the team's work. Its name is the first word of its commands |
 | Off branch | The audit's status for a commit a release adds that is not on the integration branch of the tag's repository. The audit counts it apart and does not fail for it |
 | Owner | The one module that writes a record type. Each loader also writes a row of the load run record |
@@ -81,14 +85,16 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Pin | The cm-kit version a workspace runs, named in `workspace.toml` in the workspace folder. In the settings repository it is also the version the builds install |
 | Plugin | ATC's word for a part of ATC that reads one format of file or writes one report. The repository's `atc_config.yaml` lists the plugins the repository uses, each on a `plugin_id` line, and ATC's messages name them, as in `no plugins configured`. [ATC Configuration](ATC-Configuration.md) lists them |
 | Pointer file | The few lines of text Git Large File Storage leaves in a folder in place of a large file. [Server Connection](../Troubleshooting/Server-Connection.md) says more under Large Files |
+| Process | The set of work item types, states, and fields a project uses. Several projects can share one, and a change to it reaches them all |
 | Promotion | The customer's decision to promote a release. The lead records it with the name of the person who decided |
 | Quality gate | A threshold ATC checks a build's trace measures against. A failed gate fails the build |
 | RBUT | A requirements based unit test, in ATC's words. It is the test type of a test that runs a test case |
 | Reach | A tag reaches a commit when the commit is the one it marks or comes before it in history. A change to a service reaches the services that depend on it |
 | Receipt | The record of software another organization sent, with a hash of each file |
 | Record type | A kind of record in the store, with a table of its own. [Records](Records.md) lists them |
+| Reference name | The name the server uses for a field in its interface for programs, such as `Custom.FormalNumber` |
 | Register | To write an approved document revision, or a shared service, into the store from its sheet |
-| Release | A build you ship, marked by a tag in the repository. Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) says more |
+| Release | A build you ship, marked by a tag in the repository. Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Release audit | The check of each commit a release adds against the rule, which `cm release audit` runs |
 | Release type | The kind of a release, read from its tag's name by the forms the settings file states |
 | Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command showed, and a load's report is a JSON file |
@@ -111,6 +117,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Store format | The number of the last migration the store had. A kit reads a store whose format number is its own or lower, and refuses a store with a higher number |
 | Sub-case | One row of the sub-cases table in a test case's file, with one set of input values. Its identifier is the test case's with an ending of its own, as in `CR1001-TC-1-SC1`. The test trace and the matrix name the sub-case a test result is for |
 | Sub-case label | A word from ATC's own list that says what kind of test a sub-case is, such as `NORMAL_RANGE_BOUNDARY_VALUES`. A label that starts `NORMAL_RANGE` is for normal inputs and conditions, and one that starts `ROBUSTNESS` is for abnormal ones. [ATC Artifacts](ATC-Artifacts.md) lists the labels under Sub-Case Labels |
+| System process | A process the server ships, such as Agile. The server refuses a change to it |
 | System verification test team | The team that installs a release's recorded media on the test suite and verifies it before any copy is made |
 | Testing Method | A required line of a test case in ATC's files. ATC accepts any text there and keeps it as written, so a word such as `SDIT` is the repository's own, and the team lead can say what it stands for. [ATC Artifacts](ATC-Artifacts.md) says more under Testing Method |
 | Tie | The rule ties a commit to the pull request whose completion put it on the integration branch |
@@ -124,9 +131,10 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Upgrade backup | The copy of the store, the settings files, and `workspace.toml` the kit makes in the workspace's `backups` folder before it changes the store's tables |
 | Warehouse | The tables in SQL Server that your dashboards read, being the dimensions, the facts, and the load control table. Warehouse on [Reports](../User-Guide/cm-kit/Reports.md) says more |
 | Wheel | The file the kit is installed from. The wheel folder has it beside the wheels of the packages the kit installs with, which [Kits](../Installation/Kits.md) lists |
+| Work item | A record on the server's Boards page, such as a Feature or a Bug |
 | Work tracking server | Azure DevOps Server, where the team's work items, repositories, and pipelines are |
 | Work under a change | A Story, a Task, or a Bug whose parents lead up to a Feature. The Feature is its change |
-| Workspace folder | The folder with the settings file, the store, and the output folder. Record Store on [Records](../User-Guide/cm-kit/Records.md) says more |
+| Workspace folder | The folder with the settings file, the store, and the output folder. Record Store on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Workspace environment | The folder `envs\cm-kit-<version>` in the workspace folder, a Python environment with the pinned cm-kit version installed from the wheel folder |
 | Workspace lock | The file `cm.lock` in the workspace folder. Each command takes it shared while it runs, and `cm workspace upgrade` takes it alone |
 
@@ -134,7 +142,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 
 | Role | Part in the work |
 | --- | --- |
-| Configuration management lead | Sets up the kits, runs the loads, checks the branch, and keeps the CM database with CMDB-kit |
+| Configuration management lead | Sets up the kits, runs the loads, checks the branch, and keeps the CM database with the CMDB module |
 | Analyst | Runs the loads and the checks with the lead, shows the status reports, and gives the lead each result |
 | Project manager | Reads the monthly status report, which has the change status report in it |
 | Requirements developer | Takes the export from the customer's tracker, runs the intake commands, and reads the parents report of a release |

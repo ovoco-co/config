@@ -170,7 +170,7 @@ Take the lines the data checks show to their owners.
 
 - A line `Completed without another person's review` names each pull request completed before a person other than its author approved it. Give it to the chief engineer, who has it reviewed. Run `cm pipeline audit`. See Unit Test Audit on [Change Control](Change-Control.md). Its row of the pull request names who completed it, and the page says under Completed Without Review what to do next.
 - A line `Completed with its policy bypassed` names each pull request whose completion overrode the branch's policies. Give it to the chief engineer.
-- A line `Failed and not restored` names each failed build of an integration branch that still waits for a passed build after it. Give it to the build engineer. See Stopped Builds on [Change Control](Change-Control.md).
+- A line `Failed and not restored` names each failed build of an integration branch that still waits for a passed build after it. Give it to the build engineer. See Stopped Builds on [Change Control](../../Troubleshooting/Change-Control.md).
 - A line `The latest run has no traceability summary` names a repository whose latest build stored a run that lacks the traceability summary. Give it to the pipeline engineer. The coverage reads the last build that stored a trace.
 
 A line `Failed:` gives a failed build and the hours until the branch passed again, and a line `Past the 85th percentile of review time` names the pull requests that took longest. They are for the owners to read, and stay as they are.
@@ -276,7 +276,7 @@ Check the warehouse's tables. See Increment Reports. The check lists each table 
 Load the records the metrics read, export them, and load the facts into the warehouse, so the metrics read them as they stand.
 
 - The tag load reads the releases. Release Audit on [Releases](Releases.md) gives it.
-- The scans load reads each release's scan results. See Scans Sheet and SARIF Files under Scans And Promotion on [Releases](Releases.md).
+- The scans load reads each release's scan results. See Scans Sheet and SARIF Files under Scans on [Releases](Releases.md).
 - The design load and the design audit read each release's database design and its findings, where the team keeps a design database. Design Comparison on [Database Designs](Database-Designs.md) and Design Audit on [Database Designs](Database-Designs.md) give them.
 - The expected sheet and the install load read what each site system should run and what it runs. Expected Installs on [Sites](Sites.md) and Site Comparison on [Sites](Sites.md) give them.
 - The work items load reads the iterations' days. Work Item Load on [Records](Records.md) gives it.
@@ -323,7 +323,7 @@ cm status release-quality --iteration '<iteration-path>'
 
 Take the lines the data checks show to their owners.
 
-- A line `Blocking findings:` names a release whose scans have findings that stop it. Give it to the chief engineer and the information system security officer, and record the scan results and any decision. See Scans And Promotion on [Releases](Releases.md). An exception the customer recorded lets the release ship, which `cm release status` shows, and leaves the findings counted here, since they are in the release. The line and the exit 1 recur for each period whose days include the release's tag day.
+- A line `Blocking findings:` names a release whose scans have findings that stop it. Give it to the chief engineer and the information system security officer, and record the scan results and any decision. See Scans on [Releases](Releases.md). An exception the customer recorded lets the release ship, which `cm release status` shows, and leaves the findings counted here, since they are in the release. The line and the exit 1 recur for each period whose days include the release's tag day.
 - A line `Not scanned:` names a release whose scan results are still to load. Have the scans run, and load their results.
 - A line `Database findings:` names a release whose design changed outside the scripts' requests. Give it to the database administrator group. See Design Audit on [Database Designs](Database-Designs.md).
 - A line `Design not read:` names a release whose database design was not read. Where the team keeps a design database, read it. See Design Comparison on [Database Designs](Database-Designs.md).
@@ -623,7 +623,7 @@ Screen the open problems the way the project plan requires, from the warehouse, 
 This section needs the following.
 
 - The problem reports' loads, so the warehouse has the problems with their Board Priority, found in release, fixed in release, and Cause.
-- The releases in the CM database, each Version with what it is a version of and its version number, and the site systems, which the dimension load brings to the warehouse. Warehouse on [Reports](Reports.md) gives the dimension load. The person who keeps the CMDB keeps the Versions in CMDB-kit and can list their names. A problem's Found In Release field names a Version by its name, and each release tag is named as its Version is, such as `<release>`, so the screening can place a problem's found in and fixed in releases.
+- The releases in the CM database, each Version with what it is a version of and its version number, and the site systems, which the dimension load brings to the warehouse. Warehouse on [Reports](Reports.md) gives the dimension load. The person who keeps the CMDB keeps the Versions in the CMDB module and can list their names. A problem's Found In Release field names a Version by its name, and each release tag is named as its Version is, such as `<release>`, so the screening can place a problem's found in and fixed in releases.
 - The installs at the site systems in the store, so the warehouse knows which release each site system runs. See Site Comparison on [Sites](Sites.md).
 
 ### Warehouse Update With Installs

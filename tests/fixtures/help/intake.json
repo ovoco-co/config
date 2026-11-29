@@ -1,6 +1,0 @@
-{
- "(module)": "usage: cm intake [-h] <verb> ...\n\npositional arguments:\n  <verb>\n    convert   record the change requests of an export\n    create    create Features and branches\n    list      list the change requests with their approval\n\noptions:\n  -h, --help  show this help message and exit\n",
- "convert": "usage: cm intake convert [-h] [--dry-run] [--repository REPOSITORY] export\n\npositional arguments:\n  export                the export folder, one document per change request\n\noptions:\n  -h, --help            show this help message and exit\n  --dry-run             print the report and write nothing\n  --repository REPOSITORY\n                        the repository the change requests are work on; default the one whose\n                        clone the export folder is in\n",
- "create": "usage: cm intake create [-h] [--dry-run] [--repository REPOSITORY]\n\noptions:\n  -h, --help            show this help message and exit\n  --dry-run             print the plan and send no create\n  --repository REPOSITORY\n                        the repository to branch in; default the settings file's default\n",
- "list": "usage: cm intake list [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
-}

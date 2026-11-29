@@ -2,7 +2,7 @@
 
 Write a copy of the manual with your values in place of each placeholder, so you can copy and paste each command of the pages after this one as it stands. The configuration management lead does this after [Workspaces](Workspaces.md), and again when a page adds a section to a settings file or a value changes. After this page, you follow the rest of the setup from the filled copy.
 
-cm-kit fills its copy from cm-kit's settings. That copy has each part of the manual that cm-kit and `kit-core` keep, with the CMDB-kit and ATC commands on those pages, and the CMDB module's pages under `CMDB`. CMDB-kit fills a copy of its own pages from its own settings file, with the values of its workspace and its database, which cm-kit's settings do not state. The fill reads the settings files and the pages. Where the settings are split among files, the fill reads the repositories' files from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it reads the files on this computer alone.
+cm-kit fills its copy from cm-kit's settings. That copy has each part of the manual that cm-kit and `kit-core` keep, with the CMDB module and ATC commands on those pages, and the CMDB module's pages under `CMDB`. The CMDB module fills a copy of its own pages from its own settings file, with the values of its workspace and its database, which cm-kit's settings do not state. The fill reads the settings files and the pages. Where the settings are split among files, the fill reads the repositories' files from the server, so it needs a token with Code (Read). See Scopes on [Tokens](Tokens.md). With a single settings file, it reads the files on this computer alone.
 
 A first copy of cm-kit's manual came from the default folder layout, before the workspace was started. See cm-kit on [Kits](Kits.md). The fill on this page replaces it with a copy that has your values.
 
@@ -12,7 +12,7 @@ On Alpha the manual is the `docs` folders of cm-kit's clone. On Bravo it is the 
 
 The kit fills most placeholders by itself. A folder fills from the default folder layout. A value another section of the settings states, such as the collection or a repository's branch, fills from that section. Values The Settings File States lists them. So the `manual` section has only two kinds of line.
 
-- A folder you keep in another place than the default folder layout. See Folder Layout on [Computer](Computer.md).
+- A folder you keep in another place than the default folder layout. See [Folder Layout](../Reference/Folder-Layout.md).
 - A value that this section alone states.
 
 Leave out a value the kit fills by itself. A line of the `manual` section wins over the value the kit reads. So a repeated line keeps its own value in the filled manual after the setting changes.
@@ -26,7 +26,7 @@ The `manual` section is in the file of the person who fills the manual, the conf
 | Split among the app's file, the local file, and each repository's file. The app's `settings.toml` has a `repositories` section | `<workspace-folder>\cm-local.toml`. The kit refuses a `manual` section in the app's `settings.toml` |
 | One settings file, which leaves out the `repositories` section | `<workspace-folder>\settings.toml` |
 
-CMDB-kit's settings file is `<cmdb-workspace-folder>\settings.toml`. CMDB-kit fills its folders from its own default layout, so its `manual` section needs a line only for a folder kept elsewhere.
+The CMDB module's settings file is `<cmdb-workspace-folder>\settings.toml`. The CMDB module fills its folders from its own default layout, so its `manual` section needs a line only for a folder kept elsewhere.
 
 ### Lines To Add
 
@@ -50,7 +50,7 @@ service-account = "<service-account>"
 
 Where you set up or replace the build agent, give the path of its package too, such as `agent-package = "C:\\cm\\kits\\vsts-agent-win-x64-4.275.0.zip"`. See Agent Package on [Build Agent](../Configuration/Build-Agent.md).
 
-A folder you keep outside the default layout takes a line the same way. Its name is the folder's placeholder, such as `atc-wheel-folder` or `wheel-folder`. The table of Folder Layout on [Computer](Computer.md) names each one.
+A folder you keep outside the default layout takes a line the same way. Its name is the folder's placeholder, such as `atc-wheel-folder` or `wheel-folder`. The table of [Folder Layout](../Reference/Folder-Layout.md) names each one.
 
 ```toml
 atc-wheel-folder = "C:\\work\\atc-wheels"
@@ -83,7 +83,7 @@ The kit shows the count of pages and of blocks it filled, then the lines that sa
 
 The filled copy has the default repository's values. A page that is done once for each repository, such as [Pipelines](../Configuration/Pipelines.md), is followed with them for the default repository. For each other repository, follow the page again with that repository's values in place of the default's. The placeholders that take a repository's values are in the `<repository>` row of Values The Settings File States. A command that records for one repository reads the default repository unless it is told another, so for another repository give `--repository` and that repository's name after the command. The commands are `cm change list`, `cm intake create`, `cm pipeline audit`, `cm pipeline create`, `cm status parents`, and the `cm governance` commands that take the option.
 
-## CMDB-kit Manual
+## CMDB Module Pages
 
 PowerShell:
 
@@ -97,7 +97,7 @@ Git Bash:
 cm cmdb --workspace <cmdb-workspace-folder> manual <kit-repository>/cmdb/docs
 ```
 
-The command shows the count of pages and of blocks it filled, then the `Values unused` line, the lines that name what it left, and last the folder it wrote, `output\manual` in CMDB-kit's workspace.
+The command shows the count of pages and of blocks it filled, then the `Values unused` line, the lines that name what it left, and last the folder it wrote, `output\manual` in the CMDB module's workspace.
 
 ## Filled Copies
 
@@ -157,7 +157,7 @@ The reader's: acceptance-id, action, additions-address, agent, ...
 Folder: C:\cm\projects\cm-workspace\output\manual
 ```
 
-The fill of CMDB-kit's manual in `C:\cm\projects\cmdb-workspace` showed this report, before CMDB-kit's settings file had a `manual` section.
+The fill of the CMDB module's pages in `C:\cm\projects\cmdb-workspace` showed this report, before the CMDB module's settings file had a `manual` section.
 
 ```text
 Manual filled: 22 pages, 29 blocks with your values
@@ -172,7 +172,7 @@ Folder: C:\cm\projects\cmdb-workspace\output\manual
 
 Read each fill's report. The `A settings line would fill` line names only placeholders of sections your team leaves unused. When it names another, add the line it names and fill again. The `The reader's` line names the placeholders the reader fills at each use. Most stand for a value that differs each time, such as `<tag>` or `<change-id>`, and they stay. A placeholder of a section your team leaves unused, such as the `designs` section, which a team uses only with a design database, stays.
 
-`cm record resume` and `cm cmdb resume` count the fill as done while the copy was written after the last change to the settings. After a change to a settings file, each names this page as next until you fill that kit's manual again.
+After a change to a settings file, fill that kit's manual again, so the copy has the new values.
 
 Each fill exits 0. A fill exits 1 when its `Values unused` line names a line of your `manual` section, whose name differs from each placeholder in the pages' commands. A mistyped name is the usual cause.
 

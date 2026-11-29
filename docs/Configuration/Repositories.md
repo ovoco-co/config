@@ -228,7 +228,7 @@ Where the team's branch names have the work item's number inside them, add the `
 
 The gate covers each release branch and each protected branch the scheme names, as it covers the integration branch. So a repository with a scheme needs its pipeline file to start a build on those branches. Show the file again with `cm pipeline template`, and bring it to the integration branch and, by a promotion, to each such branch. See Placeholders under Pipeline File on [Pipelines](Pipelines.md), and Release And Protected Branches on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
-After a change to the section, run the code load, then check the policies. See Record Store on [Records](../User-Guide/cm-kit/Records.md) and Policy Check on [Server Project](Server-Project.md). The policy check has a row `Gate step on`, then a branch, for each release branch and protected branch the server has, and the row reads `absent` until the pipeline file with the gate step is on that branch.
+After a change to the section, run the code load, then check the policies. See Record Store on [Concepts](../User-Guide/cm-kit/Concepts.md) and Policy Check on [Server Project](Server-Project.md). The policy check has a row `Gate step on`, then a branch, for each release branch and protected branch the server has, and the row reads `absent` until the pipeline file with the gate step is on that branch.
 
 ## Server Setup
 
@@ -286,7 +286,7 @@ The table names the work that is done once for each repository, and the page tha
 | Media build | Media Build on Pipelines | Left out for a repository whose releases are not built into media. The pipeline takes `--repository <repository>` and its own name |
 | ATC upgrade | ATC on [Upgrades](../Maintenance/Upgrades.md) | A repository whose file extends the compliance stage takes the upgrade from the settings repository's pull request. A repository with its own full definition takes Definition, with a Story of its own |
 
-The commands that read, such as `cm change list` and `cm record resume`, read each repository when you leave out `--repository`.
+The commands that read, such as `cm change list`, read each repository when you leave out `--repository`.
 
 A repository that runs ATC and that the settings files leave out builds outside the kit's gate. `cm pipeline definitions` shows its pipelines with `no` in the `Listed` column. Add it. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md).
 
@@ -320,7 +320,7 @@ TF402455: Pushes to this branch are not permitted; you must use a pull request t
 
 The demonstrations under `src/setup/examples/branching` have each step, a release and a hotfix on a version's branch, and the server's pages as screenshots.
 
-The system workspace names four repositories, CM-System as the default, with Route-Planner, Data-Viewer, and Workflow-Control. Server Setup's two commands read each row of each repository `present` in both runs, the plain one and the one with `--write`, and exited 0. See the Examples on [Server Project](Server-Project.md). `cm record resume` showed the branch steps once for each repository.
+The system workspace names four repositories, CM-System as the default, with Route-Planner, Data-Viewer, and Workflow-Control. Server Setup's two commands read each row of each repository `present` in both runs, the plain one and the one with `--write`, and exited 0. See the Examples on [Server Project](Server-Project.md).
 
 ```text
 Branch List (CM-System)                     done      code load finished 2026-11-14T16:35:21Z, 13 commits
@@ -354,11 +354,11 @@ Data-Viewer       Gate step on test                          present  Data-Viewe
 Folder: C:\cm\projects\cm-workspace\output\manual
 ```
 
-`cm record resume` then showed the branch steps of `Workflow-Control` beside the others, and `cm change list` showed the list of each of the four repositories. The branching lines were taken out of the system's settings file again after the run.
+`cm change list` then showed the list of each of the four repositories. The branching lines were taken out of the system's settings file again after the run.
 
 ## Check
 
-`cm record resume` shows each branch step once for each repository, with the repository's name after the step, such as `Control Change (<repository>)`. `cm change list` shows each repository's list under a line with its name and its integration branch. `cm pipeline policies` exits 0 once each row of each repository reads `present`.
+`cm change list` shows each repository's list under a line with its name and its integration branch. `cm pipeline policies` exits 0 once each row of each repository reads `present`.
 
 ## Troubleshooting
 
@@ -368,4 +368,4 @@ Folder: C:\cm\projects\cm-workspace\output\manual
 | `Settings file names no repository <repository>; list it under code.repositories, or under repositories in the split layout's settings.toml` | A command's `--repository` names a repository that lacks a table in the settings file | Add the table, or correct the name |
 | `Settings file code.clone <clone-folder> is not a Git repository` | The folder the `clones` line names lacks a clone | Make the clone. See Repository Clone |
 | A row of a repository reads `absent` in the policy check | The repository's pipeline or a policy of its branch is not made yet | Make the pipeline. See [Pipelines](Pipelines.md). Then run `cm pipeline policies --write` |
-| `cm record resume` names a control change for a repository as next | That repository's integration branch waits for its control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md). |
+| `cm change list` shows a repository's commits with no control change | That repository's integration branch waits for its control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md). |

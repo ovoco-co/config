@@ -4,7 +4,7 @@ This chapter keeps the records in the data files and loads them into the CM tabl
 
 ## Before You Begin
 
-- A terminal set up for the kit, in CMDB-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 - The CM tables built in the CM database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
 
 ## Record Files
@@ -258,7 +258,7 @@ This section also needs these.
 
 - The follow-on contract's papers, which give its numbers and dates, and its CDRL list, which names the DID for each CDRL.
 - The charge codes the company timekeeping system gives the contract's work.
-- A rehearsal database, whose rows all come from the data files and which has not passed its cutover.
+- The CM database before its cutover, whose rows all come from the data files.
 
 ### Contract Records
 
@@ -332,9 +332,9 @@ cm cmdb records check
 
 The last line reads `no finding`. Check Rules on [Record Types](../Reference/Record-Types.md) explains each rule a line names.
 
-### Rehearsal Database
+### Database Rebuild
 
-The database takes the added records from the files. Rebuild it. See Database on Rehearsals, in the Maintenance part of cm-kit's manual.
+The database takes the added records from the files. Rebuild it. See Rebuild on [Round Trip](Round-Trip.md).
 
 The rebuild backs the database up, builds the tables again from the model, and loads the records of both contracts.
 
@@ -918,7 +918,7 @@ Two Names are likely one thing where they are the same once capitals, spaces, an
 
 ## Examples
 
-On the development computer, the contract `EX0000-26C0119` and a release's library items went in from workbooks filled in Excel, in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`, in Windows PowerShell with the installed kit.
+On the development computer, the contract `EX0000-26C0119` and a release's library items went in from workbooks filled in Excel, in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`, in Windows PowerShell with the installed kit.
 
 The contract's workbook had a sheet for each type of the table under Contract Records.
 
@@ -970,7 +970,7 @@ The contract and the release are made up, so the data files were put back afterw
 | `same-identity` on a CDRL | Two CDRLs have the same contract, order, and number | Give each its own order or number, as the contract's CDRL list does |
 | `disagrees`, such as `deliveryOrder: <name> names contract <name>, and this record names <name>` | The record's order, CLIN, or charge code is on another contract | Name the order, CLIN, or charge code of the record's own contract |
 | `no-such-record` | A record names a contract, order, CLIN, DID, or charge code that the data files lack | Add the record, or correct the Name |
-| `<database> passed cutover on <date>, recorded by <name>; a rebuild would lose the records entered since` | The database has a cutover recorded | See Database on Rehearsals, in the Maintenance part of cm-kit's manual |
+| `<database> passed cutover on <date>, recorded by <name>; a rebuild would lose the records entered since` | The database has a cutover recorded | After the cutover the database is the master record. Change it through a working set. See After Cutover and Amendment on [Round Trip](Round-Trip.md) |
 | cm-kit's `cm document cdrls` prints `<name> is on line <row> already` | Two CDRL records have the same contract, order, and number, which is how cm-kit tells one CDRL from another | Correct the record that repeats, write the exchange again, and load `cdrls.csv` again |
 | `no-such-record` on a version, a person, a library, or an item | The record names one that the data files lack | Add the record, or correct the Name |
 | `no-such-record` on a value from a list | A distribution status, an outcome, a type, or a mechanism is spelled another way than its list writes it | Use the value as the list writes it |

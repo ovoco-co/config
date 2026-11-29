@@ -88,7 +88,7 @@ Table `managed_repository`. A repository the app's settings list, with its proje
 
 ## Pull Request
 
-Table `pull_request`. One pull request into a repository's integration branch, with its status and completion. Owned by Record and written by the code loader. Its key is `id`.
+Table `pull_request`. One pull request into a repository's integration branch, one of its release branches, or, with the protected load, one of its protected branches, with its status and completion. Owned by Record and written by the code loader. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -288,7 +288,7 @@ Table `submission`. One deliverable due, with the document revision delivered an
 
 ## Contract Deliverable
 
-Table `contract_deliverable`. One item of the contract data requirements list, from CMDB-kit's exchange. Owned by Document and written by the document loader. Its key is `contract_key` with `delivery_order_key` with `cdrl_key`.
+Table `contract_deliverable`. One item of the contract data requirements list, from the CMDB module's exchange. Owned by Document and written by the document loader. Its key is `contract_key` with `delivery_order_key` with `cdrl_key`.
 
 | Field | Type | Description |
 | --- | --- | --- |

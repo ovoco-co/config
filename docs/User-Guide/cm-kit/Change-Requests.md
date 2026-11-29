@@ -1,6 +1,6 @@
 # Change Requests
 
-Intake brings a change request into the work. The requirements developer runs it after an export from the customer's tracker. Rule on [Change Control](Change-Control.md) explains what a change request becomes on the server.
+Intake brings a change request into the work. The requirements developer runs it after an export from the customer's tracker. Change Rule on [Concepts](Concepts.md) explains what a change request becomes on the server.
 
 ## Before You Begin
 
@@ -39,7 +39,7 @@ Intake owns the change request record. It reads Record's work item states for th
 
 ## Change Request Export
 
-Record the change requests of an export from the customer's tracker, and make a Feature and a feature branch for each one. The requirements developer does this after an export arrives. ATC writes the requirement file of a change request from the same export, and ATC Runs on [Change Control](Change-Control.md) says how the two tools divide the work. See Requirement Files. Rule on [Change Control](Change-Control.md) explains what a change request becomes on the server, and [Export Format](../../Reference/Export-Format.md) shows the layout of a document the kit reads.
+Record the change requests of an export from the customer's tracker, and make a Feature and a feature branch for each one. The requirements developer does this after an export arrives. ATC writes the requirement file of a change request from the same export, and ATC Runs on [Change Control](Change-Control.md) says how the two tools divide the work. See Requirement Files. Change Rule on [Concepts](Concepts.md) explains what a change request becomes on the server, and [Export Format](../../Reference/Export-Format.md) shows the layout of a document the kit reads.
 
 `cm intake create` makes a Feature for each change request the server is yet to have a Feature for. A project can have its change requests on the server already, as work items of a type of its own. Where the configuration management lead names that type in the settings file's `change_types` line, the kit reads those items as changes, and `cm intake create` can make the ones the server lacks as that type with the `feature_type` line of the `intake` section. For a type the line leaves out, `cm intake create` makes a Feature beside each one, and the configuration management lead settles whether the items of the project's own type are closed or parented under the Features. [Settings File](../../Reference/Settings-File.md) gives both lines.
 
@@ -279,7 +279,7 @@ Where the settings file has the `atc.requirements` line, the table has the colum
 
 ## Requirement Files
 
-Put a change request export into a repository, have ATC turn each change request into a requirement file, and complete the files so ATC accepts them. The requirements developer does this in a clone of the repository, after an export arrives and after the pipeline engineer added ATC to the repository. Change Request Export records the same export in the kit and makes the Features, and ATC Files For A Change on [ATC Files](ATC-Files.md) writes the test cases and the trace comments that follow.
+Put a change request export into a repository, have ATC turn each change request into a requirement file, and complete the files so ATC accepts them. The requirements developer does this in a clone of the repository, after an export arrives and after the pipeline engineer added ATC to the repository. Change Request Export records the same export in the kit and makes the Features, and ATC Files on [Development](Development.md) writes the test cases and the trace comments that follow.
 
 The export documents go in the repository, in the folder `requirements/cr-exports`. ATC's converter writes one requirement file for each change request into the run's output folder. You copy each file the requirements folder lacks into it, fill in the fields the export lacks, and commit it. The requirements folder is the one `atc_config.yaml` names on the `directory_paths` line under `adaption`, then `requirements`. A repository that keeps high level and low level requirements apart names two folders there, on that line or in an entry for each level, and your files go in the high level one, such as `high_level_requirements`. The commands write the folder as `<requirements-folder>`. The converter writes its files again on each run, so you complete the copy in the requirements folder and leave the file it wrote as it is.
 
@@ -434,7 +434,7 @@ Complete each file you copied. Open it in a text editor and change the lines in 
 
 ### Requirements Check
 
-Check the requirements. ATC reads each file in the requirements folder and refuses a run where one breaks a rule. Where `atc_config.yaml` names a plugin of the repository's own, whose `plugin_id` starts with `plugins.`, set `PYTHONPATH` to the top of the clone first, with the command under Build Checks on [ATC Files](ATC-Files.md), or `validate` refuses the plugin's id.
+Check the requirements. ATC reads each file in the requirements folder and refuses a run where one breaks a rule. Where `atc_config.yaml` names a plugin of the repository's own, whose `plugin_id` starts with `plugins.`, set `PYTHONPATH` to the top of the clone first, with the command under Build Checks on [Change Control](../../Troubleshooting/Change-Control.md), or `validate` refuses the plugin's id.
 
 PowerShell:
 
@@ -476,7 +476,7 @@ Git shows the commit's line and the push's lines. The run's output in `atc_outpu
 
 ### Pull Request
 
-Open a pull request into the integration branch on the server. See Pull Request under Branch And Pull Request on [Development](Development.md). In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done. See Definition Of Done under Branch And Pull Request on [Development](Development.md). A requirement file is text, outside the unit tests, so the `pre_build` run under Requirements Check is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then shows that the pull request is linked by hand, and its change is that Feature.
+Open a pull request into the integration branch on the server. See Pull Request on [Development](Development.md). In the `Work items to link` box, type the id of one Feature the export made. In the description, name the responsible engineers, and fill the definition of done. See Definition Of Done under Pull Request on [Development](Development.md). A requirement file is text, outside the unit tests, so the `pre_build` run under Requirements Check is its evidence. Write the item with the requirements folder as the plan's file, yourself as the person who ran it, the day, and `exit 0` as the outcome, and check it. An item left out reads `unit test evidence missing` in the unit test audit. The build's link step then shows that the pull request is linked by hand, and its change is that Feature.
 
 ### Shared Branch
 

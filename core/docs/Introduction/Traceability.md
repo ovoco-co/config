@@ -1,6 +1,6 @@
 # Traceability
 
-Traceability is the path from a customer's request to the release that delivers it. The kits read that path from records the tools already keep. cm-kit reads the server's records, ATC reads the requirement files and the code, and CMDB-kit keeps the configuration items. This page names the record at each step, for the configuration management lead and the chief engineer, who show an auditor where a change came from. [Exchanges](../Reference/Exchanges.md) describes the handoffs between people along the path.
+Traceability is the path from a customer's request to the release that delivers it. The kits read that path from records the tools already keep. cm-kit reads the server's records, ATC reads the requirement files and the code, and the CMDB module keeps the configuration items. This page names the record at each step, for the configuration management lead and the chief engineer, who show an auditor where a change came from. [Exchanges](../Reference/Exchanges.md) describes the handoffs between people along the path.
 
 ## Path
 
@@ -19,7 +19,7 @@ Traceability is the path from a customer's request to the release that delivers 
 | The release is marked | A tag on the commit the release is built from | The build engineers, in the repository |
 | The release is audited | A release audit record and its evidence file | `cm release audit` |
 | The media is recorded | A media record with each file's hash, and the release's folder in the DML | `cm release media` |
-| The release's values are given | The release values sheet, from the release's record in the CM database | CMDB-kit's exchange, loaded with `cm release values` |
+| The release's values are given | The release values sheet, from the release's record in the CM database | The CMDB module's exchange, loaded with `cm release values` |
 | The release is installed | An install record for a site system | `cm install report`, from the field service representative's report |
 
 ## Identifiers

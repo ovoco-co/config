@@ -1,6 +1,6 @@
 # Release Delivery
 
-This chapter delivers a release once its audit lets it go out. The configuration management lead records the release's media with a hash of each file, records its software bill of materials, writes its Software Version Description from the records, and builds the bundle of its source. The build engineer names the media folder. Release Kinds on [Releases](Releases.md) describes the kinds of release and the folders of the definitive media library.
+This chapter delivers a release once its audit lets it go out. The configuration management lead records the release's media with a hash of each file, records its software bill of materials, writes its Software Version Description from the records, and builds the bundle of its source. The build engineer names the media folder. Release Kinds on [Concepts](Concepts.md) describes the kinds of release and the folders of the definitive media library.
 
 ## Before You Begin
 
@@ -8,13 +8,13 @@ This chapter delivers a release once its audit lets it go out. The configuration
 
 ## Media
 
-Record the files of a release's media with a hash of each, put the release in the definitive media library, and check each copy against the record before it ships. The configuration management lead does this when the build engineer names the media folder. A hash is a SHA-256 checksum, a short value worked out from a file's contents. Release Kinds on [Releases](Releases.md) describes the module, and lays out the folders under Folders. Delivery Bundle covers the bundle of the source, which goes beside the media and not in it.
+Record the files of a release's media with a hash of each, put the release in the definitive media library, and check each copy against the record before it ships. The configuration management lead does this when the build engineer names the media folder. A hash is a SHA-256 checksum, a short value worked out from a file's contents. Release Kinds on [Concepts](Concepts.md) describes the module, and lays out the folders under Folders. Delivery Bundle covers the bundle of the source, which goes beside the media and not in it.
 
 This section needs the following.
 
 - The release's tag in the store. Release Audit on [Releases](Releases.md) shows the tag load. That load needs a token.
 - The media's files, alone in one folder. The media is the files the release installs from. For a pipeline that writes the build's output, the media is that output, written from the tag. For any other build, the media is the repository's files as of the tag, or the installer the build engineer makes from them by hand. The build engineer puts the files in the folder and names the folder to you. `<media-folder>` is that folder.
-- The place of the release's folder in the DML, named for its tag. Media In The DML makes the folder. Release Kinds on [Releases](Releases.md) says under Releases In The Tiers which library a release goes in. `<release-folder>` is that folder, such as `<dml-folder>\<product>\scm-master-library\<tag>` for a formal release, where `<dml-folder>` is the folder of the DML and `<product>` the product's short name, which the configuration management lead gives. `<tag>` is the release's tag.
+- The place of the release's folder in the DML, named for its tag. Media In The DML makes the folder. Release Kinds on [Concepts](Concepts.md) says under Releases In The Tiers which library a release goes in. `<release-folder>` is that folder, such as `<dml-folder>\<product>\scm-master-library\<tag>` for a formal release, where `<dml-folder>` is the folder of the DML and `<product>` the product's short name, which the configuration management lead gives. `<tag>` is the release's tag.
 - The release's reports, made for the tag. Release Audit on [Releases](Releases.md) makes the release contents, and [Trace Reports](Trace-Reports.md) the trace reports.
 
 ### File Names
@@ -133,7 +133,7 @@ For a release delivered with its source, put its bundle in the release's folder 
 
 ### Documents
 
-Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library. See Document Library under Release Kinds on [Releases](Releases.md).
+Copy each document revision the release delivers into the release's `docs` folder, from the document library. `<document-file>` is the path of a registered revision in a `current` folder of the document library. See Document Library under Release Kinds on [Concepts](Concepts.md).
 
 PowerShell:
 
@@ -193,13 +193,13 @@ The commands write the file, and the next prompt appears when they end. `SHA256S
 
 ### Library Items
 
-Record the release's Library Items in CMDB-kit, once the zip and `SHA256SUMS.txt` are written. CMDB-kit's command reads both. See CMDB-kit's manual, User Guide, Records, Release. The items read `Held` until the system verification test team reports the verification. Then write what the team found in the media item's known issues, and set the items to `Releasable`.
+Record the release's Library Items in the CMDB module, once the zip and `SHA256SUMS.txt` are written. The CMDB module's command reads both. See the CMDB module's pages, User Guide, Records, Release. The items read `Held` until the system verification test team reports the verification. Then write what the team found in the media item's known issues, and set the items to `Releasable`.
 
 ### Copies
 
 Make the copies that ship. A copy is the zip with `SHA256SUMS.txt`, the bundle and its large files where there are any, and the `reports` and `docs` folders, which go out together on a CD or by an electronic transfer.
 
-Label a CD with the release's tag and its classification marking. `MIL-HDBK-61B` paragraph 5.6.2.1.3 has the software's identifier marked on the media that contains it. Record the CD in CMDB-kit as a Transfer Media record, with the media type `Optical Disc`. See CMDB-kit's manual, User Guide, Records, Outgoing Copy.
+Label a CD with the release's tag and its classification marking. `MIL-HDBK-61B` paragraph 5.6.2.1.3 has the software's identifier marked on the media that contains it. Record the CD in the CMDB module as a Transfer Media record, with the media type `Optical Disc`. See the CMDB module's pages, User Guide, Records, Outgoing Copy.
 
 Extract the zip from the copy into a folder of its own, and check the media against the record. `<copy-folder>` is the folder or the drive the copy is on, and `<extract-folder>` is a new folder for the check, which the extract command makes. Run the commands in the workspace folder.
 
@@ -382,7 +382,7 @@ The kit shows `No bill of materials is recorded for` with `<base-tag>`, and exit
 
 ### Packages Against The CMDB
 
-Load the release values sheet CMDB-kit's exchange wrote, then check the packages against it. See Software Version Description. The sheet has rows for the tag once the CMDB's release record names the tag on its `releaseTags` line. When the check says `No release values are loaded for` the tag, ask the CMDB's owner to add the tag to the release record and write the exchange again. The sheet's `component` rows name the components of the release's baseline, and its `supplied` rows the products supplied for the release's product version. [Release Files](../../Reference/Release-Files.md) gives the sheet's layout.
+Load the release values sheet the CMDB module's exchange wrote, then check the packages against it. See Software Version Description. The sheet has rows for the tag once the CMDB's release record names the tag on its `releaseTags` line. When the check says `No release values are loaded for` the tag, ask the CMDB's owner to add the tag to the release record and write the exchange again. The sheet's `component` rows name the components of the release's baseline, and its `supplied` rows the products supplied for the release's product version. [Release Files](../../Reference/Release-Files.md) gives the sheet's layout.
 
 PowerShell:
 
@@ -428,7 +428,7 @@ This section needs the following.
 - The Proposed Fix and Workaround fields on the Bug and on each type a change can be. Once the settings file has the `svd` section, give it to the project administrator, who adds both fields with `cm project setup --write`. See [Server Project](../../Configuration/Server-Project.md). That command changes the project's process, so it needs the administrator's token and rights. The engineer responsible for each problem fills in both fields on the server: the Proposed Fix with the steps being taken to correct the problem, and the Workaround with how to recognize, avoid, or correct it until then.
 - The release's problems declared, and its media recorded. See Known Problems on [Releases](Releases.md). See Media.
 - The release's software bill of materials, where it has one, recorded. See Software Bill Of Materials. Section 3.1 then lists it with its SHA-256.
-- The release values sheet, `release-values.csv`, which CMDB-kit's exchange writes from the CMDB, with the release's tag on its release record. The CMDB's owner gives you the sheet. [Release Files](../../Reference/Release-Files.md) shows its layout under Release Values Sheet.
+- The release values sheet, `release-values.csv`, which the CMDB module's exchange writes from the CMDB, with the release's tag on its release record. The CMDB's owner gives you the sheet. [Release Files](../../Reference/Release-Files.md) shows its layout under Release Values Sheet.
 
 ### Section Files
 
@@ -519,7 +519,7 @@ The Troubleshooting table says how to supply each one. Supply them all, then run
 
 Read the document through. Give it to the chief engineer, the way your team passes documents for review, with its evidence. The evidence is the output of `cm release problems <tag>`, `cm release contents <tag>`, `cm release audit <tag>`, and `cm governance findings <tag>`, with the contents file and the audit's evidence file each names. See the Software Version Description row on [Deliverable Evidence](../../Reference/Deliverable-Evidence.md). The review's record is the chief engineer's answer, so keep it in your own note. See Chief Engineer on [Roles](../../Introduction/Roles.md). Once the description is approved and in the library, the records owner registers its revision. See Document Revision on [Documents](Documents.md).
 
-The folder `output/reports` has a file named `svd-`, then the tag and the time, ending in `.md`. For the newest tag, `cm record resume` lists Software Version Description done, shown by that file's name, once the steps before it are done too. The command exits 0 when it writes the document, 1 when an input is absent, and 2 when it cannot run, with the message in the Troubleshooting table.
+The folder `output/reports` has a file named `svd-`, then the tag and the time, ending in `.md`. The command exits 0 when it writes the document, 1 when an input is absent, and 2 when it cannot run, with the message in the Troubleshooting table.
 
 ## Delivery Bundle
 
@@ -786,7 +786,7 @@ Wrote C:\cm\projects\proto-workspace\output\reports\svd-Release-8.1.0-ER-B10-202
 
 The lines between are shortened here too.
 
-The CMDB's owner then added a release record for B12 in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`. It names the tag on its `releaseTags` line, and its product version names two supplied products, `requests` 2.31.0 and `SQL Server 2022` 16.0, each `COTS`. The exchange wrote the tag's rows, and the lead loaded the sheet. The bill of materials of B12 has `requests` 2.32.3 and four packages the CMDB does not name, so the check read each kind of finding.
+The CMDB's owner then added a release record for B12 in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`. It names the tag on its `releaseTags` line, and its product version names two supplied products, `requests` 2.31.0 and `SQL Server 2022` 16.0, each `COTS`. The exchange wrote the tag's rows, and the lead loaded the sheet. The bill of materials of B12 has `requests` 2.32.3 and four packages the CMDB does not name, so the check read each kind of finding.
 
 ```text
 PS C:\cm\projects\proto-workspace> cm release values <release-values-file>
@@ -839,7 +839,7 @@ PROTO-SVD-0007  A         C:\cm\dml\proto\docs\configuration\current\PROTO-SVD-0
 | `No completed build of <tag> kept _manifest/spdx_2.2/manifest.spdx.json`, then the builds read | The release check stopped the build before the task, or the build lacks the step that publishes the task's folder | Settle the release and queue the media build again on the tag, or add the publish step. See First Release and Media Build on [Pipelines](../../Configuration/Pipelines.md). |
 | `Environment variable CM_TOKEN is not set`, or the variable the settings file names | The token's variable is unset in this terminal | Set the token. See [Tokens](../../Installation/Tokens.md). |
 | `No bill of materials is recorded for <tag>; run cm release sbom <tag>` | The comparison reads a recorded bill of materials | Record it first |
-| `No release values are loaded for <tag>; run cm release values` | The check reads the release values sheet | Load the sheet CMDB-kit's exchange wrote |
+| `No release values are loaded for <tag>; run cm release values` | The check reads the release values sheet | Load the sheet the CMDB module's exchange wrote |
 | `No media is recorded for <tag>; run cm release media` | The media comparison reads the media record | Record the media first |
 | `Give a file to record, or one of --compare, --check, and --media` | The command was given a file and a comparison, or two comparisons | Run each on its own |
 | `Tag <tag> is not in the store; run cm record load tags` | The tag load has not read the release's tag | Load the tags. See Release Audit on [Releases](Releases.md). |

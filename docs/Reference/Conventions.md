@@ -61,7 +61,7 @@ Capital letters matter in a branch's name, as they do in Git.
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
-| Work item link | A pull request links a work item that is a change, or one with a change above it. The build's link step writes the link from the branch's name | The server's policy Check for linked work items, which the `policies` section asks for | Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) |
+| Work item link | A pull request links a work item that is a change, or one with a change above it. The build's link step writes the link from the branch's name | The server's policy Check for linked work items, which the `policies` section asks for | Pull Request on [Development](../User-Guide/cm-kit/Development.md) |
 | Definition of done | The pull request's description, filled from a template file. A checked item names the unit test with the words `unit test` | `code.unit_test_evidence` for the words. The template files under Repository Files | Pull Request Templates on [Pipelines](../Configuration/Pipelines.md) |
 | Reviewer count | One approval at least, from an account other than the author's | `policies.minimum_approver_count` | Policies on [Server Project](../Configuration/Server-Project.md) |
 | Merge into the integration branch | A squash merge, so a change is one commit | The server's policy Limit merge types. `policies.allow_squash` has the kit check it | Review Policies on [Server Requirements](Server-Requirements.md) |
@@ -166,10 +166,10 @@ The kit writes under the workspace folder alone.
 
 ## System Folders
 
-The manual takes one folder layout as the default, with each folder under `C:\cm`. Folder Layout on [Computer](../Installation/Computer.md) lists the folders. A folder kept elsewhere gets a line in the `manual` section of the settings file. See Folders on [Values](../Installation/Values.md).
+The manual takes one folder layout as the default, with each folder under `C:\cm`. [Folder Layout](Folder-Layout.md) lists the folders. A folder kept elsewhere gets a line in the `manual` section of the settings file. See Folders on [Values](../Installation/Values.md).
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
 | Clone of a repository | A folder under the projects folder, named for the repository, written with forward slashes | `code.repositories.<repository>.clone` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
 | Evidence store | A root folder. ATC writes a run in a folder for its repository, then its project, then the pipeline's id, then the build's id | `atc.evidence_store`, which the compliance stage takes, or with one settings file the `evidenceRoot` variable of ATC's pipeline | Evidence Store on [ATC](../Configuration/ATC.md) |
-| Release's folder in the definitive media library | A folder named for the release's tag, under the product's folder | CMDB-kit's settings file, which names the library | Folders under Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) |
+| Release's folder in the definitive media library | A folder named for the release's tag, under the product's folder | The CMDB module's settings file, which names the library | Folders under Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) |

@@ -160,7 +160,7 @@ The lead's reading of the delivered database at the tag shows the counts with th
 
 ## Design Comparison
 
-Read the design of a database at a release, from SQL Server's own list of the database's objects, and compare the design database with the delivered database. The design database is the one the DBA group changes and builds the Database Design Description from. The delivered database is the one built from the scripts the release ships. The configuration management lead does this at each release, where the team keeps a design database, once the DBA group says the delivered database is at the tag, and before the next release's changes reach the design database. Design Audit credits each change the readings show to its Feature, and Release Kinds on [Releases](Releases.md) describes the module.
+Read the design of a database at a release, from SQL Server's own list of the database's objects, and compare the design database with the delivered database. The design database is the one the DBA group changes and builds the Database Design Description from. The delivered database is the one built from the scripts the release ships. The configuration management lead does this at each release, where the team keeps a design database, once the DBA group says the delivered database is at the tag, and before the next release's changes reach the design database. Design Audit credits each change the readings show to its Feature, and Release Kinds on [Concepts](Concepts.md) describes the module.
 
 This section needs the following.
 
@@ -279,7 +279,7 @@ Once both readings show `Kept`, tell the DBA group that the readings at the tag 
 
 ## Design Audit
 
-Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference outside every script's request means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Roles](../../Introduction/Roles.md) says under DBA Group who makes the databases. This chapter, and the design rows of Release Readiness on Decisions on [Governance](Governance.md), apply to a team with a DBA group. Design Comparison gives the readings, and Release Kinds on [Releases](Releases.md) describes the module.
+Compare the delivered database's design at a release with its design at the release before, and name for each difference the change whose database script asked for it. A difference outside every script's request means the delivered database was changed outside a reviewed change. The configuration management lead does this at each release, where the team keeps a design database, after reading the delivered database at both releases. [Roles](../../Introduction/Roles.md) says under DBA Group who makes the databases. This chapter, and the design rows of Release Readiness on Decisions on [Concepts](Concepts.md), apply to a team with a DBA group. Design Comparison gives the readings, and Release Kinds on [Concepts](Concepts.md) describes the module.
 
 This section needs the following.
 
@@ -288,7 +288,7 @@ This section needs the following.
 - A `folders` line in the database's `designs` section. It lists the folders of the repository that the database's scripts are in. You name the folders with the DBA group, and the project administrator covers the same folders with the required reviewers policy's path filter. See the Database folders row on [Exchanges](../../Reference/Exchanges.md), and Designs Section on [Settings File](../../Reference/Settings-File.md) for the line.
 - A clone of the repository on this computer, named by the `clone` line of the repository's table. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). The audit reads each commit's scripts from the clone. The audit fetches a commit the clone lacks from the server, with a personal access token with the scope Code (Read), in the `CM_TOKEN` environment variable or the variable the settings file's `token_variable` line names. Set the variable when the clone may be behind the server, or is a shallow clone. Work Item Load on [Records](Records.md) shows how to set it. The audit reads the clone and the store alone, so it skips the SQL password.
 
-Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds. See Release Before under Release Kinds on [Releases](Releases.md). To compare with another release, add `--since <base-tag>`, where `<base-tag>` is that release's tag.
+Run the audit. `<tag>` is the release's tag, and `<database>` is the name after `designs.` in the settings file's section. The command compares with the release before, which the kit finds. See Release Before under Release Kinds on [Concepts](Concepts.md). To compare with another release, add `--since <base-tag>`, where `<base-tag>` is that release's tag.
 
 PowerShell:
 

@@ -7,103 +7,6 @@ Change ties a commit on the integration branch to the change it was made for, an
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - A personal access token with the scopes Work Items (Read) and Code (Read), in the `CM_TOKEN` environment variable, or in the variable the settings file's `token_variable` line names. Work Item Load on [Records](Records.md) shows how to set the variable.
 
-## Rule
-
-### Behavior
-
-Change reads what Record loaded and applies one rule. The rule starts at a commit and finds the completed pull request that brought it to the integration branch. See Commit. From the work items that pull request links it finds the change, and reads whether that change is approved. See Unit Of Change. See Change Approval.
-
-The rule reads links and states, which the server records. It leaves out commit messages, pull request titles, and branch names, since a person types those freely.
-
-- The list command shows one row for a commit. The row shows the pull request, the change, the change's state, the approver, the time of the approval, and a status. [Reports](../../Reference/Reports.md) explains the statuses under Branch List, and says which of them pass. The command exits 1 when a row has a status that does not pass, so a script can stop on it.
-- The show command shows one change with the pull requests tied to it, their votes, and their commits.
-
-### Unit Of Change
-
-A change is the unit of work the product owner approves and a commit is made for. On the server a change is a Feature, or a Bug whose Parent field is blank. A User Story, a Task, or a Bug under a Feature is work on that Feature, and the Feature is the change.
-
-The kit finds the change of a work item by reading its parent, then that parent's parent, until it reaches a Feature or a Bug whose Parent field is blank. A project whose changes are another type of work item, such as Change Request, names it in the settings file's `change_types` line, and the kit stops at that type as it stops at a Feature.
-
-A customer change request becomes a change when Intake creates its Feature. A problem the team finds itself is filed as a Bug. Filed on its own, outside a Feature, that Bug is the change.
-
-### Change Approval
-
-The product owner approves a change by moving its Feature or Bug into the approved state on the server. The settings file names that state on its `approved_state` line, and its default is `Approved`. The server records who moved the work item and when, and Record's work item load writes the move as a work item state row. Intake's list shows it beside the change request, and the rule and the gate read it.
-
-This approval is the team's decision that the change is ready to work, usually once the team refined it in its backlog. It is not the customer's approval. The customer's board approves a change request before the customer's tracker exports it, so a change request that reaches Intake is approved already, and the product owner's approval comes after it. For a change the team makes itself, such as a Bug or a database change, the product owner's approval is the only one.
-
-A change is approved from the time the product owner moves it into the approved state. The approval stands, with the name and the time of the approval, while the change moves on to the states that follow, such as one that says work started or one that says it is closed. It ends when the change is sent back to the state it started in, or moved to a state the `withdrawn_states` line of the settings file names. A change approved again after that takes the second approval.
-
-The kit reports the person who made the move. To have it check the person too, list the people who may approve on the `approvers` line of the settings file. A move by another person then does not count, and the change's commits read `unapproved`.
-
-### Pull Request Votes
-
-A reviewer approves a pull request by voting on it. Record's code load writes a pull request vote row for a reviewer, with the vote and whether the reviewer was required. `cm change show` shows the votes of the pull requests tied to a change, so a person can read who reviewed the work.
-
-The team lead group and the project lead group are required reviewers on a pull request into the integration branch, and their approval is the unit test audit. With the reviewer policy that [Server Requirements](../../Reference/Server-Requirements.md) gives, a push to the pull request's source branch, a merge from the integration branch included, resets their votes, and they approve again. With the policy left out, the votes stay in place.
-
-The server's branch policies decide whether a pull request has the approvals it needs to complete. The kit leaves that decision to the server and reads its outcome. A person with the permission can complete a pull request with the policies bypassed. Its commits read `authorized` when an approved change is behind such a pull request, and `bypassed` otherwise, and the branch check, the gate, and the release audit stop on them. The change's approval comes from the product owner alone, so a bypass of the branch policies leaves the change unapproved.
-
-### Commit
-
-A commit belongs to a change through its pull request. A developer opens a pull request and links it to the work item the work was done under. The developer who created the pull request completes it into the integration branch as a squash, which puts one squash commit on the branch. The kit asks the server which commits the completion put on the branch, and ties each of them to that pull request.
-
-The link is the one thing a developer has to get right. The pull request build adds it for a pull request whose source branch is named by the change's id. Branch And Pull Request on [Development](Development.md) gives the developer's steps.
-
-A commit pushed straight to the integration branch skips the pull request, so it reaches the branch outside each change. The branch check and the gate report it as `unauthorized`.
-
-### Control Point
-
-A branch comes under the rule at a control point the chief engineer decides, and commits made before it pass. Governance records the control point, and the record names the part of the program's configuration management plan that sets the milestone. Control Change on [Governance](Governance.md) gives the steps.
-
-#### Control Day
-
-The control day is the day the first pull request's commits reached the branch. Commits made before that day, such as the one that started the repository, come before the rule. Once the day is recorded, the kit reports those commits as `before control` and lets them pass, and judges the first pull request's commits and each commit after them by the rule.
-
-#### Audited Release
-
-A branch that had a release audited before the kit was in use comes under the rule from that release's tag. The commits the tag reaches read `before control` and pass.
-
-#### Converted Commit
-
-A branch whose history was converted from Subversion comes under the rule from its last converted commit, which the conversion showed when it pushed the branch. The commits it reaches read `converted` and pass, and each commit made after it is judged by the rule.
-
-### Accepted Commit
-
-A flagged commit stays in the branch's history, and keeps its status through each pull request after it. The chief engineer can accept such a commit as it is. The configuration management lead records the acceptance with the engineer's name and reason, and the kit then reports the commit as `accepted` and lets it pass. Acceptance on [Governance](Governance.md) gives the steps.
-
-### Recorded Decisions
-
-An approval is a decision with a named person behind it. Besides the approval of a change, the kit keeps the decisions in this table, which other modules record. A person records each with the name of the person who decided, and the kit keeps the name and the time, so a person can read in the record who allowed a thing.
-
-| Decision | Made by | Recorded with |
-| --- | --- | --- |
-| Approval of a transfer | The data transfer agent | `cm transfer approve` |
-| Approval of a document revision | The document's owner | The `Approved By` column of the revisions sheet |
-| Approval of a service change | A member of the change board | The approved state of the work item, on the server |
-| Acceptance of a finding | The chief engineer | `cm governance accept` |
-| Acceptance of a commit on the branch | The chief engineer | `cm governance settle` |
-| Exception to a scan finding | The security manager | `cm release exception` |
-| Confirmation of a release's baseline | The configuration management lead | `cm release confirm` |
-| Promotion of a release | The customer | `cm release promote` |
-| Control day | The chief engineer | `cm governance control` |
-| Safety and security relevance | The responsible engineers | The safety and security lines of the requirement file ATC keeps |
-
-`cm governance approvals` lists the approvals of changes, service changes, transfers, and document revisions, the acceptances of findings and of commits on the branch, and the baselines confirmed, newest first, with who made the latest move of each approved change into the approved state. `cm release status` shows a release's scan exception, its baseline confirmation, and its promotion decision.
-
-### Commands
-
-| Command | Result |
-| --- | --- |
-| `cm change list` | Shows the integration branch's commits with the status of each. With `--repository <repository>`, shows the named repository's integration branch |
-| `cm change show <change-id>` | Shows one change with its pull requests, votes, and commits |
-
-The steps are under Branch List.
-
-### Records
-
-Change reads Record's work items, states, commits, and pull requests, and shows its result. A Change command reads the store and leaves it as it was. [Exchanges](../../Reference/Exchanges.md) says who takes the branch check.
-
 ## Build Steps
 
 Pipeline is the part of the kit that a build runs. The pipeline engineer puts its steps in the pipeline definition once, and from then on a build runs them. ATC Runs says what the test tool's own steps do.
@@ -200,7 +103,7 @@ Pipeline owns the gate run record, the ATC run record, and the record types of a
 
 ## Branch List
 
-List the commits on the integration branch with the change behind each one and whether that change is approved. The configuration management lead or an analyst does this before an integration test build. The lead gives the result to the integration test leader, and an analyst who ran it gives the result to the lead. See Analyst on [Roles](../../Introduction/Roles.md). Rule explains how a commit is tied to a change.
+List the commits on the integration branch with the change behind each one and whether that change is approved. The configuration management lead or an analyst does this before an integration test build. The lead gives the result to the integration test leader, and an analyst who ran it gives the result to the lead. See Analyst on [Roles](../../Introduction/Roles.md). Change Rule on [Concepts](Concepts.md) explains how a commit is tied to a change.
 
 ### Loads
 
@@ -270,7 +173,7 @@ cm change list
 
 The kit shows a table with one row for a commit, newest first. The row gives the pull request that brought the commit, then the change that pull request is tied to. It gives the change's state, the approver, and the time of the approval. The last column is the status.
 
-A row can read `authorized` while its `State` column reads a state after the approved one, such as `Active` or `Closed`. An approval stands from the move into the approved state and through the states that follow. See Change Approval under Rule.
+A row can read `authorized` while its `State` column reads a state after the approved one, such as `Active` or `Closed`. An approval stands from the move into the approved state and through the states that follow. See Change Approval under Change Rule on [Concepts](Concepts.md).
 
 A commit merged before its change was approved reads `authorized` once the change is approved, and the `Approved at` column gives the time of the approval. [Limits](../../Introduction/Limits.md) says under Rule that an approval counts whenever it is given.
 
@@ -351,13 +254,13 @@ A branch that is ready for integration testing has a status that passes in the `
 | Status | Cause | Fix |
 | --- | --- | --- |
 | `unauthorized` | The commit reached the branch outside a completed pull request | See first whether the commit is from before the control day. See Commits Before The Control Day. Otherwise find who pushed it, and take it to the chief engineer, who accepts it. See Person Who Pushed. See Acceptance on [Governance](Governance.md). The row stays and the command exits 1 on each run until then. For a commit of another repository, [Settings File](../../Reference/Settings-File.md) says under Code Repositories Section how the chief engineer accepts it |
-| `unlinked` | The pull request lacks a link to a work item that leads to a change. A change is a work item of a type the `change_types` line names, a Feature where the file leaves the line out, or a parentless Bug | Add a link to work under a change, then run both loads again. See Branch And Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, name the type in the `change_types` line, and run the branch check again. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
+| `unlinked` | The pull request lacks a link to a work item that leads to a change. A change is a work item of a type the `change_types` line names, a Feature where the file leaves the line out, or a parentless Bug | Add a link to work under a change, then run both loads again. See Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, name the type in the `change_types` line, and run the branch check again. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
 | `unapproved` | The change's approval was withdrawn, or is still to be given | Ask the product owner to approve it on the server, then run the work item load again. Where the owner will not approve it, take the commit to the chief engineer, as for `unauthorized`. Where the `State` column reads the approved state all the same, a person off the `approvers` line approved it |
 | `bypassed` | The pull request was completed with the branch policies bypassed, and it lacks an approved change | Read who completed it with `cm change show`, or, where the `Change` column is blank, in the peer review report of `cm status reviews` or on the server. Have the product owner approve the change, or take the row to the chief engineer |
 
 ## Unit Test Audit
 
-The unit test audit checks the approval of each pull request into the integration branch by the team lead and a project lead, whom the server adds as required reviewers. List each completed pull request into the integration branch with its review, so a person can see whether the team lead and a project lead approved it after its last push, whether its definition of done is complete with its unit test evidence, and whether it is linked to one change. Where you run ATC, the list also shows the result of each pull request's latest ATC run. ATC is the traceability tool your builds run. The configuration management lead or an analyst does this before integration testing. Rule describes the module.
+The unit test audit checks the approval of each pull request into the integration branch by the team lead and a project lead, whom the server adds as required reviewers. List each completed pull request into the integration branch with its review, so a person can see whether the team lead and a project lead approved it after its last push, whether its definition of done is complete with its unit test evidence, and whether it is linked to one change. Where you run ATC, the list also shows the result of each pull request's latest ATC run. ATC is the traceability tool your builds run. The configuration management lead or an analyst does this before integration testing. Change Rule on [Concepts](Concepts.md) describes the module.
 
 The audit reads the pull requests and ATC's run records. It leaves the tests and the test files to ATC, whatever its name suggests. It tells you these things about a completed pull request.
 
@@ -383,7 +286,7 @@ This section needs the following.
 
 ### Loads
 
-Load the work items, then the commits and the pull requests. Work Item Load on [Records](Records.md) gives the first load, and Branch List gives the second, where it loads the commits on the integration branch. Where both ran in this session already, go on to run the audit. The `Read` line of the code load reads like `Read: commit 13, pull_request 4`, and the `pull_request` figure counts the pull requests into the integration branch, active, completed, and abandoned together. Record Store on [Records](Records.md) gives the loads in one sequence under Record Update.
+Load the work items, then the commits and the pull requests. Work Item Load on [Records](Records.md) gives the first load, and Branch List gives the second, where it loads the commits on the integration branch. Where both ran in this session already, go on to run the audit. The `Read` line of the code load reads like `Read: commit 13, pull_request 4`, and the `pull_request` figure counts the pull requests into the integration branch, active, completed, and abandoned together. Record Store on [Concepts](Concepts.md) gives the loads in one sequence under Record Update.
 
 ### Audit
 
@@ -413,7 +316,7 @@ A vote counts for a group only where the server recorded the group on the vote, 
 
 A row that reads `self-approved` or `no approval` is a pull request that is completed, and its work can be in a release. The server takes votes only before a pull request completes. So the row stays in each audit after it, and `cm pipeline audit` exits 1 on each run. The row is the record that the pull request was completed that way.
 
-A review made after a pull request is completed goes in your note, and the row stays in the audit. The acceptances the kit records are for the commits the branch check and the release audit flag. Rule lists them under Recorded Decisions, and [Limits](../../Introduction/Limits.md) names this limit under Records.
+A review made after a pull request is completed goes in your note, and the row stays in the audit. The acceptances the kit records are for the commits the branch check and the release audit flag. Change Rule on [Concepts](Concepts.md) lists them under Recorded Decisions, and [Limits](../../Introduction/Limits.md) names this limit under Records.
 
 Ask the person in the `Completed by` column why the pull request was completed before its review. Have another person read the merged work. Then write a note of the review yourself, since the note is the one record of it. Every row reads `self-approved` or `no approval` when one person opens and completes every pull request, and the audit exits 1 on each run until another person reviews the pull requests. The notes record the readings after completion, and the rows stay.
 
@@ -441,7 +344,7 @@ A pull request that was reviewed and linked has a blank `Finding` column. `cm pi
 | Finding | Meaning | Next action |
 | --- | --- | --- |
 | `policies bypassed` | The pull request was completed with the branch policies bypassed | Ask the person in the `Completed by` column why. The audit names any bypass, also where the change is approved and the branch list reads `authorized` |
-| `no change linked` | The pull request lacks a link to a work item that leads to a change. A change is a work item of a type the `change_types` line names, a Feature where the file leaves the line out, or a parentless Bug | Link it to work under a change. See Branch And Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, the configuration management lead names the type in the `change_types` line. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
+| `no change linked` | The pull request lacks a link to a work item that leads to a change. A change is a work item of a type the `change_types` line names, a Feature where the file leaves the line out, or a parentless Bug | Link it to work under a change. See Pull Request on [Development](Development.md). Where the project keeps its changes as work items of another type, the configuration management lead names the type in the `change_types` line. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
 | `self-approved` | The one approval is from the person who opened the pull request | Have another person review the merged work. See Completed Without Review. |
 | `more than one change:`, then ids | Its linked work items lead to more than one change | Remove the links to work under the wrong change, then run both loads again. A pull request is for one change |
 | `no approval` | The pull request was completed before an approving vote | Have another person review the merged work. See Completed Without Review. |
@@ -544,62 +447,6 @@ The rows `branching.release_branches` and `branching.protected_branches` read `c
 
 A repository not yet moved keeps a copy of the settings file at its top, and a build reads the copy as the branch being built has it. With the lines left out, the gate in a release branch's build exits 2 with `Commit <sha> is not on <integration-branch> in the store`. Move the repository, and the build reads its lines from the integration branch. See Compliance Stage on [Pipelines](../../Configuration/Pipelines.md).
 
-## Stopped Builds
-
-Learn why the gate stopped a build, send the problem to the person who can fix it, and run the build again. The build engineer does this when a build fails at the step named `Stop the build when the change is not approved`. Your work is on the server. Build Steps explains what the gate checks.
-
-This section needs the following.
-
-- The names of the pipelines that run the gate, from the pipeline engineer, who gives you each name when the pipeline gains the gate's step.
-- `View builds` and `Queue builds` on the pipeline, which [Server Requirements](../../Reference/Server-Requirements.md) lists under Permissions.
-
-### Build Log
-
-Open the failed build on the server and select the step named `Stop the build when the change is not approved`.
-
-The log ends with a table of one row, which is the commit the build was made from, and a line that starts with `Evidence:`. The row names the pull request that brought the commit, the change behind it, and the change's state. Its last column is the status. Where the log has the line `Flagged commits beneath it:`, the rows under it are earlier commits of the branch that stop the build.
-
-### Flagged Rows
-
-Read the status of each row that does not read `authorized`, `before control`, `accepted`, or `converted`, and send the row to the person the table under Result names for it.
-
-The first build after the kit comes to a branch flags each commit made before the kit's rule applied to the branch, and most of those rows read `unauthorized`. The configuration management lead clears them together by recording the control day, which is the day from which the rule governs the branch. Send the `unauthorized` rows of such a build to the lead together, as one request for the control day, and the `unlinked` and `bypassed` rows one by one.
-
-### Pipeline Queued Again
-
-When that person acted, queue the pipeline again on the integration branch. See Build Of One Commit. A commit stays on the branch whatever is done later, so the builds of the branch stay stopped until its cause is fixed or the commit is accepted. For `unauthorized`, and for a commit whose change is not going to be approved, that means the chief engineer accepts the commit and the configuration management lead brings the decisions file to the branch.
-
-The gate reads the server afresh in each build, so it sees the fix by itself.
-
-### Build Of One Commit
-
-The configuration management lead asks you for a build of the integration branch at a commit, such as the commit a release's tag marks, so the store gets a run of that commit. Open Pipelines, select the pipeline, then Run pipeline. Under Branch/tag, select the integration branch. Open Advanced options in the same panel, paste the commit's id in the Commit box, and select Run. The build is made from that commit, on the integration branch. Tell the lead when the build ended, so the lead can collect its runs.
-
-Queue the build on the branch with the commit's id also where the commit has a tag. A build queued on the tag itself records its run under `refs/tags/<tag>`, and `cm release status <tag>` reads the runs of the commit on the integration branch alone, so its `ATC` row goes on reading `not run` after such a build.
-
-Queue one the same way at the merge commit where the pipeline's trigger missed a completed pull request, and tell the pipeline engineer.
-
-### Result
-
-For `unapproved`, `bypassed`, and `unlinked`, the step passes in the queued build once the cause is fixed, and the row in its log reads `authorized`. A queued build is made from the newest commit on the branch, which is the same commit unless another pull request completed in between.
-
-| Status | Meaning | Person who acts | Action |
-| --- | --- | --- | --- |
-| `unapproved` | The commit's change has its approval withdrawn, or still to be given | The product owner | Approves the change on the server. Where the owner will not approve it, the commit goes to the chief engineer, who has the work reverted by a pull request of its own and accepts the commit. See Acceptance on [Governance](Governance.md). |
-| `bypassed` | The commit's pull request was completed with the branch policies bypassed, and it lacks an approved change | The product owner, once the row names a change | Approves the change on the server. Where the row's `Change` column is blank, the developer who opened the pull request adds the link first, as in the row below. Where the owner will not approve the change, the commit goes to the chief engineer as in the row above |
-| `unlinked` | The commit's pull request lacks a link to work under a change | The developer who opened the pull request | Adds the link. See Branch And Pull Request on [Development](Development.md). Where the pull request's work items are still to get a Feature above them, the change is still to be made. Send the row to the configuration management lead, who has the requirements developer make a Feature. See Work Items on [Server Requirements](../../Reference/Server-Requirements.md). |
-| `unauthorized` | The commit was pushed straight to the integration branch, outside a pull request | The configuration management lead | Finds who pushed it and takes it to the chief engineer. The lead records the engineer's acceptance. See Acceptance on [Governance](Governance.md). For a commit older than the rule, the lead records the control day in its place, and brings the decisions file to the branch. See Control Change on [Governance](Governance.md). |
-
-The gate judges the commit a build is made from and each commit of its branch beneath it. After a direct push, the pushed commit stays on the branch, so each build after it stops on it, and the branch check and the release audit flag it, until it is accepted.
-
-The gate reads the decisions file in the repository in each build. Under the table its log has the line `Decisions:` with the file, then a line for each part of the branch's policy in effect. See Control Day on [Reports](../../Reference/Reports.md). The evidence file kept with the build records the decisions too. Where the configuration management lead's branch check flags a commit the gate passed, compare those lines with `cm governance control` in the lead's workspace: the file in the repository and the lead's store disagree. The last row of the Troubleshooting table says what to do.
-
-Inside an approved report period, a gate that meets a flagged commit shows `Reported, not stopped:` with the period's acceptance and end day, and the build goes on. See Report Period on [Governance](Governance.md). The row still names the commit's status, so act on it as the table above gives. After the end day, the gate shows that the period ended and stops the build.
-
-Where the log has a line that starts `Closed release`, the gate stopped because the closed release's commit left the branch or its tag moved. Send it to the configuration management lead. See Baseline Audit on [Releases](Releases.md).
-
-The build has an artifact named `cm-evidence`, with a file that records the commit, the status, and the time. It is kept for a stopped build too.
-
 ## ATC Runs
 
 ATC is the traceability tool your builds run. The kit reads what ATC leaves and puts it beside its own record.
@@ -644,8 +491,8 @@ ATC's own steps and settings are on these pages. The kit's steps alone, for a pi
 | [ATC](../../Configuration/ATC.md) | The configuration file, a run of ATC by hand, and the pipeline with ATC's commands and the kit's steps | Pipeline engineer |
 | [ATC Configuration](../../Reference/ATC-Configuration.md) | The lines of `atc_config.yaml` | Pipeline engineer |
 | Developer Computers on [ATC](../../Configuration/ATC.md) | The install on a developer's computer, with the check before each commit | Developer |
-| ATC Files For A Change on [ATC Files](ATC-Files.md) | The files ATC reads for one change | Developer |
-| Refused Commit Or Failed Run on [ATC Files](ATC-Files.md) | ATC's messages, with the cause and the fix of each | Developer |
+| ATC Files on [Development](Development.md) | The files ATC reads for one change | Developer |
+| Refused Commit and Failed Run on [Change Control](../../Troubleshooting/Change-Control.md) | ATC's messages, with the cause and the fix of each | Developer |
 | [ATC Artifacts](../../Reference/ATC-Artifacts.md) | The form of each file a developer writes for ATC | Developer |
 | [Trace Comments](../../Reference/Trace-Comments.md) | The comment that ties code to its requirement | Developer and reviewer |
 
@@ -843,7 +690,7 @@ This section needs the following.
 
 - ATC running in your pipeline, with its store step writing to an evidence store. See [ATC](../../Configuration/ATC.md).
 - The settings file's `atc` section, which names the evidence store. See Settings File on [ATC](../../Configuration/ATC.md).
-- For the audit and the release status under Verification, the work item, code, and tag loads, which need a token. Unit Test Audit and Release Audit on [Releases](Releases.md) show them, and Record Store on [Records](Records.md) gives the loads in one sequence under Record Update.
+- For the audit and the release status under Verification, the work item, code, and tag loads, which need a token. Unit Test Audit and Release Audit on [Releases](Releases.md) show them, and Record Store on [Concepts](Concepts.md) gives the loads in one sequence under Record Update.
 
 ### Dry Run
 

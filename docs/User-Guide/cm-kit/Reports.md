@@ -1,6 +1,6 @@
 # Reports
 
-Status produces the status reports from the store, and the work metrics from the warehouse. The configuration management lead or an analyst runs it, on your reporting schedule or when a reader asks for a report. It reads what Record loaded, and the warehouse what the facts load wrote, from the store and the warehouse alone. Record Store on [Records](Records.md) explains the store.
+Status produces the status reports from the store, and the work metrics from the warehouse. The configuration management lead or an analyst runs it, on your reporting schedule or when a reader asks for a report. It reads what Record loaded, and the warehouse what the facts load wrote, from the store and the warehouse alone. Record Store on [Concepts](Concepts.md) explains the store.
 
 ## Before You Begin
 
@@ -252,7 +252,7 @@ Warehouse builds the reporting warehouse in SQL Server and loads it. The warehou
 
 ### Behavior
 
-The warehouse is the schema `wh` in the CM database, the SQL Server database where CMDB-kit keeps the configuration items, in its CM tables. The settings file's `warehouse` section names the server and the CM database. It can also name a database of its own for the warehouse, on the same server. [Settings File](../../Reference/Settings-File.md) lists its lines.
+The warehouse is the schema `wh` in the CM database, the SQL Server database where the CMDB module keeps the configuration items, in its CM tables. The settings file's `warehouse` section names the server and the CM database. It can also name a database of its own for the warehouse, on the same server. [Settings File](../../Reference/Settings-File.md) lists its lines.
 
 - The tables command reads the CM tables' columns from the CM database and plans the warehouse's tables from them. A dimension has a column for each reference, number, flag, date, and text column of its CM table, such as a site system's site or its serial number. A column of another type is left out. The command writes the plan as a script, compares the warehouse database with it, or creates what the warehouse database lacks.
 - The dimensions command, the dimension load, reads the CM tables with `SELECT` statements alone, and changes rows only in the warehouse's tables. It brings each dimension to its CM table and keeps the rows it replaces. See Dimension History.
@@ -301,7 +301,7 @@ A fact names an item by its Name, as an install names its site system. The load 
 
 ### Unknown Key
 
-Each dimension has a row with the key -1, named `Unknown`. The first load that is not a dry run adds it. A fact whose Name matches zero dimension rows takes -1, so the fact is kept and the dashboards still count it. The fact load shows each such Name. Have the item added in CMDB-kit and the CM tables written again, then run the dimension load and the fact load again. The fact then takes the item's key, and the fact load counts it as changed.
+Each dimension has a row with the key -1, named `Unknown`. The first load that is not a dry run adds it. A fact whose Name matches zero dimension rows takes -1, so the fact is kept and the dashboards still count it. The fact load shows each such Name. Have the item added in the CMDB module and the CM tables written again, then run the dimension load and the fact load again. The fact then takes the item's key, and the fact load counts it as changed.
 
 ### Commands
 
@@ -321,7 +321,7 @@ The steps are on [Warehouse](../../Configuration/Warehouse.md). [Warehouse Table
 
 ### Records
 
-Warehouse reads the store and leaves it as it was. It owns the dimensions and the facts in the warehouse's schema, and the `load_control` table, where each load records its run. It reads the CM tables, which CMDB-kit's `cm cmdb records load` writes, and the record export, which Record writes. [Exchanges](../../Reference/Exchanges.md) says who takes the warehouse.
+Warehouse reads the store and leaves it as it was. It owns the dimensions and the facts in the warehouse's schema, and the `load_control` table, where each load records its run. It reads the CM tables, which the CMDB module's `cm cmdb records load` writes, and the record export, which Record writes. [Exchanges](../../Reference/Exchanges.md) says who takes the warehouse.
 
 ### Export Files
 
@@ -393,7 +393,7 @@ One warehouse can have the facts of both networks. Each row has the network of t
 This section needs the following.
 
 - The warehouse's tables built, and the terminal set up for the warehouse, including the password, where the settings file's `authentication` is `sql`. See [CM Tables](../../Configuration/CM-Tables.md). The loads need the rights to read the CM tables, and to read, add, and change the rows of the warehouse's tables. Adding the unknown row also needs the right to alter the warehouse's tables. A warehouse built by a lower cm-kit version can lack tables or columns that [Warehouse Tables](../../Reference/Warehouse-Tables.md) lists, such as `fact_atc_measure`. Build them. See Tables Built under Warehouse Tables on [CM Tables](../../Configuration/CM-Tables.md). The build leaves each row the warehouse has as it was.
-- CMDB-kit's `cm cmdb records load` run since the configuration items last changed, so the CM tables have them. Once CMDB-kit's cutover is recorded, which makes the CM database the master record, its `cm cmdb sets amend` writes the CM tables in place of the load. CMDB-kit's manual covers both.
+- The CMDB module's `cm cmdb records load` run since the configuration items last changed, so the CM tables have them. Once the CMDB module's cutover is recorded, which makes the CM database the master record, its `cm cmdb sets amend` writes the CM tables in place of the load. The CMDB module's pages covers both.
 - The record export, in `<records-folder>`. `<records-folder>` is the folder the export is in. Where you exported, it is `output/records` under the workspace folder. Where the export came from the other network, it is the folder `cm transfer receive` checked. `cm record export` writes it. See Record Export. [Record Export Files](../../Reference/Record-Export-Files.md) shows its files.
 
 ### Dimensions
@@ -480,7 +480,7 @@ The kit shows the line for each fact and for each of the two dimensions it reads
 
 ### Missing Items
 
-Have an item added for each Name the load showed. The person who keeps the CMDB adds the item in CMDB-kit and writes the CM tables again, with `cm cmdb records load`, or with `cm cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install whose site, system, or release is blank, correct the install report and load it again with Site Comparison on [Sites](Sites.md). Then export, and load the facts again.
+Have an item added for each Name the load showed. The person who keeps the CMDB adds the item in the CMDB module and writes the CM tables again, with `cm cmdb records load`, or with `cm cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install whose site, system, or release is blank, correct the install report and load it again with Site Comparison on [Sites](Sites.md). Then export, and load the facts again.
 
 ### Workspace Folder For Each Project
 
@@ -564,7 +564,7 @@ facts       north    CM System   2026-11-14T16:08:37Z  2026-11-14T16:07:44Z  fac
 | `No settings file: <path>` | The terminal is in another folder than the workspace folder | Change to the workspace folder |
 | `No record store: <path>; run cm record create` | The workspace folder lacks `record.db`, the store | Run `cm record create`, then the loads |
 | `<warehouse-database> lacks part of the wh plan; run cm warehouse tables check` | The warehouse's tables differ from the plan, or still have an index the plan replaces, such as the identity index of a warehouse built before the `network` column | Run the check, then build what it lists. See [Warehouse](../../Configuration/Warehouse.md). |
-| A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table that a dimension reads | Have CMDB-kit build its tables, then plan again |
+| A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table that a dimension reads | Have the CMDB module build its tables, then plan again |
 | `No manifest: <records-folder>/manifest.json` | The folder is not a record export | Give the folder `cm record export` wrote, or the one `cm transfer receive` checked |
 | `manifest.json: not JSON`, or `manifest.json: not the manifest of a record export` | The folder's `manifest.json` is another file | Give the folder `cm record export` wrote |
 | `manifest.json lists no <record-type>; export it with cm record export --type <record-type>` | The export left out a record type the load reads | Export again. See Warehouse for the command. |

@@ -202,7 +202,6 @@ class Settings:
     categories: dict[str, str] = field(default_factory=dict)
     repository: str | None = None
     release_types: dict[str, str] = field(default_factory=dict)
-    release_leave_out: dict[str, list[str]] = field(default_factory=dict)
     change_types: tuple[str, ...] = ("Feature",)
     release_blocking: list[str] = field(default_factory=list)
     release_blocking_levels: list[str] = field(default_factory=list)
@@ -532,7 +531,7 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "fields",
         "categories",
     ),
-    "release": ("blocking_categories", "blocking_levels", "types", "leave_out"),
+    "release": ("blocking_categories", "blocking_levels", "types"),
     "service": ("request_type", "change_type", "service_field", "change_field", "board"),
     "svd": (
         "sections_folder",
@@ -880,8 +879,6 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
     specifications = {str(name): texts("atc.specifications", named, name) for name in named}
     withdrawn = texts("work_tracking", tracking, "withdrawn_states")
     change_types = tuple(texts("work_tracking", tracking, "change_types")) or ("Feature",)
-    leaving = table("leave_out", release, "release.")
-    leave_out = {str(kind): texts("release.leave_out", leaving, kind) for kind in leaving}
     for key in ("name", "network"):
         filled("workspace", key, [str(workspace.get(key, ""))])
         if any(c in UNSAFE or ord(c) < 32 for c in str(workspace.get(key, ""))):
@@ -962,7 +959,6 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         release_types=pairs("release.types", table("types", release, "release.")),
         release_blocking=texts("release", release, "blocking_categories"),
         release_blocking_levels=texts("release", release, "blocking_levels"),
-        release_leave_out=leave_out,
         change_types=change_types,
         service_request_type=text("service", service, "request_type"),
         service_change_type=text("service", service, "change_type"),

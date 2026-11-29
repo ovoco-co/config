@@ -2,7 +2,7 @@
 
 Give the platform module the two Systems and the authorities in the app's settings file. The configuration management lead writes the section. After this page, `cm platform list` and `cm platform show` read the platform's baselines from the CM database. See [Platform Baselines](../User-Guide/Platform/Platform-Baselines.md).
 
-The platform's records are CMDB-kit records in the CM database, as every CI's are. A platform baseline is a Baseline record whose product is the fielded or the lab System. The platform team keeps its records through its workbook, and the lead loads them. See Workbooks and Records, in CMDB-kit's User Guide.
+The platform's records are CMDB records in the CM database, as every CI's are. A platform baseline is a Baseline record whose product is the fielded or the lab System. The platform team keeps its records through its workbook, and the lead loads them. See Workbooks and Records, in the CMDB module's User Guide.
 
 ## Platform Section
 

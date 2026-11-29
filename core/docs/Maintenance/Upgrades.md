@@ -19,7 +19,7 @@ Each kit is upgraded on its own. Upgrade one, or more than one in the same pass.
 
 ### cm-kit
 
-Follow each section from Wheels to Bravo. cm-kit, `kit-core`, the platform module, and the CMDB module have one version, so they move together. Do CMDB-kit Model and CM Tables where the computer keeps the CM database.
+Follow each section from Wheels to Bravo. cm-kit, `kit-core`, the platform module, and the CMDB module have one version, so they move together. Do CMDB Model and CM Tables where the computer keeps the CM database.
 
 ### ATC
 
@@ -143,7 +143,7 @@ The install ends with `Successfully installed` and `cm-kit-platform` with its ve
 
 ### Filled Manuals
 
-Fill the manuals again, so your filled copies have the `<target-version>` pages. See cm-kit Manual and CMDB-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). cm-kit `<target-version>` can read settings lines `<current-version>` did not. Read [Settings File](../Reference/Settings-File.md) in the filled manual, and add each line your work needs.
+Fill the manuals again, so your filled copies have the `<target-version>` pages. See cm-kit Manual and CMDB Module Pages on [Filled Manuals](../Installation/Filled-Manuals.md). cm-kit `<target-version>` can read settings lines `<current-version>` did not. Read [Settings File](../Reference/Settings-File.md) in the filled manual, and add each line your work needs.
 
 ## Workspace Upgrade
 
@@ -169,13 +169,13 @@ The dry run shows the store's format and the kit's, such as `record.db is format
 
 The upgrade first builds the environment `envs\cm-kit-<target-version>` in the workspace folder, where the workspace lacks it. It shows `Built`, the folder, and each module package built into it, with the wheel folder. Then it waits for the commands running in the workspace to finish, and shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-192757`. Keep that folder's name until the next backup, since Kit Rollback puts it back. Then it shows each migration it ran, each table and column it added, and the store's format. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before.
 
-The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts. See Store Format on [Records](../User-Guide/cm-kit/Records.md).
+The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 Your workspace folder is a clone of the settings repository. So the upgrade changed the `workspace.toml` the builds read too, and Version Line brings that change to them.
 
-## CMDB-kit Model
+## CMDB Model
 
-Do this in CMDB-kit's workspace folder, where its settings file names the workspace's own `model` folder. A workspace that reads the installed kit's model has the `<target-version>` model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
+Do this in the CMDB module's workspace folder, where its settings file names the workspace's own `model` folder. A workspace that reads the installed kit's model has the `<target-version>` model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
 
 PowerShell:
 
@@ -197,7 +197,7 @@ The dry run shows `Would add:`, then a line for each type, attribute, and list v
 
 ## CM Tables
 
-Do this where the `<target-version>` model adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones. The script and the check sign in to the database. A CMDB-kit workspace that signs in with a SQL login needs its password in `CMDB_PASSWORD` in this terminal first. See CMDB-kit Password on [Tokens](../Installation/Tokens.md).
+Do this where the `<target-version>` model adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones. The script and the check sign in to the database. A CMDB workspace that signs in with a SQL login needs its password in `CMDB_PASSWORD` in this terminal first. See CMDB Password on [Tokens](../Installation/Tokens.md).
 
 PowerShell:
 
@@ -213,7 +213,7 @@ cm cmdb tables plan
 cm cmdb tables script
 ```
 
-The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the `<target-version>` model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
+The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in the CMDB module's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the `<target-version>` model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
 
 PowerShell:
 
@@ -625,7 +625,7 @@ Read each row's `Pin` and `Stage` columns.
 | `highest` | `no` | The file has its own full definition and leaves the version out, so it installs the highest wheel in the folder | Before ATC Folder, move the file onto the stage. See Repository Onto The Stage |
 | Blank | `no` | The note says why the file could not be read | Open the file on the server, and treat it as the row it would be |
 
-A row whose note reads `disabled` is a pipeline turned off on the server, which refuses to queue its builds, so leave it as it is. A row whose `Listed` column reads `no` is a repository that the settings files of your workspaces leave out. Add it before its file extends the stage. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md). A repository outside the team's work, such as a rehearsal's, stays out of the settings files. Turn its pipeline off instead, as under Pull Request Pipeline. Its row then reads `disabled`.
+A row whose note reads `disabled` is a pipeline turned off on the server, which refuses to queue its builds, so leave it as it is. A row whose `Listed` column reads `no` is a repository that the settings files of your workspaces leave out. Add it before its file extends the stage. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md). A repository outside the team's work stays out of the settings files. Turn its pipeline off instead, as under Pull Request Pipeline. Its row then reads `disabled`.
 
 ### Repository Onto The Stage
 
@@ -1037,7 +1037,7 @@ Would delete 2 wheels. Run with --delete to delete them
 | `cm.lock is in use by another run`, from `cm workspace upgrade` | A command ran in the workspace for 30 seconds or more, such as a load or the scheduled checks | Wait for it to finish, and run the upgrade again |
 | `record.db is format`, then `reads`, the formats, and `Install the cm-kit release that wrote it` | cm-kit `<current-version>` opened a store `<target-version>` upgraded | Run the command in the workspace's pinned kit, or go back with Kit Rollback |
 | `ALTER TABLE only allows columns to be added that can contain nulls` | The `<target-version>` model requires an attribute, and the table has rows | See Troubleshooting on [CM Tables](../Configuration/CM-Tables.md) |
-| `CMDB_PASSWORD is not set`, from `cm cmdb tables script` or `cm cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal lacks the `CMDB_PASSWORD` variable | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md) |
+| `CMDB_PASSWORD is not set`, from `cm cmdb tables script` or `cm cmdb tables check` | The CMDB module's workspace signs in with a SQL login, and the terminal lacks the `CMDB_PASSWORD` variable | Set it. See CMDB Password on [Tokens](../Installation/Tokens.md) |
 | `No workspace folder`, then a folder and `which cm-local.toml names`, from `cm workspace wheels` | A line under `workspaces` in `cm-local.toml` names a folder that is not there | Correct the line, and run the command again. The command deletes wheels only once each folder is there |
 | `Could not get the latest source version for repository` and `using ref refs/heads/<branch>`, in the Run pipeline panel | The pipeline's default branch is a branch deleted from the repository | Choose the integration branch in Branch/tag, and select Run. Then set the default branch. See Default Branch on [Pipelines](../Configuration/Pipelines.md) |
 | `git push` leaves the cursor under the command and keeps running | The repository's Git Large File Storage hook asks to sign in, and the terminal hides the sign-in prompt | Press Ctrl+C, and push with the token in a header. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md) |

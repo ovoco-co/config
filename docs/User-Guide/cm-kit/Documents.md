@@ -6,7 +6,7 @@ Document keeps the register of controlled document revisions, their reviews, and
 
 - A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - The kit installed on your computer, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - These commands run with the settings file alone where it is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
 ## Document Control
@@ -19,7 +19,7 @@ A controlled document has an identifier, and an approved revision of it is regis
 - The verify command works out the checksum of each registered file again and says whether the file is intact, altered, or missing.
 - The reviews command loads a sheet with one row for a review. The row names the reviewer and the day. It gives the count of comments the reviewer made and the count still open.
 - The list command shows the registered revisions with their reviews. It flags a revision still to be reviewed, and one where a reviewer's latest review has a comment still open.
-- The CDRLs command loads the CDRL list, which CMDB-kit's exchange writes with the CDRLs of every contract. A CDRL is told apart from another by its contract, delivery order, and number, so two contracts can each have an `A001`.
+- The CDRLs command loads the CDRL list, which the CMDB module's exchange writes with the CDRLs of every contract. A CDRL is told apart from another by its contract, delivery order, and number, so two contracts can each have an `A001`.
 - The data manager keeps a sheet with one row for a deliverable due, with the government's decision once it comes. The submissions command makes the store equal to that sheet. Once the CDRL list is loaded, it matches each deliverable to its CDRL, and skips a deliverable not on the list or on more than one contract where the row does not say which.
 - The deliveries command gives a deliverable a status, and exits 1 when one is overdue or its latest submission was disapproved. It lists the contract the settings file names, or every contract.
 - The bundle command builds one file with the source and its history as of a release tag, for delivery with the release. It has Git write and verify the file, and it records the file's checksum.
@@ -33,7 +33,7 @@ A controlled document has an identifier, and an approved revision of it is regis
 | `cm document verify` | Checks each registered file against its checksum |
 | `cm document reviews <reviews-file>` | Loads the reviews in a sheet |
 | `cm document list` | Lists the registered revisions with the state of their reviews |
-| `cm document cdrls <cdrls-file>` | Loads the CDRL list CMDB-kit's exchange writes |
+| `cm document cdrls <cdrls-file>` | Loads the CDRL list the CMDB module's exchange writes |
 | `cm document submissions <submissions-file>` | Loads the sheet of deliverables due and submitted |
 | `cm document deliveries` | Shows the status of each deliverable of a contract, or of every contract |
 | `cm document bundle <tag> --repository <clone-folder>` | Builds a Git bundle of a release tag for delivery |
@@ -52,11 +52,11 @@ Register an approved revision of a controlled document, so the kit keeps a check
 This section needs the following.
 
 - The approved revision's file in the library, in a folder this computer can read.
-- The revisions sheet, `document-revisions.csv`, from the configuration management lead, who writes it with CMDB-kit's `cm cmdb exchange write` from the configuration items. The sheet has a revision once the CMDB records the revision, its publish date, and where its file is in the library. For a revision the sheet lacks, give the lead those three. Where the team keeps its records outside CMDB-kit, you need a spreadsheet program to keep a sheet of your own in.
+- The revisions sheet, `document-revisions.csv`, from the configuration management lead, who writes it with the CMDB module's `cm cmdb exchange write` from the configuration items. The sheet has a revision once the CMDB records the revision, its publish date, and where its file is in the library. For a revision the sheet lacks, give the lead those three. Where the team keeps its records outside the CMDB module, you need a spreadsheet program to keep a sheet of your own in.
 
 ### Revisions Sheet
 
-Take the sheet from the folder the exchange wrote it in. Where the team keeps its records outside CMDB-kit, add a row for the revision to a sheet of your own, and save the sheet as a CSV file. The first row of the sheet has the column names below. To start the sheet, make a spreadsheet with that first row.
+Take the sheet from the folder the exchange wrote it in. Where the team keeps its records outside the CMDB module, add a row for the revision to a sheet of your own, and save the sheet as a CSV file. The first row of the sheet has the column names below. To start the sheet, make a spreadsheet with that first row.
 
 ```text
 Document,Title,Revision,Approved On,Approved By,File
@@ -210,7 +210,7 @@ Load the sheet of deliverables due and submitted, with the government's decision
 This section needs the following.
 
 - The submissions sheet, with a row for each deliverable due.
-- The CDRL sheet, `cdrls.csv`, from the configuration management lead, who writes it with CMDB-kit's `cm cmdb exchange write`. The steps work before the sheet arrives, and the kit checks the deliverables against the CDRL list once it is loaded. Until then a deliverable has the contract its row's `Contract` cell gives, and a deliverable whose `Contract` cell is blank is listed only with `--contract all` when the settings file names a contract under `[document]`.
+- The CDRL sheet, `cdrls.csv`, from the configuration management lead, who writes it with the CMDB module's `cm cmdb exchange write`. The steps work before the sheet arrives, and the kit checks the deliverables against the CDRL list once it is loaded. Until then a deliverable has the contract its row's `Contract` cell gives, and a deliverable whose `Contract` cell is blank is listed only with `--contract all` when the settings file names a contract under `[document]`.
 
 ### CDRL List
 

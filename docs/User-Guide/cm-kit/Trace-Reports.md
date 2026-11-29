@@ -198,7 +198,7 @@ Git Bash:
 cm record load tags
 ```
 
-The kit shows a load report after each. The work item load reads the requirement field with the work items. Its `Read` line then ends with `work_item_field` and the count of field values the server returned, and its `New` line ends with the count of those values the store lacked. A `work_item_field` count of 0 on the `Read` line means the field is blank on each work item the load read, or the `requirement_field` line names another field. Record Store on [Records](Records.md) gives these loads and the collect as one sequence under Record Update.
+The kit shows a load report after each. The work item load reads the requirement field with the work items. Its `Read` line then ends with `work_item_field` and the count of field values the server returned, and its `New` line ends with the count of those values the store lacked. A `work_item_field` count of 0 on the `Read` line means the field is blank on each work item the load read, or the `requirement_field` line names another field. Record Store on [Concepts](Concepts.md) gives these loads and the collect as one sequence under Record Update.
 
 ### ATC Runs
 
@@ -296,7 +296,7 @@ Git Bash:
 cm status requirements-trace <tag>
 ```
 
-The second line starts with the tag, then `since` and the release before it. The kit lists the changes the release adds to that release. It reads `since the start` for the first tagged release in its history, which is compared with the start of the repository. Release Kinds on [Releases](Releases.md) explains how the kit finds the release before it.
+The second line starts with the tag, then `since` and the release before it. The kit lists the changes the release adds to that release. It reads `since the start` for the first tagged release in its history, which is compared with the start of the repository. Release Kinds on [Concepts](Concepts.md) explains how the kit finds the release before it.
 
 The table has a row for each change the release installs and each requirement the change names. A requirement reads as ATC spells it. One that reads as the work item spells it is a requirement the work item names and the collected runs lack. The second line names each part of the trace that has zero rows for the release.
 
@@ -407,7 +407,7 @@ A derived requirement stays in the table with `states no parent`, since the kit 
 
 ### Matrix Lists
 
-The traceability matrix exits 1 while a list under it has a row. A row of `Requirements With No Test Case` or of `Changes That Name No Requirement` goes to the developer who did the change in the row's `Change` column. That developer wrote the change's requirements and tests in the repository. See ATC Files For A Change on [ATC Files](ATC-Files.md). Send the list's file, and show the matrix again after the work is done.
+The traceability matrix exits 1 while a list under it has a row. A row of `Requirements With No Test Case` or of `Changes That Name No Requirement` goes to the developer who did the change in the row's `Change` column. That developer wrote the change's requirements and tests in the repository. See ATC Files on [Development](Development.md). Send the list's file, and show the matrix again after the work is done.
 
 | List | Cause of a row | What the developer does | The row leaves when |
 | --- | --- | --- | --- |

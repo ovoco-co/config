@@ -1,5 +1,0 @@
-{
- "(module)": "usage: cm change [-h] <verb> ...\n\npositional arguments:\n  <verb>\n    list      list the branch's commits with their status\n    show      show one change\n\noptions:\n  -h, --help  show this help message and exit\n",
- "list": "usage: cm change list [-h] [--repository REPOSITORY]\n\noptions:\n  -h, --help            show this help message and exit\n  --repository REPOSITORY\n                        list this repository's integration branch in place of the code section's\n",
- "show": "usage: cm change show [-h] id\n\npositional arguments:\n  id          the change's work item id\n\noptions:\n  -h, --help  show this help message and exit\n"
-}

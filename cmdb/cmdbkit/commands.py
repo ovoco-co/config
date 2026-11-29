@@ -12,14 +12,13 @@ from cmdbkit import __version__
 
 NAME = "cmdb"
 HELP = "the CM database and its records"
-CM_KIT = "==0.19.1"
+CM_KIT = "==0.20.0"
 HANDLER = "cmdbkit.cli:dispatch_module"
 # cm's lock file, so cm cmdb and the cmdb command take one lock on a workspace.
 LOCK_FILE = "cm.lock"
 # The commands that only read the workspace, so two of them run at once; each other writes.
 READS = frozenset(
     {
-        ("resume", None),
         ("records", "check"),
         ("records", "measures"),
         ("records", "approvals"),
@@ -50,16 +49,6 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     )
     verb.add_argument("--port", type=int, help="the server's port, where it is not 1433")
     verb.add_argument("--user", default="", help="the SQL login")
-
-    verb = nouns.add_parser("resume", help="print the steps done and the next step to walk")
-    verb.add_argument(
-        "--run", action="store_true", help="run the next step where it is one command"
-    )
-    verb = nouns.add_parser("restart", help="empty what the steps made, keeping the settings file")
-    verb.add_argument("--yes", action="store_true", help="empty without asking")
-    verb.add_argument(
-        "--dry-run", action="store_true", help="print what it would empty, empty none"
-    )
 
     verbs = nouns.add_parser("tables", help="the tables the model needs").add_subparsers(
         dest=verb_dest, required=True
@@ -265,17 +254,14 @@ def lock_file(folder: Path) -> Path:
     return folder / LOCK_FILE
 
 
-def reads(noun: str, verb: str | None, runs: bool = False) -> bool:
-    """Return whether a command only reads the workspace, so it takes the lock shared.
-
-    resume --run runs the next step, which may write, so it takes the lock alone.
-    """
-    return (noun, verb) in READS and not runs
+def reads(noun: str, verb: str | None) -> bool:
+    """Return whether a command only reads the workspace, so it takes the lock shared."""
+    return (noun, verb) in READS
 
 
 def shared(args: argparse.Namespace) -> bool:
     """Return whether a cm cmdb command takes the lock shared, where the noun is cm's verb."""
-    return reads(args.verb, getattr(args, "cmdb_verb", None), getattr(args, "run", False))
+    return reads(args.verb, getattr(args, "cmdb_verb", None))
 
 
 def workspace_folder(args: argparse.Namespace) -> Path | None:

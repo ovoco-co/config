@@ -48,7 +48,7 @@ Load the sheet that says which component a file belongs to, and add a line for e
 This section needs the following.
 
 - The kit installed on your computer, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
+- The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - With a single settings file, these commands run with the token variable unset. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 - For Components Of A Change, the record loaded. See Excerpt. Those loads need a token.
 - The names of the product's components and interfaces, as the architecture model spells them.
@@ -115,7 +115,7 @@ Interface,Side A,Side B
 Route data,Route Engine,Planner
 ```
 
-Where the team runs CMDB-kit, the sheet is `interfaces.csv`, which the configuration management lead writes with CMDB-kit's `cm cmdb exchange write`. The exchange writes an interface once the CMDB has a record for it and for the component on each side. Give the lead each interface the CMDB lacks, with its two components, spelled as the map spells them, and ask for a fresh write once they are in the CMDB. Until then, and for a team that keeps its records outside CMDB-kit, write the sheet by hand.
+Where the team runs the CMDB module, the sheet is `interfaces.csv`, which the configuration management lead writes with the CMDB module's `cm cmdb exchange write`. The exchange writes an interface once the CMDB has a record for it and for the component on each side. Give the lead each interface the CMDB lacks, with its two components, spelled as the map spells them, and ask for a fresh write once they are in the CMDB. Until then, and for a team that keeps its records outside the CMDB module, write the sheet by hand.
 
 PowerShell:
 

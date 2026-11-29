@@ -343,7 +343,7 @@ Save this text as `.azuredevops/pull_request_template/branches/<integration-bran
 - [ ] <integration-branch> merged into this branch just before the pull request completes
 ```
 
-Before you save the file, write the integration branch's name in place of `<integration-branch>` in the last item. Leave the other values in angle brackets as they are. The developer fills them in each pull request. See Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md).
+Before you save the file, write the integration branch's name in place of `<integration-branch>` in the last item. Leave the other values in angle brackets as they are. The developer fills them in each pull request. See Pull Request on [Development](../User-Guide/cm-kit/Development.md).
 
 The first item is the unit test evidence the audit looks for. It has the words `unit test` in it. The settings file's `unit_test_evidence` line names those words, so keep the two the same. The audit reads a checked evidence item that still has text in angle brackets written as one word, such as `<person>`, as `unit test evidence missing`.
 
@@ -847,9 +847,9 @@ The step `Write the software bill of materials` ends as a succeeded step. A warn
 | `refused the credential (401)`, in a build | The pipeline lacks the `cm-token` variable, or the build's token expired or lacks a scope | Set the variable with a token that has the scopes under Two Tokens |
 | `Environment variable CM_TOKEN is not set`, in a build | The step lacks the `env` lines that set `CM_TOKEN` | Print the definition again, which has them |
 | `refused the credential (401)` straight after setup | The pipeline lacks the `cm-token` variable, so the step sent the variable's name in place of a token | Add the variable. See Pull Request Pipeline. |
-| `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by the id of work under a change, and the pull request is still unlinked | The developer links the pull request. See Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md). |
+| `<id> is a <type>; its change is <change-id>; link the pull request by hand` | The source branch is named by the id of work under a change, and the pull request is still unlinked | The developer links the pull request. See Pull Request on [Development](../User-Guide/cm-kit/Development.md). |
 | `answered 404 for`, then an address with `pullrequests` and `TF401180`, from `cm pipeline link` | The pull request is in another repository than the default one | Add `--repository <repository>` |
-| `Branch <name> names no work item` | The pull request's source branch is not named by a change's id | Link the pull request by hand, and queue the build again from the pull request's page. See Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md). |
+| `Branch <name> names no work item` | The pull request's source branch is not named by a change's id | Link the pull request by hand, and queue the build again from the pull request's page. See Pull Request on [Development](../User-Guide/cm-kit/Development.md). |
 | `Branch <id> of repository <repository> has no <pipeline-file>` | The push did not run, or the file is not at the top of the clone | Push again, and check that `git ls-files <pipeline-file>` shows the name |
 | The pool row reads `different` with `the file names no agent pool` | The file still has its placeholder for the pool | Replace it, commit, push, and run the create again |
 | The pool row reads `absent` with `the project has no agent pool` | The project lacks the pool | Add it under Project settings, then Agent pools, then Add pool, choosing the existing pool |

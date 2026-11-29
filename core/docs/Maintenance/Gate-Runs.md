@@ -2,7 +2,7 @@
 
 Run a kit's gate on your clone before a change of yours merges. Each kit's repository has the gate, `check.py`. It runs the kit's checks one after another, as steps, and records the run. `py check.py --help` lists the steps. The developer who made the change runs it, on Windows, from the clone's folder, on a committed tree. After this page, the run is recorded and committed in the clone, and a passing run is the one the merge names.
 
-## Before A Run
+## Before You Begin
 
 The clone has its own Python environment in its `.venv` folder, with the kit and its development tools installed, as the kit's README says. Vale is on the path. Commit your change: the gate refuses a tree with uncommitted changes, names them, and leaves the folder as it was.
 

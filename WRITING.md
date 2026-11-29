@@ -38,7 +38,7 @@ Say an action with its verb. "Check the records", not "perform a check of the re
 
 A run of names is a shortcut. "The report states the site, the system, the version, and the media" names four things the reader has not been told about, so they have to leave the page to find out what each one is. Say what each one is, in its own sentence, and let a table list the rest. Vale reports a run of four or more.
 
-A colon inside a sentence introduces no list. Write the sentence, or write a real list or a table.
+A colon inside a sentence introduces no list. Write the sentence, or write a real list or headings.
 
 Say what does the job, and what the reader sees. "The loader records the commit" tells the reader what to rely on. "Nothing records the commit" leaves them to work out what does. A sentence built on no, none, or empty does the same: "The command shows no line" leaves them to work out what happens, where "The next prompt appears when the command ends" tells them. Name the role in place of everyone or anyone. Where a job is still to be done, name the step or the role that does it. The `Kit.SayWhatIsThere` check reports the common forms.
 
@@ -98,7 +98,7 @@ The items of one list are all sentences or all fragments, built the same way. Ea
 
 Write steps the reader does in order as plain sentences, one after another, with no number and no bullet. Lists of things take bullets. A page points at a part of another page by its heading.
 
-A comparison of the same things made several times over is a table. Failures are a table of the message, its cause, and the fix. Table cells have plain text, code, and links in them, and no bold.
+Facts about several things of one kind go under headings, one heading for each thing, down to the fifth level where they need it, not in a table. A heading is added or removed without touching the others, gives a link its own anchor, and becomes a heading style in Word, where a table row is harder to add or remove and converts badly. A failure is a heading named for its message, with its cause and its fix under it. A table stays only where a tool writes it from the code. Its cells have plain text, code, and links in them, and no bold.
 
 ## Commands And Code
 

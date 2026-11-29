@@ -21,7 +21,6 @@ from cmdbkit import (
     start,
     trial_commands,
     uaf_mapping,
-    walk_commands,
     wave_commands,
 )
 from cmdbkit.exchange import commands as exchange
@@ -49,12 +48,6 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
     if arguments.noun == "start":
         return run_start(arguments)
     folder = settings.workspace_folder(arguments.workspace, environ, Path.cwd())
-    if arguments.noun == "resume":
-        return walk_commands.resume(folder, arguments.run, environ, arguments.json, main)
-    if arguments.noun == "restart":
-        return walk_commands.restart(
-            folder, arguments.yes, arguments.dry_run, environ, arguments.json, input
-        )
     if arguments.noun == "manual" and not (folder / settings.FILE).is_file():
         unstarted = settings.unstarted(folder.absolute(), kit_manual_lines())
         return manual_commands.fill_manual(unstarted, Path(arguments.docs), arguments.json, False)
@@ -339,9 +332,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     folder = settings.workspace_folder(arguments.workspace, os.environ, Path.cwd())
     if arguments.noun == "start" or not (folder / settings.FILE).is_file():
         return run(arguments)
-    shared = commands.reads(
-        arguments.noun, getattr(arguments, "verb", None), getattr(arguments, "run", False)
-    )
+    shared = commands.reads(arguments.noun, getattr(arguments, "verb", None))
     try:
         with WorkspaceLock(commands.lock_file(folder), timeout=LOCK_WAIT, shared=shared):
             return run(arguments)

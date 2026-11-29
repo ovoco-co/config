@@ -1,6 +1,6 @@
 # Installation
 
-This part takes a Windows account from its first sign-in to working kits. It covers cm-kit, CMDB-kit, ATC with your additions, and the platform module, with their workspace folders, on Alpha and on Bravo. The configuration management lead does this work, or the person who sets the system up for the lead. After it, each kit runs from a terminal, each workspace folder has its settings file, and the kits can sign in to the server and the CM database.
+This part takes a Windows account from its first sign-in to working kits. It covers cm-kit, the CMDB module, ATC with your additions, and the platform module, with their workspace folders, on Alpha and on Bravo. The configuration management lead does this work, or the person who sets the system up for the lead. After it, each kit runs from a terminal, each workspace folder has its settings file, and the kits can sign in to the server and the CM database.
 
 Follow the pages in the order of the table. Configuration then sets up the server, the builds, and the databases.
 

@@ -4,12 +4,12 @@ This chapter takes the CM database to files and back. Before the cutover the dat
 
 ## Before You Begin
 
-- A terminal set up for the kit, in CMDB-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 - The CM tables built in the CM database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
 
 ## Working Sets
 
-Round Trip takes the CM database to a folder of files and back. The CM Lead runs it. The module also records the cutover, backs the database up, and rebuilds a rehearsal database.
+Round Trip takes the CM database to a folder of files and back. The CM Lead runs it. The module also records the cutover, backs the database up, and rebuilds the database before its cutover.
 
 ### Behavior
 
@@ -91,7 +91,7 @@ The amend refuses to change a row when the database's last write came after its 
 | `cm cmdb backup` | Backs up the database and verifies the backup |
 | `cm cmdb rebuild` | Drops the `cm` tables, builds them, and loads the records |
 
-The steps are in the sections of this chapter that follow. The steps of the rebuild are under Database on Rehearsals, in the Maintenance part of cm-kit's manual.
+The steps are in the sections of this chapter that follow.
 
 ## Backup
 
@@ -242,6 +242,50 @@ The command prints the database and that its types agree, and exits 0.
 
 Export a new working set, and dry-run the amend from it. It shows `no change`. Past the cutover, a second dry run from the first working set refuses, since the amend wrote to the database after that working set was taken.
 
+## Rebuild
+
+Drop the CM tables, build them from the model, and load the records from the data files. The CM Lead does this before the cutover, after a change to the model or to the data files, where the data files are the master record. See Before Cutover, under Master Record. After this section, the database has the tables of the model and the records of the data files.
+
+This section needs the following.
+
+- The database not past its cutover, and marked `rebuildable = true` in the `database` section of the settings file. See Database Section on [Settings File](../Reference/Settings-File.md).
+- A login allowed to back up the database, verify the backup, and drop and create its tables. Where the everyday login lacks the right to verify, the `rebuild_user` line names the login that has it, with its password set. See CMDB Password on Tokens, in the Installation part of cm-kit's manual.
+
+### Database Rebuild
+
+Type the database's name back after `--confirm`. The command backs the database up and verifies the backup, drops each table in `cm`, builds the tables, and loads the records from the data files.
+
+PowerShell:
+
+```powershell
+cm cmdb rebuild --confirm <cm-database>
+```
+
+Git Bash:
+
+```bash
+cm cmdb rebuild --confirm <cm-database>
+```
+
+### Result
+
+The command shows the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too where the reports read it. See Warehouse Rebuild, in the Maintenance part of cm-kit's manual.
+
+On the development computer on Nov 14, 2026, the rebuild in Git Bash backed the database up, dropped and built the tables, and loaded the kept lists.
+
+```text
+$ cm cmdb --workspace C:/cm/projects/cmdb-workspace rebuild --confirm CM
+CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T211620.bak, verified
+CM: dropped with 878 statements, built with 4484
+readiness_kind: added 4, changed 0, links 0
+role_kind: added 16, changed 0, links 0
+...
+platform_role: added 3, changed 0, links 0
+CM: added 731, changed 0, links 0
+```
+
+`cm cmdb tables check` showed `CM: ready`. With the workspace's full data files, the same rebuild in PowerShell ended with `CM: added 2531, changed 0, links 58`.
+
 ## Cutover
 
 Record the day the CM database becomes the master record. The CM Lead does this once, when the teams start to enter their changes in the database. See Master Record under Working Sets for what changes.
@@ -318,8 +362,9 @@ The command prints the cutover. From now on Load on [Records](Records.md) refuse
 
 | Message | Cause | Fix |
 | --- | --- | --- |
+| `The settings file does not mark <cm-database> rebuildable` | The `database` section lacks the line `rebuildable = true` | Add the line, for a database before its cutover |
 | `BACKUP DATABASE`, then the statement and, at its end, the server's reason | The login may not back up, or the folder is not one the server can write | Grant the login the permission, or give `backup_folder` a folder the server writes |
-| `RESTORE VERIFYONLY`, then the statement and `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login that has the `dbcreator` role, and set its password. See CMDB-kit Password on Tokens, in the Installation part of cm-kit's manual. |
+| `RESTORE VERIFYONLY`, then the statement and `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login that has the `dbcreator` role, and set its password. See CMDB Password on Tokens, in the Installation part of cm-kit's manual. |
 | `Stopped at <step>` | That step refused or found a fault. A refusal's reason follows this line, and a finding's lines are above it | Read the step's message, and find it in this table |
 | `<working-set-folder> has files; export into a new or empty folder` | The folder has files in it | Name a folder with zero files, or a path the export makes |
 | `<working-set-folder> is inside the model folder <model-folder>; a working set belongs outside it` | The folder is under the model folder | Give a folder outside it |

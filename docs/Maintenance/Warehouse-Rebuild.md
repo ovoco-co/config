@@ -1,6 +1,6 @@
 # Warehouse Rebuild
 
-Drop the warehouse's tables, build them again, and load them from the CM tables and the record export. The configuration management lead does this on a warehouse whose rows all come from the loads, such as after CMDB-kit rebuilds the CM database, or where the tables drifted further than a create can bring back. A rebuild loses each dimension's closed rows, which are the versions of an item before its current one. The loads do not make them again. It also loses each fact whose record export is gone. After this page, the warehouse has each table the plan states, loaded again from the CM tables and the export. Restore a recent backup of the database in place of the rebuild when one will do. See [Restores](Restores.md).
+Drop the warehouse's tables, build them again, and load them from the CM tables and the record export. The configuration management lead does this on a warehouse whose rows all come from the loads, such as after the CMDB module rebuilds the CM database, or where the tables drifted further than a create can bring back. A rebuild loses each dimension's closed rows, which are the versions of an item before its current one. The loads do not make them again. It also loses each fact whose record export is gone. After this page, the warehouse has each table the plan states, loaded again from the CM tables and the export. Restore a recent backup of the database in place of the rebuild when one will do. See [Restores](Restores.md).
 
 Hold every warehouse load, yours and each other session's, until Facts, below. A load into a warehouse half built writes rows the rebuild then builds over.
 
@@ -15,7 +15,7 @@ Hold every warehouse load, yours and each other session's, until Facts, below. A
 
 Back up the warehouse. The backup is the one copy of what the rebuild loses.
 
-The `warehouse` section's `database` line names the warehouse's own database, and a section that leaves the line out puts the warehouse in the CM database. Back up the database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](Backups.md). A restore of that backup takes the CM tables back to the day of the backup too, so reload the CM tables with CMDB-kit after one.
+The `warehouse` section's `database` line names the warehouse's own database, and a section that leaves the line out puts the warehouse in the CM database. Back up the database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](Backups.md). A restore of that backup takes the CM tables back to the day of the backup too, so reload the CM tables with the CMDB module after one.
 
 Back up a warehouse in a database of its own in SQL Server Management Studio, and verify the backup.
 
@@ -157,7 +157,7 @@ Each dimension's line reads `0 opened, 0 closed, 0 retired`, and each fact's lin
 
 ## Examples
 
-On the development computer, the warehouse in `CM_TEST`, which the workspace `C:\cm\projects\proto-workspace` names, was rebuilt. Its rows all come from the loads. `cm cmdb backup`, run in Git Bash in a CMDB-kit workspace that names `CM_TEST`, backed the database up first.
+On the development computer, the warehouse in `CM_TEST`, which the workspace `C:\cm\projects\proto-workspace` names, was rebuilt. Its rows all come from the loads. `cm cmdb backup`, run in Git Bash in a CMDB workspace that names `CM_TEST`, backed the database up first.
 
 ```text
 CM_TEST: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_TEST_20261114T212234.bak, verified

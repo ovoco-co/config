@@ -41,12 +41,12 @@ Load the sheet of the shared services the team runs, and see which are near the 
 
 This section needs the following.
 
-- The services sheet, `services.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See Exchange Write on Exchange, in the User Guide of CMDB-kit's manual. The write leaves out a service whose owner is missing from the CMDB, and names it. A team that keeps its services outside CMDB-kit makes the sheet in a spreadsheet program.
+- The services sheet, `services.csv`. Where the team runs the CMDB module, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See Exchange Write on Exchange, in the User Guide of the CMDB module's pages. The write leaves out a service whose owner is missing from the CMDB, and names it. A team that keeps its services outside the CMDB module makes the sheet in a spreadsheet program.
 - The facts of each service. You need its owner, its host, and its version. You also need the day its support ends and the names of the services it depends on.
 
 Take the sheet from the folder the exchange wrote it in. Keep each row as the exchange wrote it. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Record a missing service in the CMDB instead, with its owner, and write the exchange again.
 
-Make the sheet in a spreadsheet when the team keeps its services outside CMDB-kit. Make it the same way when the exchange left the sheet out because each service in the CMDB lacks an owner. The sheet has these column names in its first row and one row for a service. For an exchange that left the sheet out, also give the rows to the person who keeps the CMDB, so the exchange writes the sheet at its next write.
+Make the sheet in a spreadsheet when the team keeps its services outside the CMDB module. Make it the same way when the exchange left the sheet out because each service in the CMDB lacks an owner. The sheet has these column names in its first row and one row for a service. For an exchange that left the sheet out, also give the rows to the person who keeps the CMDB, so the exchange writes the sheet at its next write.
 
 ```text
 Service,Owner,Host,Version,Support End,Depends On,Criticality
@@ -242,7 +242,7 @@ The kit shows one row for a service that depends on yours, with its criticality 
 
 ### Change Record
 
-On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with its Parent link left blank as a change to the product, and the change status report would list it. Where that type is Feature, the change status report lists the service change among the product's changes, and a parent does not take it off. A work item type of its own for service changes keeps them off that report. See Rule on [Change Control](Change-Control.md).
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with its Parent link left blank as a change to the product, and the change status report would list it. Where that type is Feature, the change status report lists the service change among the product's changes, and a parent does not take it off. A work item type of its own for service changes keeps them off that report. See Change Rule on [Concepts](Concepts.md).
 
 To give the work item its parent, select `Add an existing work item` under Related Work. The Add link form opens with `Parent` as the link type. Type the parent's number in the `Enter ID or search for work items` box, press Enter, and select OK. Related Work then shows the parent under `Parent`.
 
@@ -290,7 +290,7 @@ A finding of `approved outside the board` means the person in the `Decided by` c
 
 ## Examples
 
-On the development computer, the register came from CMDB-kit's exchange, written in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`. The lead's workspace `C:\cm\projects\cm-workspace` had these lines added for the run, with `Issue` for a request and `Bug` for a change, and the work item tags as the field that names the service.
+On the development computer, the register came from the CMDB module's exchange, written in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`. The lead's workspace `C:\cm\projects\cm-workspace` had these lines added for the run, with `Issue` for a request and `Bug` for a change, and the work item tags as the field that names the service.
 
 ```toml
 [service]

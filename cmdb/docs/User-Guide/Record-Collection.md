@@ -1,6 +1,6 @@
 # Record Collection
 
-This chapter brings the program's records into CMDB-kit, with the teams that keep them. The CM Lead plans the collection and finds the sources. The CM Lead fits the schema to one site, has Codex draft records from the program's documents, and brings the records in a wave at a time. Each keeping team has a section of its own under Team Records, with its part in each wave. After this chapter, each type of record is in the data files, checked against its sources, and each team keeps its own.
+This chapter brings the program's records into the CMDB module, with the teams that keep them. The CM Lead plans the collection and finds the sources. The CM Lead fits the schema to one site, has Codex draft records from the program's documents, and brings the records in a wave at a time. Each keeping team has a section of its own under Team Records, with its part in each wave. After this chapter, each type of record is in the data files, checked against its sources, and each team keeps its own.
 
 The sections run in the order the work goes. Find where you are in the table, and start at the first section that is not done.
 
@@ -16,7 +16,7 @@ The sections run in the order the work goes. Find where you are in the table, an
 
 ## Before You Begin
 
-- A terminal set up for the kit, in CMDB-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 
 ## Plan
 
@@ -1612,7 +1612,7 @@ For the Lists wave, each team's file has the team's lists, under Lists in its se
 
 ### Wave
 
-Hand each team of the wave its workbook, take the workbooks back, check the records, and load them into a rehearsal database. A rehearsal database is one whose rows all come from the data files, so it can be built again at any time.
+Hand each team of the wave its workbook, take the workbooks back, check the records, and load them into the CM database before its cutover. Before the cutover every row comes from the data files, so the database can be built again at any time.
 
 #### Definitions Session
 
@@ -1675,9 +1675,9 @@ cm cmdb records check
 
 The last line ends `no finding`. Where it lists findings, fix each in the data files, or send it back to its team. A `no-such-record` finding names a record the wave's records name that the data files lack. A record of a wave that comes after takes a blank cell here, with its Name in `Note to CM`. See Wave Order under Plan.
 
-#### Rehearsal Database Load
+#### Wave Load
 
-Load the wave into the rehearsal database. See Load on [Records](Records.md).
+Load the wave into the CM database. See Load on [Records](Records.md).
 
 #### Sample
 
@@ -2627,4 +2627,4 @@ The values are usually in these, in order of trust. Take a value from the first 
 | `<file>: the Sample sheet has no row; no value was checked` | The Sample sheet's rows were deleted | Draw the sample again with the seed the Wave sheet gives, and check its rows |
 | `<file>: the Sample sheet lacks <count> rows the sample drew: <type> <name> <attribute>` | A row the kit drew was deleted from the Sample sheet. The message names each one by its type, Name, and attribute | Draw the sample again with the seed the Wave sheet gives, and copy your `Wrong` and `Right value` cells into it |
 | `<file>: the Sample sheet has <count> rows the sample did not draw: <type> <name> <attribute>` | A row was added to the Sample sheet by hand, or a row's type, Name, or attribute was changed | Delete the added row, or draw the sample again with the seed the Wave sheet gives |
-| `<file>: no Drawn sheet; draw the sample again with --seed <count>` | The workbook lacks its Drawn sheet. CMDB-kit 0.2.2 or a version before it wrote the workbook, or the sheet was deleted | Draw the sample again with `--seed <count>` into another file, and copy your `Wrong` and `Right value` cells into it |
+| `<file>: no Drawn sheet; draw the sample again with --seed <count>` | The workbook lacks its Drawn sheet. `cmdb-kit` 0.2.2 or a version before it wrote the workbook, or the sheet was deleted | Draw the sample again with `--seed <count>` into another file, and copy your `Wrong` and `Right value` cells into it |

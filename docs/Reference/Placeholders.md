@@ -20,7 +20,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<workspace-folder>` | The folder with the settings file, the store, and the output folder | You, and the lead's is the folder the settings file is in |
 | `<work-item-type>` | The name of a work item type on the server, such as `Feature` | The project administrator |
 | `<text>` | A word to look for in what a command shows, such as part of a field's name | You |
-| `<token-file>` | A file only your account can read, with the line that sets the token for a scheduled run on Linux | You |
 | `<objects-file>` | The archive of the large files delivered beside a bundle | The command's output, or a message of the kit |
 | `<workspace-name>` | The workspace's name as your team's documents give it, such as `Route Planner`. The kit writes it in its evidence files | The configuration management lead, from the settings file |
 | `<network>` | A short name for the network a workspace folder is on, such as `office`. The kit writes it in its evidence files and starts a transfer's reference with it | The configuration management lead, from the settings file |
@@ -33,7 +32,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<integration-branch>` | The name of the branch pull requests complete into | The configuration management lead, from the settings file |
 | `<default-repository>` | The repository a command reads when `--repository` is left out, which the settings file's `code` section names on its `default` line | The configuration management lead, from the settings file |
 | `<release-branch>` | The branch a repository's final and maintenance releases are tagged on, from the `release_branch` line of its table | The configuration management lead, from the settings file |
-| `<gated-branch>` | A release branch or a protected branch the settings file's branching lines name, by its name on the server, such as `release/2.0` | The configuration management lead |
 | `<folder>` | A folder the settings file names, where a message of the kit names it | The command's output, or a message of the kit |
 | `<source-folder>` | A folder of the repository with the product's source in it, from the repository's top, such as `src` | The configuration management lead, from the settings file |
 | `<generated-pattern>` | The name pattern of a file a tool generates, such as `*.designer.cs` | The configuration management lead, from the settings file |
@@ -72,7 +70,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<agent-pool>` | The name of the agent pool a pipeline runs in | The pipeline engineer |
 | `<release-tag-pattern>` | The form of the release tags that start a media build, with `*` for the parts that change | The configuration management lead, after the release forms the team uses |
 | `<media-steps>` | The place in the media build's pipeline file for the steps that build and write the media | The build engineers |
-| `<downloaded-tool>` | The path of the `sbom-tool` program downloaded from the sbom-tool project's releases | The pipeline engineer |
 | `<product-name>` | The name of the product a release is a version of, as its software bill of materials names it | The configuration management lead |
 | `<supplier>` | The name of the organization that supplies the product, as its software bill of materials names it | The configuration management lead |
 | `<pool-id>` | The id of an agent pool, as the server lists it | The pipeline engineer |
@@ -85,14 +82,14 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<branch>` | A name you choose for a branch | You |
 | `<change-id>` | The work item id of a change, which is a Feature or a parentless Bug | The command's output, or a message of the kit |
 | `<sha>` | The id of a commit, or its first eight characters | The command's output, or a message of the kit |
-| `<sheet-file>` | The path of the CSV file with what the site systems should run | CMDB-kit's exchange, through the configuration management lead |
+| `<sheet-file>` | The path of the CSV file with what the site systems should run | The CMDB module's exchange, through the configuration management lead |
 | `<table-file>` | The path of the CSV file with the reported installs | The field service representative |
 | `<site>` | The name of a site | The field service lead |
 | `<file>` | The path of a file, where a message of the kit names a command. In a pull request's unit test evidence item, the unit test plan's file | The command's output, or a message of the kit |
-| `<revisions-file>` | The path of the CSV file with the approved document revisions | CMDB-kit's exchange, through the records owner |
+| `<revisions-file>` | The path of the CSV file with the approved document revisions | The CMDB module's exchange, through the records owner |
 | `<reviews-file>` | The path of the CSV file with the document reviews | The records owner |
-| `<cdrls-file>` | The path of the CSV file with the CDRL list, which CMDB-kit's exchange writes | CMDB-kit's exchange, through the data manager |
-| `<release-values-file>` | The path of the release values sheet, `release-values.csv`, which CMDB-kit's exchange writes | CMDB-kit's exchange, through the CMDB's owner |
+| `<cdrls-file>` | The path of the CSV file with the CDRL list, which the CMDB module's exchange writes | The CMDB module's exchange, through the data manager |
+| `<release-values-file>` | The path of the release values sheet, `release-values.csv`, which the CMDB module's exchange writes | The CMDB module's exchange, through the CMDB's owner |
 | `<contract>` | A contract number, as the CDRL sheet's `Contract` column gives it | The data manager |
 | `<order>` | A delivery order's number under a contract, as the CDRL sheet's `Delivery Order` column gives it | The data manager |
 | `<submissions-file>` | The path of the CSV file with the deliverables due and submitted | The data manager |
@@ -116,7 +113,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<manifest-hash>` | The hash of a transfer's manifest file, which the requester works out and sends apart from the media | The requester |
 | `<classification>` | The classification of a transfer's batch | The requester |
 | `<map-file>` | The path of the CSV file with the file to component map | The database designer |
-| `<interfaces-file>` | The path of the CSV file with the interfaces | CMDB-kit's exchange, through the database designer |
+| `<interfaces-file>` | The path of the CSV file with the interfaces | The CMDB module's exchange, through the database designer |
 | `<component>` | A component's name | The command's output, or a message of the kit |
 | `<reason>` | A reason, in a few words | You |
 | `<control-tag>` | The tag of the last release audited before the kit was in use | The configuration management lead, with the chief engineer's decision |
@@ -140,7 +137,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<issm>` | The lab's information system security manager | The platform maintainer |
 | `<isso>` | The lab's information system security officer | The platform maintainer |
 | `<range>` | The cm-kit versions a package works with, as `>=0.9.1,<1.0` | The package |
-| `<services-file>` | The path of the CSV file with the shared services | CMDB-kit's exchange, through the configuration management lead |
+| `<services-file>` | The path of the CSV file with the shared services | The CMDB module's exchange, through the configuration management lead |
 | `<service>` | The name of a shared service | The command's output, or a message of the kit |
 | `<days>` | A count of days | You |
 | `<commit>` | The first eight characters of a commit's id, as an audit shows it. Among the values the kit shows, it is the same eight characters | The command's output, or a message of the kit |
@@ -175,8 +172,8 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<docs-folder>` | The kit's `docs` folder, in the kit's repository | You |
 | `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it | The configuration management lead |
 | `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead |
-| `<cmdb-workspace-folder>` | CMDB-kit's workspace folder, with its settings file and its `model` folder | The CMDB's owner |
-| `<workbook-file>` | The workbook CMDB-kit's `cm cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
+| `<cmdb-workspace-folder>` | The CMDB module's workspace folder, with its settings file and its `model` folder | The CMDB's owner |
+| `<workbook-file>` | The workbook the CMDB module's `cm cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
 | `<store-share>` | A folder on a server share that you and the service account can write, where the scheduled copy of the store goes each evening | You, with the server's administrators |
 | `<check-folder>` | A folder holding zero files, which a copy of the store is put in, to read its counts | You |
@@ -204,12 +201,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` | The pipeline engineer |
 | `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
-| `<model-folder>` | The model folder the `folder` line of CMDB-kit's `model` section named before a model move | The configuration management lead |
-| `<moved-folder>` | A folder for CMDB-kit's moved model that does not exist yet, such as `model-uaf` in CMDB-kit's workspace | The configuration management lead |
-| `<rehearsal-folder>` | cm-kit's rehearsal workspace, apart from the system's | The configuration management lead |
-| `<rehearsal-cmdb-folder>` | CMDB-kit's rehearsal workspace, apart from the system's | The configuration management lead |
-| `<rehearsal-database>` | The CM database a rehearsal rebuilds, such as Alpha's Dev database | The database designer |
-| `<other-trial-folder>` | The folder of a trial to put in CMDB-kit's workspace in place of the one there, with its `data`, `files`, and `text` folders | The configuration management lead |
+| `<moved-folder>` | A folder for the CMDB module's moved model that does not exist yet, such as `model-uaf` in the CMDB module's workspace | The configuration management lead |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
 | `<atc-source>` | The folder of your clone of ATC from ATC's GitLab | You |
@@ -229,7 +221,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<story-id>` | The id of the User Story under the Feature for one repository's part of a change, shown beside its title on the server | The server, when you save the Story |
 | `<other-folder>` | The workspace folder the terminal is in, which a message of the kit names beside the one `CM_WORKSPACE` names | The command's output |
 | `<wheel-backup-folder>` | A folder for a copy of a wheel folder, made before a wheel goes in, outside the wheel folders | You |
-| `<what-changed>` | A short sentence that says what changed | You |
 | `<bundle-file>` | The path of a bundle file | The command's output, or a message of the kit |
 | `<target-folder>` | A folder that does not exist | You |
 | `<deliverable>` | A deliverable's identifier, as the submissions sheet spells it | The data manager |
@@ -238,7 +229,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<state>` | The name of a work item state, such as `New` | The project administrator |
 | `<sql-server>` | The name of the SQL Server the warehouse is on, as the settings file's `warehouse.server` gives it | The database designer, and the lead writes it in the settings file |
 | `<sql-port>` | The port that SQL Server listens on, as the settings file's `warehouse.port` or a `designs` section's `port` gives it, 1433 by default | The database designer, and the lead writes it in the settings file |
-| `<cm-database>` | The name of the CM database, where CMDB-kit keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file |
+| `<cm-database>` | The name of the CM database, where the CMDB module keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file |
 | `<warehouse-database>` | The name of the database the warehouse is in. It is the settings file's `warehouse.database`, or the CM database while the file leaves that line out | The database designer, and the lead writes it in the settings file |
 | `<schema>` | The schema the warehouse's tables are in, `wh` unless the `warehouse.schema` line names another | The configuration management lead, who sets that line |
 | `<sql-user>` | The name of a SQL login, for a command that signs in to SQL Server | The database designer, or the DBA group for a design database, and the lead writes it in the settings file |
@@ -260,16 +251,13 @@ The kit shows these in its output. Where the table says so, you type the value b
 | --- | --- |
 | `<line>` | The name of a line of a settings file section, which the message names |
 | `<version>` | The kit's version, or in a message about a package, the package's version |
-| `<core-version>` | The version of `kit-core`, the core the kits share, in the name of its wheel |
 | `<n>` | A format number, in a message about a file's format line |
 | `<number>` | A change request's number |
 | `<id>` | A pull request's id, or a work item's id where the text says so. You also type it after `--pull-request` |
 | `<work-item>` | A work item's id |
 | `<process>` | The name of the process a project is on, such as Agile |
 | `<pipeline-file>` | The name of a pipeline file at the top of the repository, such as `cm-pipeline.yml` for the pull request build or `cm-media.yml` for the media build. The step says which pipeline |
-| `<agent-wheel-folder>` | The folder the pipeline's `atcWheels` variable names, as the agent reaches it |
 | `<agent-kit-folder>` | The folder on the build agent the pipeline installs the kit from, the folder after `--find-links` in the pipeline file's step `Install the kit from the wheel folder`, as you reach it from your computer | The pipeline engineer |
-| `<agent-computer>` | The name of the computer a build agent runs on |
 | `<windows-account>` | Your account's folder name under `C:\Users` on Windows |
 | `<agent-version>` | The version in the agent package's filename |
 | `<type>` | A work item type, such as User Story. After `--type` it is a value you supply, `Feature` or `Bug`. In a message about `release.types`, it is a release type's name |

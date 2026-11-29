@@ -1,6 +1,6 @@
 # Release Files
 
-The scans sheet, which `cm release scans` reads, has the layout below, and the kit also reads a scanner's own file and a media folder. The release values sheet, which `cm release values` reads, and the section files of a Software Version Description follow. The last section says which parts of a software bill of materials `cm release sbom <tag> [<sbom-file>]` reads. Scans And Promotion on [Releases](../User-Guide/cm-kit/Releases.md), Media on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md), Software Bill Of Materials on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md), and Software Version Description on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md) give the steps.
+The scans sheet, which `cm release scans` reads, has the layout below, and the kit also reads a scanner's own file and a media folder. The release values sheet, which `cm release values` reads, and the section files of a Software Version Description follow. The last section says which parts of a software bill of materials `cm release sbom <tag> [<sbom-file>]` reads. Scans on [Releases](../User-Guide/cm-kit/Releases.md), Media on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md), Software Bill Of Materials on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md), and Software Version Description on [Release Delivery](../User-Guide/cm-kit/Release-Delivery.md) give the steps.
 
 ## Scans Sheet
 
@@ -58,7 +58,7 @@ The `blocking_levels` line names the levels of a SARIF file's results that stop 
 
 ## Release Values Sheet
 
-`cm release values` reads this sheet. CMDB-kit's exchange writes it from the CMDB's release records, as `release-values.csv`, with rows for each release whose record names its tag. It gives the values of each release's Software Version Description that the CMDB keeps. Load the sheet as the exchange wrote it, since a value edited by hand differs from the record it names.
+`cm release values` reads this sheet. The CMDB module's exchange writes it from the CMDB's release records, as `release-values.csv`, with rows for each release whose record names its tag. It gives the values of each release's Software Version Description that the CMDB keeps. Load the sheet as the exchange wrote it, since a value edited by hand differs from the record it names.
 
 ```text
 Tag,Part,Name,Value,Detail,Record

@@ -4,11 +4,11 @@ This chapter writes the files cm-kit reads from the records, and reads the accou
 
 ## Before You Begin
 
-- A terminal set up for the kit, in CMDB-kit's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
+- A terminal set up for the kit, in the CMDB module's workspace folder. Go there with `cd <workspace-folder>` before the first command, since this page's relative paths, such as `trial\files`, start at the terminal's folder. See New Terminal on Workspaces, in the Installation part of cm-kit's manual.
 
 ## Exchange Files
 
-Exchange writes the sheets cm-kit loads, from the records. CMDB-kit keeps the configuration items, and cm-kit reads the ones it needs from these files. The CM Lead writes them when the records cm-kit reads change.
+Exchange writes the sheets cm-kit loads, from the records. The CMDB module keeps the configuration items, and cm-kit reads the ones it needs from these files. The CM Lead writes them when the records cm-kit reads change.
 
 ### Behavior
 
@@ -20,7 +20,7 @@ The write command checks the records first, and stops at a fault before it write
 
 ### Security Domains
 
-A security domain is a network kept apart from the others, where a file crosses in or out only through a reviewed transfer. cm-kit and CMDB-kit can be in two security domains. The two kits meet through files, and the exchange sheets cross from CMDB-kit's security domain to cm-kit's. Where both kits are in one security domain, the same files go straight from one kit's folder to the other's. cm-kit's transfer moves a file from one security domain to another, and records the hash of each file before and after the move.
+A security domain is a network kept apart from the others, where a file crosses in or out only through a reviewed transfer. cm-kit and the CMDB module can be in two security domains. The two meet through files, and the exchange sheets cross from the CMDB module's security domain to cm-kit's. Where both kits are in one security domain, the same files go straight from one kit's folder to the other's. cm-kit's transfer moves a file from one security domain to another, and records the hash of each file before and after the move.
 
 #### Review Before Crossing
 
@@ -134,11 +134,11 @@ cm record export --type account --type group_member
 
 The export prints a row for `account.csv` and a row for `group_member.csv`, each with its count of records. It writes them in `output\records` under cm-kit's workspace. That folder is `<records-folder>` in the next command, written in full.
 
-The files have each account's name. Where CMDB-kit is in another security domain, move the folder with cm-kit's transfer first.
+The files have each account's name. Where the CMDB module is in another security domain, move the folder with cm-kit's transfer first.
 
 ### Proposed Records
 
-Run the command in CMDB-kit's workspace. `<workbook-file>` is the workbook to write, a file that is not there yet.
+Run the command in the CMDB module's workspace. `<workbook-file>` is the workbook to write, a file that is not there yet.
 
 PowerShell:
 
@@ -226,7 +226,7 @@ Run the command again, with another `<workbook-file>`. It prints `Actual Person 
 
 ## cm-kit Reviews
 
-Write the reviews of document revisions as review reports. The team fills a reviews sheet, and cm-kit's `cm document reviews` loads it. The CM Lead gives the same sheet to CMDB-kit after cm-kit loads it. See Reviews Sheet on Document Files, in the Reference part of cm-kit's manual.
+Write the reviews of document revisions as review reports. The team fills a reviews sheet, and cm-kit's `cm document reviews` loads it. The CM Lead gives the same sheet to the CMDB module after cm-kit loads it. See Reviews Sheet on Document Files, in the Reference part of cm-kit's manual.
 
 The sheet has one row for each reviewer of a revision. The command writes one Document Review Report for each document and revision. The report names the revision's Information record and the reviewers. It also gives the last day of review, the comments, and the comments still open.
 
@@ -300,7 +300,7 @@ account       account.csv       26
 group_member  group_member.csv  42
 ```
 
-The folder of the account files moved by cm-kit's transfer, `north-4`, which read `Result: intact` in the receiving folder `C:\cm\transfer\bravo\north-4`. In CMDB-kit's workspace, `C:\cm\projects\cmdb-workspace`, the command read that folder. The output shows the accounts and the domain under made-up names, and leaves out most of the proposed rows.
+The folder of the account files moved by cm-kit's transfer, `north-4`, which read `Result: intact` in the receiving folder `C:\cm\transfer\bravo\north-4`. In the CMDB module's workspace, `C:\cm\projects\cmdb-workspace`, the command read that folder. The output shows the accounts and the domain under made-up names, and leaves out most of the proposed rows.
 
 ```text
 PS C:\cm\projects\cmdb-workspace> cm cmdb exchange people C:\cm\transfer\bravo\north-4 --out C:\cm\projects\cmdb-workspace\inputs\exchange\people.xlsx

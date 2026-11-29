@@ -221,11 +221,11 @@ Run the build under Tables Built to put each right. It drops the replaced indexe
 
 #### Dimensions Before UAF
 
-A warehouse built before CMDB-kit moved to the UAF model lacks dimensions the plan adds, such as `dim_system` and `dim_information`, and columns the plan adds to `dim_site`, `dim_site_system`, and `dim_product_version`. It also has each dimension of the model before UAF, such as `dim_product`, which the check lists as a table the plan does not state. Run the build under Tables Built, then load the dimensions. See Warehouse on [Reports](../User-Guide/cm-kit/Reports.md). Those dimensions stay, and the loads leave them as they are. [Warehouse Tables](../Reference/Warehouse-Tables.md) names the dimension that takes each one's place.
+A warehouse built before the CMDB module moved to the UAF model lacks dimensions the plan adds, such as `dim_system` and `dim_information`, and columns the plan adds to `dim_site`, `dim_site_system`, and `dim_product_version`. It also has each dimension of the model before UAF, such as `dim_product`, which the check lists as a table the plan does not state. Run the build under Tables Built, then load the dimensions. See Warehouse on [Reports](../User-Guide/cm-kit/Reports.md). Those dimensions stay, and the loads leave them as they are. [Warehouse Tables](../Reference/Warehouse-Tables.md) names the dimension that takes each one's place.
 
 ## CM Table Changes
 
-Build the warehouse tables again, from Plan under Warehouse Tables, after CMDB-kit adds or changes a CM table a dimension reads. See CM Tables on [Upgrades](../Maintenance/Upgrades.md).
+Build the warehouse tables again, from Plan under Warehouse Tables, after the CMDB module adds or changes a CM table a dimension reads. See CM Tables on [Upgrades](../Maintenance/Upgrades.md).
 
 ## Examples
 
@@ -301,4 +301,4 @@ The tables the login built belong to `dbo`, the schema's owner. The login and it
 | A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table a dimension reads | Build the CM tables, then plan again |
 | `wh.<table>.<column> is` a type, `and the plan states` another | A column has another type than the plan | Change the column, then check again |
 | `the settings file is as it was`, after a message about a line | A value given to `cm warehouse settings` is refused, such as a SQL login given with `--user` left out | Run the command again with the value the message asks for |
-| `wh.<table> is not a table the plan states` | The schema `wh` has a table the kit does not write, such as a dimension from before CMDB-kit's UAF model | For a dimension from before the UAF model, point each dashboard that reads it at the dimension that takes its place, then drop it. For another table, move it to another schema, or name another schema in the settings file's `schema` line |
+| `wh.<table> is not a table the plan states` | The schema `wh` has a table the kit does not write, such as a dimension from before the CMDB module's UAF model | For a dimension from before the UAF model, point each dashboard that reads it at the dimension that takes its place, then drop it. For another table, move it to another schema, or name another schema in the settings file's `schema` line |

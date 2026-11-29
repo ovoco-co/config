@@ -61,10 +61,6 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 
 `cm cmdb start --agents` prints `Wrote` and the file.
 
-`cm cmdb resume` prints `Done:` for each step done, with the chapter, the task's section, the step's heading, and what shows it. A step whose work is in cm-kit's manual reads `cm-kit's manual`, then that manual's page and section. It prints `Left out:` for a Codex task whose results the folder lacks. Then it prints `Next:` with the same place and what is missing. The line below has the command, or `Walk that section of the manual`. Where every step is done, the last line is `Every step is done`. With `--run`, it then prints `Running:` and the command, and what that command prints.
-
-`cm cmdb restart` prints `Would empty:` and each path from the workspace, then asks `Type yes to empty these:` on the error stream. With `--dry-run` it stops after the list. After a yes, or with `--yes`, it prints `Emptied:` and each path. After any other answer, the error stream has `Not emptied: the answer was not yes`. On a folder as `cm cmdb start` left it, it prints `is as cm cmdb start left it`. A data folder outside the workspace is named after `Left`, with `it is outside the workspace`. It ends with the Next line and command `cm cmdb resume` gives.
-
 ## Model
 
 `cm cmdb model describe` prints `Wrote`, the page, and its count of types.
@@ -158,7 +154,7 @@ Before the workspace is started, `cm cmdb manual` first prints `No settings file
 | `Manual filled:` | The count of pages, and of blocks it filled with your values |
 | `Values unused:` | Each line of the `manual` section whose placeholder is absent from the pages |
 | `A settings line would fill:` | Each placeholder a line of the settings file gives, where the file lacks the line, with the line's section and name |
-| `Lines with several entries:` | `none`. The line is for a settings line that gives one placeholder several values. Each line of CMDB-kit's settings file gives one value. cm-kit's fill prints the same lines in the same order, and its settings file has such lines |
+| `Lines with several entries:` | `none`. The line is for a settings line that gives one placeholder several values. Each line of the CMDB module's settings file gives one value. cm-kit's fill prints the same lines in the same order, and its settings file has such lines |
 | `For the PowerShell blocks:` | Each placeholder whose value is a Linux path and that lacks a `manual.powershell` line |
 | `The reader's:` | Each placeholder left for the reader to type |
 | `Folder:` | The folder it wrote |

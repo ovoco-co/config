@@ -26,7 +26,6 @@ OPTIONS = (
     "integration_branch",
 )
 SECTION = {line: section for section, line in settings_module.START_LINES}
-NEXT = "Run cm record resume to see the next step"
 NETWORK = "local"
 GIVEN = "given"
 REMOTE = "the clone's remote"
@@ -387,7 +386,7 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
         return "\n".join([*lines, "Dry run: nothing written"])
     lines += [f"{part} kept" for part in planned.kept]
     docs = planned.manual.get("docs-folder", "<docs-folder>")
-    return "\n".join([*lines, NEXT, f"Fill the manual: cm record manual {docs}"])
+    return "\n".join([*lines, f"Fill the manual: cm record manual {docs}"])
 
 
 def refusal(planned: Planned) -> str:

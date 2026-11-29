@@ -7,7 +7,7 @@ name = "cmdb-kit"
 dynamic = ["version"]
 description = "The CM database, planned and loaded from the model"
 requires-python = ">=3.12"
-dependencies = ["kit-core[sqlserver]==0.19.1"]
+dependencies = ["kit-core[sqlserver]==0.20.0"]
 
 [project.scripts]
 cmdb = "cmdbkit.cli:main"
@@ -30,12 +30,6 @@ include = ["cmdbkit*"]
 [tool.setuptools.data-files]
 "share/cmdb-kit/schema/uaf" = ["schema/uaf/*.json", "schema/uaf/README.md"]
 "share/cmdb-kit/schema/uaf/data" = ["schema/uaf/data/*.json"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests/python"]
-markers = ["integration: reaches a real SQL Server"]
-empty_parameter_set_mark = "fail_at_collect"
-addopts = "-q"
 
 [tool.ruff]
 line-length = 100

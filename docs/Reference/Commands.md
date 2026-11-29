@@ -26,7 +26,7 @@ A command in a workspace folder with a store takes the workspace lock while it r
 | --- | --- | --- |
 | An option's name, or `An argument`, then `needs a value` | The value after that option, or an argument, is blank | Give the value |
 | `cm.lock is in use by another run` | An upgrade ran in the workspace for more than 30 seconds, or a command ran while an upgrade waited to start | Wait for it to finish, and run the command again |
-| `record.db is format 1; cm-kit`, then the version, `writes format 2` | The command writes a record type whose key a waiting migration changes, such as a governance decision, the gate's flags, or a problem declaration | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Format on [Records](../User-Guide/cm-kit/Records.md) |
+| `record.db is format 1; cm-kit`, then the version, `writes format 2` | The command writes a record type whose key a waiting migration changes, such as a governance decision, the gate's flags, or a problem declaration | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md) |
 | The workspace folder, then `runs cm-kit`, the version, and `whose environment is not built` | The workspace pins a version whose environment is not in `envs` | Run `cm workspace environment` |
 | `This pinned run is cm-kit`, then two versions | The environment of the pinned version has another version installed | Delete the environment's folder in `envs`, and run `cm workspace environment` |
 | `workspace.toml is format`, then a number | A higher cm-kit version wrote the pin | Install the cm-kit release that wrote it |
@@ -54,30 +54,9 @@ It returns these exit codes.
 - Exit 0 when it runs to the end.
 - Exit 2 when it refuses a value or the folder.
 
-### `cm record resume`
-
-It lists the steps of the manual the folder shows done, then names the next step with its page and command. With `--run` it runs that command where the kit can run it alone. It changes files only with `--run`, which runs the next step.
-
-It returns these exit codes.
-
-- Exit 0 when each step is done.
-- Exit 1 when a step is not done or has findings, or the next step is one `--run` leaves to you.
-- Exit 2 when it cannot read the settings file or the store.
-- With `--run`, the exit code of the command it ran.
-
-### `cm record restart`
-
-It lists the record types with rows, the output folder's entries, and the files it keeps, asks, then deletes the rows of each record type and the output folder's contents. It keeps `settings.toml` and the other files in the workspace folder. `--yes` deletes at once, and `--dry-run` shows the list alone.
-
-It returns these exit codes.
-
-- Exit 0 when it deleted the rows and the output folder's contents, or found zero rows and zero entries.
-- Exit 1 when you answered other than `yes`, or a file in the output folder could not be removed.
-- Exit 2 when the store is in use or missing from the folder, or the command runs where it cannot ask, such as in a scheduled task, and `--yes` is left out.
-
 ### `cm record create`
 
-It creates `record.db` in the workspace folder at the store's latest format. On a store the kit made before, it brings the store to the latest format and adds the tables and columns the store lacks. It first copies the store into `backups\<time>`, and shows that folder after `Backed up to`. It makes the copy only when it changes the store, so a store with each table and column at the latest format is left as it is. Where a migration would change the key of a record type the store has, the command adds the tables and columns alone, leaves the keys, and shows a line that names `cm workspace upgrade`. See Store Format on [Records](../User-Guide/cm-kit/Records.md).
+It creates `record.db` in the workspace folder at the store's latest format. On a store the kit made before, it brings the store to the latest format and adds the tables and columns the store lacks. It first copies the store into `backups\<time>`, and shows that folder after `Backed up to`. It makes the copy only when it changes the store, so a store with each table and column at the latest format is left as it is. Where a migration would change the key of a record type the store has, the command adds the tables and columns alone, leaves the keys, and shows a line that names `cm workspace upgrade`. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 It returns these exit codes.
 
@@ -241,7 +220,7 @@ It returns these exit codes.
 
 - Exit 0 when it runs to the end.
 - Exit 1 when the settings file has the `intake.categories` section and the command skipped a change request whose category is blank.
-- Exit 2 when a line of the `intake.fields` section names a wrong server field, the server refused a Feature or a branch, or the command could not run.
+- Exit 2 when a line of the `intake.fields` section names a wrong server field, the server refused a Feature or a branch, or the command could not run. Where the server refused a Feature or a branch, it shows its report first, with the refused line.
 
 ### `cm intake list`
 
@@ -302,7 +281,7 @@ It returns these exit codes.
 
 It moves the workspace to the kit that runs it. It waits for the workspace lock, so it starts after each other command in the workspace folder ends. It copies `record.db`, `settings.toml`, `cm-local.toml`, and `workspace.toml` into `backups\<time>` in the workspace folder. Then it writes the kit's version into `workspace.toml`, the pin, with the version of each module package installed beside the kit, and makes the file in a workspace folder that lacks it. It writes the pin again at the same kit version where the module packages differ from the pin's. Then it runs each migration the store lacks, in order, and adds the tables and columns the store lacks. A migration is one numbered change to the store's tables. Where a migration fails, it puts back the pin it copied. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
-It shows the backup folder first. A line follows for each migration it ran, and for each table and column it added. Then it gives the store's format, and the version it pinned, with each module package it pinned and the version before. A line such as `Pinned cm-kit 0.12.2 with cm-kit-platform 0.1.0 in workspace.toml, from 0.12.1` shows them. Where the store has each table, column, and migration, and the pin is the same version, it shows `nothing to upgrade` and leaves the workspace as it was. With `--dry-run` it lists each change and leaves the workspace as it was. See Store Format on [Records](../User-Guide/cm-kit/Records.md).
+It shows the backup folder first. A line follows for each migration it ran, and for each table and column it added. Then it gives the store's format, and the version it pinned, with each module package it pinned and the version before. A line such as `Pinned cm-kit 0.12.2 with cm-kit-platform 0.1.0 in workspace.toml, from 0.12.1` shows them. Where the store has each table, column, and migration, and the pin is the same version, it shows `nothing to upgrade` and leaves the workspace as it was. With `--dry-run` it lists each change and leaves the workspace as it was. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 `--kit <version>` upgrades the workspace to that cm-kit version from the wheel folder. The kit builds that version's environment for a workspace that lacks it, then runs that version's `cm workspace upgrade` in it, with `--dry-run` where you gave it. Where `<version>` is the kit you typed, the kit builds the environment with the module packages installed beside it, then runs the upgrade itself. When the wheel folder is missing, it says the environment is not built, and runs the upgrade itself. `<version>` is a cm-kit version in the wheel folder, such as `0.12.0`. The kit refuses a version lower than the pin. `--wheels <wheel-folder>` names the wheel folder. The kit reads the line `kit.wheels` in `cm-local.toml` when `--wheels` is left out.
 
@@ -811,7 +790,7 @@ It returns these exit codes.
 
 ### `cm release values <release-values-file>`
 
-It loads the release values sheet CMDB-kit's exchange writes, with the values of each tagged release's Software Version Description. The rows of each tag in the sheet replace those the store had for that tag. A sheet with a skipped row leaves the store as it was. `--dry-run` as above.
+It loads the release values sheet the CMDB module's exchange writes, with the values of each tagged release's Software Version Description. The rows of each tag in the sheet replace those the store had for that tag. A sheet with a skipped row leaves the store as it was. `--dry-run` as above.
 
 It returns these exit codes.
 
@@ -981,7 +960,7 @@ It returns these exit codes.
 
 ### `cm document cdrls <cdrls-file>`
 
-It makes the store's CDRL list equal to the sheet CMDB-kit's exchange writes, with the CDRLs of every contract. It tells a CDRL by its contract, delivery order, and number. With `--dry-run` it shows the report and leaves the store unchanged.
+It makes the store's CDRL list equal to the sheet the CMDB module's exchange writes, with the CDRLs of every contract. It tells a CDRL by its contract, delivery order, and number. With `--dry-run` it shows the report and leaves the store unchanged.
 
 It returns these exit codes.
 

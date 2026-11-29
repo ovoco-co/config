@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -13,10 +12,9 @@ from cmkit.record import export as record_export
 from cmkit.record import fields as record_fields
 from cmkit.record import find as record_find
 from cmkit.record import join as record_join
-from cmkit.record import load_code, load_files, load_objectives, load_people, load_work_items, walk
+from cmkit.record import load_code, load_files, load_objectives, load_people, load_work_items
 from cmkit.record import manual as record_manual
 from cmkit.record import model as record_model
-from cmkit.record import restart as record_restart
 from cmkit.record import start as record_start
 from cmkit.store import store
 from cmkit.store import types as record_types
@@ -34,10 +32,6 @@ def _kit_manual_lines(clone: Path | None) -> dict[str, str]:
     if clone is not None:
         found["clone-folder"] = str(clone.resolve())
     return found
-
-
-def _after(step: walk.Step) -> dict[str, str]:
-    return {"step": step.title, "page": step.place, "section": step.heading, "file": step.file}
 
 
 def _forward(folder: Path, s: settings.Settings) -> None:
@@ -96,57 +90,6 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
         raise Failure(record_start.refusal(planned))
     created = None if args.dry_run or planned.already else record_start.make(folder, planned)
     return 0, record_start.text(planned, created, args.json)
-
-
-def _walk_settings(folder: Path) -> settings.Settings:
-    """Return the folder's settings, read through the server where it has the app's file."""
-    if settings.app_server(folder) is None:
-        return settings.load(folder)
-    return api.joined_settings(folder, None)
-
-
-def resume(args: argparse.Namespace) -> tuple[int, str]:
-    """List the steps done and name the next, or run the next step's command."""
-    folder = settings.workspace_folder(args.workspace)
-    try:
-        walked = walk.walk(folder, os.environ, _walk_settings)
-    except walk.Unreadable as error:
-        raise Failure(str(error)) from error
-    shown = walk.as_json(walked) if args.json else walk.text(walked)
-    command = walk.argv(walked, args.workspace)
-    if not args.run or not command:
-        return walked.exit, shown
-    print(f"Running: cm {' '.join(command)}", flush=True)
-    return args.cm(command), ""
-
-
-def restart(args: argparse.Namespace) -> tuple[int, str]:
-    """Empty the store's rows and the output folder, after the question or --yes."""
-    s = api.settings_of(args)
-    listed = record_restart.listing(s)
-    if listed.empty:
-        return 0, f"Nothing to empty in {s.folder}"
-    if args.dry_run:
-        if args.json:
-            return 0, record_restart.as_json(listed, False, None)
-        return 0, f"{record_restart.text(listed)}\nDry run: nothing emptied"
-    if not args.yes:
-        if not sys.stdin.isatty():
-            raise Failure("No terminal to ask; give --yes to empty without the question")
-        print(record_restart.text(listed))
-        if input(record_restart.QUESTION).strip() != "yes":
-            return 1, "Nothing emptied"
-    left = record_restart.empty(s)
-    upcoming = walk.walk(s.folder, os.environ, _walk_settings).next
-    after = _after(upcoming[0]) if upcoming else None
-    code = 1 if left else 0
-    if args.json:
-        return code, record_restart.as_json(listed, True, after)
-    lines = [f"Emptied {len(listed.rows)} record types and {s.output_folder}"]
-    lines += [f"Could not remove {entry}; close the program that has it open" for entry in left]
-    if after:
-        lines += [f"Next: {after['step']}", f"Page: {after['page']}"]
-    return code, "\n".join(lines)
 
 
 def create(args: argparse.Namespace) -> tuple[int, str]:

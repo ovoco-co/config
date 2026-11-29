@@ -30,26 +30,6 @@ Type each value over its whole placeholder, angle brackets included.
 
 A page of this manual shows a command for PowerShell and then for Bash. On Windows, PowerShell is the program named Windows PowerShell on the Start menu, and Bash is the program named Git Bash there. Type `bash` in PowerShell and Windows can start another program of that name, the one that belongs to the Windows Subsystem for Linux. Open Git Bash from the Start menu.
 
-## Folder Layout
-
-The manuals take these folders as the default. A folder placeholder that the settings files leave out fills from this table, so a filled manual names these folders where you keep them. To keep another layout, use your own folders in place of these, and give each one a line in the `manual` section. See Section's File on [Filled Manuals](Filled-Manuals.md). Keep the workspace folders outside the clones, so that Git does not offer a store for a commit. Keep the folders on a disk of the computer. A folder on a network drive, or one that a file sync program copies elsewhere, slows Git down and can lock the kit's store.
-
-| Folder | Contents | Placeholder |
-| --- | --- | --- |
-| `C:\cm\kits\cm-kit` | cm-kit's clone, with its manual in `docs` and the CMDB module in `cmdb` | `<kit-repository>` |
-| `C:\cm\kits\atcv1` | The clone of the additions to ATC | `<additions-clone>` |
-| `C:\cm\kits\atc` | Your clone of ATC from ATC's GitLab, which the build of your ATC reads | `<atc-source>` |
-| `C:\cm\kits\cm-wheels` | cm-kit's wheel, the CMDB module's, and the wheels they need | `<wheel-folder>` |
-| `C:\cm\kits\atc-wheels` | ATC's wheels and the additions' wheel | `<atc-wheel-folder>` |
-| `C:\cm\env\kit-env` | The Python environment cm-kit and the CMDB module run in | `<kit-env>` |
-| `C:\cm\env\atc-env` | The Python environment ATC runs in | `<atc-env>` |
-| `C:\cm\projects` | Each repository's clone and the two workspaces | `<projects-folder>` |
-| `C:\cm\projects\cm-workspace` | cm-kit's workspace | `<workspace-folder>` |
-| `C:\cm\projects\cmdb-workspace` | CMDB-kit's workspace | `<cmdb-workspace-folder>` |
-| `C:\cm\agent` | The build agent, on the computer that runs one. A short path, since a build makes deep folders under it | `<agent-folder>` |
-| `C:\cm\evidence` | The evidence store ATC's pipeline keeps its runs in | `<evidence-store>`, which the settings file's `atc` section names |
-| `C:\cm\dml` | The definitive media library, where each release's media is kept. CMDB-kit's settings file names it in its `library` section. See Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) | `<dml-folder>` |
-
 ## Program Install
 
 ### Installers
@@ -192,7 +172,7 @@ The next prompt appears when the command ends, and `Get-ExecutionPolicy` then sh
 
 ## Folders
 
-Make the folders of the layout. `<dml-folder>` is the folder of the definitive media library, `C:\cm\dml` in the default layout. Where you keep another layout, type your own folders in place of the four under `C:\cm`. On Bravo, the folders under `C:\cm\kits` take the wheel folders that [Closed Network](Closed-Network.md) brings in, in place of the clones.
+Make the folders of the layout. [Folder Layout](../Reference/Folder-Layout.md) lists them. `<dml-folder>` is the folder of the definitive media library, `C:\cm\dml` in the default layout. Where you keep another layout, type your own folders in place of the four under `C:\cm`. On Bravo, the folders under `C:\cm\kits` take the wheel folders that [Closed Network](Closed-Network.md) brings in, in place of the clones.
 
 PowerShell:
 
@@ -352,7 +332,7 @@ Git signed in with the Windows account, and the clone ran to its end. The folder
 
 ## Check
 
-Open a PowerShell window you have not used, and a Git Bash window. In each, `py --version`, `git --version`, and `git lfs version` show a version. `C:\cm` has the folders `kits`, `env`, `projects`, and `evidence`. On Alpha, `C:\cm\kits` has the clones of cm-kit, CMDB-kit, and the additions. This command in the repository's clone shows the branch you are on.
+Open a PowerShell window you have not used, and a Git Bash window. In each, `py --version`, `git --version`, and `git lfs version` show a version. `C:\cm` has the folders `kits`, `env`, `projects`, and `evidence`. On Alpha, `C:\cm\kits` has the clones of cm-kit, the CMDB module, and the additions. This command in the repository's clone shows the branch you are on.
 
 PowerShell:
 

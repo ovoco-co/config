@@ -1,18 +1,18 @@
 # Model Migration
 
-Check that CMDB-kit's records are on the model built on the UAF 1.3 domain metamodel, rebuild the CM database from them, and bring the warehouse to the UAF model's tables. The configuration management lead does this after [Upgrades](Upgrades.md) brings a CMDB-kit with the UAF model. It applies to a CM database before its cutover, while the data files are the master record. Rehearse it first on the rehearsal workspaces and the Dev database. See [Rehearsals](Rehearsals.md).
+Check that the CMDB module's records are on the model built on the UAF 1.3 domain metamodel, rebuild the CM database from them, and bring the warehouse to the UAF model's tables. The configuration management lead does this after [Upgrades](Upgrades.md) brings the CMDB module with the UAF model. It applies to a CM database before its cutover, while the data files are the master record. On Alpha, do it first on the Dev database.
 
 The installed kit has the model, with its map, `move-map.json`, in `<kit-env>\share\cmdb-kit\schema\uaf`, on Alpha and on Bravo. `cm cmdb records move` reads a workspace of the pre-UAF model through the map. The kit's wheels have the UAF model alone, so a workspace started from one is on that model already, and the move's dry run below stops with the map's message.
 
 ## Before You Begin
 
-- CMDB-kit and cm-kit installed at the version with the UAF model. A version with the pre-UAF model reads that model's warehouse tables. See [Upgrades](Upgrades.md).
+- The CMDB module and cm-kit installed at the version with the UAF model. A version with the pre-UAF model reads that model's warehouse tables. See [Upgrades](Upgrades.md).
 - A terminal set up for the kits. See [Workspaces](../Installation/Workspaces.md).
-- `<moved-folder>`, a folder name for a moved model, which does not exist yet, such as `model-uaf` in CMDB-kit's workspace.
+- `<moved-folder>`, a folder name for a moved model, which does not exist yet, such as `model-uaf` in the CMDB module's workspace.
 
 ## Backup
 
-Copy CMDB-kit's whole workspace to a folder outside it, such as one named for today, and back up the CM database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](Backups.md).
+Copy the CMDB module's whole workspace to a folder outside it, such as one named for today, and back up the CM database, or on Alpha ask the DBA group for the backup. See Database Backup on [Backups](Backups.md).
 
 PowerShell:
 
@@ -32,7 +32,7 @@ The next prompt appears when the copy ends.
 
 ### Dry Run
 
-Run the move as a dry run, in CMDB-kit's workspace, since `--out` reads a short name, such as `model-uaf`, from the folder the terminal is in.
+Run the move as a dry run, in the CMDB module's workspace, since `--out` reads a short name, such as `model-uaf`, from the folder the terminal is in.
 
 PowerShell:
 
@@ -130,7 +130,7 @@ The check lists what the warehouse lacks, each line starting `lacks:`, `describe
 
 ## Examples
 
-On the development computer, the system's CMDB-kit workspace, `C:\cm\projects\cmdb-workspace`, is on the UAF model. The backup copy of the workspace ran in Git Bash and in PowerShell, each into `C:\cm\backups\2026-11-14-121`, and ended at the next prompt. The dry run of the move, in both shells, stopped at the map's message, exited 2, and left the workspace as it was.
+On the development computer, the system's CMDB workspace, `C:\cm\projects\cmdb-workspace`, is on the UAF model. The backup copy of the workspace ran in Git Bash and in PowerShell, each into `C:\cm\backups\2026-11-14-121`, and ended at the next prompt. The dry run of the move, in both shells, stopped at the map's message, exited 2, and left the workspace as it was.
 
 ```text
 $ cm cmdb records move /c/cm/env/cmdb-env/share/cmdb-kit/schema/uaf --out model-uaf --dry-run

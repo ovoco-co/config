@@ -2,7 +2,7 @@
 
 Set up the project on Azure DevOps Server so the kits can read the team's work from it. Two kit commands do most of the work. `cm project setup` adds the states, fields, approval rule, groups, and permissions the settings file needs, and `cm pipeline policies --write` adds the branch policies. Each first shows what the server has, and leaves the server as it was. With `--write`, each adds what is missing and leaves alone what is there. You add the people and take away the rights the team keeps from them on the server's web pages. The configuration management lead does this with the project administrator, after [Installation](../Installation.md). After this page, the server has each state, field, group, permission, and policy the kits read, and `cm pipeline policies` shows each policy `present`.
 
-The project administrator does this once for each domain's project, with the configuration management lead, after [Tokens](../Installation/Tokens.md), before [Pipelines](Pipelines.md). Do it again when the settings file names another state, field, group, repository, or policy. [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the project and why.
+The project administrator does this once for each domain's project, with the configuration management lead, after [Tokens](../Installation/Tokens.md), before [Pipelines](Pipelines.md). Do it again when the settings file names another state, field, group, repository, or policy. [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the project and why. [Glossary](../Reference/Glossary.md) gives the server's words this page uses, such as process and branch policy.
 
 ## Before You Begin
 
@@ -10,20 +10,6 @@ The project administrator does this once for each domain's project, with the con
 - A token of your own account with the scopes Work Items (Read and write), Project and Team (Read), Code (Read and write), Build (Read), Identity (Read and manage), and Security (Manage), set in the terminal. See [Tokens](../Installation/Tokens.md). A token made for the loads lacks some of them. Keep this one in the terminal, and revoke it when the page is done.
 - A terminal in cm-kit's workspace folder, whose settings file has the `work_tracking` section and the `code` section. See [Workspaces](../Installation/Workspaces.md).
 - For Policies and Policy Check, the settings file's `policies` section, and each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists. Policy Check alone reads the server, so a token with the scopes Code (Read), Build (Read), and Identity (Read) is enough for it. The check reads the reviewer groups' names, and the server refuses a token that lacks Identity (Read).
-
-## Words On This Page
-
-| Word | What it is |
-| --- | --- |
-| Work item | A record on the server's Boards page, such as a Feature or a Bug |
-| Process | The set of work item types, states, and fields a project uses. Several projects can share one, and a change to it reaches them all |
-| System process | A process the server ships, such as Agile. The server refuses a change to it |
-| Inherited process | A copy of a system process that you can change |
-| Group | A security group of the project, such as Contributors. A group's members take the group's permissions |
-| Reference name | The name the server uses for a field in its interface for programs, such as `Custom.FormalNumber` |
-| Build service | The account the project's pipelines run as, `<project> Build Service (<collection>)` |
-| Branch policy | A rule the server applies before a pull request can complete into a branch, such as a reviewer's approval |
-| Workspace folder | The folder on your computer with the team's `settings.toml`. You run the kit's commands in it |
 
 ## Groups
 

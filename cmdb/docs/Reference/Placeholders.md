@@ -1,6 +1,6 @@
 # Placeholders
 
-A value in angle brackets, such as `<database>`, stands for a value of your own. Type your value in its place and leave the brackets out. A value with a space in it goes in quotation marks. `cm cmdb manual` writes a copy of the manual with the values your settings file gives in place. See CMDB-kit Manual on Filled Manuals, in the Installation part of cm-kit's manual.
+A value in angle brackets, such as `<database>`, stands for a value of your own. Type your value in its place and leave the brackets out. A value with a space in it goes in quotation marks. `cm cmdb manual` writes a copy of the manual with the values your settings file gives in place. See CMDB Module Pages on Filled Manuals, in the Installation part of cm-kit's manual.
 
 | Placeholder | Value |
 | --- | --- |
@@ -47,7 +47,6 @@ A value in angle brackets, such as `<database>`, stands for a value of your own.
 | `<note>` | A note kept with the cutover |
 | `<docs-folder>` | The folder of the manual, with `Manual.md` at its top, such as `docs` in the kit's folder |
 | `<path>` | The path of a file, where a message names one |
-| `<variable>` | The variable the settings file's `password_variable` line names, `CMDB_PASSWORD` unless it names another |
 | `<file>` | The name of a file, where a message names one |
 | `<attribute>` | An attribute's name. In a table's name it is in lower case with underscores. In a message it is as the model spells it, such as `startDate` |
 | `<type>` | A type's name, such as `"Fielded Capability"`, in quotation marks where it has a space, in a command or where a message names one |

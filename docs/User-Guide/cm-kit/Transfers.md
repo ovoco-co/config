@@ -7,7 +7,7 @@ Transfer records a move of files from one network to another. It lists the files
 - A workspace folder on each network, each with its settings file and store. [Workspaces](../../Installation/Workspaces.md) covers them. Go to the folder with `cd` and the folder's path before you run a command.
 - On a network that only receives transfers, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md). The person who receives the media makes the folder on a network where the configuration management lead's role is unfilled.
 - The kit installed for each person who runs a step, with its environment active in that person's terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
-- Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
+- Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - With a settings file that is a single file, these commands run whether the token is set or not. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
 ## Transfer Record
@@ -388,7 +388,7 @@ The first line reads `Receipt`, then the receipt's reference, then `recorded`. T
 
 ### Files In The Library
 
-Move the files into the baseline library, in a folder named for the receipt's reference. Release Kinds on [Releases](Releases.md) gives the folder under Folders, which is the `received` folder of the product's `scm-baseline-library`. The person who keeps the controlled files gives you the folder on a network where the configuration management lead's role is unfilled.
+Move the files into the baseline library, in a folder named for the receipt's reference. Release Kinds on [Concepts](Concepts.md) gives the folder under Folders, which is the `received` folder of the product's `scm-baseline-library`. The person who keeps the controlled files gives you the folder on a network where the configuration management lead's role is unfilled.
 
 List the receipts.
 

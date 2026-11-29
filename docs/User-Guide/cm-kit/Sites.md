@@ -44,11 +44,11 @@ Load the sheet that says which release and updates each site system should run. 
 
 This section needs the following.
 
-- The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See CMDB-kit's manual, User Guide, Exchange, Exchange Write. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. For the sources of the sheet, see CMDB-kit's manual, Reference, File Layouts, Exchange Files. A team that keeps its configuration items outside CMDB-kit makes the sheet in a spreadsheet program.
+- The expected sheet, `install-expected.csv`. Where the team runs the CMDB module, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See the CMDB module's pages, User Guide, Exchange, Exchange Write. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. For the sources of the sheet, see the CMDB module's pages, Reference, File Layouts, Exchange Files. A team that keeps its configuration items outside the CMDB module makes the sheet in a spreadsheet program.
 
 ### Sheet
 
-Take the sheet from the folder the exchange wrote it in. A team outside CMDB-kit makes the sheet in a spreadsheet, with these column names in its first row and one row for a site system. Put a semicolon between the updates of a system.
+Take the sheet from the folder the exchange wrote it in. A team outside the CMDB module makes the sheet in a spreadsheet, with these column names in its first row and one row for a site system. Put a semicolon between the updates of a system.
 
 ```text
 Site,System,Release,Updates

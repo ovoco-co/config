@@ -9,7 +9,7 @@ Put a backup's copy back where a record is lost or damaged. The configuration ma
 
 ## Database Restore
 
-Before CMDB-kit's cutover is recorded, the data files in CMDB-kit's workspace are the master record, so build the database again from them in place of a restore. See Database on [Rehearsals](Rehearsals.md). After the cutover the database is the master record. The DBA group restores it from the backup file `cm cmdb backup` showed, or from their own backup, in SQL Server Management Studio. The warehouse is in the same database, in the schema `wh`, so the restore takes the warehouse back to the backup's day too. Load the warehouse again after it, where the record exports since the backup are at hand. See [Warehouse Rebuild](Warehouse-Rebuild.md), from the load of the dimensions.
+Before the CMDB module's cutover is recorded, the data files in the CMDB module's workspace are the master record, so build the database again from them in place of a restore. See Rebuild on Round Trip, in the CMDB module's User Guide. After the cutover the database is the master record. The DBA group restores it from the backup file `cm cmdb backup` showed, or from their own backup, in SQL Server Management Studio. The warehouse is in the same database, in the schema `wh`, so the restore takes the warehouse back to the backup's day too. Load the warehouse again after it, where the record exports since the backup are at hand. See [Warehouse Rebuild](Warehouse-Rebuild.md), from the load of the dimensions.
 
 ## Store Restore
 

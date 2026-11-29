@@ -1,4 +1,0 @@
-{
- "(module)": "usage: cm project [-h] <verb> ...\n\npositional arguments:\n  <verb>\n    setup     add what the process lacks\n\noptions:\n  -h, --help  show this help message and exit\n",
- "setup": "usage: cm project setup [-h] [--write]\n\noptions:\n  -h, --help  show this help message and exit\n  --write     add the absent items\n"
-}

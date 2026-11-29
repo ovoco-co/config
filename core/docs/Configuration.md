@@ -11,7 +11,7 @@ Follow the pages in the order of the table, after [Installation](Installation.md
 | [Build Agent](Configuration/Build-Agent.md) | The computer the pipelines run on |
 | [Pipelines](Configuration/Pipelines.md) | Each repository's builds, the gate, and the media build |
 | [ATC](Configuration/ATC.md) | ATC in a repository, in its build, and on the developers' computers |
-| [CM Tables](Configuration/CM-Tables.md) | The CM database's tables, which CMDB-kit builds |
+| [CM Tables](Configuration/CM-Tables.md) | The CM database's tables, which the CMDB module builds |
 | [Warehouse](Configuration/Warehouse.md) | The warehouse's tables, which cm-kit builds |
 | [Platform](Configuration/Platform.md) | The platform module's sections of the settings files, on the platform team's computers |
 | [Scheduled Checks](Configuration/Scheduled-Checks.md) | The loads and the branch check, run by the computer on a schedule |

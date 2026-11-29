@@ -18,7 +18,7 @@ Watch the system for the signs that it is healthy, and act on the first sign tha
 
 ## Scheduled Check
 
-Read the last result of the task `cm checks` each morning. See Failed Run on [Scheduled Checks](../Configuration/Scheduled-Checks.md) for the command and for what each result means.
+Read the last result of the task `cm checks` each morning. See Failed Run on [Scheduled Checks](../Troubleshooting/Scheduled-Checks.md) for the command and for what each result means.
 
 Then check that the loads ran. List the newest files of the workspace's reports folder.
 
@@ -60,7 +60,7 @@ work_item                 435
 work_item_state           291
 ```
 
-A count that fell since the last reading needs a reason, such as a workspace emptied for a rehearsal. A command that stops with `in use by another run` met a load that was writing. Run it again after the load.
+A count that fell since the last reading needs a reason, such as a workspace made again in a new folder. A command that stops with `in use by another run` met a load that was writing. Run it again after the load.
 
 ## Server
 
@@ -323,7 +323,7 @@ The task's last result reads `0`, and the reports folder has this morning's load
 | Message | Cause | Fix |
 | --- | --- | --- |
 | The task's last result reads `2`, and that morning's report is missing from the reports folder | A load could not start, such as with the token missing from the account's variables | Set the token for the task's account. See Token For The Schedule's Account on [Scheduled Checks](../Configuration/Scheduled-Checks.md) |
-| The task's last result reads `2` | A load could not run, such as with an expired token | Read the load's report. See Failed Run on [Scheduled Checks](../Configuration/Scheduled-Checks.md). |
+| The task's last result reads `2` | A load could not run, such as with an expired token | Read the load's report. See Failed Run on [Scheduled Checks](../Troubleshooting/Scheduled-Checks.md). |
 | `refused the credential (401)` | The token expired, or lacks a scope | Renew it in each place it is set. See [Token Renewal](Token-Renewal.md). |
 | `Could not reach`, then the collection's address | The server is not reachable from this computer | See Kit on [Server Connection](../Troubleshooting/Server-Connection.md). |
 | A build stays queued, waiting for an agent | Each agent of the pool is offline | Start the agent. See [Build Agent](../Configuration/Build-Agent.md). |

@@ -1,6 +1,6 @@
 # Settings File
 
-`settings.toml` is the file in the workspace that gives the command its values. The steps that write it are under CMDB-kit Workspace on Workspaces, in the Installation part of cm-kit's manual.
+`settings.toml` is the file in the workspace that gives the command its values. The steps that write it are under CMDB Workspace on Workspaces, in the Installation part of cm-kit's manual.
 
 The file is in TOML. A section starts with its name in square brackets, and a line under it is a name, an equals sign, and a value. Text is in quotation marks, a number is plain, and `true` or `false` is plain. The command refuses a section or a line it does not know, a value of the wrong kind, and a blank value, and names the line. A model or data folder's path is from the workspace unless it is written in full. Write a Windows path with forward slashes, as in `"C:/cmdb/model"`. The backup folder is a folder on the server, written in full.
 
@@ -85,7 +85,7 @@ The section name is `library`. It is optional.
 
 ## Manual Section
 
-The section name is `manual`, and it is optional. `cm cmdb manual` reads it. A line gives a placeholder's name, such as `database` for `<database>`, and the value to show in its place. A value is text, in quotation marks. A `manual.bash` section gives a value to use in Bash commands where it differs, and a `manual.powershell` section one to use in PowerShell commands. The steps are under CMDB-kit Manual on Filled Manuals, in the Installation part of cm-kit's manual.
+The section name is `manual`, and it is optional. `cm cmdb manual` reads it. A line gives a placeholder's name, such as `database` for `<database>`, and the value to show in its place. A value is text, in quotation marks. A `manual.bash` section gives a value to use in Bash commands where it differs, and a `manual.powershell` section one to use in PowerShell commands. The steps are under CMDB Module Pages on Filled Manuals, in the Installation part of cm-kit's manual.
 
 The Workspace, Database, and Model sections fill their own placeholders, such as `<database>` and `<sql-server>`, so the manual shows their values from those sections. A line of the `manual` section for one of them is shown in place of the section's value. A folder the section leaves out takes its place in the default layout, `C:\cm\kits\cmdb-kit` for the kit's folder. `cm cmdb start` writes the `kit-folder` and `docs-folder` lines into a new settings file, where the kit's folder has its manual.
 

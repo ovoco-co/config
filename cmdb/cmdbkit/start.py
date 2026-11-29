@@ -275,7 +275,6 @@ These are the CM Lead's. Where one is the next step, name it and stop.
   answer into trial\\data.
 - `cmdb records load`, `cmdb tables apply`, `cmdb sets amend`, `cmdb cutover record`,
   `cmdb rebuild`, and each other command that reaches the database.
-- `cmdb restart`, which empties the trial, the records, and the output.
 
 ## Instructions
 
