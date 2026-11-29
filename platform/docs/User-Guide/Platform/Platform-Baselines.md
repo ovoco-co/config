@@ -12,7 +12,7 @@ List the platform baselines and show what each contains. The platform maintainer
 
 ## Baseline List
 
-List the platform baselines, a row for each. A row gives the baseline's kind, fielded or lab, and whether it is a new baseline or a change to one. It also gives the baseline's state and its version.
+List the platform baselines, a row for each. A row gives the baseline's kind, fielded or lab, and whether it is a first baseline or a change to one. It also gives the baseline's state and its version.
 
 PowerShell:
 
@@ -53,7 +53,7 @@ The kit shows the baseline's kind, its state, and its version. It then shows the
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `The settings file has no platform section` | The app's settings file lacks the Platform Section | Add it. See Platform Section on [Platform](../../Configuration/Platform.md) |
-| `Settings file names no warehouse.server`, or the same for `warehouse.cm_database` | The settings have no `warehouse` section, or it lacks the line | Add it. See [Warehouse](../../Configuration/Warehouse.md) |
-| `<platform-baseline> is no platform baseline in the CM database` | The Name is of no Baseline of the fielded or the lab System | Check the Name with `cm platform list` |
+| `Settings file names no warehouse.server`, or the same for `warehouse.cm_database` | The settings file lacks the `warehouse` section, or the section lacks the line | Add it. See [Warehouse](../../Configuration/Warehouse.md) |
+| `<platform-baseline> is no platform baseline in the CM database` | The Name differs from each Baseline of the fielded and the lab System | Check the Name with `cm platform list` |
 | `Cannot reach`, the CM database, and the server | The server is down, or the sign-in the `warehouse` section names is refused | Check the server and the sign-in. See Troubleshooting on [Warehouse](../../Configuration/Warehouse.md) |
-| `cm platform list` shows no baseline | The platform's records are not loaded into the CM database | Load them. See Load on Records, in CMDB-kit's User Guide |
+| `cm platform list` shows `No platform baseline` | The platform's records are not loaded into the CM database | Load them. See Load on Records, in CMDB-kit's User Guide |

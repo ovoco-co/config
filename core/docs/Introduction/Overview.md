@@ -1,6 +1,6 @@
 # Overview
 
-The configuration management system is three kits and a module, each a command-line program. This page says what each one does and who uses it. It also says where each kit keeps its files, and how its commands report. Everyone who works with the system reads it before installing a kit. A manager deciding whether to adopt the system reads Kit Summary. After this page you know which kit does each job.
+The configuration management system is three kits and a module, each a command-line program. This page says what each one does and who uses it. It also says where each kit keeps its files, and how its commands report. Each role the Users table names reads it before installing a kit. A manager deciding whether to adopt the system reads Kit Summary. After this page you know which kit does each job.
 
 | Kit | Command | What it does |
 | --- | --- | --- |
@@ -20,16 +20,16 @@ Each role works with the kits in its own way. [Roles](Roles.md) describes each r
 | Configuration management lead and analysts | Run the loads, the branch check, and the status reports from a terminal. The lead also keeps the CM database with `cm cmdb` |
 | Requirements developer | Runs the intake commands after an export from the customer's tracker, writes its requirement files with ATC's converter, and reads the parents report of a release |
 | Pipeline engineer | Puts the kit's steps in the pipeline definition |
-| Developer | Runs no cm-kit command. Where the repository runs ATC, its commit check runs `atc-lab` on the developer's files before each commit. The kit reads the pull request and the work item link that a developer's work leaves on the server. Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) says what it reads |
+| Developer | Works in Git and on the server alone. Where the repository runs ATC, its commit check runs `atc-lab` on the developer's files before each commit. The kit reads the pull request and the work item link that a developer's work leaves on the server. Branch And Pull Request on [Development](../User-Guide/cm-kit/Development.md) says what it reads |
 | Records owner | Registers the approved document revisions and their reviews |
 | Data manager | Records the deliverable submissions |
 | Requester | Lists the files of a transfer and asks for the move |
 | Data transfer agent | Reads a transfer's request and approves the batch |
 | Database designer | Keeps the file to component map that the Excerpt module reads, and builds the warehouse's tables |
-| DBA group | Scripts each database change and reviews the changes the other members script, and keeps the design database. The kit reads the scripts and the pull request's link. Runs no kit command |
+| DBA group | Scripts each database change and reviews the changes the other members script, and keeps the design database. The kit reads the scripts and the pull request's link. Works in the repository and on the server alone |
 | Product owner | Approves a change on the server, and the kit reads the approval from there |
-| Chief engineer | Decides which findings of a release audit are acceptable, decides the control day, and accepts a commit that reached the integration branch with no approved change. The lead records each decision |
-| Team lead | Approves pull requests into the integration branch with a project lead, answers for the pull requests the review reports flag, and says which components a change did not affect. Runs no kit command |
+| Chief engineer | Decides which findings of a release audit are acceptable, decides the control day, and accepts a commit that reads `unauthorized` on the integration branch. The lead records each decision |
+| Team lead | Approves pull requests into the integration branch with a project lead, answers for the pull requests the review reports flag, and says which components a change did not affect. Works on the server alone |
 | Build engineer | Tags a release and acts when the gate stops a build |
 | Project administrator | Sets the states, fields, and branch policies on the server |
 | Integration test leader | Judges a branch ready for integration testing from the branch check and the unit test audit, and reads the test trace of a release |
@@ -75,7 +75,7 @@ The additions to ATC are one Python package, `atc-additions`. They add the commi
 
 ## Workspace Folder
 
-Each of cm-kit and CMDB-kit runs from a folder you make, called its workspace folder. A kit writes its own files under its folder and in no other place on the computer. ATC runs in the clone of the repository it traces.
+Each of cm-kit and CMDB-kit runs from a folder you make, called its workspace folder. A kit writes its own files under its folder alone. ATC runs in the clone of the repository it traces.
 
 | In cm-kit's workspace folder | Purpose |
 | --- | --- |
@@ -102,7 +102,7 @@ A command is the kit's program, then the module, then a verb, as in `cm record s
 
 | Exit code | Meaning |
 | --- | --- |
-| 0 | The command ran, and its output has no item for a person to look at |
+| 0 | The command ran, and each check in it passed |
 | 1 | The command ran, and its output lists an item for a person to look at |
 | 2 | The command could not run. It shows the reason. `cm intake create` shows its report first, with the line that was refused |
 
@@ -118,8 +118,8 @@ The system shows, from records the team already keeps on Azure DevOps Server, wh
 
 | Result | From |
 | --- | --- |
-| A list of the integration branch's commits, each with the approved change behind it or the reason it has none | The branch check |
-| A build that stops when its commit has no approved change | The gate, once its steps are in the pipeline that builds the product. It also stops on a commit of the branch beneath the one it builds |
+| A list of the integration branch's commits, each with the approved change behind it or the reason it lacks one | The branch check |
+| A build that goes on only for a commit that traces to an approved change | The gate, once its steps are in the pipeline that builds the product. It also stops on a commit of the branch beneath the one it builds |
 | An audit of each release, with a file of evidence and a named owner for each finding | The release audit |
 | The change status, approved changes, and peer review reports | The status commands |
 | Each pull request's and each release's ATC result beside its approval, with a check that ATC's stored evidence is unchanged | The ATC commands, where you run ATC |
@@ -132,7 +132,7 @@ The system shows, from records the team already keeps on Azure DevOps Server, wh
 
 | Team | Change to its work |
 | --- | --- |
-| Product owner | Moves each Feature, and each Bug that has no parent, into an Approved state on the server |
+| Product owner | Moves each Feature, and each Bug at the top of its own work item tree, into an Approved state on the server |
 | Developers | Link each pull request to the Story or Bug it was done under. Branch names and titles stay theirs. Each developer completes their own approved pull request as a squash |
 | Team leads and project leads | Approve each pull request into the integration branch, which is the unit test audit |
 | Project administrator | Adds the Approved state and turns on the branch policies, once |
@@ -142,11 +142,11 @@ The system shows, from records the team already keeps on Azure DevOps Server, wh
 | Configuration management | Runs the loads, the checks, and the reports, and keeps the kit's record |
 | Records owner, data manager, database designer | Keep their sheets in the spreadsheets they use, and load each with one kit command in a terminal |
 | Requester and data transfer agent | Record each transfer with a kit command, beside the site's own authorization |
-| Chief engineer | Decides each finding of a release audit and the control day, and accepts a commit that reached the integration branch with no approved change. The lead records each decision under the engineer's name |
+| Chief engineer | Decides each finding of a release audit and the control day, and accepts a commit that reads `unauthorized` on the integration branch. The lead records each decision under the engineer's name |
 
 ### Requirements
 
-Each kit installs from a folder of wheels, its own and those of the packages it needs, with no package index. Each needs Python 3.12 or later on the computer that runs it. cm-kit needs an account on the server and a folder for its record. CMDB-kit needs a SQL Server with the CM database, and a sign-in to it. The additions install beside ATC's own wheel.
+Each kit installs from a folder of wheels, its own and those of the packages it needs, and pip reads each package from that folder. Each needs Python 3.12 or later on the computer that runs it. cm-kit needs an account on the server and a folder for its record. CMDB-kit needs a SQL Server with the CM database, and a sign-in to it. The additions install beside ATC's own wheel.
 
 ### Limits
 

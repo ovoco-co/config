@@ -44,7 +44,7 @@ def added(tag: str, since: str | None, reach: Reach) -> set[str]:
         if name is not None and name not in reach:
             raise NoTag(f"Tag {name} is not in the store; run cm record load tags")
     if since is not None and (since == tag or not reach[since] <= reach[tag]):
-        raise NoTag(f"{since} is not an earlier release of {tag}")
+        raise NoTag(f"{since} is not a release {tag} builds on")
     if since is not None and reach[since] == reach[tag]:
         raise NoTag(f"{since} marks the commit {tag} marks, so the release adds no commit to it")
     return reach[tag] - (reach[since] if since else set())

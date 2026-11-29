@@ -16,11 +16,11 @@ The exchange sheets are CSV files in UTF-8, which cm-kit's own commands read unc
 
 #### Write Command
 
-The write command checks the records first, and writes no file while the check finds a fault. Then it writes each sheet that a cm-kit command loads unchanged. Exchange Files on [File Layouts](../Reference/File-Layouts.md) lists the sheets. A sheet with no row is not written, since cm-kit refuses an empty sheet. A write with no row for a sheet also removes the file an earlier write left. The command names each record it left out, with why. A document with no revision is not a revision, so the command passes over it without a line. The same records give the same bytes.
+The write command checks the records first, and stops at a fault before it writes a file. Then it writes each sheet that a cm-kit command loads unchanged. Exchange Files on [File Layouts](../Reference/File-Layouts.md) lists the sheets. The command writes a sheet only when a record fills a row of it, since cm-kit's load refuses a sheet whose only line is its header. It also deletes that sheet's file from the last write. The command names each record it left out, with why. It writes a revision row for each document that states a revision, and leaves the other documents out of the lines it prints. The same records give the same bytes.
 
 ### Security Domains
 
-A security domain is a network kept apart from the others, where a file crosses in or out only through a reviewed transfer. cm-kit and CMDB-kit can be in two security domains. The two kits meet through files, and the exchange sheets cross from CMDB-kit's security domain to cm-kit's. Where both kits are in one security domain, the same files pass with no transfer. cm-kit's transfer moves a file from one security domain to another, and records the hash of each file before and after the move.
+A security domain is a network kept apart from the others, where a file crosses in or out only through a reviewed transfer. cm-kit and CMDB-kit can be in two security domains. The two kits meet through files, and the exchange sheets cross from CMDB-kit's security domain to cm-kit's. Where both kits are in one security domain, the same files go straight from one kit's folder to the other's. cm-kit's transfer moves a file from one security domain to another, and records the hash of each file before and after the move.
 
 #### Review Before Crossing
 
@@ -60,7 +60,7 @@ Git Bash:
 cm cmdb exchange write --out <exchange-folder>
 ```
 
-After the cutover, add `--from <working-set-folder>`. The command prints a line for each file with its rows, then each record it left out, with why. It exits 1 where it left a record out or wrote no row in a sheet. Exit 1 here means records to look at, and the files it wrote are complete.
+After the cutover, add `--from <working-set-folder>`. The command prints a line for each file with its rows, then each record it left out, with why. It exits 1 where it left a record out or left a sheet unwritten. Exit 1 here means records to look at, and the files it wrote are complete.
 
 ### cm-kit Load
 
@@ -97,7 +97,7 @@ cm release values <exchange-folder>/release-values.csv
 
 Hand the other three to the database designer, the records owner, and the data manager, with the folder's path. Each loads one with its command in the table. Model Excerpts and Documents, in the User Guide of cm-kit's manual, have the steps.
 
-Load only the files the write printed with a count of rows. A sheet with no row is not written.
+Load only the files the write printed with a count of rows, which are the files it wrote.
 
 ### Result
 
@@ -105,9 +105,9 @@ Each cm-kit load prints `Skipped: none`.
 
 ## cm-kit Accounts
 
-Propose person records from the accounts cm-kit read from Azure DevOps Server. The CM Lead does this after cm-kit's people load names an account it added, or one no longer on the server. See People Sync, in the Maintenance part of cm-kit's manual.
+Propose person records from the accounts cm-kit read from Azure DevOps Server. The CM Lead does this after cm-kit's people load names an account under `Added` or `No longer on the server`. See People Sync, in the Maintenance part of cm-kit's manual.
 
-The command writes a workbook and changes no record. You review the workbook, and `cm cmdb workbooks read` takes it in.
+The command writes a workbook alone. You review the workbook, and the records stay as they were until `cm cmdb workbooks read` takes it in.
 
 This section also needs these.
 
@@ -173,18 +173,18 @@ In the records and not in the export: 1
 Wrote people.xlsx; review the proposed rows, then run cm cmdb workbooks read people.xlsx
 ```
 
-An account's unique name is its domain and its sign-in name, joined by a backslash. The command compares names without regard to capitals.
+An account's unique name is its domain and its sign-in name, joined by a backslash. The command reads a capital letter and a small one as the same when it compares names.
 
 | Line | Reading | Action |
 | --- | --- | --- |
-| `Actual Person proposed` | The account's display name is no Actual Person's Name. The workbook has a row with that Name alone | Fill the person's other values. See Review where the person is recorded under another Name |
-| `Account Access proposed` | No Account Access names the account. The row has the person in `accountFor`, the domain in `domain`, and the sign-in name in `accountName`. `an Actual Person by Name` means a recorded person has the display name as Name | Choose the row's `accountType`, and fill `grantedDate` where you know it |
-| `Already recorded` | An Account Access has the sign-in name in `accountName`, or as its Name where it has no `accountName`. Its `domain` is the account's, or blank. The line ends with the attributes that matched | None |
-| `Not proposed` | The account's domain is `Build`, so it is a build service's and no person's | Record it for its system by hand, where the team keeps such accounts |
-| `Groups not recorded` | The model has no attribute for a group. The groups after `in` are for you to read, and no record has them | None |
+| `Actual Person proposed` | The account's display name differs from each Actual Person's Name. The workbook has a row with that Name alone | Fill the person's other values. For a person recorded under another Name, see Review |
+| `Account Access proposed` | Each Account Access names another account. The row has the person in `accountFor`, the domain in `domain`, and the sign-in name in `accountName`. `an Actual Person by Name` means a recorded person has the display name as Name | Choose the row's `accountType`, and fill `grantedDate` where you know it |
+| `Already recorded` | An Account Access has the sign-in name in `accountName`, or as its Name when its `accountName` is blank. Its `domain` is the account's, or blank. The line ends with the attributes that matched | Leave the record as it is |
+| `Not proposed` | The account's domain is `Build`, so it belongs to a build service | Record it for its system by hand, where the team keeps such accounts |
+| `Groups not recorded` | Account Access records the account alone, and the server keeps its groups. The groups after `in` are for you to read | Read the groups on the project's Permissions page on the server |
 | `In the records and not in the export` | A person's Account Access has a `domain` the export has, and the export lacks its account. The line gives the record's Name, its account, and the person | Check the person left the project. Then end the record. See Ended Accounts |
 
-The command exits 0 whatever it lists. Where it proposes no record and lists none to end, it writes no workbook and says so.
+The command exits 0 whatever it lists. It writes the workbook when it proposes a record or lists one to end. A run with neither shows `No record to propose and none to end, so no workbook is written`.
 
 ### Review
 
@@ -198,7 +198,7 @@ Where the person has another Account Access, fill the proposed row's `accountTyp
 
 End each record the command listed under `In the records and not in the export`, once you know the person left the project. In the same workbook, before you take it in, write the day the account ended in the row's `expirationDate`, and choose its `accountStatus`. Where the person left the team, give the person's Fills Post its `endDate`. See Team Member on [Everyday Records](../Introduction/Everyday-Records.md).
 
-The command lists no record whose `expirationDate` is today or earlier.
+The command lists only records whose `expirationDate` is after today.
 
 ### Workbook Read
 
@@ -252,7 +252,7 @@ Git Bash:
 cm cmdb exchange reviews <reviews-file> --dry-run
 ```
 
-Under `Would write:`, the command shows a line for each report with `added`, `corrected`, or `unchanged`. A line comes before them for each row skipped and each document or reviewer that matches no record. The last line gives the folder and the counts. The files stay as they were.
+Under `Would write:`, the command shows a line for each report with `added`, `corrected`, or `unchanged`. A line comes before them for each row skipped and each document or reviewer the records lack. The last line gives the folder and the counts. The files stay as they were.
 
 ### Reviews Write
 
@@ -288,7 +288,7 @@ The command shows the same lines. A report on file whose counts changed is `corr
 
 ### Reviews Second Run
 
-Run the command again with the same sheet. Each report's line shows `unchanged`, and the command writes no file.
+Run the command again with the same sheet. Each report's line shows `unchanged`, and the command leaves the files as they were.
 
 ## Examples
 
@@ -318,7 +318,7 @@ In the records and not in the export: 0
 Wrote C:\cm\projects\cmdb-workspace\inputs\exchange\people.xlsx; review the proposed rows, then run cm cmdb workbooks read C:\cm\projects\cmdb-workspace\inputs\exchange\people.xlsx
 ```
 
-The project's build service is in none of the project's groups, so the export had no build service's account and `Not proposed` read 0.
+The project's build service is outside the project's groups, so the export left its account out, and `Not proposed` read 0.
 
 Excel opened the workbook. Its sheets were `Fill Order`, `Actual Person`, `Account Access`, `Questions`, `Evidence`, and `_Lookups`. The `accountType` cell of each proposed row offered a list from the `_Lookups` sheet, which starts with `Hosted Mail`, `Shared Office Account`, and `Restricted Network Account`. A value was chosen from the list in each proposed row, and Excel saved the workbook. The read took it in.
 
@@ -331,7 +331,7 @@ Account Access: 3 rows with no Source
 Wrote 2 data files in C:\cm\projects\cmdb-workspace\model\data
 ```
 
-The lines `rows with no Source` count the records the sheet had before, which no file proposed. `cm cmdb records check` then read no finding. The second run proposed no record, listed each account under `Already recorded` by `domain and accountName`, and printed `No record to propose and none to end, so no workbook is written`.
+The lines `rows with no Source` count the records the sheet had before and the files left out. `cm cmdb records check` then ended with the count of records and `no finding`. The second run listed each account under `Already recorded` by `domain and accountName`, and printed `No record to propose and none to end, so no workbook is written`.
 
 The account types were chosen for the run and not by the people who own the accounts. So the data files were put back afterwards from the copy taken before the run.
 
@@ -339,8 +339,8 @@ The account types were chosen for the run and not by the people who own the acco
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `The records have <count> findings; run cm cmdb records check` | The check finds a fault, and no file is written | Fix the records. See Records Check under Load on [Records](Records.md). |
-| `<file>: no row, not written` | No record fills the sheet | Fill the records the sheet needs. See Exchange Files on [File Layouts](../Reference/File-Layouts.md). |
+| `The records have <count> findings; run cm cmdb records check` | The check finds a fault, and the files stay as they were | Fix the records. See Records Check under Load on [Records](Records.md). |
+| `<file>: no row, not written` | The records fill zero rows of the sheet | Fill the records the sheet needs. See Exchange Files on [File Layouts](../Reference/File-Layouts.md). |
 | `<file>: <type> <name>: <why>` | A record was left out | Fill what the line names in the record, and write again |
 | `No file <path>` | The folder lacks `account.csv` or `group_member.csv` | Write both in cm-kit's workspace, and name its `output\records` folder. See Account Files |
 | `<file>: its first line is not <names>` | The file is not one cm-kit's export wrote, or it was changed | Write the file again with `cm record export`. See Account Files |
@@ -349,6 +349,6 @@ The account types were chosen for the run and not by the people who own the acco
 | `Account Access, row <row>, accountFor, accountType, grantedDate: another record has the same` | `cm cmdb workbooks read` found two accounts of one person with the same type and day, or neither | Fill `accountType` or `grantedDate` in the proposed row. See Review |
 | `No reviews sheet: <path>` | The sheet is not at the path given | Give the sheet's path |
 | `The reviews sheet lacks the column <column>` | The sheet's first line lacks a column cm-kit's sheet has | Write the first line with cm-kit's columns. See Reviews Sheet on Document Files, in the Reference part of cm-kit's manual |
-| `<file> line <line>: skipped, <why>` | The row has an empty cell, a count that is not a whole number, a day written another way, or more open than comments | Fix the row, and run the command again |
-| `<file>: <document> <revision>: no Information record states the document and revision` | No Information record has that number or Name with that `revision` | Add the Information record, or fill its `documentNumber` and `revision` |
-| `<file>: <document> <revision>: the reviewer <reviewer> matches no person` | The reviewer is no Actual Person's Name, and no Account Access record has the account | Add the person or the account, and run the command again |
+| `<file> line <line>: skipped, <why>` | The row has a blank cell, a count with a fraction or a letter in it, a day written another way, or more open than comments | Fix the row, and run the command again |
+| `<file>: <document> <revision>: no Information record states the document and revision` | Each Information record has another number, Name, or `revision` | Add the Information record, or fill its `documentNumber` and `revision` |
+| `<file>: <document> <revision>: the reviewer <reviewer> matches no person` | The reviewer differs from each Actual Person's Name and from each account the Account Access records name | Add the person or the account, and run the command again |

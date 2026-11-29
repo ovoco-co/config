@@ -1,6 +1,6 @@
 # Sites
 
-Install records what each site system should run and what the install reports say it runs, and compares the two. The configuration management lead runs it when a release is assigned to a site and when the install reports come in. A site system is one system at one site. Install reads files you give it and sends no request to the server.
+Install records what each site system should run and what the install reports say it runs, and compares the two. The configuration management lead runs it when a release is assigned to a site and when the install reports come in. A site system is one system at one site. Install reads the files you give it, and works from them alone.
 
 ## Before You Begin
 
@@ -16,7 +16,7 @@ Install compares what each site system should run with what its latest install r
 
 #### Report Command
 
-The field service representatives report an install in a table. A row names the site system and gives the day of the install. It gives the release and the updates installed, with the media used and the person who installed it. The report command loads the table and writes an install once, so you can load a table that repeats earlier rows.
+The field service representatives report an install in a table. A row names the site system and gives the day of the install. It gives the release and the updates installed, with the media used and the person who installed it. The report command loads the table and writes an install once, so you can load a table that repeats rows you loaded before.
 
 The kit knows an install by its site, system, date, and release. To correct another cell of an install, such as its updates, fix its row in the table and load the table again. The report names the install on its `Corrected` line.
 
@@ -44,18 +44,18 @@ Load the sheet that says which release and updates each site system should run. 
 
 This section needs the following.
 
-- The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See CMDB-kit's manual, User Guide, Exchange, Exchange Write. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. For the sources of the sheet, see CMDB-kit's manual, Reference, File Layouts, Exchange Files. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
+- The expected sheet, `install-expected.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See CMDB-kit's manual, User Guide, Exchange, Exchange Write. The sheet lists a site system once the CMDB records, at the system's location, a capability configuration of the release that is shipped or installed. So a release the customer assigns to a site reaches the sheet only after that record is made. Where the sheet lacks a site system, ask the person who keeps the CMDB to record it. For the sources of the sheet, see CMDB-kit's manual, Reference, File Layouts, Exchange Files. A team that keeps its configuration items outside CMDB-kit makes the sheet in a spreadsheet program.
 
 ### Sheet
 
-Take the sheet from the folder the exchange wrote it in. Where the team runs no CMDB-kit, make the sheet in a spreadsheet, with these column names in its first row and one row for a site system. Put a semicolon between the updates of a system.
+Take the sheet from the folder the exchange wrote it in. A team outside CMDB-kit makes the sheet in a spreadsheet, with these column names in its first row and one row for a site system. Put a semicolon between the updates of a system.
 
 ```text
 Site,System,Release,Updates
 North,Planner 1,Release-1.0.0-FR-B2,Update-A;Update-B
 ```
 
-The exchange writes the site systems of every product into one sheet. Where the team keeps a workspace folder for each project, delete the other projects' rows from this folder's copy, since a load removes from the store each site system its sheet lacks. Add no row by hand. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Have the site system's configuration recorded in the CMDB instead, and write the exchange again.
+The exchange writes the site systems of every product into one sheet. Where the team keeps a workspace folder for each project, delete the other projects' rows from this folder's copy, since a load removes from the store each site system its sheet lacks. Bring each row in through the CMDB. The exchange writes the sheet again at each write, so a row added by hand is missing from the next sheet it writes, and leaves the store when you load that sheet. Have the site system's configuration recorded in the CMDB, and write the exchange again.
 
 `<sheet-file>` in the commands below is the path of the sheet. For a sheet made in a spreadsheet, save it as a CSV file first.
 
@@ -79,7 +79,7 @@ The kit shows a report with the line `Dry run: nothing written`. The `Read` line
 
 ### Skipped Rows
 
-Where the `Skipped` line names a row, correct the row in the sheet, save it, and run the dry run again until the line reads `none`. A real load of a sheet with a skipped row leaves the store as it was. It shows `Nothing written: correct the skipped rows and load the sheet again` and names the row.
+Correct each row the `Skipped` line names in the sheet, save it, and run the dry run again until the line reads `none`. A real load of a sheet with a skipped row leaves the store as it was. It shows `Nothing written: correct the skipped rows and load the sheet again` and names the row.
 
 ### Load
 
@@ -97,7 +97,7 @@ Git Bash:
 cm install expect <sheet-file>
 ```
 
-The kit shows the report again, without the dry run line.
+The kit shows the report again, with the `Dry run: nothing written` line left out.
 
 Load the same sheet once more. The `Added`, `Changed`, and `Removed` lines read `none`, and the `Unchanged` line gives the count of site systems.
 
@@ -150,7 +150,7 @@ Git Bash:
 cm install report <table-file>
 ```
 
-The kit shows the report again, without the dry run line.
+The kit shows the report again, with the `Dry run: nothing written` line left out.
 
 ### Comparison
 
@@ -192,7 +192,7 @@ The kit shows that site's installs, newest first.
 
 | Difference | Meaning | Next action |
 | --- | --- | --- |
-| `not installed` | The sheet has the site system, and no install is reported for it | Ask the field service lead when the install is planned |
+| `not installed` | The sheet has the site system, and the install table is still to report an install of it | Ask the field service lead when the install is planned |
 | `release differs` | The latest install is of another release than the sheet names | Confirm which is right with the field service lead. Where the sheet is wrong, have it corrected at its source, and load it again. See Expected Installs. Where the install is wrong, plan the install |
 | `updates differ` | The release matches, and the set of updates is another one | The same |
 | `not expected` | An install is reported for a site system the sheet lacks | Have the site system added to the sheet at its source, or have the report corrected |
@@ -217,13 +217,13 @@ cm install compare --all
 | --- | --- | --- |
 | `No file: <sheet-file>` | The path is wrong | Correct the path in the command |
 | `<sheet-file> has no Release column`, or another column | The first row of the sheet lacks that column name | Add the column name. See Expected Installs. |
-| `Skipped: line 4 (no Release)`, or another line and column | That row has an empty cell in that column | Fill in the cell |
+| `Skipped: line 4 (no Release)`, or another line and column | That row leaves the cell in that column blank | Fill in the cell |
 | `Skipped: line 5 (North / Planner 1 is on line 2 already)` | A second row names the same site system | Delete one of the rows |
-| `Skipped: line 1 (the sheet has no rows)` | The sheet has its column names and no site system | Add the rows, or take the sheet from the exchange again |
+| `Skipped: line 1 (the sheet has no rows)` | The sheet has its column names alone | Add the rows, or take the sheet from the exchange again |
 | `The report file could not be written, so the load wrote nothing` | The kit could not save the load's report under `output/reports`, so it left the store as it was | Correct the folder's permissions, and load the sheet again |
 | `No record store` | The store is missing from the workspace folder | Run `cm record create` |
 | `No file: <table-file>` | The path is wrong | Correct the path in the command |
 | `<table-file> has no Media column`, or another column | The first row of the table lacks that column name | Add the column name |
 | `Skipped: line 3 (date 10/01/2026 is not year-month-day)` | The date is written another way | Write the date as year, month, and day with hyphens, as in `2026-10-01` |
 | `No expected load has run; run cm install expect <file>` | The sheet has not been loaded | Load the sheet |
-| `No installs load has run; run cm install report <file>` | No table was loaded | Load a table |
+| `No installs load has run; run cm install report <file>` | The install table is still to be loaded | Load a table |

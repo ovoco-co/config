@@ -199,7 +199,7 @@ def test_audit_passes_a_release_whose_one_added_commit_is_off_branch(tmp_path: P
 
 def test_audit_of_a_release_against_itself_is_refused(tmp_path: Path) -> None:
     s = loaded(tmp_path, tags=True)
-    with pytest.raises(history.NoTag, match="is not an earlier release of"):
+    with pytest.raises(history.NoTag, match="is not a release"):
         audit.rows(s, tmp_path, ER, ER)
 
 

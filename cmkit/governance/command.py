@@ -518,7 +518,7 @@ def settled(settings: settings_module.Settings, as_json: bool) -> tuple[int, str
         return 0, f"No acceptance on {branch}"
     lines = [table.render(found)] if found else [f"No acceptance on {branch}"]
     if earlier:
-        lines += ["", "Commits an earlier kit accepted on their own:", table.render(earlier)]
+        lines += ["", "Commits cm-kit 0.1.0 accepted on their own:", table.render(earlier)]
     return 0, "\n".join(lines)
 
 

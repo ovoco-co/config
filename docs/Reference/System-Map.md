@@ -202,7 +202,7 @@ Each stage names a change by its own identifier. This table says which, and wher
 
 ## Store Tables
 
-The store is `record.db` in the workspace folder. Each table fills when the command beside it runs, and stays empty where the team does not run it. `cm record status` lists each table with its rows.
+The store is `record.db` in the workspace folder. Each table fills when the command beside it runs, so a table has rows once the team runs that command. `cm record status` lists each table with its rows.
 
 | Table | Stage | Filled by |
 | --- | --- | --- |
@@ -280,9 +280,9 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 
 ## CM Database Tables
 
-The CM database has the configuration items in its `cm` tables, one table for each type of CMDB-kit's model. A `cm` table is empty where CMDB-kit's workspace has no record of its type. The data folder of CMDB-kit's workspace has a file for each type with records, which the Configuration Items stage lists. A `cm` table whose name has two underscores, such as `service__policies`, links the records of one type to others by one attribute. It is empty where no record of its type names a record in that attribute.
+The CM database has the configuration items in its `cm` tables, one table for each type of CMDB-kit's model. A `cm` table has a row for each record of its type in CMDB-kit's workspace. The data folder of CMDB-kit's workspace has a file for each type with records, which the Configuration Items stage lists. A `cm` table whose name has two underscores, such as `service__policies`, links the records of one type to others by one attribute. It has a row for each record of its type that names a record in that attribute.
 
-The warehouse's tables are in the `wh` schema, or the schema the settings file's `warehouse` section names. A dimension is empty where the `cm` table it reads is empty. A fact is empty where the store table it loads from was empty at the export.
+The warehouse's tables are in the `wh` schema, or the schema the settings file's `warehouse` section names. A dimension has the rows of the `cm` table it reads. A fact has the rows its store table had at the export.
 
 | Table | Filled by | From |
 | --- | --- | --- |
@@ -312,7 +312,7 @@ The warehouse's tables are in the `wh` schema, or the schema the settings file's
 | `fact_design_reading` | `cm warehouse facts` | `design_object` |
 | `load_control` | Each warehouse load | The load's own run |
 
-To list the empty tables of the CM database, run this in SQL Server Management Studio on `<cm-database>`. It lists each table with no row, with its schema.
+To list the tables of the CM database that have 0 rows, run this in SQL Server Management Studio on `<cm-database>`. It lists each table whose row count is 0, with its schema.
 
 ```sql
 SELECT s.name AS [schema], t.name AS [table]
@@ -324,4 +324,4 @@ HAVING SUM(p.rows) = 0
 ORDER BY s.name, t.name;
 ```
 
-Each table it lists is empty for the reason the tables above give beside it.
+Each table it lists has 0 rows for the reason the tables above give beside it.

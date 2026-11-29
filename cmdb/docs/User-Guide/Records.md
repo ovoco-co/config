@@ -19,7 +19,7 @@ The data files are one JSON file per record type, in the data folder. A record n
 
 #### Check Command
 
-The check command applies the rules Check Rules on [Record Types](../Reference/Record-Types.md) lists, and reads no database.
+The check command applies the rules Check Rules on [Record Types](../Reference/Record-Types.md) lists, to the data files alone.
 
 #### Load Command
 
@@ -38,17 +38,17 @@ The steps are under Load.
 
 ### CM Tables
 
-Tables plans the CM tables from the model and makes a database match the plan. The database designer runs it when the CM database is new and after each change to the model. Where the kit's login cannot create tables, you run the script it writes with a login that can.
+Tables plans the CM tables from the model and makes a database match the plan. The database designer runs it when the CM database is first made and after each change to the model. You run the script it writes with a login that can create tables when the kit's login cannot.
 
-The commands read the model, and none of them changes a column that exists.
+The commands read the model, and keep each column that exists as it is.
 
 #### Plan Command
 
-The plan command gives each record type that has attributes a table, and names each attribute that maps to no column, with why. See Tables In The Database.
+The plan command gives each record type that has attributes a table, and names each attribute that stays out of the columns, with why. See Tables In The Database.
 
 #### Script Command
 
-The script command writes the statements of what the database lacks under `output/scripts`. For an empty database the script creates every table. For a database that has part of the tables it creates only what the database lacks, and sets each description that differs from the model.
+The script command writes the statements of what the database lacks under `output/scripts`. For a database still to be built, the script creates every table. For a database that has part of the tables it creates only what the database lacks, and sets each description that differs from the model.
 
 #### Apply Command
 
@@ -96,7 +96,7 @@ Each table and column has the description the model gives its type or attribute,
 
 | Command | Result |
 | --- | --- |
-| `cm cmdb tables plan` | Prints the tables the model needs, and each attribute that maps to no column |
+| `cm cmdb tables plan` | Prints the tables the model needs, and each attribute that stays out of the columns |
 | `cm cmdb tables script` | Writes the script of what the database lacks under `output/scripts` |
 | `cm cmdb tables apply` | Creates what the database lacks |
 | `cm cmdb tables check` | Reports what the database lacks or states otherwise |
@@ -179,7 +179,7 @@ A row the files lack is named with `not in the files` and stays in the database.
 
 ## Decision Files
 
-Enter a person's decisions from their decision files. cm-kit writes each decision to a file in a repository's `cm-decisions` folder, and a reviewed pull request merges it. The pipeline after the merge runs the add on its checkout's folder. The CM Lead runs it on a clone's folder or a transfer's. The add only adds records. It changes no record and deletes none.
+Enter a person's decisions from their decision files. cm-kit writes each decision to a file in a repository's `cm-decisions` folder, and a reviewed pull request merges it. The pipeline after the merge runs the add on its checkout's folder. The CM Lead runs it on a clone's folder or a transfer's. The add only adds records, and keeps each record that exists as it is.
 
 Before the cutover, the add writes the data files, and the load brings them into the CM tables. After the cutover, the add puts the rows into the CM database itself. Cutover on [Round Trip](Round-Trip.md) explains the cutover. Decision Files on [File Layouts](../Reference/File-Layouts.md) gives the file's fields.
 
@@ -201,7 +201,7 @@ Git Bash:
 cm cmdb records add --from <decisions-folder> --dry-run
 ```
 
-Under `Would add:`, the command shows a line for each file. The line gives the file, then `added`, `unchanged`, or `refused`, then the record's type and Name. A refused file's line ends with the reason. A line follows for each written value that matches no record. The data files and the database stay as they were.
+Under `Would add:`, the command shows a line for each file. The line gives the file, then `added`, `unchanged`, or `refused`, then the record's type and Name. A refused file's line ends with the reason. A line follows for each written value that differs from each record's Name. The data files and the database stay as they were.
 
 ### Records Add
 
@@ -230,7 +230,7 @@ A decision names people, releases, and branches as cm-kit wrote them. The add ke
 | A repository and branch, `<repository>/<branch>` | The Controlled Branch with that repository and branch name |
 | A direction or a medium | The value of the list with that Name, capitals aside |
 
-A value that matches no record stays as text, and the add exits 1 with a line for it. The record goes in all the same. Add the record the value names, such as an Account Access record for the account, so the next decision that names it matches.
+A value that differs from each record's Name stays as text, and the add exits 1 with a line for it. The record goes in all the same. Add the record the value names, such as an Account Access record for the account, so the next decision that names it matches.
 
 ### Decisions Result
 
@@ -252,11 +252,11 @@ The last line shows `added 0` and `refused 0`, and each file's line shows `uncha
 
 ## Contract
 
-Record a new contract beside the contracts the records already have, and close the one it replaces. The CM Lead does this when work starts under a new contract. The old contract's records stay as history, and each CDRL keeps the contract it was delivered under.
+Record a follow-on contract beside the contracts the records already have, and close the contract it replaces. The CM Lead does this when work starts under a follow-on contract. The replaced contract's records stay as history, and each CDRL keeps the contract it was delivered under.
 
 This section also needs these.
 
-- The new contract's papers, which give its numbers and dates, and its CDRL list, which names the DID for each CDRL.
+- The follow-on contract's papers, which give its numbers and dates, and its CDRL list, which names the DID for each CDRL.
 - The charge codes the company timekeeping system gives the contract's work.
 - A rehearsal database, whose rows all come from the data files and which has not passed its cutover.
 
@@ -268,12 +268,12 @@ A contract's records are filed under Deliverables. Each record's Name is built f
 | --- | --- | --- |
 | Contract | A contract, prime or subcontract | The contract number, such as `EX0000-26C0001` |
 | Delivery Order | A delivery order or a task order under a contract | The contract number, a space, and the order number, such as `EX0000-26C0001 26F0001` |
-| CLIN | A line item, on the contract or under an order | The order's Name, or the contract number where there is no order, then `CLIN` and the line item's number, such as `EX0000-26C0001 26F0001 CLIN 0002` |
+| CLIN | A line item, on the contract or under an order | The order's Name, or the contract number for a line item on the contract itself, then `CLIN` and the line item's number, such as `EX0000-26C0001 26F0001 CLIN 0002` |
 | Data Item Description | A DID at one revision | The number and revision letter of the DID run together, as the CDRL list prints it, such as `DI-IPSC-81427B` |
 | Charge Code | A code hours are charged to in the timekeeping system | The code itself |
 | CDRL | A deliverable on one contract and order | The order's Name, or the contract number, then the CDRL number and title, such as `EX0000-26C0001 26F0001 A001 Report, Record of Meeting Minutes` |
 
-A line item that is not separately priced, as data line items often are, has `notSeparatelyPriced` set to `true` and may leave `contractType` empty. A DID at a newer revision is a record of its own: the new contract's CDRL names the new record, and the old contract's CDRL keeps the old one. Charge codes stay in the CM database and the timekeeping system, and no Azure DevOps work item names one.
+A line item that is not separately priced, as data line items often are, has `notSeparatelyPriced` set to `true` and may leave `contractType` blank. A DID at a higher revision is a record of its own. The follow-on contract's CDRL names that record, and the replaced contract's CDRL keeps the one it named. Charge codes stay in the CM database and the timekeeping system, and Azure DevOps work items leave them out.
 
 ### Attributes
 
@@ -282,17 +282,17 @@ Each record has a `Name` and a `description`, and these attributes. A value in t
 | Type | Attributes | Values from a list |
 | --- | --- | --- |
 | Contract | `contractNumber`, `customer`, `contractor`, `periodStart`, `periodEnd`, `status` | `status`: `Active` or `Closed` |
-| Delivery Order | `contract`, `orderNumber`, `periodStart`, `periodEnd` | None |
+| Delivery Order | `contract`, `orderNumber`, `periodStart`, `periodEnd` | Each takes its value as typed |
 | CLIN | `contract`, `deliveryOrder`, `clinNumber`, `contractType`, `notSeparatelyPriced`, `status` | `contractType`: `FFP`, `CPFF`, `T&M`, or `Cost`. `status`: `Active` or `Closed` |
-| Data Item Description | `didNumber`, `revision`, `title` | None |
+| Data Item Description | `didNumber`, `revision`, `title` | Each takes its value as typed |
 | Charge Code | `code`, `contract`, `deliveryOrder`, `clin`, `status` | `status`: `Open` or `Closed` |
 | CDRL | `cdrlNumber`, `title`, `did`, `contract`, `deliveryOrder`, `clin`, `chargeCode`, `direction`, and the others the CDRL list gives | `direction`: `Owed by the team` or `Owed to the team` |
 
 `customer` and `contractor` name Actual Organization records. A date is written `YYYY-MM-DD`, and `notSeparatelyPriced` is `true` or `false`. A DID that already has a record is named again, not added again. Add a Data Item Description only for a DID, or a revision of one, that the data does not have yet.
 
-### New Records
+### Follow-On Contract Records
 
-Add the new contract's records to the data files in the workspace's data folder, one file per type: `contract.json`, `delivery-order.json`, `clin.json`, `data-item-description.json`, `charge-code.json`, and `cdrl.json`. A record names another by its Name. For example, the new contract's A001:
+Add the follow-on contract's records to the data files in the workspace's data folder, one file per type: `contract.json`, `delivery-order.json`, `clin.json`, `data-item-description.json`, `charge-code.json`, and `cdrl.json`. A record names another by its Name. For example, the follow-on contract's A001:
 
 ```json
 {
@@ -312,9 +312,9 @@ A CDRL's order, CLIN, and charge code must be on the CDRL's own contract, and a 
 
 To fill the records in Excel instead, write a workbook for the types in the table above and take it in. See First Workbook on [Workbooks](Workbooks.md).
 
-### Earlier Contract
+### Replaced Contract
 
-In `contract.json`, set the old contract's `status` to `Closed` and its `periodEnd` to the last day of its period of performance. A closed contract always states its period end. In `clin.json` and `charge-code.json`, set the old contract's line items and charge codes to `Closed`. Leave its orders, data item descriptions, and CDRLs as they are.
+In `contract.json`, set the replaced contract's `status` to `Closed` and its `periodEnd` to the last day of its period of performance. A closed contract always states its period end. In `clin.json` and `charge-code.json`, set the replaced contract's line items and charge codes to `Closed`. Leave its orders, data item descriptions, and CDRLs as they are.
 
 ### Records Check
 
@@ -334,7 +334,7 @@ The last line reads `no finding`. Check Rules on [Record Types](../Reference/Rec
 
 ### Rehearsal Database
 
-The database takes the new records from the files. Rebuild it. See Database on Rehearsals, in the Maintenance part of cm-kit's manual.
+The database takes the added records from the files. Rebuild it. See Database on Rehearsals, in the Maintenance part of cm-kit's manual.
 
 The rebuild backs the database up, builds the tables again from the model, and loads the records of both contracts.
 
@@ -352,7 +352,7 @@ Git Bash:
 cm cmdb exchange write --out <exchange-folder>
 ```
 
-`cdrls.csv` lists every contract's CDRLs, each row with its contract number, order number, CLIN, charge code, and DID. Exchange Files on [File Layouts](../Reference/File-Layouts.md) gives the columns. The command ends with 1 where another sheet left a record out or had no row, such as a document with no publish date. Those lines name records that are not contracts, and `cdrls.csv` is written all the same.
+`cdrls.csv` lists every contract's CDRLs, each row with its contract number, order number, CLIN, charge code, and DID. Exchange Files on [File Layouts](../Reference/File-Layouts.md) gives the columns. The command ends with 1 where another sheet left a record out or lacked a row, such as a document whose `publishDate` is blank. Those lines name records that are not contracts, and `cdrls.csv` is written all the same.
 
 ### Result
 
@@ -368,7 +368,7 @@ Git Bash:
 cm cmdb tables check
 ```
 
-The command prints `ready`. `cdrls.csv` has a row for the new contract's A001 and a row for the old one's.
+The command prints `ready`. `cdrls.csv` has a row for the follow-on contract's A001 and a row for the replaced one's.
 
 ## Library
 
@@ -388,7 +388,7 @@ The library's records are filed under Actual Resources. A record names another b
 | --- | --- | --- |
 | Software Library | One tier of the library for one product | The product's short name and the tier, such as `PLN SCM Master Library` |
 | Library Item | One artifact accepted into the library | What it is, such as `PLN 6.0.0 FR-B1 release media`, or for received software the version and the receipt's reference, such as `PLN 6.0.0 south-R1 delivery` |
-| Library Receipt | Material received into the library, accepted or rejected | The reference cm-kit gave the receipt, or, where cm-kit recorded none, a number of your own in the same form |
+| Library Receipt | Material received into the library, accepted or rejected | The reference cm-kit gave the receipt, or a number of your own in the same form for a receipt outside cm-kit |
 | Library Transaction | A check in, a check out, a promotion, or a release between two libraries | A number of your own, such as `LT-0010` |
 | Distribution | One copy that goes to a receiver | The version and the release's tag, the receiver, and the day |
 | Transfer Media | One piece of physical media, such as a CD | The label on the media |
@@ -433,7 +433,7 @@ Git Bash:
 cm cmdb library media <item> <listing-file> <sums-file> --zip <zip-file> --version <version> --location <place> --dry-run
 ```
 
-Then run it without `--dry-run`.
+Then run it again, with `--dry-run` left out.
 
 PowerShell:
 
@@ -449,7 +449,7 @@ cm cmdb library media <item> <listing-file> <sums-file> --zip <zip-file> --versi
 
 The command prints `Library Item`, the item's Name, and `new`, and writes the item in `library-item.json` as `Held`. It sets the count of the media's files and their size in bytes. It sets the zip's hash, with `sha256:` in front, and the zip's name. A second run prints `unchanged`.
 
-Then fill in `library-item.json` the values the command cannot know. Write the result of each intake check you made, in your words, in `manifestVerified`, `threatScanResult`, `integrityCheckResult`, `namingConventionCheck`, and `classificationMarkingCheck`. Name the developer who signed the item off in `developerSignOffBy` and the librarian who accepted it in `acceptedBy`, each the Name of an Actual Person record, with the day in `acceptedDate`. Fill the item's `description`, and the days it was received and placed in the library in `receivedDate` and `storedDate`. Add the release's `Documentation Suite` item, which names in `documents` the Information records of the documents the release copied into its `docs` folder, and its `Product Suite` item, which contains the others. A release that delivers no document has no `Documentation Suite` item. For example, a formal release accepted into the library that waits for the verification of its media:
+Then fill in `library-item.json` the values the command cannot know. Write the result of each intake check you made, in your words, in `manifestVerified`, `threatScanResult`, `integrityCheckResult`, `namingConventionCheck`, and `classificationMarkingCheck`. Name the developer who signed the item off in `developerSignOffBy` and the librarian who accepted it in `acceptedBy`, each the Name of an Actual Person record, with the day in `acceptedDate`. Fill the item's `description`, and the days it was received and placed in the library in `receivedDate` and `storedDate`. Add the release's `Documentation Suite` item, which names in `documents` the Information records of the documents the release copied into its `docs` folder, and its `Product Suite` item, which contains the others. A release that copied zero documents into its `docs` folder leaves out the `Documentation Suite` item. For example, a formal release accepted into the library that waits for the verification of its media:
 
 `library-item.json`:
 
@@ -520,7 +520,7 @@ cm --workspace <cm-kit-folder> --json transfer receipts > <receipts-file>
 cm --workspace <cm-kit-folder> --json transfer receipts --reference <reference> > <items-file>
 ```
 
-Write the received item and its receipt with `cm cmdb library receipt`. Its place is the folder named for the receipt's reference, under the product's `scm-baseline-library/received/`, where Files In The Library, under Receipt on Transfers in cm-kit's manual, has you put the files. The command reads the receipts file and the items file alone, and checks no folder. `<place>` is that folder's place, `<item>` the item's Name, such as `PLN 6.0.0 south-R1 delivery`, and `<version>` the Version record of the software received. A new delivery is an item of its own, even of material the library has an item for. Add `--type` and a value of the Library Item Type list where the item is not `Product Media`. Run it as a dry run first, with `--dry-run`.
+Write the received item and its receipt with `cm cmdb library receipt`. Its place is the folder named for the receipt's reference, under the product's `scm-baseline-library/received/`, where Files In The Library, under Receipt on Transfers in cm-kit's manual, has you put the files. The command reads the receipts file and the items file alone. `<place>` is that folder's place, `<item>` the item's Name, such as `PLN 6.0.0 south-R1 delivery`, and `<version>` the Version record of the software received. A new delivery is an item of its own, even of material the library has an item for. Add `--type` and a value of the Library Item Type list where the item is not `Product Media`. Run it as a dry run first, with `--dry-run`.
 
 PowerShell:
 
@@ -534,7 +534,7 @@ Git Bash:
 cm cmdb library receipt <reference> <receipts-file> <items-file> --item <item> --version <version> --location <place> --dry-run
 ```
 
-Then run it without `--dry-run`.
+Then run it again, with `--dry-run` left out.
 
 PowerShell:
 
@@ -548,7 +548,7 @@ Git Bash:
 cm cmdb library receipt <reference> <receipts-file> <items-file> --item <item> --version <version> --location <place>
 ```
 
-The command prints a line for the item and one for the receipt, each with `new`. The receipt takes the sender in `receivedFrom` where an Actual Organization of that name exists, the agreement in `acceptedAgainst`, and the checks in its description. Its `outcome` is `Accepted`, or `Accepted with exception` where cm-kit recorded an exception, from the Receipt Outcome list. A line `Left for you:` names a value the command could not fill, such as a sender with no record, and the command exits 1. Fill that value in `library-receipt.json`, or add the record it names, and fill `decidedBy` with the Actual Person who decided the receipt. Fill the item's check results and its acceptance. See Release. A receipt keeps the item it names, so the command refuses, with exit 2, a second run that names another item for the same reference. It prints `Library Receipt`, the reference, `names`, the item it has, and the `--item` to give. The receipt's file looks like this example.
+The command prints a line for the item and one for the receipt, each with `new`. The receipt takes the sender in `receivedFrom` where an Actual Organization of that name exists, the agreement in `acceptedAgainst`, and the checks in its description. Its `outcome` is `Accepted`, or `Accepted with exception` where cm-kit recorded an exception, from the Receipt Outcome list. A line `Left for you:` names a value the command could not fill, such as a sender the Actual Organization records lack, and the command exits 1. Fill that value in `library-receipt.json`, or add the record it names, and fill `decidedBy` with the Actual Person who decided the receipt. Fill the item's check results and its acceptance. See Release. A receipt keeps the item it names, so the command refuses, with exit 2, a second run that names another item for the same reference. It prints `Library Receipt`, the reference, `names`, the item it has, and the `--item` to give. The receipt's file looks like this example.
 
 `library-receipt.json`:
 
@@ -571,7 +571,7 @@ An exception goes in the receipt's `exception`, with the person who authorized i
 
 ### Rejection
 
-A submission that fails a check gets a receipt with the outcome `Rejected` and the reason in `rejectionReason`. It names no library item, since the library accepted none.
+A submission that fails a check gets a receipt with the outcome `Rejected` and the reason in `rejectionReason`. Its `libraryItem` is blank, since the library rejected the submission.
 
 `library-receipt.json`:
 
@@ -592,7 +592,7 @@ A submission that fails a check gets a receipt with the outcome `Rejected` and t
 
 ### Promotion
 
-A formal release goes into the master library when it is recorded, with no promotion. A promotion is for an item first accepted into the baseline library that the program later approves for formal delivery, such as received software. It is a Library Transaction in `library-transaction.json`, and its `transactionType` comes from the Library Transaction Type list, which is `Check In`, `Check Out`, `Promote`, or `Release`. Move the item's files to the master library, into a folder named for the receipt's reference, and set its `libraryLocation` to their new place.
+A formal release goes into the master library directly when it is recorded. A promotion is for an item first accepted into the baseline library that the program later approves for formal delivery, such as received software. It is a Library Transaction in `library-transaction.json`, and its `transactionType` comes from the Library Transaction Type list, which is `Check In`, `Check Out`, `Promote`, or `Release`. Move the item's files to the master library, into a folder named for the receipt's reference, and set its `libraryLocation` to their new place.
 
 `library-transaction.json`:
 
@@ -654,7 +654,7 @@ Once the copy has gone, set each of the release's items to `Distributed`.
 
 ### Moved Document
 
-A document revision that moves, from a category's `current` folder to its `archive` folder or to long-term storage, takes the path of its file's new place in its `Document` item's `libraryLocation`, and in its Information record's `dmlPath`. The `Document` item names its document in `document`, and the Information record needs its `revision` and its `publishDate` for the exchange to write it. The exchange takes the revision's approver from the document's Author, an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document, and cm-kit skips a revision with no approver. Then write the exchange. See Exchange Write on [Exchange](Exchange.md). `document-revisions.csv` gives the revision the place of its own `Document` item, before the place of a suite that lists it, with the settings file's library folder in front. cm-kit's `cm document register` takes the new path once it finds the file is the one registered.
+A document revision that moves, from a category's `current` folder to its `archive` folder or to long-term storage, takes the path of the place its file moves to in its `Document` item's `libraryLocation`, and in its Information record's `dmlPath`. The `Document` item names its document in `document`, and the Information record needs its `revision` and its `publishDate` for the exchange to write it. The exchange takes the revision's approver from the document's Author, an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document, and cm-kit skips a revision whose document lacks an Author. Then write the exchange. See Exchange Write on [Exchange](Exchange.md). `document-revisions.csv` gives the revision the place of its own `Document` item, before the place of a suite that lists it, with the settings file's library folder in front. cm-kit's `cm document register` takes the new path once it finds the file is the one registered.
 
 ### Withdrawn Release
 
@@ -678,7 +678,7 @@ The command prints the count of records and `no finding` when each record names 
 
 ### Result
 
-The release's suite, media, and documentation suite items name the release's version, and the version's `dmlPath` names the release's folder. Each received item has a receipt. Each promotion names the two libraries and the item. `document-revisions.csv` gives a moved revision the path of its file's new place.
+The release's suite, media, and documentation suite items name the release's version, and the version's `dmlPath` names the release's folder. Each received item has a receipt. Each promotion names the two libraries and the item. `document-revisions.csv` gives a moved revision the path of its file's place after the move.
 
 ### Exit Codes
 
@@ -686,7 +686,7 @@ The release's suite, media, and documentation suite items name the release's ver
 
 ## Software Approvals
 
-List the software approvals that lapse soon, so none runs out unseen. The configuration management lead runs this report each month, and the security team renews or replaces the software it names. A software approval is an Authorization record of the type `Software approval`. Its subject is the Version approved for use. It also gives the day the approval was issued and the day it expires. Its reference is the number of the approving document, and its authorizing official is the person or office that approved it. `cm cmdb records check` names a software approval that leaves out one of these.
+List the software approvals that lapse soon, so you see each one before it runs out. The configuration management lead runs this report each month, and the security team renews or replaces the software it names. A software approval is an Authorization record of the type `Software approval`. Its subject is the Version approved for use. It also gives the day the approval was issued and the day it expires. Its reference is the number of the approving document, and its authorizing official is the person or office that approved it. `cm cmdb records check` names a software approval that leaves out one of these.
 
 ### Approvals Report
 
@@ -704,11 +704,11 @@ Git Bash:
 cm cmdb records approvals --expiring 30
 ```
 
-The report prints a row for each approval, soonest first, with the days left and the baselines that list the version. It ends with `No software approval lapses in the window` where none does, and exits 0. A row makes it exit 1.
+The report prints a row for each approval, soonest first, with the days left and the baselines that list the version. It ends with `No software approval lapses in the window` and exits 0 when the window is clear. A row makes it exit 1.
 
 ### Versions With No Approval
 
-List the versions a baseline names that have no approval that stands.
+List the versions a baseline names whose approval is missing or expired.
 
 PowerShell:
 
@@ -767,7 +767,7 @@ cm cmdb trial text
 
 The command prints a line for each file it does not read, and why, then `Wrote`, the count of files, and `trial\text`. Each text file is named for its file with `.txt` after it, such as `trial\text\registers\documents.xlsx.txt`. A workbook's text gives each sheet under a line `## Sheet` and its name, and each row as a table row. A cell that the workbook shows as a date reads as its day, such as `2025-01-13`, and with its time where the cell has one. A Word file's text gives its paragraphs and its tables in the order the file has them. Every record the kit or Codex drafts names its lines by these numbers, so run the command again whenever you add a file.
 
-A JSON export is read as a table too. A software bill of materials in SPDX gives a row for each package, with its SPDXID, name, version, supplier, license, checksum, and package URL. One in CycloneDX gives a row for each component. Any other JSON file that lists records, such as a tool's export of its hosts, gives a column for each key. A nested value is written on one line, as JSON. The text of each opens with a line saying what it is, such as `# SPDX-2.3 packages of` and the document's name. A JSON file that lists no records, such as a settings file, is not read.
+A JSON export is read as a table too. A software bill of materials in SPDX gives a row for each package, with its SPDXID, name, version, supplier, license, checksum, and package URL. One in CycloneDX gives a row for each component. Any other JSON file that lists records, such as a tool's export of its hosts, gives a column for each key. A nested value is written on one line, as JSON. The text of each opens with a line saying what it is, such as `# SPDX-2.3 packages of` and the document's name. A JSON file that is a settings file or a single object, in place of a list of records, is not read.
 
 A picture is not read. Where a picture shows records, such as a screen of a tool, type its rows into a workbook in `trial\files` and run the command again.
 
@@ -795,7 +795,7 @@ A layout is every table with the same column headings, such as one register kept
 
 Open `trial\tables.xlsx`. The Layouts sheet lists each layout, the layout with the most rows first: its identifier, such as `L4`, its kind, `rows` or `form`, its count of tables and of rows, the file and line of its first table, and its headings. The Map sheet has a row for each attribute a layout gives.
 
-Where the kit matched two or more headings to one type's attributes, the Map sheet already has that type's rows for the layout: a `Name` row, then a row for each attribute, with `From` filled where a heading matched and `Samples` showing the values it gives. Read each proposal against its samples. Correct a wrong row, fill the `From` of each attribute the layout gives, and delete the rows of a proposal you do not want. For a layout with no proposal, add the rows yourself.
+Where the kit matched two or more headings to one type's attributes, the Map sheet already has that type's rows for the layout: a `Name` row, then a row for each attribute, with `From` filled where a heading matched and `Samples` showing the values it gives. Read each proposal against its samples. Correct a wrong row, fill the `From` of each attribute the layout gives, and delete the rows of a proposal you do not want. For a layout the Map sheet lacks rows for, add the rows yourself.
 
 `From` is the heading in braces, text, or both.
 
@@ -805,9 +805,9 @@ Where the kit matched two or more headings to one type's attributes, the Map she
 | `{Site} {System}` | The two values with a space between, such as `North Site T4` |
 | `Change Board` | The same text on every record, such as a name the document states once in its title |
 
-A form's headings are its fields, so `{Formal Number}` gives the form's value of the field `Formal Number`. A row whose `From` names a blank cell gives that attribute no value.
+A form's headings are its fields, so `{Formal Number}` gives the form's value of the field `Formal Number`. A row whose `From` names a blank cell leaves that attribute blank.
 
-Each layout and type needs a `Name` row, which gives the record's Name, or the kit makes no record of it. A layout can give records of several types, each with its own `Name` row. For example, a software list row can give a Fielded Capability and an Actual Resource Role.
+Each layout and type needs a `Name` row, which gives the record's Name. The kit makes records for the layouts and types that have one. A layout can give records of several types, each with its own `Name` row. For example, a software list row can give a Fielded Capability and an Actual Resource Role.
 
 | Layout | Type | Attribute | From |
 | --- | --- | --- | --- |
@@ -846,11 +846,11 @@ Git Bash:
 cm cmdb trial rows
 ```
 
-The command prints a line for each type, with the records it added and the blanks it filled in records `trial\data` had, and the count of rows with no Name. A Name on several rows is one record. Where its rows give an attribute different values, the command keeps the first and prints the other with its file and line. A date in a common form, such as `14/May/25` or `May 14, 2025`, is written as the day, `2025-05-14`. The last line is `Wrote` and the count of data files.
+The command prints a line for each type, with the records it added and the blanks it filled in records `trial\data` had, and the count of rows whose Name is blank, as `<count> rows with no Name`. A Name on several rows is one record. Where its rows give an attribute different values, the command keeps the first and prints the other with its file and line. A date in a common form, such as `14/May/25` or `May 14, 2025`, is written as the day, `2025-05-14`. The last line is `Wrote` and the count of data files.
 
 Each record's lines are in `trial\data\provenance`, as the file and its line numbers, such as `registers/documents.md, lines 12, 40`. A `From` with text of its own, such as a contract number, also names the first line of the file that has the text. The workbook shows these lines in its Source column, and the text of the lines in its Lines column.
 
-Run the command again after you change the map. It adds the new records and fills blanks. A value that differs from the one `trial\data` has replaces it where the layout's grade is higher than the value's, such as a contract table graded A over a Codex draft graded D, and the command prints `replaced`. Otherwise it keeps the value it has and prints the other.
+Run the command again after you change the map. It adds the records the changed map finds, and fills blanks. A value that differs from the one `trial\data` has replaces it where the layout's grade is higher than the value's, such as a contract table graded A over a Codex draft graded D, and the command prints `replaced`. Otherwise it keeps the value it has and prints the other.
 
 ### Value Check Against The Source
 
@@ -868,13 +868,13 @@ Git Bash:
 cm cmdb trial check
 ```
 
-The command prints a line for each value whose words are not on its record's lines. The line opens with the record's type and Name, and ends with the lines its Source names. A date counts as on its line in any form. A description is not checked. Where a record's identity values run together make its Name, such as the number and revision letter of a data item description in `DI-IPSC-81433A`, and the Name is on its lines, those values count as on them too. A reference that names its type first, such as `Software: MDS`, counts as on its lines where the Name after the type is. Then it lists each record with no Source and each file a Source names that `trial\text` lacks. The last line is the count of values checked and of those not on their lines. The command exits 0 when every value is on its lines and 1 when it lists any.
+The command prints a line for each value whose words are not on its record's lines. The line opens with the record's type and Name, and ends with the lines its Source names. A date counts as on its line in any form. A description is not checked. Where a record's identity values run together make its Name, such as the number and revision letter of a data item description in `DI-IPSC-81433A`, and the Name is on its lines, those values count as on them too. A reference that names its type first, such as `Software: MDS`, counts as on its lines where the Name after the type is. Then it lists each record whose Source is blank, as `<type> <name>: no Source`, and each file a Source names that `trial\text` lacks. The last line is the count of values checked and of those not on their lines. The command exits 0 when every value is on its lines and 1 when it lists any.
 
-A value the map gives from a heading is on its line. A value it lists is text from the map that no line of the file has, or a value a person or Codex wrote. Correct the map or the value, or confirm it yourself when you check the workbook.
+A value the map gives from a heading is on its line. A value it lists is text from the map that the file's lines lack, or a value a person or Codex wrote. Correct the map or the value, or confirm it yourself when you check the workbook.
 
-### New Export
+### Repeated Export
 
-A list a tool exports again and again, such as the hosts a monitoring tool sees or the software a scanner finds, keeps its records current the same way. Save the new export over the earlier one in `trial\files`, under the same name, so the map reads it. Then write the text and make the records again.
+A list a tool exports again and again, such as the hosts a monitoring tool sees or the software a scanner finds, keeps its records current the same way. Save each export over the one before it in `trial\files`, under the same name, so the map reads it. Then write the text and make the records again.
 
 PowerShell:
 
@@ -890,7 +890,7 @@ cm cmdb trial text
 cm cmdb trial rows
 ```
 
-Rows adds the records the new export gives, fills blanks, and prints each value that differs from the one `trial\data` has. It also prints each record that the files it read no longer give, as `no longer in` and the files, and counts them on the type's line. It leaves those records in `trial\data`, since a missing row can be the export's filter as well as a thing taken away. Decide each one, and record a thing taken away through your change process. A record found again gets its lines in the new export as its Source, and keeps its lines in other files.
+Rows adds the records the export adds, fills blanks, and prints each value that differs from the one `trial\data` has. It also prints each record that is missing from the files it read, as `no longer in` and the files, and counts them on the type's line. It leaves those records in `trial\data`, since a missing row can be the export's filter as well as a thing taken away. Decide each one, and record a thing taken away through your change process. A record found again gets its lines in the new export as its Source, and keeps its lines in other files.
 
 ### Likely Duplicates
 
@@ -908,9 +908,9 @@ Git Bash:
 cm cmdb trial alike
 ```
 
-To compare only some types, give `--types <type> <type>`. The command prints a line for each likely pair: the type, each Name with where it is, `trial\data` or `the records`, and how alike they are, up to `1.00`. The last line is the count of pairs, or `No likely pair`. It exits 0 when it lists none and 1 when it lists any.
+To compare only some types, give `--types <type> <type>`. The command prints a line for each likely pair: the type, each Name with where it is, `trial\data` or `the records`, and how alike they are, up to `1.00`. The last line is the count of pairs, or `No likely pair`. It exits 1 when it lists a pair, and 0 otherwise.
 
-Two Names are likely one thing where they are the same without capitals, spaces, or punctuation, such as `PEO(U&W)` and `PEO (U&W)`. They are also likely one where they differ in one word of five letters or more by one slip, such as `Route Office` and `Route Ofice`. The command compares only Names with the same numbers, so two versions of one product stay apart. It also keeps apart short codes and identifiers that differ in a letter. For each pair that is one thing, give its rows one Name when you check the workbook, the Name of the record it is.
+Two Names are likely one thing where they are the same once capitals, spaces, and punctuation are set aside, such as `PEO(U&W)` and `PEO (U&W)`. They are also likely one where they differ in one word of five letters or more by one slip, such as `Route Office` and `Route Ofice`. The command compares only Names with the same numbers, so two versions of one product stay apart. It also keeps apart short codes and identifiers that differ in a letter. For each pair that is one thing, give its rows one Name when you check the workbook, the Name of the record it is.
 
 ### Result
 
@@ -918,7 +918,7 @@ Two Names are likely one thing where they are the same without capitals, spaces,
 
 ## Examples
 
-On the development computer, a new contract and a release's library items went in from workbooks filled in Excel, in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`, in Windows PowerShell with the installed kit.
+On the development computer, the contract `EX0000-26C0119` and a release's library items went in from workbooks filled in Excel, in CMDB-kit's workspace `C:\cm\projects\cmdb-workspace`, in Windows PowerShell with the installed kit.
 
 The contract's workbook had a sheet for each type of the table under Contract Records.
 
@@ -927,9 +927,9 @@ PS C:\cm\projects\cmdb-workspace> cm cmdb workbooks write --types Contract 'Deli
 Wrote C:\cm\projects\cmdb-workspace\inputs\exchange\contract.xlsx: 6 sheets of types, 60 records
 ```
 
-Each sheet's first row under the column names says what the column takes. In Excel, a row was added on each sheet but `Data Item Description`, for the made-up contract `EX0000-26C0119`. The rows give the contract, its order `26F0119`, a data line item that is not separately priced, a charge code, and the CDRL A001. The `Source` and `Grade` columns were filled on each row. The DID was the one the data had, so `Data Item Description` gained no row.
+Each sheet's first row under the column names says what the column takes. In Excel, a row was added on each sheet but `Data Item Description`, for the made-up contract `EX0000-26C0119`. The rows give the contract, its order `26F0119`, a data line item that is not separately priced, a charge code, and the CDRL A001. The `Source` and `Grade` columns were filled on each row. The DID was the one the data had, so the `Data Item Description` sheet kept its rows as they were.
 
-The first read refused the charge code's status, which named a value the `Charge Code Status` list lacks, and wrote no file.
+The first read refused the charge code's status, which named a value the `Charge Code Status` list lacks, and left the data files as they were.
 
 ```text
 Charge Code, row 7, status: names Charge Code Status "Active", which no row or record has
@@ -948,13 +948,13 @@ CDRL: added 1, filled 0 blanks
 Wrote 5 data files in C:\cm\projects\cmdb-workspace\model\data
 ```
 
-The read also printed a line for each type with the count of its rows with no `Source`. `cm cmdb records check` read no finding, and `cm cmdb exchange write` wrote `cdrls.csv` with a row for the new A001.
+The read also printed a line for each type with the count of its rows whose `Source` is blank. `cm cmdb records check` ended with `no finding`, and `cm cmdb exchange write` wrote `cdrls.csv` with a row for A001.
 
 ```text
 A001,"Report, Record of Meeting Minutes",DI-ADMN-81505,EX0000-26C0119,26F0119,Owed by the team,0002,EX.26C0119.26F0119.0002.CM,
 ```
 
-For the library, `cm cmdb workbooks write --types 'Library Item'` wrote a workbook whose `libraryItemType` cells offer the Library Item Type list. A `Product Media` row for a release's `build` folder and a `Product Suite` row that contains it were filled in Excel, with their places, their checks, and their status `Held`. The read printed `Library Item: added 2, filled 0 blanks` and wrote `library-item.json`, and the records check read no finding.
+For the library, `cm cmdb workbooks write --types 'Library Item'` wrote a workbook whose `libraryItemType` cells offer the Library Item Type list. A `Product Media` row for a release's `build` folder and a `Product Suite` row that contains it were filled in Excel, with their places, their checks, and their status `Held`. The read printed `Library Item: added 2, filled 0 blanks` and wrote `library-item.json`, and the records check ended with `no finding`.
 
 The contract and the release are made up, so the data files were put back afterwards from the copy taken before the run.
 
@@ -969,35 +969,35 @@ The contract and the release are made up, so the data files were put back afterw
 | A statement, then the server's reason | The server refused a statement. The load leaves every row as it was | Read the reason, fix the record, and load again |
 | `same-identity` on a CDRL | Two CDRLs have the same contract, order, and number | Give each its own order or number, as the contract's CDRL list does |
 | `disagrees`, such as `deliveryOrder: <name> names contract <name>, and this record names <name>` | The record's order, CLIN, or charge code is on another contract | Name the order, CLIN, or charge code of the record's own contract |
-| `no-such-record` | A record names a contract, order, CLIN, DID, or charge code that has no record | Add the record, or correct the Name |
+| `no-such-record` | A record names a contract, order, CLIN, DID, or charge code that the data files lack | Add the record, or correct the Name |
 | `<database> passed cutover on <date>, recorded by <name>; a rebuild would lose the records entered since` | The database has a cutover recorded | See Database on Rehearsals, in the Maintenance part of cm-kit's manual |
 | cm-kit's `cm document cdrls` prints `<name> is on line <row> already` | Two CDRL records have the same contract, order, and number, which is how cm-kit tells one CDRL from another | Correct the record that repeats, write the exchange again, and load `cdrls.csv` again |
-| `no-such-record` on a version, a person, a library, or an item | The record names one that has no record | Add the record, or correct the Name |
+| `no-such-record` on a version, a person, a library, or an item | The record names one that the data files lack | Add the record, or correct the Name |
 | `no-such-record` on a value from a list | A distribution status, an outcome, a type, or a mechanism is spelled another way than its list writes it | Use the value as the list writes it |
 | `unknown-attribute` | An attribute's name is spelled another way than the model writes it | Use the attribute's name from the examples under Library |
 | `same-name` | A Name is used by another record of the same type | Give the record a Name of its own |
-| `document-revisions.csv: no row, not written`, or a revision missing from it | The document's Information record has no `revision`, or no `publishDate` | Fill both on the Information record |
-| cm-kit's `cm document register` prints `Skipped:` with `no Approved By` | The document has no Author responsibility | Add an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document |
-| `document-revisions.csv: Information <name>: no library item with a location names it` | No `Document` item names the document with a place | Add the `Document` item, or fill its `document` and `libraryLocation` |
-| `No Version record: <version>`, or `No Library Item Type: <type>` | The version or the type has no record of that Name | Give a Name the records have |
+| `document-revisions.csv: no row, not written`, or a revision missing from it | The document's Information record leaves `revision` or `publishDate` blank | Fill both on the Information record |
+| cm-kit's `cm document register` prints `Skipped:` with `no Approved By` | The document lacks an Author responsibility | Add an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document |
+| `document-revisions.csv: Information <name>: no library item with a location names it` | The `Document` items lack one that names the document with a place | Add the `Document` item, or fill its `document` and `libraryLocation` |
+| `No Version record: <version>`, or `No Library Item Type: <type>` | The records lack a version or a type of that Name | Give a Name the records have |
 | `The listing reads differs, not intact` | cm-kit's listing found a file that differs from the media record | Record the media again, or correct the copy, and write the listing again |
-| `The sums file has no line for <zip-file>` | `SHA256SUMS.txt` names no file of that name | Give the zip's name as the file names it, or write the file again |
+| `The sums file has no line for <zip-file>` | `SHA256SUMS.txt` lacks a line for a file of that name | Give the zip's name as the file names it, or write the file again |
 | `The receipts file has no receipt <reference>` | The receipts file was written before the receipt was recorded, or the reference is spelled another way | Write the receipts file again, and give the reference cm-kit printed |
 | `Library Receipt <reference> names <item>; give --item <item>` | The reference's receipt names another item | Give that item, or record the delivery under a receipt of its own |
 | A file `is not the output cm-kit writes` | The file is another command's output, or was changed by hand | Write it again with the `cm` command under Media Listing or Received Item |
 | `No folder trial\files; copy the source files there` | The files are not in the trial folder | Copy them. See Trial Files. |
-| `<file>: not read; save it as a Word file, a workbook, or text, and run the command again` | The file is a PDF or an older Office file | Save it as the message says, in `trial\files`, and write the text again |
+| `<file>: not read; save it as a Word file, a workbook, or text, and run the command again` | The file is a PDF, or a `.doc` or `.xls` file | Save it as the message says, in `trial\files`, and write the text again |
 | `No folder trial\text; run cm cmdb trial text` | The text of the files is not written | Write it. See Text Of The Files. |
-| `trial\tables.xlsx exists; your map is in it. Rename it to write it again` | The workbook is there from an earlier run | Keep it and go on, or rename it, such as to `tables-first.xlsx`, and write it again |
+| `trial\tables.xlsx exists; your map is in it. Rename it to write it again` | The workbook is there from the last run | Keep it and go on, or rename it, such as to `tables-first.xlsx`, and write it again |
 | `Map, <layout> <type> <attribute>: <type> has no attribute <attribute>; the closest are <names>` | An attribute on the Map sheet is misspelled | Type it as the closest name shows |
 | `Map, <layout> <type> <attribute>: <layout> has no heading <heading>; the closest are <names>` | A `From` names a heading the layout lacks | Type the heading as the Layouts sheet gives it, inside braces |
-| `No Name row, so no records: <layout> <type>` | A layout and type on the Map sheet have no `Name` row with a `From` | Fill the `Name` row's `From`, or delete the layout's rows for that type |
-| `<layout>: no table in trial\text has its headings now` | A file changed after the workbook was written, and its table's headings changed | Write the workbook again, under a new name, and copy your map rows into it |
-| `<file>: refused <type> <name>: the model has no type <type>` | The workspace's model is earlier than the cm-kit that wrote the file | Take the workspace onto the kit's model. See Model Migration, in the Maintenance part of cm-kit's manual |
-| `<file>: refused <type> <name>: <type> <name> is on file with other values: <attributes>` | The record went in earlier, and the file was changed since | Leave the record as it went in. Record a later decision in cm-kit, which supersedes it |
+| `No Name row, so no records: <layout> <type>` | A layout and type on the Map sheet lack a `Name` row with a `From` | Fill the `Name` row's `From`, or delete the layout's rows for that type |
+| `<layout>: no table in trial\text has its headings now` | A file changed after the workbook was written, and its table's headings changed | Write the workbook again, under another name, and copy your map rows into it |
+| `<file>: refused <type> <name>: the model has no type <type>` | The workspace's model is from a lower cm-kit version than the one that wrote the file | Take the workspace onto the kit's model. See Model Migration, in the Maintenance part of cm-kit's manual |
+| `<file>: refused <type> <name>: <type> <name> is on file with other values: <attributes>` | The record went in on a past run, and the file changed since | Leave the record as it went in. Record a decision in cm-kit that supersedes it |
 | `<file>: refused <type> <name>: the number <number> is <name>'s` | Two leads gave two decisions one number at once | Record the second decision again in cm-kit, which numbers it after the one on file |
 | `<file>: refused <type> <name>: it names <name>, which was refused` | The decision it follows was refused in the same run | Fix the first file's fault, and run the add again |
-| `<file>: refused <type> <name>: no-such-record <attribute>: <name>` | The record the decision names is in no record and no file of the run | Run the add on the folder with that decision's file first, or correct the Name |
+| `<file>: refused <type> <name>: no-such-record <attribute>: <name>` | The record the decision names is missing from the data files and from the run's files | Run the add on the folder with that decision's file first, or correct the Name |
 | `<file>: refused: not a decision file: it lacks <fields>` | The file is not one cm-kit wrote, or was changed by hand | Record the decision again with cm-kit |
-| `<file>: <attribute> <value> matches no <type>, kept as text` | No record matches the written value | Add the record it names. See Written Values under Decision Files |
+| `<file>: <attribute> <value> matches no <type>, kept as text` | The written value differs from each record's Name | Add the record it names. See Written Values under Decision Files |
 | `No folder of decision files: <folder>` | The folder given with `--from` is not there | Give the folder of decision files |

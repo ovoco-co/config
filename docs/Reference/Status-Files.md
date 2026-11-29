@@ -20,6 +20,6 @@ PI-63,Example\Team A,Share the plan with the next shift,no,3,2
 | `Objective` | The objective, as the team wrote it at planning |
 | `Committed` | `yes` for a committed objective, `no` for an uncommitted one |
 | `Planned value` | The business value planned, a whole number from 1 to 10 |
-| `Achieved value` | The business value achieved, a whole number from 1 to 10. Leave it empty until the increment's end. The column can be left out of a sheet loaded at planning |
+| `Achieved value` | The business value achieved, a whole number from 1 to 10. Fill it in at the increment's end. The column can be left out of a sheet loaded at planning |
 
-The kit skips a row with an empty cell other than `Achieved value`, a `Committed` other than yes or no, a value that is not a whole number from 1 to 10, and a row that repeats an increment, team, and objective from a row above it. A sheet with a skipped row is not loaded. The kit names each skipped row with its line number in the report.
+The kit skips a row with a blank cell other than `Achieved value`, a `Committed` other than yes or no, a value outside the whole numbers 1 to 10, and a row that repeats an increment, team, and objective from a row above it. The kit refuses the whole sheet when it has a skipped row. The kit names each skipped row with its line number in the report.

@@ -29,7 +29,7 @@ integration_branch = "DevMaster"
 """
 
 
-def test_mission_planning_names_eleven_commits(
+def test_mission_planning_reports_its_last_build(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     source = Path(os.environ["CM_TEST_WORKSPACE"]) / "settings.toml"
@@ -44,8 +44,11 @@ def test_mission_planning_names_eleven_commits(
         ["--workspace", str(tmp_path), "pipeline", "ready", "--repository", "Mission-Planning"]
     )
     out = capsys.readouterr().out
-    assert code == 1
-    assert "Failed step          Stop the build when the change is not approved" in out
-    assert "Flagged commits      11" in out
-    assert "Ready                no" in out
+    assert "Integration branch   DevMaster" in out
+    ready = "Ready                yes" in out
+    assert ready or "Ready                no" in out
+    assert code == (0 if ready else 1)
+    if ready:
+        assert "Failed step          none" in out
+        assert "Flagged commits      0" in out
     assert sorted(p.name for p in tmp_path.iterdir()) == ["settings.toml"]

@@ -22,8 +22,8 @@ The manual uses the words below in its own sense.
 | DID | A data item description: the document that says what a deliverable must contain, at one revision |
 | Duty | An Actual Responsibility record: who has a responsibility, such as an owner or a point of contact, for what, and from when |
 | Exchange | The CSV sheets `cm cmdb exchange write` writes from the records, which cm-kit loads |
-| Grade | How far a record's or a value's source can be trusted, from A, a source of record, through B, an approved plan, register, or report, and C, a person's word, to D, a draft no person confirmed |
-| Identity | The attributes that tell one record of a type from another, the Name where the model marks none |
+| Grade | How far a record's or a value's source can be trusted, from A, a source of record, through B, an approved plan, register, or report, and C, a person's word, to D, a draft that waits for a person to confirm it |
+| Identity | The attributes that tell one record of a type from another. They are the attributes the model marks, and the Name by default |
 | Keeping team | The team that answers for a type's records. The model's `collection-owners.json` names it, and `cm cmdb workbooks teams` lists each team with its types |
 | Kind | A record of a type of thing, such as a System or a Post, as against one real thing of that type |
 | Layout | The tables in a trial's files that have the same headings, or the forms that have mostly the same fields. You map a layout once, and the kit makes records from all its tables |

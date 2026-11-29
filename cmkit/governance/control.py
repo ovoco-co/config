@@ -170,7 +170,9 @@ def record_tag(
     commit of the branch.
     """
     if not audit:
-        raise Refused("Give --audit, where the record of the earlier audit is kept")
+        raise Refused(
+            "Give --audit, where the record of the release's audit made before the kit is kept"
+        )
     with store.connect(folder) as db:
         store.require_later_keys(db)
         marked = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()

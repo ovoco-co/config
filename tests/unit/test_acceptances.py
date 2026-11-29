@@ -7,7 +7,7 @@ import pytest
 
 from cmkit import settings as settings_module
 from cmkit.change import listing
-from cmkit.governance import acceptance, approvals, settle
+from cmkit.governance import acceptance, approvals, command, settle
 from cmkit.governance.acceptance import Fields
 from cmkit.pipeline import gate
 from cmkit.store import store
@@ -157,7 +157,7 @@ def test_a_dry_run_writes_nothing(tmp_path: Path) -> None:
     assert proposal.id == "A-1" and acceptance.rows(s, tmp_path, "2026-11-01") == []
 
 
-def test_an_earlier_kits_accepted_commit_stays_accepted_and_is_withdrawn_kept(
+def test_a_commit_cm_kit_0_1_0_accepted_stays_accepted_and_is_withdrawn_kept(
     tmp_path: Path,
 ) -> None:
     s = loaded(tmp_path)
@@ -169,6 +169,7 @@ def test_an_earlier_kits_accepted_commit_stays_accepted_and_is_withdrawn_kept(
             (whole(DIRECT),),
         )
     assert status(tmp_path, s, DIRECT) == "accepted"
+    assert "Commits cm-kit 0.1.0 accepted on their own:" in command.settled(s, False)[1]
     acceptance.withdraw(s, tmp_path, DIRECT, "Dana Lead", "T1", False)
     assert status(tmp_path, s, DIRECT) == "unauthorized"
     with store.connect(tmp_path) as db:

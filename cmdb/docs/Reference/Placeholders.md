@@ -31,7 +31,7 @@ A value in angle brackets, such as `<database>`, stands for a value of your own.
 | `<release-folder>` | A release's folder in the definitive media library, named for its tag |
 | `<working-set-folder>` | The folder of a working set |
 | `<new-model-folder>` | The folder of the model the records move onto, with its `move-map.json`, such as the kit's `schema\uaf`, which a wheel installs in `<kit-env>\share\cmdb-kit\schema\uaf` |
-| `<moved-folder>` | The new folder the moved model and records go in, such as `model-uaf` beside the model folder |
+| `<moved-folder>` | The folder the moved model and records go in, such as `model-uaf` beside the model folder |
 | `<team>` | A team's name, as `cm cmdb workbooks teams` prints it |
 | `<workbook-file>` | The path of a team's workbook, ending in `.xlsx` |
 | `<wave-name>` | A wave's name, such as `Directory` |

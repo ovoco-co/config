@@ -10,9 +10,9 @@ This section needs the following.
 
 - ATC and the commit check on your computer, and a terminal at the top of your clone, where `atc_config.yaml` is. Developer Computers on [ATC](../../Configuration/ATC.md) gets you there. In a terminal you opened after the setup, set the path again, unless you ran the command under Account Path on [ATC](../../Configuration/ATC.md), which keeps the path for your account. See After A Restart on [ATC](../../Configuration/ATC.md).
 - Your branch checked out. Developer Work on [Development](Development.md) gives the commands under Branch Checkout.
-- The change request's number, such as `CR1001`. It is the customer's number for the request, and the product owner or the requirements developer can give it to you. Where ATC's conversion wrote the change's requirement file, the file is named by the number, so the number finds you that file. The kit ties your files to the change by the pull request's link to your work item, so the number needs to be in no file. Write it at the start of your commit message, for a reader, as the commit step does. Write it in a file's name or in an identifier where your repository's names have it there, and in a folder with no ATC files yet. See Repository Conventions.
-- The identifier of the requirement your work comes under. That requirement is in a file whose name ends in `.req.md`, in a folder `atc_config.yaml` names for requirements. ATC writes the file from the change request's export, and the requirements developer runs that conversion. The examples use the high level requirement `CR1001-HLR-1`. Where no file in those folders has a requirement for your change, the file is still on the requirements developer's branch, and Requirement File On Another Branch says what to do. ATC refuses a low level requirement whose parent no file has.
-- The folder for each type of file. Open `atc_config.yaml` and look under `adaption`, then under `requirements`, `source_code`, `test_cases`, and `test_procedures`, for the lines named `directory_paths`. The examples use the folders `atc_config.yaml` names in the sample repository. ATC reads the folders those lines name, with the folders inside them, and no other folder. Code in another folder is not traced, also where a file of the same name is in a folder ATC reads. Work in the copy that is in the folder `directory_paths` names. A repository can have a second copy of a source file outside those folders, such as one at the top of the repository. ATC does not read that copy. Whether the two copies are kept the same is your team's rule, so ask your team lead. Where you changed one copy and left the other as it was, say so in the pull request's description, so the reviewer knows.
+- The change request's number, such as `CR1001`. It is the customer's number for the request, and the product owner or the requirements developer can give it to you. Where ATC's conversion wrote the change's requirement file, the file is named by the number, so the number finds you that file. The kit ties your files to the change by the pull request's link to your work item, so the kit finds the change through that link. Write it at the start of your commit message, for a reader, as the commit step does. Write it in a file's name or in an identifier where your repository's names have it there, and in a folder that is yet to have ATC files. See Repository Conventions.
+- The identifier of the requirement your work comes under. That requirement is in a file whose name ends in `.req.md`, in a folder `atc_config.yaml` names for requirements. ATC writes the file from the change request's export, and the requirements developer runs that conversion. The examples use the high level requirement `CR1001-HLR-1`. When those folders lack a requirement for your change, the file is still on the requirements developer's branch, and Requirement File On Another Branch says what to do. ATC refuses a low level requirement whose parent is missing from the requirement files.
+- The folder for each type of file. Open `atc_config.yaml` and look under `adaption`, then under `requirements`, `source_code`, `test_cases`, and `test_procedures`, for the lines named `directory_paths`. The examples use the folders `atc_config.yaml` names in the sample repository. ATC reads the folders those lines name, with the folders inside them, alone. Code in another folder stays out of the trace, also where a file of the same name is in a folder ATC reads. Work in the copy that is in the folder `directory_paths` names. A repository can have a second copy of a source file outside those folders, such as one at the top of the repository. ATC passes over that copy. Whether the two copies are kept the same is your team's rule, so ask your team lead. Where you changed one copy and left the other as it was, say so in the pull request's description, so the reviewer knows.
 - The form your repository's test procedures have. Under `adaption`, `test_procedures` in `atc_config.yaml`, look at the `plugin_id` of each entry. A plugin is ATC's word for the part of ATC that reads one format of file, and the `plugin_id` line names it. With `test_procedures_source_comments`, the procedures are comments in the test source, and the entry's `directory_paths` line is the folder of the test source. The steps on this page show that form. With `test_procedures_json`, a procedure is a file of its own whose name ends in `.tpw.json`, and Test And Test Procedure says what differs.
 
 ### Low Level Requirement
@@ -20,7 +20,7 @@ This section needs the following.
 Write the low level requirement, in the folder for low level requirements. First choose its file.
 
 - A file in that folder whose requirements name the same requirement after `Trace Parent` as yours does, for the component you are changing. Add your requirement at its end.
-- A file of your own beside the others, named as they are named, such as for the component and the feature your change adds. Make it where the folder has no file of the first kind. A file for the same component whose requirements name another parent is not the file to add to.
+- A file of your own beside the others, named as they are named, such as for the component and the feature your change adds. Make it in a folder that lacks a file of the first kind. A file for the same component whose requirements name another parent is not the file to add to.
 
 ATC reads the requirement the same way from both and ties it to the rest by its identifier. So the choice changes one thing, which is where a reviewer finds the requirement.
 
@@ -43,7 +43,7 @@ This page makes a file and names it for the change request, as in `low_level_req
 - `Body` The route filter shall drop a route whose threat level exceeds the selected level.
 ```
 
-To add the requirement to a file that is there, leave out the first two headings. Write the lines from `### Low Level Requirement` down under the file's last requirement, with an empty line above them.
+To add the requirement to a file that is there, leave out the first two headings. Write the lines from `### Low Level Requirement` down under the file's last requirement, with a blank line above them.
 
 Give `Software Level` the letter the requirement above has, or a letter nearer A. ATC refuses a level lower than the parent's.
 
@@ -67,7 +67,7 @@ atc-lab -c atc_config.yaml -p 1 adapt -t requirements
 
 ATC shows a line for each folder and file it reads. The command exits 0, and near the end of its output is the line `All requirements were validated successfully!`. ATC shows that line once for each entry under `adaption`, `requirements` in `atc_config.yaml`. A repository with an entry for its high level requirements and an entry for its low level requirements shows it twice. Where the command shows a line with `ERROR`, it exits 1. Correct what the line names and run the command again.
 
-Near the top of its output, ATC shows a line with `Branch:` and a name, as in `Branch: main`. ATC does not read that name from Git. It shows the `branch` line under `command_data` in `atc_config.yaml`, and `main` where the file has no such line. So this check and the later checks on this page can show `Branch: main` while you are on another branch. Each check reads the files in your folder whichever name it shows. Refused Commit Or Failed Run says more under Build Checks.
+Near the top of its output, ATC shows a line with `Branch:` and a name, as in `Branch: main`. ATC takes that name from `atc_config.yaml`, in place of Git. It shows the `branch` line under `command_data`, and `main` where the file leaves that line out. So this check and the checks after it on this page can show `Branch: main` while you are on another branch. Each check reads the files in your folder whichever name it shows. Refused Commit Or Failed Run says more under Build Checks.
 
 Once the check passes, write the identifier in the change's requirement field, with the change's requirement before it. See Requirement Field.
 
@@ -75,7 +75,7 @@ Once the check passes, write the identifier in the change's requirement field, w
 
 Your work item can have a field that names the requirements the work is done against. The kit's trace reports read a change's requirements from that field. Requirement Field on [Trace Reports](Trace-Reports.md) says how the configuration management lead finds the field.
 
-Fill the field once you have written the low level requirement. Open the change on the server. Write the change's requirement and each low level requirement you wrote in the field, as ATC spells them. Put a comma or a semicolon between two, such as `CR1001-HLR-1; CR1001-LLR-1`, and save. The traceability matrix lists a change whose field is empty under `Changes That Name No Requirement`.
+Fill the field once you have written the low level requirement. Open the change on the server. Write the change's requirement and each low level requirement you wrote in the field, as ATC spells them. Put a comma or a semicolon between two, such as `CR1001-HLR-1; CR1001-LLR-1`, and save. The traceability matrix lists a change whose field is blank under `Changes That Name No Requirement`.
 
 ### Code And Trace Comment
 
@@ -171,11 +171,11 @@ Write the test case, in a file in the folder for test cases, such as `test_cases
 
 The inputs table lists the values your sub-cases use for each input, under `Equivalence Class`. ATC's documents use that term for a part of an input's possible values that the code handles one way. One value from such a part stands for the rest of it, so a test case needs one sub-case for each part and not one for each value. The example's requirement drops a route above the selected level. So the example has one route level above the selected level and one at it, which is the boundary between the two parts. The expected outputs table lists the values of each output the same way.
 
-An input that is no number, such as a key or a status, is written the same way. Write one line in the table for each value a sub-case uses. [ATC Artifacts](../../Reference/ATC-Artifacts.md) has a whole test case for such an input, under Equivalence Classes.
+An input that is text, such as a key or a status, is written the same way. Write one line in the table for each value a sub-case uses. [ATC Artifacts](../../Reference/ATC-Artifacts.md) has a whole test case for such an input, under Equivalence Classes.
 
 Give each sub-case a row, with a value for each input and each expected output, a label, and an identifier of its own. Write a value as the inputs table or the expected outputs table has it, since ATC compares the two as text. The label under `Sub Case Labels` says what kind of test the sub-case is, in ATC's own words. A label that starts `NORMAL_RANGE` is for a sub-case that tests normal inputs and conditions, and one that starts `ROBUSTNESS` is for one that tests abnormal inputs and conditions. ATC Artifacts lists the labels with ATC's meaning for each, under Sub-Case Labels.
 
-The `Condition` line above the rows is required. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC refuses a table with no `Condition` line and accepts any words after it, so write the rule your sub-cases test.
+The `Condition` line above the rows is required. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC refuses a table that lacks the `Condition` line and accepts any words after it, so write the rule your sub-cases test.
 
 In a sub-case's row, a value has a letter in parentheses after it, as in `3 (T)`. ATC calls the letter a truth value, and this manual calls the letter with its parentheses a truth marker.
 
@@ -185,7 +185,7 @@ In a sub-case's row, a value has a letter in parentheses after it, as in `3 (T)`
 | `(F)` | False |
 | `(X)` | A third marker ATC accepts, which its source calls an indeterminate state |
 
-ATC checks that a marker is there and does not check which one you wrote. A value that is itself `T` or `F` needs no marker. A number or other text needs one, in an input column and in an expected output column, so an expected output of 2 is written `2 (T)`.
+ATC checks that a marker is there, and accepts either one. A value that is itself `T` or `F` stands as its own marker. A number or other text needs one, in an input column and in an expected output column, so an expected output of 2 is written `2 (T)`.
 
 ### Test Cases Check
 
@@ -233,22 +233,22 @@ namespace Planner.Tests
 }
 ```
 
-The example has an empty test method, to show the comments. Yours has the test in it.
+The example's test method has the comments alone, to show them. Yours has the test in it.
 
-Where your repository has its procedures in `.tpw.json` files, write the test in the test source without these comments, and write the procedure as a file in the folder `atc_config.yaml` names for test procedures. [ATC Artifacts](../../Reference/ATC-Artifacts.md) has an example of the file and its rules under Test Procedure Files. Give `procedureId` the test method's name there too, also where the folder's other procedure files have identifiers of another form, since ATC ties a result to a procedure by that name alone.
+Where your repository has its procedures in `.tpw.json` files, write the test in the test source with these comments left out, and write the procedure as a file in the folder `atc_config.yaml` names for test procedures. [ATC Artifacts](../../Reference/ATC-Artifacts.md) has an example of the file and its rules under Test Procedure Files. Give `procedureId` the test method's name there too, also where the folder's other procedure files have identifiers of another form, since ATC ties a result to a procedure by that name alone.
 
-Your own build runs the tests, in a step the pipeline engineer adds to the pull request build. See [ATC](../../Configuration/ATC.md). This manual has no command that runs them. Ask your team lead how the team runs its tests on a workstation.
+Your own build runs the tests, in a step the pipeline engineer adds to the pull request build. See [ATC](../../Configuration/ATC.md). Ask your team lead how the team runs its tests on a workstation, since each team runs them its own way.
 
-A repository can have procedure files and no test project, so that you have no place to write the test. Write the procedure all the same, with the steps the test is to do. ATC writes the path after `globalScriptFileSourcePath` into its record of the procedure and opens no file, so the check passes on a path to a file that is still to be written. Ask your team lead where the team's unit tests are to be kept.
+A repository can have procedure files and lack a test project, so the test is yet to have a place to go. Write the procedure all the same, with the steps the test is to do. ATC writes the path after `globalScriptFileSourcePath` into its record of the procedure and leaves the file unopened, so the check passes on a path to a file that is still to be written. Ask your team lead where the team's unit tests are to be kept.
 
 Then write the test as far as your computer lets you, and say in the pull request's description what you did and why, so the reviewer knows what to look for on the Files page.
 
 | Your computer has | What you do | Unit test evidence item |
 | --- | --- | --- |
 | The language's compiler | Write the test as a program of its own at the path the procedure's `globalScriptFileSourcePath` line names. Build it against the code it tests and run it. Commit the test's source and not the program you built, and say in the description how you built and ran it | Write the run. See Branch And Pull Request on [Development](Development.md). |
-| No compiler, or no tool that runs the tests | Write the test where you can, or the procedure alone | Leave it unchecked, with the reason in it. See Branch And Pull Request on [Development](Development.md). |
+| A computer that lacks a compiler, or a tool that runs the tests | Write the test where you can, or the procedure alone | Leave it unchecked, with the reason in it. See Branch And Pull Request on [Development](Development.md). |
 
-Until a build runs the test, the configuration management lead's test trace shows the procedure with no result, which reads `UNSPECIFIED` or blank, and shows the requirement as `failing`. ATC Runs on [Change Control](Change-Control.md) says why under Run Result. The build runs the test once the pipeline engineer adds a test step to the build. See ATC Pipeline on [ATC](../../Configuration/ATC.md).
+Until a build runs the test, the configuration management lead's test trace shows the procedure's result as `UNSPECIFIED` or blank, and shows the requirement as `failing`. ATC Runs on [Change Control](Change-Control.md) says why under Run Result. The build runs the test once the pipeline engineer adds a test step to the build. See ATC Pipeline on [ATC](../../Configuration/ATC.md).
 
 ### Test Procedures Check
 
@@ -303,11 +303,11 @@ validate source code traces..............................................Passed
 
 The brackets have your branch's name and the first characters of the commit's id. Git shows a `create mode` line for each file the commit adds, so a commit with `.pre-commit-config.yaml` in it has a line for that file too, and a higher count of files.
 
-Where a check shows `Failed`, Git makes no commit. Refused Commit Or Failed Run shows how to find the message, and the tables under Troubleshooting list each message with its fix.
+Where a check shows `Failed`, Git stops before the commit. Refused Commit Or Failed Run shows how to find the message, and the tables under Troubleshooting list each message with its fix.
 
 ### Trace Lists
 
-Each check earlier in this section reads one type of file at a time. They accept a name that no other file has, such as a trace comment with a mistyped requirement. To see that your files are tied to each other, build the trace on your computer and read ATC's lists. The first command reads each type of file and writes the trace under the build name `local`.
+Each check before this one in this section reads one type of file at a time. They accept a name that is missing from the other types of file, such as a trace comment with a mistyped requirement. To see that your files are tied to each other, build the trace on your computer and read ATC's lists. The first command reads each type of file and writes the trace under the build name `local`.
 
 PowerShell:
 
@@ -321,7 +321,7 @@ Git Bash:
 atc-lab -c atc_config.yaml -i local --pipeline_id 1 metrics -t trace_metrics
 ```
 
-The command shows a line for each folder and file it reads, and ends with exit code 0. Among its lines are some marked `WARNING` that start `There appear to be no plugins configured for`, each with the name of a type of artifact, and each with the line `No plugin instances are configured.` under it. They are normal. Each one names a type of file that `atc_config.yaml` has no entry for, and ATC goes on past it.
+The command shows a line for each folder and file it reads, and ends with exit code 0. Among its lines are some marked `WARNING` that start `There appear to be no plugins configured for`, each with the name of a type of artifact, and each with the line `No plugin instances are configured.` under it. They are normal. Each one names a type of file that `atc_config.yaml` leaves out, and ATC goes on past it.
 
 Then show the requirements with the code that implements them.
 
@@ -354,9 +354,9 @@ The list has a row for each requirement in the repository, so it has rows for ot
 | Row | Meaning |
 | --- | --- |
 | A high level requirement reads `UNPOPULATED` | It reads this way by design, since trace comments name the low level requirements under it |
-| A row with no identifier reads `UNPOPULATED`, with no function and line 0 | The row is a design element, which has no trace comment of its own. A repository with design elements has such a row, often the last one, and it reports no fault |
-| A row reads `ORPHAN` | A trace comment names an identifier no requirement file has. Where the comment is yours, correct its identifier |
-| Your low level requirement reads `UNPOPULATED` | No trace comment names it. Correct the identifier in your start comment and your end comment |
+| A row with a blank identifier reads `UNPOPULATED`, with a blank function and line 0 | The row is a design element, which is traced through the requirements it names. A repository with design elements has such a row, often the last one, and the row is information alone |
+| A row reads `ORPHAN` | A trace comment names an identifier missing from the requirement files. Where the comment is yours, correct its identifier |
+| Your low level requirement reads `UNPOPULATED` | Each trace comment names another identifier. Correct the identifier in your start comment and your end comment |
 | A `POPULATED` row's function is the name of a call or a constructor inside the block | `function_regex` matched that line. See Function Name on [Trace Comments](../../Reference/Trace-Comments.md). Where the trace is yours, move the call out of the block or close the block above it. Where it is another change's, leave the row and tell the team lead |
 
 Then show the requirements with their tests.
@@ -388,12 +388,12 @@ CR1001-LLR-1   CR1001-TC-1  CR1001-TC-1-SC2 FiltersAtTheBoundary POPULATED
 
 | Row | Meaning |
 | --- | --- |
-| A requirement reads `UNVERIFIED`, with no test case, no sub-case, and no procedure | No test case names that requirement. A high level requirement reads this way where the test cases name the low level requirements under it, as `CR1001-HLR-1` does above. Where the row is your low level requirement, write its test case, or correct the line after `Requirement` in the test case you wrote |
-| A row with no requirement and no test case reads `UNVERIFIED` | The row is a design element that no test case names. A repository with design elements has such a row for each one, and you have no work to do on the row unless your change wrote the design element |
-| The requirement reads `UNVERIFIED`, with no test case, and other rows read `ORPHAN` with your test case | The test case names an identifier no requirement file has. Correct the line after `Requirement` |
-| The requirement has its test case and sub-case, an empty `test_procedure_id`, and reads `UNVERIFIED` | The procedure names another test case or another sub-case. Correct the lines after `@testCaseId` and `@subCase` |
-| A row with no requirement, a procedure's name, and `ORPHAN` | That procedure is tied to no test case |
-| A row with no requirement, no test case, and no procedure reads `ORPHAN` | A results file in the folder `atc_config.yaml` names for test results names a test that no procedure has. Where the test is yours, give its procedure the test method's name. Where the test is another person's, leave the row |
+| A requirement reads `UNVERIFIED`, with its test case, sub-case, and procedure blank | Each test case names another requirement. A high level requirement reads this way where the test cases name the low level requirements under it, as `CR1001-HLR-1` does above. Where the row is your low level requirement, write its test case, or correct the line after `Requirement` in the test case you wrote |
+| A row with its requirement and test case blank reads `UNVERIFIED` | The row is a design element that each test case passes over. A repository with design elements has such a row for each one, and the row is yours to act on only where your change wrote the design element |
+| The requirement reads `UNVERIFIED`, with its test case blank, and other rows read `ORPHAN` with your test case | The test case names an identifier missing from the requirement files. Correct the line after `Requirement` |
+| The requirement has its test case and sub-case, a blank `test_procedure_id`, and reads `UNVERIFIED` | The procedure names another test case or another sub-case. Correct the lines after `@testCaseId` and `@subCase` |
+| A row with its requirement blank, a procedure's name, and `ORPHAN` | That procedure names a test case or a sub-case missing from the test cases |
+| A row with its requirement, test case, and procedure blank reads `ORPHAN` | A results file in the folder `atc_config.yaml` names for test results names a test that each procedure leaves out. Where the test is yours, give its procedure the test method's name. Where the test is another person's, leave the row |
 
 The test procedures check and the commit check stop on a procedure whose identifier differs from its test method. The command that writes this list does not. For a procedure in a `.tpw.json` file, which `atc-lab` leaves to you, the row reads `POPULATED` with the identifier you wrote, and in the build the test's result reaches the procedure only where the results file names the test by that identifier. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Result Tie how you tell.
 
@@ -405,7 +405,7 @@ Before you push, run on your computer the checks the pull request build runs. A 
 
 First read the two lists under Trace Lists, which show whether your files are tied to each other. Then run `pre_build` and `post_build`. Refused Commit Or Failed Run gives the commands under Build Checks, and says when to set `PYTHONPATH` first.
 
-- `pre_build` reads each type of file in the repository in one run and checks it, as each check earlier in this section does for one type.
+- `pre_build` reads each type of file in the repository in one run and checks it, as each check before it in this section does for one type.
 - `post_build` works out the trace measures from those files and checks the quality gates, which are the thresholds in `atc_config.yaml` that fail a build.
 
 ### Push
@@ -414,7 +414,7 @@ Push the branch and open the pull request. See Branch And Pull Request on [Devel
 
 ### Division Of Work
 
-ATC records the ties you write down. It works out none by itself, so code with no trace comment is tied to no requirement.
+ATC records the ties you write down in trace comments, and those comments alone tie code to a requirement.
 
 | Work | Done by |
 | --- | --- |
@@ -433,19 +433,19 @@ A repository keeps design elements where `atc_config.yaml` has an entry named `d
 
 ### Repository Conventions
 
-The examples on this page name a file for the change request and start each identifier with the change request's number. That naming is this page's own suggestion. A repository that has ATC files already has its own naming, and its naming wins. Before you write a file, open a file of the same type in the same folder, and write yours the way that one is written. In a folder that has no ATC files yet, write this page's form, which is a file named for the change request and identifiers that start with its number.
+The examples on this page name a file for the change request and start each identifier with the change request's number. That naming is this page's own suggestion. A repository that has ATC files already has its own naming, and its naming wins. Before you write a file, open a file of the same type in the same folder, and write yours the way that one is written. In a folder that is yet to have ATC files, write this page's form, which is a file named for the change request and identifiers that start with its number.
 
 | On this page | In your repository |
 | --- | --- |
 | A file named for the change request, such as `CR1001.req.md` | ATC reads a file by the end of its name, which is `.req.md`, `.tc.md`, or `.tpw.json`. The start of the name is yours, so name the file the way the folder's other files are named. A repository can name them for the component the file describes |
-| An identifier that starts with the change request's number, such as `CR1001-LLR-1` | ATC accepts an identifier in another form, such as `rf-llr-2`, and asks that no other artifact of the type has the same one. Follow the identifiers the folder's other files have. A test procedure is the exception, since its identifier is its test method's name, as the row for the procedure says. The converted requirement file names the change's requirement by the change request's number alone, such as `CR1001`, so write that after `Trace Parent` as its file spells it, whatever form your own identifiers take |
-| The lines of each example | ATC refuses a file that lacks a line [ATC Artifacts](../../Reference/ATC-Artifacts.md) marks as required. Your repository's files can have more lines, such as `Data Rights` and `Export Control` on a requirement. ATC accepts a requirement with such a line and one without, so write the lines the neighboring files have |
-| No line that `atc_config.yaml` asks for | A field in an `allowed_custom_fields` list of `atc_config.yaml` is required in your repository. ATC refuses an artifact without it, with `ATCVR-CF-0001` and the field's name |
+| An identifier that starts with the change request's number, such as `CR1001-LLR-1` | ATC accepts an identifier in another form, such as `rf-llr-2`, and asks that each artifact of the type has one of its own. Follow the identifiers the folder's other files have. A test procedure is the exception, since its identifier is its test method's name, as the row for the procedure says. The converted requirement file names the change's requirement by the change request's number alone, such as `CR1001`, so write that after `Trace Parent` as its file spells it, whatever form your own identifiers take |
+| The lines of each example | ATC refuses a file that lacks a line [ATC Artifacts](../../Reference/ATC-Artifacts.md) marks as required. Your repository's files can have more lines, such as `Data Rights` and `Export Control` on a requirement. ATC accepts a requirement with such a line or with the line left out, so write the lines the neighboring files have |
+| The lines `atc_config.yaml` asks for | A field in an `allowed_custom_fields` list of `atc_config.yaml` is required in your repository. ATC refuses an artifact that lacks it, with `ATCVR-CF-0001` and the field's name |
 | Trace comments inside the function, under its first line | ATC also reads the comments round the whole function, with the start comment above the function's first line and the end comment under its last. Both places record the function's name. Put yours where the file's other trace comments are. [Trace Comments](../../Reference/Trace-Comments.md) shows both |
-| `Testing Method` with the words `Requirements based unit test` | ATC asks for the line and accepts any text after it. Use the words the other test cases use. A short word there, such as `SDIT`, is your repository's own. ATC has no list of methods and gives no meaning for one, so ask your team lead what the word stands for |
+| `Testing Method` with the words `Requirements based unit test` | ATC asks for the line and accepts any text after it. Use the words the other test cases use. A short word there, such as `SDIT`, is your repository's own. ATC accepts any word there and reads it as text, so ask your team lead what the word stands for |
 | A test procedure named for its test method, such as `FiltersAtTheBoundary` | ATC ties the test's result to the procedure by the method's name, and `atc-lab` stops the commit check and the build on a procedure named otherwise. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Result Tie which procedures it passes over |
 | Sub-cases as rows of a table | ATC also reads a sub-case written under a heading of its own, such as `### Sub-Case (CR1001-TC-1-SC1)`. [ATC Artifacts](../../Reference/ATC-Artifacts.md) shows that form. Use the form the other test cases use |
-| No tags | Tag Lists below says how to tell whether your repository asks for tags |
+| Tags | Tag Lists below says how to tell whether your repository asks for tags |
 
 ### Tag Lists
 
@@ -453,11 +453,11 @@ A tag is a label on a test case, a trace comment, or a test procedure. A reposit
 
 | List under | What ATC then asks for |
 | --- | --- |
-| `test_cases` | A `Tags` line with a tag from the list, in the summary of each test case. ATC refuses a test case that has no `Tags` line, so write the line before the first check |
-| `source_code` | A trace comment with no tag passes. ATC refuses a tag that is outside the list. Where the other trace comments have a `@Tag` line, write the same line. See [Trace Comments](../../Reference/Trace-Comments.md). |
-| `test_procedures` | A test procedure with no tag passes. ATC refuses a tag that is outside the list. Where the other procedures have a tag, write the same one |
+| `test_cases` | A `Tags` line with a tag from the list, in the summary of each test case. ATC refuses a test case that lacks the `Tags` line, so write the line before the first check |
+| `source_code` | A trace comment passes with its tag left out. ATC refuses a tag that is outside the list. Where the other trace comments have a `@Tag` line, write the same line. See [Trace Comments](../../Reference/Trace-Comments.md). |
+| `test_procedures` | A test procedure passes with its tag left out. ATC refuses a tag that is outside the list. Where the other procedures have a tag, write the same one |
 
-Where a type has no list, ATC accepts any tag on it and asks for none.
+ATC accepts any tag on a type the tag lists leave out, and a tag is optional there.
 
 ### Requirement File On Another Branch
 
@@ -466,11 +466,11 @@ The requirements developer writes the requirement file on a branch of their own,
 | Route | When | What you do |
 | --- | --- | --- |
 | Wait for their pull request | Your work can wait for the approval | After it completes, merge the integration branch into yours. See Integration Branch Changes under Developer Work on [Development](Development.md). The file is then in your branch |
-| Merge their branch | Your work cannot wait, or an earlier pull request keeps theirs open | Merge the requirements developer's branch into yours. Their commits are then in your pull request too, so say in its description which commits are theirs, and ask the team lead to complete their pull request before yours. Your last merge of the integration branch then brings in their squash, and your pull request's Files page shows your change alone |
+| Merge their branch | Your work cannot wait, or a pull request ahead of theirs keeps it open | Merge the requirements developer's branch into yours. Their commits are then in your pull request too, so say in its description which commits are theirs, and ask the team lead to complete their pull request before yours. Your last merge of the integration branch then brings in their squash, and your pull request's Files page shows your change alone |
 
 ## Refused Commit Or Failed Run
 
-Find what ATC objected to, correct it, and commit again. A developer does this when Git refuses a commit because a check failed, or when the pull request build stops at an ATC step. The page lists each message with its cause and its fix. It shows how to run the checks without a commit, how to run the build's checks on your computer before a push, and how to commit without the checks. ATC Files For A Change shows the files as they should be, and [ATC Artifacts](../../Reference/ATC-Artifacts.md) has the rules for each.
+Find what ATC objected to, correct it, and commit again. A developer does this when Git refuses a commit because a check failed, or when the pull request build stops at an ATC step. The page lists each message with its cause and its fix. It shows how to run the checks on their own, before a commit, how to run the build's checks on your computer before a push, and how to commit past the checks. ATC Files For A Change shows the files as they should be, and [ATC Artifacts](../../Reference/ATC-Artifacts.md) has the rules for each.
 
 This section needs the following.
 
@@ -502,9 +502,9 @@ validate source code traces..............................................Passed
 [INFO] Restored changes from .cache/pre-commit/patch1791884751-26755.
 ```
 
-The lines that start with `[WARNING]` and `[INFO]` are from `pre-commit`, and they show only where your folder has changes you did not stage. `pre-commit` sets those changes aside in the file it names while the checks run, and puts them back after. They report no fault. The file is in the folder `.cache/pre-commit` in your home folder, and `pre-commit` shows its whole path.
+The lines that start with `[WARNING]` and `[INFO]` are from `pre-commit`, and they show only where your folder has changes you left unstaged. `pre-commit` sets those changes aside in the file it names while the checks run, and puts them back after. They are information alone. The file is in the folder `.cache/pre-commit` in your home folder, and `pre-commit` shows its whole path.
 
-ATC shows the date and the time before each of its lines, and the whole path of a file. The example leaves both out. The lines marked `DEBUG` report no fault, and neither do the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
+ATC shows the date and the time before each of its lines, and the whole path of a file. The example leaves both out. The lines marked `DEBUG` are information alone, and so are the many lines marked `INFO`, which the example leaves out. Read the lines marked `ERROR`. The first one tells you where the file is named.
 
 ATC's lines use the word plugin. A plugin is the part of ATC that reads one format of file, such as the requirement files, and `atc_config.yaml` lists the plugins your repository uses. The `CRITICAL` line of the example says that one of them found a fault in a file.
 
@@ -514,18 +514,18 @@ ATC's lines use the word plugin. A plugin is the part of ATC that reads one form
 | `Validation Error(s) in Test Case File at`, then a path | In that line | One line for each fault, with the test case, the rule's number, and the fault |
 | `Validation Error(s) in Test Procedure File at`, then a path | In that line | One line for each fault, with the procedure, the rule's number, and the fault |
 | `Validation Error(s) in Source code traces at`, then a path | In that line | One line for each fault, with the trace, the rule's number, and the fault. ATC writes the trace as its file, its function, and its lines |
-| `Validation failed due to plugin-specific or format-specific errors:` | In the line under it for a requirement or a test procedure file. For a trace comment with no partner, no line names the file | The fault in words, with no rule number. For a trace comment it reads `Requirement CR1001-LLR-1 from line 7 not closed.`, which gives the requirement and the line of the start comment |
+| `Validation failed due to plugin-specific or format-specific errors:` | In the line under it for a requirement or a test procedure file. For a trace comment that lacks its partner, the message names the requirement and its line alone | The fault in words, with the rule number left out. For a trace comment it reads `Requirement CR1001-LLR-1 from line 7 not closed.`, which gives the requirement and the line of the start comment |
 
 The line after `exit code` tells you what stopped the check.
 
 | Exit code | Meaning |
 | --- | --- |
 | 1 | ATC read the files and found a fault in one. The `ERROR` lines name it |
-| 2 | `atc-lab` stopped before ATC started, or the command itself is mistyped. The check's output is one or a few plain lines with no `ERROR` mark |
+| 2 | `atc-lab` stopped before ATC started, or the command itself is mistyped. The check's output is one or a few plain lines from `atc-lab` itself, before ATC writes its marked lines |
 
 ### Correction
 
-Find the message in the tables under Troubleshooting, and correct the file it names. Where the message names a requirement and a line and no file, search the repository for the trace comment. Type the identifier from your message in place of `CR1001-LLR-1`.
+Find the message in the tables under Troubleshooting, and correct the file it names. Where the message names a requirement and a line alone, search the repository for the trace comment. Type the identifier from your message in place of `CR1001-LLR-1`.
 
 PowerShell:
 
@@ -543,7 +543,7 @@ Git shows the file, the line's number, and the line, as in `source_code/RouteFil
 
 ### Checks Again
 
-Run the checks without a commit.
+Run the checks on their own, before a commit.
 
 PowerShell:
 
@@ -579,7 +579,7 @@ It shows the line of that check alone, with its output where it fails.
 
 ### Second Commit
 
-Stage the corrected file and commit again. Your earlier changes are still staged from the refused commit. This example stages the folder of low level requirements.
+Stage the corrected file and commit again. The changes you staged for the refused commit are still staged. This example stages the folder of low level requirements.
 
 PowerShell:
 
@@ -597,21 +597,21 @@ git commit -m "CR1001: drop a route above the selected threat level"
 
 Each check shows `Passed`, and Git records the commit.
 
-Where your correction returns the file to what the last commit has, Git has no change left to record. The checks show `Passed`, then Git shows `nothing to commit, working tree clean` and exits 1. Your branch is as it was before the refused commit, and the task is done.
+Your correction can return the file to what the last commit has, and Git then has the file as it was. The checks show `Passed`, then Git shows `nothing to commit, working tree clean` and exits 1. Your branch is as it was before the refused commit, and the task is done.
 
 ### Build Checks
 
-The pull request build runs the ATC commands of this table over the whole repository, and you can run the same commands on your computer. Run them before you push, so that a fault shows on your computer and not in a build. Run them again when a build stopped at an ATC step, to see the fault without waiting for the next build.
+The pull request build runs the ATC commands of this table over the whole repository, and you can run the same commands on your computer. Run them before you push, so that a fault shows on your computer before a build. Run them again when a build stopped at an ATC step, to see the fault before the next build.
 
 | Command | Work |
 | --- | --- |
-| `validate` | Checks `atc_config.yaml`, and reads no other file |
+| `validate` | Checks `atc_config.yaml` alone |
 | `pre_build` | Reads the files that are there before the code is built, such as the requirements and the trace comments. It checks each file against the rules of its type. It is the commit check for each type of file, in one run |
 | `post_build` | Reads the test results where the repository has them, works out the trace measures, writes the reports, and checks the quality gates |
 
 Run them in that order, from the top of the clone. `<branch>` is the branch you are on, and the name after `-i` is one you give the run. Your change needs `validate` only where it altered `atc_config.yaml`.
 
-Where `atc_config.yaml` names a plugin of the repository's own, whose `plugin_id` starts with `plugins.`, set `PYTHONPATH` to the top of the clone in the terminal first. The pipeline sets it the same way. Without it, `validate` refuses the plugin's id and `post_build` ends with `No module named 'plugins'`.
+Where `atc_config.yaml` names a plugin of the repository's own, whose `plugin_id` starts with `plugins.`, set `PYTHONPATH` to the top of the clone in the terminal first. The pipeline sets it the same way. With it unset, `validate` refuses the plugin's id and `post_build` ends with `No module named 'plugins'`.
 
 PowerShell:
 
@@ -625,9 +625,9 @@ Git Bash:
 export PYTHONPATH=$PWD
 ```
 
-The command shows no line, and the setting lasts as long as the terminal window.
+The command ends at the next prompt, and the setting lasts as long as the terminal window.
 
-The build runs `validate` in the step named `Validate the configuration`. A good log of that step ends with `Issues to address: 0`. In PowerShell, set `PYTHONUTF8` first. ATC shows a check mark in its summary, and without the variable Windows PowerShell cannot write the mark to a pipe or a file. The table under Stops Before ATC Starts has the message.
+The build runs `validate` in the step named `Validate the configuration`. A good log of that step ends with `Issues to address: 0`. In PowerShell, set `PYTHONUTF8` first. ATC shows a check mark in its summary, and with the variable unset Windows PowerShell cannot write the mark to a pipe or a file. The table under Stops Before ATC Starts has the message.
 
 PowerShell:
 
@@ -673,7 +673,7 @@ atc-lab -c atc_config.yaml -b <branch> -i local -p 1 pre_build
 
 It exits 1 while the fault is there, and 0 once the files are right. Correct the file, commit, and push. The push starts the build again.
 
-Near the top of its output, ATC shows a line with `Branch:` and a name. ATC does not read that name from Git. It shows the name after `-b`. Without `-b` it shows the `branch` line under `command_data` in `atc_config.yaml`, and where the file has no such line it shows `main`. So a command without `-b` can show `Branch: main` while you are on another branch. ATC writes the name into the files of the run, and the checks read the files in your folder whichever name it shows.
+Near the top of its output, ATC shows a line with `Branch:` and a name. ATC takes that name from the command, in place of Git. It shows the name after `-b`. With `-b` left out it shows the `branch` line under `command_data` in `atc_config.yaml`, or `main` where the file leaves that line out. So a command that leaves out `-b` can show `Branch: main` while you are on another branch. ATC writes the name into the files of the run, and the checks read the files in your folder whichever name it shows.
 
 A build can also stop after the tests, at a quality gate. A quality gate is a threshold ATC checks the build's trace measures against, and the gates are in `atc_config.yaml` under `quality_gates`. [ATC Configuration](../../Reference/ATC-Configuration.md) lists them. The step's log ends with lines like these, which name the gate's measure and each item that failed it.
 
@@ -700,9 +700,9 @@ Git Bash:
 atc-lab -c atc_config.yaml -b <branch> -i local -p 1 post_build --skip_publish
 ```
 
-It shows a line such as `The orphan count quality gate passed!` for each gate that passes, and exits 0 when each one does. It exits 1 when a gate fails. Where `atc_config.yaml` has the line `quality_gates: []`, your repository checks no gate. ATC then shows `There are no quality gates defined, so this check passes by default.` and exits 0, which is normal for such a repository.
+It shows a line such as `The orphan count quality gate passed!` for each gate that passes, and exits 0 when each one does. It exits 1 when a gate fails. Where `atc_config.yaml` has the line `quality_gates: []`, your repository leaves the gates out. ATC then shows `There are no quality gates defined, so this check passes by default.` and exits 0, which is normal for such a repository.
 
-`pre_build` and `post_build` both show lines marked `WARNING` that start `There appear to be no plugins configured for`. They are normal, and a good run has them too. Each one names a type of artifact or a report that `atc_config.yaml` leaves out, and ATC goes on past it. A warning about a type of artifact ends with the word `artifacts` and has the line `No plugin instances are configured.` under it. A warning about a report ends with the word `reports` and has no such line under it. `post_build` shows the warnings about reports.
+`pre_build` and `post_build` both show lines marked `WARNING` that start `There appear to be no plugins configured for`. They are normal, and a good run has them too. Each one names a type of artifact or a report that `atc_config.yaml` leaves out, and ATC goes on past it. A warning about a type of artifact ends with the word `artifacts` and has the line `No plugin instances are configured.` under it. A warning about a report ends with the word `reports` and stands alone. `post_build` shows the warnings about reports.
 
 ```text
 WARNING: There appear to be no plugins configured for MANUAL_VERIFICATIONS artifacts
@@ -710,14 +710,14 @@ WARNING: No plugin instances are configured.
 WARNING: There appear to be no plugins configured for TRACEABILITY_REPORT reports.
 ```
 
-A `post_build` without `--skip_publish` also shows lines marked `ERROR` that name Loki, a server that collects logs. They ask for no action. `atc_config.yaml` names no Loki server, so ATC keeps the run's records in the clone and goes on. The command still exits 0.
+A `post_build` with `--skip_publish` left out also shows lines marked `ERROR` that name Loki, a server that collects logs. Leave them. `atc_config.yaml` leaves the Loki server out, so ATC keeps the run's records in the clone and goes on. The command still exits 0.
 
 ```text
 ERROR: The Grafana Loki endpoint was not configured in the configuration file. Export data will not be uploaded.
 ERROR: An error occurred when sending content to Grafana Loki.
 ```
 
-A run that exits 0 ends with a line from `atc-lab`, such as `Added the commit to 0 CSV reports.` It is normal. `atc-lab` writes the commit's id into each report the run wrote in the CSV format, and the line gives the count of those reports. The count is 0 where `atc_config.yaml` asks for no report with `output_format: CSV`.
+A run that exits 0 ends with a line from `atc-lab`, such as `Added the commit to 0 CSV reports.` It is normal. `atc-lab` writes the commit's id into each report the run wrote in the CSV format, and the line gives the count of those reports. The count is 0 where each report `atc_config.yaml` asks for has another `output_format` than `CSV`.
 
 `post_build` writes the reports as files in the `atc_output` folder of the clone. Each report has a folder of its own under `atc_output\<atc-project>\local\reports`, where `<atc-project>` is the `project` line of `atc_config.yaml` and `local` is the name you gave after `-i`. List them with these commands.
 
@@ -737,16 +737,16 @@ Each line is one report, such as `atc_output\<atc-project>\local\reports\IMPLEME
 
 To tell whether the build takes test results, look in `atc_config.yaml` under `adaption` for an entry named `test_results`. Its `directory_paths` line names the folder the build's test step writes the results to. A run on your computer has results only where you run the tests into that folder, so a gate on test results reads differently here than in the build.
 
-Where the file has no `test_results` entry, the build takes no test results. `post_build` then shows `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings. You then have no tests to run for ATC on your computer. The kit's test trace then shows each test of your requirement with no result, which reads `UNSPECIFIED` or blank. See Run Result under ATC Runs on [Change Control](Change-Control.md). The pipeline engineer adds a test step to the build. See ATC Pipeline on [ATC](../../Configuration/ATC.md).
+Where the file leaves out the `test_results` entry, the build passes over the test results. `post_build` then shows `There appear to be no plugins configured for TEST_RESULTS artifacts` among its warnings, and the ATC checks on your computer read the requirements, the code, and the procedures alone. The kit's test trace then shows each test of your requirement as `UNSPECIFIED` or blank. See Run Result under ATC Runs on [Change Control](Change-Control.md). The pipeline engineer adds a test step to the build. See ATC Pipeline on [ATC](../../Configuration/ATC.md).
 
 | Line in the log | Cause | Fix |
 | --- | --- | --- |
-| `Source Trace`, a function, an arrow, and an identifier | A trace comment in that function names a requirement no file has | Correct the identifier in the start comment and the end comment |
-| `Verification`, then a procedure's name | The procedure names a test case or a sub-case no file has | Correct the lines after `@testCaseId` and `@subCase` |
+| `Source Trace`, a function, an arrow, and an identifier | A trace comment in that function names a requirement missing from the requirement files | Correct the identifier in the start comment and the end comment |
+| `Verification`, then a procedure's name | The procedure names a test case or a sub-case missing from the test cases | Correct the lines after `@testCaseId` and `@subCase` |
 
 ### Commit Without The Check
 
-To record one commit without the checks, add `--no-verify`.
+To record one commit past the checks, add `--no-verify`.
 
 PowerShell:
 
@@ -760,9 +760,9 @@ Git Bash:
 git commit --no-verify -m "Work in progress on CR1001"
 ```
 
-Git records the commit and shows no check lines. The pull request build still reads each file. A fault you committed this way stops the build at `pre_build`, and the build fails until a later commit corrects it. See [Build Checks](#build-checks). You learn of it after a push and a build, not at the commit.
+Git records the commit and skips the check lines. The pull request build still reads each file. A fault you committed this way stops the build at `pre_build`, and the build fails until a commit corrects it. See [Build Checks](#build-checks). You learn of it after a push and a build, in place of at the commit.
 
-To take the check out of a clone, uninstall it. Your commits then run with no check until you install it again.
+To take the check out of a clone, uninstall it. Your commits then go straight in until you install it again.
 
 PowerShell:
 
@@ -796,7 +796,7 @@ On the development computer, a change was written in the repository `Proto` by t
 | `test_procedures/range-ring-view-ring-count.tpw.json` | The procedure `RingCountStopsAtTen`, named for its test method |
 | `test_procedures/RangeRingViewRingCount.cs` | The test, as a program of its own |
 
-Each check passed, and the commit check ran at the commit. The commit ran in Bash. The check of the procedures ran again later in PowerShell, in the clone `C:\cm\projects\Proto` with ATC's commands on the path.
+Each check passed, and the commit check ran at the commit. The commit ran in Bash. The check of the procedures ran again in PowerShell, in the clone `C:\cm\projects\Proto` with ATC's commands on the path.
 
 ```text
 PS C:\cm\projects\Proto> atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
@@ -822,7 +822,7 @@ INFO: There are no quality gates defined, so this check passes by default.
 Added the commit to 0 CSV reports.
 ```
 
-The pull request was completed, and the lead tagged the merge `Release-8.1.0-ER-B14`. The pipeline file then named another evidence store, so build 2018 of `DevMaster` stored its run there, and the lead's workspace read no build of B14. After the file named the system's store, builds 2106 to 2108 of `DevMaster` stored their runs in it, and the lead tagged that commit `Release-8.1.0-ER-B15`. After the tag load and the collect, the test trace showed the requirement with the test's result.
+The pull request was completed, and the lead tagged the merge `Release-8.1.0-ER-B14`. The pipeline file then named another evidence store, so build 2018 of `DevMaster` stored its run there, and the lead's workspace was missing a build of B14. After the file named the system's store, builds 2106 to 2108 of `DevMaster` stored their runs in it, and the lead tagged that commit `Release-8.1.0-ER-B15`. After the tag load and the collect, the test trace showed the requirement with the test's result.
 
 ```text
 PS C:\cm\projects\proto-workspace> cm status test-trace Release-8.1.0-ER-B15
@@ -842,107 +842,107 @@ The command exited 1, since six requirements read `unverified`.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| A file and a line number, then `the annotation testStep has no value`, then `1 annotations have no value. Fix them in the test procedure files and run again.` | A test procedure comment has a name and no text after it, such as `/// @testStep` alone on its line. The name in the message is the one in your comment | Write the text after the name, or delete the line |
+| A file and a line number, then `the annotation testStep has no value`, then `1 annotations have no value. Fix them in the test procedure files and run again.` | A test procedure comment has a name with its text left out, such as `/// @testStep` alone on its line. The name in the message is the one in your comment | Write the text after the name, or delete the line |
 | `The pipeline ID 'abc' is not a whole number` | The value after `-p` or `--pipeline_id` is not a number | Type `-p 1` for a run by hand |
-| `No pipeline ID was given` | The value after `-p` is empty | Type `-p 1` |
-| `git is not installed or not on the path` | `atc-lab` found no Git | Open a terminal that has Git |
+| `No pipeline ID was given` | The value after `-p` is missing | Type `-p 1` |
+| `git is not installed or not on the path` | Git is missing from the path in this terminal | Open a terminal that has Git |
 | `The installed ATC is`, then a version, then `and lab/ATC_VERSION names`, then another | The installed ATC is another release than the one your additions were made for | Install again. See Developer Computers on [ATC](../../Configuration/ATC.md). |
-| A file and a line number, then `the procedure CR1001-TP-1 annotates the test method FiltersAtTheBoundary; name the procedure FiltersAtTheBoundary`, then `1 procedures differ from their test methods. Name each procedure for its test method, renaming the two together, and run again.` | A procedure's `@procedureId` differs from the name of the test method under it, most often after a test was renamed. ATC would tie no result to it and pass the build | Give the procedure the method's name, and rename the two together |
+| A file and a line number, then `the procedure CR1001-TP-1 annotates the test method FiltersAtTheBoundary; name the procedure FiltersAtTheBoundary`, then `1 procedures differ from their test methods. Name each procedure for its test method, renaming the two together, and run again.` | A procedure's `@procedureId` differs from the name of the test method under it, most often after a test was renamed. ATC would pass the build with the procedure's result blank | Give the procedure the method's name, and rename the two together |
 | A file and a line number, then `the procedure EachLevel annotates a parameterized test; ATC's JUnit plugin names each case's result apart, such as EachLevel/0, so the procedure links no result`, then `1 procedures annotate parameterized tests, which ATC links no result to. Annotate a test that is not parameterized, or mark the procedure @automated false, and run again.` | The procedure is above a Google Test `TEST_P` or a pytest test under `parametrize`, whose cases each have a result of their own name | Annotate a test that is not parameterized, or mark the procedure `@automated false` |
 | `Error: Invalid value for '--artifact_type' / '-t'` | The type's name after `-t` is mistyped | Use a name from the list in the message |
 | ``Executable `atc-lab` not found`` | The path of the terminal or of Visual Studio lacks the environment's folder | Set the path. See After A Restart on [ATC](../../Configuration/ATC.md). |
 | `Failed to read configuration file`, then a path, then `does not exist` | The terminal is not at the top of the clone. This one exits 1 | Go to the folder with `atc_config.yaml` |
 | `unrecognized plugin_id`, then an id that starts with `plugins.`, from `validate`, which ends with `Issues to address:` and a count. This one exits 1 | `atc_config.yaml` names a plugin of the repository's own, and `PYTHONPATH` is not the top of the clone | Set `PYTHONPATH`, and run the command again. See Build Checks. |
 | `Couldn't create a class object from plugins.`, then the plugin's name, then `No module named 'plugins'`, from `post_build`. This one exits 1 | `atc_config.yaml` names a plugin of the repository's own, and `PYTHONPATH` is not the top of the clone | Set `PYTHONPATH`, and run the command again. See Build Checks. |
-| `UnicodeEncodeError`, then `charmap`, then a line with `\u2705`, from `validate` in Windows PowerShell | The output of `validate` goes through a pipe or into a file, and Windows PowerShell cannot write the check mark of ATC's summary there. In a window with no pipe the command passes. This one exits 1 | Run `$env:PYTHONUTF8 = "1"` in the window, then the command again |
+| `UnicodeEncodeError`, then `charmap`, then a line with `\u2705`, from `validate` in Windows PowerShell | The output of `validate` goes through a pipe or into a file, and Windows PowerShell cannot write the check mark of ATC's summary there. In a window that shows the output itself, the command passes. This one exits 1 | Run `$env:PYTHONUTF8 = "1"` in the window, then the command again |
 
 ### Requirements
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `ATCVR-REQ-0009: Missing Name` | The requirement has no `Name` line, or the field's name has no backticks round it | Add the line, with the name in backticks |
-| `ATCVR-REQ-0010: Missing Body` | No `Body` line | Add the text of the requirement after `Body` |
-| `ATCVR-REQ-0006: Missing or Invalid Safety Relevant Value` | No `Safety Relevant` line, or a value other than `Yes` or `No` | Add or correct the line |
-| `ATCVR-REQ-0007: Missing or Invalid Security Relevant Value` | No `Security Relevant` line, or a value other than `Yes` or `No` | Add or correct the line |
-| `ATCVR-REQ-0011: Missing or Invalid Verification Method` | No `Verification Method` line, or a value other than `Test`, `Demonstration`, `Inspection`, or `Analysis` | Add or correct the line |
-| `ATCVR-REQ-0012: Missing Verification Method Rationale` | The method is missing, or is other than `Test` and has no rationale | Correct the method, or add a `Verification Method Rationale` line |
-| `ATCVR-REQ-0016: Missing or Invalid Software Level and/or Level of Rigor` | No `Software Level` line | Add the line |
-| `ATCVR-REQ-0015: Missing or Invalid Development Assurance Level and/or Level of Rigor` | A system requirement with no `Development Assurance Level` line | Add the line. See Requirements on [ATC Artifacts](../../Reference/ATC-Artifacts.md). |
+| `ATCVR-REQ-0009: Missing Name` | The requirement lacks the `Name` line, or the field's name is missing its backticks | Add the line, with the name in backticks |
+| `ATCVR-REQ-0010: Missing Body` | The `Body` line is missing | Add the text of the requirement after `Body` |
+| `ATCVR-REQ-0006: Missing or Invalid Safety Relevant Value` | The `Safety Relevant` line is missing, or has a value other than `Yes` or `No` | Add or correct the line |
+| `ATCVR-REQ-0007: Missing or Invalid Security Relevant Value` | The `Security Relevant` line is missing, or has a value other than `Yes` or `No` | Add or correct the line |
+| `ATCVR-REQ-0011: Missing or Invalid Verification Method` | The `Verification Method` line is missing, or has a value other than `Test`, `Demonstration`, `Inspection`, or `Analysis` | Add or correct the line |
+| `ATCVR-REQ-0012: Missing Verification Method Rationale` | The method is missing, or is other than `Test` and lacks a rationale | Correct the method, or add a `Verification Method Rationale` line |
+| `ATCVR-REQ-0016: Missing or Invalid Software Level and/or Level of Rigor` | The `Software Level` line is missing | Add the line |
+| `ATCVR-REQ-0015: Missing or Invalid Development Assurance Level and/or Level of Rigor` | A system requirement that lacks the `Development Assurance Level` line | Add the line. See Requirements on [ATC Artifacts](../../Reference/ATC-Artifacts.md). |
 | `ATCVR-REQ-0045: Lower Software Level than Parent(s)` | The level is lower than the level of the requirement above, or is missing | Give the parent's letter, or a letter nearer A |
-| `ATCVR-REQ-0042: Missing Trace Parent, Derived Rationale, or specified as Trace Child` | The requirement names no requirement above it | Add the `Relations` and `Trace Parent` lines |
-| `ATCVR-REQ-0023: Non Existent Trace Parents`, then an identifier | No requirement file has that identifier. Where the parent is written as a link, the identifier is the text ATC read after the `#` in the link's target, and it is empty where the target has no `#` | Correct the identifier. For a link, [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Parent Links what ATC reads. Where the parent's file is on the requirements developer's branch, get the file. See Requirement File On Another Branch. |
-| `ATCVR-REQ-0043: Missing Derived Rationale` | A derived requirement has no `Derived Rationale` line | Add the line |
-| `ATCVR-REQ-0040: Missing Safety Relevant Rationale` | `Safety Relevant` is `Yes` and the requirement gives no reason | Add a `Safety Relevant Rationale` line |
+| `ATCVR-REQ-0042: Missing Trace Parent, Derived Rationale, or specified as Trace Child` | The requirement's `Relations` lines are missing | Add the `Relations` and `Trace Parent` lines |
+| `ATCVR-REQ-0023: Non Existent Trace Parents`, then an identifier | The identifier is missing from the requirement files. Where the parent is written as a link, the identifier is the text ATC read after the `#` in the link's target, and it is blank where the target lacks a `#` | Correct the identifier. For a link, [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Parent Links what ATC reads. Where the parent's file is on the requirements developer's branch, get the file. See Requirement File On Another Branch. |
+| `ATCVR-REQ-0043: Missing Derived Rationale` | A derived requirement lacks the `Derived Rationale` line | Add the line |
+| `ATCVR-REQ-0040: Missing Safety Relevant Rationale` | `Safety Relevant` is `Yes` and the requirement's reason is missing | Add a `Safety Relevant Rationale` line |
 | `ATCVR-REQ-0032: Lack of Safety Relevant Parent` | `Safety Relevant` is `Yes` and the requirement above reads `No` | Correct the value. A safety relevant requirement has a parent that reads `Yes` too |
 | `ATCVR-REQ-0003: Duplicate ID`, then an identifier | Another requirement has the same identifier. ATC names both files | Give yours an identifier of its own |
 | A requirement and its file, then `has a duplicate 'Verification Method' field. Check that there are no missing Markdown headers.` | The requirement has the same field on a second line. The field in the message is the one in your file | Delete the second line. The message also tells you to look for a heading that is missing above a later requirement |
-| `ATCVR-CF-0001 - A custom field`, then a name in parentheses, then `specified in the configuration does not exist` | `atc_config.yaml` lists that field under `allowed_custom_fields`, and the requirement has no line for it. ATC shows the same message for another type of artifact that lacks a field its list names | Add the line, written the way the neighboring files write it |
+| `ATCVR-CF-0001 - A custom field`, then a name in parentheses, then `specified in the configuration does not exist` | `atc_config.yaml` lists that field under `allowed_custom_fields`, and the requirement lacks a line for it. ATC shows the same message for another type of artifact that lacks a field its list names | Add the line, written the way the neighboring files write it |
 
 ### Test Cases
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `ATCVR-TC-0004: Missing Name` | No `Name` line in the summary | Add the line |
-| `ATCVR-TC-0005: Missing Purpose` | No `Purpose` line | Add the line |
-| `ATCVR-TC-0008: Missing Testing Method` | No `Testing Method` line | Add the line |
-| `ATCVR-TC-0009: No requirement or design element relations` | No `Relations` lines | Add `Relations` with a `Requirement` line under it |
+| `ATCVR-TC-0004: Missing Name` | The `Name` line is missing from the summary | Add the line |
+| `ATCVR-TC-0005: Missing Purpose` | The `Purpose` line is missing | Add the line |
+| `ATCVR-TC-0008: Missing Testing Method` | The `Testing Method` line is missing | Add the line |
+| `ATCVR-TC-0009: No requirement or design element relations` | The `Relations` lines are missing | Add `Relations` with a `Requirement` line under it |
 | `ATCVR-TC-0003: ID is used more than once` | Another test case has the same identifier | Give yours an identifier of its own |
 | `ATCVR-TC-SC-0002: Duplicate Sub-Case ID`, then an identifier | Another sub-case has the same identifier | Give each sub-case its own |
 | `KeyError`, then `SubCaseLabel.` and a label, at the end of `post_build`, and a line for each sub-case that `has the label` and `which this ATC accepts and cannot count` | ATC's release 6.13.0 is installed, and a sub-case has one of the four labels its summary does not count. The line names the sub-case and its file | Ask the pipeline engineer for your build `6.14.0+local.1`, or ATC 6.14.0, which counts them. See ATC on [Upgrades](../../Maintenance/Upgrades.md). On the release, use another label. See Sub-Case Labels on [ATC Artifacts](../../Reference/ATC-Artifacts.md). |
 | `ATCVR-TC-SC-0004`, then a sub-case, then `Invalid Sub-Case types` | A label under `Sub Case Labels` is not on ATC's list. `NORMAL_RANGE_VALUES` is a common one | Use a label on the list, such as `NORMAL_RANGE_BOUNDARY_VALUES` or `NORMAL_RANGE_OTHER` |
-| `ATCVR-TC-SCP-0003`, then `INPUT parameter` or `EXPECTED_OUTPUT parameter`, a name, and `with no truth value` | A value in a sub-case has no truth marker after it. The name is the input or the expected output the value belongs to. A number in an expected output column needs the marker as an input does | Write the value as `3 (T)`. A value that is itself `T` or `F` needs none. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says what the markers are, under Truth Markers |
+| `ATCVR-TC-SCP-0003`, then `INPUT parameter` or `EXPECTED_OUTPUT parameter`, a name, and `with no truth value` | A value in a sub-case lacks its truth marker after it. The name is the input or the expected output the value belongs to. A number in an expected output column needs the marker as an input does | Write the value as `3 (T)`. A value that is itself `T` or `F` stands as its own marker. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says what the markers are, under Truth Markers |
 | `ATCVR-TC-SCP-0005`, then `INPUT parameter value` or `EXPECTED_OUTPUT parameter value`, a name and a value, and `that isn't in the equivalence class` | A sub-case uses a value the inputs table or the expected outputs table lacks. ATC compares the text as written, so `true` does not match `T` | Add the value to the table, or write it in the sub-case as the table has it |
-| `ATCVR-TC-SCW-0003: No Sub-Case condition found` | The sub-cases have no `Condition` line | Add the line above the rows of the table, or in the sub-case under its heading, with the rule the sub-cases test |
-| `ATCVR-TC-SCW-0002: No Sub-Case preconditions found` | A sub-case written under a heading of its own has no `Preconditions` line | Add the line |
-| `ATCVR-TAG-VAL: Has invalid tags`, then `Valid tags are` and a list | The repository lists the tags a test case can have, and this one has another tag or no `Tags` line. With no `Tags` line the message has no tag before `Valid tags are` | Add a `Tags` line with a tag from the list |
+| `ATCVR-TC-SCW-0003: No Sub-Case condition found` | The sub-cases lack the `Condition` line | Add the line above the rows of the table, or in the sub-case under its heading, with the rule the sub-cases test |
+| `ATCVR-TC-SCW-0002: No Sub-Case preconditions found` | A sub-case written under a heading of its own lacks the `Preconditions` line | Add the line |
+| `ATCVR-TAG-VAL: Has invalid tags`, then `Valid tags are` and a list | The repository lists the tags a test case can have, and this one has another tag, or lacks the `Tags` line. For a test case that lacks the line, the message goes straight to `Valid tags are` | Add a `Tags` line with a tag from the list |
 
 ### Test Procedures
 
-The rows name the lines of a test source file. A test procedure file has the same lines without the `@`, and ATC shows the same messages for it. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Test Procedure Files what each line is.
+The rows name the lines of a test source file. A test procedure file has the same lines with the `@` left out, and ATC shows the same messages for it. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Test Procedure Files what each line is.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `ATCVR-TP-0004: Missing or Invalid Test Type` | No `@globalTestType` line at the top of the file, or a value ATC does not know | Add the line, with `RBUT` or `DBUT` |
-| `ATCVR-TP-0005: Missing Formal Test Environment Rationale` | No `@globalFormalTestEnvRationale` line | Add the line |
-| `ATCVR-TP-0006: Missing Formal Test Environments` | No `@globalFormalTestEnvs` line | Add the line |
-| `ATCVR-TP-0007: Missing Supported Test Environments` | No `@globalSupportedTestEnvs` line | Add the line |
-| `ATCVR-TP-0008: Missing Assumptions` | No `@globalAssumptions` line | Add the line |
-| `ATCVR-TP-0009: Missing Constraints` | No `@globalConstraints` line | Add the line, with `None` where the procedures have no constraint |
-| `ATCVR-TP-0011: Missing Supported Software Configurations` | No `@globalSupportedSoftwareConfigs` line | Add the line |
-| `ATCVR-TP-0012: Missing Supported Assets` | No `@globalSupportedAssets` line | Add the line |
-| `ATCVR-TP-0015: Missing Non-Automated Rationale` | The file has no `@globalIsAutomated` line, or the line reads `False` and the file gives no reason | Write `@globalIsAutomated True` for an automated test. For a procedure run by hand, add a `@globalNonAutomatedRationale` line with the reason |
-| `Schema Validation failed in`, a `.tpw.json` file, then `'True' is not of type 'boolean'` | `globalIsAutomated` in a test procedure file has quotation marks round its value | Write `true` or `false` with no quotation marks |
-| `ATCVR-TP-0010: Missing Test Steps` | The procedure has no `@testStep` line | Add one line for each step |
-| `ATCVR-TP-0013: Missing Test Case and Sub Case information` | The procedure has `@testCase` in place of `@testCaseId`, or names no test case | Write `@testCaseId`, and a `@subCase` line for each sub-case |
+| `ATCVR-TP-0004: Missing or Invalid Test Type` | The `@globalTestType` line is missing from the top of the file, or has a value outside ATC's list | Add the line, with `RBUT` or `DBUT` |
+| `ATCVR-TP-0005: Missing Formal Test Environment Rationale` | The `@globalFormalTestEnvRationale` line is missing | Add the line |
+| `ATCVR-TP-0006: Missing Formal Test Environments` | The `@globalFormalTestEnvs` line is missing | Add the line |
+| `ATCVR-TP-0007: Missing Supported Test Environments` | The `@globalSupportedTestEnvs` line is missing | Add the line |
+| `ATCVR-TP-0008: Missing Assumptions` | The `@globalAssumptions` line is missing | Add the line |
+| `ATCVR-TP-0009: Missing Constraints` | The `@globalConstraints` line is missing | Add the line, with the procedures' constraints, or `None` for procedures free of them |
+| `ATCVR-TP-0011: Missing Supported Software Configurations` | The `@globalSupportedSoftwareConfigs` line is missing | Add the line |
+| `ATCVR-TP-0012: Missing Supported Assets` | The `@globalSupportedAssets` line is missing | Add the line |
+| `ATCVR-TP-0015: Missing Non-Automated Rationale` | The file lacks the `@globalIsAutomated` line, or the line reads `False` and the file's reason is missing | Write `@globalIsAutomated True` for an automated test. For a procedure run by hand, add a `@globalNonAutomatedRationale` line with the reason |
+| `Schema Validation failed in`, a `.tpw.json` file, then `'True' is not of type 'boolean'` | `globalIsAutomated` in a test procedure file has quotation marks round its value | Write `true` or `false` as a bare word |
+| `ATCVR-TP-0010: Missing Test Steps` | The procedure lacks a `@testStep` line | Add one line for each step |
+| `ATCVR-TP-0013: Missing Test Case and Sub Case information` | The procedure has `@testCase` in place of `@testCaseId`, or lacks its test case | Write `@testCaseId`, and a `@subCase` line for each sub-case |
 | `ATCVR-TP-0018: Non-Requirements Based Test Procedure should not trace to a Test Case or Sub Case` | The file's test type is other than `RBUT` and the procedure names a test case | Set the type to `RBUT`, or take the test case lines out |
 | `ATCVR-TP-0003: Duplicate ID`, then a name | Another procedure has the same `@procedureId` | Give each procedure an identifier of its own, such as the name of its test method |
 | `ATCVR-TAG-VAL: Has invalid tags`, then `Valid tags are` and a list | The repository lists the tags a test procedure can have, and the procedure has a tag outside the list | Use a tag from the list, or take the tag out |
-| `Schema Validation failed in`, a `.tpw.json` file, then `'globalScriptFileSourcePath' is a required property`, with `ATCVR-TP-0016: Missing Procedure Path` and `ATCVR-TP-0017: Missing Procedure File` above it | A test procedure file has no `globalScriptFileSourcePath` line | Add the line, with the path of the test's source file |
-| `Schema Validation failed in`, a `.tpw.json` file, then `'subCaseId' is a required property`, with `ATCVR-TP-0014: Incomplete test case traces` above it | An entry under `testCases` names a test case and no sub-case | Add the `subCaseId` line to the entry |
+| `Schema Validation failed in`, a `.tpw.json` file, then `'globalScriptFileSourcePath' is a required property`, with `ATCVR-TP-0016: Missing Procedure Path` and `ATCVR-TP-0017: Missing Procedure File` above it | A test procedure file lacks the `globalScriptFileSourcePath` line | Add the line, with the path of the test's source file |
+| `Schema Validation failed in`, a `.tpw.json` file, then `'subCaseId' is a required property`, with `ATCVR-TP-0014: Incomplete test case traces` above it | An entry under `testCases` names a test case and leaves out its sub-case | Add the `subCaseId` line to the entry |
 
 ### Trace Comments
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `Requirement`, an identifier, then `from line`, a number, and `not closed` | A start comment has no end comment with the same identifier. The message names no file | Find the file with the search under Correction. Add the end comment, or correct its identifier |
-| `Requirement`, an identifier, then `not found for closing statement on line`, and a number | An end comment has no start comment with the same identifier above it | Add the start comment, or correct the identifier |
-| `ATCVR-SRT-0003: Missing Function or Missing Function Justification` | The comments are above the first function of the file, so ATC has no function to record | Put the comments inside the function. Where no function implements the requirement, give a justification line. See Function Name on [Trace Comments](../../Reference/Trace-Comments.md). |
+| `Requirement`, an identifier, then `from line`, a number, and `not closed` | A start comment lacks an end comment with the same identifier. The message names the requirement and the line alone | Find the file with the search under Correction. Add the end comment, or correct its identifier |
+| `Requirement`, an identifier, then `not found for closing statement on line`, and a number | An end comment lacks a start comment with the same identifier above it | Add the start comment, or correct the identifier |
+| `ATCVR-SRT-0003: Missing Function or Missing Function Justification` | The comments are above the first function of the file, so ATC finds the function missing | Put the comments inside the function. For a requirement that a function outside the code meets, give a justification line. See Function Name on [Trace Comments](../../Reference/Trace-Comments.md). |
 | `ATCVR-TAG-VAL: Has invalid tags`, then `Valid tags are` and a list | The `@Tag` line has a tag outside the repository's list | Use a tag from the list |
 
 ### Other Files
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `ATCVR-DES-0014: Missing Data Rights` | A design element has no `Data Rights` line | Add the line, with the words your document's marking uses |
-| `ATCVR-DES-0013: Missing Export Control Value` | A design element has no `Export Control` line | Add the line |
-| `File ended while still capturing design element body` | A design element has no end comment | Add the end comment, with the same identifier as the start |
-| `ATCVR-MV-0006: Missing Parent Requirement IDs and Parent Design Element IDs` | A manual verification names no requirement and no design element | Add `Relations` with a `Requirement` line |
+| `ATCVR-DES-0014: Missing Data Rights` | A design element lacks the `Data Rights` line | Add the line, with the words your document's marking uses |
+| `ATCVR-DES-0013: Missing Export Control Value` | A design element lacks the `Export Control` line | Add the line |
+| `File ended while still capturing design element body` | A design element lacks its end comment | Add the end comment, with the same identifier as the start |
+| `ATCVR-MV-0006: Missing Parent Requirement IDs and Parent Design Element IDs` | A manual verification lacks its requirement and its design element | Add `Relations` with a `Requirement` line |
 | `ATCVR-MV-0007: Invalid Verification Method` | The method is other than `Demonstration`, `Inspection`, or `Analysis` | Correct the line |
-| `ATCVR-MV-0008: Missing or Invalid Verification Date` | No date, or a date in another form | Write the date as month, day, and year with slashes |
-| `ATCVR-ICD-0006: Missing Version` | An interface control document has no `Version` line | Add the line |
-| `ATCVR-CCBA-0004: Missing description` | A coverage by analysis block has no `@Description` line | Add the line |
-| `ATCVR-CCBA-0003: Missing or Invalid Analysis Type Value` | No `@AnalysisType` line, or a value ATC does not know | Write `ANALYSIS_STD`, or the value your team uses |
-| `The number of start and end lines are different` | A coverage by analysis block has no end comment | Add `@CoverageByAnalysisEnd` |
+| `ATCVR-MV-0008: Missing or Invalid Verification Date` | The date is missing, or in another form | Write the date as month, day, and year with slashes |
+| `ATCVR-ICD-0006: Missing Version` | An interface control document lacks the `Version` line | Add the line |
+| `ATCVR-CCBA-0004: Missing description` | A coverage by analysis block lacks the `@Description` line | Add the line |
+| `ATCVR-CCBA-0003: Missing or Invalid Analysis Type Value` | The `@AnalysisType` line is missing, or has a value outside ATC's list | Write `ANALYSIS_STD`, or the value your team uses |
+| `The number of start and end lines are different` | A coverage by analysis block lacks its end comment | Add `@CoverageByAnalysisEnd` |
 
 ### Mistakes The Checks Accept
 
@@ -950,9 +950,9 @@ The commit check and `pre_build` both pass on these. The lists under Trace Lists
 
 | Mistake | Result | Fix |
 | --- | --- | --- |
-| A trace comment names a requirement no file has | The requirement you meant reads `UNPOPULATED`, and a row with the mistyped identifier reads `ORPHAN` | Correct the identifier in both comments |
-| A test case names a requirement no file has | The requirement reads `UNVERIFIED` | Correct the line after `Requirement` |
-| A test procedure names a test case or a sub-case no file has | The requirement reads `UNVERIFIED` with no procedure, and the procedure reads `ORPHAN` | Correct the lines after `@testCaseId` and `@subCase` |
-| A procedure in a `.tpw.json` file has an identifier other than the test's name in the build's results file | The build ties the test's result to no procedure, so the requirement shows no result | Give the procedure the test method's name, and change the two together when you rename a test. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Result Tie how you tell |
-| A test file is in a folder ATC does not read | The check passes and counts no procedure from the file | Move the file to the folder `atc_config.yaml` names for test procedures |
-| A source file is outside the folders `atc_config.yaml` names for source code, also where a file of the same name is inside them | The check passes and reads no trace comment from the file | Work in the copy that is in a folder the `directory_paths` line under `source_code` names |
+| A trace comment names a requirement missing from the requirement files | The requirement you meant reads `UNPOPULATED`, and a row with the mistyped identifier reads `ORPHAN` | Correct the identifier in both comments |
+| A test case names a requirement missing from the requirement files | The requirement reads `UNVERIFIED` | Correct the line after `Requirement` |
+| A test procedure names a test case or a sub-case missing from the test cases | The requirement reads `UNVERIFIED` with its procedure blank, and the procedure reads `ORPHAN` | Correct the lines after `@testCaseId` and `@subCase` |
+| A procedure in a `.tpw.json` file has an identifier other than the test's name in the build's results file | The build leaves the test's result untied, so the requirement's result is blank | Give the procedure the test method's name, and change the two together when you rename a test. [ATC Artifacts](../../Reference/ATC-Artifacts.md) says under Result Tie how you tell |
+| A test file is in a folder outside the ones ATC reads | The check passes and passes over the file's procedures | Move the file to the folder `atc_config.yaml` names for test procedures |
+| A source file is outside the folders `atc_config.yaml` names for source code, also where a file of the same name is inside them | The check passes and passes over the file's trace comments | Work in the copy that is in a folder the `directory_paths` line under `source_code` names |

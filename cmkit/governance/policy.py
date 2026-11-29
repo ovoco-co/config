@@ -59,7 +59,7 @@ def lines(folder: Path, line: listing.Line, today: str) -> list[tuple[str, str]]
     )
     accepted = ", ".join(in_effect)
     if earlier:
-        accepted = ", ".join(filter(None, [accepted, f"{earlier} commits an earlier kit accepted"]))
+        accepted = ", ".join(filter(None, [accepted, f"{earlier} commits cm-kit 0.1.0 accepted"]))
     gone = "; ".join(
         (f"release {w['Tag']}, " if w["Kind"] == control.AUDITED else "")
         + f"commit {w['Commit'][:8]}, {w['Kind']}, withdrawn by {w['Withdrawn by']}"

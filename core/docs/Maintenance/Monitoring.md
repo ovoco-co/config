@@ -1,6 +1,6 @@
 # Monitoring
 
-Watch the system for the signs that it is healthy, and act on the first sign that it is not. The configuration management lead reads the kit's signs, the pipeline engineer the build agent's, and the server's administrator the server's. The kits send no alert of their own, so a person reads these signs, or your site's monitoring reads them. After this page, you know where each sign is, what a healthy reading looks like, and which page puts a bad one right.
+Watch the system for the signs that it is healthy, and act on the first sign that it is not. The configuration management lead reads the kit's signs, the pipeline engineer the build agent's, and the server's administrator the server's. Those roles read these signs, or your site's monitoring reads them for them. After this page, you know where each sign is, what a healthy reading looks like, and which page puts a bad one right.
 
 ## Signs
 
@@ -14,7 +14,7 @@ Watch the system for the signs that it is healthy, and act on the first sign tha
 | The build agent | The agent's service reads `Running`, and its row on the server reads Online | Build Agent |
 | The server's job agent | The service `TFSJobAgent` reads `Running` | Server Job Agent |
 | ATC's evidence store | Each run reads `intact`, and the store's drive has free space | Evidence Store |
-| Each repository's settings | `cm settings check` lists no fault, or each fault reads `expected` | Settings Audit |
+| Each repository's settings | `cm settings check` shows `No fault: each repository's settings agree with the app's`, or each fault reads `expected` | Settings Audit |
 
 ## Scheduled Check
 
@@ -34,7 +34,7 @@ Git Bash:
 ls -lt <workspace-folder>/output/reports | head -4
 ```
 
-The list has a file named `work-items-` and a file named `code-`, each with this morning's time in its name. A newest file from an earlier day means the task did not run, or stopped before the loads. A load that could not start, such as with no token in the task's environment, writes no report, and the task's last result reads `2`.
+The list has a file named `work-items-` and a file named `code-`, each with this morning's time in its name. A newest file from before today means the task did not run, or stopped before the loads. A load that could not start, such as with the token missing from the task's environment, leaves the reports folder as it was, and the task's last result reads `2`.
 
 ## Record Store
 
@@ -82,17 +82,17 @@ The first line reads `As of` and the time the kit read the server. Each stated p
 
 ## Token
 
-The same run proves the token. A run that reads the server and exits 0 used a good token. A command that exits 2 with `refused the credential (401)` or `Could not reach` did not read the server. Check the token with no part of the kit. See Token Check on [Server Connection](../Troubleshooting/Server-Connection.md). Renew an expired token. See [Token Renewal](Token-Renewal.md).
+The same run proves the token. A run that reads the server and exits 0 used a good token. A command that exits 2 with `refused the credential (401)` or `Could not reach` did not read the server. Check the token on its own, outside the kit. See Token Check on [Server Connection](../Troubleshooting/Server-Connection.md). Renew an expired token. See [Token Renewal](Token-Renewal.md).
 
 ## Token Day
 
-A token stops on the day chosen when it was made, and the server sends no warning. In a browser, open `<collection>/_usersSettings/tokens`, the Personal access tokens page. `<collection>` is the address of the collection. Read each token's row for the day it expires. The kit has no command that reads the day. Write the day of each token in your calendar when you make it, the build's token and the scheduled check's among them. Renew a token a few days before its day. See [Token Renewal](Token-Renewal.md).
+A token stops on the day chosen when it was made, and the Personal access tokens page is the one place that shows the day. In a browser, open `<collection>/_usersSettings/tokens`, that page. `<collection>` is the address of the collection. Read each token's row for the day it expires. Write the day of each token in your calendar when you make it, the build's token and the scheduled check's among them. Renew a token a few days before its day. See [Token Renewal](Token-Renewal.md).
 
 ## Build Agent
 
 Do this on the agent's computer. The pipeline engineer checks that the agent's service runs. See Service Check on [Build Agent](../Configuration/Build-Agent.md) for the command. Then read the agent's row on the server, which reads Online while the agent takes jobs. See Check on the same page for the page and for the commands that ask the server.
 
-An agent that reads `offline` while its service runs cannot reach the server. A pull request's build then stays queued and names no agent.
+An agent that reads `offline` while its service runs cannot reach the server. A pull request's build then stays queued, waiting for an agent.
 
 ## Server Job Agent
 
@@ -118,7 +118,7 @@ Status   Name               DisplayName
 Running  TFSJobAgent        Azure DevOps Server Background Job ...
 ```
 
-While the job agent is stopped, the server starts no build. A build queued then reads `notStarted`, also with an agent online. Where the status reads `Stopped`, the server's administrator starts the service in a PowerShell window run as administrator, or in Git Bash run as administrator.
+While the job agent is stopped, a build queued reads `notStarted`, also with an agent online. Where the status reads `Stopped`, the server's administrator starts the service in a PowerShell window run as administrator, or in Git Bash run as administrator.
 
 PowerShell:
 
@@ -155,7 +155,7 @@ cm pipeline collect
 cm pipeline runs --verify
 ```
 
-The collect shows the count of run records it read and the count that were new. The second command lists each run, newest first, and its last column reads `intact`. It exits 0.
+The collect shows the count of run records it read and the count it stored for the first time. The second command lists each run, newest first, and its last column reads `intact`. It exits 0.
 
 ```text
 Stored at             Repository    Build  Branch                Commit    Result  ATC version  Files  Evidence
@@ -166,7 +166,7 @@ A run that reads `altered` or `missing` makes the command exit 1. Restore the st
 
 ### Disk
 
-Each ATC build adds a run's folder to the store, and no kit command deletes one. Read the free space of the store's drive.
+Each ATC build adds a run's folder to the store, and the store keeps each one until a person deletes it. Read the free space of the store's drive.
 
 PowerShell:
 
@@ -188,7 +188,7 @@ Name           Used (GB)     Free (GB) Provider      Root
 C                 429.23        523.66 FileSystem    C:\
 ```
 
-A full drive leaves a build no room to store its run. A copy onto it stops with `There is not enough space on the disk.` Ask your site for the free space it wants kept, and have the drive made larger before the store reaches it.
+A build's store step fails on a full drive. A copy onto it stops with `There is not enough space on the disk.` Ask your site for the free space it wants kept, and have the drive made larger before the store reaches it.
 
 ## Settings Audit
 
@@ -213,22 +213,22 @@ The audit also checks the installed kit against the wheel folder the line `kit.w
 | Fault | Cause | Fix |
 | --- | --- | --- |
 | `Old layout` | The repository keeps its lines in the app's `repositories` section | Move it. See Repository File on [Repositories](../Configuration/Repositories.md) |
-| `No file` | The repository has no `cm-repository.toml` on its integration branch and no lines in the app's file | Bring its file in. See Repository File on Repositories |
+| `No file` | The repository's integration branch lacks `cm-repository.toml`, and the app's file lacks lines for the repository | Bring its file in. See Repository File on Repositories |
 | `Not checked` | The server did not give the repository's file, such as after a refused token | Read the detail, and run the audit again once the cause is put right |
 | `Wrong file` | A line is in a file it does not belong in | Move the line to the file the detail names |
 | `Bad file` | The repository's file cannot be read, or a branch policy lacks a line | Correct the file by a pull request |
-| `Retired section` | The repository's file has a section that no module reads any more, such as `[platform]` | Take the section out by a pull request. The kit reads past it until then |
+| `Retired section` | The repository's file has a retired section the modules skip, such as `[platform]` | Take the section out by a pull request. The kit reads past it until then |
 | `Unexpected repository` | A repository the app does not list has a `cm-repository.toml` | Add it to the app's `repositories` section, or delete its file |
 | `Fewer gates` | The repository's `atc_config.yaml` lacks a gate the app's `minimum_gates` line names | Add the gate to its `quality_gates` section. See Quality Gate Thresholds on [ATC](../Configuration/ATC.md) |
-| `Empty group` | A reviewer group has no person in it, its nested groups counted, so a pull request it must approve waits | Add a person to the group |
+| `Empty group` | A reviewer group has zero people in it, its nested groups counted, so a pull request it must approve waits | Add a person to the group |
 | `Ambiguous group` | A reviewer group's name matches groups in more than one project | Name the group in full in the app's file, as `[<project>]\<group>` |
 | `Changed pipeline` | A build ran another revision of its pipeline, or another commit of the compliance stage, than the build before it on the same branch | Read the pipeline's history on the server, and check that the change was approved. After an upgrade, the pin commit's pull request into the version line is the approval |
-| `Not checked`, on the line `kit.wheels` | `cm-local.toml` names no wheel folder, or the folder it names is not there | Add the line `kit.wheels`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
+| `Not checked`, on the line `kit.wheels` | `cm-local.toml` leaves out the line `kit.wheels`, or the folder it names is not there | Add the line `kit.wheels`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
 | `Changed wheel` | A file of an installed wheel differs from its copy in the wheel folder | Read the files the detail names, then build the environment again. See Workspace Pin on [Workspaces](../Installation/Workspaces.md) |
-| `Not in wheel folder` | A package is installed that has no wheel of its name and version in the wheel folder | Uninstall it, or add its wheel to the folder by a change |
-| `No pin` | The workspace has no `workspace.toml`, so it runs whichever kit is typed | Run `cm workspace upgrade` in it |
+| `Not in wheel folder` | The wheel folder lacks a wheel of an installed package's name and version | Uninstall it, or add its wheel to the folder by a change |
+| `No pin` | The workspace lacks `workspace.toml`, so it runs whichever kit is typed | Run `cm workspace upgrade` in it |
 | `No environment` | The workspace pins a version whose environment is not built | Run `cm workspace environment` in it |
-| `Bad pin` | The workspace's `workspace.toml` cannot be read, or is of a later format | Read the detail, and correct the file |
+| `Bad pin` | The workspace's `workspace.toml` cannot be read, or has a format number higher than the kit reads | Read the detail, and correct the file |
 | `Other settings ref` | The repository's pipeline file reads the settings repository at a tag or another branch than the version line | Change its `ref:` line to the line. See First Line under Version Line on [Upgrades](Upgrades.md) |
 
 A fault the team agreed to keep for a time is listed in the app's file, under `settings`, with its reason, its approval, and its end day. The audit then shows it as `expected` until that day. See Settings Section on [Settings File](../Reference/Settings-File.md).
@@ -237,7 +237,7 @@ A fault the team agreed to keep for a time is listed in the app's file, under `s
 
 On the development computer, the signs were read on the system's install and on the evaluation server. The task `cm checks` runs `cm-checks.ps1` in `C:\cm\projects\proto-workspace`. It ran first as the signed-in account, then as the service account. See Schedule on [Scheduled Checks](../Configuration/Scheduled-Checks.md).
 
-Started with no token in the account's variables, the task's last result read `2`, and the reports folder's newest file was from an earlier run. No load started, so none wrote a report.
+Started with the token missing from the account's variables, the task's last result read `2`, and the reports folder's newest file was from the run before, since the loads could not start.
 
 ```text
 Last Run Time:                        11/14/2026 3:51:12 PM
@@ -275,7 +275,7 @@ Proto       Gate step                         present  Proto ATC build, /azure-p
 Evidence: C:\cm\projects\proto-workspace\output\evidence\policies-20261114-160522.json
 ```
 
-`cm pipeline collect` read 50 run records, 8 of them new, and `cm pipeline runs --verify` read each run `intact` and exited 0.
+`cm pipeline collect` read 50 run records and stored 8 of them for the first time, and `cm pipeline runs --verify` read each run `intact` and exited 0.
 
 ```text
 Stored at             Repository  Build  Branch         Commit    Result  ATC version     Files  Evidence
@@ -302,9 +302,9 @@ Status   Name               DisplayName
 Running  TFSJobAgent        Azure DevOps Server Background Job ...
 ```
 
-90 seconds later build 2193 read `inProgress`.
+After 90 seconds, build 2193 read `inProgress`.
 
-The Disk check ran on a full drive, a 16 MB virtual disk made with `diskpart` as the drive `Q:` and filled with `fsutil file createnew`. The PowerShell check read no free space.
+The Disk check ran on a full drive, a 16 MB virtual disk made with `diskpart` as the drive `Q:` and filled with `fsutil file createnew`. The PowerShell check read `0.00` free.
 
 ```text
 Name           Used (GB)     Free (GB) Provider      Root
@@ -322,11 +322,11 @@ The task's last result reads `0`, and the reports folder has this morning's load
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| The task's last result reads `2`, and the reports folder has no report of that morning | A load could not start, such as with no token in the account's variables | Set the token for the task's account. See Token For The Schedule's Account on [Scheduled Checks](../Configuration/Scheduled-Checks.md) |
+| The task's last result reads `2`, and that morning's report is missing from the reports folder | A load could not start, such as with the token missing from the account's variables | Set the token for the task's account. See Token For The Schedule's Account on [Scheduled Checks](../Configuration/Scheduled-Checks.md) |
 | The task's last result reads `2` | A load could not run, such as with an expired token | Read the load's report. See Failed Run on [Scheduled Checks](../Configuration/Scheduled-Checks.md). |
 | `refused the credential (401)` | The token expired, or lacks a scope | Renew it in each place it is set. See [Token Renewal](Token-Renewal.md). |
 | `Could not reach`, then the collection's address | The server is not reachable from this computer | See Kit on [Server Connection](../Troubleshooting/Server-Connection.md). |
-| A build stays queued and names no agent | The pool has no agent that is online | Start the agent. See [Build Agent](../Configuration/Build-Agent.md). |
+| A build stays queued, waiting for an agent | Each agent of the pool is offline | Start the agent. See [Build Agent](../Configuration/Build-Agent.md). |
 | A build reads `notStarted` and does not start, with an agent online | The server's job agent, `TFSJobAgent`, is stopped | Start the service. See Server Job Agent. |
 | `There is not enough space on the disk.`, from a build's store step or a copy into the store | The evidence store's drive is full | Have the drive made larger, or the store moved to a larger one. See Disk. |
 | A request to queue a build with the scheduled check's token answers `401` | That token has read scopes alone | Queue builds with a token that has the scope Build (Read and execute). See [Tokens](../Installation/Tokens.md). |

@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Configuration management from the systems the developers already use"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["kit-core[sqlserver]==0.18.0"]
+dependencies = ["kit-core[sqlserver]==0.19.0"]
 
 [project.scripts]
 cm = "cmkit.cli:main"
@@ -46,7 +46,7 @@ status = "cmkit.status.steps:STEPS"
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "ruff", "mypy", "build", "mutmut", "pylint"]
 # the CMDB module, which the warehouse and the decision reads call to read the cm tables
-cmdb = ["cmdb-kit==0.18.0"]
+cmdb = ["cmdb-kit==0.19.0"]
 
 [tool.uv.sources]
 kit-core = { path = "core", editable = true }
@@ -123,7 +123,7 @@ commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--strict", "
 
 [[tool.kit-gate.steps]]
 name = "internal"
-commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "internal/tests"]]
+commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "not integration", "internal/tests"]]
 pytest = true
 
 [[tool.kit-gate.steps]]
@@ -210,11 +210,13 @@ name = "records"
 kind = "compare"
 commands = [["{python}", "-m", "cmkit.cli", "record", "types", "--markdown"]]
 compare-with = "docs/Reference/Records.md"
+# the page is this kit's, so the step reads no workspace, and a pinned one hands the command to another kit
+env = { CM_WORKSPACE = "" }
 
 [[tool.kit-gate.steps]]
 name = "integration"
 kind = "integration"
-commands = [["{python}", "-m", "pytest", "-m", "integration"], ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "integration", "platform/tests"]]
+commands = [["{python}", "-m", "pytest", "-m", "integration"], ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "integration", "platform/tests"], ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "integration", "internal/tests"]]
 env = { PYTHONPATH = "platform" }
 pytest = true
 

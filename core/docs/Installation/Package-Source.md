@@ -2,18 +2,18 @@
 
 Learn where the kits' Python packages come from, and check that a wheel folder has what an install needs. A wheel folder is a folder of wheel files, the files Python installs a package from. The configuration management lead or the pipeline engineer reads this page before [Kits](Kits.md), and comes back to it when a folder lacks a package. After this page, you know which folder each install reads, and you can prove a folder is complete before an install or a transfer.
 
-Before Kits, read Wheel Folders and do Package Index. A wheel folder is absent until Kits builds it. Do Dependencies and Folder Check on a folder after its build.
+Before Kits, read Wheel Folders and do Package Index. Kits builds the wheel folders, and Dependencies and Folder Check run on a folder after its build.
 
 ## Wheel Folders
 
-The wheel folders are the one source of packages for the kits. An install reads a wheel folder and no other place. The install commands of this manual say so to `pip`, the program that installs Python packages, with two options. `--no-index` tells `pip` to ask no package index. `--find-links` names the folder `pip` reads in its place.
+The wheel folders are the one source of packages for the kits. An install reads a wheel folder alone. The install commands of this manual say so to `pip`, the program that installs Python packages, with two options. `--find-links` names the folder `pip` reads, and `--no-index` keeps `pip` to that folder.
 
 | Folder | Wheels in it | Installs that read it |
 | --- | --- | --- |
 | `<wheel-folder>` | cm-kit's wheel, the CMDB module's wheel, and the wheels of the packages they need | Your cm-kit environment, and the builds' step `Install the kit from the wheel folder` |
 | `<atc-wheel-folder>` | ATC's wheels, the additions' wheel, and the wheels of the packages they need | ATC's environment, and the ATC pipeline's install step |
 
-A package gets into a folder on Alpha alone, by a build or a download. See [Kits](Kits.md). Bravo has no package index, so its folders arrive by a recorded transfer. See [Closed Network](Closed-Network.md).
+A package gets into a folder on Alpha alone, by a build or a download. See [Kits](Kits.md). Bravo is a closed network, so its folders arrive by a recorded transfer. See [Closed Network](Closed-Network.md).
 
 List a folder to see its wheels, once [Kits](Kits.md) has built it.
 
@@ -35,7 +35,7 @@ The list has the kit's own wheel, such as `cm_kit-0.2.0-py3-none-any.whl`, and o
 
 Do this on Alpha.
 
-A package index is a server that `pip` downloads packages from. Only the builds and the downloads of [Kits](Kits.md) ask one. Where Alpha reaches the internet, `pip` asks the Python project's index and you set no value. Where Alpha reaches an index of its own, each of those commands takes `--index-url <index-address>`. `<index-address>` is the address of that index, which the person who runs it gives you.
+A package index is a server that `pip` downloads packages from. Only the builds and the downloads of [Kits](Kits.md) ask one. Where Alpha reaches the internet, `pip` asks the Python project's index by default, and the commands stay as they are. Where Alpha reaches an index of its own, each of those commands takes `--index-url <index-address>`. `<index-address>` is the address of that index, which the person who runs it gives you.
 
 Read whether this computer's `pip` settings name an index already.
 
@@ -51,13 +51,13 @@ Git Bash:
 py -m pip config list
 ```
 
-The command shows no line where no setting names an index. A line that starts `global.index-url` gives the index `pip` asks when a command names none. A line that starts `:env:.index-url` comes from the variable `PIP_INDEX_URL`, and `:env:.cert` from `PIP_CERT`.
+With `pip`'s defaults, the command prints the next prompt at once, and `pip` asks the Python project's index. A line that starts `global.index-url` gives the index `pip` asks by default. A line that starts `:env:.index-url` comes from the variable `PIP_INDEX_URL`, and `:env:.cert` from `PIP_CERT`.
 
 ## Dependencies
 
 Do this on Alpha.
 
-A kit's wheel names the packages the kit needs, and each of those names the packages it needs in turn. Download them from the wheel itself, so the folder gets the packages this version of the kit names. The command reads the kit's wheel in the folder and saves each package's wheel beside it. `--find-links` lets pip take `kit-core` from the folder, since no package index offers it. `<version>` is the version in the name of the kit's wheel you install, such as `0.4.0`. A folder keeps the wheels of earlier versions after an upgrade, and the command takes one wheel alone. `--only-binary=:all:` takes wheels alone, since a source package would need a compiler on the computer that installs it.
+A kit's wheel names the packages the kit needs, and each of those names the packages it needs in turn. Download them from the wheel itself, so the folder gets the packages this version of the kit names. The command reads the kit's wheel in the folder and saves each package's wheel beside it. `--find-links` lets pip take `kit-core` from the folder, which is the one place it is kept. `<version>` is the version in the name of the kit's wheel you install, such as `0.4.0`. A folder keeps the wheel of each version it was given, such as `0.4.0` beside `0.5.0` after an upgrade to 0.5.0, and the command takes the wheel of `<version>` alone. `--only-binary=:all:` takes wheels alone, since a source package would need a compiler on the computer that installs it.
 
 PowerShell:
 
@@ -97,7 +97,7 @@ The download takes the wheels for this computer's Python version. A folder for a
 
 ## Folder Check
 
-Check that a folder is complete before an install reads it, and before a transfer moves it. With `--dry-run` the command installs no package. It works out the install from the folder alone and shows what it would install. It reaches no network, so it gives the same result on Bravo.
+Check that a folder is complete before an install reads it, and before a transfer moves it. With `--dry-run` the command works out the install from the folder alone, shows what it would install, and leaves the computer as it was. It reads the folder alone, so it gives the same result on Bravo.
 
 PowerShell:
 
@@ -153,14 +153,14 @@ pyopenssl-26.4.0-py3-none-any.whl
 python_tds-1.17.1-py3-none-any.whl
 ```
 
-`py -m pip config list` showed no line. The download of Dependencies, given the four wheels by `cm_kit-*.whl`, stopped at once.
+`py -m pip config list` printed the next prompt at once. The download of Dependencies, given the four wheels by `cm_kit-*.whl`, stopped at once.
 
 ```text
 ERROR: Cannot install cm-kit 0.1.0 (from C:\cm\kits\cm-wheels\cm_kit-0.1.0-py3-none-any.whl) and cm-kit 0.2.0 (from C:\cm\kits\cm-wheels\cm_kit-0.2.0-py3-none-any.whl) because these package versions have conflicting dependencies.
 ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics/dependency-resolution/#dealing-with-dependency-conflicts
 ```
 
-Given `cm_kit-0.4.0-py3-none-any.whl` alone, it read the folder and saved no file, since the folder had each wheel.
+Given `cm_kit-0.4.0-py3-none-any.whl` alone, it read the folder and showed `File was already downloaded` for each wheel, since the folder had them all.
 
 ```text
 Processing c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
@@ -187,7 +187,7 @@ Would install cffi-2.1.1 cmdb-kit-0.3.5 cryptography-50.0.2 pyOpenSSL-26.4.0 pyc
 
 The same download and checks in Git Bash gave the same last lines.
 
-Index Of Its Own ran against the Python project's index at `https://pypi.org/simple/`, which stood in for an index of the company's own. The download without `--cert` read the index, since Windows trusts its authority. With `--cert` naming a PEM file of that authority, the download gave the same lines.
+Index Of Its Own ran against the Python project's index at `https://pypi.org/simple/`, which stood in for an index of the company's own. The download with `--cert` left out read the index, since Windows trusts its authority. With `--cert` naming a PEM file of that authority, the download gave the same lines.
 
 ```text
 Looking in indexes: https://pypi.org/simple/
@@ -218,9 +218,9 @@ The Bash block in Git Bash showed `Looking in indexes: https://pypi.org/simple/`
 | --- | --- | --- |
 | `No matching distribution found for cm-kit`, from the folder check | The folder lacks the kit's own wheel, or the folder's name is mistyped | List the folder. Build the wheel into it. See [Kits](Kits.md). |
 | `No matching distribution found for cffi`, or for another package | The folder lacks that package's wheel, or has it for another Python version | Download the packages under Dependencies, at the version of the computer that installs |
-| `Could not find a version that satisfies the requirement`, from a download | The computer reaches no package index, or the index lacks the package | Add `--index-url <index-address>`, or ask the person who runs the index for the package |
+| `Could not find a version that satisfies the requirement`, from a download | The computer is out of reach of a package index, or the index lacks the package | Add `--index-url <index-address>`, or ask the person who runs the index for the package |
 | `There was a problem confirming the ssl certificate`, then `terminated in a root certificate which is not trusted` | Windows lacks the authority that signed the index's certificate | Add `--cert <certificate-file>`. See Index Of Its Own |
 | `ProxyError('Cannot connect to proxy.'`, then `No matching distribution found` | The proxy variables name a proxy that does not answer, or the index is out of reach | Correct `HTTPS_PROXY`, or set `NO_PROXY` to the index's server. See Proxy on [Server Connection](../Troubleshooting/Server-Connection.md) |
-| `Cannot install cm-kit`, then two versions, then `conflicting dependencies`, and `ResolutionImpossible`, from a download | The command named more than one of the kit's wheels, as `cm_kit-*.whl` does in a folder that keeps earlier versions | Name the one wheel, with its version |
+| `Cannot install cm-kit`, then two versions, then `conflicting dependencies`, and `ResolutionImpossible`, from a download | The command named more than one of the kit's wheels, as `cm_kit-*.whl` does in a folder that keeps other versions | Name the one wheel, with its version |
 | `WARNING: Location`, then the folder, then `is ignored` | The folder after `--find-links` is mistyped, or Kits has not built it yet | Correct the folder in the command, or build the folder. See [Kits](Kits.md). |
 | `Cannot find path`, or `No such file or directory`, from the list | The folder is mistyped, or Kits has not built it yet | Correct the folder, or build it. See [Kits](Kits.md). |

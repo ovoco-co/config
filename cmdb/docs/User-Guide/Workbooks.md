@@ -20,11 +20,11 @@ The teams command lists each team with the types it keeps.
 
 #### Write Command
 
-The write command writes a team's workbook, with a sheet for each of its types and a row for each record. The team fills blank cells, adds records as new rows, and marks a value it thinks is wrong with a note or a new value.
+The write command writes a team's workbook, with a sheet for each of its types and a row for each record. The team fills blank cells, adds each record in a row of its own, and marks a value it thinks is wrong with a note or a corrected value.
 
 #### Read Command
 
-The read command takes in the filled blanks and the new rows, and writes the data files of the types that changed. A changed or cleared value is a mark. The read lists each mark and each note for you to decide, and leaves the record as it was. It writes no file when a sheet names no type, a column is one the type lacks, or a record it would write breaks a rule of the check.
+The read command takes in the filled blanks and the added rows, and writes the data files of the types that changed. A changed or cleared value is a mark. The read lists each mark and each note for you to decide, and leaves the record as it was. The read stops before writing when a sheet's name is outside the model's types, a column is one the type lacks, or a record it would write breaks a rule of the check.
 
 ### Commands
 
@@ -44,7 +44,7 @@ Hand a team a workbook of the records it keeps, and take the returned workbook i
 
 This section also needs these.
 
-- The settings file's `familiar` line under `model`, naming the earlier model folder, for a team that keeps the workbook it filled before the move to the UAF model. See Model Section on [Settings File](../Reference/Settings-File.md). The team then fills in that workbook as it always has, and needs no new one.
+- The settings file's `familiar` line under `model`, naming the folder of the model from before the move to the UAF model. A team that keeps its workbook from before the move needs the line. See Model Section on [Settings File](../Reference/Settings-File.md). The team then fills in that workbook as it always has.
 - Before the cutover, the data files. After it, a working set, `<working-set-folder>`, from Amendment on [Round Trip](Round-Trip.md). After the cutover the data files are out of date, and the write reads them where `--from` is left out, so give `--from` every time.
 
 #### Teams
@@ -77,7 +77,7 @@ Git Bash:
 cm cmdb workbooks write --team "<team>" --out <workbook-file>
 ```
 
-After the cutover, add `--from <working-set-folder>`. The command prints `Wrote` and the file, then its sheets and its records. The workbook's Questions sheet asks the team for each required value its records leave empty, and each question Codex asked about them. Send the file to the team with the rules of Workbook Files, on [File Layouts](../Reference/File-Layouts.md), and ask the team to answer the questions it can. To have the team attest its records as well, add `--attest`. See Attestation.
+After the cutover, add `--from <working-set-folder>`. The command prints `Wrote` and the file, then its sheets and its records. The workbook's Questions sheet asks the team for each required value its records leave blank, and each question Codex asked about them. Send the file to the team with the rules of Workbook Files, on [File Layouts](../Reference/File-Layouts.md), and ask the team to answer the questions it can. To have the team attest its records as well, add `--attest`. See Attestation.
 
 #### Dry Run
 
@@ -95,7 +95,7 @@ Git Bash:
 cm cmdb workbooks read <workbook-file> --dry-run
 ```
 
-The command prints a line for each type it filled or added to, then each mark, then `Would write` and the data files. For a sheet of the earlier model, such as Site System, the line names the sheet and the type its rows went into, such as `Site System sheet -> Fielded Capability: added 1, filled 2 blanks`, and a sheet whose rows are all recorded reads `Site System sheet: nothing new`. Where there are marks, the error stream has their count, and the command exits 1. Exit 1 here means marks to decide, not a fault.
+The command prints a line for each type it filled or added to, then each mark, then `Would write` and the data files. For a sheet of the model from before the move, such as Site System, the line names the sheet and the type its rows went into, such as `Site System sheet -> Fielded Capability: added 1, filled 2 blanks`, and a sheet whose rows are all recorded reads `Site System sheet: nothing new`. The error stream counts the marks, and the command exits 1 when there are any. Exit 1 here means marks to decide, not a fault.
 
 #### Workbook Read
 
@@ -115,9 +115,9 @@ After the cutover, add `--into <working-set-folder>`, then amend from the workin
 
 #### Marks
 
-A value the team changed with a higher grade than the recorded one replaces it, and the read prints `replaced`. A changed value with a lower grade is left out, and the read prints `kept` and `left out`. See Value Precedence under Workbook Files on [File Layouts](../Reference/File-Layouts.md). A mark is a value the team changed with the same grade, or with no grade on either side, a value it cleared, or a note. The read leaves the record as it was. For each mark, change the record in its data file or the working set, or leave it, and tell the team.
+A value the team changed with a higher grade than the recorded one replaces it, and the read prints `replaced`. A changed value with a lower grade is left out, and the read prints `kept` and `left out`. See Value Precedence under Workbook Files on [File Layouts](../Reference/File-Layouts.md). A mark is a value the team changed with the same grade, or ungraded on both sides, a value it cleared, or a note. The read leaves the record as it was. For each mark, change the record in its data file or the working set, or leave it, and tell the team.
 
-A blank cell on a sheet of the earlier model leaves the recorded value. A row there that matches more than one record reads `the same as <name>; <name>`, and the read adds no record for it. Ask the team which record it is, and give the row that record's Name.
+A blank cell on a sheet of the model from before the move leaves the recorded value. A row there that matches more than one record reads `the same as <name>; <name>`, and the read skips it. Ask the team which record it is, and give the row that record's Name.
 
 #### Result
 
@@ -137,13 +137,13 @@ The last line reads `no finding`.
 
 ### First Workbook
 
-Fill a workbook with the records from your files, and take it in. The CM Lead does this before the first load, and again for each set of types added later. The model comes with its lists, such as the statuses and the document types. Every other type starts with no record, and your records go into it from the workbook. [Everyday Records](../Introduction/Everyday-Records.md) shows the records each everyday job makes, with an example of each.
+Fill a workbook with the records from your files, and take it in. The CM Lead does this before the first load, and again for each set of types added later. The model comes with its lists, such as the statuses and the document types. Every other type fills from the workbook. [Everyday Records](../Introduction/Everyday-Records.md) shows the records each everyday job makes, with an example of each.
 
 This section also needs these.
 
-- The schema fitted to your site paperwork, where your site records differ from the kit's. It is fitted when, in CMDB-kit's workspace, `cm cmdb records check --from trial\data` names no fault and `cm cmdb trial check` lists no value. Where both pass, go on with this section. See Schema Fit on [Record Collection](Record-Collection.md) where either fails.
+- The schema fitted to your site paperwork, where your site records differ from the kit's. It is fitted when, in CMDB-kit's workspace, `cm cmdb records check --from trial\data` ends with `no finding` and `cm cmdb trial check` counts 0 values not on their lines. With both passing, go on with this section. When either fails, see Schema Fit on [Record Collection](Record-Collection.md).
 - Your files on this computer: workbooks, CSV files, and Markdown and text files.
-- An empty database for a rehearsal, the one the settings file names.
+- A freshly made database for a rehearsal, the one the settings file names.
 - Excel.
 
 #### Kinds Of Work
@@ -184,13 +184,13 @@ Start with these types, which the other records name. Fill the rest of the model
 | Actual Resource Role | A build installed on a system at a site, naming the Fielded Capability in `whole`, the build in `version`, and `startDate` and `installedBy` | The monthly status report's install entries |
 | Baseline | An approved set of configuration items | The baseline list in the CM plan |
 
-A part's place in its product is a Resource Role. Once that role is taken in, the kit issues the part its CI number, an Alias. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). What a site should run is a Capability Configuration, naming the site in `location`, the Version, and its `deploymentStatus`. Each of these comes in a later workbook, once the records they name are taken in. Each type you added in Schema Fit on [Record Collection](Record-Collection.md) comes in a later workbook too.
+A part's place in its product is a Resource Role. Once that role is taken in, the kit issues the part its CI number, an Alias. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). What a site should run is a Capability Configuration, naming the site in `location`, the Version, and its `deploymentStatus`. Each of these comes in another workbook, after the records they name are taken in. Each type you added in Schema Fit on [Record Collection](Record-Collection.md) comes in another workbook too.
 
 #### Workbook
 
 Write one workbook for the types you are filling, into a file that does not exist yet. Name a type with spaces in quotation marks.
 
-The trial's notes and decisions are in `trial\findings.md`, not in the workbook. Write each decided word, such as SECRET for Classified, into the record's description as you check the rows. Where you fitted the schema to a site, write the workbook from the trial, with `--from trial\data`. Each type the trial has comes with the trial's records and each row's Source, so you don't type the site's rows again. Each other type comes from your data folder, empty where it has no records yet. A draft Codex wrote is in the trial too, and comes the same way. See Record Drafts on [Record Collection](Record-Collection.md). Where the trial has the text of its files, each sheet also shows each row's source lines in `Lines`, and names in `Check` each attribute whose value is not on them. Those rows come first. Read each of them against its lines before the rest.
+The trial's notes and decisions are in `trial\findings.md`, not in the workbook. Write each decided word, such as SECRET for Classified, into the record's description as you check the rows. Write the workbook from the trial, with `--from trial\data`, once you fitted the schema to a site. Each type the trial has comes with the trial's records and each row's Source, so you don't type the site's rows again. Each other type comes from your data folder, with the records it has so far. A draft Codex wrote is in the trial too, and comes the same way. See Record Drafts on [Record Collection](Record-Collection.md). Where the trial has the text of its files, each sheet also shows each row's source lines in `Lines`, and names in `Check` each attribute whose value is not on them. Those rows come first. Read each of them against its lines before the rest.
 
 PowerShell:
 
@@ -204,7 +204,7 @@ Git Bash:
 cm cmdb workbooks write --types "Actual Organization" "Actual Person" "Actual Post" "Fills Post" "Actual Responsibility" System Software Version Information "Actual Location" "Fielded Capability" "Actual Resource Role" Baseline --from trial/data --out <workbook-file>
 ```
 
-Without a trial, leave out `--from trial\data`. The command prints a line such as `Wrote <workbook-file>: 13 sheets of types, 0 records`. The count of records is the rows the trial and the data folder put on the sheets. The sheets come in the order to fill them, not the order `--types` gives. The workbook also has the `Fill Order` sheet first, and a hidden sheet of the lists the drop-downs offer. Check each row from the trial against the paperwork, and fill the rest from the source files.
+Leave out `--from trial\data` for a workspace that skipped the trial. The command prints a line such as `Wrote <workbook-file>: 13 sheets of types, 0 records`. The count of records is the rows the trial and the data folder put on the sheets. The sheets come in the order to fill them, not the order `--types` gives. The workbook also has the `Fill Order` sheet first, and a hidden sheet of the lists the drop-downs offer. Check each row from the trial against the paperwork, and fill the rest from the source files.
 
 #### Workbook Values
 
@@ -221,11 +221,11 @@ On each sheet, row 1 has the model's names for the columns, such as `organizatio
 - A column that names another record, such as System's `developedBy`, takes that record's Name exactly, capitals included. A column that names a list offers the list's values in a drop-down, and a value typed in it must match one of them exactly.
 - A date is written as `2026-10-15`. A yes or no column takes `yes` or `no`. Several Names in one cell are separated by `; `.
 - In `Source`, write where the row came from: the file, and the sheet and row where it has them, such as `Site Log.xlsx, Sites, row 12`. The take-in keeps it beside the record.
-- A column stays blank where your files don't give its value. A column whose description ends `Required.` can't stay blank. Get the value from the team that keeps the type, or leave the row out until you have it. Add no sheet and no column.
+- A column stays blank where your files don't give its value. A column whose description ends `Required.` can't stay blank. Get the value from the team that keeps the type, or leave the row out until you have it. Keep to the sheets and columns the workbook has.
 
-Your files can name a value by a word the list does not have, such as `VDD` where the Document Type list has `SVD`. Choose the list's value where they mean the same, and write your files' word in the record's `description`, such as `Called VDD in the document number list`, so the choice is kept with the record. Where you need a value the list lacks, add it. Write a workbook of that list, such as `--types "Document Type"`, add a row with the new value, take it in, and then write a new workbook for the types that use it.
+Your files can name a value by a word the list does not have, such as `VDD` where the Document Type list has `SVD`. Choose the list's value where they mean the same, and write your files' word in the record's `description`, such as `Called VDD in the document number list`, so the choice is kept with the record. Add a value the list lacks. Write a workbook of that list, such as `--types "Document Type"`, add a row with the value, take it in, and then write another workbook for the types that use it.
 
-You don't need to fill every sheet at once. Fill a few sheets in order, take them in, and write a new workbook, with a new filename, for the next types. A new workbook shows the records already taken in.
+You don't need to fill every sheet at once. Fill a few sheets in order, take them in, and write another workbook, under another filename, for the next types. Each workbook shows the records already taken in.
 
 #### Dry Run
 
@@ -245,12 +245,12 @@ cm cmdb workbooks read <workbook-file> --dry-run
 
 Where a row breaks a rule, the command prints each fault at its place, such as `System, row 3, developedBy: names Actual Organization "Tapestrie", which no row or record has`. It then prints the count of faults and `No file written`, and exits 2. Go to that sheet and row in Excel, fix the cell, save, and run the dry run again.
 
-With no fault, the command prints a line for each sheet, such as `System: added 1, filled 0 blanks`. Then it prints a line such as `Information: 1 row with no Source` for each sheet with rows that give none, and ends with `Would write 13 data files in <path>`. A filled blank is a value the workbook gave a record the data files already had, where the record had none.
+On a workbook that passes, the command prints a line for each sheet, such as `System: added 1, filled 0 blanks`. Then it prints a line such as `Information: 1 row with no Source` for each sheet with rows whose Source is blank, and ends with `Would write 13 data files in <path>`. A filled blank is a value the workbook gave a record the data files already had, in a cell that was blank.
 
-The command also lists marks, and exits 1 when there are any. A take-in with marks and no fault still writes its records, and exit 2 is the only refusal. A mark is a Note to CM a row gives, or a value that differs from a record the data files already have. The take-in writes no changed value. It lists the mark for you to decide.
+The command also lists marks, and exits 1 when there are any. A take-in with marks that passes the checks still writes its records, and exit 2 is the only refusal. A mark is a Note to CM a row gives, or a value that differs from a record the data files already have. The take-in keeps the recorded value, and lists the mark for you to decide.
 
 - For a note, the line reads like `Fielded Capability North Site planning system 2: note: Matrix gives two system codes.` Do what it asks, then clear the Note to CM cell so the next take-in does not list it again.
-- For a changed value, change the record in its data file where the new value is right, or leave it.
+- For a changed value, change the record in its data file where the team's value is right, or leave it.
 
 The last line ends with the count, such as `; 1 mark for the CM Lead`. The error stream then has it too, such as `1 mark to decide`.
 
@@ -268,11 +268,11 @@ Git Bash:
 cm cmdb workbooks read <workbook-file>
 ```
 
-The command prints the same lines as the dry run, ending with `Wrote 13 data files in <path>`. It writes a data file for each type that gained records, under `model\data`, and the Source of each row under `model\data\provenance`. Taking the same workbook in again changes no file, and ends with `Wrote 0 data files in <path>`.
+The command prints the same lines as the dry run, ending with `Wrote 13 data files in <path>`. It writes a data file for each type that gained records, under `model\data`, and the Source of each row under `model\data\provenance`. Taking the same workbook in again leaves each file as it was, and ends with `Wrote 0 data files in <path>`.
 
 #### Rehearsal Database
 
-Set the password in this terminal. See CMDB-kit Password on Tokens, in the Installation part of cm-kit's manual. Then build the CM tables in the empty rehearsal database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual. Run the plan, then the apply where your login may create tables, or the script where it may not, and then the check. Then load the records. See Load on [Records](Records.md). The database then has your records and the model's lists, and no sample. The load's count of records includes the lists' values. `cm cmdb records check` counts them right after `cm cmdb start` makes the workspace, and the load's count is that figure plus the rows you filled.
+Set the password in this terminal. See CMDB-kit Password on Tokens, in the Installation part of cm-kit's manual. Then build the CM tables in the rehearsal database. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual. Run the plan, then the apply where your login may create tables, or the script where it may not, and then the check. Then load the records. See Load on [Records](Records.md). The database then has your records and the model's lists alone. The load's count of records includes the lists' values. `cm cmdb records check` counts them right after `cm cmdb start` makes the workspace, and the load's count is that figure plus the rows you filled.
 
 #### Result
 
@@ -292,7 +292,7 @@ The last line reads `<count> records, no finding`.
 
 ## Attestation
 
-Have each team confirm, on a cycle, that the records it keeps are still true. The CM Lead runs the cycle, and each team's lead attests its rows in its workbook. An attestation is a Record Edit with the action `Attested` or `Rejected`, the person, and the time, so the records show who last confirmed each one and when. A record with no attestation within its cycle is due.
+Have each team confirm, on a cycle, that the records it keeps are still true. The CM Lead runs the cycle, and each team's lead attests its rows in its workbook. An attestation is a Record Edit with the action `Attested` or `Rejected`, the person, and the time, so the records show who last confirmed each one and when. A record is due when its last attestation is older than its cycle, or when it awaits its first.
 
 This section also needs the team's records taken in. See Team Workbook under Workbook Round.
 
@@ -340,7 +340,7 @@ cm cmdb attest list --team "<team>"
 cm cmdb attest list --types <type> <type>
 ```
 
-The command prints a line for each record due. The line opens with the record's type and Name, then says when it was last attested and by whom, or `never attested`, then its cycle. The last line is the team's count of records due. It exits 0 when none is due and 1 when any is. A team's lists are left out. To list a working set's records, give `--from <working-set-folder>`.
+The command prints a line for each record due. The line opens with the record's type and Name, then says when it was last attested and by whom, or `never attested`, then its cycle. The last line is the team's count of records due. It exits 1 when a record is due, and 0 otherwise. A team's lists are left out. To list a working set's records, give `--from <working-set-folder>`.
 
 ### Attestation Workbook
 
@@ -372,12 +372,12 @@ For each rejected record, the read prints `Rejected:` and the record. The attest
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `<workbook-file> exists; name a new file` | The file to write exists | Give a new name |
+| `<workbook-file> exists; name a new file` | The file to write exists | Give another name |
 | `<team> keeps no type; run cm cmdb workbooks teams` | The team's name is misspelled | Type it as the teams step printed it |
 | `<workbook-file>, sheet <sheet>: no type has this sheet` | The team added a sheet | Delete the sheet, or move its contents to the type's sheet |
-| `<workbook-file>, sheet <sheet>: no type has this sheet; an earlier model's sheet needs model.familiar` | The sheet is of the earlier model, and the settings file names no earlier model folder | Add the `familiar` line under `model`, naming the earlier model folder |
+| `<workbook-file>, sheet <sheet>: no type has this sheet; an earlier model's sheet needs model.familiar` | The sheet is of the model from before the move, and the settings file lacks the `familiar` line | Add the `familiar` line under `model`, naming that model's folder |
 | `<model-folder> has no move-map.json; name the folder of the new model` | The model folder was moved before the move wrote its map into it | Copy `move-map.json` from `<kit-folder>\schema\uaf` into the model folder |
-| `<sheet> sheet: <type> <name>: <attribute> has no place in <type>` among the faults | A column of the earlier sheet has no place in the UAF model | Leave the column blank in that row, or ask the CM Lead to add the column to the map |
+| `<sheet> sheet: <type> <name>: <attribute> has no place in <type>` among the faults | A column of the sheet from before the move is outside the UAF model | Leave the column blank in that row, or ask the CM Lead to add the column to the map |
 | `<workbook-file>, sheet <sheet>: columns the type lacks: <name>` | The team added a column | Delete the column the message names |
 | `<count> faults. No file written`, after each fault by sheet, row, and column | A row the read would write breaks a rule | Fix each cell the lines name in the workbook, with the team where it is the team's, save, and run the dry run again |
 | `No type <name>; the closest are <names>` | A type in `--types` is misspelled | Type it as the closest name shows, in quotation marks where it has spaces |

@@ -10,6 +10,7 @@ from cmkit.change import listing
 from cmkit.governance import acceptance, close, control, policy, settle
 from cmkit.governance.acceptance import Fields
 from cmkit.pipeline import gate
+from cmkit.store import store
 from tests.fakes import FakeReader
 from tests.unit.status_store import ER, loaded
 
@@ -48,6 +49,20 @@ def test_each_line_names_the_decision_in_effect(tmp_path: Path) -> None:
     assert policy.lines(tmp_path, LINE, "2026-11-21")[1] == (
         "Report period",
         "A-2 ended 2026-11-20",
+    )
+
+
+def test_the_acceptances_line_counts_the_commits_cm_kit_0_1_0_accepted(tmp_path: Path) -> None:
+    loaded(tmp_path)
+    with store.connect(tmp_path) as db:
+        db.execute(
+            "INSERT INTO commit_acceptance (repository, branch, commit_id, accepted_by, reason,"
+            " accepted_at) VALUES ('Example-Project', 'DevMaster', ?, 'Jem', 'seen', 'T0')",
+            (DIRECT,),
+        )
+    assert policy.lines(tmp_path, LINE, "2026-11-01")[3] == (
+        "Acceptances",
+        "1 commits cm-kit 0.1.0 accepted",
     )
 
 

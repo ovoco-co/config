@@ -62,13 +62,13 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the governance verbs, and return each verb's handler by name."""
     found = verbs.add_parser("findings", help="list a release's findings")
     found.add_argument("tag", help="the release's tag")
-    found.add_argument("--since", help="the earlier release's tag")
+    found.add_argument("--since", help="the base release's tag")
     owned = verbs.add_parser("assign", help="give a finding an owner and a due date")
     accepted = verbs.add_parser("accept", help="record the acceptance of a finding")
     for decided in (owned, accepted):
         decided.add_argument("tag", help="the release's tag")
         decided.add_argument("commit", help="the commit, as the audit prints it")
-        decided.add_argument("--since", help="the earlier release's tag")
+        decided.add_argument("--since", help="the base release's tag")
         decided.add_argument("--dry-run", action="store_true", help="check, write nothing")
     owned.add_argument("--owner", required=True, help="who owns the finding")
     owned.add_argument("--due", required=True, help="the day it is due, as year-month-day")

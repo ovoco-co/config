@@ -174,7 +174,7 @@ Manual\
 │   │   ├── Retired Agent
 │   │   ├── Agent Run By Hand
 │   │   ├── Pool Permission For A Pipeline
-│   │   └── Later Changes
+│   │   └── Changes And Actions
 │   ├── Pipelines.md                                         builds, gate, media build                 cm-kit: pipeline
 │   │   ├── Each Repository
 │   │   ├── Two Tokens
@@ -187,7 +187,7 @@ Manual\
 │   │   ├── Media Build
 │   │   ├── Load Pipeline
 │   │   ├── Report Pipelines
-│   │   ├── Later Changes
+│   │   ├── Changes And Actions
 │   │   └── First Release
 │   ├── ATC.md                                               ATC in a repository, its build            atcv1
 │   │   ├── Each Repository
@@ -215,7 +215,7 @@ Manual\
 │   ├── Warehouse.md                                         warehouse tables                          cm-kit: warehouse
 │   │   ├── Warehouse Settings
 │   │   ├── Warehouse Tables
-│   │   └── Later Changes
+│   │   └── CM Table Changes
 │   ├── Platform.md                                          platform module settings                  platform
 │   │   └── Platform Section
 │   ├── Scheduled-Checks.md                                  loads, checks on a schedule               kit-core
@@ -494,7 +494,7 @@ Manual\
 │       └── Commands.md                                      cm platform list, cm platform show        platform
 ├── Maintenance.md                                           the part's opening page                   kit-core
 ├── Maintenance\                                             upkeep
-│   ├── Upgrades.md                                          later kits, ATC                           kit-core
+│   ├── Upgrades.md                                          cm-kit and ATC upgrades                   kit-core
 │   │   ├── Kits To Upgrade
 │   │   ├── Wheels
 │   │   ├── Wheel Folders
@@ -504,7 +504,7 @@ Manual\
 │   │   ├── CM Tables (only when CMDB-kit changed)
 │   │   ├── Version Line
 │   │   ├── Bravo
-│   │   ├── Earlier Kit (only to go back)
+│   │   ├── Kit Rollback (only to go back)
 │   │   └── ATC (only when ATC changed)
 │   ├── ATC-Release.md                                       a later ATC release                       atcv1
 │   │   ├── Mirror Refresh
@@ -526,8 +526,8 @@ Manual\
 │   │   ├── Restore To Another Folder
 │   │   └── Restore Check
 │   ├── Token-Renewal.md                                     token replaced                            kit-core
-│   │   ├── New Token
-│   │   └── Old Token
+│   │   ├── Replacement Token
+│   │   └── Expiring Token
 │   ├── Agent-Changes.md                                     build agent after a change                kit-core
 │   │   ├── Restart After An Install
 │   │   ├── Another Pool

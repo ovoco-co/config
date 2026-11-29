@@ -23,11 +23,11 @@ The settings of the app and of each repository are kept in these files. The kit 
 
 A `settings.toml` with a `repositories` section is the app's file. The kit then reads each listed repository's `cm-repository.toml` from that repository's integration branch on the server. It reads it the same way on the lead's computer and in a build. So a command needs the server, and the token the `work_tracking` section's `token_variable` line names. A build of any branch reads the file from the integration branch, whichever branch it builds. Where the server cannot be reached, a command on the lead's computer reads the file from the repository's clone that `cm-local.toml` lists under `clones`. It reads it as the integration branch stood at the clone's last fetch, and shows a line that says so.
 
-A `settings.toml` with no `repositories` section is a single file. A build that reads a single file shows `Settings: this build reads a full copy of the settings file. Split it by hand: see Settings Split on Workspaces.` and goes on. See Settings Split on [Workspaces](../Installation/Workspaces.md).
+A `settings.toml` that leaves out the `repositories` section is a single file. A build that reads a single file shows `Settings: this build reads a full copy of the settings file. Split it by hand: see Settings Split on Workspaces.` and goes on. See Settings Split on [Workspaces](../Installation/Workspaces.md).
 
 ### Format Line
 
-A settings file opens with a format line, such as `format = 2`, above its first section. The number says which layout the file follows, so a later kit reads it the way the kit that wrote it meant.
+A settings file opens with a format line, such as `format = 2`, above its first section. The number says which layout the file follows, so each kit version reads it the way the kit that wrote it meant.
 
 | File | Format |
 | --- | --- |
@@ -37,13 +37,13 @@ A settings file opens with a format line, such as `format = 2`, above its first 
 | `cm-repository.toml` | 1 |
 | `workspace.toml` | 1 |
 
-The kit writes the format line in the file `cm record start` makes. A file with no format line is read as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it.
+The kit writes the format line in the file `cm record start` makes. The kit reads a file that lacks the format line as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `<file> format has to be a whole number, 1 or more` | The format line has text, a fraction, or a number below 1 | Set the line to the format in the table above, or delete it |
-| `<file> is format <n>; cm-kit <version> reads formats 1 to 2 of it. Install the cm-kit release that wrote it` | A later kit wrote the settings file | Install the kit release that wrote it. See [Upgrades](../Maintenance/Upgrades.md) |
-| `<file> is format <n>; cm-kit <version> reads format 1 of it. Install the cm-kit release that wrote it` | A later kit wrote the local file or a repository's file | Install the kit release that wrote it |
+| `<file> is format <n>; cm-kit <version> reads formats 1 to 2 of it. Install the cm-kit release that wrote it` | A higher cm-kit version wrote the settings file | Install the kit release that wrote it. See [Upgrades](../Maintenance/Upgrades.md) |
+| `<file> is format <n>; cm-kit <version> reads format 1 of it. Install the cm-kit release that wrote it` | A higher cm-kit version wrote the local file or a repository's file | Install the kit release that wrote it |
 | `<file> says format <n>, but it has a repositories section` | A settings file with a repositories section says format 1 | Set the format to 2 |
 | `<file> says format <n>, but it has no repositories section` | A single settings file says format 2 | Set the format to 1 |
 
@@ -61,7 +61,7 @@ integration_branch = "<integration-branch>"
 | --- | --- | --- |
 | `project` | The repository's project on the server | Required |
 | `integration_branch` | The branch the kit reads the repository's `cm-repository.toml` from, and the branch pull requests complete into | Required |
-| `release_branch`, `release_branches`, `protected_branches`, `build`, `approvers`, `atc`, `area` | The repository's own lines. See Code Repositories Section. A repository keeps them here until its `cm-repository.toml` is on its integration branch. Where the server has the file, the kit reads the file's lines | None |
+| `release_branch`, `release_branches`, `protected_branches`, `build`, `approvers`, `atc`, `area` | The repository's own lines. See Code Repositories Section. A repository keeps them here until its `cm-repository.toml` is on its integration branch. Where the server has the file, the kit reads the file's lines | Each line's own default. See Code Repositories Section |
 
 A command reads a repository in the project its table names. A repository of any project on the server may be listed. The first repository listed is the default, unless the `code` section's `default` line names another.
 
@@ -84,7 +84,7 @@ known_differences = [
 | `project` | The settings repository's project on the server. `cm pipeline policies` checks the settings repository in that project's run | The default repository's project |
 | `refuse_full_copy` | `true` to refuse a repository that keeps its lines in the `repositories` section. The kit then names the repository and the file to bring to its integration branch | `false` |
 | `comment_limit` | The most comments one run of `cm pipeline link` posts on a pull request. One more comment gives the count it left out | `20` |
-| `known_differences` | A list of tables, one for each fault of `cm settings check` the team agreed to keep for a time. Each table has `repository`, `line`, `reason`, `approval`, and `ends`, a day written `YYYY-MM-DD`. The audit shows the fault as `expected` up to and including that day. The kit refuses a table with a part missing | None |
+| `known_differences` | A list of tables, one for each fault of `cm settings check` the team agreed to keep for a time. Each table has `repository`, `line`, `reason`, `approval`, and `ends`, a day written `YYYY-MM-DD`. The audit shows the fault as `expected` up to and including that day. The kit refuses a table with a part missing | The audit shows each fault of `cm settings check` as a fault |
 
 ### Projects Section
 
@@ -106,7 +106,7 @@ requirement_field = "<requirement-field>"
 
 A command that reads a repository of the project takes the table's lines over the app's. A line replaces the app's line whole, so a list such as `required_reviewers`, or a section's line such as `release.types`, gives each item the project needs. `cm pipeline policies` checks each project's repositories against that project's lines.
 
-A project table takes no line of the `workspace`, `settings`, `repositories`, `warehouse`, or `output` section, and neither `work_tracking.collection` nor `work_tracking.token_variable`. The app's server, store, and warehouse serve each project. The kit refuses such a line, a repository's or the local file's line, and a table for a project no listed repository is in, and names each. The section is in the app's file alone.
+The lines of the `workspace`, `settings`, `repositories`, `warehouse`, and `output` sections, `work_tracking.collection`, and `work_tracking.token_variable` stay in the app's file, out of a project table. The app's server, store, and warehouse serve each project. The kit refuses such a line, a repository's or the local file's line, and a table for a project outside the listed repositories' projects, and names each. The section is in the app's file alone.
 
 ### Repository File
 
@@ -154,7 +154,7 @@ Each policy needs each line. The file needs a policy for the integration branch,
 "<repository>" = "<clone-folder>"
 
 [manual]
-atc-release = "<atc-release>"
+atc-build = "<atc-build>"
 
 [warehouse]
 certificate = "<database-certificate>"
@@ -172,7 +172,7 @@ The `wheels` line of the `kit` section is the wheel folder. The kit builds a wor
 
 ### Package Sections
 
-A package installed beside cm-kit can add a section of its own to the app's file or to a repository's file. Its own manual names the section and its lines. With the package installed, the kit reads the section and checks it with the package's own rules, and names a fault as `Settings file:` or `cm-repository.toml of` the repository, then the fault. Without the package, the kit refuses the section as one it does not know. See Package Beside cm-kit on [Kits](../Installation/Kits.md).
+A package installed beside cm-kit can add a section of its own to the app's file or to a repository's file. Its own manual names the section and its lines. With the package installed, the kit reads the section and checks it with the package's own rules, and names a fault as `Settings file:` or `cm-repository.toml of` the repository, then the fault. On a computer that lacks the package, the kit refuses the section as one it does not know. See Package Beside cm-kit on [Kits](../Installation/Kits.md).
 
 ### Line Placement
 
@@ -202,15 +202,15 @@ The section name is `work_tracking`. The commands that read or write the server 
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `collection` | The address of the collection on Azure DevOps Server. It starts with `http://` or `https://` and has no space | Required |
+| `collection` | The address of the collection on Azure DevOps Server. It starts with `http://` or `https://` and runs as one unbroken string of characters | Required |
 | `project` | The name of the project, with one settings file. The split layout refuses the line, and gives each repository's project in its table under `repositories` | Required with one settings file |
 | `token_variable` | The environment variable the kit reads the personal access token from | `CM_TOKEN` |
 | `approved_state` | The work item state that means the product owner approved a change. An approval stands from the move into this state. Capital letters do not matter in the name | `Approved` |
-| `withdrawn_states` | The states that end an approval when a change is moved to one. A move back to the state the change started in ends it too, with no line | `["Removed"]` |
-| `approvers` | The names of the people who may approve a change, as the server shows them. With the line, a move into the approved state by another person does not count | Anyone |
+| `withdrawn_states` | The states that end an approval when a change is moved to one. A move back to the state the change started in ends it too, by the kit's own rule | `["Removed"]` |
+| `approvers` | The names of the people who may approve a change, as the server shows them. With the line, a move into the approved state by another person does not count | Each person who can move the change into the approved state |
 | `approver_group` | The group whose members may move a change into the approved state. `cm project setup` checks for a rule on each type a change can be that refuses the move by a person outside the group, and with `--write` adds the rule where the project has the group | `Product Owners` |
-| `change_types` | The work item types that are changes. The rule walks up a pull request's linked work item and its parents to the first work item of one of these types, and a Bug with no parent is a change as well. A project whose changes are Change Request work items names `["Feature", "Change Request"]`, or `["Change Request"]` where it makes no Features | `["Feature"]` |
-| `design_document_field` | The reference name of the Feature's field that names its design document, such as `Custom.DesignDocument`. With the line, the work item load reads the field, and `cm status design-documents` lists the Features that name none. The collection has to have the field, or the work item load stops | None. Without the line, the load reads no design document |
+| `change_types` | The work item types that are changes. The rule walks up a pull request's linked work item and its parents to the first work item of one of these types, and a Bug with its Parent link blank is a change as well. A project whose changes are Change Request work items names `["Feature", "Change Request"]`, or `["Change Request"]` for a project that makes Change Requests alone | `["Feature"]` |
+| `design_document_field` | The reference name of the Feature's field that names its design document, such as `Custom.DesignDocument`. With the line, the work item load reads the field, and `cm status design-documents` lists the Features whose field is blank. The collection has to have the field, or the work item load stops | The load skips the design document field |
 | `story_points_field` | The reference name of the field that records a work item's story points. The work item load keeps its value for each revision of a type that has it, such as the User Story and the Bug, and the warehouse's metrics count it | `Microsoft.VSTS.Scheduling.StoryPoints` |
 | `severity_field` | The reference name of the field that records a Bug's severity. The work item load keeps its value for each revision of a type that has it, so the warehouse can count Bugs by severity | `Microsoft.VSTS.Common.Severity` |
 | `defect_types` | The work item types `cm status metrics` counts as defects in its defect rate, and the problem reports count as problems, beside the Features of category DR. A process that records its defects as another type names it, such as `["Bug", "Defect"]` | `["Bug"]` |
@@ -231,7 +231,7 @@ approvers = ["K. Osei"]
 
 ## Work Tracking Increments Section
 
-The section name is `work_tracking.increments`. It names each program increment, as a Feature's increment field names it, with the iteration path of the increment, as the server shows it. `cm status commitment` reads the increment's days and its iteration from it. The section is optional. An increment it does not name has no iteration, so the report lists the Features committed to it, and no Feature reads as moved or taken on after planning.
+The section name is `work_tracking.increments`. It names each program increment, as a Feature's increment field names it, with the iteration path of the increment, as the server shows it. `cm status commitment` reads the increment's days and its iteration from it. The section is optional. For an increment the section leaves out, the report lists the Features committed to it, and reads each one as in the plan, since it lacks the iteration to compare with.
 
 A line has the increment's name in quotation marks on the left, and its iteration path on the right. Write each backslash of the path twice, since a single backslash in quotation marks starts an escape in the file.
 
@@ -244,7 +244,7 @@ A line has the increment's name in quotation marks on the left, and its iteratio
 
 The section name is `code`. The table says which commands need it.
 
-| Commands | Without the section |
+| Commands | With the section left out |
 | --- | --- |
 | `cm record load code`, `cm record load tags`, `cm record load files` | Refused, with the absent line named |
 | `cm change list` | Refused |
@@ -258,7 +258,7 @@ The section name is `code`. The table says which commands need it.
 | `cm excerpt check` | Refused |
 | The `cm governance` commands, apart from `cm governance approvals` | Refused |
 | `cm status changes`, `cm status approved`, `cm status planned` | They run, and the change status report shows 0 under `Commits` |
-| `cm intake create` | It makes the Features and no feature branch |
+| `cm intake create` | It makes the Features alone |
 
 | Line | Value | Default |
 | --- | --- | --- |
@@ -274,7 +274,7 @@ The server names a group of a project in the form `[<project>]\Team Leads`. A `t
 
 ## Code Repositories Section
 
-The section name is `code.repositories`, in a settings file with no `repositories` section. With the split layout, the app's file refuses it, and each line goes where Settings File Tables on [Repositories](../Configuration/Repositories.md) puts it: the clone in `cm-local.toml`, and the pipeline, release branch, approvers, and area in the repository's `cm-repository.toml`. The section lists each of the team's repositories in a table of its own, with the same lines for each. The table's name is the repository's name, in quotation marks, as Repos on the server shows it. The section is required for the commands the Code Section table names.
+The section name is `code.repositories`, in a settings file that leaves out the `repositories` section. With the split layout, the app's file refuses it, and each line goes where Settings File Tables on [Repositories](../Configuration/Repositories.md) puts it: the clone in `cm-local.toml`, and the pipeline, release branch, approvers, and area in the repository's `cm-repository.toml`. The section lists each of the team's repositories in a table of its own, with the same lines for each. The table's name is the repository's name, in quotation marks, as Repos on the server shows it. The section is required for the commands the Code Section table names.
 
 ```toml
 [code]
@@ -294,21 +294,21 @@ build = "<pipeline>"
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `integration_branch` | The name of the branch pull requests complete into, without `refs/heads/` | Required |
-| `release_branch` | The branch final and maintenance releases are tagged on, such as `main`, without `refs/heads/`. The code load reads its own commits and the pull requests into it, and the release audit judges a hotfix on it | None. Without the line the kit reads the integration branch alone |
+| `integration_branch` | The name of the branch pull requests complete into, as its short name, such as `DevMaster` | Required |
+| `release_branch` | The branch final and maintenance releases are tagged on, as its short name, such as `main`. The code load reads its own commits and the pull requests into it, and the release audit judges a hotfix on it | The integration branch alone |
 | `release_branches` | The repository's release branches, as a list, where it has more than one. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. A table has this line or `release_branch`, and not both | The `branching` section's `release_branches` line |
-| `protected_branches` | The branches of the repository that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected without being listed | The `branching` section's `protected_branches` line |
-| `clone` | The folder of a clone of the repository on this computer, such as `clone = "C:/work/<repository>"`, with forward slashes on Windows. A folder that does not start at a drive or at `/` is read from the workspace folder. With it, `cm record load files` reads the lines each commit added and removed in each file, which `cm status lines` counts. `cm release design-audit` reads the database scripts each commit of a release changed from it. The load fetches into the clone a commit it lacks, and changes none of its branches or files | None. Without the line, the files load reads no line counts |
-| `build` | The name of the pipeline that validates the repository's pull requests, which the policy check looks for on its integration branch and `cm pipeline create` makes | None. The default repository needs it for the policy check |
+| `protected_branches` | The branches of the repository that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected whether listed or not | The `branching` section's `protected_branches` line |
+| `clone` | The folder of a clone of the repository on this computer, such as `clone = "C:/work/<repository>"`, with forward slashes on Windows. A folder that does not start at a drive or at `/` is read from the workspace folder. With it, `cm record load files` reads the lines each commit added and removed in each file, which `cm status lines` counts. `cm release design-audit` reads the database scripts each commit of a release changed from it. The load fetches into the clone a commit it lacks, and leaves its branches and files as they were | The files load skips the repository's line counts |
+| `build` | The name of the pipeline that validates the repository's pull requests, which the policy check looks for on its integration branch and `cm pipeline create` makes | Unset, and the policy check of the default repository stops with a message that names the line |
 | `approvers` | The names of the people who may approve a change for this repository, as the server shows them, as a list of names in quotation marks. A change's approval counts on this repository's integration branch where one of them moved it into the approved state. The approval group stays the `work_tracking` section's `approver_group` line, since the server's rule is one for the project | The `work_tracking` section's `approvers` line |
-| `atc` | `false` for a repository that runs no ATC. Its pull requests then read `none` in the unit test audit's `ATC` column with no finding, and its release status reads `not used` | `true` |
-| `area` | The area path of the repository's work, as a work item's Area field shows it, the project's name then each level after a backslash. Write it in single quotation marks, as in `area = '<area-path>'`. With `--iteration`, `cm release audit` names a planned change that no release of the repository delivers only where it is of that area or an area under it. `cm release problems` declares the problems of that area where `--area` is left out | None. Without the line, the audit names such a change of any area, and the declaration has the whole project's problems |
+| `atc` | `false` for a repository whose builds leave ATC out. Its pull requests then read `none` in the unit test audit's `ATC` column, and the audit passes that column, and its release status reads `not used` | `true` |
+| `area` | The area path of the repository's work, as a work item's Area field shows it, the project's name then each level after a backslash. Write it in single quotation marks, as in `area = '<area-path>'`. With `--iteration`, `cm release audit` names a planned change that the repository's releases leave undelivered only where it is of that area or an area under it. `cm release problems` declares the problems of that area where `--area` is left out | The audit names such a change of each area, and the declaration has the whole project's problems |
 
 Name each repository once. Two repositories may have integration branches of the same name, since the store keeps a branch's decisions under its repository. The kit treats two names that differ only in capital letters as one repository, where the letters that differ are A to Z. So `History` and `history` are one repository, and `ärger` and `Ärger` are two. The kit refuses a settings file that names a repository twice, and the message names it.
 
-### Earlier Form
+### Line Form
 
-A settings file written before the tables names one repository on the `code` section's `repository`, `integration_branch`, `release_branch`, and `clone` lines, and each other one on a line of its name and its integration branch under `code.repositories`. Its pipelines are on the `policies` section's `build` line and in its `builds` section, `policies.builds`. The kit reads such a file as the same repositories, with the default repository the default. A file uses one form or the other, and the kit refuses a table beside the earlier form's lines.
+A settings file written before the tables names one repository on the `code` section's `repository`, `integration_branch`, `release_branch`, and `clone` lines, and each other one on a line of its name and its integration branch under `code.repositories`. Its pipelines are on the `policies` section's `build` line and in its `builds` section, `policies.builds`. The kit reads such a file as the same repositories, with the default repository the default. A file uses one form or the other, and the kit refuses a table beside the lines of that form.
 
 ### Removed Repository
 
@@ -339,13 +339,13 @@ The table lists the commands that read commits, pull requests, or tags, with the
 | `cm pipeline policies` | Each repository, each on its own integration branch, with its own pipeline. The gate step is also read on each release branch and protected branch of its branching scheme |
 | `cm pipeline template` | The default repository's branching scheme, for the branches under `trigger`. With `--repository <repository>`, the one named |
 | `cm pipeline gate` | One repository, chosen as `cm pipeline link` chooses it. Its code load reads that repository's commits and pull requests alone, on its integration branch, its release branches, and its protected branches. With `--no-load`, it judges the one commit from that repository's rows in the store |
-| `cm governance settled`, and `cm governance control` with no day | Each repository, each under a line with its name and its integration branch. With `--repository <repository>`, the one named |
+| `cm governance settled`, and `cm governance control` with the day left out | Each repository, each under a line with its name and its integration branch. With `--repository <repository>`, the one named |
 | `cm governance control` with a day, a commit, a tag, or `--withdraw`, `cm governance settle`, `cm governance decisions` | The default repository. With `--repository <repository>`, the one named, and its integration branch. A command that records a control change, an acceptance, or a decisions file reads one repository, so give `--repository` for each repository after the default |
 | `cm release status` | The ATC result of the release's commit on the integration branch of the repository the release's tag is in |
 | `cm release media` and `cm release scans` | The tag in the store, from whichever repository the tag load read it. They refuse a tag the store lacks |
 | `cm release exception` and `cm release promote` | The tag in the store, as `cm release media` reads it |
 | `cm release problems` | The tag in the store, and the `area` line of the tag's repository where `--area` is left out |
-| `cm release verify` | It reads no tag from the store. It compares the copy with the media recorded under the tag's name |
+| `cm release verify` | It compares the copy with the media recorded under the tag's name, and leaves the store's tags unread |
 | `cm document bundle` | The tag in the clone you give it, and the commit the tag marks in the store. It refuses a tag that marks another commit in the clone |
 
 `cm intake create` makes its feature branch in the default repository.
@@ -354,11 +354,11 @@ The table lists the commands that read commits, pull requests, or tags, with the
 
 The store keeps the governance decisions of a branch under its repository and the branch's name. The converted and closed commits the code load keeps are kept the same way. So two repositories whose integration branches have one name keep their decisions apart.
 
-The governance commands write the decisions for the default repository's integration branch, or with `--repository <repository>` for that repository's. `cm governance decisions` writes the repository's `cm-decisions.json` at the top of its clone, where `cm-local.toml` lists one. A pull request then brings it to the integration branch, and the repository's builds read it from there. See Decisions File on [Governance](../User-Guide/cm-kit/Governance.md). Without them, the branch list and the release audit judge each commit of that repository by the rule alone. A commit no approved change brought reads a status that does not pass. See Branch List on [Reports](Reports.md).
+The governance commands write the decisions for the default repository's integration branch, or with `--repository <repository>` for that repository's. `cm governance decisions` writes the repository's `cm-decisions.json` at the top of its clone, where `cm-local.toml` lists one. A pull request then brings it to the integration branch, and the repository's builds read it from there. See Decisions File on [Governance](../User-Guide/cm-kit/Governance.md). Until the decisions are written, the branch list and the release audit judge each commit of that repository by the rule alone. A commit brought outside an approved change reads a status that does not pass. See Branch List on [Reports](Reports.md).
 
 ## Branching Section
 
-The section name is `branching`. With the split layout, it is in each repository's `cm-repository.toml`, and the app's file refuses it. It states the branching scheme: which branches are release branches, which are protected, and how a branch's name gives its work item. The section is optional. Without it, a repository has the one release branch its `release_branch` line names, or none.
+The section name is `branching`. With the split layout, it is in each repository's `cm-repository.toml`, and the app's file refuses it. It states the branching scheme: which branches are release branches, which are protected, and how a branch's name gives its work item. The section is optional. With the section left out, a repository's release branch is the one its `release_branch` line names, and a repository that leaves that line out has its integration branch alone.
 
 ```toml
 [branching]
@@ -369,9 +369,9 @@ work_item_in_branch = "-(?:fix|change)-([0-9]+)-"
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `release_branches` | The release branches of each repository, as a list. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. Capital letters matter, as they do in Git. An item that names or fits a repository's integration branch does not make that branch a release branch | None |
-| `protected_branches` | The branches that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected without being listed. The gate covers a protected branch as it covers the integration branch | The release branches |
-| `work_item_in_branch` | A pattern that finds a work item's number inside a branch's name, with one pair of round brackets around the number. The example finds `8103` in a branch named `2.4-fix-8103-jdoe` | None. A branch names a work item where its whole name is the number |
+| `release_branches` | The release branches of each repository, as a list. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. Capital letters matter, as they do in Git. An item that names or fits a repository's integration branch does not make that branch a release branch | The `release_branch` line of each repository |
+| `protected_branches` | The branches that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected whether listed or not. The gate covers a protected branch as it covers the integration branch | The release branches |
+| `work_item_in_branch` | A pattern that finds a work item's number inside a branch's name, with one pair of round brackets around the number. The example finds `8103` in a branch named `2.4-fix-8103-jdoe` | A branch names a work item when its whole name is the number |
 
 A repository's own table can state `release_branches` and `protected_branches` of its own, and those take the place of this section's lines for that repository. The pattern is one for the project.
 
@@ -379,17 +379,17 @@ The kit reads the scheme in these places.
 
 | Command | What the scheme changes |
 | --- | --- |
-| `cm record load code` | It reads the commits and the pull requests of each release branch. For an item that ends in `*` it reads each branch of the server the item fits, and its report has the line `release branch fitting`, the item, and `0` for an item that fits none. A branch named outright that a repository lacks gets the same line, and the load goes on |
+| `cm record load code` | It reads the commits and the pull requests of each release branch. For an item that ends in `*` it reads each branch of the server the item fits, and its report has the line `release branch fitting`, the item, and `0` for an item whose pattern matches 0 of the server's branches. A branch named outright that a repository lacks gets the same line, and the load goes on |
 | `cm release audit` | It judges a release on the integration branch and on each release branch. A commit on another branch reads `off branch` |
 | `cm release status` | The `Branch` row names the branch the tag's commit is on, and whether the scheme has it as a release branch |
 | `cm pipeline policies` | It checks each protected branch for the reviewer count and the work item link, and `--write` adds them |
 | `cm pipeline link` | It links a pull request to the work item its branch's name gives |
 
-A pull request into a release branch from the integration branch, or from another release branch, is a promotion. It is no change, and its links are left out of a release's contents. A pull request into a release branch from any other branch is a hotfix.
+A pull request into a release branch from the integration branch, or from another release branch, is a promotion. It brings changes made elsewhere, so its links are left out of a release's contents. A pull request into a release branch from any other branch is a hotfix.
 
 ## Tracked Files Section
 
-The section name is `tracked_files`. It says which files are the product's source, so `cm status lines` counts their lines alone. The section is optional, and that report alone reads it and needs it. The report reads it each time it runs, so a change to the section changes the next report with no load.
+The section name is `tracked_files`. It says which files are the product's source, so `cm status lines` counts their lines alone. The section is optional, and that report alone reads it and needs it. The report reads it each time it runs, so a change to the section changes the next report straight away, before a load.
 
 ```toml
 [tracked_files]
@@ -410,12 +410,12 @@ The report puts each file a commit changed in one of these classes.
 
 | Class | The file |
 | --- | --- |
-| `outside` | Is under none of the folders |
+| `outside` | Lies outside the folders |
 | `generated` | Is under a folder, and a generated pattern names it |
-| `untracked` | Is under a folder, and no language lists its extension |
+| `untracked` | Is under a folder, and its extension is missing from each language's list |
 | `source` | Is under a folder, and a language lists its extension. The report counts its lines under that language |
 
-The kit compares paths, names, and extensions ignoring capitals. It reads a folder written as `./src` or `/src` as `src`, and refuses an empty folder and an extension with no dot. A file kept in Git Large File Storage is counted by the lines of its pointer file, which is the file Git keeps.
+The kit compares paths, names, and extensions ignoring capitals. It reads a folder written as `./src` or `/src` as `src`, and refuses a blank folder, and an extension that lacks its leading dot. A file kept in Git Large File Storage is counted by the lines of its pointer file, which is the file Git keeps.
 
 ## Policies Section
 
@@ -438,7 +438,7 @@ The kit relies on a minimum number of reviewers, on linked work items, on the bu
 | `allow_rebase` | Whether a rebase with a fast forward is allowed, `true` or `false` | Not checked |
 | `allow_rebase_merge` | Whether a rebase with a merge commit is allowed, `true` or `false` | Not checked |
 
-Work items linked to each pull request have no line. The check reads that policy whenever the section is there.
+The check reads the policy Work items linked to each pull request whenever the section is there, from the section alone.
 
 The section states one set of policies, and the check compares each repository the settings file lists with it, each with the pipeline its own `build` line names.
 
@@ -480,7 +480,7 @@ The section name is `intake`. The intake commands read it.
 | `export_type` | The value of a document's `Type` field that marks it as a change request | Required |
 | `number_field` | The name of the export field with the change request's number | Required |
 | `reference_field` | The name of the export field with the requirement the change request is filed against | Required |
-| `category_field` | The name of the export field with the change request's type, its CR Type. With the `intake.categories` section, the conversion maps the value to `ER` or `DR`. Without it, the field has to be mapped in the `intake.fields` section, which is where the conversion keeps its value, and the traceability matrix shows the value in its `Category` column | None. Without the line the column is blank |
+| `category_field` | The name of the export field with the change request's type, its CR Type. With the `intake.categories` section, the conversion maps the value to `ER` or `DR`. With that section left out, map the field in the `intake.fields` section, which is where the conversion keeps its value, and the traceability matrix shows the value in its `Category` column | The `Category` column is blank |
 | `feature_type` | The work item type `cm intake create` makes. The rule reads a change request made as another type as a change only where the `work_tracking` section's `change_types` line names that type | `Feature` |
 
 ## Intake Fields Section
@@ -499,18 +499,18 @@ The section name is `intake.fields`. A line maps one export field to one field o
 
 The person who set up the Feature's fields on the server decides which server field receives an export field. `cm record fields Feature` lists the Feature's fields, each with the name the form shows and its reference name, and the reference name is the value for the line. Field Reference Names on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) shows the lookup.
 
-`cm intake create` reads the Feature type's fields from the server before it makes a Feature, on a dry run and on a real run. It stops, with exit code 2, where the value on a line is not the reference name of a field on that type. It has then made no Feature, and the store is as it was before the command. Its message starts `Settings file intake.fields` and names the line and the value.
+`cm intake create` reads the Feature type's fields from the server before it makes a Feature, on a dry run and on a real run. It stops, with exit code 2, where the value on a line is not the reference name of a field on that type. It stops before making a Feature, and the store is as it was before the command. Its message starts `Settings file intake.fields` and names the line and the value.
 
 | A wrong name on a line | What the kit shows |
 | --- | --- |
 | The value is a field's name as the Feature's form shows it | The line, then `is the name the Feature form shows; type the reference name` and the reference name to type |
 | The value is a reference name the Feature type lacks | The line, then `the Feature type has no field with the reference name` and the value |
 | The value has other capital letters than the reference name on the server | The line, then `the server spells the reference name` and the name as the server spells it |
-| The name on the left is not a field of the document | The line of the create report ends `absent fields`, then the name. The Feature is made without that value |
+| The name on the left is not a field of the document | The line of the create report ends `absent fields`, then the name. The kit makes the Feature, with that field left blank |
 
 ## Intake Categories Section
 
-The section name is `intake.categories`. It maps each CR Type to the change request's category, `ER` for an enhancement request and `DR` for a discrepancy report. The CR Type is the value of the export field the `intake` section's `category_field` line names, so that line is needed too. The section is optional. Without it, the conversion records no category, and the traceability matrix shows the CR Type itself.
+The section name is `intake.categories`. It maps each CR Type to the change request's category, `ER` for an enhancement request and `DR` for a discrepancy report. The CR Type is the value of the export field the `intake` section's `category_field` line names, so that line is needed too. The section is optional. With the section left out, the conversion leaves the category blank, and the traceability matrix shows the CR Type itself.
 
 ```toml
 [intake.categories]
@@ -520,15 +520,15 @@ The section name is `intake.categories`. It maps each CR Type to the change requ
 "DR Preventative" = "DR"
 ```
 
-A line has a CR Type in quotation marks on the left, and `"ER"` or `"DR"` on the right. The kit matches a CR Type ignoring capitals, and takes `er` or `dr` on the right as `ER` or `DR`. A section with no line counts as no section. With the section, the conversion skips a change request whose CR Type no line names, and names it, and `cm intake create` makes no Feature for a change request with no category. A change request an earlier conversion recorded stays in the store with no category until its line is added and the export is converted again. After you add the section, convert the export again before `cm intake create`.
+A line has a CR Type in quotation marks on the left, and `"ER"` or `"DR"` on the right. The kit matches a CR Type ignoring capitals, and takes `er` or `dr` on the right as `ER` or `DR`. The kit treats the section's heading with 0 lines under it as a section left out. With lines in the section, the conversion skips a change request whose CR Type the lines leave out, and names it, and `cm intake create` skips a change request whose category is blank. A change request converted before its CR Type had a line stays in the store with its category blank until the line is added and the export is converted again. After you add the section, convert the export again before `cm intake create`.
 
 ## Document Section
 
-The section name is `document`. It names the contract the work is under, so that the reports of deliverables list that contract's unless you ask for another. `cm document deliveries` and `cm status evidence` read it. Without the section, those reports list every contract. A submission gets its contract from the CDRL list, or from the submissions sheet's `Contract` column, so load the CDRL list before you name a contract here. A submission with no contract is listed only with `--contract all`.
+The section name is `document`. It names the contract the work is under, so that the reports of deliverables list that contract's unless you ask for another. `cm document deliveries` and `cm status evidence` read it. With the section left out, those reports list every contract. A submission gets its contract from the CDRL list, or from the submissions sheet's `Contract` column, so load the CDRL list before you name a contract here. A submission whose contract is blank is listed only with `--contract all`.
 
 | Line | Value |
 | --- | --- |
-| `contract` | The contract number, as the `Contract` column of the CDRL sheet gives it. The reports match it without case or outer spaces |
+| `contract` | The contract number, as the `Contract` column of the CDRL sheet gives it. The reports match it ignoring capitals and outer spaces |
 
 ```toml
 [document]
@@ -544,18 +544,18 @@ The section name is `service`. `cm service requests` needs the `request_type`, `
 | `request_type` | The work item type you use for a service request. Capital letters do not matter in a type's name |
 | `change_type` | The work item type you use for a change to a service. The kit reads its approval from the state the `approved_state` line names, so the type needs that state. The kit reads a work item of the type as a service change where its service field is filled |
 | `service_field` | The reference name of the work item field that names the service, such as `Custom.Service` |
-| `change_field` | The reference name of the field that names the service on a service change, where that type uses another field than the request type does. This line is optional. Without it, the kit reads `service_field` on both types |
+| `change_field` | The reference name of the field that names the service on a service change, where that type uses another field than the request type does. This line is optional. With it left out, the kit reads `service_field` on both types |
 | `board` | The names of the change board's members, as the server shows them. This line is optional. With it, the kit flags a service change that a person off the line moved into the approved state. Where a process rule limits that move to the product owners' group, put the board's members in that group too, so they make the move themselves. See Approved State on [Server Requirements](Server-Requirements.md). |
 
-Where the project has no work item type of its own for a request or a change, choose among the types it has, and tell the project administrator which you chose. The table gives the choice for each line.
+For a project that keeps its requests and changes in types it already has, choose among those types, and tell the project administrator which you chose. The table gives the choice for each line.
 
 | Line | Choose |
 | --- | --- |
-| `request_type` | A type the team files no other work in, such as `Issue` |
-| `change_type` | A type with the approved state, which is `Feature` or `Bug` where no other type has it. A work item of that type is a service change where its service field is filled, and other work of that type is not listed |
+| `request_type` | A type the team keeps for requests alone, such as `Issue` |
+| `change_type` | A type with the approved state, which is `Feature` or `Bug` on a project whose other types lack it. A work item of that type is a service change where its service field is filled, and other work of that type is not listed |
 | `service_field` | A field on the form of both types, such as `System.Tags`. A person can fill a field in the browser only where it is on the type's form |
 
-A service change made as a Bug needs a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, and the change status report lists it. See Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md).
+A service change made as a Bug needs a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with its Parent link blank as a change to the product, and the change status report lists it. See Rule on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
 ```toml
 [service]
@@ -571,8 +571,8 @@ The section name is `release`. `cm release status` reads it.
 
 | Line | Value |
 | --- | --- |
-| `blocking_categories` | The categories of the scans sheet that stop a release, as the sheet names them. Without the line, a finding in any category of the sheet stops a release |
-| `blocking_levels` | The levels of a SARIF file's results that stop a release: `error`, `warning`, `note`, or `none`. Without the line, a result of any level stops a release |
+| `blocking_categories` | The categories of the scans sheet that stop a release, as the sheet names them. With the line left out, a finding in each category of the sheet stops a release |
+| `blocking_levels` | The levels of a SARIF file's results that stop a release: `error`, `warning`, `note`, or `none`. With the line left out, a result of each level stops a release |
 
 ```toml
 [release]
@@ -591,11 +591,11 @@ The section name is `release.types`. A line gives a release type's name in quota
 "Formal" = "Release-.*-FR-B[0-9]+"
 ```
 
-Without the section, `cm release list` shows a blank type for the tags.
+With the section left out, `cm release list` shows a blank type for the tags.
 
 ## Release Steps Left Out
 
-The section name is `release.leave_out`. A line gives a release type's name, as the `release.types` section names it, and a list of the steps of the walk a release of that type does not take, spelled as `cm record resume` shows them. A settings file written for an earlier version of the kit may name a step by the title its page had then, such as `Record And Verify Media`, and the kit reads that name too. Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) says under Order Of Work which steps each kind of release usually takes, and your plan decides. When the newest tag is of a type that has a line, `cm record resume` shows each step on the line as `not taken by <type> releases` and names the next step after it. A type with no line takes every step.
+The section name is `release.leave_out`. A line gives a release type's name, as the `release.types` section names it, and a list of the steps of the walk a release of that type does not take, spelled as `cm record resume` shows them. The kit also reads a step by a former title of its page, such as `Record And Verify Media`. Release Kinds on [Releases](../User-Guide/cm-kit/Releases.md) says under Order Of Work which steps each kind of release usually takes, and your plan decides. When the newest tag is of a type that has a line, `cm record resume` shows each step on the line as `not taken by <type> releases` and names the next step after it. A type the section leaves out takes every step.
 
 ```toml
 [release.leave_out]
@@ -611,12 +611,12 @@ The section name is `svd`. `cm release svd` reads it to write a release's Softwa
 | `sections_folder` | The folder of the section files, under the workspace folder or as a full path. [Release Files](Release-Files.md) gives each file's name under Section Files | Required |
 | `title` | The document's title, on its first line | `Software Version Description` |
 | `system` | The system's name, on the title page and in the first sentence of section 1.1 | Required |
-| `markings` | The markings the program's documents have on their title page, such as a distribution or handling notice. Without the line, the title page has no markings row | None |
+| `markings` | The markings the program's documents have on their title page, such as a distribution or handling notice | The title page leaves out the markings row |
 | `prepared_for` | The organization the document is prepared for, on the title page | Required |
 | `prepared_by` | The organization that prepared the document, on the title page | Required |
 | `distribution` | The distribution statement, on the title page | Required |
-| `fields` | The values the document needs beyond those every description needs, as the release values sheet names them, such as `["LUM_Version"]`. The command names each one the sheet lacks for the release and writes no document. Every value of the sheet is listed in section 1.1, whether this line names it or not. Every description needs `DocNumber`, `DocDate`, `Version`, `DeliveryOrder`, `CDRL`, `Contract`, `DiskDate`, and `SVD Rev`, the revision on the title page | None |
-| `tailored_out` | The numbers of the sections the program's contract tailors out, such as `["3.4"]`. Each reads `This paragraph has been tailored out.` and needs no file | None |
+| `fields` | The values the document needs beyond those every description needs, as the release values sheet names them, such as `["LUM_Version"]`. The command names each one the sheet lacks for the release and stops before writing the document. Every value of the sheet is listed in section 1.1, whether this line names it or not. Every description needs `DocNumber`, `DocDate`, `Version`, `DeliveryOrder`, `CDRL`, `Contract`, `DiskDate`, and `SVD Rev`, the revision on the title page | The values every description needs, alone |
+| `tailored_out` | The numbers of the sections the program's contract tailors out, such as `["3.4"]`. Each reads `This paragraph has been tailored out.`, which the kit writes in place of a file | Each section of the description is written |
 
 ```toml
 [svd]
@@ -635,11 +635,11 @@ The section name is `atc`. A workspace that runs ATC needs it, and ATC Runs on [
 
 | Line | Value |
 | --- | --- |
-| `evidence_store` | The folder ATC's store step keeps each run in. `cm pipeline collect` and `cm pipeline runs --verify` read it. With the line, the unit test audit and the release status show ATC's results. A path that starts at no drive or root is read from the workspace folder. The collect reads the runs of the `project` line's project under it. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says how to choose the folder, under Choose The Evidence Store |
+| `evidence_store` | The folder ATC's store step keeps each run in. `cm pipeline collect` and `cm pipeline runs --verify` read it. With the line, the unit test audit and the release status show ATC's results. A relative path, such as `atc-evidence`, is read from the workspace folder. The collect reads the runs of the `project` line's project under it. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says how to choose the folder, under Choose The Evidence Store |
 | `requirements` | The folder ATC writes its requirement files to. With the line, `cm intake list` has the `Requirement file` column and looks for the files in this folder. With the split layout, the line is in the repository's `cm-repository.toml`, and the app's file refuses it |
 | `requirement_field` | The reference name of the work item field that names a work item's requirements, as ATC spells them, divided by commas or semicolons. The work item load reads the field, and the requirements trace and the matrix read a change's requirements from it. `cm record fields` lists a work item type's fields |
 | `sources_folders` | The folders the build agents check the repository out to, as a list. ATC writes a source file's path as it was on the build agent. The collect keeps the part below the first of these folders the path starts with, so the same file reads the same from one build to the next. Windows Agent Folders below says how to write a Windows folder |
-| `specifications` | A section of its own, `atc.specifications`. A line names a specification and gives the prefixes a parent of that specification starts with in ATC's requirement files. The kit puts a parent under the specification with the longest prefix it starts with, and capitals make no difference. `cm status parents` has a table for each specification named here, and lists the parents that fit no prefix in a table of their own |
+| `specifications` | A section of its own, `atc.specifications`. A line names a specification and gives the prefixes a parent of that specification starts with in ATC's requirement files. The kit puts a parent under the specification with the longest prefix it starts with, and ignores capitals. `cm status parents` has a table for each specification named here, and lists the parents whose prefixes the section leaves out in a table of their own |
 | `minimum_gates` | The ATC gate types each repository that runs ATC has in the `quality_gates` section of its `atc_config.yaml`, as a list, such as `["TESTS_PASSING_PERCENT"]`. `cm settings check` reads each repository's file from its integration branch, and names a repository that lacks one. A repository may add gates |
 
 ```toml
@@ -668,17 +668,17 @@ A build agent on Windows checks the repository out to a folder such as `C:\agent
 sources_folders = ["C:/agent/_work/1/s", 'D:\agent\_work\2\s']
 ```
 
-The kit reads a backslash and a forward slash as the same divider, in the folder and in the path ATC wrote. So a folder written with forward slashes fits a path ATC wrote with backslashes. A slash at the end of the folder makes no difference.
+The kit reads a backslash and a forward slash as the same divider, in the folder and in the path ATC wrote. So a folder written with forward slashes fits a path ATC wrote with backslashes. The kit reads a folder with a slash at its end as the same folder.
 
 Capitals count. A folder written `c:/agent` does not fit a path ATC wrote as `C:\agent`, so write the drive letter and each folder name with ATC's capitals.
 
-A path fits a folder when the path starts with the folder and a divider. The kit uses the first folder on the line that fits. The collect's report counts the paths that fit no folder on its `Source paths not made relative` line, and the kit shows no list of the folder each path fits. [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md) shows how to list the paths as ATC wrote them.
+A path fits a folder when the path starts with the folder and a divider. The kit uses the first folder on the line that fits. The collect's report counts the paths outside each folder on its `Source paths not made relative` line, and gives the count alone. [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md) shows how to list the paths as ATC wrote them.
 
-A path that starts at no drive and no root is relative, and the kit keeps it as it is.
+A relative path, one that starts with a folder's name, stays as it is.
 
 ## Warehouse Section
 
-The section name is `warehouse`. The `cm warehouse` commands need it, and no other command reads it. It names the SQL Server, the CM database whose CM tables the dimensions read, and how the kit signs in. Warehouse Settings on [Warehouse](../Configuration/Warehouse.md) adds it, and the later steps of that page use it.
+The section name is `warehouse`. The `cm warehouse` commands need it, and they alone read it. It names the SQL Server, the CM database whose CM tables the dimensions read, and how the kit signs in. Warehouse Settings on [Warehouse](../Configuration/Warehouse.md) adds it, and the later steps of that page use it.
 
 | Line | Value | Default |
 | --- | --- | --- |
@@ -693,14 +693,14 @@ The section name is `warehouse`. The `cm warehouse` commands need it, and no oth
 | `authentication` | How the kit signs in to SQL Server. The value is `sql` or `windows` | `sql` |
 | `user` | The SQL login the kit signs in as, with `sql` | Required for `sql` |
 | `password_variable` | The environment variable the kit reads the password from, with `sql` | `CM_WAREHOUSE_PASSWORD` |
-| `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, such as your company's root certificate, in Base-64 form. With the line, the kit encrypts the connection and checks the server's certificate. A path that does not start at a drive or at `/` is read from the workspace folder | None. The connection is not encrypted |
+| `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, such as your company's root certificate, in Base-64 form. With the line, the kit encrypts the connection and checks the server's certificate. A path that does not start at a drive or at `/` is read from the workspace folder | The kit opens the connection unencrypted |
 
 The two ways of signing in suit two kinds of computer.
 
 | `authentication` | Signs in as | Use it on |
 | --- | --- | --- |
 | `sql` | A SQL login that SQL Server itself keeps, with the password from the variable | A server that accepts SQL logins, such as a test server |
-| `windows` | The Windows account the kit runs as, with no password | A Windows computer whose account has a login on the server, including a build agent that runs as that account |
+| `windows` | The Windows account the kit runs as, signed in by Windows alone | A Windows computer whose account has a login on the server, including a build agent that runs as that account |
 
 Where the warehouse and the CM tables are in one database, leave out `database`. With `authentication = "windows"`, the kit signs in as the Windows account it runs as.
 
@@ -738,7 +738,7 @@ With the line, the kit checks that the `server` line is the name on the server's
 
 ## Designs Section
 
-The section name is `designs`, then a dot and the name you give the database, as `designs.<database>`. Each database whose design the kit reads has a section of its own. The `cm release design`, `design-check`, and `design-audit` commands read it. It names the SQL Server the database's design database and delivered database are on, the two databases, and how the kit signs in. The DBA group gives the lead the server, its port, and the two database names. See DBA Group on [Roles](../Introduction/Roles.md). Both databases are on the one server. The section takes no instance name, so a named instance such as `SQLEXPRESS` has to listen on a fixed port, which goes on the `port` line. Design Comparison on [Database Designs](../User-Guide/cm-kit/Database-Designs.md) gives the steps that use it.
+The section name is `designs`, then a dot and the name you give the database, as `designs.<database>`. Each database whose design the kit reads has a section of its own. The `cm release design`, `design-check`, and `design-audit` commands read it. It names the SQL Server the database's design database and delivered database are on, the two databases, and how the kit signs in. The DBA group gives the lead the server, its port, and the two database names. See DBA Group on [Roles](../Introduction/Roles.md). Both databases are on the one server. The section names the server by its host and port alone, so a named instance such as `SQLEXPRESS` has to listen on a fixed port, which goes on the `port` line. Design Comparison on [Database Designs](../User-Guide/cm-kit/Database-Designs.md) gives the steps that use it.
 
 | Line | Value | Default |
 | --- | --- | --- |
@@ -746,11 +746,11 @@ The section name is `designs`, then a dot and the name you give the database, as
 | `port` | The port SQL Server listens on, a number from 1 to 65535 | `1433` |
 | `designed` | The name of the design database, the one the Database Design Description is built from | Required |
 | `delivered` | The name of the delivered database, the one the release's scripts build | Required |
-| `folders` | The folders of the repository the database's scripts are in, from the top of the repository, as a list such as `["<scripts-folder>"]`. They are the folders the DBA group's `filename_patterns` cover, written without the leading slash and `/*`. The lead chooses each folder and gives it to the project administrator for the policy. See Database Change on [Development](../User-Guide/cm-kit/Development.md). A leading slash or `./` and a backslash are read as the same folder, and an empty folder is refused. `cm release design-audit` reads the files under them whose names end `.sql` | Required for `cm release design-audit` |
+| `folders` | The folders of the repository the database's scripts are in, from the top of the repository, as a list such as `["<scripts-folder>"]`. They are the folders the DBA group's `filename_patterns` cover, written as the pattern with its leading slash and its `/*` taken off. The lead chooses each folder and gives it to the project administrator for the policy. See Database Change on [Development](../User-Guide/cm-kit/Development.md). A leading slash or `./` and a backslash are read as the same folder, and a blank folder is refused. `cm release design-audit` reads the files under them whose names end `.sql` | Required for `cm release design-audit` |
 | `authentication` | How the kit signs in to SQL Server. The value is `sql` or `windows`, as in the Warehouse Section | `sql` |
 | `user` | The SQL login the kit signs in as, with `sql` | Required for `sql` |
 | `password_variable` | The environment variable the kit reads the password from, with `sql` | `CM_DESIGN_PASSWORD` |
-| `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, as in the Warehouse Section | None. The connection is not encrypted |
+| `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, as in the Warehouse Section | The kit opens the connection unencrypted |
 
 ```toml
 [designs.<database>]
@@ -766,16 +766,16 @@ The `password_variable` line may name the warehouse's variable where the login i
 
 ## Manual Section
 
-The section name is `manual`. `cm record manual` reads it. A line gives a placeholder's name, without its angle brackets, and the value to show in its place. With the settings split among files, the section is in `cm-local.toml`, and the kit refuses it in the app's `settings.toml`. With one settings file, it is in `settings.toml`.
+The section name is `manual`. `cm record manual` reads it. A line gives a placeholder's name, with its angle brackets taken off, and the value to show in its place. With the settings split among files, the section is in `cm-local.toml`, and the kit refuses it in the app's `settings.toml`. With one settings file, it is in `settings.toml`.
 
-A line is for a folder kept outside the default folder layout, or a value no other section states. A line wins over the value the kit reads, so a line that repeats such a value keeps the old value in the filled manual after the setting changes. See Missing Values on [Filled Manuals](../Installation/Filled-Manuals.md).
+A line is for a folder kept outside the default folder layout, or a value that this section alone states. A line wins over the value the kit reads, so a line that repeats such a value keeps the line's value in the filled manual after the setting changes. See Missing Values on [Filled Manuals](../Installation/Filled-Manuals.md).
 
 The kit writes a Windows path the Git Bash way in a Bash block. A `manual.bash` section gives a value for Bash commands where that converted path is not right. A `manual.powershell` section gives one for PowerShell commands, for a Linux computer whose paths a PowerShell block cannot take.
 
 ```toml
 [manual]
-atc-release = "<atc-release>"
-atc-source = "C:\\work\\atc"
+atc-build = "<atc-build>"
+atc-wheel-folder = "C:\\work\\atc-wheels"
 ```
 
 ## Output Section

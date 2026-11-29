@@ -422,7 +422,7 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     _reporting(path, body.get("report_until"), given)
     if "workspace" not in body:
         raise Refused(
-            f"{path} names no workspace, so an earlier version of the kit wrote it; write it again"
+            f"{path} names no workspace, so cm-kit 0.1.0 wrote it; write it again"
             " with cm governance decisions"
         )
     if (body.get("workspace"), body.get("network")) != (settings.name, settings.network):

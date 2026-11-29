@@ -8,8 +8,8 @@ The sections run in the order the work goes. Find where you are in the table, an
 | --- | --- | --- |
 | Plan | You start, before any record | The wave plan names the teams, the leads, and the confirm-by days of each wave |
 | Sources | The plan is written | The source inventory names a source for each area |
-| Schema Fit | Before the first workbook. Its Findings has a decision for each fact the model has no place for | `cm cmdb records check --from trial\data` names no fault, and `cm cmdb trial check` lists no value. See Trial Check |
-| Codex Drafts | The trial's records are to come from documents' text, by Codex. Skip it where you took the trial records by hand | `cm cmdb trial check` lists no value |
+| Schema Fit | Before the first workbook. Its Findings has a decision for each fact the model lacks a place for | `cm cmdb records check --from trial\data` ends with `no finding`, and `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`. See Trial Check |
+| Codex Drafts | The trial's records are to come from documents' text, by Codex. Skip it where you took the trial records by hand | `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source` |
 | First Workbook, on [Workbooks](Workbooks.md) | Schema Fit is done, and the records in `trial\data` are to be kept | The workbook is taken in, and the records are in the data folder |
 | Waves | The teams hand over their records, a wave at a time | Each wave's records are loaded, and each wave but the Lists wave passed its sample check |
 | Team Records | The records are in, and each team keeps its own | Each team has its workbook round |
@@ -20,7 +20,7 @@ The sections run in the order the work goes. Find where you are in the table, an
 
 ## Plan
 
-Plan how the program's records get found and entered before anyone drafts one. The CM Lead writes the plan with the lead of each keeping team. A keeping team is the team that answers for a group of record types. It confirms their values, and it approves a change to them. The plan decides what gets a record, which team keeps each type, and the waves the records come in.
+Plan how the program's records get found and entered before a keeping team or Codex drafts one. The CM Lead writes the plan with the lead of each keeping team. A keeping team is the team that answers for a group of record types. It confirms their values, and it approves a change to them. The plan decides what gets a record, which team keeps each type, and the waves the records come in.
 
 ### Configuration Items
 
@@ -31,7 +31,7 @@ A thing is a configuration item, and gets a record, where the program has to kno
 - Is more than one version of it in use, or installed in more than one place?
 - Would a fault in it be traced to its version?
 
-A thing with no yes stays out, such as a tool's own settings, or a runtime layer the program changes only with the product around it. Decide how far down a product breaks into parts by the same test. Break it where a part is changed, released, or installed apart from the rest, and stop there. Write down what is left out and why, so the next person reads the decision rather than making it again.
+A thing that earns a yes on one of these questions gets a record, and the rest stay out, such as a tool's own settings, or a runtime layer the program changes only with the product around it. Decide how far down a product breaks into parts by the same test. Break it where a part is changed, released, or installed apart from the rest, and stop there. Write down what is left out and why, so the next person reads the decision rather than making it again.
 
 ### Keeping Teams
 
@@ -55,15 +55,15 @@ The command shows each team with its count of types, and the types under it. Eac
 
 A wave is one step of the collection. It is a group of record types that the teams fill in during the same weeks, each team in its own workbook. The CM Lead then checks the wave's records together, by one sample against their sources. A wave is small enough for the teams to fill in by a confirm-by day, and for one sample to check.
 
-The waves run in a fixed order, because a record names other records. A Fills Post names an Actual Person and an Actual Post, for example. `cm cmdb records check` reports `no-such-record` where a record names one the data files lack. So a wave's records name only records of the same wave or of an earlier wave, and each wave's check can pass.
+The waves run in a fixed order, because a record names other records. A Fills Post names an Actual Person and an Actual Post, for example. `cm cmdb records check` reports `no-such-record` where a record names one the data files lack. So a wave's records name only records of the same wave or of a wave before it, and each wave's check can pass.
 
 - The Lists wave comes first, since the other types choose their values from the lists.
 - The Directory wave brings in who works on the program, and the contracts they work under. Its records name only lists, and one another.
 - The Products wave brings in what the program builds and uses, with its versions. A version names the milestone it was released at, so the projects come in this wave too.
 - The Sites wave brings in the real things, each installed or kept in one place, such as a system fielded at a site. A site's system names the product it runs, so this wave follows the Products wave.
-- The Changes wave comes last. Its records, such as a requirement or a board's decision, name records of the earlier waves.
+- The Changes wave comes last. Its records, such as a requirement or a board's decision, name records of the waves before it.
 
-A few attributes name a record of a later wave, such as a Capability Configuration's `authorizingDecision`, which names a Board Decision. Leave such a value empty in the earlier wave, and write its Name in `Note to CM`. Once the later wave is in, write that type's workbook for its team again, and the team fills the value.
+A few attributes name a record of a wave that comes after, such as a Capability Configuration's `authorizingDecision`, which names a Board Decision. Leave such a cell blank in its own wave, and write its Name in `Note to CM`. Once the wave that comes after is in, write that type's workbook for its team again, and the team fills the value.
 
 ### Wave Plan
 
@@ -73,7 +73,7 @@ A small wave costs nearly as many checks as a large one. See Sample Size. Where 
 
 #### Lists Wave
 
-The lists are the record types whose records are the values another type chooses from, such as Deployment Status. The kit's model has each list's values already. Each team reads its lists, under Lists in its section under Team Records, and adds the values the program uses that a list lacks. The Lists wave has no sample check, since a list's value comes from the team, not from a source document.
+The lists are the record types whose records are the values another type chooses from, such as Deployment Status. The kit's model has each list's values already. Each team reads its lists, under Lists in its section under Team Records, and adds the values the program uses that a list lacks. The Lists wave skips the sample check, since a list's value comes from the team, not from a source document.
 
 #### Directory Wave
 
@@ -286,15 +286,13 @@ The requirements, and the records of each change, from a board's decision to a r
 
 People often think they agree on what a word means when they do not. Two teams can both say "site" and mean a building and a ship. Before a team collects the values of a wave, meet with it for a short session.
 
-- Read the team the first line of each of its types in the wave from [Record Types](../Reference/Record-Types.md).
-- Ask the team what it means by each, in its own words, with an example.
-- Write down each place the team's meaning and the type's differ.
+Read the team the first line of each of its types in the wave from [Record Types](../Reference/Record-Types.md). Ask the team what it means by each, in its own words, with an example. Write down each place the team's meaning and the type's differ.
 
 Settle each difference before the team starts. Either the team takes the type's meaning, or the database designer changes the model, through a model change with its own pull request. A meaning the team and Codex both need goes into the rules Codex reads, `AGENTS.md` in the workspace.
 
 ### Sample Size
 
-Before a wave counts as done, the CM Lead checks a random sample of its records against their sources. See Sample Check under Waves. A wave passes where the sample has no wrong value, and otherwise goes back to its team with the wrong values named. For a limit of 5 percent wrong values, checked with 90 percent confidence, the sample size is in this table. Plan the CM Lead's time for each wave from it.
+Before a wave counts as done, the CM Lead checks a random sample of its records against their sources. See Sample Check under Waves. A wave passes where each value of the sample matches its source, and otherwise goes back to its team with the wrong values named. For a limit of 5 percent wrong values, checked with 90 percent confidence, the sample size is in this table. Plan the CM Lead's time for each wave from it.
 
 | Records in the wave | Records to check |
 | --- | --- |
@@ -309,7 +307,7 @@ A large wave costs about 45 checks whatever its size. `cm cmdb wave sample` work
 
 ### Progress
 
-Run `cm cmdb records measures` after each wave. See Measures under Sample Check under Waves. It shows a line of counts for each keeping team. Keep the lines for each wave beside the wave plan, so the counts show the collection's progress. `cm cmdb trial gaps` lists the attributes no draft record states.
+Run `cm cmdb records measures` after each wave. See Measures under Sample Check under Waves. It shows a line of counts for each keeping team. Keep the lines for each wave beside the wave plan, so the counts show the collection's progress. `cm cmdb trial gaps` lists, under `not stated:`, the attributes the draft records leave blank.
 
 ## Sources
 
@@ -328,35 +326,35 @@ List each source that gives records, one line for a source.
 | Kind | A system that keeps the records, an approved document, a report, a person, or a draft |
 | Date | When it was last brought up to date |
 
-Take a value from the strongest source that gives it. A system that keeps the records comes first, then an approved document such as the contract or a signed plan. A report or a brief comes next, then a person who knows it, and last a draft. A copy of a document is weaker than the document's holder, and an old copy weaker still. Sources By Area names the usual sources for each area.
+Take a value from the strongest source that gives it. A system that keeps the records comes first, then an approved document such as the contract or a signed plan. A report or a brief comes next, then a person who knows it, and last a draft. A copy of a document is weaker than the document's holder, and a copy of a superseded revision weaker still. Sources By Area names the usual sources for each area.
 
 ### Discovery Methods
 
-Choose how each value gets found. The CM Lead picks the method for each source in the Source Inventory. The methods below are in order of trust. A value found by an earlier method needs less checking than one found by a later one.
+Choose how each value gets found. The CM Lead picks the method for each source in the Source Inventory. The methods below are in order of trust. A value found by a method higher on the list needs less checking than one found lower down.
 
 #### System Of Record
 
-Where a system keeps the records, read them from it rather than type them again. cm-kit reads Azure DevOps and the repositories, with their release tags. It also reads each release's software bill of materials, the design databases' catalogs, and the install tables. For another system, export its records, and have the kit read the export. See Tables From Documents on [Records](Records.md). The kit reads an export saved as a workbook or a CSV file, such as a directory's groups and members. It also reads a JSON export that lists records, such as a monitoring tool's hosts, and a software bill of materials in SPDX or CycloneDX. You map each export's columns once, and each later export of the same tool needs no map of its own.
+Where a system keeps the records, read them from it rather than type them again. cm-kit reads Azure DevOps and the repositories, with their release tags. It also reads each release's software bill of materials, the design databases' catalogs, and the install tables. For another system, export its records, and have the kit read the export. See Tables From Documents on [Records](Records.md). The kit reads an export saved as a workbook or a CSV file, such as a directory's groups and members. It also reads a JSON export that lists records, such as a monitoring tool's hosts, and a software bill of materials in SPDX or CycloneDX. You map each export's columns once, and the map serves each export of the same tool after it.
 
 #### Tables In Documents
 
-Where the values are in tables, such as a register, a list, a log, or a folder of change request forms, have the kit make the records. See Tables From Documents on [Records](Records.md). You map each layout of table once, and the kit writes a record for every row of every table of that layout, with the file and line it came from. The kit reads every row the same way, so a long register needs no more checking than a short one. Do this before you give Codex the documents.
+Where the values are in tables, such as a register, a list, a log, or a folder of change request forms, have the kit make the records. See Tables From Documents on [Records](Records.md). You map each layout of table once, and the kit writes a record for every row of every table of that layout, with the file and line it came from. The kit reads every row the same way, so a long register takes the same checking as a short one. Do this before you give Codex the documents.
 
 #### Codex Drafts From Documents
 
-Where the values are in the text of documents, outside their tables, have Codex draft the records. See Record Drafts under Codex Drafts. Codex sorts before it writes, names the file and the line each record came from, and writes what it could not place into the trial's findings. Codex makes mistakes a table does not, so `cm cmdb trial check` lists each value that is not on the line its record names, and you read those values first. Give Codex the strongest copy of each document there is, the current revision from its holder, since a draft is no better than its source.
+Where the values are in the text of documents, outside their tables, have Codex draft the records. See Record Drafts under Codex Drafts. Codex sorts before it writes, names the file and the line each record came from, and writes what it could not place into the trial's findings. Codex makes mistakes a table does not, so `cm cmdb trial check` lists each value that is not on the line its record names, and you read those values first. Give Codex the strongest copy of each document there is, the current revision from its holder, since a draft is only as good as its source.
 
 #### Team's Workbook
 
-Where only people know the values, the team fills them in its workbook, with what the system and the drafts found already in it. The team types the right value over what is wrong, for the CM Lead to decide, fills what is empty, and names its source in the `Source` column. See Filling In under Workbook Files on [File Layouts](../Reference/File-Layouts.md) for the rules.
+Where only people know the values, the team fills them in its workbook, with what the system and the drafts found already in it. The team types the right value over what is wrong, for the CM Lead to decide, fills each blank cell, and names its source in the `Source` column. See Filling In under Workbook Files on [File Layouts](../Reference/File-Layouts.md) for the rules.
 
 #### Walk-Through
 
-For a site, a product, or a process with no document, meet the person who knows it, and fill the workbook as they talk. Name the person and the day in the `Source` column.
+For a site, a product, or a process that only a person knows, meet that person, and fill the workbook as they talk. Name the person and the day in the `Source` column.
 
 #### Values No Source Gives
 
-A value no source gives stays empty, and the reason goes into `Note to CM`. A guess is worse than an empty cell, since the next reader takes it as found.
+A value the sources leave out stays a blank cell, and the reason goes into `Note to CM`. A guess is worse than a blank cell, since the next reader takes it as found.
 
 ### Sources By Area
 
@@ -369,7 +367,7 @@ Organizations, people, posts, and teams.
 - The directory of each network: an export of its groups and their members gives the people and the teams, as the people sign in. Save it as a CSV file, such as PowerShell's `Export-Csv` writes, and the kit reads it as a table.
 - The staffing plan and the organization chart, for the posts and who fills each.
 - The contract's key personnel list.
-- The team leads, for what no document gives.
+- The team leads, for what the documents leave out.
 
 #### Contracts
 
@@ -453,7 +451,7 @@ The services the program uses and provides.
 
 ## Schema Fit
 
-Use one real site's paperwork to find where the kit's site records differ from how you keep them, and change the schema in your workspace to match. The CM Lead does this before filling the site records. You need no knowledge of the site yourself: the Field Service Lead supplies the paperwork. You write the trial records by hand in a workbook, or have Codex write them.
+Use one real site's paperwork to find where the kit's site records differ from how you keep them, and change the schema in your workspace to match. The CM Lead does this before filling the site records. The Field Service Lead supplies the site's paperwork, so you work from that paperwork alone. You write the trial records by hand in a workbook, or have Codex write them.
 
 This section also needs these.
 
@@ -506,7 +504,7 @@ The command shows `Wrote trial\types.md: 6 types`. The page has a section per ty
 
 Use one route for a trial. Both write into `trial\data` and `trial\findings.md`, which `AGENTS.md` and the Codex prompts name.
 
-Without an assistant, write the trial in a workbook. Write a workbook of the site types.
+To write the trial by hand, write a workbook of the site types.
 
 PowerShell:
 
@@ -522,7 +520,7 @@ cm cmdb workbooks write --types "Actual Location" "Fielded Capability" "Capabili
 
 The command shows `Wrote trial\site.xlsx: 6 sheets of types, 0 records`.
 
-Fill one row per item from the paperwork, with the file and row in Source, such as `systems.csv, row 2`. A column that takes a list value offers the list in a drop-down. A column that names another record takes that record's Name, from its own sheet in this workbook or from your data folder. Where the record it names is in neither, such as the System Example Planner that a Fielded Capability's `resourceType` names, leave the cell blank and write the Name in Note to CM. Where one row of the paperwork names several systems, write one row per system, unless the column takes several records, which the Kind column of `trial\types.md` shows as `several`, and then separate the Names with `; `. Where the paperwork states a fact no column has a place for, write it in Note to CM. Then take the workbook into the trial folder, which the command makes.
+Fill one row per item from the paperwork, with the file and row in Source, such as `systems.csv, row 2`. A column that takes a list value offers the list in a drop-down. A column that names another record takes that record's Name, from its own sheet in this workbook or from your data folder. Where the record it names is in neither, such as the System Example Planner that a Fielded Capability's `resourceType` names, leave the cell blank and write the Name in Note to CM. Where one row of the paperwork names several systems, write one row per system, unless the column takes several records, which the Kind column of `trial\types.md` shows as `several`, and then separate the Names with `; `. Where the paperwork states a fact the columns lack a place for, write it in Note to CM. Then take the workbook into the trial folder, which the command makes.
 
 PowerShell:
 
@@ -544,7 +542,7 @@ The command writes the trial records. It shows a line for each sheet with the re
 - A line starting `Wrote`, with the count of data files and the count of marks.
 - The count of marks, such as `1 mark to decide`, on the error stream. The count leaves the faults out. Where the output goes to a file or another program, this line can come first.
 
-It exits 1 when there are faults or marks. Make `trial\findings.md`, a plain text file, and copy each fault and each note line into it. Findings works from it. A file of the paperwork with no row to note it on, such as the change request or the hardware package list, goes into `findings.md` by its filename, with what it states that no type records.
+It exits 1 when there are faults or marks. Make `trial\findings.md`, a plain text file, and copy each fault and each note line into it. Findings works from it. A file of the paperwork that the sheets lack a row for, such as the change request or the hardware package list, goes into `findings.md` by its filename, with what it states that the types lack a place for.
 
 ### Trial Records With Codex
 
@@ -571,19 +569,19 @@ The check reads the trial over your data folder, so a list value or a record the
 - `no-such-record`: the value names a record that neither the trial nor the data folder has. Add that record to the trial, or write the fact in Note to CM.
 - `same-identity`, or `another record has the same` from the take-in: records share the attributes that identify a record of the type, which the Identity column of `trial\types.md` numbers. Where two real items share them, such as one build installed twice on one system on one day, in two folders, the identity lacks an attribute, and that is a finding for Findings. Where a link you left blank is part of the identity, such as a Version's `of`, the blank alone can make records look alike. Fill the link once its record exists, before treating it as a finding. Each take-in shows a fault in the trial's records again, by its type and Name, until you settle it.
 
-The gaps list gives each type's count of trial records, such as `Fielded Capability: 2 records`. Below it, `not stated:` lists the attributes no record states, and a line for each other attribute says how many records state it, such as `enclave: 1 of 2`. A type with no trial records reads `no trial records`.
+The gaps list gives each type's count of trial records, such as `Fielded Capability: 2 records`. Below it, `not stated:` lists the attributes each record leaves blank, and a line for each other attribute says how many records state it, such as `enclave: 1 of 2`. A type that has zero trial records reads `no trial records`.
 
 ### Findings
 
-Decide each fact with no place, each attribute in `not stated`, and each open item, and write the decision beside its line in `trial\findings.md`:
+Decide each fact the schema lacks a place for, each attribute in `not stated`, and each open item, and write the decision beside its line in `trial\findings.md`:
 
-- A fact with no place: add an attribute, or a type where the fact is about a thing of its own, such as a hardware package.
-- An attribute the trial leaves unstated: keep it where a report or a later file needs it, and drop it otherwise.
+- A fact the schema lacks a place for: add an attribute, or a type where the fact is about a thing of its own, such as a hardware package.
+- An attribute the trial leaves unstated: keep it where a report or another file needs it, and drop it otherwise.
 - An open item: answer it, or ask the Field Service Lead.
 
 ### Schema Changes
 
-Make the decided changes in `model\schema-structure.json` and `model\schema-attributes.json`, by hand or with Codex. A new type is one more entry at the end of the list in `schema-structure.json`, with its name, its parent area, and a description of one record. [Record Types](../Reference/Record-Types.md) lists the areas and the types under each, such as Resources for a kind of thing and Actual Resources for one real thing. Its attributes are one more entry in `schema-attributes.json`, under the type's name. An attribute is an entry under its type, with a description and its kind:
+Make the decided changes in `model\schema-structure.json` and `model\schema-attributes.json`, by hand or with Codex. A type you add is one more entry at the end of the list in `schema-structure.json`, with its name, its parent area, and a description of one record. [Record Types](../Reference/Record-Types.md) lists the areas and the types under each, such as Resources for a kind of thing and Actual Resources for one real thing. Its attributes are one more entry in `schema-attributes.json`, under the type's name. An attribute is an entry under its type, with a description and its kind:
 
 | The attribute takes | Write |
 | --- | --- |
@@ -594,7 +592,7 @@ Make the decided changes in `model\schema-structure.json` and `model\schema-attr
 | One record of a type | `{"type": 1, "referenceType": "Fielded Capability", "description": "..."}` |
 | Several records of a type | `{"type": 1, "referenceType": "Fielded Capability", "max": -1, "description": "..."}` |
 
-`"required": true` refuses a record without the value. `"identity": 1` marks the first attribute that tells one record from another, `"identity": 2` the second, and so on. To add an attribute to an identity, give it the next number, such as `"identity": 7` on Actual Resource Role's `path`, where the type page shows six. That settles the `same-identity` finding of one build installed twice on one system on one day, since the folder now tells those records apart. `"agreesOn": ["contract"]` on a reference makes `cm cmdb records check` report `disagrees` where the record it names states another `contract` than this record does, as a CDRL's `deliveryOrder` does.
+`"required": true` refuses a record that leaves the value blank. `"identity": 1` marks the first attribute that tells one record from another, `"identity": 2` the second, and so on. To add an attribute to an identity, give it the next number, such as `"identity": 7` on Actual Resource Role's `path`, where the type page shows six. That settles the `same-identity` finding of one build installed twice on one system on one day, since the folder now tells those records apart. `"agreesOn": ["contract"]` on a reference makes `cm cmdb records check` report `disagrees` where the record it names states another `contract` than this record does, as a CDRL's `deliveryOrder` does.
 
 For example, a hardware package is a kind of thing, so it is a type of its own under `Resources`, in the structure:
 
@@ -602,7 +600,7 @@ For example, a hardware package is a kind of thing, so it is a type of its own u
 { "name": "Hardware Package", "parent": "Resources", "description": "A named set of hardware a fielded capability is built from." }
 ```
 
-Its attributes go in `schema-attributes.json`. Add the new attribute inside the type's existing entry, here Fielded Capability's, among its other attributes, rather than as a second entry for the type:
+Its attributes go in `schema-attributes.json`. Add the attribute inside the type's entry, here Fielded Capability's, among its other attributes, rather than as a second entry for the type:
 
 ```json
 "Hardware Package": {
@@ -628,7 +626,7 @@ Git Bash:
 cm cmdb model check
 ```
 
-The command shows `no fault`, or names each fault with its type and attribute. Fix each, and run it again. A new type's description names the UAF 1.3 element it is, the element it is a kind of, or says it extends UAF and which attribute it gives values to. Read how each type stands to UAF, with the page of UAF's documents where each name is defined.
+The command shows `no fault`, or names each fault with its type and attribute. Fix each, and run it again. The description of a type you add names the UAF 1.3 element it is, the element it is a kind of, or says it extends UAF and which attribute it gives values to. Read how each type stands to UAF, with the page of UAF's documents where each name is defined.
 
 PowerShell:
 
@@ -642,7 +640,7 @@ Git Bash:
 cm cmdb model mapping
 ```
 
-The command shows the UAF Mapping section, a row for each type. A new type's row shows the name its description cites and the name's page. Then run the Trial Check commands again, with each new type added to `--types`, so the gaps list reads against the changed schema. A new type has no trial records until you write some, and a new attribute has no value on the trial records already taken in. Write a new workbook of the new type and of each type that gained an attribute, from the trial, with a new filename.
+The command shows the UAF Mapping section, a row for each type. The row of a type you added shows the name its description cites and the name's page. Then run the Trial Check commands again, with each type you added in `--types`, so the gaps list reads against the changed schema. A type you add starts with zero trial records until you write some, and an attribute you add is blank on the trial records already taken in. Write a workbook of the added type and of each type that gained an attribute, from the trial, with a filename of its own.
 
 PowerShell:
 
@@ -656,7 +654,7 @@ Git Bash:
 cm cmdb workbooks write --types "Hardware Package" "Fielded Capability" --from trial/data --out trial/site-2.xlsx
 ```
 
-The command shows `Wrote trial\site-2.xlsx: 2 sheets of types,` and the count of trial records the sheets show. The Fielded Capability sheet shows the trial's records, each with the Source it gave the first time, and the new column blank. Fill the new sheet and the new column, and take the workbook into `trial\data` as before.
+The command shows `Wrote trial\site-2.xlsx: 2 sheets of types,` and the count of trial records the sheets show. The Fielded Capability sheet shows the trial's records, each with the Source it gave the first time, and the added column blank. Fill the added sheet and column, and take the workbook into `trial\data` as before.
 
 ### Second Site
 
@@ -684,9 +682,9 @@ The first shows `no fault`, and the second's last line ends `no finding`. These 
 
 ### Component Outline
 
-Have Codex read the developer documentation and write an outline of the software it describes. The outline puts each thing the documentation names into a table of its kind. Systems and products come first, then the components each product is made of, then the programs each component builds. Later tables list the tools the developers use but the team does not deliver. Others list the servers and databases the software runs on. The last ones list the controlled documents and the data the team delivers, and the questions Codex could not settle.
+Have Codex read the developer documentation and write an outline of the software it describes. The outline puts each thing the documentation names into a table of its kind. Systems and products come first, then the components each product is made of, then the programs each component builds. The tables after them list the tools the developers use but the team does not deliver. Others list the servers and databases the software runs on. The last ones list the controlled documents and the data the team delivers, and the questions Codex could not settle.
 
-A second prompt finds where each program installs. The CM Lead does this before drafting the component records. Codex writes the outline and the answers into the trial folder and stops. You read them against the documentation and correct them. When Codex drafts the records later, it sorts them by your corrected outline.
+A second prompt finds where each program installs. The CM Lead does this before drafting the component records. Codex writes the outline and the answers into the trial folder and stops. You read them against the documentation and correct them. Codex drafts the records after that, sorted by your corrected outline.
 
 This section also needs these.
 
@@ -695,7 +693,7 @@ This section also needs these.
 
 #### Documentation In The Trial Folder
 
-Copy the documentation into `trial\files` in the workspace, as it came. Where `trial` has the documentation already, leave it, and run the prompts again over the same folder. To keep an earlier outline beside the new one, rename `trial` first, such as to `trial-first`.
+Copy the documentation into `trial\files` in the workspace, as it came. Where `trial` has the documentation already, leave it, and run the prompts again over the same folder. To keep the first outline beside the second, rename `trial` first, such as to `trial-first`.
 
 PowerShell:
 
@@ -743,7 +741,7 @@ The outline puts each thing into one of these types:
 
 #### Kit's Model In The Workspace
 
-Where the command under Component Types showed `No type System; the closest are Site System`, the workspace's model is the kit's earlier model. Move its records to the UAF model first. See Model Migration, in the Maintenance part of cm-kit's manual. Then write `trial\types.md` again with the command under Component Types.
+Where the command under Component Types showed `No type System; the closest are Site System`, the workspace's model predates the UAF model. Move its records to the UAF model first. See Model Migration, in the Maintenance part of cm-kit's manual. Then write `trial\types.md` again with the command under Component Types.
 
 Where the command wrote the page, open `trial\types.md` and check that each type's table lists the attributes the prompts name.
 
@@ -759,7 +757,7 @@ Where the command wrote the page, open `trial\types.md` and check that each type
 
 Where every table lists them, the folder's model is up to date: go on to Codex In The Workspace.
 
-Where any is missing, the folder's model is a copy of an earlier kit's model, made when `cm cmdb start` made the folder. You can still write the outline, since the prompt explains each column. The draft records need the attributes, so bring them into the model now, in one of two ways.
+Where any is missing, the folder's model is the copy `cm cmdb start` made from a kit version that lacked them. You can still write the outline, since the prompt explains each column. The draft records need the attributes, so bring them into the model now, in one of two ways.
 
 Where the folder's model is still as `cm cmdb start` made it, copy the kit's two schema files over the folder's. The model changed if you did Schema Changes in Schema Fit, or edited either file by hand. First keep the folder's files in `model-before`, then copy the kit's in. `<model-folder>` is the folder the settings file's `model` section names, `model` unless you changed it. The kit's model is in `<kit-folder>\schema\uaf` where you have a clone of the kit's repository. Where you installed the kit from a wheel folder, it is in `<kit-env>\share\cmdb-kit\schema\uaf`, so write that folder in place of `<kit-folder>\schema\uaf` in the commands.
 
@@ -799,9 +797,9 @@ cm cmdb model check
 cm cmdb records check
 ```
 
-The model check shows `no fault`, or names each fault with its type and attribute. See Schema Changes under Schema Fit. Fix each, and run it again. The records check shows the count of records and `no finding`. A Resource Role is required to name its `whole`, its `roleName`, and its `filledBy`, so where your data folder has one without them, the check names it, such as `Resource Role Example Planner, Data Management: no-value: roleName`. Fill in the value in `<model-folder>\data\resource-role.json`, and run it again.
+The model check shows `no fault`, or names each fault with its type and attribute. See Schema Changes under Schema Fit. Fix each, and run it again. The records check shows the count of records and `no finding`. A Resource Role is required to name its `whole`, its `roleName`, and its `filledBy`, so where your data folder has one that leaves them blank, the check names it, such as `Resource Role Example Planner, Data Management: no-value: roleName`. Fill in the value in `<model-folder>\data\resource-role.json`, and run it again.
 
-Where the CM database already has its tables, build them again for the new columns. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
+Where the CM database already has its tables, build them again for the columns you added. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
 
 Then write `trial\types.md` again with the command under Component Types, and check the attributes once more.
 
@@ -1040,7 +1038,7 @@ Then write this line, with the count of rows in each part, and stop:
 Done: trial\outline.md, with the count of rows in each part.
 ```
 
-Codex writes `trial\outline.md` and stops, with no records written.
+Codex writes `trial\outline.md` and stops, and `trial\data` stays as it was.
 
 #### Outline Review
 
@@ -1129,7 +1127,7 @@ Done: trial\install-places.md, with the count of rows in each part.
 
 Codex writes `trial\install-places.md` and stops. Read each answer against the file and line its Source gives. For each answer that reads not stated, ask for the document it names.
 
-Compare each Kind in Part 1 with the platform roles, in `<model-folder>\data\platform-role.json`. A kind of machine that matches a platform role takes that role's name. Where a kind matches no platform role, decide whether it is a new platform role or another name for one on the list.
+Compare each Kind in Part 1 with the platform roles, in `<model-folder>\data\platform-role.json`. A kind of machine that matches a platform role takes that role's name. Where a kind differs from each platform role, decide whether it is a platform role to add or another name for one on the list.
 
 The install places stay in `trial\install-places.md`, beside the outline, until the schema has an attribute for them. The answer to the last question in Part 3 decides which type that attribute goes on. Where each program stayed on the same kind of machine in every version, the attribute goes on Software. Where a program moved from one kind of machine to another between versions, it goes on Version, the build of one version.
 
@@ -1141,9 +1139,9 @@ Next, have Codex draft the component records from the outline, with `--types` na
 
 ### Record Drafts
 
-Have Codex read your files and write a draft of the records into the trial folder. The CM Lead does this for a site trial or for records to keep. Give Codex one document at a time. The kit writes a short prompt for the document, with its lines that no mapped table covers and the types to draft. Codex writes its answer, and the kit takes the answer in and checks each value against its line. To draft a whole folder at once, such as one site's paperwork, Codex works in two passes instead. First it sorts the files into the types and stops, and you correct the sorting. Then it writes the records. Codex writes only into the trial folder. You write the workbook, take it in, and run each command that reaches the database, so a record reaches the CM database only when you load it.
+Have Codex read your files and write a draft of the records into the trial folder. The CM Lead does this for a site trial or for records to keep. Give Codex one document at a time. The kit writes a short prompt for the document, with its lines outside the mapped tables and the types to draft. Codex writes its answer, and the kit takes the answer in and checks each value against its line. To draft a whole folder at once, such as one site's paperwork, Codex works in two passes instead. First it sorts the files into the types and stops, and you correct the sorting. Then it writes the records. Codex writes only into the trial folder. You write the workbook, take it in, and run each command that reaches the database, so a record reaches the CM database only when you load it.
 
-Where your files have tables, have the kit make their records first. See Tables From Documents on [Records](Records.md). The kit reads a table without mistakes, and Codex does not. Codex then drafts only what the tables do not give, such as the facts in a plan's paragraphs, and leaves the kit's records as they are. Every value Codex writes names the line it came from, and `cm cmdb trial check` lists each value that is not on its line, for Codex to correct and for you to read.
+Where your files have tables, have the kit make their records first. See Tables From Documents on [Records](Records.md). The kit reads each cell of a table as it is written, and Codex can misread one. Codex then drafts only what the tables do not give, such as the facts in a plan's paragraphs, and leaves the kit's records as they are. Every value Codex writes names the line it came from, and `cm cmdb trial check` lists each value that is not on its line, for Codex to correct and for you to read.
 
 This section also needs these.
 
@@ -1154,7 +1152,7 @@ This section also needs these.
 
 #### Rules For Codex
 
-Codex reads `AGENTS.md` in the workspace, the rules `cm cmdb start` wrote. They say which folders Codex writes in, the commands it runs, and the commands it leaves to you. Open `AGENTS.md` and look for the sections `Folders` and `Words`, the rule `sort before you write`, and the command `cm cmdb trial take`. Where the file has all four, go on to the next step. Where it lacks any of them, the rules are older than the kit. Rename the file, such as to `AGENTS-old.md`, and write it again:
+Codex reads `AGENTS.md` in the workspace, the rules `cm cmdb start` wrote. They say which folders Codex writes in, the commands it runs, and the commands it leaves to you. Open `AGENTS.md` and look for the sections `Folders` and `Words`, the rule `sort before you write`, and the command `cm cmdb trial take`. Where the file has all four, go on to the next step. A file that lacks any of them needs writing again. Rename the file, such as to `AGENTS-old.md`, and write it again:
 
 PowerShell:
 
@@ -1172,7 +1170,7 @@ The command shows `Wrote` and the file.
 
 #### Trial Files
 
-Copy the source files into `trial\files` in the workspace, as they came. The prompts below read them there. Where `trial` has the files already, leave them, and run the prompts again over the same folder. To keep an earlier draft beside the new one, rename `trial` first, such as to `trial-first`, and for component records keep `trial\outline.md` and `trial\install-places.md` in the new `trial` folder, since the sort prompt reads the outline.
+Copy the source files into `trial\files` in the workspace, as they came. The prompts below read them there. Where `trial` has the files already, leave them, and run the prompts again over the same folder. To keep the first draft beside the second, rename `trial` first, such as to `trial-first`, and for component records keep `trial\outline.md` and `trial\install-places.md` in the new `trial` folder, since the sort prompt reads the outline.
 
 PowerShell:
 
@@ -1242,7 +1240,7 @@ Codex writes its answer into `trial\answers`, named for the document with `.json
 
 #### Second Reading
 
-Have Codex read the same document again, in a new session that has not seen its first answer. Codex makes different mistakes each time it reads, so a value both readings give alike is likely right, and a value they give differently needs your eye. Do this for a document whose records matter, such as a plan that names the program's systems.
+Have Codex read the same document again, in another session, one that has not seen its first answer. Codex makes different mistakes each time it reads, so a value both readings give alike is likely right, and a value they give differently needs your eye. Do this for a document whose records matter, such as a plan that names the program's systems.
 
 PowerShell:
 
@@ -1256,7 +1254,7 @@ Git Bash:
 cm cmdb trial prompt <file> --types <type> <type> --second
 ```
 
-The command writes the prompt again, named with `.second.md`, and shows its paste line. Start a new Codex session in the workspace and paste the line. Codex writes its second answer named with `.second.json`.
+The command writes the prompt again, named with `.second.md`, and shows its paste line. Start another Codex session in the workspace and paste the line. Codex writes its second answer named with `.second.json`.
 
 #### Answer Taken In
 
@@ -1274,13 +1272,13 @@ Git Bash:
 cm cmdb trial take <file>
 ```
 
-For a document in parts, the command takes every part's answer as one answer, and a Name in two parts is one record. It refuses until every part has its answer, and names the part that has none. Where there is a second answer, the command compares the two first. It takes a value both answers give alike, in any capitals or any form of the same day. It leaves out a value the two give differently, and shows both readings. A value or a record only one answer gives is taken where it is on its lines, and showed either way. Its line `Two readings:` gives the count of values agreed, taken from one reading, and left out.
+For a document in parts, the command takes every part's answer as one answer, and a Name in two parts is one record. It refuses until every part has its answer, and names the part that lacks one. Where there is a second answer, the command compares the two first. It takes a value both answers give alike, in any capitals or any form of the same day. It leaves out a value the two give differently, and shows both readings. A value or a record only one answer gives is taken where it is on its lines, and showed either way. Its line `Two readings:` gives the count of values agreed, taken from one reading, and left out.
 
-The command shows a line for each type with the records it added and the blanks it filled. It writes each record's Source from the lines Codex gave, and grades each record D, a draft no person confirmed, where it has no higher grade. Raise the grade in the workbook once you check the row against its source. Then it shows a line for each value that differs from the one `trial\data` has, each part of the answer it refused, such as an attribute the type lacks or a line the document does not have, and each value that is not on its lines. The last line is the count of records taken and of values not on their lines. The command exits 0 when it took the whole answer, every value is on its lines, and the readings left no value out, and 1 otherwise.
+The command shows a line for each type with the records it added and the blanks it filled. It writes each record's Source from the lines Codex gave, and grades each record D, a draft still to be confirmed by a person, keeping a higher grade a record has already. Raise the grade in the workbook once you check the row against its source. Then it shows a line for each value that differs from the one `trial\data` has, each part of the answer it refused, such as an attribute the type lacks or a line the document does not have, and each value that is not on its lines. The last line is the count of records taken and of values not on their lines. The command exits 0 when it took the whole answer, every value is on its lines, and the readings kept every value, and 1 otherwise.
 
 Where Codex asked questions in its answer, about values the document should give and does not, the command keeps them in `trial\questions.json` and shows `Kept` and their count. A workbook written from the trial asks them on its Questions sheet, for the team that keeps the record.
 
-Read each value it lists against its line in `trial\text`, and correct it in the workbook when you check the rows. The workbook shows each row's lines in its `Lines` column, and names those values in its `Check` column. Then write the prompt for the next document. Each answer adds to `trial\data`, so the next prompt lists the Names the earlier documents gave.
+Read each value it lists against its line in `trial\text`, and correct it in the workbook when you check the rows. The workbook shows each row's lines in its `Lines` column, and names those values in its `Check` column. Then write the prompt for the next document. Each answer adds to `trial\data`, so the next prompt lists the Names the documents before it gave.
 
 #### Type Descriptions
 
@@ -1452,7 +1450,7 @@ Then write this line, with the count of rows in each part, and stop:
 Done: trial\mapping.md, with the count of rows in each part.
 ```
 
-Codex writes `trial\mapping.md` and stops, with no records written.
+Codex writes `trial\mapping.md` and stops, and `trial\data` stays as it was.
 
 #### Mapping Corrections
 
@@ -1462,7 +1460,7 @@ Open `trial\mapping.md` and read each row against the line its Source gives, in 
 - Each enclave is a network's name, not an owner.
 - Each build is a component's build, not a software list.
 - Each thing marked No record is an organization, a list, or a delivery, and says where its name goes.
-- Each column with no place is one your files keep, and is a finding for the schema.
+- Each column the mapping leaves unplaced is one your files keep, and is a finding for the schema.
 
 Correct a wrong row in the file itself. Write your answer beside each row under Not sorted. Codex reads the file as you leave it.
 
@@ -1555,11 +1553,11 @@ Git Bash:
 cm cmdb trial check
 ```
 
-The command shows a line for each value whose words are not on its record's lines, then the records with no Source. Then it shows each file a Source names that `trial\text` lacks. The last line has the count of values checked and of those not on their lines. It exits 0 when every value is on its lines and 1 when it lists a value, a record, or a file. Read each value it lists against its line in `trial\text`, and correct it in the workbook when you check the rows.
+The command shows a line for each value whose words are not on its record's lines, then each record whose Source is blank, as `<type> <name>: no Source`. Then it shows each file a Source names that `trial\text` lacks. The last line has the count of values checked and of those not on their lines. It exits 0 when every value is on its lines and 1 when it lists a value, a record, or a file. Read each value it lists against its line in `trial\text`, and correct it in the workbook when you check the rows.
 
 #### Result
 
-For one document at a time, `trial\answers` has an answer for each document, and `trial\data` the records the kit took from them. For a whole folder, the trial folder has `mapping.md` as you corrected it, `data` with one file per type and its `provenance` folder, and `findings.md`. `cm cmdb trial check` lists no value, or only values you mean to correct or confirm in the workbook.
+For one document at a time, `trial\answers` has an answer for each document, and `trial\data` the records the kit took from them. For a whole folder, the trial folder has `mapping.md` as you corrected it, `data` with one file per type and its `provenance` folder, and `findings.md`. `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`, or lists only values you mean to correct or confirm in the workbook.
 
 Before you write the workbook, list the likely duplicates. See Likely Duplicates under Tables From Documents on [Records](Records.md).
 
@@ -1571,7 +1569,7 @@ Bring the records in, one wave at a time, in the order of Wave Plan under Plan. 
 
 ### Wave Files
 
-A wave's files say which types each team fills in. Write one text file for each team with types in the wave. The file has the team's types in that wave, one type's name on each line, with no empty line. Copy them from the team's list under Wave Plan. Keep a wave's files together, in a folder for the wave under `waves` in the workspace. `<wave-folder>` is that folder, such as `waves\directory`, and `<types-file>` is one team's file in it, such as `waves\directory\project-management.txt`. The commands under Wave read the types from these files, so you type no list of types.
+A wave's files say which types each team fills in. Write one text file for each team with types in the wave. The file has the team's types in that wave, one type's name on each line, and a blank line nowhere in it. Copy them from the team's list under Wave Plan. Keep a wave's files together, in a folder for the wave under `waves` in the workspace. `<wave-folder>` is that folder, such as `waves\directory`, and `<types-file>` is one team's file in it, such as `waves\directory\project-management.txt`. The commands under Wave read the types from these files, so the commands you type name the file in place of the types.
 
 Make the wave's folder.
 
@@ -1659,7 +1657,7 @@ cm cmdb workbooks read <workbook-file> --dry-run
 cm cmdb workbooks read <workbook-file>
 ```
 
-The dry run shows each sheet's rows with no source, and what the read would add and change. It also shows each mark, which is a value the team changed or cleared, or a note. Send a row with no source back to the team for its source. Decide each mark. See Marks under Team Workbook on [Workbooks](Workbooks.md).
+The dry run shows each sheet's rows whose `Source` cell is blank, and what the read would add and change. It also shows each mark, which is a value the team changed or cleared, or a note. Send a row with a blank `Source` back to the team for its source. Decide each mark. See Marks under Team Workbook on [Workbooks](Workbooks.md).
 
 #### Records Check
 
@@ -1675,7 +1673,7 @@ Git Bash:
 cm cmdb records check
 ```
 
-The last line ends `no finding`. Where it lists findings, fix each in the data files, or send it back to its team. A `no-such-record` finding names a record the wave's records name that the data files lack. Where that record belongs to a later wave, empty the value and write its Name in `Note to CM`. See Wave Order under Plan.
+The last line ends `no finding`. Where it lists findings, fix each in the data files, or send it back to its team. A `no-such-record` finding names a record the wave's records name that the data files lack. A record of a wave that comes after takes a blank cell here, with its Name in `Note to CM`. See Wave Order under Plan.
 
 #### Rehearsal Database Load
 
@@ -1691,7 +1689,7 @@ Start the next wave with its files. Once each wave is in and passed its sample c
 
 ### Sample Check
 
-Check a random sample of a wave's records against their sources, and record whether the wave passes. The CM Lead does this for each wave but the Lists wave, after the wave's workbooks are taken in and its records check finds no fault. The kit works out the number of records to check, draws them at random, and writes them as a workbook. You check each value against its source and mark the wrong ones, and the kit records the result as an Assessment.
+Check a random sample of a wave's records against their sources, and record whether the wave passes. The CM Lead does this for each wave but the Lists wave, after the wave's workbooks are taken in and its records check ends with `no finding`. The kit works out the number of records to check, draws them at random, and writes them as a workbook. You check each value against its source and mark the wrong ones, and the kit records the result as an Assessment.
 
 This section also needs these.
 
@@ -1726,7 +1724,7 @@ The draw is random. To draw the same records again, such as to show how the samp
 
 Open the workbook. Its `Sample` sheet has a row for each value of each record drawn. A row names the record and the attribute, then gives the value and its Source. Where the records came from a trial with its text, the `Lines` column gives the source lines too. Its `Wave` sheet records how the sample was drawn.
 
-Its `Drawn` sheet lists each row the kit drew. Leave that sheet as it is. Delete no row of the `Sample` sheet and add none, since `cm cmdb wave check` refuses a sample whose rows differ from the `Drawn` sheet's.
+Its `Drawn` sheet lists each row the kit drew. Leave that sheet as it is. Keep the `Sample` sheet's rows as the kit drew them, since `cm cmdb wave check` refuses a sample whose rows differ from the `Drawn` sheet's.
 
 Check each value against its source. Write `x` in `Wrong` for each wrong value, and the right value in `Right value` where you know it. Save the workbook.
 
@@ -1748,7 +1746,7 @@ cm cmdb wave check <workbook-file>
 
 The command shows each wrong value after `Wrong:`, then whether the wave passes, with the counts of records and values checked and of values wrong. It writes an Assessment of the type Sampling Gate into the data files. The Assessment has the counts, the seed, and each wrong value with its right value. The first time, the command adds Sampling Gate to the Assessment Type list. To write into a working set, add `--into <working-set-folder>`.
 
-The command exits 0 when no value is marked wrong and the wave passes, and 1 when it does not. Where it does not pass, send the wave back to its teams with the wrong values named. Draw a new sample after they return it.
+The command exits 0 when each value of the sample is right and the wave passes, and 1 when it does not. Where it does not pass, send the wave back to its teams with the wrong values named. Draw another sample after they return it.
 
 #### Measures
 
@@ -1786,8 +1784,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -1997,8 +1995,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2083,8 +2081,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2158,8 +2156,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2215,8 +2213,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2281,8 +2279,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2336,8 +2334,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2396,8 +2394,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2453,8 +2451,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2505,8 +2503,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2556,8 +2554,8 @@ The team takes part in each wave that has its types. Wave Plan under Plan lists 
 
 - The team agrees with the CM Lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each empty one it knows, adds each missing record as a new row, and names its source in the `Source` column.
-- The team writes in `Note to CM` why a value looks wrong, or why a value stays empty.
+- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
 - The team answers the CM Lead about each value the sample check found wrong.
 
@@ -2602,31 +2600,31 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `No type <name>; the closest are <names>` | A type in `--types` is misspelled | Type it as the closest name shows, in quotation marks where it has spaces |
-| `<file>: no type has this file`, from `cm cmdb trial gaps` | A trial file is named for no type | Rename it for its type in lower case with hyphens, or decide whether its records need a new type |
-| `<type> <attribute>: names <type>, which the structure does not declare` | A new attribute names a type the schema lacks | Add the type to the structure, or name a type it has |
-| `<type> <attribute>: has no description` | A new attribute has no description | Write one |
-| `<type>: has attributes declared twice` | A type has a second entry in `schema-attributes.json`, often a new attribute added as its own entry | Move the attribute into the type's first entry, and delete the second |
+| `<file>: no type has this file`, from `cm cmdb trial gaps` | A trial file's name differs from each type's name in lower case with hyphens | Rename it for its type in lower case with hyphens, or decide whether its records need a type of their own |
+| `<type> <attribute>: names <type>, which the structure does not declare` | An attribute you added names a type the schema lacks | Add the type to the structure, or name a type it has |
+| `<type> <attribute>: has no description` | An attribute you added lacks its `description` | Write one |
+| `<type>: has attributes declared twice` | A type has a second entry in `schema-attributes.json`, often an attribute added as its own entry | Move the attribute into the type's first entry, and delete the second |
 | `<type> <attribute>: is of a kind the kit does not know` | An attribute's definition is not one of the forms in Schema Changes, such as `"type": "text"` | Write it in one of those forms |
-| Codex offers to write a script | Codex was opened in another folder, or the folder has no `AGENTS.md` | Open Codex in the workspace, and write the rules. See Rules For Codex under Record Drafts. |
-| Codex writes a file outside `trial`, or calls a customer a site | `AGENTS.md` is older than the kit and lacks the `Folders` and `Words` sections | Write the rules again. See Rules For Codex under Record Drafts. |
-| `No type System; the closest are Site System` | The workspace's model is the kit's earlier model | Move the records first. See Model Migration, in the Maintenance part of cm-kit's manual. |
-| `trial\types.md` lacks an attribute the prompts name | The workspace's model was copied from an earlier kit | Bring the attributes into the model. See Kit's Model In The Workspace. |
+| Codex offers to write a script | Codex was opened in another folder, or the folder lacks `AGENTS.md` | Open Codex in the workspace, and write the rules. See Rules For Codex under Record Drafts. |
+| Codex writes a file outside `trial`, or calls a customer a site | `AGENTS.md` lacks the `Folders` and `Words` sections, which the kit writes | Write the rules again. See Rules For Codex under Record Drafts. |
+| `No type System; the closest are Site System` | The workspace's model predates the UAF model | Move the records first. See Model Migration, in the Maintenance part of cm-kit's manual. |
+| `trial\types.md` lacks an attribute the prompts name | The workspace's model was copied from a kit version that lacked the attribute | Bring the attributes into the model. See Kit's Model In The Workspace. |
 | `<path> is there already; leave it, or move it away first` | `cm cmdb start --agents` found an `AGENTS.md` | Rename it, and run the command again |
-| Codex writes records before it writes `trial\mapping.md` | `AGENTS.md` is older than the kit and lacks the rule `sort before you write` | Move the records it wrote out of `trial`, write the rules again, and paste the sort prompt again. See Rules For Codex. |
+| Codex writes records before it writes `trial\mapping.md` | `AGENTS.md` lacks the rule `sort before you write`, which the kit writes | Move the records it wrote out of `trial`, write the rules again, and paste the sort prompt again. See Rules For Codex. |
 | `No folder trial\data; there is no draft to check` | `cm cmdb trial check` ran before Codex wrote the draft | Paste the drafting prompt first. See Drafting Prompt. |
 | `No text of <file> in trial\text; name a file under trial\files as it is there, and run cm cmdb trial text` | The document is named another way, or its text is not written | Name it from `trial\files` down, such as `plans\support-plan.md`, or write the text. See Text Of The Files. |
 | `No trial\answers\<file>.json; give Codex the prompt first` | Codex has not answered, or wrote the answer elsewhere | Give Codex the prompt, and check where it wrote the answer. See Prompt Run. |
-| `Refused: <type> <name>: lines <lines> are not lines of the file` | Codex gave a line the document does not have, or none | Read the record's lines in the prompt, and correct the answer, or give Codex the prompt again |
+| `Refused: <type> <name>: lines <lines> are not lines of the file` | Codex gave a line the document does not have, or left the line out | Read the record's lines in the prompt, and correct the answer, or give Codex the prompt again |
 | `Refused: <type> <name>: no attribute <attribute>; the closest are <names>` | Codex named an attribute the type lacks | Correct the attribute's name in the answer, and take it in again |
 | `--lines <count>: a part needs at least 50 lines` | `cm cmdb trial prompt` was given `--lines` with a number under 50 | Give 50 or more |
 | `<team> keeps no type; run cm cmdb workbooks teams` | The name after `--team` is not a team's name as the model spells it | Run `cm cmdb workbooks teams`, and type the team as it shows it, in quotation marks where it has a space |
-| `<file> exists; name a new file` | A workbook of that name is there | Name a new file, such as with the wave and the day |
-| `The wave <name> has no records in <path>` | The wave's types have no records yet | Take the wave's workbooks in first |
-| `The wave's name makes its Assessment's Name longer than 255 characters; name the wave with --name` | `cm cmdb wave sample` was given the types of a whole wave and no `--name` | Add `--name <wave-name>`. See Sample under Sample Check |
+| `<file> exists; name a new file` | A workbook of that name is there | Name another file, such as with the wave and the day |
+| `The wave <name> has no records in <path>` | The wave's workbooks are still to be taken in | Take the wave's workbooks in first |
+| `The wave's name makes its Assessment's Name longer than 255 characters; name the wave with --name` | `cm cmdb wave sample` was given the types of a whole wave, and `--name` was left out | Add `--name <wave-name>`. See Sample under Sample Check |
 | `The wave's name makes its Assessment's Name longer than 255 characters; name the wave with a shorter --name` | The name after `--name` is too long | Give a short name, such as `Directory` |
 | `--limit and --confidence are percents between 0 and 100` | A percent is out of range | Give each as a number such as `5` or `90` |
 | `<file>: no Sample and Wave sheets; not a sample` | The workbook is not one `cm cmdb wave sample` wrote | Name the sample workbook |
 | `<file>: the Sample sheet has no row; no value was checked` | The Sample sheet's rows were deleted | Draw the sample again with the seed the Wave sheet gives, and check its rows |
 | `<file>: the Sample sheet lacks <count> rows the sample drew: <type> <name> <attribute>` | A row the kit drew was deleted from the Sample sheet. The message names each one by its type, Name, and attribute | Draw the sample again with the seed the Wave sheet gives, and copy your `Wrong` and `Right value` cells into it |
 | `<file>: the Sample sheet has <count> rows the sample did not draw: <type> <name> <attribute>` | A row was added to the Sample sheet by hand, or a row's type, Name, or attribute was changed | Delete the added row, or draw the sample again with the seed the Wave sheet gives |
-| `<file>: no Drawn sheet; draw the sample again with --seed <count>` | The workbook has no Drawn sheet. Version 0.2.2 or earlier wrote it, or the sheet was deleted | Draw the sample again with `--seed <count>` into another file, and copy your `Wrong` and `Right value` cells into it |
+| `<file>: no Drawn sheet; draw the sample again with --seed <count>` | The workbook lacks its Drawn sheet. CMDB-kit 0.2.2 or a version before it wrote the workbook, or the sheet was deleted | Draw the sample again with `--seed <count>` into another file, and copy your `Wrong` and `Right value` cells into it |

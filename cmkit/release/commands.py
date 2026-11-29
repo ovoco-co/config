@@ -25,8 +25,8 @@ COMMANDS = [
     ("release svd <tag>", "write a release's Software Version Description from the records"),
     ("release sbom <tag> [<sbom-file>]", "record a release's software bill of materials"),
     (
-        "release sbom <tag> --compare <earlier-tag>",
-        "list the packages added, removed, and changed since the earlier release",
+        "release sbom <tag> --compare <base-tag>",
+        "list the packages added, removed, and changed since the base release",
     ),
     ("release sbom <tag> --check", "compare the packages with the CMDB's product version"),
     ("release sbom <tag> --media", "compare the files the bill of materials lists with the media"),
@@ -56,7 +56,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     ):
         tagged = verbs.add_parser(verb, help=text)
         tagged.add_argument("tag", help="the release's tag")
-        tagged.add_argument("--since", help="the earlier release's tag")
+        tagged.add_argument("--since", help="the base release's tag")
         if verb == "contents":
             tagged.add_argument(
                 "--files", action="store_true", help="one row per change and file it altered"
@@ -103,7 +103,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     declared.add_argument("tag", help="the release's tag")
     declared.add_argument("--area", help="the area path of the release's product")
     declared.add_argument(
-        "--again", action="store_true", help="declare anew, keeping the earlier declaration"
+        "--again", action="store_true", help="declare anew, keeping the declaration it replaces"
     )
     declared.add_argument("--by", help="who declares again")
     declared.add_argument("--reason", help="why the problems are declared again")
@@ -132,7 +132,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     )
     audited_design.add_argument("tag", help="the release's tag")
     audited_design.add_argument("--database", required=True, help="the designs section's name")
-    audited_design.add_argument("--since", help="the earlier release's tag")
+    audited_design.add_argument("--since", help="the base release's tag")
     return {
         "list": "cmkit.release.handlers:list_releases",
         "contents": "cmkit.release.handlers:contents",

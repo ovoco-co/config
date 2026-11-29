@@ -54,10 +54,10 @@ Table `change_request`. One customer change request, keyed by its number. Owned 
 | `feature_id` | integer | The Feature's id on the server, once created or found. |
 | `converted` | text | When the conversion last recorded it. |
 | `fields` | text | The mapped export fields and their values, as JSON. |
-| `category` | text | ER or DR, from the CR Type and the settings file's intake.categories section. Empty without the section. |
+| `category` | text | ER or DR, from the CR Type and the settings file's intake.categories section. NULL where the settings file leaves the section out. |
 | `description` | text | The text of the export's Description section. |
-| `requirement_id` | text | The id ATC's converter gives the change request's requirement: its Formal Number, or the tracker's key where it has none. |
-| `repository` | text | The repository the change request is work on, from the conversion. Empty where none was given. |
+| `requirement_id` | text | The id ATC's converter gives the change request's requirement: its Formal Number, or the tracker's key where the change request's Formal Number is blank. |
+| `repository` | text | The repository the change request is work on, from the conversion. NULL where the conversion leaves it out. |
 
 ## Commit
 
@@ -107,9 +107,9 @@ Table `pull_request`. One pull request into a repository's integration branch, w
 | `bypass_policy` | integer | 1 when the completion bypassed policy. |
 | `merge_strategy` | text | The completion's merge strategy. |
 | `last_push_at` | text | When the source branch was last pushed. |
-| `dod_checked` | integer | The checked task items of the description's definition of done, or empty. |
-| `dod_open` | integer | The open task items of the description's definition of done, or empty. |
-| `dod_unit_test` | integer | 1 when a checked item names the unit test evidence, 0 when none does, or empty. |
+| `dod_checked` | integer | The checked task items of the description's definition of done. NULL where the description lists zero task items. |
+| `dod_open` | integer | The open task items of the description's definition of done. NULL where the description lists zero task items. |
+| `dod_unit_test` | integer | 1 when a checked item names the unit test evidence, 0 when the checked items leave it out. NULL where the description lists zero task items. |
 
 ## Pull Request Work Item
 
@@ -128,9 +128,9 @@ Table `pull_request_vote`. One reviewer's vote on a pull request. Owned by Recor
 | --- | --- | --- |
 | `pull_request_id` | integer | The pull request. With `reviewer`, the key. |
 | `reviewer` | text | The reviewer's display name. |
-| `vote` | integer | 10 approved, 5 approved with suggestions, 0 none, -5 waiting, -10 rejected. |
+| `vote` | integer | 10 approved, 5 approved with suggestions, 0 no vote, -5 waiting, -10 rejected. |
 | `required` | integer | 1 when the reviewer was required. |
-| `voted_at` | text | When the reviewer last voted, or empty where not stated. |
+| `voted_at` | text | When the reviewer last voted. NULL where the server leaves the time out. |
 | `voted_for` | text | The groups the vote counted for, separated by `;`. |
 
 ## Pull Request Commit
@@ -163,7 +163,7 @@ Table `tag`. One tag the tag load read from a repository, with the commit it mar
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `name` | text | The tag's name, without `refs/tags/`. The key. |
+| `name` | text | The tag's name after `refs/tags/`. The key. |
 | `repository` | text | The repository's name. |
 | `commit_id` | text | The commit the tag marks. |
 | `annotated` | integer | 1 for an annotated tag, 0 for a lightweight one. |
@@ -188,7 +188,7 @@ Table `release_audit`. One audit of a release from its tag, with its result and 
 | --- | --- | --- |
 | `id` | integer | The run's number, assigned by the store. The key. |
 | `tag` | text | The release's tag. |
-| `since_tag` | text | The earlier release's tag, when there is one. |
+| `since_tag` | text | The tag of the release it was compared with. NULL for the repository's first release. |
 | `ran_at` | text | When the audit ran. |
 | `commits` | integer | The count of commits the release adds. |
 | `flagged` | integer | The count of added commits whose status does not pass. |
@@ -259,7 +259,7 @@ Table `document_review`. One review of a document revision by one reviewer, with
 | `reviewer` | text | The reviewer. |
 | `reviewed_on` | text | The day of the review. |
 | `comments` | integer | The count of comments the reviewer made. |
-| `open` | integer | The count of those comments with no disposition yet. |
+| `open` | integer | The count of those comments still waiting for a disposition. |
 | `loaded_at` | text | When the row was written. |
 
 ## Submission
@@ -348,9 +348,9 @@ Table `commit_file`. One file a commit changed, as the server lists the commit's
 | Field | Type | Description |
 | --- | --- | --- |
 | `commit_id` | text | The commit. With `path`, the key. |
-| `path` | text | The file's path in the repository, without a leading slash. |
+| `path` | text | The file's path from the repository's top folder, such as `src/app.py`. |
 | `change` | text | The kind of change, such as add, edit, or delete. |
-| `lines_added` | integer | The lines the commit added to the file, from the clone. Empty for a binary file and for a commit not counted. |
+| `lines_added` | integer | The lines the commit added to the file, from the clone. NULL for a binary file and for a commit not counted. |
 | `lines_removed` | integer | The lines the commit removed from the file, the same way. |
 
 ## Commit Scan
@@ -408,7 +408,7 @@ Table `excerpt`. One component list produced for a change, with its counts and i
 | `produced_at` | text | When the list was produced. |
 | `components` | integer | The count of components written to the file. |
 | `interfaces` | integer | The count of interfaces written to the file. |
-| `unmapped` | integer | The count of files that fit no pattern. |
+| `unmapped` | integer | The count of files outside every pattern. |
 | `file` | text | The file of names, relative to the workspace folder. |
 
 ## Work Item Field
@@ -502,7 +502,7 @@ Table `release_scan`. The count of findings one scan tool reported in one catego
 | `category` | text | The category of the findings, in your own words. |
 | `findings` | integer | The count of findings. |
 | `scanned_on` | text | The day of the scan. |
-| `source` | text | `sarif` for a row counted from a SARIF file, where the category is a level. `sheet`, or empty, for a row of the scans sheet. |
+| `source` | text | `sarif` for a row counted from a SARIF file, where the category is a level. `sheet` for a row of the scans sheet. A NULL reads as `sheet`. |
 
 ## Release Decision
 
@@ -527,9 +527,9 @@ Table `design_object`. One object of a database's design, as a reading of the ca
 | `side` | text | designed or delivered. |
 | `release` | text | The release's tag the reading is for. |
 | `object_type` | text | table, column, key, function, or stored procedure. |
-| `parent_object` | text | The table a column or a key is in. Empty for the others. |
+| `parent_object` | text | The table a column or a key is in. NULL for the other objects. |
 | `object_name` | text | The name, with its schema where it is not `dbo`. |
-| `data_type` | text | A column's declared type. Empty for the others. |
+| `data_type` | text | A column's declared type. NULL for the other objects. |
 | `read_at` | text | When the reading was taken. |
 
 ## Design Finding
@@ -543,7 +543,7 @@ Table `design_finding`. One finding of a release's database design audit or desi
 | `source` | text | audit or check, the command that found it. |
 | `finding` | text | The finding's id, which the findings list prints. |
 | `detail` | text | What was found, such as `not requested` or `the two types differ`. |
-| `change` | text | Each change whose request is not shown, with commas. Empty where there is none. |
+| `change` | text | Each change whose request is not shown, with commas. NULL when each change shows its request. |
 | `found_at` | text | When the command found it. |
 
 ## Control Change
@@ -574,7 +574,7 @@ Table `control_commit`. The commit from which the rule governs the branch, and w
 | `recorded_at` | text | When the row was written. |
 | `kind` | text | `converted`, where its commits read converted, or `audited release`, where they read before control. |
 | `tag` | text | The audited release's tag, for that kind. |
-| `audit` | text | Where the record of the earlier audit is kept. |
+| `audit` | text | Where the record of the release's audit made before the kit is kept. |
 | `plan` | text | The part of the program's CM plan that names the milestone. |
 | `withdrawn_by` | text | Who withdrew the control commit. |
 | `withdrawn_at` | text | When it was withdrawn. |
@@ -592,7 +592,7 @@ Table `converted_commit`. A commit the branch's control commit reaches, from the
 
 ## Commit Acceptance
 
-Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that an earlier kit accepted on its own. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `commit_id` with `acceptance_id`.
+Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that cm-kit 0.1.0 accepted on its own. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `commit_id` with `acceptance_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -602,9 +602,9 @@ Table `commit_acceptance`. A flagged commit on the integration branch that an ac
 | `accepted_by` | text | Who approved the acceptance, or who accepted the commit. |
 | `reason` | text | Why it was accepted: the acceptance's justification. |
 | `accepted_at` | text | When it was approved or accepted. |
-| `acceptance_id` | text | The acceptance that covers the commit, `A-` and a number, or blank for a commit an earlier kit accepted on its own. |
+| `acceptance_id` | text | The acceptance that covers the commit, `A-` and a number, or blank for a commit cm-kit 0.1.0 accepted on its own. |
 | `status` | text | The commit's status in the branch list when it was proposed. |
-| `withdrawn_by` | text | Who withdrew an earlier kit's acceptance of the commit. |
+| `withdrawn_by` | text | Who withdrew the acceptance cm-kit 0.1.0 made of the commit. |
 | `withdrawn_at` | text | When it was withdrawn. |
 
 ## Closed Release
@@ -670,7 +670,7 @@ Table `acceptance`. A person's acceptance of a departure from the rule on the in
 | `acceptance_id` | text | `A-` and a number, unique in the workspace. |
 | `classification` | text | `minor` or `major`. |
 | `description` | text | The departure and its effect. |
-| `justification` | text | Why it is accepted, and what happens without it. |
+| `justification` | text | Why it is accepted, and what refusing it would cost. |
 | `effectivity` | text | `commits` or `period`. |
 | `until` | text | The last day of a period, for a period. |
 | `limitations` | text | What the acceptance limits. |
@@ -726,9 +726,9 @@ Table `atc_verification`. One record of a run's verification export. It ties a r
 | --- | --- | --- |
 | `folder` | text | The run the row came from. |
 | `position` | integer | The record's place in the export. With `folder`, the key. |
-| `requirement` | text | The requirement, blank for a test that names none or names one ATC did not find. |
-| `test_case` | text | The test case, blank for a requirement with no test. |
-| `procedure` | text | The test procedure. A test with no procedure has its result's class and name. |
+| `requirement` | text | The requirement. Blank for a test that traces to zero requirements, or to one ATC's requirement files lack. |
+| `test_case` | text | The test case. Blank for a requirement zero tests verify. |
+| `procedure` | text | The test procedure, or the result's class and name for a test ATC names zero procedures for. |
 | `sub_case` | text | The sub-case of the test case. |
 | `by_hand` | integer | 1 when a person verified the requirement by hand. |
 | `result` | text | The test's result in ATC's words, such as PASS or FAIL. |
@@ -746,7 +746,7 @@ Table `atc_design`. One record of a run's design trace. It ties a requirement to
 | --- | --- | --- |
 | `folder` | text | The run the row came from. |
 | `position` | integer | The record's place in the export. With `folder`, the key. |
-| `requirement` | text | The requirement, blank where the design element names none. |
+| `requirement` | text | The requirement. Blank for a design element that traces to zero requirements. |
 | `design_element` | text | The design element. |
 | `relation` | text | traced, orphan, unpopulated, or derived. |
 
@@ -791,7 +791,7 @@ Table `atc_implementation`. Whether one requirement has code behind it in one ru
 | `folder` | text | The run the row came from. |
 | `requirement` | text | The requirement. With `folder`, the key. |
 | `state` | text | implemented, for a source file of its own or of a requirement beneath it, or unimplemented. |
-| `reason` | text | The reason ATC's files give for a requirement with no code. |
+| `reason` | text | The reason ATC's files give for a requirement that zero source files implement. |
 
 ## ATC Authorship
 
@@ -815,10 +815,10 @@ Table `atc_requirement_parent`. One parent of one requirement in one run, with t
 | --- | --- | --- |
 | `folder` | text | The run the row came from. |
 | `requirement` | text | The requirement. |
-| `parent` | text | The parent as ATC traced it, blank where it names none. |
+| `parent` | text | The parent as ATC traced it. Blank for a top requirement, which traces to zero parents. |
 | `level` | text | The requirement's level, in ATC's words. |
 | `verification_method` | text | How the requirement is verified. |
-| `specification` | text | The specification of the settings file the parent belongs to, blank for none. |
+| `specification` | text | The specification of the settings file the parent belongs to, blank when ATC leaves it out. |
 
 ## Delivery Bundle
 
@@ -863,7 +863,7 @@ Table `load_run`. One run of a loader, with when it ran and what it counted. Own
 | `started` | text | When the run started. |
 | `finished` | text | When the run finished. |
 | `counts` | text | The run's counts as JSON. |
-| `dry_run` | integer | 0, since a dry run rolls back and leaves no row. |
+| `dry_run` | integer | 0. A dry run rolls back, and its row goes with the rest of its writes. |
 
 ## Work Item Release
 
@@ -899,13 +899,13 @@ Table `atc_measure`. One measure of one ATC run: a numeric field of a summary ex
 | --- | --- | --- |
 | `folder` | text | The run's folder under the evidence store. |
 | `kind` | text | The export's kind, such as traceability-summary. |
-| `part` | text | The test type or the name the record gives, or empty. |
+| `part` | text | The test type or the name the record gives. The empty string `''` for the export's `ALL` record and for the record named for the project. |
 | `measure` | text | The field's path in the record, such as the orphan count, `orphan_count`. |
 | `value` | real | The field's value. A flag is 1 or 0. |
 
 ## Problem Declaration
 
-Table `problem_declaration`. The problems a release declared it ships with: its day and the count. A declaration made again is a row of its own, and the earlier row stays, marked withdrawn. Owned by Release and written by the release loader. Its key is `tag` with `number`.
+Table `problem_declaration`. The problems a release declared it ships with: its day and the count. A declaration made again is a row of its own, and the row it replaces stays, marked withdrawn. Owned by Release and written by the release loader. Its key is `tag` with `number`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -915,7 +915,7 @@ Table `problem_declaration`. The problems a release declared it ships with: its 
 | `recorded_at` | text | When the declaration was recorded. |
 | `problems` | integer | The count of problems declared. |
 | `number` | integer | The declaration's number for the release, from 1. |
-| `area` | text | The area path the declaration was made for, or empty. |
+| `area` | text | The area path the declaration was made for. NULL where the command's `--area` and the settings file's area line for the tag's repository are both left out. |
 | `withdrawn_by` | text | Who declared the release's problems again. |
 | `withdrawn_at` | text | When the declaration made again took its place. |
 | `withdrawn_reason` | text | Why the problems were declared again. |
@@ -931,7 +931,7 @@ Table `declared_problem`. One problem a release declared, with its state on the 
 | `type` | text | The work item's type. |
 | `title` | text | Its title on the release's day. |
 | `state` | text | Its state on the release's day. |
-| `category` | text | DR for a discrepancy report, empty for a defect. |
+| `category` | text | DR for a discrepancy report, NULL for a defect. |
 | `declaration` | integer | The number of the declaration that lists it. |
 
 ## Release Value
@@ -997,7 +997,7 @@ Table `release_advisory`. One security advisory a release's bill of materials gi
 | `package` | text | The package's name. |
 | `version` | text | The package's version. |
 | `identifier` | text | The advisory's identifier, such as a GHSA identifier. |
-| `severity` | text | Its severity, or unknown where the file states none. |
+| `severity` | text | Its severity, or unknown when the file leaves it out. |
 | `summary` | text | Its summary. |
 
 ## Account

@@ -46,7 +46,7 @@ The gate shows `==` and the step's name, then `pass` or `FAIL`, for each step, w
 | --- | --- |
 | 0 | Every step passed, and the run was recorded and committed |
 | 1 | A step failed, and the run was recorded and committed as a failure |
-| 2 | The gate refused before any step, for uncommitted changes, no `.venv`, or settings it cannot read, and left the folder as it was |
+| 2 | The gate refused before any step, for uncommitted changes, a clone that lacks `.venv`, or settings it cannot read, and left the folder as it was |
 
 ## One Step
 
@@ -93,7 +93,7 @@ Open the log a failed step names, under the run's folder in `evidence/`, fix the
 | Message | Cause | Fix |
 | --- | --- | --- |
 | The gate names files and exits 2 | Those files changed after the last commit | Commit them, then run the gate again |
-| `no Python environment at .venv` | The clone has no `.venv` | Make the environment, as the kit's README says |
+| `no Python environment at .venv` | The clone lacks `.venv` | Make the environment, as the kit's README says |
 | `CM_TEST_ENV is not set`, at the integration step | The variable naming the test area file is not set in this terminal | Set it, or open a new terminal after setting it for your account |
 | A step fails on a skipped test | The test skipped for a reason the kit's settings do not allow | Make the test run, or fix what it waits for |
 | A step fails on a write | A test wrote into a workspace outside the test area | Make the test write into its own temporary folder |

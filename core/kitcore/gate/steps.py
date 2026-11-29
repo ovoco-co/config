@@ -3,9 +3,10 @@
 import json
 import os
 import shutil
+import stat
 import subprocess
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -150,7 +151,12 @@ def run_step(
                 break
     finally:
         if temproot is not None:
-            shutil.rmtree(temproot, ignore_errors=True)
+            # Git writes its object files read-only, and Windows refuses to delete a read-only
+            # file, so the handler makes each one writable and deletes it again
+            shutil.rmtree(temproot, onexc=_writable_again)
+    if temproot is not None and temproot.exists():
+        reason = reason or f"left its temp folder {temproot}"
+        output += f"\n{reason}\n".encode()
     # the output is held in memory until each secret's value is masked, so none reaches the disk
     log.write_bytes(_masked(output, masks))
     if step.pytest and (code in (0, 5)):
@@ -159,6 +165,12 @@ def run_step(
     if step.pytest and writes.is_file():
         reason = _workspace_write(json.loads(writes.read_text(encoding="utf-8"))) or reason
     return StepResult(step.name, "fail" if reason else "pass", reason, log)
+
+
+def _writable_again(func: Callable[[str], object], path: str, _: BaseException) -> None:
+    """Make a file writable and run the delete that failed on it once more."""
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
 
 
 def _workspace_write(found: list[dict[str, str]]) -> str:

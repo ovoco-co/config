@@ -128,10 +128,10 @@ def test_a_dry_run_writes_nothing(tmp_path: Path) -> None:
     assert not list(folder.glob("output/**/record-join-*"))
 
 
-def test_an_earlier_folder_with_no_store_is_refused(tmp_path: Path) -> None:
+def test_a_project_workspace_with_no_store_is_refused(tmp_path: Path) -> None:
     folder = app(tmp_path)
     (tmp_path / "empty").mkdir()
-    with pytest.raises(join.Refused, match=r"^No record store in .*empty; give the earlier"):
+    with pytest.raises(join.Refused, match=r"^No record store in .*empty; give the project"):
         join.join(folder, tmp_path / "empty", "T", dry_run=True)
 
 

@@ -25,7 +25,7 @@ Each dimension has the columns of the next table. Between `name` and `effective_
 | `natural_key` | The Name in lower case with the spaces at either end taken off. A fact joins by it |
 | `name` | The Name as the record spells it |
 | `effective_from` | When the row came into effect |
-| `effective_to` | When a later row or the item's retirement took its place. Empty while the row is in effect |
+| `effective_to` | When the item's next row, or its retirement, took its place. NULL while the row is in effect |
 | `is_current` | 1 for the row in effect today |
 | `row_status` | `retired` on the last row of an item that is gone, `unknown` on the unknown row, and `current` on the others |
 
@@ -37,7 +37,7 @@ A column from the CM table keeps that column's name and kind.
 | A whole number | A whole number, with the same name |
 | A flag of 0 or 1 | A flag, with the same name |
 | A date | A date, with the same name |
-| A reference to another configuration item, such as `location_id` | The Name of the item it refers to, in a column without the `_id`, such as `location` |
+| A reference to another configuration item, such as `location_id` | The Name of the item it refers to, in a column named with the `_id` dropped, such as `location` |
 | A reference to an item of one of several types, a column for each type, such as `version`'s `of_system_id` and `of_software_id` | The Name of the item the filled column refers to, in one column named for the reference, such as `of` |
 | A link table that lists several items for one record, such as `system__companion_products` | The Names of the items, joined by `;` in the order the link table gives, in a column named for the list, such as `companion_products` |
 
@@ -45,31 +45,31 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 | Table | What it keeps | Its own columns |
 | --- | --- | --- |
-| `dim_iteration` | Each iteration of the project, from the export's `iteration` file, its path as `name`, written as a work item names it. An export without the file leaves the dimension as it was | `start` and `finish`, its first and last day, empty where the server gives none. `increment`, the program increment of the settings file's `work_tracking.increments` section whose iteration path is the iteration's, or one above it |
-| `dim_area_path` | Each area path the work items' revisions name, which names a team | None |
+| `dim_iteration` | Each iteration of the project, from the export's `iteration` file, its path as `name`, written as a work item names it. An export that lacks the file leaves the dimension as it was | `start` and `finish`, its first and last day, NULL where the iteration's dates are blank on the server. `increment`, the program increment of the settings file's `work_tracking.increments` section whose iteration path is the iteration's, or one above it |
+| `dim_area_path` | Each area path the work items' revisions name, which names a team | The columns each dimension has, and those alone |
 
 `dim_information`'s `delivered_under` is the Name of the CDRL the document is delivered under. CMDB-kit's Name for a CDRL starts with the contract number and the delivery order's number, then gives the CDRL's number and title. So two contracts' `A001` read as two values. A dashboard counts a contract's documents by the contract number at the start of `delivered_under`.
 
 ## Work Item Transitions
 
-`fact_work_item_transition` has a row for each state change of a work item. A network, a work item number, and a revision together name one row, so each network's work item 7 has its own rows. A work item's latest move gives its type and parent as they stand, so a work item put under a parent after its last state change is counted under that parent. Its earlier moves give those of their own revision. When the work item moves again, the facts load gives the row that was latest its own revision's type and parent, and counts it as changed.
+`fact_work_item_transition` has a row for each state change of a work item. A network, a work item number, and a revision together name one row, so each network's work item 7 has its own rows. A work item's last move gives its type and parent as they stand, so a work item put under a parent after its last state change is counted under that parent. Each move before it gives those of its own revision. When the work item moves again, the facts load gives the row that was last its own revision's type and parent, and counts it as changed.
 
 | Column | Value |
 | --- | --- |
 | `fact_work_item_transition_key` | The row's key |
 | `work_item_number` | The work item that moved |
 | `revision` | The work item's revision this move is |
-| `work_item_type` | The work item's type at that revision, or at its latest revision where the export has no row for that one. On the work item's latest move, its type at its latest revision |
-| `from_state` | The state it left. Empty for the move that created it |
+| `work_item_type` | The work item's type at that revision, or at its latest revision where the export lacks a row for that one. On the work item's latest move, its type at its latest revision |
+| `from_state` | The state it left. NULL for the move that created it |
 | `to_state` | The state it moved to |
 | `changed_at` | When it moved, in UTC |
 | `changed_by` | Who moved it, as Azure DevOps Server names them |
-| `parent_number` | The work item's parent at that revision, or at its latest revision where the export has no row for that one. On the work item's latest move, its parent at its latest revision. Empty for a work item with no parent |
-| `iteration_path`, `area_path`, `story_points`, `severity`, `state_category`, `title`, `planned_increment`, `change_type`, `cause`, `board_priority`, `found_in_release`, `duplicate_of` | The work item's values at that revision, or at the latest revision before it where the export has no row for that one, as `fact_work_item_revision` gives them. The latest move keeps its own revision's values |
+| `parent_number` | The work item's parent at that revision, or at its latest revision where the export lacks a row for that one. On the work item's latest move, its parent at its latest revision. NULL for a work item whose Parent link is blank |
+| `iteration_path`, `area_path`, `story_points`, `severity`, `state_category`, `title`, `planned_increment`, `change_type`, `cause`, `board_priority`, `found_in_release`, `duplicate_of` | The work item's values at that revision, or at the latest revision before it where the export lacks a row for that one, as `fact_work_item_revision` gives them. The latest move keeps its own revision's values |
 
 ## Work Item Revisions
 
-`fact_work_item_revision` has a row for each revision of a work item, so a metric reads a work item's points, iteration, and state on any day, including a change that moved no state. A network, a work item number, and a revision together name one row.
+`fact_work_item_revision` has a row for each revision of a work item, so a metric reads a work item's points, iteration, and state on any day, including a change that left the state as it was. A network, a work item number, and a revision together name one row.
 
 | Column | Value |
 | --- | --- |
@@ -79,23 +79,23 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `changed_at` | When the revision was made, in UTC |
 | `work_item_type` | The work item's type at that revision |
 | `state` | Its state at that revision |
-| `parent_number` | Its parent at that revision. Empty for a work item with none |
+| `parent_number` | Its parent at that revision. NULL for a work item whose Parent link is blank |
 | `iteration_path` | The iteration it was in, as the work item names it |
 | `area_path` | Its area path, which names the team |
-| `story_points` | Its story points, from the field the settings file's `story_points_field` line names. Empty for a type without the field, and where the revision has no value |
-| `severity` | Its severity, from the field `severity_field` names. Empty for a type without the field, and where the revision has no value |
+| `story_points` | Its story points, from the field the settings file's `story_points_field` line names. NULL for a type that lacks the field, and for a revision with the field blank |
+| `severity` | Its severity, from the field `severity_field` names. NULL for a type that lacks the field, and for a revision with the field blank |
 | `state_category` | The category the server gives its state: `Proposed`, `InProgress`, `Resolved`, `Completed`, or `Removed`. The categories differ by type, so a Bug's `Resolved` is `Resolved` and a User Story's is `InProgress` |
 | `title` | Its title at that revision |
-| `planned_increment` | The program increment it names, from the field the settings file's `planned_increment_field` line names. Empty where the revision has no value |
-| `change_type` | Its change request type, from the Feature field the `intake.fields` section maps the `category_field` export field to. The settings file's `intake.categories` section maps it to `ER` or `DR`. Empty without those lines, and where the revision has no value |
-| `cause` | Its Cause, from the field the settings file's `cause_field` line names. Empty where the revision has no value |
-| `board_priority` | The priority the board gave it, from the field `board_priority_field` names. Empty where the revision has no value |
-| `found_in_release` | The release it was found in, from the field `found_in_release_field` names. Empty where the revision has no value |
-| `duplicate_of` | The work item its Duplicate Of link names. Empty where it has none |
+| `planned_increment` | The program increment it names, from the field the settings file's `planned_increment_field` line names. NULL for a revision with the field blank |
+| `change_type` | Its change request type, from the Feature field the `intake.fields` section maps the `category_field` export field to. The settings file's `intake.categories` section maps it to `ER` or `DR`. NULL until the settings file has those lines, and for a revision with the field blank |
+| `cause` | Its Cause, from the field the settings file's `cause_field` line names. NULL for a revision with the field blank |
+| `board_priority` | The priority the board gave it, from the field `board_priority_field` names. NULL for a revision with the field blank |
+| `found_in_release` | The release it was found in, from the field `found_in_release_field` names. NULL for a revision with the field blank |
+| `duplicate_of` | The work item its Duplicate Of link names. NULL for a work item whose Duplicate Of link is missing |
 
 ## Delivering Releases
 
-`fact_work_item_release` has a row for each work item a completed pull request links, with the earliest release that delivers it. That release is the tag that reaches a commit the work item's completed pull requests brought, or their merge commits, and reaches the fewest commits. The tag load writes it in the store, and the facts load reads it from the export's `work_item_release` file. A network, a workspace, and a work item number together name one row. An export without the file leaves the table as it was.
+`fact_work_item_release` has a row for each work item a completed pull request links, with the earliest release that delivers it. That release is the tag that reaches a commit the work item's completed pull requests brought, or their merge commits, and reaches the fewest commits. The tag load writes it in the store, and the facts load reads it from the export's `work_item_release` file. A network, a workspace, and a work item number together name one row. An export that lacks the file leaves the table as it was.
 
 | Column | Value |
 | --- | --- |
@@ -107,7 +107,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 ## PI Objectives
 
-`fact_pi_objective` has a row for each PI objective and load of the release train's sheet, from the export's `pi_objective` file, which `cm record load objectives` writes. A network, a workspace, an increment, an area path, an objective, and the load's time together name one row, so each load keeps its rows. An export without the file leaves the table as it was. The area path joins `dim_area_path` by its natural key.
+`fact_pi_objective` has a row for each PI objective and load of the release train's sheet, from the export's `pi_objective` file, which `cm record load objectives` writes. A network, a workspace, an increment, an area path, an objective, and the load's time together name one row, so each load keeps its rows. An export that lacks the file leaves the table as it was. The area path joins `dim_area_path` by its natural key.
 
 | Column | Value |
 | --- | --- |
@@ -117,12 +117,12 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `objective` | The objective |
 | `committed` | 1 for a committed objective, 0 for an uncommitted one |
 | `planned` | The business value planned, from 1 to 10 |
-| `achieved` | The business value achieved, from 1 to 10. Empty where the load gave none |
+| `achieved` | The business value achieved, from 1 to 10. NULL for a row whose `Achieved value` cell was blank in the sheet |
 | `loaded_at` | When the load read the sheet, in UTC |
 
 ## ATC Measures
 
-`fact_atc_measure` has a row for each measure of each ATC run, from the export's `atc_measure` file, with the run's build and commit from its `atc_run` file. `cm pipeline collect` writes both. A measure is a number in one of the run's summary exports, named by the export's kind and the number's path in the export. See ATC Collection Report on [Reports](Reports.md). A network, a workspace, a repository, a build, an attempt, a kind, a part, and a measure together name one row. An export without the `atc_measure` file leaves the table as it was. A measure reads by build, and by release through the commit its tag names.
+`fact_atc_measure` has a row for each measure of each ATC run, from the export's `atc_measure` file, with the run's build and commit from its `atc_run` file. `cm pipeline collect` writes both. A measure is a number in one of the run's summary exports, named by the export's kind and the number's path in the export. See ATC Collection Report on [Reports](Reports.md). A network, a workspace, a repository, a build, an attempt, a kind, a part, and a measure together name one row. An export that lacks the `atc_measure` file leaves the table as it was. A measure reads by build, and by release through the commit its tag names.
 
 | Column | Value |
 | --- | --- |
@@ -134,13 +134,13 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `branch` | The branch the build ran on |
 | `commit_hash` | The commit the build ran on |
 | `kind` | The export's kind, such as `code-coverage-summary` or `traceability-summary` |
-| `part` | The test type or the part of the project the export's record names, or empty for the project as a whole |
+| `part` | The test type or the part of the project the export's record names, or the empty string `''` for the project as a whole |
 | `measure` | The number's path in the export, such as `code_coverage_details.covered_statements` |
-| `value` | The number. A yes or no field reads 1 or 0 |
+| `value` | The number. A field the export writes as `true` or `false` reads 1 or 0 |
 
 ## Pull Requests
 
-`fact_pull_request` has a row for each pull request, from the export's `pull_request` and `pull_request_vote` files, which the code load writes. A network, a workspace, a repository, and a pull request number together name one row. An export without the `pull_request` file leaves the table as it was. The table keeps each pull request's review result and its counts of votes, and no person's name.
+`fact_pull_request` has a row for each pull request, from the export's `pull_request` and `pull_request_vote` files, which the code load writes. A network, a workspace, a repository, and a pull request number together name one row. An export that lacks the `pull_request` file leaves the table as it was. The table keeps each pull request's review result and its counts of votes, and leaves out each person's name.
 
 | Column | Value |
 | --- | --- |
@@ -150,7 +150,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `target_branch` | The branch it merges into |
 | `status` | `active`, `completed`, or `abandoned` |
 | `opened_at` | When it was opened, in UTC |
-| `completed_at` | When it was closed, in UTC. Empty while it is active |
+| `completed_at` | When it was closed, in UTC. NULL while it is active |
 | `review` | `reviewed` where a person other than its author approved it, `self-approved` where only its author did, and `no approval` otherwise |
 | `approvals` | The count of approving votes from people other than its author |
 | `rejections` | The count of rejecting votes |
@@ -158,7 +158,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 ## ATC Runs
 
-`fact_atc_run` has a row for each ATC run, from the export's `atc_run` file, which `cm pipeline collect` writes. A network, a workspace, a repository, a build, and an attempt together name one row. An export without the file leaves the table as it was. A run joins its measures in `fact_atc_measure` by the same repository, build, and attempt.
+`fact_atc_run` has a row for each ATC run, from the export's `atc_run` file, which `cm pipeline collect` writes. A network, a workspace, a repository, a build, and an attempt together name one row. An export that lacks the file leaves the table as it was. A run joins its measures in `fact_atc_measure` by the same repository, build, and attempt.
 
 | Column | Value |
 | --- | --- |
@@ -174,7 +174,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 ## Releases
 
-`fact_release` has a row for each tag, from the export's `tag` file, which the tag load writes. A network, a workspace, and a tag together name one row. An export without the file leaves the table as it was. A status report reads a tag as a release where its name matches a form in the settings file's `release.types`. The table keeps no person's name.
+`fact_release` has a row for each tag, from the export's `tag` file, which the tag load writes. A network, a workspace, and a tag together name one row. An export that lacks the file leaves the table as it was. A status report reads a tag as a release where its name matches a form in the settings file's `release.types`. The table leaves out each person's name.
 
 | Column | Value |
 | --- | --- |
@@ -186,24 +186,24 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 ## Submissions
 
-`fact_submission` has a row for each submission of a deliverable, from the export's `submission` file, which `cm document submissions` writes. A network, a workspace, a contract, a delivery order, a deliverable, and a due day together name one row. An export without the file leaves the table as it was.
+`fact_submission` has a row for each submission of a deliverable, from the export's `submission` file, which `cm document submissions` writes. A network, a workspace, a contract, a delivery order, a deliverable, and a due day together name one row. An export that lacks the file leaves the table as it was.
 
 | Column | Value |
 | --- | --- |
 | `fact_submission_key` | The row's key |
-| `contract` | The contract the deliverable is on, or empty |
-| `delivery_order` | The delivery order the deliverable is on, or empty |
+| `contract` | The contract the deliverable is on, or the empty string `''` |
+| `delivery_order` | The delivery order the deliverable is on, or the empty string `''` |
 | `deliverable` | The deliverable's number |
 | `document` | The document it delivers |
 | `revision` | The revision it delivers |
 | `due` | The day it was due |
-| `submitted` | The day it was submitted. Empty before the submission |
-| `decision` | The customer's decision, `approved`, `approved with comments`, or `disapproved`. Empty before a decision |
+| `submitted` | The day it was submitted. NULL until the submission |
+| `decision` | The customer's decision, `approved`, `approved with comments`, or `disapproved`. NULL until the decision |
 | `decided` | The day of the decision |
 
 ## Scan Results
 
-`fact_release_scan` has a row for each release, scan tool, and category, from the export's `release_scan` file, which the scans load writes. A network, a workspace, a tag, a tool, and a category together name one row. An export without the file leaves the table as it was.
+`fact_release_scan` has a row for each release, scan tool, and category, from the export's `release_scan` file, which the scans load writes. A network, a workspace, a tag, a tool, and a category together name one row. An export that lacks the file leaves the table as it was.
 
 | Column | Value |
 | --- | --- |
@@ -217,7 +217,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 ## Design Findings
 
-`fact_design_finding` has a row for each database design finding of a release, from the export's `design_finding` file, which the database design audit writes. A network, a workspace, a tag, and a finding together name one row. An export without the file leaves the table as it was.
+`fact_design_finding` has a row for each database design finding of a release, from the export's `design_finding` file, which the database design audit writes. A network, a workspace, a tag, and a finding together name one row. An export that lacks the file leaves the table as it was.
 
 | Column | Value |
 | --- | --- |
@@ -226,12 +226,12 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `database` | The database |
 | `source` | The check that found it |
 | `finding` | The finding's id |
-| `change` | The change that answers it, or empty |
+| `change` | The change that answers it, or NULL |
 | `found_at` | When it was last found, in UTC |
 
 ## Design Readings
 
-`fact_design_reading` has a row for each release, database, and side whose design was read, from the export's `design_object` file, which the design load writes. The facts load counts the objects of each reading, and keeps the latest time read. A network, a workspace, a release, a database, and a side together name one row. An export without the file leaves the table as it was.
+`fact_design_reading` has a row for each release, database, and side whose design was read, from the export's `design_object` file, which the design load writes. The facts load counts the objects of each reading, and keeps the latest time read. A network, a workspace, a release, a database, and a side together name one row. An export that lacks the file leaves the table as it was.
 
 | Column | Value |
 | --- | --- |
@@ -244,7 +244,7 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 
 ## Expected Site Systems
 
-`fact_site_expected` has a row for each site system the expected sheet names, from the export's `site_expected` file, which `cm install expect` writes. A network, a workspace, a site, and a system together name one row. An export without the file leaves the table as it was.
+`fact_site_expected` has a row for each site system the expected sheet names, from the export's `site_expected` file, which `cm install expect` writes. A network, a workspace, a site, and a system together name one row. An export that lacks the file leaves the table as it was.
 
 | Column | Value |
 | --- | --- |
@@ -274,9 +274,9 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `installed_by` | Who installed it |
 | `case_name` | The case the install was made under |
 
-Each fact table also says where each row came from, in four more columns. `evidence_origin` reads `observed`, which means a record of this workspace. `observed_in_run` gives the workspace and the time of the export that added the row or last changed it. `network` and `workspace` are the network and the workspace whose export the row came from, as the export's manifest states them. A dashboard reads the rows of every network together, a count for one network filters on `network`, and a count for one project's folder on `workspace` as well. Each network numbers its own work items, so a work item's latest move is the row with the highest revision among the rows of that work item and its network.
+Each fact table also says where each row came from, in four more columns. `evidence_origin` reads `observed`, which means a record of this workspace. `observed_in_run` gives the workspace and the time of the export that added the row or last changed it. `network` and `workspace` are the network and the workspace whose export the row came from, as the export's manifest states them. A dashboard reads the rows of every network together, a count for one network filters on `network`, and a count for one project's folder on `workspace` as well. Each network numbers its own work items, so a work item's last move is the row with the highest revision among the rows of that work item and its network.
 
-A row loaded before the warehouse had the `network` or the `workspace` column has none. The first facts load whose export has the row's work item and revision, or its install, gives the row that export's network and workspace and counts it as changed, and the load after that changes none.
+A row loaded before the warehouse had the `network` or the `workspace` column has NULL in those columns. The first facts load whose export has the row's work item and revision, or its install, gives the row that export's network and workspace and counts it as changed. The load after that leaves the row as it is.
 
 ## Load Control
 
@@ -289,10 +289,10 @@ A row loaded before the warehouse had the `network` or the `workspace` column ha
 | `network` | The network the load ran for |
 | `workspace` | The workspace the load ran for |
 | `last_run` | When the load last ran to its end, in UTC |
-| `watermark` | For the facts load, the time of the export it loaded. Empty for the dimension load |
+| `watermark` | For the facts load, the time of the export it loaded. NULL for the dimension load |
 | `message` | The counts the load showed |
 
-A facts load that exits 1, for a Name no dimension has, runs to its end and writes its row. Loading an older export moves the watermark of its row back to that export's time.
+A facts load that exits 1, for a Name missing from each dimension, runs to its end and writes its row. Loading an export written before the last one moves the watermark of its row back to that export's time.
 
 Read the table from the workspace folder. The command reads the warehouse the settings file's `warehouse` section names, with the same sign-in as the loads.
 

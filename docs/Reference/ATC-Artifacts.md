@@ -66,25 +66,25 @@ A requirement file is a Markdown file. A requirement is a heading with its level
 
 | Part | Rule |
 | --- | --- |
-| Heading | It names the level, which is `System Requirement`, `High Level Requirement`, or `Low Level Requirement`, then the identifier in parentheses. A derived requirement has `Derived` in front. Derived is ATC's word for a high level or a low level requirement with no requirement above it |
+| Heading | It names the level, which is `System Requirement`, `High Level Requirement`, or `Low Level Requirement`, then the identifier in parentheses. A derived requirement has `Derived` in front. Derived is ATC's word for a high level or a low level requirement that traces up to zero requirements |
 | `Name` | Required |
 | `Body` | Required. It is the text of the requirement |
 | `Safety Relevant` | Required. `Yes` or `No` |
 | `Security Relevant` | Required. `Yes` or `No` |
 | `Verification Method` | Required. `Test`, `Demonstration`, `Inspection`, or `Analysis` |
 | `Verification Method Rationale` | Required where the method is other than `Test` |
-| `Software Level` | Required on a high level and a low level requirement, unless the requirement has `Level of Rigor`. A requirement's level is no lower than its parent's |
+| `Software Level` | Required on a high level and a low level requirement, unless the requirement has `Level of Rigor`. A requirement's level is at least its parent's |
 | `Development Assurance Level` | Required on a system requirement, unless the requirement has `Level of Rigor`. A letter from `A` to `E` |
-| `Trace Parent`, under `Relations` | The identifier of the requirement above this one, or a link to it, as Parent Links below says. A high level or a low level requirement has a parent, or is derived. The parent is a requirement in the repository. ATC matches the identifier without regard to capital letters |
-| `Derived Rationale` | Required on a derived requirement. It says why the requirement is there with no requirement above it |
+| `Trace Parent`, under `Relations` | The identifier of the requirement above this one, or a link to it, as Parent Links below says. A high level or a low level requirement has a parent, or is derived. The parent is a requirement in the repository. ATC matches the identifier, capital and small letters alike |
+| `Derived Rationale` | Required on a derived requirement. It says why the requirement is there, as a derived one |
 | `Safety Relevant Rationale` | Required where `Safety Relevant` is `Yes` |
 | `Security Relevant Rationale` | Required where `Security Relevant` is `Yes` |
 
 ATC keeps a field it does not define, such as `Note`, under the field's own name and shows it in its reports.
 
-A repository's requirements can have more lines than the example, such as `Data Rights` and `Export Control`. ATC accepts a requirement with these lines and one without. Where the other requirements in the folder have such lines, write them in yours with the words those files use.
+A repository's requirements can have more lines than the example, such as `Data Rights` and `Export Control`. These lines are optional to ATC. Where the other requirements in the folder have such lines, write them in yours with the words those files use.
 
-A repository can also require a line. A field in a list named `allowed_custom_fields` under the type's name in `atc_config.yaml` is required on each artifact of that type. ATC refuses an artifact without it, with `ATCVR-CF-0001 - A custom field`, then the field's name, then `specified in the configuration does not exist`.
+A repository can also require a line. A field in a list named `allowed_custom_fields` under the type's name in `atc_config.yaml` is required on each artifact of that type. ATC refuses an artifact that lacks it, with `ATCVR-CF-0001 - A custom field`, then the field's name, then `specified in the configuration does not exist`.
 
 ### Parent Links
 
@@ -95,10 +95,10 @@ ATC reads one part of the link, which is the text after the `#` in the target. I
 | Part of the link | Read by ATC | Rule |
 | --- | --- | --- |
 | The text in square brackets | No | It is for the reader. Write the parent's name there |
-| The file before the `#` | No | It is for the reader. ATC opens no file by it, so a path to no file passes. Write the path from your file's folder to the parent's file, so the link works where the file is shown. A parent in a file of the same folder needs the file's name alone |
+| The file before the `#` | No | It is for the reader. ATC leaves the file unopened, so a path to a missing file passes. Write the path from your file's folder to the parent's file, so the link works where the file is shown. A parent in a file of the same folder needs the file's name alone |
 | The text after the `#` | Yes | It ends with the parent's identifier. For the link to open at the parent, write the parent's heading in small letters with hyphens for the spaces, as the example does |
 
-ATC refuses a link with no `#`, and a link whose text after the `#` is no requirement's identifier, with `ATCVR-REQ-0023: Non Existent Trace Parents`. A repository's own links can differ from the example in the file part or in the words before the identifier, and ATC reads them the same way. Write yours as the folder's other requirements write theirs.
+ATC refuses a link that lacks a `#`, and a link whose text after the `#` names a requirement the repository lacks, with `ATCVR-REQ-0023: Non Existent Trace Parents`. A repository's own links can differ from the example in the file part or in the words before the identifier, and ATC reads them the same way. Write yours as the folder's other requirements write theirs.
 
 ## Design Elements
 
@@ -123,7 +123,7 @@ The route filter compares each route's threat level against the selected level.
 <!-- End Design Element (CR1001-DES-1) -->
 ```
 
-The field names have no backticks here, and a colon follows each. `Data Rights` and `Export Control` are required, and ATC refuses a design element without either. Write the words your document's marking uses. `Trace Parent` names the requirement the design element is for. The end comment names the same identifier as the start comment.
+The field names are written plain here, and a colon follows each. `Data Rights` and `Export Control` are required, and ATC refuses a design element that lacks either. Write the words your document's marking uses. `Trace Parent` names the requirement the design element is for. The end comment names the same identifier as the start comment.
 
 ## Test Cases
 
@@ -186,8 +186,8 @@ A test case file has one test case under a heading, and three parts under it. Th
 | `Name`, `Purpose`, `Testing Method` | Required. ATC accepts any text after `Testing Method`, so use the words the other test cases in the folder use. Testing Method below says more |
 | Inputs table | It lists each input value a sub-case uses, under `Equivalence Class`. ATC refuses a sub-case with an input value the table lacks. Equivalence Classes below says how to choose the values |
 | Expected outputs table | It lists each expected output value a sub-case uses. ATC refuses a sub-case with an expected output value the table lacks |
-| A value in a sub-case, for an input or an expected output | A truth marker follows it, which is `(T)`, `(F)`, or `(X)`, as in `3 (T)`. A value that is itself `T` or `F` needs none. Truth Markers below says what the letters are |
-| `Condition` | Required. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC refuses sub-cases with no `Condition` line, with `ATCVR-TC-SCW-0003: No Sub-Case condition found`. It accepts any words after `Condition` and works out no result from them, so write the rule the sub-cases test |
+| A value in a sub-case, for an input or an expected output | A truth marker follows it, which is `(T)`, `(F)`, or `(X)`, as in `3 (T)`. A value that is itself `T` or `F` stands alone. Truth Markers below says what the letters are |
+| `Condition` | Required. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC refuses sub-cases that lack a `Condition` line, with `ATCVR-TC-SCW-0003: No Sub-Case condition found`. It accepts any words after `Condition` and reads them as text alone, so write the rule the sub-cases test |
 | `Sub Case Labels` | One label or more from ATC's own list, with a comma between two. Sub-Case Labels below has the list. `NORMAL_RANGE_VALUES` looks right and is not on the list |
 | `Sub-Case ID` | The test case's identifier with an ending of its own |
 
@@ -206,7 +206,7 @@ Choose the entries from the requirement. This manual suggests these.
 | A true or false input | `T` and `F` |
 | An input that can have a value the requirement does not allow | The entries above, and one such value, for a sub-case with a label that starts `ROBUSTNESS` |
 
-This test case is for an input that is no number. Its requirement reads `The route filter shall keep a route whose status is ACTIVE and drop a route with another status.` Its inputs table has these entries for the input `status`. `ACTIVE` is the one status the requirement names, `CLOSED` stands for the other statuses, and `NOT_A_STATUS` is text that is no status.
+This test case is for an input that takes text. Its requirement reads `The route filter shall keep a route whose status is ACTIVE and drop a route with another status.` Its inputs table has these entries for the input `status`. `ACTIVE` is the one status the requirement names, `CLOSED` stands for the other statuses, and `NOT_A_STATUS` is text outside the statuses.
 
 ```markdown
 # CR1001 Route Status Test Cases
@@ -263,7 +263,7 @@ ATC accepts this file. A status is text, so each one has a truth marker after it
 
 ### Sub-Case Labels
 
-A label says what kind of test a sub-case is. ATC accepts the labels of this table and refuses other text with `ATCVR-TC-SC-0004`, then the sub-case, then `Invalid Sub-Case types`. It reads a label without regard to capital letters, and it does not check that a label fits its sub-case. The meanings are the ones ATC's source gives.
+A label says what kind of test a sub-case is. ATC accepts the labels of this table and refuses other text with `ATCVR-TC-SC-0004`, then the sub-case, then `Invalid Sub-Case types`. It reads a label with capital and small letters alike, and checks its spelling alone, not that it fits its sub-case. The meanings are the ones ATC's source gives.
 
 | Label | When ATC's source says to use it |
 | --- | --- |
@@ -271,7 +271,7 @@ A label says what kind of test a sub-case is. ATC accepts the labels of this tab
 | `NORMAL_RANGE_TIME_RELATED` | Normal inputs to a time-related function, such as a filter, an integrator, or a delay, run for several iterations of the code |
 | `NORMAL_RANGE_STATE_TRANSITIONS` | The state transitions that are possible in normal operation |
 | `NORMAL_RANGE_LOGIC_EQUATIONS` | A requirement written as a logic equation. The sub-cases verify the use of each variable and the Boolean operators |
-| `NORMAL_RANGE_OTHER` | Other tests of normal inputs and conditions that fit none of the labels above |
+| `NORMAL_RANGE_OTHER` | Other tests of normal inputs and conditions, outside the labels above |
 | `ROBUSTNESS_INVALID_VALUES` | The sub-case tests abnormal inputs. Real and integer inputs are exercised with invalid values chosen by equivalence class |
 | `ROBUSTNESS_SYSTEM_INITIALIZATION` | System initialization under abnormal conditions |
 | `ROBUSTNESS_EXTERNAL_FAILURE_MODES` | The failure modes of incoming data, such as data from an external system |
@@ -281,18 +281,18 @@ A label says what kind of test a sub-case is. ATC accepts the labels of this tab
 | `ROBUSTNESS_STATE_TRANSITIONS` | A state transition the requirements do not allow |
 | `ROBUSTNESS_SECURITY_FOCUSED` | Security-focused testing of the validation of data from a user, a network, a file, or a database |
 | `ROBUSTNESS_SATURATION_ROLLOVER` | Saturation or rollover, such as of a timer, a counter, or a bit shift |
-| `ROBUSTNESS_MATHEMATICAL_EXPRESSIONS` | A mathematical expression driven to arithmetic overflow, division by zero, or a value that is no number |
+| `ROBUSTNESS_MATHEMATICAL_EXPRESSIONS` | A mathematical expression driven to arithmetic overflow, division by zero, or a value that is not a number (NaN) |
 | `ROBUSTNESS_DEGRADATION_SYSTEM_ON_TIME` | Degradation of the system after a long time switched on |
-| `ROBUSTNESS_OTHER` | Other tests of abnormal inputs and conditions that fit none of the labels above |
-| `DEFAULT` | A sub-case that was written with no label. ATC's source says it is not for a sub-case you are writing |
+| `ROBUSTNESS_OTHER` | Other tests of abnormal inputs and conditions, outside the labels above |
+| `DEFAULT` | A sub-case written with its label left out. ATC's source keeps it for those, and a sub-case you write takes a label of this table |
 
 ATC 6.14.0 and your build `6.14.0+local.1` count each label of the table in the traceability summary, as your builds of 6.13.0 did. ATC's release 6.13.0 accepts `ROBUSTNESS_SECURITY_FOCUSED`, `ROBUSTNESS_SATURATION_ROLLOVER`, `ROBUSTNESS_MATHEMATICAL_EXPRESSIONS`, and `ROBUSTNESS_DEGRADATION_SYSTEM_ON_TIME`, and its `post_build` stops on them with `KeyError` and the label, since its summary lacks those four. `atc-lab` then names each sub-case that has one, and its file. A team that runs the release of 6.13.0 uses another label from the table.
 
-ATC's source ties the labels for boundary values and invalid values to real and integer inputs, so an input that is no number has no label of its own. The example under Equivalence Classes uses `NORMAL_RANGE_OTHER` for a status a route can have and `ROBUSTNESS_OTHER` for text that is no status. Where a label's meaning leaves you in doubt, use the label the folder's other test cases use for the same kind of sub-case, and ask the person who wrote them.
+ATC's source ties the labels for boundary values and invalid values to real and integer inputs, so an input that takes text uses the labels that end in `_OTHER`. The example under Equivalence Classes uses `NORMAL_RANGE_OTHER` for a status a route can have and `ROBUSTNESS_OTHER` for text outside the statuses. Where a label's meaning leaves you in doubt, use the label the folder's other test cases use for the same kind of sub-case, and ask the person who wrote them.
 
 ### Testing Method
 
-ATC's documents describe `Testing Method` as text that says how the test case is tested. ATC checks that the line has text and compares the text with no list, so it knows no value and gives no value a meaning. The examples on this page write `Requirements based unit test`. A repository can write a short word of its own there, such as `SDIT`. ATC's own sample test cases have that word too, and its documents do not say what it stands for. Write the word the other test cases in the folder have, and ask your team lead or the person who wrote those test cases what it stands for.
+ATC's documents describe `Testing Method` as text that says how the test case is tested. ATC checks that the line has text, and takes any text as it is, so each value means what your team says it means. The examples on this page write `Requirements based unit test`. A repository can write a short word of its own there, such as `SDIT`. ATC's own sample test cases have that word too, and its documents do not say what it stands for. Write the word the other test cases in the folder have, and ask your team lead or the person who wrote those test cases what it stands for.
 
 The test type of a test procedure is another value, which ATC does check. [Test Procedures](#test-procedures) covers it.
 
@@ -304,9 +304,9 @@ A truth marker is a letter in parentheses after a value in a sub-case, with a sp
 | --- | --- |
 | `(T)` | True. ATC's own documents give `10.0 (T)` as a value that makes its equivalence class `> 9.9` true |
 | `(F)` | False |
-| `(X)` | A third value ATC accepts. ATC's source calls it an indeterminate state, and its documents say no more |
+| `(X)` | A third value ATC accepts. ATC's source calls it an indeterminate state, and its documents stop there |
 
-ATC checks that a value has a marker, and it does not check which marker you wrote. A value of `T` or `F` is its own marker. Other text needs one, so a number in an expected output column is written as in `2 (T)`. Without it ATC shows `ATCVR-TC-SCP-0003`, then `INPUT parameter` or `EXPECTED_OUTPUT parameter`, the column's name, and `with no truth value`.
+ATC checks that a value has a marker, and it does not check which marker you wrote. A value of `T` or `F` is its own marker. Other text needs one, so a number in an expected output column is written as in `2 (T)`. A value that lacks one makes ATC show `ATCVR-TC-SCP-0003`, then `INPUT parameter` or `EXPECTED_OUTPUT parameter`, the column's name, and `with no truth value`.
 
 ### Sub-Case Headings
 
@@ -342,13 +342,13 @@ ATC also reads a sub-case written under a heading of its own, in place of a row 
   - NORMAL_RANGE_BOUNDARY_VALUES
 ```
 
-An input or an expected output is a line with its name in backticks, then the value and its truth marker. The labels are a list under `Sub Case Labels`. ATC refuses a sub-case in this form that has no `Preconditions` line, with `ATCVR-TC-SCW-0002: No Sub-Case preconditions found`. Use the form the other test cases in the folder use.
+An input or an expected output is a line with its name in backticks, then the value and its truth marker. The labels are a list under `Sub Case Labels`. ATC refuses a sub-case in this form that lacks a `Preconditions` line, with `ATCVR-TC-SCW-0002: No Sub-Case preconditions found`. Use the form the other test cases in the folder use.
 
 ## Tags
 
-A `Tags` line in the summary of a test case gives the case a label, as in `` - `Tags` planning ``. Where the repository's `atc_config.yaml` has an `allowable_tags` list for test cases, ATC refuses a test case whose tag is outside the list, and it refuses a test case with no `Tags` line as well. Look under `adaption`, `test_cases`, `tag_configuration` for the list. For a test case with no `Tags` line the message is `ATCVR-TAG-VAL: Has invalid tags: . Valid tags are:`, then the list. [Trace Comments](Trace-Comments.md) covers a tag on a trace comment.
+A `Tags` line in the summary of a test case gives the case a label, as in `` - `Tags` planning ``. Where the repository's `atc_config.yaml` has an `allowable_tags` list for test cases, ATC refuses a test case whose tag is outside the list, and it refuses a test case that lacks a `Tags` line as well. Look under `adaption`, `test_cases`, `tag_configuration` for the list. For a test case that lacks a `Tags` line the message is `ATCVR-TAG-VAL: Has invalid tags: . Valid tags are:`, then the list. [Trace Comments](Trace-Comments.md) covers a tag on a trace comment.
 
-A test procedure takes a tag too. In the test source it is a line `@globalTags` at the top of the file or a line `@tags` above one test method, and in a `.tpw.json` file it is the `globalTags` line. Where `atc_config.yaml` has an `allowable_tags` list under `adaption`, `test_procedures`, ATC refuses a procedure with a tag outside the list. A procedure with no tag passes.
+A test procedure takes a tag too. In the test source it is a line `@globalTags` at the top of the file or a line `@tags` above one test method, and in a `.tpw.json` file it is the `globalTags` line. Where `atc_config.yaml` has an `allowable_tags` list under `adaption`, `test_procedures`, ATC refuses a procedure with a tag outside the list. A procedure passes with its tags left out.
 
 ## Test Procedures
 
@@ -362,7 +362,7 @@ A test procedure for an automated test is a set of comments in the test source, 
 | `@testStep` | One step, in the order the steps run |
 | The lines that start with `@global` | Values for each procedure in the file. They go at the top of the file |
 
-`@globalTestType` is `RBUT` for a requirements based unit test or `DBUT` for a developer based one. A procedure of a type other than `RBUT` names no test case.
+`@globalTestType` is `RBUT` for a requirements based unit test or `DBUT` for a developer based one. Only a procedure of type `RBUT` names a test case.
 
 This is a C# test file. An annotation starts with `///`.
 
@@ -415,17 +415,17 @@ Namespace Planner.Tests
 End Namespace
 ```
 
-`@testCase` is a different annotation and makes no tie to a test case. `@testCaseId` is the one to write.
+`@testCase` is a different annotation. The tie to a test case comes from `@testCaseId` alone, so write that one.
 
-An annotation with a name and no value, such as `/// @testStep` alone on its line, stops `atc-lab` before ATC starts.
+An annotation that ends at its name, such as `/// @testStep` alone on its line, stops `atc-lab` before ATC starts.
 
 The repository's `atc_config.yaml` says which test files ATC reads and what an annotation starts with. Look under `adaption`, `test_procedures` for an entry whose `plugin_id` is `test_procedures_source_comments`. Its `directory_paths` line is the folder, its `filename_regex` line selects the files, and its `comment_pattern` line is `"///"` for C# or `"'''"` for VB.NET. A plugin is ATC's word for the part of ATC that reads one format of file, and the `plugin_id` line names it.
 
 ### Result Tie
 
-ATC ties a test result to its procedure by the test's name in the results file, without regard to capital letters. In a results file in the JUnit format, that name is the `name` of the test's `testcase` entry. A test framework writes the test method's name there, so a procedure gets its result where its identifier is its test method's name. A build step that writes the results file itself can write the procedure's identifier there instead. Ask the pipeline engineer which name your build writes.
+ATC ties a test result to its procedure by the test's name in the results file, capital and small letters alike. In a results file in the JUnit format, that name is the `name` of the test's `testcase` entry. A test framework writes the test method's name there, so a procedure gets its result where its identifier is its test method's name. A build step that writes the results file itself can write the procedure's identifier there instead. Ask the pipeline engineer which name your build writes.
 
-ATC itself accepts a procedure named otherwise and passes the build, with no result beside the requirement. `atc-lab` compares each `@procedureId` with the name of the test method under it, without regard to capital letters, and stops before ATC starts where the two differ. The commit check runs `atc-lab`, so the commit stops as well as the build.
+ATC itself accepts a procedure named otherwise and passes the build, and the test trace reads the procedure `UNSPECIFIED` and its requirement `failing`. `atc-lab` compares each `@procedureId` with the name of the test method under it, capital and small letters alike, and stops before ATC starts where the two differ. The commit check runs `atc-lab`, so the commit stops as well as the build.
 
 | `@procedureId` | Test method | Result |
 | --- | --- | --- |
@@ -434,17 +434,17 @@ ATC itself accepts a procedure named otherwise and passes the build, with no res
 
 When you rename a test, change its `@procedureId` in the same commit.
 
-`atc-lab` passes over a procedure marked `@automated false`. It passes over each procedure of a plugin with `fixture_and_test_name_as_procedure_id` set, since that plugin names its procedures from the fixture and the test. It stops on a procedure above a parameterized test, a Google Test `TEST_P` or a pytest test under `parametrize`, since the results file gives each case a name of its own, such as `EachLevel/0`, and no result reaches the procedure. Annotate a test that is not parameterized, or mark the procedure `@automated false`. `atc-lab` passes a procedure above a C# `[Theory]`, so for such a test, compare the names in a results file with the procedure yourself, as the table below shows.
+`atc-lab` passes over a procedure marked `@automated false`. It passes over each procedure of a plugin with `fixture_and_test_name_as_procedure_id` set, since that plugin names its procedures from the fixture and the test. It stops on a procedure above a parameterized test, a Google Test `TEST_P` or a pytest test under `parametrize`, since the results file gives each case a name of its own, such as `EachLevel/0`, and the procedure goes unmatched. Annotate a test that is not parameterized, or mark the procedure `@automated false`. `atc-lab` passes a procedure above a C# `[Theory]`, so for such a test, compare the names in a results file with the procedure yourself, as the table below shows.
 
-`atc-lab` checks the procedures in the test source. For a procedure in a `.tpw.json` file, give its `procedureId` the test method's name yourself, since a result reaches it only where the results file names the test by that identifier. Keep its `globalScriptFileSourcePath` on the test's file too. A build that runs each procedure file's test from that path runs no test for a path to no file, and the procedure gets no result.
+`atc-lab` checks the procedures in the test source. For a procedure in a `.tpw.json` file, give its `procedureId` the test method's name yourself, since a result reaches it only where the results file names the test by that identifier. Keep its `globalScriptFileSourcePath` on the test's file too. A build that runs each procedure file's test from that path skips a path to a missing file, and the test trace reads the procedure `UNSPECIFIED`.
 
 To see whether results reach your procedures, look in these places.
 
 | Where to look | What it tells you |
 | --- | --- |
-| `atc_config.yaml`, under `adaption`, for an entry named `test_results` | Where the file has no such entry, the build gives ATC no test results. No result reaches a procedure then, whatever its identifier is. Where it has one, its `directory_paths` line names the folder the build's test step writes the results file to |
+| `atc_config.yaml`, under `adaption`, for an entry named `test_results` | A file that lacks the entry gives ATC zero test results, and each procedure reads `UNSPECIFIED`, whatever its identifier is. A file that has it gives, on its `directory_paths` line, the folder the build's test step writes the results file to |
 | A results file of a build, in that folder | The `name` of a `testcase` entry is the test's name. Where a procedure in the repository has that name as its identifier, the names tie |
-| The test trace of a build whose run was stored, which the configuration management lead shows | A procedure with a result tied to it reads `PASS` or `FAIL` under `Result`. A procedure with no result tied reads `UNSPECIFIED` or blank, and its requirement reads `failing`. [Reports](Reports.md) shows the table under Test Trace |
+| The test trace of a build whose run was stored, which the configuration management lead shows | A procedure with a result tied to it reads `PASS` or `FAIL` under `Result`. A procedure the results leave unmatched reads `UNSPECIFIED` or blank, and its requirement reads `failing`. [Reports](Reports.md) shows the table under Test Trace |
 
 Ask the pipeline engineer where the build keeps its results file, and the configuration management lead for the test trace.
 
@@ -455,14 +455,14 @@ Requirement       Type  State     By hand  Test case        Procedure           
 DLN-1042-LLR-117  LLR   verified           DLN-1042-TC-117  RingCountStopsAtTen  DLN-1042-TC-117-SC1  PASS    2108
 ```
 
-The build of `Proto` writes its results file itself. It runs the test each procedure file names on its `globalScriptFileSourcePath` line, and names the `testcase` entry by the procedure's `procedureId`. So when a pull request renamed that procedure `DLN-1042-TP-117`, the result still tied. The test trace of the release tagged on the merge read builds 2130 and 2131, with `PASS` beside the new name.
+The build of `Proto` writes its results file itself. It runs the test each procedure file names on its `globalScriptFileSourcePath` line, and names the `testcase` entry by the procedure's `procedureId`. So when a pull request renamed that procedure `DLN-1042-TP-117`, the result still tied. The test trace of the release tagged on the merge read builds 2130 and 2131, with `PASS` beside `DLN-1042-TP-117`.
 
 ```text
 Requirement       Type  State     By hand  Test case        Procedure        Sub-case             Result  Build
 DLN-1042-LLR-117  LLR   verified           DLN-1042-TC-117  DLN-1042-TP-117  DLN-1042-TC-117-SC1  PASS    2131
 ```
 
-A later pull request gave the procedure its first name again and renamed the test's file to `RingCountTests.cs`. It left the procedure file's `globalScriptFileSourcePath` on the old file, so build 2138 ran no test for the procedure. The test trace of the release tagged on that merge read the procedure `UNSPECIFIED`, its requirement `failing`, and exited 1.
+The next pull request gave the procedure its first name again and renamed the test's file to `RingCountTests.cs`. It left the procedure file's `globalScriptFileSourcePath` on the file's first name, so build 2138 skipped the procedure's test. The test trace of the release tagged on that merge read the procedure `UNSPECIFIED`, its requirement `failing`, and exited 1.
 
 ```text
 Release-8.1.0-ER-B17, builds read: 2138. 7 requirements verified, 1 failing, 6 unverified, and 0 tests ran with no requirement.
@@ -508,34 +508,34 @@ A repository can also have its test procedures in files of their own, whose name
 
 | Line | Rule |
 | --- | --- |
-| `globalScriptFileSourcePath` | Required. It is the path of the test's source file. The example writes it from the top of the repository, so write yours the way the other procedure files do. ATC writes the path into its record of the procedure and does not open the file, so the check passes on a path to no file. Without the line ATC shows `'globalScriptFileSourcePath' is a required property` |
+| `globalScriptFileSourcePath` | Required. It is the path of the test's source file. The example writes it from the top of the repository, so write yours the way the other procedure files do. ATC writes the path into its record of the procedure and leaves the file unopened, so the check passes on a path to a missing file. A file that leaves out the line gets `'globalScriptFileSourcePath' is a required property` |
 | `procedureId` | The procedure's identifier, as for `@procedureId`. The example uses the test method's name. A test's result ties to the procedure where the results file names the test by this identifier. Check yourself that it is the test method's name, since `atc-lab` checks only the procedures in the test source |
 | `testSteps` | One text for each step, in the order the steps run |
-| `testCases` | One entry for each sub-case the procedure covers, with the test case after `testCaseId` and the sub-case after `subCaseId`. A procedure that covers a second sub-case of the same test case has a second entry, with the same `testCaseId`. ATC refuses an entry with no `subCaseId` |
-| `globalTestType` | Required. `RBUT` or `DBUT`, as Test Procedures above says. Without it ATC shows `ATCVR-TP-0004: Missing or Invalid Test Type` |
-| `globalFormalTestEnvs` | Required. A list, which ATC's source calls the formal test environments. ATC refuses a file without it, with `ATCVR-TP-0006: Missing Formal Test Environments` |
-| `globalFormalTestEnvRationale` | Required. A list with one text or more. ATC's source describes it as the rationale for the choice of formal test environment. ATC accepts any text, and its own examples write `N/A`. Without the line ATC shows `ATCVR-TP-0005: Missing Formal Test Environment Rationale` |
-| `globalSupportedTestEnvs` | Required. A list, which ATC's source calls the supported test environments. Without it ATC shows `ATCVR-TP-0007: Missing Supported Test Environments` |
-| `globalSupportedSoftwareConfigs` | Required. A list, which ATC's source calls the supported software configurations. ATC accepts any text. Without the line ATC shows `ATCVR-TP-0011: Missing Supported Software Configurations` |
-| `globalSupportedAssets` | Required. A list, which ATC's source calls the supported test assets. ATC's own examples write `BENCH1` and `LINUX`, and ATC accepts any text. Without the line ATC shows `ATCVR-TP-0012: Missing Supported Assets` |
-| `globalAssumptions` | Required. A list of the assumptions of the procedures in the file. Without it ATC shows `ATCVR-TP-0008: Missing Assumptions` |
-| `globalConstraints` | Required. A list of their constraints, which can be `None`. Without it ATC shows `ATCVR-TP-0009: Missing Constraints` |
-| `globalIsAutomated` | Whether the procedures in the file are automated. It is `true` or `false` with no quotation marks, and ATC refuses `"True"` with `'True' is not of type 'boolean'`. With `false`, or without the line, ATC asks why the procedures are run by hand. It shows `ATCVR-TP-0015: Missing Non-Automated Rationale` until the file has a line such as `"globalNonAutomatedRationale": "Run by hand on the bench."` |
+| `testCases` | One entry for each sub-case the procedure covers, with the test case after `testCaseId` and the sub-case after `subCaseId`. A procedure that covers a second sub-case of the same test case has a second entry, with the same `testCaseId`. ATC refuses an entry that lacks a `subCaseId` |
+| `globalTestType` | Required. `RBUT` or `DBUT`, as Test Procedures above says. A file that leaves it out gets `ATCVR-TP-0004: Missing or Invalid Test Type` |
+| `globalFormalTestEnvs` | Required. A list, which ATC's source calls the formal test environments. ATC refuses a file that lacks it, with `ATCVR-TP-0006: Missing Formal Test Environments` |
+| `globalFormalTestEnvRationale` | Required. A list with one text or more. ATC's source describes it as the rationale for the choice of formal test environment. ATC accepts any text, and its own examples write `N/A`. A file that leaves out the line gets `ATCVR-TP-0005: Missing Formal Test Environment Rationale` |
+| `globalSupportedTestEnvs` | Required. A list, which ATC's source calls the supported test environments. A file that leaves it out gets `ATCVR-TP-0007: Missing Supported Test Environments` |
+| `globalSupportedSoftwareConfigs` | Required. A list, which ATC's source calls the supported software configurations. ATC accepts any text. A file that leaves out the line gets `ATCVR-TP-0011: Missing Supported Software Configurations` |
+| `globalSupportedAssets` | Required. A list, which ATC's source calls the supported test assets. ATC's own examples write `BENCH1` and `LINUX`, and ATC accepts any text. A file that leaves out the line gets `ATCVR-TP-0012: Missing Supported Assets` |
+| `globalAssumptions` | Required. A list of the assumptions of the procedures in the file. A file that leaves it out gets `ATCVR-TP-0008: Missing Assumptions` |
+| `globalConstraints` | Required. A list of their constraints, which can be `None`. A file that leaves it out gets `ATCVR-TP-0009: Missing Constraints` |
+| `globalIsAutomated` | Whether the procedures in the file are automated. It is `true` or `false`, written bare, and ATC refuses `"True"` with `'True' is not of type 'boolean'`. With `false`, or with the line left out, ATC asks why the procedures are run by hand. It shows `ATCVR-TP-0015: Missing Non-Automated Rationale` until the file has a line such as `"globalNonAutomatedRationale": "Run by hand on the bench."` |
 | `globalTags` | A list of tags for each procedure in the file, as in `"globalTags": ["planning"]`. Tags above says when ATC checks it |
 
-The lines that start with `@global` in a test source file are the same lines, and ATC shows the same messages for them. There the values have no brackets and no quotation marks, as in `/// @globalIsAutomated True`, and the reason for a procedure run by hand is a line `/// @globalNonAutomatedRationale` with the reason after it.
+The lines that start with `@global` in a test source file are the same lines, and ATC shows the same messages for them. There the values are written bare, as in `/// @globalIsAutomated True`, and the reason for a procedure run by hand is a line `/// @globalNonAutomatedRationale` with the reason after it.
 
-ATC's documents name the lines for test environments, software configurations, and assets and do not say what belongs in them. ATC compares their text with no list. `DTE` and `DEFAULT` are words ATC's own examples use for a test environment and a software configuration. Write the words the other procedures in the folder have, and ask the person who wrote those procedures what your team means by each.
+ATC's documents name the lines for test environments, software configurations, and assets and do not say what belongs in them. ATC takes their text as it is. `DTE` and `DEFAULT` are words ATC's own examples use for a test environment and a software configuration. Write the words the other procedures in the folder have, and ask the person who wrote those procedures what your team means by each.
 
-ATC reads the `.tpw.json` files and no test source for this form, so the test source needs no annotations. Keep the test source where the other procedures' paths point, and write its path after `globalScriptFileSourcePath`.
+ATC reads the `.tpw.json` files alone for this form, so the test source stays free of annotations. Keep the test source where the other procedures' paths point, and write its path after `globalScriptFileSourcePath`.
 
-A repository can have procedure files and no test project. ATC accepts a path to a file that is not there, so you can write the procedure before the test. ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) says under ATC Files For A Change on ATC Files what to tell the reviewer then. Your own build runs the tests, and this manual has no command that runs them.
+A repository can have procedure files ahead of its test project. ATC accepts a path to a file that is not there, so you can write the procedure before the test. ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) says under ATC Files For A Change on ATC Files what to tell the reviewer then. Your own build runs the tests.
 
 The check of the type shows a line such as `Extracted 1 test procedures from 1 .tpw.json files`, which counts the procedures and the files ATC read.
 
 ## Manual Verifications
 
-A manual verification records that a requirement was verified by demonstration, inspection, or analysis, where no automated test does it.
+A manual verification records that a requirement was verified by demonstration, inspection, or analysis, where a person does the check in place of an automated test.
 
 ```markdown
 # CR1001 Manual Verifications
@@ -562,7 +562,7 @@ A manual verification records that a requirement was verified by demonstration, 
 
 ## Code Coverage By Analysis
 
-Where no test can reach a piece of code, mark it as covered by analysis. Put a start comment and an end comment round the code, with the type of analysis and a description between the start comment and the code.
+Mark a piece of code the tests cannot reach as covered by analysis. Put a start comment and an end comment round the code, with the type of analysis and a description between the start comment and the code.
 
 ```csharp
 namespace Planner
@@ -582,7 +582,7 @@ namespace Planner
 }
 ```
 
-ATC refuses a block with no `@Description`, a block with no end comment, and an `@AnalysisType` it does not know.
+ATC refuses a block that lacks `@Description` or an end comment, and an `@AnalysisType` outside its list.
 
 ## Interface Control Documents
 
@@ -641,4 +641,4 @@ Go by the `ERROR` lines and the exit code. ATC shows `All requirements were vali
 
 Near the top of its output ATC shows a line with `Branch:` and a name, which can be `main` while you are on another branch. ATC does not read the name from Git. See Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md).
 
-The command checks one type alone. It accepts a test case that names a requirement no file has, a test procedure that names a test case no file has, and a trace comment that names a requirement no file has. ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) shows the check that finds those, under Check. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) lists each message with its fix.
+The command checks one type alone. It accepts a test case, a test procedure, or a trace comment that names a requirement or a test case the repository's files lack. ATC Files For A Change on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) shows the check that finds those, under Check. Refused Commit Or Failed Run on [ATC Files](../User-Guide/cm-kit/ATC-Files.md) lists each message with its fix.

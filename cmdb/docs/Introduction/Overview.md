@@ -20,7 +20,7 @@ The command writes the scripts it makes under `output/scripts` in the workspace.
 
 ## Results
 
-Every command prints its result for a person. With `--json` before the module name, it prints the result as JSON for a script. Each command ends with an exit code: 0 when its output has no item for a person to decide, 1 when it lists one, and 2 when it could not run. Exit Codes on [Commands](../Reference/Commands.md) gives the detail.
+Every command prints its result for a person. With `--json` before the module name, it prints the result as JSON for a script. Each command ends with an exit code: 0 when its output is for reading alone, 1 when it lists an item for a person to decide, and 2 when it could not run. Exit Codes on [Commands](../Reference/Commands.md) gives the detail.
 
 ## Sign-In
 

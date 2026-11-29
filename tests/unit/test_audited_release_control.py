@@ -57,7 +57,8 @@ def test_a_converted_control_commit_keeps_the_kind_converted(tmp_path: Path) -> 
 
 def test_the_tag_form_needs_an_audit_reference_and_a_tag_the_store_has(tmp_path: Path) -> None:
     s = loaded(tmp_path, tags=True)
-    with pytest.raises(findings.Refused, match="Give --audit"):
+    made_before = "Give --audit, where the record of the release's audit made before the kit"
+    with pytest.raises(findings.Refused, match=made_before):
         control.record_tag(s, tmp_path, ER, "Chief", "x", "", "", "T1", False)
     with pytest.raises(findings.Refused, match="No tag Release-9 in the store"):
         control.record_tag(s, tmp_path, "Release-9", "Chief", "x", "AUD", "", "T1", False)

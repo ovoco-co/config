@@ -7,9 +7,9 @@ cm-kit creates tables only where its sign-in may. On Alpha, the kits' service ac
 ## Before You Begin
 
 - The CM tables built in the CM database. See [CM Tables](CM-Tables.md).
-- A terminal set up for the kits, in cm-kit's workspace. See [Workspaces](../Installation/Workspaces.md). These commands need no token.
+- A terminal set up for the kits, in cm-kit's workspace. See [Workspaces](../Installation/Workspaces.md). These commands reach SQL Server alone, so the server's token stays out of the work.
 - A sign-in to SQL Server for the warehouse commands. With Windows sign-in it is the account you run the kit as. With a SQL login, the kit reads the password from an environment variable. See [Accounts](../Installation/Accounts.md).
-- The rights of the sign-in that creates the tables and runs the loads. A sign-in that may create a schema and tables makes the schema `wh`, so it owns it and needs no other right there. Where another sign-in owns `wh`, the sign-in needs the rights under Rights On Another Owner's Schema. Without them, write the script, and a DBA runs it.
+- The rights of the sign-in that creates the tables and runs the loads. A sign-in that may create a schema and tables makes the schema `wh`, so it owns it, and ownership gives it each right it needs there. Where another sign-in owns `wh`, the sign-in needs the rights under Rights On Another Owner's Schema. Until it has them, write the script, and a DBA runs it.
 - The authority's certificate saved as a file, where the SQL Server asks for an encrypted connection. See Server Certificate on [CM Tables](CM-Tables.md).
 
 ## Values
@@ -27,7 +27,7 @@ cm-kit creates tables only where its sign-in may. On Alpha, the kits' service ac
 
 ### Warehouse Section
 
-Add the `warehouse` section to cm-kit's settings file. The warehouse is in the CM database, in the schema `wh`, so give no database of its own. On Alpha, cm-kit signs in with the Windows service account.
+Add the `warehouse` section to cm-kit's settings file. The warehouse is in the CM database, in the schema `wh`, so the section names the CM database. On Alpha, cm-kit signs in with the Windows service account.
 
 The split layout is where the app's `settings.toml` has a `repositories` section. There the command below writes the section's lines into the app's file, but for the certificate. It writes the certificate, a path on your computer, into the `warehouse` section of `cm-local.toml`. Then bring the app's file into the settings repository's version line by a pull request. See Version Line on [Upgrades](../Maintenance/Upgrades.md). Where `cm-local.toml` has a `warehouse` section already, the command writes neither file and says so, so change its lines in a text editor.
 
@@ -93,7 +93,7 @@ Git Bash:
 export CM_WAREHOUSE_PASSWORD='<sql-password>'
 ```
 
-The command shows no line. The variable lasts as long as the terminal window. Where the settings file has a `password_variable` line, set the variable that line names in place of `CM_WAREHOUSE_PASSWORD`.
+The next prompt appears when the command ends. The variable lasts as long as the terminal window. Where the settings file has a `password_variable` line, set the variable that line names in place of `CM_WAREHOUSE_PASSWORD`.
 
 The `warehouse` section states the SQL Server and the CM database, so fill the manual again. See cm-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). The `manual` lines for `sql-server` and `cm-database` can stay, and give the same values.
 
@@ -119,7 +119,7 @@ The kit shows a line such as `<warehouse-database>: 10 dimensions, 14 facts, and
 
 ### Script
 
-Write the script where the kit's sign-in cannot create tables, as on Alpha's Prod and Test. `--empty` writes the whole plan and reads no warehouse, for a database with none of the warehouse's tables. Leave `--empty` out for a database that has part of them, and the script has only what the database lacks. The script starts with a batch that sets the session options, then `CREATE SCHEMA` where the database lacks the schema, then the tables.
+Write the script where the kit's sign-in cannot create tables, as on Alpha's Prod and Test. `--empty` writes the whole plan from the model alone, for a database still to get its warehouse tables. Leave `--empty` out for a database that has part of them, and the script has only what the database lacks. The script starts with a batch that sets the session options, then `CREATE SCHEMA` where the database lacks the schema, then the tables.
 
 PowerShell:
 
@@ -148,11 +148,11 @@ GRANT REFERENCES ON SCHEMA::wh TO [<sql-user>];
 GRANT SELECT, INSERT, UPDATE ON SCHEMA::wh TO [<sql-user>];
 ```
 
-The tool reports no error. Each right is for one part of the work.
+SQL Server Management Studio shows `Commands completed successfully.`, and `sqlcmd` goes straight to its next prompt. Each right is for one part of the work.
 
 | Right | What needs it |
 | --- | --- |
-| `VIEW DEFINITION` on `cm` | The plan, which reads the columns of the CM tables. Without it the plan reports each CM table as absent |
+| `VIEW DEFINITION` on `cm` | The plan, which reads the columns of the CM tables. A sign-in that lacks it gets a plan that reports each CM table as absent |
 | `SELECT` on `cm` | The dimension load, which reads the CM tables |
 | `CREATE TABLE` | The build. SQL Server grants it for the whole database, and the table still goes into the schema the sign-in may alter |
 | `ALTER` on `wh` | The build, which creates the tables in the schema and sets their descriptions |
@@ -161,7 +161,7 @@ The tool reports no error. Each right is for one part of the work.
 
 ### Dry Run
 
-Where the kit's sign-in can create tables, show the script first. The dry run runs no statement.
+Where the kit's sign-in can create tables, show the script first. The dry run shows the statements and leaves the database as it was.
 
 PowerShell:
 
@@ -217,13 +217,13 @@ Where the database differs, the kit shows `<warehouse-database>:` and a line for
 | `replaces:` | The `DROP INDEX` of an index the plan replaced with another, such as a fact's identity index from before the `network` column |
 | `describes otherwise:` | A description that differs from the plan's |
 
-Run the build under Tables Built to put each right. It drops the replaced indexes first, then adds the columns, indexes, and checks, and sets the descriptions. It deletes no row.
+Run the build under Tables Built to put each right. It drops the replaced indexes first, then adds the columns, indexes, and checks, and sets the descriptions. The tables keep each row they had.
 
-#### Earlier Dimensions
+#### Dimensions Before UAF
 
-A warehouse built before CMDB-kit moved to the UAF model lacks dimensions the plan adds, such as `dim_system` and `dim_information`, and columns the plan adds to `dim_site`, `dim_site_system`, and `dim_product_version`. It also has each earlier dimension, such as `dim_product`, which the check lists as a table the plan does not state. Run the build under Tables Built, then load the dimensions. See Warehouse on [Reports](../User-Guide/cm-kit/Reports.md). The earlier dimensions stay, and no load writes to them again. [Warehouse Tables](../Reference/Warehouse-Tables.md) names the dimension that takes each one's place.
+A warehouse built before CMDB-kit moved to the UAF model lacks dimensions the plan adds, such as `dim_system` and `dim_information`, and columns the plan adds to `dim_site`, `dim_site_system`, and `dim_product_version`. It also has each dimension of the model before UAF, such as `dim_product`, which the check lists as a table the plan does not state. Run the build under Tables Built, then load the dimensions. See Warehouse on [Reports](../User-Guide/cm-kit/Reports.md). Those dimensions stay, and the loads leave them as they are. [Warehouse Tables](../Reference/Warehouse-Tables.md) names the dimension that takes each one's place.
 
-## Later Changes
+## CM Table Changes
 
 Build the warehouse tables again, from Plan under Warehouse Tables, after CMDB-kit adds or changes a CM table a dimension reads. See CM Tables on [Upgrades](../Maintenance/Upgrades.md).
 
@@ -237,11 +237,11 @@ CM_TEST: ready
 -- The database is ready. It has every table, column, key, index, check, and description the plan states.
 ```
 
-The lines are the plan's, the check's, and the dry run's. `cm warehouse tables script --empty` wrote `output\scripts\CM_TEST-wh.sql` in that workspace with 473 statements, and without `--empty` with 0. `cm warehouse tables apply` showed `CM_TEST: ran 0 statements`, and the check showed `CM_TEST: ready` again.
+The lines are the plan's, the check's, and the dry run's. `cm warehouse tables script --empty` wrote `output\scripts\CM_TEST-wh.sql` in that workspace with 473 statements, and with `--empty` left out it wrote 0. `cm warehouse tables apply` showed `CM_TEST: ran 0 statements`, and the check showed `CM_TEST: ready` again.
 
 ### Certificate
 
-The computer's SQL Server has a certificate for the name `<server>`, signed by an authority made on the development computer, which stands in for the company's. Windows does not keep that authority among its trusted roots, so Server Certificate on [CM Tables](CM-Tables.md), with its name, showed the exception and saved no file. In Git Bash the same step with the name of a root Windows does keep, `Trustwave Global`, showed that root's full name and saved its file.
+The computer's SQL Server has a certificate for the name `<server>`, signed by an authority made on the development computer, which stands in for the company's. Windows does not keep that authority among its trusted roots, so Server Certificate on [CM Tables](CM-Tables.md), with its name, showed the exception and left the folder as it was. In Git Bash the same step with the name of a root Windows does keep, `Trustwave Global`, showed that root's full name and saved its file.
 
 ```text
 CN=Trustwave Global Certification Authority, O="Trustwave Holdings, Inc.", L=Chicago, S=Illinois, C=US
@@ -268,23 +268,23 @@ The settings file was put back as it was.
 
 ### Rights On The Warehouse Schema
 
-The schema `wh` of `CM_TEST` belongs to `dbo`. A SQL login made for the run, with a user in `CM_TEST` and no right, was named on the `warehouse` section's `user` line. The warehouse tables were dropped first. The rights were then given one at a time, with the plan, the build, and the loads run after each.
+The schema `wh` of `CM_TEST` belongs to `dbo`. A SQL login made for the run, with a user in `CM_TEST` that held zero rights, was named on the `warehouse` section's `user` line. The warehouse tables were dropped first. The rights were then given one at a time, with the plan, the build, and the loads run after each.
 
 | Rights given so far | What the kit showed |
 | --- | --- |
-| None | The plan showed `2 dimensions`, then `the CM tables have no system` and a line for each dimension |
+| The user alone, with zero rights | The plan showed `2 dimensions`, then `the CM tables have no system` and a line for each dimension |
 | `VIEW DEFINITION` on `cm` | The plan showed `10 dimensions, 14 facts, and the load control table in wh`. The build stopped at its first table with `CREATE TABLE permission denied in database 'CM_TEST'` |
 | `CREATE TABLE` | The build stopped with `The specified schema name "wh" either does not exist or you do not have permission to use it` |
 | `ALTER` on `wh` | The build made the tables, then stopped at the first foreign key with `The REFERENCES permission was denied on the object 'dim_site'` |
 | `REFERENCES` on `wh` | The build showed `CM_TEST: ran 409 statements`, and the check `CM_TEST: ready`. The dimension load stopped with `The SELECT permission was denied on the object 'product_status'`, in schema `cm` |
 | `SELECT` on `cm` | Both loads stopped with `The SELECT permission was denied on the object`, then a table of `wh` |
-| `SELECT`, `INSERT`, and `UPDATE` on `wh` | Both loads ran, and the second changed no row |
+| `SELECT`, `INSERT`, and `UPDATE` on `wh` | Both loads ran, and the second left each row as it was |
 
 The tables the login built belong to `dbo`, the schema's owner. The login and its user were dropped afterward, and the settings file was put back.
 
 ## Check
 
-`cm warehouse tables check` shows `<warehouse-database>: ready` and exits 0. A second build under Tables Built runs no statement.
+`cm warehouse tables check` shows `<warehouse-database>: ready` and exits 0. A second build under Tables Built shows `<warehouse-database>: ran 0 statements`.
 
 ## Troubleshooting
 
@@ -292,13 +292,13 @@ The tables the login built belong to `dbo`, the schema's owner. The login and it
 | --- | --- | --- |
 | `Settings file names no warehouse.server`, or `warehouse.cm_database` or `warehouse.user` | cm-kit's `warehouse` section lacks a line | Add the line. See Warehouse Settings. |
 | `has a warehouse section already; change its lines in a text editor` | The section is in the file | Change the lines under `[warehouse]` in a text editor |
-| `Cannot reach <warehouse-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set` | The terminal has no password for a SQL login | Set it. See Warehouse Settings. |
-| `Exception calling "ToBase64String"`, then `Value cannot be null` | Windows keeps no root authority whose name has the name you gave | Ask the DBA group for the authority's name again |
+| `Cannot reach <warehouse-database> on <sql-server>:<sql-port>: CM_WAREHOUSE_PASSWORD is not set` | The terminal lacks the password of a SQL login | Set it. See Warehouse Settings. |
+| `Exception calling "ToBase64String"`, then `Value cannot be null` | The name you gave differs from the name of each root authority Windows keeps | Ask the DBA group for the authority's name again |
 | `No certificate file:` and a path | The `certificate` line names a file that is not there | Save the certificate. See Server Certificate. Then check the line names that file |
 | `certificate verify failed`, then `Check that` the file `is the certificate of the authority` | The file is not the certificate of the authority that signed the server's certificate, or the `server` line is not the name on the server's certificate | Ask the DBA group for the authority's name and the server's full name. Save the certificate again, and write the full name on the `server` line |
-| The plan reports `the CM tables have no` and a CM table for each dimension | The sign-in lacks `VIEW DEFINITION` on the schema `cm`, so it sees no CM table | Have the DBA group give the rights. See Rights On Another Owner's Schema |
+| The plan reports `the CM tables have no` and a CM table for each dimension | The sign-in lacks `VIEW DEFINITION` on the schema `cm`, so the CM tables are hidden from it | Have the DBA group give the rights. See Rights On Another Owner's Schema |
 | `permission denied`, or `The`, a right, and `permission was denied on the object`, from the build or a load | The sign-in lacks a right on a schema another sign-in owns | Have the DBA group give the rights. See Rights On Another Owner's Schema |
 | A line naming a CM table, then `the plan is not ready, run cm warehouse tables plan` | The CM database lacks a CM table a dimension reads | Build the CM tables, then plan again |
 | `wh.<table>.<column> is` a type, `and the plan states` another | A column has another type than the plan | Change the column, then check again |
-| `the settings file is as it was`, after a message about a line | A value given to `cm warehouse settings` is refused, such as a SQL login with no `--user` | Run the command again with the value the message asks for |
-| `wh.<table> is not a table the plan states` | The schema `wh` has a table the kit does not write, such as a dimension from before CMDB-kit's UAF model | For an earlier dimension, point each dashboard that reads it at the dimension that takes its place, then drop it. For another table, move it to another schema, or name another schema in the settings file's `schema` line |
+| `the settings file is as it was`, after a message about a line | A value given to `cm warehouse settings` is refused, such as a SQL login given with `--user` left out | Run the command again with the value the message asks for |
+| `wh.<table> is not a table the plan states` | The schema `wh` has a table the kit does not write, such as a dimension from before CMDB-kit's UAF model | For a dimension from before the UAF model, point each dashboard that reads it at the dimension that takes its place, then drop it. For another table, move it to another schema, or name another schema in the settings file's `schema` line |

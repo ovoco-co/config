@@ -27,11 +27,11 @@ isso = "<isso>"
 | `issm` | The lab's information system security manager, who approves a lab change within the accreditation |
 | `isso` | The lab's information system security officer, who approves a lab change under delegated authority |
 
-`cm settings check` reads the section with the package installed. Without the package, the kit refuses the section as one it does not know.
+`cm settings check` reads the section with the package installed. On a computer where `cm-kit-platform` is not installed, `cm` refuses the section with `Settings file has no section platform`.
 
 ## Check
 
-`cm settings check` reports no fault in the section.
+`cm settings check` shows `No fault: each repository's settings agree with the app's`, and exits 0.
 
 ## Troubleshooting
 
@@ -40,4 +40,4 @@ isso = "<isso>"
 | `Settings file: platform.<line> is missing` | The section lacks a line | Add the line |
 | `Settings file: platform.fielded_system and platform.lab_system name one System` | Both kinds name the same System | Name the lab's own System on `lab_system` |
 | `Settings file has no section platform` | The package is not installed where `cm` runs | Install it. See Platform Module on [Kits](../Installation/Kits.md) |
-| `Retired section`, from `cm settings check`, on a repository's `[platform]` section | A repository's `cm-repository.toml` has the `[platform]` section an earlier package read | Take the section out by a pull request. The kit reads past it until then |
+| `Retired section`, from `cm settings check`, on a repository's `[platform]` section | A repository's `cm-repository.toml` has the `[platform]` section a lower version of the package read | Take the section out by a pull request. The kit reads past it until then |

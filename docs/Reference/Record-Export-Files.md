@@ -4,7 +4,7 @@
 
 ## Folder
 
-The command writes into `output/records` under the workspace folder, and creates it where it is absent. The folder is for the export alone. The command refuses a folder with any other file or folder, or with a `manifest.json` no export wrote, and leaves it as it was. A record type's file counts as the export's only where the folder's `manifest.json` lists it. The command removes each file the earlier `manifest.json` lists and this export does not write.
+The command writes into `output/records` under the workspace folder, and creates it where it is absent. The folder is for the export alone. The command refuses a folder with any other file or folder, or with a `manifest.json` another program wrote, and leaves it as it was. A record type's file counts as the export's only where the folder's `manifest.json` lists it. The command removes each file that the last export's `manifest.json` lists and this export does not write.
 
 ## Record Files
 
@@ -20,14 +20,14 @@ id,rev,type,title,state,parent_id,created,changed,iteration_path,area_path,story
 
 | In the file | Reading |
 | --- | --- |
-| Header | The type's fields. A file with no record has the header alone |
-| Empty cell | A value the record lacks, or an empty value |
+| Header | The type's fields. A file for a type with zero records has the header alone |
+| Blank cell | A field the record leaves unfilled, or a value of zero characters |
 | A number with a fraction | Written as the store has it, such as `3.0` for story points |
 | A time | As the server gives it, in UTC, with the fraction of a second the server writes, such as `.117Z` or `.34Z` |
 | Quotation marks | Round a value with a comma, a quotation mark, or a line break in it, with a quotation mark inside the value written twice |
-| Encoding | UTF-8 with no byte order mark. Each record ends with a carriage return and a line feed, and a line break inside a value is written as the store has it |
+| Encoding | UTF-8, and the file's first bytes are the header row's. Each record ends with a carriage return and a line feed, and a line break inside a value is written as the store has it |
 
-An export of a store that has not changed writes the same bytes in each record file, so their hashes match the earlier ones. `manifest.json` differs, since its `exported_at` changes.
+An export of a store that has not changed writes the same bytes in each record file, so their hashes match those of the last export. `manifest.json` differs, since its `exported_at` changes.
 
 ## Manifest
 
@@ -55,7 +55,7 @@ An export of a store that has not changed writes the same bytes in each record f
 
 | In the file | Meaning |
 | --- | --- |
-| `format` | The manifest's format number. A later kit reads an earlier format. An earlier kit refuses a later one, names it, and leaves the folder as it was |
+| `format` | The manifest's format number. A kit reads its own format and each lower one. It refuses a higher format, names it, and leaves the folder as it was |
 | `kit` | The cm-kit version that wrote the export |
 | `workspace`, `network` | The names on the `workspace` section of the settings file |
 | `exported_at` | When the export ran |

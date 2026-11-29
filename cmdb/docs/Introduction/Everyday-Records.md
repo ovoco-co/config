@@ -11,7 +11,7 @@ Every job follows two rules.
 
 Each reference in a record names another record your data files have. The examples name records of the kit's sample, such as Example Solutions, North Site, and Distribution Service. In your workspace, put the Names of your own records in their place.
 
-Where a record a reference needs is missing, add it first. A Post, the kind of job, needs only its Name, and so does a Responsibility, the kind of duty. Before you add one, search its data file, such as `responsibility.json`, for the Name, and use the record and its spelling where it is there: `cm cmdb records check` reports a second record of one Name as `same-name`. A later job can need an earlier one's records. A server's software and a site's system each name a Version, so record the version first.
+Where a record a reference needs is missing, add it first. A Post, the kind of job, needs only its Name, and so does a Responsibility, the kind of duty. Before you add one, search its data file, such as `responsibility.json`, for the Name, and use the record and its spelling where it is there: `cm cmdb records check` reports a second record of one Name as `same-name`. A job can need the records another job adds. A server's software and a site's system each name a Version, so record the version first.
 
 `cm cmdb records check` reports a reference to a record the files lack as `no-such-record`, with the attribute and the Name. Check Rules on [Record Types](../Reference/Record-Types.md) explains each rule, and [Record Types](../Reference/Record-Types.md) lists every type and what one record of it is.
 
@@ -33,7 +33,7 @@ Where a record a reference needs is missing, add it first. A Post, the kind of j
 
 ## Team Member
 
-The person is an Actual Person. The position is an Actual Post, which names the kind of job, a Post. The person's time in the position is a Fills Post. When the person moves to another position, give the Fills Post an `endDate` and add a new Fills Post for the new position.
+The person is an Actual Person. The position is an Actual Post, which names the kind of job, a Post. The person's time in the position is a Fills Post. When the person moves to another position, give the Fills Post an `endDate` and add another Fills Post for the position the person moves to.
 
 The employer is an Actual Organization, and a client's office is one too.
 
@@ -174,7 +174,7 @@ An owner, a point of contact, a team lead, or a board chair is an Actual Respons
 
 ## Shared Service User
 
-The team runs each service for itself and for every contract, client, and command it serves. A Service Contract names the services it covers, who provides them, and in `consumers` everyone who uses them: a person, a post, an organization, a contract, or a system.
+The team runs each service for itself and for every contract, client, and command it serves. A Service Contract names the services it covers, who provides them, and in `consumers` each one that uses them: a person, a post, an organization, a contract, or a system.
 
 `service-contract.json`:
 
@@ -270,11 +270,11 @@ The server is an Actual Resource whose `resourceType` is its Hardware Model. A p
 
 An identifier, such as a CI number, a part number, or a serial number, is an Alias. Its Name is the number itself. Its `aliasKind` says which kind of identifier it is, and `of` names the thing it identifies.
 
-A configuration item is a Software record that fills a Component role in a System: a Resource Role whose `roleKind` is `Component` names it in `filledBy`. The kit gives each configuration item its CI number, and no person issues one. When `cm cmdb workbooks read` takes in a workbook that leaves a configuration item with no CI number, it adds an Alias with the next number, `CI-` and five digits, the day in `issuedDate`, and `reissuable` false, and its report names the number and the item. The next number is one after the highest `CI-` number the records have, a retired number included, so no number is issued twice in the data files. A Software record that fills no Component role, such as a tool the team uses, gets no number, and neither does a retired one, whose `retiredDate` is stated. Where only an item's number is retired, with its `retiredDate`, and the item stays in service, the next read issues it a new number. `cm cmdb records check` names a configuration item with no CI number, such as one typed into a data file by hand, and exits 1, until the next workbook is taken in.
+A configuration item is a Software record that fills a Component role in a System: a Resource Role whose `roleKind` is `Component` names it in `filledBy`. The kit gives each configuration item its CI number. When `cm cmdb workbooks read` takes in a configuration item whose CI number is blank, it adds an Alias with the next number, `CI-` and five digits, the day in `issuedDate`, and `reissuable` false, and its report names the number and the item. The next number is one after the highest `CI-` number the records have, a retired number included, so each number is issued once in the data files. The kit numbers the Software records that fill a Component role and are in service. A Software record outside a Component role, such as a tool the team uses, and a retired one, whose `retiredDate` is stated, stay unnumbered. An item whose number alone is retired, with its `retiredDate`, and that stays in service gets the next number at the next read. `cm cmdb records check` names a configuration item whose CI number is blank, such as one typed into a data file by hand, and exits 1 until the next workbook is taken in.
 
 A read into a trial folder or a working set issues numbers there, for the rehearsal. The read into the data files issues them again, from the data files' own highest number.
 
-An issued number has no Source, since no person's sheet gave it, and no row of a team's workbook issues one. A later workbook with an Alias sheet counts the issued numbers among its rows with no Source.
+An issued number's Source is blank, since the kit gave it. The kit alone issues a number. Each workbook written afterward with an Alias sheet counts the issued numbers among its rows with a blank Source.
 
 `alias.json`:
 

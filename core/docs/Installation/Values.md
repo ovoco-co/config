@@ -1,6 +1,6 @@
 # Values
 
-Gather the values the Installation and Configuration pages ask for before you start, so no page waits on a person's answer. The configuration management lead does this first, on Alpha and on Bravo, and asks each person the table names. After this page, you have each value or the name of the person who owes it, and you know where each one goes.
+Gather the values the Installation and Configuration pages ask for before you start, so each page has its answers when you reach it. The configuration management lead does this first, on Alpha and on Bravo, and asks each person the table names. After this page, you have each value or the name of the person who owes it, and you know where each one goes.
 
 A command in this manual has placeholders in angle brackets, such as `<project>`, for your own values. You type each value once, in a settings file. The kit then writes a copy of the manual with your value in each command, ready to copy and paste. See [Filled Manuals](Filled-Manuals.md).
 
@@ -12,7 +12,6 @@ The table lists the values that stay the same from one run to the next, in the o
 | --- | --- | --- | --- |
 | `<cm-kit-address>` | The address of cm-kit's repository, or the folder of a copy of it | The configuration management lead | [Computer](Computer.md) |
 | `<additions-address>` | The address of the repository of the additions to ATC, or the folder of a copy of it | The configuration management lead | [Computer](Computer.md) |
-| `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC | [Computer](Computer.md) |
 | `<atc-release>` | The version of ATC as its maker releases it, such as `6.14.0` | The pipeline engineer | [Computer](Computer.md) |
 | `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` | The pipeline engineer | [Computer](Computer.md) |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file | [Computer](Computer.md) |
@@ -41,7 +40,7 @@ The table lists the values that stay the same from one run to the next, in the o
 | `<supplier>` | The name of the organization that supplies the product, as its software bill of materials names it | The configuration management lead | [Pipelines](../Configuration/Pipelines.md) |
 | `<pipeline-name>` | A pipeline's name | The pipeline engineer | [Pipelines](../Configuration/Pipelines.md) |
 | `<requirement-id-pattern>` | A regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` | The requirements developer, from the identifiers in the repository's requirement files | [ATC](../Configuration/ATC.md) |
-| `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement that has no number yet, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference | [ATC](../Configuration/ATC.md) |
+| `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement that waits for its number, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference | [ATC](../Configuration/ATC.md) |
 | `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it on the `evidence_store` line of the app's `settings.toml` | [ATC](../Configuration/ATC.md) |
 | `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`. Where the file names a folder for each level, it is the high level one | The pipeline engineer. With the split layout, the repository's team writes it under `atc` in its `cm-repository.toml`, and with one settings file the lead writes it there | [ATC](../Configuration/ATC.md) |
 | `<authority-name>` | The name of the authority that signed the SQL Server's certificate. Windows lists it among the trusted root authorities | The DBA group | [CM Tables](../Configuration/CM-Tables.md) |
@@ -49,7 +48,7 @@ The table lists the values that stay the same from one run to the next, in the o
 
 ## Folders
 
-A folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, needs no answer. The kit fills it from the default folder layout, with each folder under `C:\cm`. See Folder Layout on [Computer](Computer.md). Where you keep a folder elsewhere, give it a line in the `manual` section. See Settings File Lines.
+The kit fills a folder placeholder, such as `<kit-repository>` or `<workspace-folder>`, from the default folder layout, with each folder under `C:\cm`. See Folder Layout on [Computer](Computer.md). Where you keep a folder elsewhere, give it a line in the `manual` section. See Settings File Lines.
 
 ## Settings File Lines
 
@@ -59,10 +58,10 @@ A value reaches the filled manual from one of four places.
 | --- | --- |
 | The default folder layout | Each folder placeholder, unless the `manual` section gives the folder. See Folder Layout on [Computer](Computer.md) |
 | A section of the settings that the kit reads for its own work, such as `work_tracking`, `warehouse`, or a repository's own settings | The values the kit works with, such as the collection's address and each repository's name and branch. Values The Settings File States on [Filled Manuals](Filled-Manuals.md) lists each one |
-| The `manual` section | A folder you keep outside the default layout, and a value no other section states. With the settings split among files, the section is in `cm-local.toml`. With one settings file, it is in `settings.toml`. See Section's File on [Filled Manuals](Filled-Manuals.md) |
-| The terminal | A token or a password, which goes in no file. See [Tokens](Tokens.md) |
+| The `manual` section | A folder you keep outside the default layout, and a value that this section alone states. With the settings split among files, the section is in `cm-local.toml`. With one settings file, it is in `settings.toml`. See Section's File on [Filled Manuals](Filled-Manuals.md) |
+| The terminal | A token or a password, which you set in the terminal alone. See [Tokens](Tokens.md) |
 
-Give the `manual` section a line only where the first two places give no value. The lines to add, with the values of the first table they take, are under Lines To Add on [Filled Manuals](Filled-Manuals.md). Then fill the manual again.
+Give the `manual` section a line for each value the first two places leave over. The lines to add, with the values of the first table they take, are under Lines To Add on [Filled Manuals](Filled-Manuals.md). Then fill the manual again.
 
 ## Values For Each Run
 
@@ -106,7 +105,7 @@ Once you do Command Path on [Kits](Kits.md), a terminal finds the kits' commands
 
 ## Examples
 
-On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the mirror, and the folders filled from the default layout. The fill of cm-kit's manual in the system's workspace named two values of the first table on its `A settings line would fill` line. The system's settings file has no `certificate` line and no `designs` section, so the system uses neither value.
+On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the mirror, and the folders filled from the default layout. The fill of cm-kit's manual in the system's workspace named two values of the first table on its `A settings line would fill` line. The system's settings file leaves out the `certificate` line and the `designs` section, so the system leaves both values unused.
 
 ```text
 Manual filled: 90 pages, 451 blocks with your values
@@ -114,16 +113,16 @@ Values unused: none
 A settings line would fill: database (designs.<database>), database-certificate (warehouse.certificate or designs.<database>.certificate), ..., scripts-folder (designs.<database>.folders), source-folder (tracked_files.folders), sources-folder (atc.sources_folders)
 ```
 
-The `The reader's` line named the values of Values For Each Run, with `cm-kit-address`, `additions-address`, and `default-branch` among them, since no section gives those three.
+The `The reader's` line named the values of Values For Each Run, with `cm-kit-address`, `additions-address`, and `default-branch` among them, since the reader gives those three at each run.
 
 ## Check
 
-Each row of the first table has an answer, or the name of the person you asked. After [Filled Manuals](Filled-Manuals.md), the report of `cm record manual` names no value of that table on its `A settings line would fill` line, apart from a value your system does not use. `<database-certificate>` is used only where Windows does not trust the SQL Server's certificate, and `<scripts-folder>` only where the settings file has a `designs` section.
+Each row of the first table has an answer, or the name of the person you asked. After [Filled Manuals](Filled-Manuals.md), the report of `cm record manual` names on its `A settings line would fill` line only the values of that table your system leaves unused. `<database-certificate>` is used only where Windows does not trust the SQL Server's certificate, and `<scripts-folder>` only where the settings file has a `designs` section.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | A person has not answered | The value is not decided yet | Go on with the pages that do not use it. The fourth column names the first page that does |
-| `A settings line would fill`, then a placeholder of the first table, in the fill's report | The section the report names has no line for the value | Add the line it names, and fill the manual again |
-| `Values unused:` names a line you added | The name on the line fits no placeholder in a command | Check the name against [Placeholders](../Reference/Placeholders.md) |
+| `A settings line would fill`, then a placeholder of the first table, in the fill's report | The value's line is missing from the section the report names | Add the line it names, and fill the manual again |
+| `Values unused:` names a line you added | The name on the line differs from each placeholder the commands use | Check the name against [Placeholders](../Reference/Placeholders.md) |

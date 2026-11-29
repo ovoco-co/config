@@ -5,10 +5,10 @@ Transfer records a move of files from one network to another. It lists the files
 ## Before You Begin
 
 - A workspace folder on each network, each with its settings file and store. [Workspaces](../../Installation/Workspaces.md) covers them. Go to the folder with `cd` and the folder's path before you run a command.
-- On a network that only receives transfers, where your team has no server, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md). Where that network has no configuration management lead, the person who receives the media makes the folder.
+- On a network that only receives transfers, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md). The person who receives the media makes the folder on a network where the configuration management lead's role is unfilled.
 - The kit installed for each person who runs a step, with its environment active in that person's terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
 - Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Records](Records.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- These commands need no token where the settings file is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
+- With a settings file that is a single file, these commands run whether the token is set or not. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
 ## Transfer Record
 
@@ -18,7 +18,7 @@ The sending network runs the request and approve commands, and the receiving net
 
 - The request command takes a folder with the files to move. It lists each file with its size and its hash, records a transfer, and writes the manifest. See Manifest. The record names the requester and the reviewer who read the material. It also names the direction of the move, the media, and the classification. The kit refuses a request whose reviewer is the requester. The transfer gets a reference, which is the name of the sending network, a dash, and a number.
 - The approve command records the data transfer agent's approval. One approval covers the items of the transfer, and the kit writes it into the manifest.
-- On the receiving network, the receive command reads the manifest and the folder the files arrived in. It works out the hash of each file on arrival and compares it with the manifest. It records the transfer in that network's store under the same reference, with the hash before and the hash after of each item. It exits 1 when a file is altered or missing, or when a file arrived that the manifest does not list. It refuses a manifest with no approval.
+- On the receiving network, the receive command reads the manifest and the folder the files arrived in. It works out the hash of each file on arrival and compares it with the manifest. It records the transfer in that network's store under the same reference, with the hash before and the hash after of each item. It exits 1 when a file is altered or missing, or when a file arrived that the manifest does not list. It takes a manifest only once its transfer is approved.
 - The receipt command records software that another organization sent. It lists each received file with its hash, and records the sender, the intake checks made, and what the software was accepted against. An exception to the checks is recorded with the person who authorized it.
 - The receipts command lists the receipts.
 - The list command lists the transfers the store has, both sent and received.
@@ -26,7 +26,7 @@ The sending network runs the request and approve commands, and the receiving net
 
 ### Manifest
 
-The stores of the two networks have no connection, so the manifest goes on the media with the files. The manifest is a file that names the transfer and lists each item with its hash.
+Each network keeps its own store, apart from the other's, so the manifest goes on the media with the files. The manifest is a file that names the transfer and lists each item with its hash.
 
 After a transfer, each network's store has it. The receiving store shows it as received. The sending store shows it as approved. It shows it as received where the receive command was also run on the sending network.
 
@@ -40,7 +40,7 @@ The `network` line in the settings file names the network the folder belongs to.
 
 #### Receiving Network
 
-A network with no server of your team's, which only receives transfers and receipts, still gets a folder. You make it with `cm record start` and its `--name` and `--network` alone, so its settings file names the workspace and the network and no server. Where that network has no configuration management lead, the person who receives the media makes the folder.
+A network that only receives transfers and receipts still gets a folder. You make it with `cm record start` and its `--name` and `--network` alone, so its settings file names the workspace and the network alone. The person who receives the media makes the folder on a network where the configuration management lead's role is unfilled.
 
 ### Commands
 
@@ -67,7 +67,7 @@ Move a set of files from one network to the other with a record on both. The req
 This section needs the following.
 
 - The files to move, alone in one folder on the sending network. For a release, the configuration management lead gathers the release's copy in that folder, and tells you where it is. See Media on [Release Delivery](Release-Delivery.md). The copy is the zip of the media with its hash file `SHA256SUMS.txt`, the bundle where there is one, and the release's `reports` and `docs` folders.
-- A reviewer who has read the files and found them releasable. The reviewer is another person than the requester. The kit compares the two names and checks no identity. A team of one has the data transfer agent read the files.
+- A reviewer who has read the files and found them releasable. The reviewer is another person than the requester. The kit compares the two names as typed. A team of one has the data transfer agent read the files.
 - The media the files move on, and its name or number.
 
 ### File List
@@ -86,7 +86,7 @@ Git Bash:
 cm transfer request <items-folder> --direction <direction> --requester <requester> --reviewer <reviewer> --media <media> --classification <classification> --dry-run
 ```
 
-The kit shows the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash. Check that the list has the files you mean to move and no others.
+The kit shows the reference the transfer would get, then the line `Dry run: nothing written`, then one row for a file with its size and its hash. Check that the list has exactly the files you mean to move.
 
 | Placeholder | Value to type |
 | --- | --- |
@@ -98,7 +98,7 @@ The kit shows the reference the transfer would get, then the line `Dry run: noth
 
 ### Request
 
-Make the request, with the same command and no `--dry-run`.
+Make the request, with the same command and `--dry-run` taken off.
 
 PowerShell:
 
@@ -134,7 +134,7 @@ The kit shows `Transfer <reference> approved by <agent>` and the path of the man
 
 ### Manifest Hash
 
-Work out the hash of the manifest file once the agent approved the batch, and send it to the person who receives the media by another channel than the media, such as a message on the receiving network. A person who could alter the files on the media could alter the manifest too, and the hash sent apart shows whether the manifest arrived as it left. `<manifest-file>` is the path of the manifest the approval showed.
+Work out the hash of the manifest file once the agent approved the batch, and send it to the person who receives the media by another channel than the media, such as a message on the receiving network. A person who could alter the files on the media could alter the manifest too, and the hash sent apart shows whether the manifest arrived as it left. `<manifest-file>` is the path of the manifest the approval showed. In Git Bash, write it with forward slashes, such as `C:/cm/projects/cm-workspace/output/transfers/transfer-alpha-1.json`. With the backslashes the approval shows, `sha256sum` puts a `\` before the hash.
 
 PowerShell:
 
@@ -148,7 +148,7 @@ Git Bash:
 sha256sum <manifest-file>
 ```
 
-The command shows the manifest's hash, and the Bash command shows the file's name after it.
+The command shows the manifest's hash, and the Bash command shows an asterisk and the file's name after it.
 
 ### Media Copy
 
@@ -168,7 +168,7 @@ cp -r <items-folder>/. <media-drive>/
 cp <manifest-file> <media-drive>/
 ```
 
-When the commands work, the prompt comes back with no line. The media then has the files at its top, a subfolder of the items folder as a subfolder of the media, and the manifest beside them.
+When the commands work, the next prompt appears. The media then has the files at its top, a subfolder of the items folder as a subfolder of the media, and the manifest beside them.
 
 ### Receiving Network Copy
 
@@ -192,7 +192,7 @@ mkdir -p <arrival-folder>
 cp -r <media-drive>/. <arrival-folder>/
 ```
 
-PowerShell shows the new folder. When the copy works, the prompt comes back with no line.
+PowerShell shows the folder it made. When the copy works, the next prompt appears.
 
 ### Manifest Hash Check
 
@@ -246,7 +246,7 @@ The steps are in that order. The sending network's folder can check its own tran
 
 ### First Transfer To A Network
 
-The first transfer to a network brings the kits themselves, so the receiving network has no kit to check the files with yet. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, and start the network's workspace folder. See [Kits](../../Installation/Kits.md) for the install, and cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md) for the folder. Then check the files under Transfer. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
+The first transfer to a network brings the kits themselves, so the receiving network checks those files before its kit is installed. Copy the files on the receiving network, and check the manifest's hash, as for any transfer. Install the kit from the wheel folder among the files, and start the network's workspace folder. See [Kits](../../Installation/Kits.md) for the install, and cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md) for the folder. Then check the files under Transfer. The manifest has each file's hash from the sending network, the kit's own wheels among them, so the check records whether the files the kit came from arrived as they left.
 
 ### Result
 
@@ -266,7 +266,7 @@ cm transfer list
 
 The sending network shows the transfer with the state `approved`, unless the files were checked back there. The receiving network shows it with the state `received` and the result `intact`.
 
-A transfer that leaves your networks, to another organization, has no workspace folder on the receiving side. It ends at `approved` in your folder, and that is its last state. Hand over the manifest with the files, so the receiver can check each file's hash by their own means.
+A transfer that leaves your networks, to another organization, is recorded in your folder alone. It ends at `approved` there, and that is its last state. Hand over the manifest with the files, so the receiver can check each file's hash by their own means.
 
 Software or files that arrive from outside are the other case. Record them with Receipt, and keep the receive step on this page for files that come from your own other network.
 
@@ -274,14 +274,14 @@ Software or files that arrive from outside are the other case. Record them with 
 
 | Result | Meaning | Next action |
 | --- | --- | --- |
-| `intact` | The file arrived with the hash it left with | None |
+| `intact` | The file arrived with the hash it left with | Go on to the next row |
 | `altered` | The file's contents changed on the way | Stop. Report it to the data transfer agent, and move the file again on new media |
 | `missing` | The manifest lists the file, and it did not arrive | Find it on the media, or move it again |
 | `not listed` | A file arrived that the manifest does not list | Stop. Report it to the data transfer agent, and keep the file off the network until it is accounted for |
 
 After a file is moved again, run the receive command again. The kit records the transfer from the latest check.
 
-To see one transfer with its hashes later, show it.
+Show one transfer with its hashes at any time.
 
 PowerShell:
 
@@ -301,11 +301,11 @@ Record software that another organization sent, with a hash of each file, before
 
 This section needs the following.
 
-- The workspace folder of the network the software arrived on, which the configuration management lead tells you the place of. On a network with no lead, it is the folder the receiver of a transfer made. See Transfer.
+- The workspace folder of the network the software arrived on, which the configuration management lead tells you the place of. It is the folder the receiver of a transfer made, on a network where the lead's role is unfilled. See Transfer.
 - The received files, alone in one folder.
 - The intake checks you require, made, and their results.
 - The agreement or order the software is accepted against.
-- The folder of the library on this network, which the configuration management lead names, or on a network with no lead, the person who keeps its controlled files. The library is the folders where your team keeps its controlled files.
+- The folder of the library on this network, which the configuration management lead names. The person who keeps the controlled files names it on a network where the lead's role is unfilled. The library is the folders where your team keeps its controlled files.
 
 ### File Names
 
@@ -352,7 +352,7 @@ The kit shows the reference the receipt would get, then the line `Dry run: nothi
 
 ### Exception
 
-Where a check was skipped or failed and the software is accepted all the same, add the exception to the command before you record. Add `--exception` with the exception in a few words and `--authorized-by` with the name of the person who authorized it. The kit refuses an exception that names no such person. The exception has to be on the command that records the receipt.
+Add an exception to the command before you record, when a check was skipped or failed and the software is accepted all the same. Add `--exception` with the exception in a few words and `--authorized-by` with the name of the person who authorized it. The kit takes an exception only with `--authorized-by` and a name. The exception has to be on the command that records the receipt.
 
 PowerShell:
 
@@ -370,7 +370,7 @@ cm transfer receipt <items-folder> --sender <sender> --received-by <name> --acce
 
 ### Receipt Record
 
-Record the receipt, with the same command and no `--dry-run`. Run it once. A second run records a second receipt for the same files, and a receipt stays as recorded.
+Record the receipt, with the same command and `--dry-run` taken off. Run it once. A second run records a second receipt for the same files, and a receipt stays as recorded.
 
 PowerShell:
 
@@ -388,7 +388,7 @@ The first line reads `Receipt`, then the receipt's reference, then `recorded`. T
 
 ### Files In The Library
 
-Move the files into the baseline library, in a folder named for the receipt's reference. Release Kinds on [Releases](Releases.md) gives the folder under Folders, which is the `received` folder of the product's `scm-baseline-library`. On a network with no configuration management lead, the folder is the one the person who keeps the controlled files gave you.
+Move the files into the baseline library, in a folder named for the receipt's reference. Release Kinds on [Releases](Releases.md) gives the folder under Folders, which is the `received` folder of the product's `scm-baseline-library`. The person who keeps the controlled files gives you the folder on a network where the configuration management lead's role is unfilled.
 
 List the receipts.
 
@@ -422,7 +422,7 @@ cm transfer receipts --reference <reference>
 
 ## Examples
 
-On the development computer, the lead's workspace `C:\cm\projects\cm-workspace` was the sending network's folder, with the network name `north`. The folder `C:\cm\transfer\bravo` played the media and the receiving network. The receiving side has no workspace of its own there, so the receive ran in the sending folder, as People allows. Each step ran in PowerShell with the installed kit.
+On the development computer, the lead's workspace `C:\cm\projects\cm-workspace` was the sending network's folder, with the network name `north`. The folder `C:\cm\transfer\bravo` played the media and the receiving network. The receiving side shared the sending folder there, so the receive ran in it, as People allows. Each step ran in PowerShell with the installed kit.
 
 The items folder, `C:\cm\transfer\Release-Route-Planner-2.4.0-ER-B1`, had the release's copy from the library. Release Delivery's Media section names the files of such a copy. The dry run showed `Transfer north-1 to request` and `Dry run: nothing written`, then the rows. The request listed each file with its path under the items folder. The release's long report names are shortened here.
 
@@ -439,7 +439,7 @@ SHA256SUMS.txt                            657    a4b83fb7d168b9ae0458de59f5228e4
 Manifest: C:\cm\projects\cm-workspace\output\transfers\transfer-north-1.json
 ```
 
-Before the approval, `cm transfer show north-1` showed empty `Agent` and `Approved at` lines and `State: requested`. The agent approved, and the requester worked out the manifest's hash.
+Before the approval, `cm transfer show north-1` showed the `Agent` and `Approved at` lines blank, and `State: requested`. The agent approved, and the requester worked out the manifest's hash.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm transfer approve north-1 --agent "Agent Three"
@@ -482,23 +482,23 @@ build/README.md   3820  66b94763cc31...   81dff5f33981...   altered
 Result: differs
 ```
 
-The command exited 1. The file was copied again from the media folder, and the check run again read `Result: intact` and exited 0. The record kept the later check.
+The command exited 1. The file was copied again from the media folder, and the check run again read `Result: intact` and exited 0. The record kept the second check.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `The reviewer cannot be the requester` | The request names one person as both | Have another person read the files, and name that person as the reviewer |
-| `No folder: <items-folder>`, or `No file in <items-folder>` | The folder path is wrong, or the folder is empty | Correct the path |
-| `No folder: <arrival-folder>` | The path of the arrival folder is wrong | Correct the path. The kit checks no file and leaves the record as it was |
+| `No folder: <items-folder>`, or `No file in <items-folder>` | The folder path is wrong, or the files are still to be copied into it | Correct the path, or copy the files in |
+| `No folder: <arrival-folder>` | The path of the arrival folder is wrong | Correct the path. The kit stops before it reads a file, and leaves the record as it was |
 | `Transfer <reference> is not in the store`, for a reference typed in other capital letters | A reference is matched with its capital letters | Type it as `cm transfer list` shows it |
 | `Transfer <reference> is not in the store` | The reference is misspelled, or the terminal is in the other network's workspace folder | Check the reference with `cm transfer list` |
-| `Transfer <reference> is approved, not requested` | The batch was approved already | None |
+| `Transfer <reference> is approved, not requested` | The batch was approved already | Go on with the approved batch |
 | `Transfer <reference> has no approval` | The manifest was copied to the media before the agent approved the batch | Have the agent approve it, and copy the manifest again |
 | `<manifest-file> is not a transfer manifest` | The path names another file | Give the path of the file named `transfer-`, then the reference, ending in `.json` |
 | `No file: <manifest-file>` | The path of the manifest is wrong | Correct the path |
 | `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../../Installation/Kits.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
-| `An exception needs --authorized-by` | The command gives an exception and no person who authorized it | Add `--authorized-by` with the person's name |
-| `--authorized-by goes with --exception` | The command names a person who authorized an exception and gives no exception | Add `--exception`, or remove the name |
+| `An exception needs --authorized-by` | The command gives `--exception` alone | Add `--authorized-by` with the person's name |
+| `--authorized-by goes with --exception` | The command gives `--authorized-by` alone | Add `--exception`, or remove the name |
 | `Receipt <reference> is not in the store` | The reference is misspelled | Copy it from the `Receipt` column of `cm transfer receipts` |

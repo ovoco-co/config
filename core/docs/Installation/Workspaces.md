@@ -31,7 +31,7 @@ Git Bash:
 cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository>
 ```
 
-Add `--clone <projects-folder>\<repository>` to the line for each other repository, with its name in place of `<repository>`. Where a clone's default branch is not its repository's integration branch, add `--repository <repository>=<integration-branch>` for it. An integration branch is seldom the branch a clone starts on, so expect to give the option for each repository. The command stops at a clone that records no default branch. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
+Add `--clone <projects-folder>\<repository>` to the line for each other repository, with its name in place of `<repository>`. Add `--repository <repository>=<integration-branch>` for each clone whose default branch differs from its repository's integration branch. An integration branch is seldom the branch a clone starts on, so expect to give the option for each repository. The command stops at a clone whose default branch is unrecorded, as with a repository first pushed from it rather than cloned. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
 
 ```text
 cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
@@ -41,7 +41,7 @@ Where the kit made the workspace folder, it shows `Made` and the folder. The fol
 
 ### Workspace Pin
 
-The kit also writes `workspace.toml` in the workspace folder. This file is the workspace's pin. It names the cm-kit version the workspace runs, and the version of each module package installed beside the kit, such as `cm-kit-platform`. The kit writes it again when an upgrade moves the workspace to a later version. The `modules` section is left out where no module package is installed.
+The kit also writes `workspace.toml` in the workspace folder. This file is the workspace's pin. It names the cm-kit version the workspace runs, and the version of each module package installed beside the kit, such as `cm-kit-platform`. The kit writes it again when an upgrade moves the workspace to another version. The `modules` section appears once a module package is installed beside the kit.
 
 ```toml
 format = 1
@@ -54,9 +54,9 @@ version = "0.12.2"
 "cm-kit-platform" = "0.1.0"
 ```
 
-The pinned version runs from an environment of the workspace's own, the folder `envs\cm-kit-<version>` in the workspace folder. When you type a `cm` command, the kit reads the pin. Where the pin names another version than the one you typed, the kit runs the command with the `cm` of that environment. So upgrading the kit for one workspace changes no other. A workspace with no `workspace.toml` runs the kit you typed. The environments are not in the settings repository and not in the backups, since the wheel folder builds them again.
+The pinned version runs from an environment of the workspace's own, the folder `envs\cm-kit-<version>` in the workspace folder. When you type a `cm` command, the kit reads the pin. Where the pin names another version than the one you typed, the kit runs the command with the `cm` of that environment. So upgrading the kit for one workspace leaves the others at their pins. A workspace yet to get a `workspace.toml` runs the kit you typed. The environments stay out of the settings repository and the backups, since the wheel folder builds them again.
 
-Name the wheel folder in `cm-local.toml`, so the kit can build a workspace's environment from it. Name each other workspace folder of yours too, so `cm settings check` reports its pin. Open `cm-local.toml` in the workspace folder in a text editor, or make it there where the folder has none. Add these lines at the end, and save it. `<other-workspace>` is a short name for another workspace folder, and `<other-workspace-folder>` is its folder. Leave out the `workspaces` section where you have one workspace folder.
+Name the wheel folder in `cm-local.toml`, so the kit can build a workspace's environment from it. Name each other workspace folder of yours too, so `cm settings check` reports its pin. Open `cm-local.toml` in the workspace folder in a text editor, or make it there if the folder lacks it. Add these lines at the end, and save it. `<other-workspace>` is a short name for another workspace folder, and `<other-workspace-folder>` is its folder. Leave out the `workspaces` section where you have one workspace folder.
 
 ```toml
 [kit]
@@ -68,7 +68,7 @@ wheels = "<wheel-folder>"
 
 Write each folder with forward slashes, such as `C:/cm/kits/cm-wheels`. Git leaves `cm-local.toml` out of the settings repository, so it stays on this computer. Each computer that runs the kits has its own, with its own folders.
 
-Then build the workspace's environment from the wheel folder alone, with no package index.
+Then build the workspace's environment from the wheel folder alone, where pip finds each package the environment needs.
 
 PowerShell:
 
@@ -82,7 +82,7 @@ Git Bash:
 cm --workspace <workspace-folder> workspace environment
 ```
 
-The kit installs the pinned cm-kit version and each module package at the version the pin names. Where the pin names no module package, it installs each module package installed beside the kit you typed. It shows `Built`, the environment's folder, the version, and each module package. Then it shows `Each installed wheel matches its copy in` and the wheel folder. Build it again after a new clone of the workspace or a restore. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
+The kit installs the pinned cm-kit version and each module package at the version the pin names. For a pin that names the kit alone, it installs each module package installed beside the kit you typed. It shows `Built`, the environment's folder, the version, and each module package. Then it shows `Each installed wheel matches its copy in` and the wheel folder. Build it again after you clone the workspace to another folder, or restore it. `cm settings check` checks the installed wheels the same way, and lists each workspace's pin. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
 
 ### Repositories In The Settings File
 
@@ -110,17 +110,17 @@ Give a value yourself where the one the kit reads is not the one you want. A val
 | Option | Give it where |
 | --- | --- |
 | `--name "<workspace-name>"` | The workspace's name differs from the folder's. The kit writes the name in each evidence file and in the decisions file. Keep the quotation marks where the name has a space |
-| `--repository <repository>=<integration-branch>` beside that repository's `--clone` | The clone records another default branch than the integration branch, or none, as a clone of a repository first pushed rather than cloned does. The value gives that repository's integration branch. Check each line `integration_branch:` and `repository:` the command shows |
-| `--collection <collection> --project <project> --repository <repository>=<integration-branch>` | You have no clones. Give `--repository` once for each repository, each with its integration branch after `=`, the default first, in place of `--clone` |
-| `--repository <repository>=<integration-branch>` beside `--clone` | A repository has no clone on this computer. The clones' repositories come first, so the first clone stays the default |
+| `--repository <repository>=<integration-branch>` beside that repository's `--clone` | The clone's default branch differs from the integration branch, or its default branch is unrecorded, as with a repository first pushed rather than cloned. The value gives that repository's integration branch. Check each line `integration_branch:` and `repository:` the command shows |
+| `--collection <collection> --project <project> --repository <repository>=<integration-branch>` | The repositories are yet to be cloned on this computer. Give `--repository` once for each repository, each with its integration branch after `=`, the default first, in place of `--clone` |
+| `--repository <repository>=<integration-branch>` beside `--clone` | A repository is yet to be cloned on this computer. The clones' repositories come first, so the first clone stays the default |
 | `--token-variable <token-variable>` | The token is to be in a variable other than `CM_TOKEN` |
 | `--dry-run` | You want to see what the command would write. Each line then starts with `Would`, and the last line is `Dry run: nothing written` |
 
-### Repository Added Later
+### Added Repository
 
 A repository the team adds after the start gets its lines in the settings files. With the split layout, list it under `repositories` in the app's `settings.toml` by a pull request into the settings repository, add its clone under `clones` in `cm-local.toml`, and give it its own `cm-repository.toml`. With one settings file, add its table under `code.repositories` at the end of `settings.toml`. Settings File Tables on [Repositories](../Configuration/Repositories.md) shows the lines. Then fill the manual again. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
 
-The name and the network go into filenames, so neither can have a slash, a colon, or another character a filename cannot have. The kit checks each value before it writes, and on a refused value it writes no file.
+The name and the network go into filenames, so neither can have a slash, a colon, or another character a filename cannot have. The kit checks each value before it writes, and on a refused value it stops and leaves the folder as it was.
 
 Some folders leave the server's values out.
 
@@ -128,7 +128,7 @@ Some folders leave the server's values out.
 | --- | --- |
 | A folder that reads the server | `--clone` for each repository, or the four server values |
 | A folder for the warehouse alone | `--collection` and `--project` |
-| A folder on a network that only receives transfers and receipts, where your team has no server | No server value. Where that network has no configuration management lead, the person who receives the media makes it |
+| A folder on a network that only receives transfers and receipts, away from your team's server | Leave the server values out. On a network whose configuration management lead works elsewhere, the person who receives the media makes it |
 | A folder for a trial | The server's values where the trial reads the server |
 
 These lines are enough to load the work items and the code, and to check a branch. A later page that needs another section of the settings file says so under its prerequisites, or where it first uses the section, such as the `intake` section for converting an export and the `atc` section for ATC. [Settings File](../Reference/Settings-File.md) lists the sections with their lines.
@@ -157,7 +157,7 @@ Make CMDB-kit's workspace folder for the network's CM database, check its settin
 
 Do this on Alpha.
 
-Make CMDB-kit's workspace folder for Alpha's CM database. The defaults are a SQL Server on this computer and the database `CM`, which Alpha has neither of, so give the server and the database. Alpha's kits sign in to the database with the Windows service account they run as, so give no `--user`. The wheel contains the kit's model, so give no `--model`.
+Make CMDB-kit's workspace folder for Alpha's CM database. The defaults are a SQL Server on this computer and the database `CM`, which Alpha has neither of, so give the server and the database. Alpha's kits sign in to the database with the Windows service account they run as, so leave `--user` out. The wheel contains the kit's model, so leave `--model` out.
 
 PowerShell:
 
@@ -171,9 +171,9 @@ Git Bash:
 cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network>
 ```
 
-The command shows `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. Where it wrote lines into the `manual` section, they follow. Then comes each list it kept with its count of values, then a line that starts `Kept`, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists and no other record, and `AGENTS.md`, the rules Codex reads.
+The command shows `Started` and the folder, then a line for each value it wrote with where it came from, such as `server: localhost, the default` for a value you left out. Where it wrote lines into the `manual` section, they follow. Then comes each list it kept with its count of values, then a line that starts `Kept`, and last the command that fills the manual. The folder has `settings.toml`, `model`, the workspace's copy of the model with the lists alone, and `AGENTS.md`, the rules Codex reads.
 
-Then turn on Windows sign-in. Open `<cmdb-workspace-folder>\settings.toml` and add `authentication = "windows"` under `[database]`, with no `user` line. The section then reads like this.
+Then turn on Windows sign-in. Open `<cmdb-workspace-folder>\settings.toml` and add `authentication = "windows"` under `[database]`, with the `user` line left out. The section then reads like this.
 
 ```toml
 [database]
@@ -186,7 +186,7 @@ authentication = "windows"
 
 Do this on Bravo.
 
-Make CMDB-kit's workspace folder for Bravo's CM database, on the lab's SQL Server. Where that server takes a SQL login, give `--user`. The start asks for no password. A later command that signs in reads it from `CMDB_PASSWORD` in the terminal. See [Tokens](Tokens.md). Where it takes Windows sign-in, leave `--user` out and add the `authentication` line as on Alpha.
+Make CMDB-kit's workspace folder for Bravo's CM database, on the lab's SQL Server. Give `--user` for a server that takes a SQL login. The start takes the login name alone. Each command that signs in reads it from `CMDB_PASSWORD` in the terminal. See [Tokens](Tokens.md). Leave `--user` out and add the `authentication` line as on Alpha for a server that takes Windows sign-in.
 
 PowerShell:
 
@@ -200,7 +200,7 @@ Git Bash:
 cm cmdb start <cmdb-workspace-folder> --server <sql-server> --database <cm-database> --network <network> --user <sql-user>
 ```
 
-The command shows the same lines as on Alpha. A settings file with a SQL login needs no `authentication` line.
+The command shows the same lines as on Alpha. A settings file with a SQL login signs in with it, and leaves the `authentication` line out.
 
 ### Port
 
@@ -210,7 +210,7 @@ Where the SQL Server listens on another port than 1433, add `--port <sql-port>` 
 
 ### Settings File Check
 
-Read the settings file and the model, with no sign-in to the server.
+Read the settings file and the model, which are files in the folder.
 
 PowerShell:
 
@@ -244,7 +244,7 @@ export CMDB_WORKSPACE=<cmdb-workspace-folder>
 cd <workspace-folder>
 ```
 
-The commands show no line, and the terminal is in cm-kit's workspace.
+The next prompt appears, and the terminal is in cm-kit's workspace.
 
 ### Tables Check
 
@@ -268,7 +268,7 @@ cm cmdb tables check
 
 ## New Terminal
 
-Put the two environments' `Scripts` folders at the front of the path. See [Kits](Kits.md). Where the line is in your PowerShell profile or in `~/.bashrc`, a new window has it already.
+Put the two environments' `Scripts` folders at the front of the path. See [Kits](Kits.md). Put the line in your PowerShell profile or in `~/.bashrc`, and each terminal window you open has it already.
 
 PowerShell:
 
@@ -282,9 +282,11 @@ Git Bash:
 export PATH="<kit-env>/Scripts:<atc-env>/Scripts:$PATH"
 ```
 
-The command shows no line.
+The command ends at the next prompt.
 
-Set the token for the work at hand. See Token on [Tokens](Tokens.md). On Bravo, where CMDB-kit signs in with a SQL login, set its password. See CMDB-kit Password on Tokens. A token set for your account needs no command.
+Bring the settings repository's clone up to date in the app's workspace. See Current Clone.
+
+Set the token for the work at hand. See Token on [Tokens](Tokens.md). On Bravo, where CMDB-kit signs in with a SQL login, set its password. See CMDB-kit Password on Tokens. A token set for your account is in each terminal already.
 
 ## Next Step
 
@@ -308,7 +310,7 @@ cm-kit shows a table with a row for each step the folder shows done. Under it, `
 
 CMDB-kit shows a `Done:` line for each step done, in the order of its manual, such as `Done: cm-kit's manual, CM Database, CM Tables:` and what shows it. Then `Next:` names the page, its section after `under`, and what is missing, such as `Next: Records, Load, under Records Load:`. A step whose page is in this manual starts with `cm-kit's manual`, and a step of CMDB-kit's own manual starts with its chapter. A last line gives the command to run. Where the step is work in Excel or with Codex, that line reads `Walk that section of the manual`. The command exits 1 while a step is left, and 0 once each is done.
 
-Open the page each `Next:` line names and do it. Where the next command needs no value of yours, the kit can run it for you.
+Open the page each `Next:` line names and do it. The kit can run the next command for you when that command takes the values the settings file has.
 
 PowerShell:
 
@@ -324,7 +326,7 @@ cm record resume --run
 cm cmdb resume --run
 ```
 
-cm-kit shows `Running:` and the command, then what that command shows. Where its next page needs a value from you, or is done on the server's web pages or in a repository, it shows the page and runs no command. CMDB-kit does the same for one `cm cmdb` command with no placeholder. For a step done in Excel or with Codex, or with a placeholder, it shows `This step is not one cmdb command` with the page and section to do, and exits 2.
+cm-kit shows `Running:` and the command, then what that command shows. When its next page needs a value from you, or is done on the server's web pages or in a repository, it shows the page and stops there. CMDB-kit does the same for a step that is one `cm cmdb` command with each value filled. For a step done in Excel or with Codex, or with a placeholder, it shows `This step is not one cmdb command` with the page and section to do, and exits 2.
 
 The CM tables build and the records load each have a dry run. To see what they would change first, run them from [CM Tables](../Configuration/CM-Tables.md), not with `--run`.
 
@@ -358,7 +360,7 @@ Then move each line to the file of the person who owns it. Settings Files on [Se
 - Write each repository's `cm-repository.toml`, in a clone of that repository, with the repository's own lines and a policy for each kind of branch. See Repository File and Branch Policies on Settings File. The repository's team brings it to its integration branch by a pull request. See Repository File on [Repositories](../Configuration/Repositories.md).
 - In `settings.toml`, give the line `format = 2`, and a `repositories` section that lists each repository with its project and its integration branch. Take out each line you moved.
 
-Run `cm settings check`. It names each line that is in the wrong file, with the file the line belongs in. See Line Placement on Settings File. Move each line it names, and run it again until it names none.
+Run `cm settings check`. It names each line that is in the wrong file, with the file the line belongs in. See Line Placement on Settings File. Move each line it names, and run it again until each line is in its own file.
 
 ### Workspace Clone
 
@@ -410,7 +412,7 @@ Git Bash:
 cm --workspace <workspace-folder> pipeline policies --write
 ```
 
-The last row reads `<settings-repository>  Required reviewers Configuration Management  added`. Run the command again without `--write`, and the row reads `present`. A pull request into the settings repository then waits for a member of the group to approve it.
+The last row reads `<settings-repository>  Required reviewers Configuration Management  added`. Run the command again with `--write` left out, and the row reads `present`. A pull request into the settings repository then waits for a member of the group to approve it.
 
 ### Compliance Stage Template
 
@@ -478,6 +480,28 @@ cm --workspace <workspace-folder> settings show --repository <repository>
 
 The kit shows `Repository:`, then `Layout: joined`, then a row for each line with its value and its file. Last come the branch policies, or `Branch policies: none; the repository has no cm-repository.toml` for a repository that has not moved. Bring each repository's file in next. See Repository File on [Repositories](../Configuration/Repositories.md).
 
+### Current Clone
+
+Bring the settings repository's clone up to date after a pull request into it completes. The kit reads the app's settings file from the workspace folder, not from the server. Do this before the next command in the folder. `<settings-line>` is the branch the `branch` line of the app's `settings` section names, such as `release/1`.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+git checkout <settings-line>
+git pull --ff-only
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+git checkout <settings-line>
+git pull --ff-only
+```
+
+Git shows `Fast-forward` and the files the pull request changed, or `Already up to date.` A file you changed and did not commit stays as you left it. Git stops on a file the pull request changed too. See Troubleshooting.
+
 ## Workspace Folder Choice
 
 Each kit looks for its workspace folder in this order, and uses the first it finds.
@@ -488,7 +512,7 @@ Each kit looks for its workspace folder in this order, and uses the first it fin
 | Second | The folder in the variable `CM_WORKSPACE` | The folder in the variable `CMDB_WORKSPACE` |
 | Third | The folder the terminal is in | The folder the terminal is in |
 
-A misspelled variable stays in each new terminal, so check it where a kit reads another folder than you meant.
+A misspelled variable stays in each terminal you open, so check it when a kit reads another folder than you meant.
 
 ### Workspace Line
 
@@ -498,7 +522,7 @@ Where `CM_WORKSPACE` chose cm-kit's workspace, each command shows the folder on 
 workspace: <workspace-folder>, from CM_WORKSPACE
 ```
 
-The line goes to standard error with `--json` too, so the result stays one document. A command given `--workspace`, or run in its workspace folder with no variable, shows no such line.
+The line goes to standard error with `--json` too, so the result stays one document. A command given `--workspace`, or run in its workspace folder with the variable unset, leaves the line out.
 
 ### Refusals
 
@@ -507,7 +531,7 @@ cm-kit refuses two choices, outside a build. Each refusal exits 2 and leaves eac
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `CM_WORKSPACE names <workspace-folder>, and this folder is in the workspace <other-folder>.` | The terminal is in one workspace folder, or a folder under it, and the variable names another | Give `--workspace` with the folder you mean, or clear the variable with `Remove-Item Env:CM_WORKSPACE` in PowerShell or `unset CM_WORKSPACE` in Git Bash |
-| `<folder> is a clone of <repository>, which its settings list as a product repository` | The workspace folder is a product repository's clone, which keeps no store | Run the command in the settings repository's clone, with `--workspace <workspace-folder>` |
+| `<folder> is a clone of <repository>, which its settings list as a product repository` | The workspace folder is a product repository's clone, and the store belongs to the settings repository's clone | Run the command in the settings repository's clone, with `--workspace <workspace-folder>` |
 
 `<other-folder>` is the workspace folder the terminal is in. In a build, where the server sets `TF_BUILD` to `True`, neither refusal applies, since the build's checkout is its workspace.
 
@@ -525,7 +549,7 @@ project = "<other-project>"
 integration_branch = "<integration-branch>"
 ```
 
-Two repositories may have integration branches of the same name, since the store keeps a branch's decisions under its repository. A tag's name has to be one no other repository has, in any project. The tag load refuses a name two repositories have, and names each repository and its project.
+Two repositories may have integration branches of the same name, since the store keeps a branch's decisions under its repository. Give each tag a name of its own across every repository of every project. The tag load refuses a name two repositories have, and names each repository and its project.
 
 ### Project Lines
 
@@ -542,7 +566,7 @@ export_type = "<export-type>"
 requirement_field = "<requirement-field>"
 ```
 
-A command that reads a repository of that project takes the project's lines over the app's. Projects Section on [Settings File](../Reference/Settings-File.md) lists the lines a project table takes. The kit refuses a table for a project no listed repository is in, and a line of the app's server, store, or warehouse. Check the joined settings of one of the project's repositories.
+A command that reads a repository of that project takes the project's lines over the app's. Projects Section on [Settings File](../Reference/Settings-File.md) lists the lines a project table takes. The kit refuses a table for a project outside the listed repositories, and a line of the app's server, store, or warehouse. Check the joined settings of one of the project's repositories.
 
 PowerShell:
 
@@ -560,56 +584,81 @@ The kit shows each line with the file it came from. The project's lines read `se
 
 ### Repository In Another Project
 
-Bring the lines into the settings repository by a Feature and a pull request. The repository's ATC pipeline reads the settings repository's file, so its build gates on these lines.
+Bring the lines into the settings repository by a Feature and a pull request. The repository's ATC pipeline reads the settings repository's file, so its build gates on these lines. Make a Feature in the settings repository's project, with the Title `<settings-repository>: list <repository>`. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Then make a branch named by the Feature's id from `<settings-line>`, in `<workspace-folder>`.
 
-- Make a Feature in the settings repository's project, with the Title `<settings-repository>: list <repository>`. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
-- In `<workspace-folder>`, make a branch named by the Feature's id from `origin/<settings-line>`, with `git fetch origin` and `git checkout -b <id> origin/<settings-line>`.
-- Add the tables of Project's Repositories and Project Lines to `settings.toml`, and check the joined settings. See Project Lines.
-- Commit `settings.toml`, push the branch, and open a pull request into `<settings-line>`. See Pull Request on [Pipelines](../Configuration/Pipelines.md). A member of the configuration management group other than you approves it.
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+git fetch origin
+git checkout -b <id> origin/<settings-line>
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+git fetch origin
+git checkout -b <id> origin/<settings-line>
+```
+
+Git shows `Switched to a new branch` and the Feature's id. Add the tables of Project's Repositories and Project Lines to `settings.toml`, and check the joined settings. See Project Lines. Then commit `settings.toml` and push the branch.
+
+PowerShell:
+
+```powershell
+git add settings.toml
+git commit -m "<settings-repository>: list <repository> (<id>)"
+git push -u origin <id>
+```
+
+Git Bash:
+
+```bash
+git add settings.toml
+git commit -m "<settings-repository>: list <repository> (<id>)"
+git push -u origin <id>
+```
+
+Git shows `* [new branch]` and the Feature's id. Open a pull request into `<settings-line>`. See Pull Request on [Pipelines](../Configuration/Pipelines.md). A member of the configuration management group other than you approves it.
 
 After the pull request completes, `cm pipeline definitions` shows `yes` in the `Listed` column of the repository's pipelines. The first build of a pipeline in the other project waits for the right to read the settings repository. Select View, then Permit, then Permit again on the build's page.
 
-A project that limits each pipeline's build token to the project also needs its build service to read the settings repository. Without it, the build stops at the checkout of the settings repository. A project administrator of the settings repository's project gives the right:
-
-- Open the settings repository's project, select Project settings at the bottom left, then Repositories under Repos.
-- Select `<settings-repository>`, then the Security tab.
-- In the search box, type `<project> Build Service`, and select `<project> Build Service (<collection>)`, where `<project>` is the other project.
-- Set Read to Allow. The change saves itself.
-- Select Permissions under General, then the Users tab, and search for the same account. Select it, and set View project-level information to Allow. A build service that cannot see the project cannot see its repositories, even with Read on one of them.
+A project that limits each pipeline's build token to the project also needs its build service to read the settings repository. Until it has the right, the build stops at the checkout of the settings repository. A project administrator of the settings repository's project gives the right. Open the settings repository's project, select Project settings at the bottom left, then Repositories under Repos. Select `<settings-repository>`, then the Security tab. In the search box, type `<project> Build Service`, and select `<project> Build Service (<collection>)`. Here `<project>` is the other project. Set Read to Allow. The change saves itself. Select Permissions under General, then the Users tab, and search for the same account. Select it, and set View project-level information to Allow. A build service that cannot see the project cannot see its repositories, even with Read on one of them.
 
 Queue the build again.
 
-### Earlier Store
+### Other Project's Store
 
-Where the other project had a workspace folder of its own, bring its records into the app's store. `<earlier-workspace>` is that folder, with its `record.db` and its `settings.toml`. Run the dry run first.
+Bring the other project's records into the app's store from its own workspace folder. `<project-workspace>` is that folder, with its `record.db` and its `settings.toml`. Run the dry run first.
 
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> record join <earlier-workspace> --dry-run
+cm --workspace <workspace-folder> record join <project-workspace> --dry-run
 ```
 
 Git Bash:
 
 ```bash
-cm --workspace <workspace-folder> record join <earlier-workspace> --dry-run
+cm --workspace <workspace-folder> record join <project-workspace> --dry-run
 ```
 
-The kit shows a line for each record type, such as `control_change: 1 copied, 0 already present`, then `Left out:` for each record whose key the store has with other values, and `Dry run: nothing written`. Read the records left out. A record left out keeps the app's store's values. Run the command again without `--dry-run`.
+The kit shows a line for each record type, such as `control_change: 1 copied, 0 already present`, then `Left out:` for each record whose key the store has with other values, and `Dry run: nothing written`. Read the records left out. A record left out keeps the app's store's values. Run the command again with `--dry-run` left out.
 
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> record join <earlier-workspace>
+cm --workspace <workspace-folder> record join <project-workspace>
 ```
 
 Git Bash:
 
 ```bash
-cm --workspace <workspace-folder> record join <earlier-workspace>
+cm --workspace <workspace-folder> record join <project-workspace>
 ```
 
-The kit shows the same lines and `Evidence:` with the evidence file. A record of a branch's decisions takes the repository whose integration branch it names in the earlier settings file. The earlier folder is left as it was. Keep it until the loads and the reports of the next section show the same counts they did before the move. The component map's lines follow the app's, so add the earlier map sheet's lines to the end of the app's sheet before its next load.
+The kit shows the same lines and `Evidence:` with the evidence file. A record of a branch's decisions takes the repository whose integration branch it names in the settings file of `<project-workspace>`. The kit leaves `<project-workspace>` as it was. Keep it until the loads and the reports of the next section show the same counts they did before the move. The component map's lines follow the app's, so add the lines of the map sheet of `<project-workspace>` to the end of the app's sheet before its next load.
 
 ### Project Loads
 
@@ -655,7 +704,7 @@ The kit lists the integration branches of that project's repositories alone. A c
 
 ## Examples
 
-On the development computer, the system's two workspaces were started already, cm-kit's in `C:\cm\projects\cm-workspace` with the four repositories of the project `CM-System`, and CMDB-kit's in `C:\cm\projects\cmdb-workspace` with the database `CM` on the computer's SQL Server. The start command of cm-kit Workspace, run again with `--dry-run`, the four clones, and each repository's integration branch, wrote no file.
+On the development computer, the system's two workspaces were started already, cm-kit's in `C:\cm\projects\cm-workspace` with the four repositories of the project `CM-System`, and CMDB-kit's in `C:\cm\projects\cmdb-workspace` with the database `CM` on the computer's SQL Server. The start command of cm-kit Workspace, run again with `--dry-run`, the four clones, and each repository's integration branch, left the folder as it was.
 
 ```text
 PS C:\cm\projects> cm --workspace C:\cm\projects\cm-workspace record start --dry-run --network north --clone C:\cm\projects\CM-System --clone C:\cm\projects\Route-Planner --clone C:\cm\projects\Data-Viewer --clone C:\cm\projects\Workflow-Control --repository CM-System=DevMaster --repository Route-Planner=Route-Planner-Dev --repository Data-Viewer=Data-Viewer-Dev --repository Workflow-Control=Workflow-Control-Dev --name "CM System"
@@ -693,7 +742,7 @@ Other work in the store: Transfers 3, Warehouse, Map rows 18, Component lists 4
 
 ### Fresh Folders
 
-Later the same day, the system's second cm-kit workspace, `C:\cm\projects\proto-workspace`, and CMDB-kit's workspace were each moved out of the way and started again in an empty folder. Each was put back from its copy afterward.
+The same day, the system's second cm-kit workspace, `C:\cm\projects\proto-workspace`, and CMDB-kit's workspace were each moved out of the way and started again in a folder made for the run. Each was put back from its copy afterward.
 
 The start in PowerShell with the one clone alone took the clone's default branch, `main`, as the integration branch.
 
@@ -719,9 +768,9 @@ workspace.name: the file has proto-workspace, start was given Proto
 code.integration_branch: the file has main, start was given DevMaster
 ```
 
-In Git Bash, in a new empty folder, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it showed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
+In Git Bash, in a second folder made for the run, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it showed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
 
-CMDB-kit's start in PowerShell, with no `--user`, showed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` showed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built from an earlier copy of the model, so the check listed the table descriptions it lacks.
+CMDB-kit's start in PowerShell, with `--user` left out, showed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` showed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built before the model had its table descriptions, so the check listed the descriptions it lacks.
 
 ```text
 CM:
@@ -729,13 +778,13 @@ CM:
   ...
 ```
 
-In Git Bash, in an empty folder, the start with `--user cmdbkit` wrote `user: cmdbkit, given`, and asked for no password. Run again, it showed `is already started; the folder is left as it was` and exited 0. With `--network south` it showed `differs from the values given`, then `workspace.network: "north" in the folder, "south" given`, and exited 2.
+In Git Bash, in a folder made for the run, the start with `--user cmdbkit` wrote `user: cmdbkit, given`, and took the login name alone. Run again, it showed `is already started; the folder is left as it was` and exited 0. With `--network south` it showed `differs from the values given`, then `workspace.network: "north" in the folder, "south" given`, and exited 2.
 
 ## Check
 
 Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. CMDB-kit shows `<cmdb-workspace-folder> is already started; the folder is left as it was`, and exits 0. Each leaves its files as they were. cm-kit's folder has `settings.toml` and `record.db`, and CMDB-kit's has `settings.toml`, `model`, and `AGENTS.md`.
 
-`cm record status` shows its table, `cm cmdb tables plan` shows the database's name, and both `resume` commands name a next page or show that each step is done. Where cm-kit's next page reads the server and the terminal has no token, the kit adds the line `Set <token-variable> first`.
+`cm record status` shows its table, `cm cmdb tables plan` shows the database's name, and both `resume` commands name a next page or show that each step is done. Where cm-kit's next page reads the server and the token variable is unset in the terminal, the kit adds the line `Set <token-variable> first`.
 
 Each listing's `Next:` line names the page after the one you did. Once each page is done, cm-kit's last line reads `Each step of the walk is done`, or `Each step of the walk is done, with findings open` where a row reads `findings`, and CMDB-kit's reads `Every step is done`.
 
@@ -746,11 +795,12 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `settings.toml differs from the values given; nothing changed`, then a line for each value | cm-kit's folder has a settings file with another value | Give the value the file has, or start a folder of its own for the other values |
 | `<cmdb-workspace-folder>\settings.toml differs from the values given; the folder is left as it was` | CMDB-kit's folder was started with other values, each named on a line below the message | Give the values the folder has, or change the line in `settings.toml` by hand |
 | `No folder <path>; make it first` | The folder the workspace folder goes in is absent | Make that folder. See Folders on [Computer](Computer.md). |
-| `<clone-folder> is no clone with an origin` | The folder after `--clone` is no clone, or its clone has no remote named `origin` | Give the folder of the repository's clone |
+| `<clone-folder> is no clone with an origin` | The folder after `--clone` is another folder than a clone, or `origin` is missing from its clone's remotes | Give the folder of the repository's clone |
 | `<clone-folder> is a clone of a repository in <project>; each clone has to be in <project>, the first clone's project` | A clone is of a repository in another project | Start the workspace with the first project's clones. Then add the other project's repositories to the app's file. See Several Projects |
 | `<clone-folder> is a second clone of <repository>; give each repository one clone` | Two folders after `--clone` are clones of one repository | Give each repository's clone once |
 | `--repository <value>: give the repository as <name>=<integration-branch>` | A `--repository` value lacks its name or its branch, beside another repository | Give each as `<name>=<integration-branch>` |
 | `<repository> is given twice; give each repository once` | One repository is given twice, by two values or by a value and a clone | Give each repository once |
+| `Your local changes to the following files would be overwritten by merge`, then the file's name | You changed a file in the workspace folder and did not commit it, and the pull request changed it too. Git left the clone as it was | Commit the change on a branch, and bring it by its own pull request. Or put it aside with `git stash`. Then pull again |
 | `--integration-branch goes with one --repository <name>` | `--integration-branch` is given beside a `<name>=<integration-branch>` value | Leave `--integration-branch` out, and give each repository's branch after its `=` |
 | `is no Azure DevOps Server repository address` | The clone's `origin` is on another kind of server | Give `--collection`, `--project`, `--repository`, and `--integration-branch` in place of `--clone` |
 | `<clone-folder> records no default branch; give --repository <repository>=<integration-branch>` | The clone does not record which branch `origin` starts on | Add `--repository <repository>=<integration-branch>` for that clone's repository |
@@ -763,25 +813,25 @@ Each listing's `Next:` line names the page after the one you did. Once each page
 | `Settings file`, a section and a line, then `is required`, from `cm cmdb` | CMDB-kit's settings file lacks a line it needs | Add the line. CMDB-kit's settings file reference gives each one |
 | `No model folder: <path>`, from `cm cmdb` | The `folder` line of the `model` section names a folder that is absent | Give the model folder's path, from the workspace or in full |
 | `No data folder: <path>`, from `cm cmdb` | The `data` line names a folder that is absent | Give the data folder's path |
-| `No model in <path>`, from `cm cmdb start` | `--model` names a folder with no model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
-| `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a number with no quotation marks |
-| `No settings file: <path>` | A later command runs in another folder | Go to the workspace folder, or name it with `--workspace` |
+| `No model in <path>`, from `cm cmdb start` | `--model` names a folder that lacks a model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
+| `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a bare number, such as `1433` |
+| `No settings file: <path>` | A command runs in another folder than the workspace | Go to the workspace folder, or name it with `--workspace` |
 | `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
-| `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each new terminal | In PowerShell, `$env:CMDB_WORKSPACE` shows the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
-| `Environment variable CM_TOKEN is not set` | The terminal has no token | Set the token. See Tokens. |
+| `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` or `CMDB_WORKSPACE` stays in each terminal you open | In PowerShell, `$env:CMDB_WORKSPACE` shows the variable, and in Bash `echo $CMDB_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
+| `Environment variable CM_TOKEN is not set` | The token variable is unset in this terminal | Set the token. See Tokens. |
 | `CMDB_PASSWORD is not set`, from `cm cmdb tables check` | CMDB-kit's password is not set in this terminal | Set it. See CMDB-kit Password on Tokens. |
 | `is not a record store`, or `is a folder` | The file named `record.db` is not a store the kit made | Move it away, then run `cm record create` |
 | `Settings file <workspace-folder>/settings.toml is not valid TOML` | A line added by hand has a fault | Correct the line the message names |
-| `Run: cm record create` on cm-kit Workspace | The folder has no store, or the store lacks a table a later kit adds | Run `cm record create`. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). |
+| `Run: cm record create` on cm-kit Workspace | The store is yet to be made in the folder, or the store lacks a table the installed kit adds | Run `cm record create`. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). |
 | `Next: cm-kit's manual, Workspaces, under CMDB-kit Workspace: no settings.toml` | CMDB-kit looked in another folder than its workspace | Set `CMDB_WORKSPACE`. |
 | `output/manual/Manual.md is older than settings.toml; fill it again` | The filled copy was written before the workspace was started, or before a change to the settings file. Either kit shows the line | Fill that kit's manual again. See [Filled Manuals](Filled-Manuals.md). |
 | `not checked:` and the reason | CMDB-kit's password is not set in this terminal, or the server does not answer | Set it, and check the `database` section of CMDB-kit's settings file. See [Tokens](Tokens.md). |
-| `projects.<project> names a project no repository of the repositories section is in` | The app's file has a project table, and no listed repository is in that project | Correct the project's name, or add its repositories. See Project Lines |
+| `projects.<project> names a project no repository of the repositories section is in` | The app's file has a project table, and each listed repository is in another project | Correct the project's name, or add its repositories. See Project Lines |
 | A line's name, then `is the app's alone; a project table takes the lines of the project's process and rules` | A project table has a line of the app's server, store, or warehouse | Take the line out of the project table |
-| `No repository the settings list is in the project <project>` | `--project` names a project no listed repository is in | Give a project the app's list names |
-| `--project is for reports; this command writes the store, so run it without --project` | A command that writes the store was given `--project` | Run it without `--project` |
-| `No record store in <earlier-workspace>; give the earlier workspace's folder` | The folder given to `cm record join` has no `record.db` | Give the earlier workspace's folder |
-| `Remove <folder>; the join could not, and it has a copy of the earlier store` | Windows kept the join's copy of the earlier store in use | Delete the folder the message names. The join itself finished |
+| `No repository the settings list is in the project <project>` | `--project` names a project outside the listed repositories | Give a project the app's list names |
+| `--project is for reports; this command writes the store, so run it without --project` | A command that writes the store was given `--project` | Run it with `--project` left out |
+| `No record store in <project-workspace>; give the project workspace's folder` | The folder given to `cm record join` lacks `record.db` | Give `<project-workspace>`, the folder with the other project's `record.db` |
+| `Remove <folder>; the join could not, and it has a copy of the project workspace's store` | Windows kept the join's copy of the store of `<project-workspace>` in use | Delete the folder the message names. The join itself finished |
 | `The tag <tag> is in <repository> of <project> and in <repository> of <project>; give the tag a name no other repository has` | Repositories of two projects have a tag of one name | Give one of the tags another name on the server, then load the tags again |
 | `TF401019: The Git repository with name or identifier <settings-repository> does not exist`, at the checkout of the settings repository | The pipeline's project limits its build token to the project, and its build service cannot read the settings repository | Give `<project> Build Service (<collection>)` Read on the settings repository and View project-level information on its project. See Repository In Another Project |
 | `This step is not one cmdb command` | `--run` was given for a step done in Excel or with Codex, or whose command has a placeholder | Walk that section of the page |

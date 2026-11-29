@@ -212,16 +212,16 @@ def test_two_load_reports_in_one_second_are_two_files(tmp_path: Path) -> None:
     assert second != first and second.name == "code-20261012-004135-2.json"
 
 
-def test_an_earlier_release_has_to_be_one_the_release_reaches() -> None:
+def test_the_base_release_has_to_be_one_the_release_reaches() -> None:
     from cmkit.release import history
 
     reach = {"R1": {"a"}, "R2": {"a", "b"}, "X": {"z"}}
     assert history.added("R2", "R1", reach) == {"b"}
-    with pytest.raises(history.NoTag, match="R2 is not an earlier release of R1"):
+    with pytest.raises(history.NoTag, match="R2 is not a release R1 builds on"):
         history.added("R1", "R2", reach)
-    with pytest.raises(history.NoTag, match="R1 is not an earlier release of R1"):
+    with pytest.raises(history.NoTag, match="R1 is not a release R1 builds on"):
         history.added("R1", "R1", reach)
-    with pytest.raises(history.NoTag, match="X is not an earlier release of R2"):
+    with pytest.raises(history.NoTag, match="X is not a release R2 builds on"):
         history.added("R2", "X", reach)
 
 

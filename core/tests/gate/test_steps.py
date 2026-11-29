@@ -1,6 +1,8 @@
+import shutil
 import sys
 from pathlib import Path
 
+import pytest
 from kitcore.gate.settings import Step
 from kitcore.gate.steps import run_step
 
@@ -153,6 +155,40 @@ def test_a_pytest_step_has_a_temp_folder_of_its_own_and_removes_it_after(tmp_pat
     roots = [folder for folder in where.parents if folder.name.startswith("kit-gate-")]
     assert len(roots) == 1
     assert not roots[0].exists()
+
+
+def test_a_pytest_step_removes_a_read_only_file_its_tests_left(tmp_path: Path) -> None:
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    seen = tmp_path / "seen.txt"
+    (tests / "test_probe.py").write_text(
+        "import os, stat\nfrom pathlib import Path\n\n\ndef test_git_object(tmp_path):\n"
+        "    kept = tmp_path / 'object'\n    kept.write_text('git', encoding='utf-8')\n"
+        "    os.chmod(kept, stat.S_IREAD)\n"
+        f"    Path(r'{seen}').write_text(str(tmp_path), encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    probe = step(("{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"), pytest=True)
+    result = run_step(probe, sys.executable, tmp_path, tmp_path / "ev")
+    assert result.outcome == "pass", result.log.read_text(encoding="utf-8")
+    where = Path(seen.read_text(encoding="utf-8"))
+    roots = [folder for folder in where.parents if folder.name.startswith("kit-gate-")]
+    assert not roots[0].exists()
+
+
+def test_a_pytest_step_fails_naming_a_temp_folder_it_could_not_remove(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(shutil, "rmtree", lambda path, **_: None)
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "test_probe.py").write_text("def test_nothing():\n    pass\n", encoding="utf-8")
+    probe = step(("{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"), pytest=True)
+    result = run_step(probe, sys.executable, tmp_path, tmp_path / "ev")
+    assert result.outcome == "fail"
+    assert result.reason.startswith("left its temp folder ")
+    assert "kit-gate-" in result.reason
+    assert result.reason in result.log.read_text(encoding="utf-8")
 
 
 def test_a_writers_step_checks_its_own_package_against_its_own_list(tmp_path: Path) -> None:

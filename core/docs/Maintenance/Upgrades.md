@@ -1,6 +1,6 @@
 # Upgrades
 
-Bring cm-kit, with the CMDB module, or ATC to a later version. The configuration management lead does this, with the pipeline engineer where ATC changed. After this page, your computer, your workspaces, and the builds run the later kits, and Bravo has the same wheels as Alpha.
+Upgrade cm-kit, with the CMDB module, or ATC's additions. `<current-version>` is the cm-kit version your workspaces pin, such as `0.17.0`. `<target-version>` is the version you move them to, such as `0.18.0`. The ATC section names the additions' two versions. The configuration management lead does the upgrade, and the pipeline engineer works with you on ATC. After this page, your computer, your workspaces, and the builds run cm-kit `<target-version>`, and Bravo has the same wheels as Alpha.
 
 Kits To Upgrade says which sections each kit needs. Leave out the sections of a kit you are not upgrading.
 
@@ -10,7 +10,7 @@ Kits To Upgrade says which sections each kit needs. Leave out the sections of a 
 - The system's wheel folders, which the agent installs from. `<wheel-folder>` is cm-kit's, which has the CMDB module's wheel too, and `<atc-wheel-folder>` is ATC's.
 - The line `kit.wheels` in `cm-local.toml` of each workspace folder, naming `<wheel-folder>`. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 - A Feature for the upgrade, approved by a product owner. `<id>` is its id. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
-- A second account to approve each Feature and each pull request the upgrade opens. The product owner approves the Feature from an account other than the one that made it. A member of each required reviewer group other than you approves each pull request. The server counts no author's vote on their own pull request.
+- A second account to approve each Feature and each pull request the upgrade opens. The product owner approves the Feature from an account other than the one that made it. A member of each required reviewer group other than you approves each pull request. The server counts the votes of reviewers other than the pull request's author.
 - The last build of each repository's integration branch passed. See Integration Branch Check on [Development](../User-Guide/cm-kit/Development.md).
 
 ## Kits To Upgrade
@@ -27,7 +27,7 @@ Follow ATC alone, at the end of the page. It has an order of its own, since each
 
 ## Wheels
 
-Do this on Alpha. Pull the kit's clone, and build its wheel into the clone's `dist` folder. Each build first deletes what an earlier build left, since Windows refuses to let a build write over it. Where Alpha reaches its own package index and not the internet, add `--index-url <index-address>` to each `pip` command.
+Do this on Alpha. Pull the kit's clone, and build its wheel into the clone's `dist` folder. Each build first deletes the files the last build left. Windows refuses to let a build write over them. An Alpha that reaches its own package index, and not the internet, needs `--index-url <index-address>` on each `pip` command.
 
 ### cm-kit Wheels
 
@@ -59,7 +59,7 @@ py -m pip wheel ./platform --no-deps --wheel-dir dist
 py -m pip wheel ./cmdb --no-deps --wheel-dir dist
 ```
 
-The pull shows the files it changed, or `Already up to date.` Each build shows `Successfully built` and the package's name. The name of each wheel in `dist` has its version, the same for the four, such as `cm_kit-0.18.0-py3-none-any.whl`. Where the version is earlier than the highest in `<wheel-folder>`, the pull did not reach the later version. Pull again, then build again. `pip` can add a line that starts `[notice] A new release of pip is available`, and the build is good with it.
+The pull shows the files it changed, or `Already up to date.` Each build shows `Successfully built` and the package's name. The name of each wheel in `dist` has `<target-version>`, such as `cm_kit-0.18.0-py3-none-any.whl`. A wheel with a lower version means the pull did not reach `<target-version>`. Pull again, then build again. `pip` can add a line that starts `[notice] A new release of pip is available`, and the build is good with it.
 
 ### Packages
 
@@ -77,11 +77,11 @@ Git Bash:
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
-The download ends with a line that starts `Successfully downloaded`, and shows `File was already downloaded` for each wheel the folder had. The `cffi` wheel it fetches is for this computer's Python version. So each computer that installs from the folder needs the same version. For Bravo's version, see Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md).
+The download ends with a line that starts `Successfully downloaded`, and shows `File was already downloaded` for each wheel the folder had. The `cffi` wheel it fetches is for this computer's Python version. So each computer that installs from the folder needs the same version. See Kit Wheel Folders And Manuals on [Closed Network](../Installation/Closed-Network.md) for Bravo's version.
 
 ## Wheel Folders
 
-Copy the later wheels into the system's folders. The agent installs from these folders, and so do your environments. The earlier wheels stay until Earlier Wheels under Bravo, since a workspace or a build can still pin them.
+Copy the `<target-version>` wheels into the system's folders. The agent installs from these folders, and so do your environments. The `<current-version>` wheels stay until Unused Wheels under Bravo, since a workspace or a build can still pin them.
 
 ### cm-kit Folder
 
@@ -97,11 +97,11 @@ Git Bash:
 cp -f <kit-repository>/dist/cm_kit-*.whl <kit-repository>/dist/kit_core-*.whl <kit-repository>/dist/cm_kit_platform-*.whl <kit-repository>/dist/cmdb_kit-*.whl <wheel-folder>/
 ```
 
-The copy shows no line.
+The next prompt appears when the copy ends.
 
 ## Kit Install
 
-Install the later kit in your own environment, which runs the `cm` you type and its alias `cmdb`. It takes two installs. The first puts the later wheels in place of the earlier ones and leaves the other packages alone. The second installs each package the later kit needs and the environment lacks, from the same folder. On a computer with cm-kit alone, leave out `cmdb-kit` and `[cmdb]`.
+Install cm-kit `<target-version>` in your own environment, which runs the `cm` you type and its alias `cmdb`. It takes two installs. The first puts the `<target-version>` wheels in place of the `<current-version>` ones and leaves the other packages alone. The second installs each package cm-kit `<target-version>` needs and the environment lacks, from the same folder. Leave out `cmdb-kit` and `[cmdb]` on a computer with cm-kit alone.
 
 ### cm-kit Install
 
@@ -123,9 +123,9 @@ cm --version
 cm cmdb --version
 ```
 
-The first install ends with `Successfully installed` and `cm-kit` and `cmdb-kit` with their versions. The second ends with `Successfully installed` and the packages it added, or shows `Requirement already satisfied` for each one. `cm --version` and `cm cmdb --version` show the later version.
+The first install ends with `Successfully installed` and `cm-kit` and `cmdb-kit` with their versions. The second ends with `Successfully installed` and the packages it added, or shows `Requirement already satisfied` for each one. `cm --version` and `cm cmdb --version` show `<target-version>`.
 
-Where the platform module is installed in `<kit-env>`, install its later wheel there too.
+The platform module installed in `<kit-env>` takes its `<target-version>` wheel too.
 
 PowerShell:
 
@@ -143,31 +143,31 @@ The install ends with `Successfully installed` and `cm-kit-platform` with its ve
 
 ### Filled Manuals
 
-Fill the manuals again, so your filled copies have the later pages. See cm-kit Manual and CMDB-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). A later kit can read settings lines the earlier one did not. Read [Settings File](../Reference/Settings-File.md) in the later manual, and add each line your work needs.
+Fill the manuals again, so your filled copies have the `<target-version>` pages. See cm-kit Manual and CMDB-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md). cm-kit `<target-version>` can read settings lines `<current-version>` did not. Read [Settings File](../Reference/Settings-File.md) in the filled manual, and add each line your work needs.
 
 ## Workspace Upgrade
 
-Do this in each of cm-kit's workspace folders. A workspace runs the cm-kit version its `workspace.toml` pins, from its own environment, so the install in `<kit-env>` leaves it on the earlier version. The upgrade builds the later version's environment, moves the store to the later format, and pins the later version. `<kit-version>` is the later cm-kit version, such as `0.13.0`. See first what the upgrade changes, then upgrade the workspace and read the status.
+Do this in each of cm-kit's workspace folders. A workspace runs the cm-kit version its `workspace.toml` pins, from its own environment, so the install in `<kit-env>` leaves it on `<current-version>`. The upgrade builds the `<target-version>` environment, moves the store to that version's format, and pins `<target-version>`. See first what the upgrade changes, then upgrade the workspace and read the status.
 
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> workspace upgrade --kit <kit-version> --dry-run
-cm --workspace <workspace-folder> workspace upgrade --kit <kit-version>
+cm --workspace <workspace-folder> workspace upgrade --kit <target-version> --dry-run
+cm --workspace <workspace-folder> workspace upgrade --kit <target-version>
 cm --workspace <workspace-folder> record status
 ```
 
 Git Bash:
 
 ```bash
-cm --workspace <workspace-folder> workspace upgrade --kit <kit-version> --dry-run
-cm --workspace <workspace-folder> workspace upgrade --kit <kit-version>
+cm --workspace <workspace-folder> workspace upgrade --kit <target-version> --dry-run
+cm --workspace <workspace-folder> workspace upgrade --kit <target-version>
 cm --workspace <workspace-folder> record status
 ```
 
 The dry run shows the store's format and the kit's, such as `record.db is format 2; cm-kit writes format 2`. A line follows for each migration it would run and each table and column it would add. Then comes `Would pin cm-kit` and the version, with each module package and its version after `with`. It ends with `Dry run: nothing changed`.
 
-The upgrade first builds the environment `envs\cm-kit-<kit-version>` in the workspace folder, where the workspace has none. It shows `Built`, the folder, and each module package built into it, with the wheel folder. Then it waits for the commands running in the workspace to finish, and shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-192757`. Keep that folder's name until the next backup, since Earlier Kit puts it back. Then it shows each migration it ran, each table and column it added, and the store's format. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before.
+The upgrade first builds the environment `envs\cm-kit-<target-version>` in the workspace folder, where the workspace lacks it. It shows `Built`, the folder, and each module package built into it, with the wheel folder. Then it waits for the commands running in the workspace to finish, and shows `Backed up to` and the folder of the copy, such as `<workspace-folder>\backups\20261116-192757`. Keep that folder's name until the next backup, since Kit Rollback puts it back. Then it shows each migration it ran, each table and column it added, and the store's format. The last line is `Pinned cm-kit`, the version, and `in workspace.toml`, with the version before.
 
 The status shows a row for each record type, with `0` in the `Rows` column of each one added. The rows the store had keep their counts. See Store Format on [Records](../User-Guide/cm-kit/Records.md).
 
@@ -175,7 +175,7 @@ Your workspace folder is a clone of the settings repository. So the upgrade chan
 
 ## CMDB-kit Model
 
-Do this in CMDB-kit's workspace folder, where its settings file names the workspace's own `model` folder. A workspace that reads the installed kit's model has the later model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
+Do this in CMDB-kit's workspace folder, where its settings file names the workspace's own `model` folder. A workspace that reads the installed kit's model has the `<target-version>` model already, so go on to CM Tables. The upgrade replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. See first what it adds, then upgrade the model and check it.
 
 PowerShell:
 
@@ -193,11 +193,11 @@ cm cmdb model upgrade
 cm cmdb model check
 ```
 
-The dry run shows `Would add:`, then a line for each type, attribute, and list value the later model adds. The last line gives their counts. The upgrade shows the same lines without `Would add:`. The check shows `no fault`. Where the workspace's model has a type or an attribute the kit's lacks, the upgrade stops, names each one, and changes no file. Ask the CM Lead whether the kit's model should have it.
+The dry run shows `Would add:`, then a line for each type, attribute, and list value the `<target-version>` model adds. The last line gives their counts. The upgrade shows the same lines and counts, starting at the first type's line. The check shows `no fault`. The upgrade stops on a type or an attribute that the workspace's model has and the kit's lacks. It names each one and leaves the workspace's files as they were. Ask the CM Lead whether the kit's model should have it.
 
 ## CM Tables
 
-Do this where CMDB-kit's later model adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones. The script and the check sign in to the database. Where CMDB-kit's workspace signs in with a SQL login, set its password in this terminal first, in `CMDB_PASSWORD`. See CMDB-kit Password on [Tokens](../Installation/Tokens.md).
+Do this where the `<target-version>` model adds CM tables. Plan them, then write the script of what the database lacks. Leave `--empty` off the script, so it reads the database's tables and creates only the missing ones. The script and the check sign in to the database. A CMDB-kit workspace that signs in with a SQL login needs its password in `CMDB_PASSWORD` in this terminal first. See CMDB-kit Password on [Tokens](../Installation/Tokens.md).
 
 PowerShell:
 
@@ -213,7 +213,7 @@ cm cmdb tables plan
 cm cmdb tables script
 ```
 
-The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the later model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
+The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `output/scripts/<cm-database>.sql` in CMDB-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the `<target-version>` model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
 
 PowerShell:
 
@@ -231,7 +231,7 @@ The check shows the database's name and `ready`. Then check the warehouse's tabl
 
 ## Version Line
 
-Move the builds to the later cm-kit. A build reads the settings repository on its version line, the branch the `branch` line of the app's `settings` section names. `<settings-line>` is that branch, such as `release/1`. The build installs the cm-kit version that `workspace.toml` pins on the line. So one pull request into the line moves each build to the later kit, and no product repository changes. A product repository is one whose builds run the kit. Where the settings repository has no line yet, do First Line once, then Pin Commit.
+Move the builds to cm-kit `<target-version>`. A build reads the settings repository on its version line, the branch the `branch` line of the app's `settings` section names. `<settings-line>` is that branch, such as `release/1`. The build installs the cm-kit version that `workspace.toml` pins on the line. So one pull request into the line moves each build to cm-kit `<target-version>`, and each product repository stays as it is. A product repository is one whose builds run the kit. A settings repository that lacks a version line takes First Line once, then Pin Commit.
 
 ### First Line
 
@@ -257,9 +257,57 @@ git checkout -b <line-name>
 git push -u origin <line-name>
 ```
 
-Git shows `* [new branch]` and `<line-name>`. Then name the line in the app's settings. Make a branch named by the Feature's id from `<line-name>`. Open the app's `settings.toml` in a text editor. Under `[settings]`, set the `branch` line to `branch = "<line-name>"`, or add that line where the section has none. Commit it, push the branch, and bring it into `<line-name>` by a pull request a member of the configuration management group approves. See Settings Section on [Settings File](../Reference/Settings-File.md).
+Git shows `* [new branch]` and `<line-name>`. Then name the line in the app's settings, on a branch named by the Feature's id.
 
-Once the pull request completes, work on the line in your workspace folder with `git checkout <line-name>`. Then protect the line, and require the compliance stage on it.
+PowerShell:
+
+```powershell
+git checkout -b <id> origin/<line-name>
+```
+
+Git Bash:
+
+```bash
+git checkout -b <id> origin/<line-name>
+```
+
+Git shows `Switched to a new branch` and the Feature's id. Open the app's `settings.toml` in a text editor. Under `[settings]`, set the `branch` line to `branch = "<line-name>"`. Add the line where it is missing. Save the file, then commit it and push the branch.
+
+PowerShell:
+
+```powershell
+git add settings.toml
+git commit -m "The builds read the line <line-name> (<id>)"
+git push -u origin <id>
+```
+
+Git Bash:
+
+```bash
+git add settings.toml
+git commit -m "The builds read the line <line-name> (<id>)"
+git push -u origin <id>
+```
+
+Git shows `* [new branch]` and the Feature's id. Bring the branch into `<line-name>` by a pull request a member of the configuration management group approves. See Settings Section on [Settings File](../Reference/Settings-File.md).
+
+Work on the line in your workspace folder after the pull request completes.
+
+PowerShell:
+
+```powershell
+git checkout <line-name>
+git pull --ff-only
+```
+
+Git Bash:
+
+```bash
+git checkout <line-name>
+git pull --ff-only
+```
+
+Git shows `Switched to branch` and `<line-name>`, then `Fast-forward` and `settings.toml`. Then protect the line, and require the compliance stage on it.
 
 PowerShell:
 
@@ -275,11 +323,47 @@ cm --workspace <workspace-folder> pipeline policies --write
 
 The settings repository's rows name `<line-name>`. Its required reviewer row reads `added`, with the configuration management group. Its row `Required template` reads `added`, with the stage at `refs/heads/<line-name>`.
 
-Then change each product repository's pipeline file once, so it reads the line. `cm settings check` shows each one still on a tag, with `Other settings ref` in the `Fault` column. In each, make a branch named by the Feature's id from its integration branch. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Open its pipeline file in a text editor, such as `cm-pipeline.yml`. Type `refs/heads/<line-name>` in place of the ref after `ref:` in its `resources` section, and save the file. Commit it, push the branch, and complete its pull request once its build passes and a reviewer approves. After that, the repository's pipeline file changes no more for an upgrade.
+Then change each product repository's pipeline file once, so it reads the line. `cm settings check` shows each one still on a tag, with `Other settings ref` in the `Fault` column. Make a branch named by the Feature's id from the repository's integration branch, in `<repository-clone>`. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
+
+PowerShell:
+
+```powershell
+cd <repository-clone>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+```
+
+Git Bash:
+
+```bash
+cd <repository-clone>
+git fetch origin
+git checkout -b <id> origin/<integration-branch>
+```
+
+Git shows `Switched to a new branch` and the Feature's id. Open the repository's pipeline file in a text editor. `<pipeline-file>` is its name, such as `cm-pipeline.yml`. Type `refs/heads/<line-name>` in place of the ref after `ref:` in its `resources` section, and save the file. Commit it, and push the branch.
+
+PowerShell:
+
+```powershell
+git add <pipeline-file>
+git commit -m "The pipeline reads the settings line <line-name> (<id>)"
+git push -u origin <id>
+```
+
+Git Bash:
+
+```bash
+git add <pipeline-file>
+git commit -m "The pipeline reads the settings line <line-name> (<id>)"
+git push -u origin <id>
+```
+
+Git shows `* [new branch]` and the Feature's id. Complete the pull request after its build passes and a reviewer approves. From then on, an upgrade changes the settings repository alone, and the repository's pipeline file stays as it is.
 
 ### Pin Commit
 
-Do this in your workspace folder. Write the compliance stage again with the later kit, since the stage's install step comes from the kit. A settings repository made before the kit wrote `workspace.toml` has no line `!/workspace.toml` in its `.gitignore`, so Git leaves the pin out. The commands add that line where it is missing.
+Do this in your workspace folder. Write the compliance stage again with cm-kit `<target-version>`, since the stage's install step comes from the kit. A settings repository made before the kit wrote `workspace.toml` lacks the line `!/workspace.toml` in its `.gitignore`, so Git leaves the pin out. The commands add that line where it is missing.
 
 PowerShell:
 
@@ -290,9 +374,6 @@ git pull
 git checkout -b <id>
 if (-not (Select-String -Path .gitignore -Pattern '^!/workspace\.toml$' -Quiet)) { Add-Content .gitignore "!/workspace.toml" }
 cm pipeline template --compliance | Out-File -Encoding ascii compliance\pipeline.yml
-git add .gitignore workspace.toml compliance
-git commit -m "The kit pinned at <kit-version>"
-git push -u origin <id>
 ```
 
 Git Bash:
@@ -304,16 +385,63 @@ git pull
 git checkout -b <id>
 grep -qx '!/workspace.toml' .gitignore || printf '!/workspace.toml\n' >> .gitignore
 cm pipeline template --compliance > compliance/pipeline.yml
+```
+
+Git shows `Switched to a new branch` and the Feature's id. The kit's stage leaves the `atcAdditions` default as `''`, and that default installs the highest additions version in the agent's wheel folder. Show the default the stage had.
+
+PowerShell:
+
+```powershell
+git diff compliance/pipeline.yml
+```
+
+Git Bash:
+
+```bash
+git diff compliance/pipeline.yml
+```
+
+Under `- name: atcAdditions`, Git shows the removed line with the version the builds install, such as `-    default: '0.2.14'`, and the added line `+    default: ''`. Open `compliance\pipeline.yml` in a text editor. Under `parameters`, find the parameter `atcAdditions`, set its `default` to that version, such as `'0.2.14'`, and save the file. The builds then stay on their additions, and ATC moves by the steps under ATC alone. Commit the pin and the stage, and push the branch.
+
+PowerShell:
+
+```powershell
 git add .gitignore workspace.toml compliance
-git commit -m "The kit pinned at <kit-version>"
+git commit -m "The kit pinned at <target-version>"
 git push -u origin <id>
 ```
 
-Git shows `* [new branch]` and the branch's name. Open a pull request into `<settings-line>`, have a member of the configuration management group approve it, and complete it. See Pull Request on [Pipelines](../Configuration/Pipelines.md). From the merge on, each build installs the later kit.
+Git Bash:
+
+```bash
+git add .gitignore workspace.toml compliance
+git commit -m "The kit pinned at <target-version>"
+git push -u origin <id>
+```
+
+Git shows `* [new branch]` and the branch's name. Open a pull request into `<settings-line>`, have a member of the configuration management group approve it, and complete it. See Pull Request on [Pipelines](../Configuration/Pipelines.md). In the box that Complete opens, clear Complete associated work items after merging, since the upgrade's Feature goes on to Build Check and Bravo. From the merge on, each build installs cm-kit `<target-version>`.
+
+Work on the line in your workspace folder after the pull request completes.
+
+PowerShell:
+
+```powershell
+git checkout <settings-line>
+git pull --ff-only
+```
+
+Git Bash:
+
+```bash
+git checkout <settings-line>
+git pull --ff-only
+```
+
+Git shows `Switched to branch` and `<settings-line>`, then `Fast-forward`, `compliance/pipeline.yml`, and `workspace.toml`.
 
 ### Build Check
 
-Run one build of each product repository's integration branch. Open the project, then Pipelines, the repository's pipeline, Run pipeline, and Run. The step `Install the kit from the wheel folder` shows `Looking in links:` with `<wheel-folder>`, and names the later kit wheel. Each build passes.
+Run one build of each product repository's integration branch. Open the project, then Pipelines, the repository's pipeline, and Run pipeline. The panel's Branch/tag box shows the pipeline's default branch, which can be a feature branch. Choose the repository's integration branch there, and select Run. See Default Branch on [Pipelines](../Configuration/Pipelines.md) to make the integration branch the default. The step `Install the kit from the wheel folder` shows `Looking in links:` with `<wheel-folder>`, and names the `<target-version>` wheel, such as `cm_kit-0.18.0-py3-none-any.whl`. Each build passes.
 
 Then run the audit. It reads the server, so set the token in the terminal first. See Scopes on [Tokens](../Installation/Tokens.md).
 
@@ -329,15 +457,15 @@ Git Bash:
 cm --workspace <workspace-folder> settings check
 ```
 
-The audit shows no row with `Other settings ref`. It can show other faults. See Settings Audit on [Monitoring](Monitoring.md).
+The `Other settings ref` rows are gone from the audit. It can show other faults. See Settings Audit on [Monitoring](Monitoring.md).
 
 ## Bravo
 
-Move the upgrade to Bravo as a transfer. Do Earlier Wheels first, so the transfer has only the wheels in use. Do it after Build Check, once `cm settings check` shows no row with `Other settings ref`. A product repository that still reads a tag builds with the kit that tag pins.
+Move the upgrade to Bravo as a transfer. Do Unused Wheels first, so the transfer has only the wheels in use. Do it after Build Check, once the `Other settings ref` rows are gone from `cm settings check`. A product repository that still reads a tag builds with the kit that tag pins.
 
-### Earlier Wheels
+### Unused Wheels
 
-Delete the wheels no workspace or build uses. A wheel is in use where it is the newest of its package, where a workspace or the builds pin its version, or where such a wheel requires its version. The command reads each workspace the line `workspaces` in `cm-local.toml` names, and the pin on `<settings-line>`. It leaves ATC's folder alone. List first, then delete.
+Delete the wheels that are out of use. A wheel is in use where it is the newest of its package, where a workspace or the builds pin its version, or where such a wheel requires its version. The command reads each workspace the line `workspaces` in `cm-local.toml` names, and the pin on `<settings-line>`. It leaves ATC's folder alone. List first, then delete.
 
 PowerShell:
 
@@ -359,33 +487,53 @@ The first command shows `Folder:` and each folder, with a line for each wheel. A
 
 Move the wheel folders and the manual as a transfer. Its folder of files has `cm-wheels`, with `atc-wheels` where ATC changed. It also has the manual, in `cm-kit-docs`, `cm-kit-core-docs`, `cm-kit-platform-docs`, and `cm-kit-cmdb-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md) and Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md). On Bravo, wait for `cm transfer receive` to show `Result: intact`.
 
+The upgrade's work on Alpha ends with the transfer. Open the upgrade's Feature, set State to Closed, and select Save. Bravo's upgrade has a Feature of its own on Bravo's server.
+
 ### Arrival
 
-Copy the wheel folders into place on Bravo. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md). Then copy the contents of each manual folder into the folder it came from on Alpha.
+Copy the wheel folder into place on Bravo. Bravo's `C:\cm\kits` has the wheel folders from the first transfer, and the copy adds this transfer's wheels to `cm-wheels`. Where Bravo keeps another layout, type its folder in place of `C:\cm\kits`. See Wheel Folders On Bravo on [Kits](../Installation/Kits.md).
 
 PowerShell:
 
 ```powershell
-Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs\* <kit-repository>\docs
-Copy-Item -Recurse -Force <arrival-folder>\cm-kit-core-docs\* <kit-repository>\core\docs
-Copy-Item -Recurse -Force <arrival-folder>\cm-kit-platform-docs\* <kit-repository>\platform\docs
-Copy-Item -Recurse -Force <arrival-folder>\cm-kit-cmdb-docs\* <kit-repository>\cmdb\docs
+Copy-Item -Recurse -Force <arrival-folder>\cm-wheels C:\cm\kits\
 ```
 
 Git Bash:
 
 ```bash
-cp -r <arrival-folder>/cm-kit-docs/. <kit-repository>/docs
-cp -r <arrival-folder>/cm-kit-core-docs/. <kit-repository>/core/docs
-cp -r <arrival-folder>/cm-kit-platform-docs/. <kit-repository>/platform/docs
-cp -r <arrival-folder>/cm-kit-cmdb-docs/. <kit-repository>/cmdb/docs
+cp -r <arrival-folder>/cm-wheels /c/cm/kits/
 ```
 
-The commands show no line. `<kit-repository>\core\docs` and `<kit-repository>\cmdb\docs` each have `Manual.md` at their top. Then follow the sections from Kit Install to Version Line on Bravo, with Bravo's folders and repositories, and Earlier Wheels after them.
+The next prompt appears when the command ends. `C:\cm\kits\cm-wheels` then has the `<target-version>` wheels, such as `cm_kit-0.18.0-py3-none-any.whl`. The transfer has `atc-wheels` where ATC changed. Copy it into `C:\cm\kits` the same way.
 
-## Earlier Kit
+Then put the manual's folders in place of the ones from the release before. Remove each folder, and copy the folder that arrived, so a page the release dropped goes too. The arrival folder keeps the copy.
 
-Do this only to go back to the earlier cm-kit after an upgrade. Put back the store and the pin the upgrade copied, then build the earlier version's environment where the workspace has none. `<upgrade-backup>` is the folder the upgrade named after `Backed up to`.
+PowerShell:
+
+```powershell
+Remove-Item -Recurse -Force <kit-repository>\docs, <kit-repository>\core\docs, <kit-repository>\platform\docs, <kit-repository>\cmdb\docs
+Copy-Item -Recurse <arrival-folder>\cm-kit-docs <kit-repository>\docs
+Copy-Item -Recurse <arrival-folder>\cm-kit-core-docs <kit-repository>\core\docs
+Copy-Item -Recurse <arrival-folder>\cm-kit-platform-docs <kit-repository>\platform\docs
+Copy-Item -Recurse <arrival-folder>\cm-kit-cmdb-docs <kit-repository>\cmdb\docs
+```
+
+Git Bash:
+
+```bash
+rm -rf <kit-repository>/docs <kit-repository>/core/docs <kit-repository>/platform/docs <kit-repository>/cmdb/docs
+cp -r <arrival-folder>/cm-kit-docs <kit-repository>/docs
+cp -r <arrival-folder>/cm-kit-core-docs <kit-repository>/core/docs
+cp -r <arrival-folder>/cm-kit-platform-docs <kit-repository>/platform/docs
+cp -r <arrival-folder>/cm-kit-cmdb-docs <kit-repository>/cmdb/docs
+```
+
+The next prompt appears when the commands end. `<kit-repository>\core\docs` and `<kit-repository>\cmdb\docs` each have `Manual.md` at their top. Then follow the sections from Kit Install to Version Line on Bravo, with Bravo's folders and repositories, and Unused Wheels after them.
+
+## Kit Rollback
+
+Do this only to go back to cm-kit `<current-version>` after an upgrade. Put back the store and the pin the upgrade copied, then build the `<current-version>` environment where the workspace lacks it. `<upgrade-backup>` is the folder the upgrade named after `Backed up to`.
 
 PowerShell:
 
@@ -403,16 +551,16 @@ cm --workspace <workspace-folder> workspace environment
 cm --workspace <workspace-folder> record status
 ```
 
-The copy shows no line. The environment command shows the earlier version, and the status shows the row counts the store had before the upgrade. A decision recorded with a command after the upgrade is not in the copy, so the person who made it records it again. The environment needs the earlier wheel in `<wheel-folder>`, so go back before Earlier Wheels deletes it.
+The next prompt appears when the copy ends. The environment command shows `<current-version>`, and the status shows the row counts the store had before the upgrade. A decision recorded with a command after the upgrade is not in the copy, so the person who made it records it again. The environment needs the `<current-version>` wheel in `<wheel-folder>`, so go back before Unused Wheels deletes it.
 
-Where the backup has no `workspace.toml`, the workspace had no pin before the upgrade. Put back `record.db`, delete `workspace.toml` from the workspace folder, and install the earlier wheel into `<kit-env>`. `<earlier-version>` is the earlier kit's version, such as `0.12.5`.
+A backup that lacks `workspace.toml` means the workspace ran unpinned before the upgrade. Put back `record.db`, delete `workspace.toml` from the workspace folder, and install the `<current-version>` wheel into `<kit-env>`.
 
 PowerShell:
 
 ```powershell
 Copy-Item -Force <upgrade-backup>\record.db <workspace-folder>
 Remove-Item <workspace-folder>\workspace.toml
-<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+<kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<current-version>
 ```
 
 Git Bash:
@@ -420,22 +568,22 @@ Git Bash:
 ```bash
 cp <upgrade-backup>/record.db <workspace-folder>
 rm <workspace-folder>/workspace.toml
-<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<earlier-version>
+<kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall cm-kit==<current-version>
 ```
 
-The install ends with `Successfully installed` and the earlier kit's version.
+The install ends with `Successfully installed` and `<current-version>`.
 
-The builds keep the kit the line pins. To take them back too, revert the pin commit on the line. On the server, open the pin commit's completed pull request, select Revert, and complete the pull request it opens. See Pin Commit under Version Line.
+The builds keep the kit the line pins. Revert the pin commit on the line to take them back too. On the server, open the pin commit's completed pull request, select Revert, and complete the pull request it opens. See Pin Commit under Version Line.
 
 ## ATC
 
-Do this where ATC's build or the additions changed. The pipeline engineer does it with you. Each pipeline names the additions version it installs, so the earlier and the later additions wheels can both be in `<atc-wheel-folder>`. A pipeline that extends the compliance stage installs the version the stage's `atcAdditions` parameter names, unless its file passes its own. A pipeline with its own full definition installs the version its `atcAdditions` variable names, and the highest version in the folder where that variable is empty.
+Do this where ATC's build or the additions changed. The pipeline engineer does it with you. `<current-additions>` is the additions version the builds install, such as `0.2.12`. `<target-additions>` is the version you move them to, such as `0.2.13`. Each pipeline names the additions version it installs, so the `<current-additions>` and the `<target-additions>` wheels can both be in `<atc-wheel-folder>`. A pipeline that extends the compliance stage installs the version the stage's `atcAdditions` parameter names, unless its file passes its own. A pipeline with its own full definition installs the version its `atcAdditions` variable names, and the highest version in the folder where that variable is `''`.
 
 The work goes in this order.
 
 - Pipeline Listing checks that each pipeline that runs ATC names its version or extends the stage.
-- ATC Folder copies the later wheel in. No build changes, since each build still installs the version it names.
-- Step Template moves the stage's version and its steps in one pull request of the settings repository. Each build that extends the stage then installs the later additions.
+- ATC Folder copies the `<target-additions>` wheel in. Each build still installs the version it names.
+- Step Template moves the stage's version and its steps in one pull request of the settings repository. Each build that extends the stage then installs additions `<target-additions>`.
 - Definition moves each repository that keeps its own full definition.
 
 ### Upgrade Feature
@@ -474,14 +622,34 @@ Read each row's `Pin` and `Stage` columns.
 | `stage default` | `yes` | The file extends the stage and takes the stage's version | Leave it. Step Template moves it |
 | A version | `yes` | The file extends the stage and passes its own version | Leave it until Definition, where you move its version |
 | A version | `no` | The file has its own full definition and names its version | Leave it until Definition |
-| `highest` | `no` | The file has its own full definition and names no version. It installs the highest wheel in the folder | Before ATC Folder, move the file onto the stage. See Repository Onto The Stage |
-| Empty | `no` | The note says why the file could not be read | Open the file on the server, and treat it as the row it would be |
+| `highest` | `no` | The file has its own full definition and leaves the version out, so it installs the highest wheel in the folder | Before ATC Folder, move the file onto the stage. See Repository Onto The Stage |
+| Blank | `no` | The note says why the file could not be read | Open the file on the server, and treat it as the row it would be |
 
-A row whose note reads `disabled` is a pipeline the server queues no build for. It runs no build, so leave it as it is. A row whose `Listed` column reads `no` is a repository no settings file of your workspaces lists. Add it before its file extends the stage. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md).
+A row whose note reads `disabled` is a pipeline turned off on the server, which refuses to queue its builds, so leave it as it is. A row whose `Listed` column reads `no` is a repository that the settings files of your workspaces leave out. Add it before its file extends the stage. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md). A repository outside the team's work, such as a rehearsal's, stays out of the settings files. Turn its pipeline off instead, as under Pull Request Pipeline. Its row then reads `disabled`.
 
 ### Repository Onto The Stage
 
-Do this for each row whose `Pin` reads `highest`, in `<repository-clone>`, on a branch named by its Story's id from the integration branch. Replace the pipeline's file with a short file that extends the stage and passes the repository's own values. `<pipeline-file>` is the file the row names, such as `azure-pipelines-atc-windows.yml`.
+Do this for each row whose `Pin` reads `highest`. Make a branch named by the repository's Story's id from its integration branch, in `<repository-clone>`.
+
+PowerShell:
+
+```powershell
+cd <repository-clone>
+git fetch origin
+git checkout -b <story-id> origin/<integration-branch>
+```
+
+Git Bash:
+
+```bash
+cd <repository-clone>
+git fetch origin
+git checkout -b <story-id> origin/<integration-branch>
+```
+
+Git shows `Switched to a new branch` and the Story's id.
+
+Replace the pipeline's file with a short file that extends the stage and passes the repository's own values. `<pipeline-file>` is the file the row names, such as `azure-pipelines-atc-windows.yml`.
 
 ```yaml
 trigger:
@@ -503,29 +671,72 @@ extends:
     atcVenv: $(Agent.HomeDirectory)\<repository>-atc-venv
 ```
 
-`<settings-project>` and `<settings-repository>` are the settings repository's project and name. `<settings-line>` is the line the product repositories read, which the `branch` line of the settings section on that line names. Add each line of the table whose value differs from the default, from the variables of the repository's earlier file.
+`<settings-project>` and `<settings-repository>` are the settings repository's project and name. `<settings-line>` is the settings repository's version line, such as `release/1`. Add a line for each parameter whose value differs from its default. The file you replaced gives the values.
 
-| Parameter | Default | Set it where |
+| Parameter | Default | Repository That Sets It |
 | --- | --- | --- |
 | `fetchLfs` | `false` | The repository keeps files with Git Large File Storage |
 | `evidenceRoot` | `C:\cm\evidence` | The repository's evidence store is another folder |
-| `changeRequestExport` | Empty | The repository keeps change request exports, such as `requirements/cr-exports` |
+| `changeRequestExport` | `''` | The repository keeps change request exports, such as `requirements/cr-exports` |
 | `atcAdditions` | The stage's version | The repository stays on another additions version |
-| `steps` | None | The repository has its own test step. Copy the step under `steps`, with four more spaces of indent |
+| `steps` | `[]` | The repository has its own test step. Copy the step under `steps`, with four more spaces of indent |
 
-Commit the file with the message `The ATC build extends the compliance stage (<story-id>)`, push the branch, and open the pull request. See Pull Request on [Development](../User-Guide/cm-kit/Development.md).
+Commit the file, and push the branch.
 
-The first build of the pipeline waits for the right to read the settings repository. The build's page shows that the pipeline needs permission to access a resource. Select View, then Permit, then Permit again. The build then shows the steps of the stage, with the repository's test step after `Adapt artifacts`.
+PowerShell:
+
+```powershell
+git add <pipeline-file>
+git commit -m "The ATC build extends the compliance stage (<story-id>)"
+git push -u origin <story-id>
+```
+
+Git Bash:
+
+```bash
+git add <pipeline-file>
+git commit -m "The ATC build extends the compliance stage (<story-id>)"
+git push -u origin <story-id>
+```
+
+Git shows `* [new branch]` and the Story's id. Open the pull request. See Pull Request on [Development](../User-Guide/cm-kit/Development.md).
+
+The first build of the pipeline waits for the right to read the settings repository. The build's page shows that the pipeline needs permission to access a resource. Select View, then Permit, then Permit again. The build shows the steps of the stage, with the repository's test step after `Adapt artifacts`.
+
+Some repositories also have a pull request pipeline with `cm-pipeline.yml`. Turn it off after the pull request completes. See Pull Request Pipeline.
+
+### Pull Request Pipeline
+
+Some repositories also have the pull request pipeline of [Pipelines](../Configuration/Pipelines.md). Its file is `cm-pipeline.yml`, and the repository has a `settings.toml` of its own. The stage's link step and gate do that pipeline's work. Its builds read the repository's own settings. They refuse the decisions file of the app's workspace and fail. `cm pipeline definitions` lists the pipelines that run ATC, and leaves this one out.
+
+Read the branch policies first.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> pipeline policies
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> pipeline policies
+```
+
+The command shows a row `Build <pipeline>` for each pipeline a branch policy requires. The server refuses to queue a build of a turned-off pipeline, so a policy that requires it stops each pull request from completing. Ask the pipeline engineer about a row for the pull request pipeline. Then turn the pipeline off.
+
+Open Pipelines, and select the pull request pipeline. Select the three dots beside Edit, then Settings. The Pipeline settings panel opens, and its YAML box shows `/cm-pipeline.yml`. Under Processing of new run requests, choose `Disabled`. Select Save.
+
+The pipeline's page then lacks the Run pipeline button, and lists its runs as before.
 
 ### ATC Clones
 
-Pull the additions' clone, and fetch the tags of ATC's source. `<atc-source>` is your copy of ATC's source, from Clones on [Computer](../Installation/Computer.md). `<atc-mirror>` is the address of the repository with ATC's source and the tags of your build, which the README of your additions names under ATC. The last two commands show the build of ATC the additions need, and the ATC wheels in `<atc-wheel-folder>`.
+Pull the additions' clone. The last two commands show the build of ATC the additions need, and the ATC wheels in `<atc-wheel-folder>`.
 
 PowerShell:
 
 ```powershell
 git -C <additions-clone> pull --ff-only
-git -C <atc-source> fetch <atc-mirror> --tags
 Get-Content <additions-clone>\lab\ATC_BUILD
 Get-ChildItem <atc-wheel-folder>\atc-*.whl | Select-Object Name
 ```
@@ -534,16 +745,15 @@ Git Bash:
 
 ```bash
 git -C <additions-clone> pull --ff-only
-git -C <atc-source> fetch <atc-mirror> --tags
 cat <additions-clone>/lab/ATC_BUILD
 ls <atc-wheel-folder>/atc-*.whl
 ```
 
-The fetch shows `[new tag]` and the tag for each tag your copy lacked. Then comes the build, such as `6.14.0+local.1`, and the names of ATC's wheels. Where no wheel's name has that build in it, ATC's build changed. Make ATC's wheel folder again. See ATC Wheel Folder on [Kits](../Installation/Kits.md).
+The pull shows the files it changed. Then comes the build, such as `6.14.0+local.1`, and the names of ATC's wheels. A list where each wheel's name has another build means ATC's build changed. Ask the additions' development team for that build's wheel and its hash, and copy it into ATC's wheel folder. See ATC Build Wheel on [Kits](../Installation/Kits.md). Then set `atc-build` in the `manual` section to that build. Fill the manual again, so its pages name the build. See Lines To Add and cm-kit Manual on [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ### Additions Wheel
 
-Build the additions' wheel into the clone's `dist` folder. The build writes the commit it was built from into the wheel, so a build's log names the additions' commit. The clone needs no change of its own, and its branch at the tip of the remote's.
+Build the additions' wheel into the clone's `dist` folder. The build writes the commit it was built from into the wheel, so a build's log names the additions' commit. The clone needs a clean working tree, and its branch at the tip of the remote's.
 
 PowerShell:
 
@@ -559,37 +769,37 @@ cd <additions-clone>
 py -m lab.assemble.build_additions --output dist
 ```
 
-The build ends with `built atc_additions-<version>-py3-none-any.whl with lab/BUILD_COMMIT` and the commit. `<version>` is the later additions version. Where the clone has a change of its own, or its branch is behind the remote's, the first line says so and the build stops. Commit or put away the change, pull, and build again.
+The build ends with `built atc_additions-<target-additions>-py3-none-any.whl with lab/BUILD_COMMIT` and the commit. The build stops on a clone with a change of its own, or with its branch behind the remote's, and its first line says which. Commit or put away the change, pull, and build again.
 
-### Later Additions
+### Additions Install
 
-Install the later additions in your ATC environment from the clone's `dist` folder. Then read the folder the additions are installed in. Name the environment's own Python, since `python` alone is cm-kit's, which has no additions.
+Install additions `<target-additions>` in your ATC environment from the clone's `dist` folder. Then read the folder the additions are installed in. Name the environment's own Python, since `python` alone is cm-kit's, and the additions are installed in ATC's environment.
 
 PowerShell:
 
 ```powershell
-<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <additions-clone>\dist\atc_additions-<version>-*.whl).FullName
+<atc-env>\Scripts\python -m pip install --no-index --no-deps --force-reinstall (Get-ChildItem <additions-clone>\dist\atc_additions-<target-additions>-*.whl).FullName
 $lab = <atc-env>\Scripts\python -c "import lab, os; print(os.path.dirname(lab.__file__))"
 ```
 
 Git Bash:
 
 ```bash
-<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <additions-clone>/dist/atc_additions-<version>-*.whl
+<atc-env>/Scripts/python -m pip install --no-index --no-deps --force-reinstall <additions-clone>/dist/atc_additions-<target-additions>-*.whl
 lab=$(<atc-env>/Scripts/python -c "import lab, os; print(os.path.dirname(lab.__file__))")
 ```
 
-The install ends with `Successfully installed` and the additions' name with the later version. The second line shows no line. The later step template and pipeline definition are in the `pipeline` folder of `$lab`. In a terminal opened later, run the second line again.
+The install ends with `Successfully installed` and the additions' name with `<target-additions>`. The next prompt appears when the second line ends. The `<target-additions>` step template and pipeline definition are in the `pipeline` folder of `$lab`. In another terminal, run the second line again.
 
 ### ATC Folder
 
-Copy the later wheel into ATC's folder once each row of Pipeline Listing names a version or extends the stage. First copy the folder to a backup folder, `<wheel-backup-folder>`, and compare the copy. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md).
+Copy the `<target-additions>` wheel into ATC's folder once each row of Pipeline Listing names a version or extends the stage. First copy the folder to a backup folder, `<wheel-backup-folder>`, and compare the copy. Install ATC again in `<atc-env>` when ATC's build changed. See ATC on [Kits](../Installation/Kits.md).
 
 PowerShell:
 
 ```powershell
 robocopy <atc-wheel-folder> <wheel-backup-folder> /E
-Copy-Item <additions-clone>\dist\atc_additions-<version>-py3-none-any.whl <atc-wheel-folder>
+Copy-Item <additions-clone>\dist\atc_additions-<target-additions>-py3-none-any.whl <atc-wheel-folder>
 Get-ChildItem <atc-wheel-folder>\atc_additions-*.whl | Select-Object Name
 ```
 
@@ -598,11 +808,11 @@ Git Bash:
 ```bash
 cp -r <atc-wheel-folder>/. <wheel-backup-folder>/
 diff -r <atc-wheel-folder> <wheel-backup-folder>
-cp <additions-clone>/dist/atc_additions-<version>-py3-none-any.whl <atc-wheel-folder>/
+cp <additions-clone>/dist/atc_additions-<target-additions>-py3-none-any.whl <atc-wheel-folder>/
 ls <atc-wheel-folder>/atc_additions-*.whl
 ```
 
-`robocopy` ends with a table whose `Failed` column reads 0. `diff -r` shows no line. The last command shows the earlier and the later additions wheels. Queue a build of a pipeline that extends the stage. See Build Queued Again. Its step `Install ATC and the additions package` still names the earlier wheel, such as `additions package: atc_additions-0.2.12-py3-none-any.whl`, and the build passes. On Bravo, follow this section with the `atc-wheels` folder of the arrival folder in place of `<additions-clone>\dist`.
+`robocopy` ends with a table whose `Failed` column reads 0. The next prompt appears when `diff -r` ends, straight away when the copy matches. The last command shows the `<current-additions>` and the `<target-additions>` wheels. Queue a build of a pipeline that extends the stage. See Build Queued Again. Its step `Install ATC and the additions package` still names the `<current-additions>` wheel, such as `additions package: atc_additions-0.2.12-py3-none-any.whl`, and the build passes. On Bravo, follow this section with the `atc-wheels` folder of the arrival folder in place of `<additions-clone>\dist`.
 
 ### Step Template
 
@@ -628,15 +838,15 @@ cp "$lab/pipeline/steps/atc-windows.yml" steps/atc-windows.yml
 git diff steps
 ```
 
-Git shows `Switched to a new branch '<id>-atc'`. A line of `git diff` that starts with `-` is the earlier template's, and a line that starts with `+` is the later template's. Where `git diff` shows no line, the step template did not change, and only the version moves.
+Git shows `Switched to a new branch '<id>-atc'`. A line of `git diff` that starts with `-` is the `<current-additions>` template's, and a line that starts with `+` is the `<target-additions>` template's. A `git diff` followed straight away by the next prompt means the step template did not change, and only the version moves.
 
-Open `compliance\pipeline.yml`. Under `parameters`, find the parameter `atcAdditions`, and set its `default` to the later version, such as `'0.2.13'`. Commit both files and push the branch.
+Open `compliance\pipeline.yml`. Under `parameters`, find the parameter `atcAdditions`, and set its `default` to `<target-additions>`, such as `'0.2.13'`. Commit both files and push the branch.
 
 PowerShell:
 
 ```powershell
 git add steps compliance
-git commit -m "The later additions and their step template (<id>)"
+git commit -m "Additions <target-additions> and their step template (<id>)"
 git push -u origin <id>-atc
 ```
 
@@ -644,35 +854,45 @@ Git Bash:
 
 ```bash
 git add steps compliance
-git commit -m "The later additions and their step template (<id>)"
+git commit -m "Additions <target-additions> and their step template (<id>)"
 git push -u origin <id>-atc
 ```
 
 Git shows `* [new branch]` and the branch's name. Then open the pull request on the server.
 
-- Open the settings repository's project. Select Repos, then Pull requests, then New pull request.
-- In the first box, choose `<id>-atc`. In the box after `into`, choose `<settings-line>`.
-- In Title, type `The later additions and their step template (<id>)`.
-- In Description, write the later additions version and what the step template changes.
-- In Work items to link, type `<id>`, and select the Feature when the list shows it.
-- Select Create. The page shows the pull request's number, and the reviewer group of the settings repository under the policies.
-- Select Set auto-complete. In Merge type, choose Squash commit, and select Set auto-complete.
+Open the settings repository's project. Select Repos, then Pull requests, then New pull request. In the first box, choose `<id>-atc`. In the box after `into`, choose `<settings-line>`. In Title, type `Additions <target-additions> and their step template (<id>)`. In Description, write `<target-additions>` and what the step template changes. In Work items to link, type `<id>`, and select the Feature when the list shows it. Select Create. The page shows the pull request's number, and the reviewer group of the settings repository under the policies. Select Set auto-complete. In Merge type, choose Squash commit, and select Set auto-complete.
 
-A member of the configuration management group other than you approves it. See Review on [Development](../User-Guide/cm-kit/Development.md). The pull request then completes. The next build of each repository that extends the stage and passes no version of its own names the later wheel in its step `Install ATC and the additions package`, such as `additions package: atc_additions-0.2.13-py3-none-any.whl`. Its step `Store the evidence in a directory` shows `address:` and `files stored:`.
+A member of the configuration management group other than you approves it. See Review on [Development](../User-Guide/cm-kit/Development.md). The pull request then completes. The next build of each repository that extends the stage and takes the stage's version names the `<target-additions>` wheel in its step `Install ATC and the additions package`, such as `additions package: atc_additions-0.2.13-py3-none-any.whl`. Its step `Store the evidence in a directory` shows `address:` and `files stored:`.
 
 ### Build Queued Again
 
 A pull request's build ran before the change it needs completed. Queue it again.
 
-- Open the pull request. In the checks list at the top of Overview, find the build.
-- Select the three dots beside it, then Queue build again.
-- The check reads `Build in progress`, then `Build succeeded` or `Build failed`.
+Open the pull request. In the checks list at the top of Overview, find the build. Select the three dots beside it, then Queue build again. The check reads `Build in progress`, then `Build succeeded` or `Build failed`.
 
 To build the integration branch, open Pipelines, select the pipeline, and select Run pipeline. In Branch/tag, choose the integration branch, and select Run.
 
 ### Definition
 
-Do this for each repository that keeps its own full definition, whose row in Pipeline Listing reads a version and `no` under `Stage`. A repository that extends the stage needs no Definition, since Step Template moved it. Do this in `<repository-clone>`, on a branch named by its Story's id from the integration branch. Copy the later definition over the pipeline's file, keeping the file's name.
+Do this for each repository that keeps its own full definition, whose row in Pipeline Listing reads a version and `no` under `Stage`. A repository that extends the stage skips this section, since Step Template moved it. Make a branch named by the repository's Story's id from its integration branch, in `<repository-clone>`.
+
+PowerShell:
+
+```powershell
+cd <repository-clone>
+git fetch origin
+git checkout -b <story-id> origin/<integration-branch>
+```
+
+Git Bash:
+
+```bash
+cd <repository-clone>
+git fetch origin
+git checkout -b <story-id> origin/<integration-branch>
+```
+
+Git shows `Switched to a new branch` and the Story's id. Copy the `<target-additions>` definition over the pipeline's file, keeping the file's name.
 
 PowerShell:
 
@@ -690,15 +910,15 @@ cp "$lab/pipeline/azure-pipelines-atc-windows.yml" <pipeline-file>
 git diff <pipeline-file>
 ```
 
-The copy shows no line. Where `git diff` shows no line, the definition did not change, and the repository needs no change. In a clone where Git turns line ends into CRLF, `git diff` first shows `warning: in the working copy of`, the file's name, and `LF will be replaced by CRLF the next time Git touches it`. The warning changes no line of the comparison.
+The next prompt appears when the copy ends. A `git diff` followed straight away by the next prompt means the definition did not change, and the repository stays as it is. A clone where Git turns line ends into CRLF makes `git diff` first show `warning: in the working copy of`, the file's name, and `LF will be replaced by CRLF the next time Git touches it`. The comparison under the warning matches the one a clone that keeps LF line ends shows.
 
-A line that starts with `-` is in the repository's file and not in the copy. Each such line is a change of yours to make again, or part of a step the later additions lack. A line that starts with `+` is the later definition's.
+A line that starts with `-` is in the repository's file and not in the copy. Each such line is a change of yours to make again, or part of a step that additions `<target-additions>` leave out. A line that starts with `+` is the `<target-additions>` definition's.
 
 ### Changes Made Again
 
 Make your changes to the copy again, from the lines `git diff` marks with `-`. Keep the repository's own value for each. See Pipeline Values and Test Step under ATC Pipeline on [ATC](../Configuration/ATC.md).
 
-- Set `atcAdditions` under `variables` to the later version.
+- Set `atcAdditions` under `variables` to `<target-additions>`.
 - Under `trigger`, keep the repository's integration branch alone, and the comment above it where it names the branch.
 - Give `agentPool` the agent pool's name, and `evidenceRoot` the evidence store's path.
 - Give `atcVenv` the repository's own folder on the agent.
@@ -711,13 +931,31 @@ Make your changes to the copy again, from the lines `git diff` marks with `-`. K
 - Keep the token variable's name in each `env` block, where the repository's file names another than `CM_TOKEN`.
 - Put the repository's own test step before `Build trace metrics, reports, and quality gates`.
 
-Leave out a step the later definition lacks. Run `git diff <pipeline-file>` again. Each line it marks is a change of the additions, or part of a step you left out.
+Leave out a step the `<target-additions>` definition lacks. Run `git diff <pipeline-file>` again. Each line it marks is a change of the additions, or part of a step you left out.
 
 ### Definition Pull Request
 
-Commit the file with a message that says what changed, such as `The pipeline of the later additions (<story-id>)`. Push the branch, and open a pull request into the integration branch, with the Story's id in Work items to link. See Pull Request on [Development](../User-Guide/cm-kit/Development.md).
+Commit the file, and push the branch.
 
-The pull request's build installs the later additions wheel, since the file names it and the folder has it. Its log of `Install ATC and the additions package` names the wheel, and ends a line with `ATC Version:` and your build's version. Run Pipeline Listing again. Each row names the later version or `stage default`.
+PowerShell:
+
+```powershell
+git add <pipeline-file>
+git commit -m "The pipeline of additions <target-additions> (<story-id>)"
+git push -u origin <story-id>
+```
+
+Git Bash:
+
+```bash
+git add <pipeline-file>
+git commit -m "The pipeline of additions <target-additions> (<story-id>)"
+git push -u origin <story-id>
+```
+
+Git shows `* [new branch]` and the Story's id. Open a pull request into the integration branch, with the Story's id in Work items to link. See Pull Request on [Development](../User-Guide/cm-kit/Development.md).
+
+The pull request's build installs the `<target-additions>` wheel, since the file names it and the folder has it. Its log of `Install ATC and the additions package` names the wheel, and ends a line with `ATC Version:` and your build's version. Run Pipeline Listing again. Each row names `<target-additions>` or `stage default`.
 
 ## Examples
 
@@ -756,9 +994,9 @@ Successfully installed cffi-2.1.1 cm-kit-0.13.0 cm-kit-platform-0.2.0 cryptograp
 Pull request 1991 is linked to 5230 already
 ```
 
-After the merges, `cm settings check` showed no row with `Other settings ref`.
+After the merges, the `Other settings ref` rows were gone from `cm settings check`.
 
-On Nov 19, 2026 Earlier Wheels ran on the development computer, with `cm-workspace` pinned at 0.13.0, `proto-workspace` at 0.12.5, and the builds at 0.13.0. It deleted 32 wheels from `C:\cm\kits\cm-wheels` and `C:\cm\kits\cmdb-wheels`. A second run listed each wheel left as kept.
+On Nov 19, 2026 Unused Wheels ran on the development computer, with `cm-workspace` pinned at 0.13.0, `proto-workspace` at 0.12.5, and the builds at 0.13.0. It deleted 32 wheels from `C:\cm\kits\cm-wheels` and `C:\cm\kits\cmdb-wheels`. A second run listed each wheel left as kept.
 
 ```text
 Folder: C:\cm\kits\cm-wheels
@@ -770,7 +1008,7 @@ Folder: C:\cm\kits\cmdb-wheels
 Would delete 0 wheels. Run with --delete to delete them
 ```
 
-On Nov 26, 2026 the sections from Wheels to Workspace Upgrade brought the development computer from cm-kit 0.17.0 to 0.18.0. The four wheels built from cm-kit's clone into `C:\cm\kits\cm-wheels`. The installs put cm-kit, the CMDB module, the platform module, and `kit-core` at 0.18.0 in `C:\cm\env\kit-env`. The upgrade of `cm-workspace` showed `Built C:\cm\projects\cm-workspace\envs\cm-kit-0.18.0 with cm-kit 0.18.0, cm-kit-platform 0.18.0, cmdb-kit 0.18.0 from C:\cm\kits\cm-wheels`, and pinned cm-kit 0.18.0 from 0.17.0. Earlier Wheels then listed two wheels to delete, and `--delete` ended with `Deleted 2 wheels`.
+On Nov 26, 2026 the sections from Wheels to Workspace Upgrade brought the development computer from cm-kit 0.17.0 to 0.18.0. The four wheels built from cm-kit's clone into `C:\cm\kits\cm-wheels`. The installs put cm-kit, the CMDB module, the platform module, and `kit-core` at 0.18.0 in `C:\cm\env\kit-env`. The upgrade of `cm-workspace` showed `Built C:\cm\projects\cm-workspace\envs\cm-kit-0.18.0 with cm-kit 0.18.0, cm-kit-platform 0.18.0, cmdb-kit 0.18.0 from C:\cm\kits\cm-wheels`, and pinned cm-kit 0.18.0 from 0.17.0. Unused Wheels then listed two wheels to delete, and `--delete` ended with `Deleted 2 wheels`.
 
 ```text
 Folder: C:\cm\kits\cm-wheels
@@ -781,33 +1019,33 @@ Would delete 2 wheels. Run with --delete to delete them
 
 ## Check
 
-`cm --version` and `cm cmdb --version` show the later versions. Each workspace folder's `workspace.toml` names the later cm-kit version, and `cm workspace environment` shows `Each installed wheel matches its copy`. `cm settings check` shows no row with `Other settings ref`, and one build of each product repository installed the later wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. Where ATC changed, the settings repository's step template and each product repository's own ATC pipeline file are the later ones. On Bravo, the transfer shows `intact`, and the same checks pass.
+`cm --version` and `cm cmdb --version` show `<target-version>`. Each workspace folder's `workspace.toml` names `<target-version>`, and `cm workspace environment` shows `Each installed wheel matches its copy`. The `Other settings ref` rows are gone from `cm settings check`, and one build of each product repository installed the `<target-version>` wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. After an ATC upgrade, the settings repository's step template and each product repository's own ATC pipeline file are those of `<target-additions>`. On Bravo, the transfer shows `intact`, and the same checks pass.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `[WinError 5] Access is denied`, naming `cm_kit.egg-info` | An earlier build left the folder | Run the build step from its first line, which deletes it |
-| `invalid choice` and a command the manual names | The installed kit is older than the manual | Install the later wheel again. See Kit Install |
-| `Could not find a version that satisfies the requirement cm-kit` | The later wheel is missing from the wheel folder | Copy the wheel there, and run the install again. See Wheel Folders |
+| `[WinError 5] Access is denied`, naming `cm_kit.egg-info` | The last build left the folder | Run the build step from its first line, which deletes it |
+| `invalid choice` and a command the manual names | The installed kit's version is lower than the manual's | Install the `<target-version>` wheel again. See Kit Install |
+| `Could not find a version that satisfies the requirement cm-kit` | The `<target-version>` wheel is missing from the wheel folder | Copy the wheel there, and run the install again. See Wheel Folders |
 | `No matching distribution found for pyOpenSSL`, or for `cryptography` or `cffi`, in a build's install step or in the second install command | The wheel folder lacks that package's wheel, or has it for another Python version | Download the packages into the folder on a computer with the agent's Python version. See Packages under Wheels |
 | `You are trying to use encryption but pyOpenSSL does not work` | The kit was installed with the first install command alone | Run the second install command. See Kit Install |
 | The workspace folder, then `runs cm-kit`, the version, and `whose environment is not built` | The workspace pins a version whose environment is not in `envs` | Run `cm workspace environment` |
-| The version, then `is earlier than the pin` | `--kit` names an earlier version than the workspace pins | Go back with Earlier Kit |
+| The version, then `is earlier than the pin` | `--kit` names a lower version than the workspace pins | Go back with Kit Rollback |
 | `cm.lock is in use by another run`, from `cm workspace upgrade` | A command ran in the workspace for 30 seconds or more, such as a load or the scheduled checks | Wait for it to finish, and run the upgrade again |
-| `record.db is format`, then `reads`, the formats, and `Install the cm-kit release that wrote it` | An earlier kit opened a store a later kit upgraded | Run the command in the workspace's pinned kit, or go back with Earlier Kit |
-| `ALTER TABLE only allows columns to be added that can contain nulls` | The later model requires an attribute, and the table has rows | See Troubleshooting on [CM Tables](../Configuration/CM-Tables.md) |
-| `CMDB_PASSWORD is not set`, from `cm cmdb tables script` or `cm cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal has no password | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md) |
-| `No workspace folder`, then a folder and `which cm-local.toml names`, from `cm workspace wheels` | A line under `workspaces` in `cm-local.toml` names a folder that is not there | Correct the line, and run the command again. The command deletes no wheel until each folder is there |
-| `git push` shows no line and does not end | The repository's Git Large File Storage hook asks to sign in, and the terminal shows no prompt | Press Ctrl+C, and push with the token in a header. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md) |
+| `record.db is format`, then `reads`, the formats, and `Install the cm-kit release that wrote it` | cm-kit `<current-version>` opened a store `<target-version>` upgraded | Run the command in the workspace's pinned kit, or go back with Kit Rollback |
+| `ALTER TABLE only allows columns to be added that can contain nulls` | The `<target-version>` model requires an attribute, and the table has rows | See Troubleshooting on [CM Tables](../Configuration/CM-Tables.md) |
+| `CMDB_PASSWORD is not set`, from `cm cmdb tables script` or `cm cmdb tables check` | CMDB-kit's workspace signs in with a SQL login, and the terminal lacks the `CMDB_PASSWORD` variable | Set it. See CMDB-kit Password on [Tokens](../Installation/Tokens.md) |
+| `No workspace folder`, then a folder and `which cm-local.toml names`, from `cm workspace wheels` | A line under `workspaces` in `cm-local.toml` names a folder that is not there | Correct the line, and run the command again. The command deletes wheels only once each folder is there |
+| `Could not get the latest source version for repository` and `using ref refs/heads/<branch>`, in the Run pipeline panel | The pipeline's default branch is a branch deleted from the repository | Choose the integration branch in Branch/tag, and select Run. Then set the default branch. See Default Branch on [Pipelines](../Configuration/Pipelines.md) |
+| `git push` leaves the cursor under the command and keeps running | The repository's Git Large File Storage hook asks to sign in, and the terminal hides the sign-in prompt | Press Ctrl+C, and push with the token in a header. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md) |
 | The integration branch's build fails at `Stop the build when the change is not approved`, after a pull request completed | The Feature's approval did not take, as when the server refuses the state from the account that set it | Have an account the project lets approve a Feature set the state, then queue the build again |
 | The pull request does not complete, and the reviewers' policy waits though a reviewer approved | A push to the branch after the approval reset the vote. The timeline shows `Vote of`, the reviewer, and `was reset: Changes pushed to source branch` | Have the reviewer approve again |
 | `Other settings ref`, from `cm settings check` | The product repository's pipeline file reads the settings repository at a tag or another branch than `<settings-line>` | Change its `ref:` line to `refs/heads/<settings-line>`. See First Line under Version Line |
-| `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab` | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Later Additions under ATC |
-| `Cannot find path`, naming `steps\atc-windows.yml`, from the copy in Step Template | `$lab` is not set in this terminal, or the additions have no step template | Run the second line of Later Additions again. Where the error stays, the additions predate the step template, and the settings repository has none to change |
-| A build fails at a step the later additions lack | The pipeline's ATC steps are the earlier ones, and the folder has the later additions | Bring the later steps in. See ATC |
-| `ERROR: You must give at least one requirement to install`, from the additions install | The `dist` folder has no additions wheel | Build the wheel again. See Additions Wheel under ATC |
-| `couldn't find remote ref HEAD`, from the fetch of ATC's tags | `<atc-mirror>` is a bundle file or a repository with no `HEAD` | Run `git -C <atc-source> fetch <atc-mirror> "refs/tags/*:refs/tags/*"` |
-| `fatal: could not read Username for`, then the remote's address and `terminal prompts disabled` | The clone's `origin` asks for a sign-in the terminal cannot give | Pull from a remote your account reads with no sign-in, and name that remote and its branch after `pull` |
+| `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab` | `python` alone is cm-kit's, which is first on the path | Run the line with `<atc-env>\Scripts\python`. See Additions Install under ATC |
+| `Cannot find path`, naming `steps\atc-windows.yml`, from the copy in Step Template | `$lab` is not set in this terminal, or the additions predate the step template | Run the second line of Additions Install again. An error that stays means the additions predate the step template, and the settings repository stays as it is |
+| A build fails at a step that additions `<target-additions>` leave out | The pipeline's ATC steps are those of additions `<current-additions>`, and the folder has additions `<target-additions>` | Bring the `<target-additions>` steps in. See ATC |
+| `ERROR: You must give at least one requirement to install`, from the additions install | The `dist` folder lacks the additions wheel | Build the wheel again. See Additions Wheel under ATC |
+| `fatal: could not read Username for`, then the remote's address and `terminal prompts disabled` | The clone's `origin` asks for a sign-in the terminal cannot give | Pull from a remote Git opens with your Windows sign-in, such as a folder on this computer, and name that remote and its branch after `pull` |
 | `Result: differs` on Bravo | A file changed on the way | Stop, and report it to the data transfer agent |
 | A folder named `cm-kit-docs`, `cm-kit-core-docs`, `cm-kit-platform-docs`, or `cm-kit-cmdb-docs` inside a `docs` folder on Bravo | The manual's folder was copied in place of its contents | Delete that folder, and copy the contents. See Arrival under Bravo |

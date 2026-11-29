@@ -17,7 +17,7 @@ The register of shared services is a sheet the configuration management lead kee
 - The list command lists the services in the register.
 - The support command lists the services whose support ended, and those whose support ends within a number of days. It exits 1 when it lists one, so a scheduled job can report it.
 - The impact command takes a service. It lists each service that depends on that service, directly or through another service, with the path between them. Read it before a service changes.
-- People ask for a service and change a service on the work tracking server, in work items. The settings file names the work item type of a request, the type of a change, and the field that names the service. Record's work item load reads that field. The requests command shows those work items in the terminal, with a finding for each that needs a person. It flags a work item that names no service or a service the register lacks. Where the settings file lists the members of the change board, it also flags a service change that a person outside the board moved to the approved state.
+- People ask for a service and change a service on the work tracking server, in work items. The settings file names the work item type of a request, the type of a change, and the field that names the service. Record's work item load reads that field. The requests command shows those work items in the terminal, with a finding for each that needs a person. It flags a work item whose service field is blank, and one that names a service missing from the register. Where the settings file lists the members of the change board, it also flags a service change that a person outside the board moved to the approved state.
 
 ### Commands
 
@@ -41,12 +41,12 @@ Load the sheet of the shared services the team runs, and see which are near the 
 
 This section needs the following.
 
-- The services sheet, `services.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See Exchange Write on Exchange, in the User Guide of CMDB-kit's manual. The write leaves out a service with no owner in the CMDB, and names it. Where the team runs no CMDB-kit, you make the sheet in a spreadsheet program.
+- The services sheet, `services.csv`. Where the team runs CMDB-kit, its `cm cmdb exchange write` writes the sheet from the configuration items into the folder you give it. See Exchange Write on Exchange, in the User Guide of CMDB-kit's manual. The write leaves out a service whose owner is missing from the CMDB, and names it. A team that keeps its services outside CMDB-kit makes the sheet in a spreadsheet program.
 - The facts of each service. You need its owner, its host, and its version. You also need the day its support ends and the names of the services it depends on.
 
-Take the sheet from the folder the exchange wrote it in. Add no row to it by hand. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Record a missing service in the CMDB instead, with its owner, and write the exchange again.
+Take the sheet from the folder the exchange wrote it in. Keep each row as the exchange wrote it. The exchange writes the sheet again at each write, so a row you added is missing from the next sheet it writes, and leaves the store when you load that sheet. Record a missing service in the CMDB instead, with its owner, and write the exchange again.
 
-Where the team runs no CMDB-kit, or the exchange wrote no sheet because no service in the CMDB has an owner, make the sheet in a spreadsheet, with these column names in its first row and one row for a service. In the second case, also give the rows to the person who keeps the CMDB, so the exchange writes the sheet at its next write.
+Make the sheet in a spreadsheet when the team keeps its services outside CMDB-kit. Make it the same way when the exchange left the sheet out because each service in the CMDB lacks an owner. The sheet has these column names in its first row and one row for a service. For an exchange that left the sheet out, also give the rows to the person who keeps the CMDB, so the exchange writes the sheet at its next write.
 
 ```text
 Service,Owner,Host,Version,Support End,Depends On,Criticality
@@ -55,7 +55,7 @@ Database,K. Osei,server-4,2019,2026-12-01,,High
 Build Agents,L. Park,server-2,4.2,,Work Tracking,High
 ```
 
-Write a date as year, month, and day with hyphens, and leave `Support End` empty for a service with no end of support. In `Depends On`, name the services this one needs, with a semicolon between them, spelled as their own rows spell them.
+Write a date as year, month, and day with hyphens, and fill in `Support End` for a service whose support ends on a known day, with the cell left blank for the rest. In `Depends On`, name the services this one needs, with a semicolon between them, spelled as their own rows spell them.
 
 ### Dry Run
 
@@ -77,7 +77,7 @@ The kit shows a report with the line `Dry run: nothing written`. The `Added`, `C
 
 ### Whole Register
 
-The sheet is the whole register. A service you leave off the sheet is removed from the store by the next load, and the report names it on its `Removed` line. A sheet with a skipped row, or with no rows, is not loaded. The kit shows `Nothing written` and leaves the store as it was. A sheet whose one fault is an unknown dependency is loaded, and the load exits 1.
+The sheet is the whole register. A service you leave off the sheet is removed from the store by the next load, and the report names it on its `Removed` line. The kit loads a sheet once each of its rows passes, and the sheet has at least one row. The kit shows `Nothing written` and leaves the store as it was. A sheet whose one fault is an unknown dependency is loaded, and the load exits 1.
 
 ### Load
 
@@ -95,7 +95,7 @@ Git Bash:
 cm service register <services-file>
 ```
 
-The kit shows the report again, without the dry run line.
+The kit shows the report again, with the dry run line gone.
 
 ### Services With Support Ending
 
@@ -127,7 +127,7 @@ Git Bash:
 cm service support --days 365
 ```
 
-`cm service support` exits 0 and shows `(no rows)` when no service is near the end of its support. It exits 1 when it lists a service. A row reads `ended` or `ends soon` in its `Support` column.
+`cm service support` exits 0 and shows `(no rows)` when each service's support end is more than the days of `--days` away, 90 unless you give it. It exits 1 when it lists a service. A row reads `ended` or `ends soon` in its `Support` column.
 
 ### Register List
 
@@ -149,7 +149,7 @@ The kit shows one row for a service, in order of name.
 
 ## Service Request
 
-Ask the team that runs a shared service to do work for you, in a way the configuration management lead can track. Anyone on the team does the asking, on the work tracking server. The lead then checks the requests with the kit. Service Register describes the module.
+Ask the team that runs a shared service to do work for you, in a way the configuration management lead can track. A member of your team asks, on the work tracking server. The lead then checks the requests with the kit. Service Register describes the module.
 
 This section needs the following.
 
@@ -159,7 +159,7 @@ This section needs the following.
 
 ### Request
 
-On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project with no work item type of its own for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`. See Service Section on [Settings File](../../Reference/Settings-File.md).
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service request. That type is the one the `request_type` line of the settings file names, and the field that names the service is the one its `service_field` line names. The lead tells you both. On a project that uses one of its existing types for a request, the type is one the project already has, such as `Issue`, and the field is one on its form, such as `Tags`. See Service Section on [Settings File](../../Reference/Settings-File.md).
 
 Give the request a title that says what you need.
 
@@ -203,13 +203,13 @@ cm service requests
 
 The kit shows one row for a service request or a service change, with the service it names, its state, and a finding. The last line, `File:`, gives the CSV file the kit wrote under `output/reports`, which you keep with the day's reports.
 
-Your request has a row with `request` in the `Kind` column, the service's name in the `Service` column, and an empty `Finding` column.
+Your request has a row with `request` in the `Kind` column, the service's name in the `Service` column, and a blank `Finding` column.
 
-`cm service requests` exits 0 when no row has a finding, and 1 otherwise.
+`cm service requests` exits 0 when each row's `Finding` column is blank, and 1 when a row has a finding.
 
 | Finding | Meaning | Next action |
 | --- | --- | --- |
-| `no service named` | A service request's service field is empty. A work item of the change type with an empty field is not listed, since the kit reads it as other work | Open the request and fill in the field, then run the work item load again. For a change that is missing from the list, fill in its service field, or add the `change_field` line to the settings file where the type names its service in another field |
+| `no service named` | A service request's service field is blank. A work item of the change type with that field blank is left off the list, since the kit reads it as other work | Open the request and fill in the field, then run the work item load again. For a change that is missing from the list, fill in its service field, or add the `change_field` line to the settings file where the type names its service in another field |
 | `unknown service` | The field names a service the register lacks | Correct the name on the work item, or add the service to the register |
 | `approved outside the board` | A service change was approved by a person who is not on the change board | Service Change covers it |
 
@@ -238,15 +238,15 @@ Git Bash:
 cm service impact <service>
 ```
 
-The kit shows one row for a service that depends on yours, with its criticality and the path from it to your service. It shows `(no rows)` when no service depends on yours.
+The kit shows one row for a service that depends on yours, with its criticality and the path from it to your service. It shows `(no rows)` when your service is missing from each row's `Depends On` column, directly and through other services.
 
 ### Change Record
 
-On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with no parent as a change to the product, and the change status report would list it. Where that type is Feature, the change status report lists the service change among the product's changes, and a parent does not take it off. A work item type of its own for service changes keeps them off that report. See Rule on [Change Control](Change-Control.md).
+On the server, open Boards, then Work items, and select New Work Item. Choose the work item type you use for a service change, which the `change_type` line of the settings file names. The lead tells you which type it is, and [Settings File](../../Reference/Settings-File.md) says under Service Section how the lead chooses it. Where that type is Bug, give the work item a parent, such as an Epic the team keeps for its shared services. The rule reads a Bug with its Parent link left blank as a change to the product, and the change status report would list it. Where that type is Feature, the change status report lists the service change among the product's changes, and a parent does not take it off. A work item type of its own for service changes keeps them off that report. See Rule on [Change Control](Change-Control.md).
 
 To give the work item its parent, select `Add an existing work item` under Related Work. The Add link form opens with `Parent` as the link type. Type the parent's number in the `Enter ID or search for work items` box, press Enter, and select OK. Related Work then shows the parent under `Parent`.
 
-In the field that names the service, choose or type the service's name. On a service change that field can be another one than on a request. It is the field the `change_field` line of the settings file names, or the `service_field` line where the file has no `change_field`.
+In the field that names the service, choose or type the service's name. On a service change that field can be another one than on a request. It is the field the `change_field` line of the settings file names, or the `service_field` line for a file that leaves `change_field` out.
 
 In the type's long text field, which the form calls `Description` on most types and `Repro Steps` on a Bug, say what changes and when. Say how long the service is down, how the change is backed out, and the risk. Name the services the change reaches, from the list of the affected services. Save the work item.
 
@@ -284,9 +284,9 @@ cm service requests
 
 The row of the change has `change` in the `Kind` column. Once it is approved, the `Decided by` and `Decided at` columns give the board member and the time. The last line, `File:`, gives the CSV file the kit wrote under `output/reports`, named `service-requests-`, then the time of the run. Keep it with the day's reports.
 
-The change's row has an empty `Finding` column. `cm service requests` exits 1 when a row has a finding.
+The change's row has a blank `Finding` column. `cm service requests` exits 1 when a row has a finding.
 
-A finding of `approved outside the board` means the person in the `Decided by` column is absent from the `board` line of the settings file. Either that person is a board member the line lacks, and the lead adds the name, or the change skipped the board, and the lead takes it to the board for review. Where the product owner made the move for the board, the board's decision is in the work item's comments. The kit reads the person who made the latest move into the approved state, so that change keeps its finding while its approval stands. Adding the board's members to the group later changes no move already made. Once they are in the group, they make the move themselves, and their changes read no finding.
+A finding of `approved outside the board` means the person in the `Decided by` column is absent from the `board` line of the settings file. Either that person is a board member the line lacks, and the lead adds the name, or the change skipped the board, and the lead takes it to the board for review. Where the product owner made the move for the board, the board's decision is in the work item's comments. The kit reads the person who made the latest move into the approved state, so that change keeps its finding while its approval stands. A move already made keeps its finding after the board's members join the group. Once they are in the group, they make the move themselves, and their changes read with a blank `Finding` column.
 
 ## Examples
 
@@ -315,7 +315,7 @@ Skipped: none
 Unknown dependencies: none
 ```
 
-The sheet's row for the change and work item record names `Configuration record store` under `Depends On`, and the record store's row names the change and work item record. The reporting service depends on the record store. So the impact of a change to the record store read both services, and `cm service support` read `(no rows)`, since no row had a support end.
+The sheet's row for the change and work item record names `Configuration record store` under `Depends On`, and the record store's row names the change and work item record. The reporting service depends on the record store. So the impact of a change to the record store read both services, and `cm service support` read `(no rows)`, since each row's `Support End` was blank.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm service impact 'Configuration record store'
@@ -356,14 +356,14 @@ The list also had each of the project's own Bugs with a tag, such as `demo`, as 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `<services-file> has no Owner column`, or another column | The first row of the sheet lacks that column name | Add the column name |
-| `Skipped: line 4 (date next year is not year-month-day)` | A support end is written another way | Write it as `2027-01-10`, or leave it empty |
-| `Skipped: line 6 (Database is on line 3 already)` | A later row names a service again, and the kit skips the later row, whether or not the first row was skipped for another fault | Delete one of the rows |
-| `Unknown dependencies: Wiki needs Mail` | A row depends on a service with no row of its own | Add a row for that service, or correct the spelling |
-| Rows of work items that are no service work, each `unknown service` | The settings file names a request or change type the team also uses for other work, such as `Bug`, and those work items have a value in the service field, such as a tag | Name a type the team keeps for service work alone, or a field that service work alone fills |
+| `Skipped: line 4 (date next year is not year-month-day)` | A support end is written another way | Write it as `2027-01-10`, or leave the cell blank |
+| `Skipped: line 6 (Database is on line 3 already)` | A row further down names a service again, and the kit skips that row, whether or not the first row was skipped for another fault | Delete one of the rows |
+| `Unknown dependencies: Wiki needs Mail` | A row depends on a service that is missing from the sheet's rows | Add a row for that service, or correct the spelling |
+| Rows of work items that are other work than service work, each `unknown service` | The settings file names a request or change type the team also uses for other work, such as `Bug`, and those work items have a value in the service field, such as a tag | Name a type the team keeps for service work alone, or a field that service work alone fills |
 | `No services load has run; run cm service register <file>` | The register has not been loaded | Load the sheet |
 | `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section. See [Settings File](../../Reference/Settings-File.md). |
 | `No work-items load has run; run cm record load work-items` | The work item load has not run | Run the load |
-| `Service <service> is not in the register` | The name is misspelled, or the service has no row in the register | Check the name with `cm service list` |
-| The change's row shows no `Decided by` after approval | The work items were loaded before the approval | Run the work item load again |
-| The server refuses the board member's move with `The field 'State' contains the value 'Approved' that is not in the list of supported values` | A process rule limits the move into the approved state to a group the member is outside, such as the product owners'. See Approved State on [Server Requirements](../../Reference/Server-Requirements.md). | Have the project administrator add the board's members to the group, or give service changes a work item type of their own with no such rule. See Troubleshooting on [Server Project](../../Configuration/Server-Project.md). Until then, the board member writes the decision as a comment, and the product owner makes the move. The change then reads `approved outside the board`. See Changes Check. |
+| `Service <service> is not in the register` | The name is misspelled, or the service's row is missing from the register | Check the name with `cm service list` |
+| The change's `Decided by` is blank after approval | The work items were loaded before the approval | Run the work item load again |
+| The server refuses the board member's move with `The field 'State' contains the value 'Approved' that is not in the list of supported values` | A process rule limits the move into the approved state to a group the member is outside, such as the product owners'. See Approved State on [Server Requirements](../../Reference/Server-Requirements.md). | Have the project administrator add the board's members to the group, or give service changes a work item type of their own, outside that rule. See Troubleshooting on [Server Project](../../Configuration/Server-Project.md). Until then, the board member writes the decision as a comment, and the product owner makes the move. The change then reads `approved outside the board`. See Changes Check. |
 | The server answers 400 for the work item load, naming a field | The `change_field` or `service_field` line names a field the server lacks | Correct the reference name of the field |

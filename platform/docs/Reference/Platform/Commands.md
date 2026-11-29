@@ -50,4 +50,4 @@ cm platform show <platform-baseline>
 Exit codes:
 
 - 0: the baseline is shown.
-- 2: the Name is of no platform baseline, the settings file lacks the Platform Section or the `warehouse` section, or the CM database cannot be reached.
+- 2: the Name differs from the Name of each platform baseline, the settings file lacks the Platform Section or the `warehouse` section, or the CM database cannot be reached.

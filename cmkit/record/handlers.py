@@ -98,11 +98,18 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
     return 0, record_start.text(planned, created, args.json)
 
 
+def _walk_settings(folder: Path) -> settings.Settings:
+    """Return the folder's settings, read through the server where it has the app's file."""
+    if settings.app_server(folder) is None:
+        return settings.load(folder)
+    return api.joined_settings(folder, None)
+
+
 def resume(args: argparse.Namespace) -> tuple[int, str]:
     """List the steps done and name the next, or run the next step's command."""
     folder = settings.workspace_folder(args.workspace)
     try:
-        walked = walk.walk(folder, os.environ)
+        walked = walk.walk(folder, os.environ, _walk_settings)
     except walk.Unreadable as error:
         raise Failure(str(error)) from error
     shown = walk.as_json(walked) if args.json else walk.text(walked)
@@ -130,7 +137,7 @@ def restart(args: argparse.Namespace) -> tuple[int, str]:
         if input(record_restart.QUESTION).strip() != "yes":
             return 1, "Nothing emptied"
     left = record_restart.empty(s)
-    upcoming = walk.walk(s.folder, os.environ).next
+    upcoming = walk.walk(s.folder, os.environ, _walk_settings).next
     after = _after(upcoming[0]) if upcoming else None
     code = 1 if left else 0
     if args.json:
@@ -184,12 +191,12 @@ def status(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def join(args: argparse.Namespace) -> tuple[int, str]:
-    """Copy an earlier workspace's records into the store."""
+    """Copy a project workspace's records into the store."""
     s = api.settings_of(args)
     store.create(s.folder, api.branch_owners(s))
     at = api.now()
     result = record_join.join(
-        s.folder, Path(args.earlier), at, args.dry_run, output_folder=s.output_folder
+        s.folder, Path(args.project_workspace), at, args.dry_run, output_folder=s.output_folder
     )
     return 0, record_join.text(result, args.dry_run, s.folder)
 

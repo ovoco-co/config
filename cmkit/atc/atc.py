@@ -180,13 +180,18 @@ def _move(db: Any, run: dict[str, Any], where: str) -> None:
         db.execute(f"UPDATE {table} SET folder = ? WHERE folder = ?", (where, found[0]))
 
 
-def _remove_others(db: Any, project: str, dry_run: bool) -> int:
+def _own_projects(settings: settings_module.Settings) -> set[str]:
+    """Return the projects whose runs the workspace keeps: the app's and each repository's."""
+    named = [*settings.projects(), *([settings.project] if settings.project else [])]
+    return {p.lower() for p in named}
+
+
+def _remove_others(db: Any, own: set[str], dry_run: bool) -> int:
     """Remove the runs of another project an earlier collect stored, with their evidence."""
     folders = [
         str(row[0])
-        for row in db.execute(
-            "SELECT folder FROM atc_run WHERE lower(project) <> lower(?)", (project,)
-        )
+        for row in db.execute("SELECT folder, project FROM atc_run")
+        if row[1] is not None and str(row[1]).lower() not in own
     ]
     if folders and not dry_run:
         db.execute("BEGIN IMMEDIATE")
@@ -214,8 +219,9 @@ def collect(
     report = Collected(at, dry_run, reload=reload)
     with store.connect(folder) as db:
         known = evidence.commit_ids(db)
-        if settings.project:
-            report.removed = _remove_others(db, settings.project, dry_run)
+        own = _own_projects(settings)
+        if own:
+            report.removed = _remove_others(db, own, dry_run)
         for path in sorted(root.rglob(RECORD)):
             where = path.parent.relative_to(root).as_posix()
             body = _run(path)
@@ -223,7 +229,7 @@ def collect(
                 report.skipped.append(f"{where}/{RECORD}")
                 continue
             run = body["run"]
-            if settings.project and run["team_project"].lower() != settings.project.lower():
+            if own and run["team_project"].lower() not in own:
                 report.another += 1
                 continue
             report.read += 1

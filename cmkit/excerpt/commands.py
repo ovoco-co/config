@@ -38,7 +38,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     marked.add_argument("--clear", action="store_true", help="remove the mark")
     checked = verbs.add_parser("check", help="check a release's changes")
     checked.add_argument("tag", help="the release's tag")
-    checked.add_argument("--since", help="the earlier release's tag")
+    checked.add_argument("--since", help="the base release's tag")
     return {
         "map": "cmkit.excerpt.handlers:map_components",
         "interfaces": "cmkit.excerpt.handlers:interfaces",

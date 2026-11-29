@@ -16,10 +16,10 @@ Static scan,II,2,2026-10-10
 | --- | --- |
 | `Tool` | The scan tool's name |
 | `Category` | The category of finding, as the tool or you name it |
-| `Findings` | The count of findings the tool reported in that category, as a whole number. Write 0 for none |
+| `Findings` | The count of findings the tool reported in that category, as a whole number. Write 0 for a category the tool found clean |
 | `Scanned On` | The day of the scan, written as year, month, and day with hyphens |
 
-The kit skips a row with an empty cell, a count that is no whole number, a date written another way, and a row that repeats a tool and category from a row above it. A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
+The kit skips a row with a blank cell, a count with a fraction or a letter in it, a date written another way, and a row that repeats a tool and category from a row above it. A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
 
 ## Scanner File
 
@@ -30,21 +30,21 @@ A SARIF file has one or more runs, and a run names its tool and lists its result
 | Row | Taken from |
 | --- | --- |
 | `Tool` | The name of the run's tool, at `tool.driver.name`. The counts of runs with the same tool name are added up, across the files given |
-| `Category` | The level of a result, which is `error`, `warning`, `note`, or `none`. A result without a level takes the default level of its rule, and `warning` where the rule has none |
-| `Findings` | The count of results at that level. The kit writes a row with 0 for `error`, `warning`, and `note` when the run has no result at that level, and a row for `none` only when a result has it |
-| `Scanned On` | The day in the latest `endTimeUtc` of the run's `invocations`. Where the run has none, give the day with `--scanned-on <day>`, which goes for each run that has none |
+| `Category` | The level of a result, which is `error`, `warning`, `note`, or `none`. A result whose `level` is missing takes its rule's default level, or `warning` |
+| `Findings` | The count of results at that level. The kit writes a row for each of `error`, `warning`, and `note`, with 0 for a level the run's results lack. It writes a row for `none` only when a result has that level |
+| `Scanned On` | The day in the latest `endTimeUtc` of the run's `invocations`. Give the day with `--scanned-on <day>` for a run whose invocations lack `endTimeUtc`. The day goes for each such run |
 
 The kit leaves out a result whose `kind` is other than `fail`, such as `pass`. It also leaves out a result the file marks as suppressed, unless the suppression is `underReview` or `rejected`.
 
-The kit refuses a file it cannot count, and leaves the release's earlier scan results as they were. That covers a file that is no SARIF file, a run that names no tool, and a run with no `results` list, which the format uses for a scan that did not finish.
+The kit refuses a file it cannot count, and keeps the release's stored scan results as they were. That covers a file in another format, a run whose tool's name is missing, and a run whose `results` list is missing, which the format writes for a scan that stopped before its end.
 
 The kit read a SARIF file that the tool Ruff wrote, alone and in one load with a sheet. A file written by your own scan tools is still to be tried.
 
 ## Blocking Categories
 
-The `blocking_categories` line of the settings file names the categories of the sheet that stop a release. The kit compares a row's `Category` with that line without regard to capital letters. Without the line, a finding in any category of the sheet stops a release. [Settings File](Settings-File.md) describes the line.
+The `blocking_categories` line of the settings file names the categories of the sheet that stop a release. The kit compares a row's `Category` with that line, ignoring capital letters. A finding in any category of the sheet stops a release when the settings file leaves the line out. [Settings File](Settings-File.md) describes the line.
 
-The `blocking_levels` line names the levels of a SARIF file's results that stop a release, such as `["error"]`. Without the line, a result at any level stops a release. The kit judges a sheet's rows by `blocking_categories` alone and a SARIF file's rows by `blocking_levels` alone.
+The `blocking_levels` line names the levels of a SARIF file's results that stop a release, such as `["error"]`. A result at any level stops a release when the settings file leaves the line out. The kit judges a sheet's rows by `blocking_categories` alone and a SARIF file's rows by `blocking_levels` alone.
 
 | Lines in the `release` section | A sheet's finding in `II` | A SARIF file's result at `error` |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ The `blocking_levels` line names the levels of a SARIF file's results that stop 
 
 ## Release Values Sheet
 
-`cm release values` reads this sheet. CMDB-kit's exchange writes it from the CMDB's release records, as `release-values.csv`, with rows for each release whose record names its tag. It gives the values of each release's Software Version Description that the CMDB keeps. Load the sheet as the exchange wrote it, since a value edited by hand no longer matches the record it names.
+`cm release values` reads this sheet. CMDB-kit's exchange writes it from the CMDB's release records, as `release-values.csv`, with rows for each release whose record names its tag. It gives the values of each release's Software Version Description that the CMDB keeps. Load the sheet as the exchange wrote it, since a value edited by hand differs from the record it names.
 
 ```text
 Tag,Part,Name,Value,Detail,Record
@@ -75,10 +75,10 @@ Release-1.0,document,SRS-1,A,SRS,Information.revision
 | `Part` | `field` for a value of the title page and of section 1.1, `component` for a component of the release's baseline, which section 3.1 lists, and `document` for a document of the baseline, which section 3.5 lists. `supplied` is a product another organization made or supplied for the release's product version, which `cm release sbom --check` compares with the bill of materials |
 | `Name` | The value's name, such as `DocNumber`, for a field. The component's name, the supplied product's name, or the document's number, for the other parts |
 | `Value` | The value, for a field. The supplied product's version, for a supplied part. The document's revision, for a document |
-| `Detail` | The document's type and title, for a document. The supplied product's origin, such as `COTS`, `GOTS`, `Co-Contractor`, or `Transitive`, for a supplied part. Empty for the other parts |
+| `Detail` | The document's type and title, for a document. The supplied product's origin, such as `COTS`, `GOTS`, `Co-Contractor`, or `Transitive`, for a supplied part. Blank for the other parts |
 | `Record` | The record and attribute the value came from in the CMDB, such as `Information.documentNumber`. The command shows it beside each value |
 
-The kit skips a row with no `Tag`, `Part`, or `Name`, and a row whose `Part` is another word. A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
+The kit skips a row whose `Tag`, `Part`, or `Name` cell is blank, and a row whose `Part` is another word. A sheet with a skipped row is not loaded. The kit names the row, shows `Nothing written: correct the skipped rows and load the sheet again`, and leaves the store as it was. A dry run shows `A real run would write nothing: correct the skipped rows first` in its place.
 
 ## Software Bill Of Materials File
 
@@ -88,10 +88,10 @@ The kit skips a row with no `Tag`, `Part`, or `Name`, and a row whose `Part` is 
 | --- | --- |
 | `spdxVersion` | The format's version, `SPDX-2.2` or `SPDX-2.3`. Another value, or a file that is not SPDX in JSON, is refused |
 | `creationInfo` | Its `created` time and its `creators`, such as the organization and the tool |
-| `packages` | A row for each package, with the package's `name` and `versionInfo`. The supplier is the `supplier` value without `Organization:` or `Person:` before it. The license is `licenseConcluded`, or `licenseDeclared` where the first reads `NOASSERTION` or `NONE`. The package URL, which names the package in its package manager, is the reference whose category is `PACKAGE-MANAGER` and type `purl` |
+| `packages` | A row for each package, with the package's `name` and `versionInfo`. The supplier is the `supplier` value with its `Organization:` or `Person:` opening taken off. The license is `licenseConcluded`, or `licenseDeclared` where the first reads `NOASSERTION` or `NONE`. The package URL, which names the package in its package manager, is the reference whose category is `PACKAGE-MANAGER` and type `purl` |
 | `documentDescribes`, or a `DESCRIBES` relationship from the document | The package the document describes, which is the release itself. The comparisons leave it out |
 | A package's reference of category `SECURITY` and type `advisory` | A security advisory. Its identifier is the last part of the reference's address, and its severity the word in brackets that opens the reference's comment, such as `[HIGH]` |
-| `files` | Each file's `fileName`, without the `./` it opens with, and its `SHA256` checksum |
+| `files` | Each file's `fileName`, with the `./` it opens with taken off, and its `SHA256` checksum |
 
 ## Section Files
 
@@ -102,8 +102,8 @@ The kit skips a row with no `Tag`, `Part`, or `Name`, and a row whose `Part` is 
 | `1.2 System Overview.md` | The system's purpose and nature, its history, and the documents it is described in |
 | `1.3 Document Overview.md` | The document's purpose and contents, and any security or privacy points in its use |
 | `2 Referenced Documents.md` | Each document the description refers to, by number, title, revision, and date |
-| `3.4 Adaptation Data.md` | The data the release installs that a site sets for itself, and what changed in it since the earlier release |
+| `3.4 Adaptation Data.md` | The data the release installs that a site sets for itself, and what changed in it since the release before it |
 | `3.6 Installation Instructions.md` | How to install the release, with the steps to take before and after, and how to tell that it worked |
 | `4 Notes.md` | The terms and abbreviations the description uses, and other notes the reader needs |
 
-A section listed on the settings file's `svd.tailored_out` line needs no file. The kit writes its text in place of the other sections from the records, and reads no file for them.
+For a section listed on the settings file's `svd.tailored_out` line, the kit writes `This paragraph has been tailored out.` under the section's heading, and the folder can leave out that section's file.

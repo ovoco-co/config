@@ -19,17 +19,17 @@ The section name is `database`. `server` and `name` are required.
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `server` | The SQL Server's host name | None |
+| `server` | The SQL Server's host name | Required |
 | `port` | The port the server listens on | `1433` |
-| `name` | The CM database | None |
+| `name` | The CM database | Required |
 | `authentication` | `sql` for a SQL login, or `windows` for the Windows account you are signed in as | `sql` |
-| `user` | The login, for `sql` | None |
+| `user` | The login, for `sql` | Required for `sql` |
 | `password_variable` | The variable you set to the password | `CMDB_PASSWORD` |
 | `rebuildable` | `true` where `cm cmdb rebuild` may drop and build the `cm` tables | `false` |
 | `backup_folder` | The server's folder for backup files | The server's default backup folder |
 | `rebuild_user` | The login `cm cmdb backup` and `cm cmdb rebuild` sign in as, for `sql`. Verifying a backup needs the right to create a database, so this login has the `dbcreator` role and is `db_owner` of the CM database, and the everyday login has neither | The `user` line |
-| `rebuild_password_variable` | The variable you set to the rebuild login's password. The kit reads it only where the file has a `rebuild_user` line. Without that line, `cm cmdb backup` and `cm cmdb rebuild` sign in as the everyday login, with its variable | `CMDB_REBUILD_PASSWORD` |
-| `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, such as your company's root certificate, in Base-64 form. With the line, the kit encrypts the connection and checks the server's certificate. A path that does not start at a drive or at `/` is read from the workspace folder | None. The connection is not encrypted |
+| `rebuild_password_variable` | The variable you set to the rebuild login's password. The kit reads it only where the file has a `rebuild_user` line. With the line left out, `cm cmdb backup` and `cm cmdb rebuild` sign in as the everyday login, with its variable | `CMDB_REBUILD_PASSWORD` |
+| `certificate` | The file of the certificate of the authority that signed the SQL Server's certificate, such as your company's root certificate, in Base-64 form. With the line, the kit encrypts the connection and checks the server's certificate. A path that does not start at a drive or at `/` is read from the workspace folder | The connection runs unencrypted |
 
 ### Certificate Line
 
@@ -51,7 +51,7 @@ Git Bash:
 powershell.exe -NoProfile -Command '$root = Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like "*<authority-name>*" | Select-Object -First 1; "-----BEGIN CERTIFICATE-----", [Convert]::ToBase64String($root.RawData, "InsertLineBreaks"), "-----END CERTIFICATE-----" | Set-Content -Encoding ascii <database-certificate>; $root.Subject'
 ```
 
-The last line shows the authority's full name, which starts `CN=` and the name you gave. Where the line is blank, Windows has no root authority of that name.
+The last line shows the authority's full name, which starts `CN=` and the name you gave. A blank line means each authority in the Trusted Root store has another name. Compare `<authority-name>` with the `Subject` column of `Get-ChildItem Cert:\LocalMachine\Root`, and run the commands again.
 
 Then add the line to the `database` section.
 
@@ -71,9 +71,9 @@ The section name is `model`. `folder` is required.
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `folder` | The model folder, with `schema-structure.json` and `schema-attributes.json` | None |
+| `folder` | The model folder, with `schema-structure.json` and `schema-attributes.json` | Required |
 | `data` | The data files' folder | `data` under the model folder |
-| `familiar` | The earlier model folder, whose sheets the teams fill in, under the workspace or as a whole path. `cm cmdb workbooks read` reads a sheet of the earlier model through the map the move wrote into the model folder, so a team keeps the workbook it had before the move to the UAF model | None |
+| `familiar` | The pre-UAF model folder, whose sheets the teams fill in, under the workspace or as a whole path. `cm cmdb workbooks read` reads a sheet of the pre-UAF model through the map the move wrote into the model folder. A team keeps the workbook it had before the move to the UAF model | The workbooks read the `folder` line's model |
 
 ## Library Section
 
@@ -81,13 +81,13 @@ The section name is `library`. It is optional.
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `folder` | The folder of the definitive media library, as the computer that runs cm-kit reaches it. `cm cmdb exchange write` puts it in front of a document item's place in `document-revisions.csv`, so cm-kit finds the file. A place that is a whole path already is written as it is | None |
+| `folder` | The folder of the definitive media library, as the computer that runs cm-kit reaches it. `cm cmdb exchange write` puts it in front of a document item's place in `document-revisions.csv`, so cm-kit finds the file. A place that is a whole path already is written as it is | Each place is written as it is |
 
 ## Manual Section
 
-The section name is `manual`, and it is optional. `cm cmdb manual` reads it. A line gives a placeholder's name, without its angle brackets, and the value to show in its place. A value is text, in quotation marks. A `manual.bash` section gives a value to use in Bash commands where it differs, and a `manual.powershell` section one to use in PowerShell commands. The steps are under CMDB-kit Manual on Filled Manuals, in the Installation part of cm-kit's manual.
+The section name is `manual`, and it is optional. `cm cmdb manual` reads it. A line gives a placeholder's name, such as `database` for `<database>`, and the value to show in its place. A value is text, in quotation marks. A `manual.bash` section gives a value to use in Bash commands where it differs, and a `manual.powershell` section one to use in PowerShell commands. The steps are under CMDB-kit Manual on Filled Manuals, in the Installation part of cm-kit's manual.
 
-The Workspace, Database, and Model sections fill their own placeholders, such as `<database>` and `<sql-server>`, so those need no line here. A line of the `manual` section for one of them is shown in place of the section's value. A folder no line gives takes its place in the default layout, `C:\cm\kits\cmdb-kit` for the kit's folder. `cm cmdb start` writes the `kit-folder` and `docs-folder` lines into a new settings file, where the kit's folder has its manual.
+The Workspace, Database, and Model sections fill their own placeholders, such as `<database>` and `<sql-server>`, so the manual shows their values from those sections. A line of the `manual` section for one of them is shown in place of the section's value. A folder the section leaves out takes its place in the default layout, `C:\cm\kits\cmdb-kit` for the kit's folder. `cm cmdb start` writes the `kit-folder` and `docs-folder` lines into a new settings file, where the kit's folder has its manual.
 
 `cm cmdb manual` refuses a line named `password` or `token`, and a value with a quotation mark in it. A password or a token does not go in the settings file.
 

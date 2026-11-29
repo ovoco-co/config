@@ -1,6 +1,6 @@
 # Introduction
 
-This part says what the configuration management system does, who works with it, and how far its checks go. Everyone who works with the system reads it first, before installing a kit or adopting the system. After it, you know which kit does each job, which role is yours, and what a check's result proves.
+This part says what the configuration management system does, who works with it, and how far its checks go. Each role [Roles](Introduction/Roles.md) names reads it first, before installing a kit or adopting the system. After it, you know which kit does each job, which role is yours, and what a check's result proves.
 
 | Page | What it covers |
 | --- | --- |

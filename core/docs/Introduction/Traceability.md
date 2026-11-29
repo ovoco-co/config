@@ -1,6 +1,6 @@
 # Traceability
 
-Traceability is the path from a customer's request to the release that delivers it. The kits read that path from records the tools already keep. cm-kit reads the server's records, ATC reads the requirement files and the code, and CMDB-kit keeps the configuration items. This page names the record at each step, for anyone who has to show where a change came from. [Exchanges](../Reference/Exchanges.md) describes the handoffs between people along the path.
+Traceability is the path from a customer's request to the release that delivers it. The kits read that path from records the tools already keep. cm-kit reads the server's records, ATC reads the requirement files and the code, and CMDB-kit keeps the configuration items. This page names the record at each step, for the configuration management lead and the chief engineer, who show an auditor where a change came from. [Exchanges](../Reference/Exchanges.md) describes the handoffs between people along the path.
 
 ## Path
 
@@ -24,7 +24,7 @@ Traceability is the path from a customer's request to the release that delivers 
 
 ## Identifiers
 
-An identifier that one of the tools assigns ties a step to the next one. The kits follow these identifiers and read no text a person typed freely.
+An identifier that one of the tools assigns ties a step to the next one. The kits follow these identifiers alone, and leave the text a person typed freely out of the trace.
 
 | From | To | Tied by |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ An identifier that one of the tools assigns ties a step to the next one. The kit
 | Pull request | Commits | The ids of the commits its completion put on the branch, which cm-kit asks the server for |
 | Release | Commits | The commits the release's tag reaches |
 | Media record | Release | The release's tag, which names the release's folder in the DML |
-| Install | Release | The release's name in the install table. cm-kit compares that name with the expected sheet, and reads no tag for it, so write the tag's name in both |
+| Install | Release | The release's name in the install table. cm-kit compares that name with the expected sheet's, name to name, so write the tag's name in both |
 
 ## Commands
 

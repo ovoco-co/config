@@ -10,22 +10,22 @@ A team with one repository has one table, which `cm record start` wrote, and ski
 - The name of each repository, as Repos on the server shows it.
 - The integration branch of each repository, which is the branch its pull requests complete into, and its release branch where it has one.
 - A clone of each repository. See Repositories under Clones on [Computer](../Installation/Computer.md).
-- A second account to approve each Feature and pull request the setup opens. The server counts no author's vote on their own.
+- A second account to approve each Feature and pull request the setup opens. The server counts the votes of reviewers other than the pull request's author.
 
 ## Values
 
 | Placeholder | Value |
 | --- | --- |
-| `<default-repository>` | The repository a command reads where you name none |
+| `<default-repository>` | The repository a command reads when you leave out `--repository` |
 | `<repository>` | Each other repository, with one table for each |
-| `<integration-branch>` | The repository's integration branch, with a name no other repository's branch has |
+| `<integration-branch>` | The repository's integration branch, with a name unique among the repositories' branches |
 | `<release-branch>` | The branch the repository's final and maintenance releases are tagged on, where it has one |
 | `<clone-folder>` | The folder of the repository's clone on this computer |
 | `<pipeline>` | The name of the repository's pull request pipeline, as it is or as it will be |
 
 ## Settings File Tables
 
-List each repository where your settings keep it. Your settings are split when the app's `settings.toml` has a `repositories` section. They are one file when it has none. The split layout keeps each line in the file of the person who owns it.
+List each repository where your settings keep it. Your settings are split when the app's `settings.toml` has a `repositories` section. They are one file when it lacks that section. The split layout keeps each line in the file of the person who owns it.
 
 | Line | Split layout | One settings file |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ List each repository where your settings keep it. Your settings are split when t
 | Its pipeline, release branch, approvers, and area | Its own `cm-repository.toml`, on its integration branch. See Repository File | `build`, `release_branch`, `approvers`, and `area` lines in its table |
 | Whether it runs ATC | `runs` under `atc` in its `cm-repository.toml` | An `atc = false` line in its table |
 
-With the split layout, the app's file lists the repository, and `cm-local.toml` gives its clone. The `default` line of the `code` section names the repository a command reads where you name none.
+With the split layout, the app's file lists the repository, and `cm-local.toml` gives its clone. The `default` line of the `code` section names the repository a command reads when you leave out `--repository`.
 
 ```toml
 [code]
@@ -63,9 +63,29 @@ clone = "<clone-folder>"
 build = "<pipeline>"
 ```
 
-Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Where a repository's changes have their own approvers, such as the product owner of one version line, give them in its `approvers` line, with the names as the server shows them. Without the line, the `approvers` line of the `work_tracking` section applies. Where a repository runs no ATC, the unit test audit asks no ATC run of its pull requests. Where the project's areas name the repositories' products, give each repository an `area` line, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line.
+Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Where a repository's changes have their own approvers, such as the product owner of one version line, give them in its `approvers` line, with the names as the server shows them. A repository whose table leaves the line out takes the `approvers` line of the `work_tracking` section. For a repository whose `atc` line is false, the unit test audit reads `none` in its pull requests' `ATC` column, and passes that column. Where the project's areas name the repositories' products, give each repository an `area` line, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line.
 
-Then load the code and the tags, which read each repository.
+### Repository Clone
+
+Make the clone in the folder the `clones` line names. The files load, the line count, and the decisions file read it. `<collection>` is the collection's address, and `<project>` the project the repository is in.
+
+PowerShell:
+
+```powershell
+git clone <collection>/<project>/_git/<repository> <clone-folder>
+```
+
+Git Bash:
+
+```bash
+git clone <collection>/<project>/_git/<repository> <clone-folder>
+```
+
+Git shows `Cloning into` and the folder, and the clone is on the repository's default branch.
+
+### Code Load
+
+Load the code and the tags, which read each repository.
 
 PowerShell:
 
@@ -124,7 +144,7 @@ sends_to = ["test", "release/*"]
 retires = "When the product retires."
 ```
 
-Give each release branch item and the feature branches a policy of the same form. Change the pipeline file in the same branch. See Compliance Stage on [Pipelines](Pipelines.md). Where the repository has a copy of the settings file at its top, from the one-file layout, delete it in the same commit, since the builds no longer read it. Leave the line `git rm settings.toml` out where it has none.
+Give each release branch item and the feature branches a policy of the same form. Change the pipeline file in the same branch. See Compliance Stage on [Pipelines](Pipelines.md). Delete the repository's copy of the settings file at its top, from the one-file layout, in the same commit. The builds read the settings repository and `cm-repository.toml` in its place. Run the line `git rm settings.toml` only for a repository that has that copy.
 
 PowerShell:
 
@@ -164,7 +184,7 @@ The rows of the repository's own lines read `cm-repository.toml`, and its branch
 
 ## Branching Scheme
 
-State the team's branching scheme in the `branching` section of the repository's `cm-repository.toml`, or of `settings.toml` with one settings file. The kit names no branch of its own. It reads which branches are release branches and which are protected from this section, so another scheme is another section and no other change. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.
+State the team's branching scheme in the `branching` section of the repository's `cm-repository.toml`, or of `settings.toml` with one settings file. The kit reads the branch names from this section: which branches are release branches and which are protected. So another scheme is another section, and the rest of the settings stays as it is. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.
 
 The diagram shows a scheme with a test branch and a main branch. A feature branch is merged into the integration branch. The integration branch is promoted into `test`, where an engineering release is tagged, and `test` is promoted into `main`, where a final release is tagged. A hotfix is made from `main`, tagged there as a maintenance release, and merged back.
 
@@ -197,14 +217,14 @@ Choose the lines for your scheme from the table.
 
 | Scheme | Lines of the `branching` section |
 | --- | --- |
-| One release branch, where final and maintenance releases are tagged | None. Give the branch on the repository's `release_branch` line |
+| One release branch, where final and maintenance releases are tagged | The repository's `release_branch` line, which names the branch, in place of a `branching` line |
 | A test branch for engineering releases and a main branch for final releases | `release_branches = ["test", "main"]` |
 | A release branch for each version, each named in one folder | `release_branches = ["release/*"]` |
 | A test branch, a main branch, and a release branch for each version | `release_branches = ["test", "main", "release/*"]` |
 
 Name the branches of a version in a folder, as in `release/<version>`. The server's policy for a name that ends in `*` covers each branch whose name starts with the text before it, so a branch made later is protected from its first commit.
 
-Where the team's branch names have the work item's number inside them, add the `work_item_in_branch` line with a pattern that finds the number. The link step then links a pull request from such a branch. Without the line, a feature branch is named by the work item's number alone.
+Where the team's branch names have the work item's number inside them, add the `work_item_in_branch` line with a pattern that finds the number. The link step then links a pull request from such a branch. A settings file that leaves the line out names a feature branch by the work item's number alone.
 
 The gate covers each release branch and each protected branch the scheme names, as it covers the integration branch. So a repository with a scheme needs its pipeline file to start a build on those branches. Show the file again with `cm pipeline template`, and bring it to the integration branch and, by a promotion, to each such branch. See Placeholders under Pipeline File on [Pipelines](Pipelines.md), and Release And Protected Branches on [Change Control](../User-Guide/cm-kit/Change-Control.md).
 
@@ -232,7 +252,7 @@ cm --workspace <workspace-folder> pipeline policies
 cm --workspace <workspace-folder> pipeline policies --write
 ```
 
-The Repository permissions table of the setup has rows for each repository. The policy check has a row for each policy of each repository's integration branch. A repository whose pipeline is not made yet reads `absent` on its build row until [Pipelines](Pipelines.md) makes it. A repository whose table has no `build` line reads `absent` on its `Build` row and its `Gate step` row, with `no build line in the repository's table`. The check with `--write` adds no build policy for it. Add the line, then run the check again. See Project Setup and Policies on [Server Project](Server-Project.md) for each row.
+The Repository permissions table of the setup has rows for each repository. The policy check has a row for each policy of each repository's integration branch. A repository whose pipeline is still to be made reads `absent` on its build row until [Pipelines](Pipelines.md) makes it. A repository whose table lacks a `build` line reads `absent` on its `Build` row and its `Gate step` row, with `no build line in the repository's table`. The check with `--write` leaves its build policy `absent` until the line is there. Add the line, then run the check again. See Project Setup and Policies on [Server Project](Server-Project.md) for each row.
 
 ## Filled Manual
 
@@ -260,15 +280,15 @@ The table names the work that is done once for each repository, and the page tha
 | --- | --- | --- |
 | Pull request pipeline | [Pipelines](Pipelines.md), from Feature Branch to Pull Request Pipeline | `cm pipeline create` takes `--repository <repository>` |
 | Pull request templates | Pull Request Templates on Pipelines | The templates go in the repository's own default branch |
-| ATC setup | [ATC](ATC.md) | Left out for a repository that runs no ATC |
+| ATC setup | [ATC](ATC.md) | Left out for a repository whose `atc` line is false |
 | Control change of the integration branch | Control Change on [Governance](../User-Guide/cm-kit/Governance.md) | Each command takes `--repository <repository>` |
 | Decisions file | Decisions File on [Governance](../User-Guide/cm-kit/Governance.md) | `cm governance decisions --repository <repository>` writes `cm-decisions.json` at the top of the repository's clone |
 | Media build | Media Build on Pipelines | Left out for a repository whose releases are not built into media. The pipeline takes `--repository <repository>` and its own name |
 | ATC upgrade | ATC on [Upgrades](../Maintenance/Upgrades.md) | A repository whose file extends the compliance stage takes the upgrade from the settings repository's pull request. A repository with its own full definition takes Definition, with a Story of its own |
 
-The commands that read, such as `cm change list` and `cm record resume`, read each repository with no option.
+The commands that read, such as `cm change list` and `cm record resume`, read each repository when you leave out `--repository`.
 
-A repository that runs ATC and that no settings file lists builds with no gate the kit reads. `cm pipeline definitions` shows its pipelines with `no` in the `Listed` column. Add it. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md).
+A repository that runs ATC and that the settings files leave out builds outside the kit's gate. `cm pipeline definitions` shows its pipelines with `no` in the `Listed` column. Add it. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md).
 
 ## Examples
 
@@ -300,7 +320,7 @@ TF402455: Pushes to this branch are not permitted; you must use a pull request t
 
 The demonstrations under `src/setup/examples/branching` have each step, a release and a hotfix on a version's branch, and the server's pages as screenshots.
 
-The system workspace names four repositories, CM-System as the default, with Route-Planner, Data-Viewer, and Workflow-Control. Server Setup's two commands read each row of each repository `present`, with and without `--write`, and exited 0. See the Examples on [Server Project](Server-Project.md). `cm record resume` showed the branch steps once for each repository.
+The system workspace names four repositories, CM-System as the default, with Route-Planner, Data-Viewer, and Workflow-Control. Server Setup's two commands read each row of each repository `present` in both runs, the plain one and the one with `--write`, and exited 0. See the Examples on [Server Project](Server-Project.md). `cm record resume` showed the branch steps once for each repository.
 
 ```text
 Branch List (CM-System)                     done      code load finished 2026-11-14T16:35:21Z, 13 commits
@@ -311,7 +331,7 @@ Control Change (Data-Viewer)                done      controlled from 2026-03-22
 
 The example has two repositories' rows. `cm change list` showed each repository's list under a line with its name and its integration branch, such as `Data-Viewer (Data-Viewer-Dev)`, and exited 1 for the commits that need a person.
 
-The code load read each repository, as in `Read: commit in CM-System 13, pull_request in CM-System 12, commit in Route-Planner 52`, and so on for the other two. The tag load read `tag in CM-System 1, tag in Route-Planner 19, tag in Data-Viewer 22, tag in Workflow-Control 17`, refused no tag, and exited 0.
+The code load read each repository, as in `Read: commit in CM-System 13, pull_request in CM-System 12, commit in Route-Planner 52`, and so on for the other two. The tag load read `tag in CM-System 1, tag in Route-Planner 19, tag in Data-Viewer 22, tag in Workflow-Control 17`, refused zero tags, and exited 0.
 
 The table of `Workflow-Control` was then taken out of the system's settings file and written again from Settings File Tables. The code load before it read three repositories, and the load after it read the fourth too. The `Data-Viewer` table was given the branching lines of the example above, and the code load read each release branch the server has.
 
@@ -320,7 +340,7 @@ Read: commit in CM-System 13, pull_request in CM-System 12, commit in Route-Plan
 New: commit 4, pull_request 5, pull_request_work_item 4, pull_request_vote 5, pull_request_commit 13
 ```
 
-The tag load refused no tag and exited 0. Server Setup's project setup read each row `present` and exited 0. The policy check read the policies of `main`, `test`, and `release/*` `present`. It also read a `Gate step on` row for each release branch. Two branches made before the pipeline file had no file, and their rows read `absent`, so the check exited 1 with and without `--write`.
+The tag load refused zero tags and exited 0. Server Setup's project setup read each row `present` and exited 0. The policy check read the policies of `main`, `test`, and `release/*` `present`. It also read a `Gate step on` row for each release branch. Two branches made before the pipeline file lacked it, and their rows read `absent`, so the check exited 1 in both runs.
 
 ```text
 Data-Viewer       Gate step on release/2.0                   present  Data-Viewer pull request build, /cm-pipeline.yml
@@ -345,6 +365,7 @@ Folder: C:\cm\projects\cm-workspace\output\manual
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `Settings file names the repository <repository> twice` | The file has more than one table for the repository, or tables whose names differ only in capital letters | Keep one table for the repository |
-| `Settings file names no repository <repository>; list it under code.repositories, or under repositories in the split layout's settings.toml` | A command's `--repository` names a repository with no table | Add the table, or correct the name |
+| `Settings file names no repository <repository>; list it under code.repositories, or under repositories in the split layout's settings.toml` | A command's `--repository` names a repository that lacks a table in the settings file | Add the table, or correct the name |
+| `Settings file code.clone <clone-folder> is not a Git repository` | The folder the `clones` line names lacks a clone | Make the clone. See Repository Clone |
 | A row of a repository reads `absent` in the policy check | The repository's pipeline or a policy of its branch is not made yet | Make the pipeline. See [Pipelines](Pipelines.md). Then run `cm pipeline policies --write` |
-| `cm record resume` names a control change for a repository as next | That repository's integration branch has no control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md). |
+| `cm record resume` names a control change for a repository as next | That repository's integration branch waits for its control change | Record it with `--repository`. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md). |

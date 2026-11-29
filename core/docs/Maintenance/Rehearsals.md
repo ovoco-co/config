@@ -1,6 +1,6 @@
 # Rehearsals
 
-Empty the rehearsal workspaces and rebuild the rehearsal database, so the Installation and Configuration pages and the record work start again from the top. A rehearsal empties the workspaces you name and rebuilds the CM database that CMDB-kit's settings file names, from the data files. On Alpha, the database is the Dev database, where the kits may drop and create tables. The configuration management lead does this to rehearse the pages, or after a model change on a database that has not passed its cutover. The whole page is done on Alpha. After this page, the workspaces you named are empty, and the database has the tables and records of the data files.
+Clear the rows of each rehearsal workspace's store and the files of its output folder, and rebuild the rehearsal database, so the Installation and Configuration pages and the record work start again from the top. A rehearsal clears the workspaces you name and rebuilds the CM database that CMDB-kit's settings file names, from the data files. On Alpha, the database is the Dev database, where the kits may drop and create tables. The configuration management lead does this to rehearse the pages, or after a model change on a database that has not passed its cutover. The whole page is done on Alpha. After this page, the store of each workspace you named has zero rows, its output folder keeps the `manual` folder alone, and the database has the tables and records of the data files.
 
 ## Before You Begin
 
@@ -11,13 +11,13 @@ Empty the rehearsal workspaces and rebuild the rehearsal database, so the Instal
 
 ## Backup
 
-`cm cmdb rebuild` backs the database up and verifies the backup before it drops a table, so no step of its own is needed. Where the rehearsal's records are worth keeping, copy cm-kit's rehearsal store too, with `<rehearsal-folder>` as the workspace. See Copy cm-kit's Store And Settings File on [Backups](Backups.md).
+`cm cmdb rebuild` backs the database up and verifies the backup before it drops a table, so the rebuild step covers the database's backup. To keep the rehearsal's records, copy cm-kit's rehearsal store too, with `<rehearsal-folder>` as the workspace. See Copy cm-kit's Store And Settings File on [Backups](Backups.md).
 
 ## Workspaces
 
 ### cm-kit Dry Run
 
-The dry run lists what the restart would empty, and leaves the folder as it was.
+The dry run lists the rows and the output files the restart would delete, and leaves the folder as it was.
 
 PowerShell:
 
@@ -83,7 +83,7 @@ The command shows the same list, then asks `Type yes to empty these:`. Type `yes
 
 ### Another Trial
 
-Put another trial in CMDB-kit's workspace in place of the one there, such as the finished trial in place of an earlier copy. Do this before the cutover, also where records from the earlier trial are in the data files and the database. `<other-trial-folder>` is the folder of the trial to keep, with its `data`, `files`, and `text` folders.
+Put another trial in CMDB-kit's workspace in place of the one there, such as the finished trial in place of a copy taken before it. Do this before the cutover, also when the replaced trial's records are in the data files and the database. `<other-trial-folder>` is the folder of the trial to keep, with its `data`, `files`, and `text` folders.
 
 `cm cmdb restart` deletes what was written in the workspace since the trial began, such as draft records Codex is still writing. Copy any such work outside the workspace first. The restart also removes each record in the data folder but the lists, so copy any record you added there by hand too.
 
@@ -103,7 +103,7 @@ cd <cmdb-workspace-folder>
 cm cmdb backup
 ```
 
-The command verifies the backup, then shows its file's path. Then empty the workspace with the two restart steps above, CMDB-kit Dry Run and CMDB-kit Workspace, with `<cmdb-workspace-folder>` in place of `<rehearsal-cmdb-folder>`. Then copy the trial in whole, so each record's source names a file that is there, and check it.
+The command verifies the backup, then shows its file's path. Then clear the workspace's rows and output files with the two restart steps above, CMDB-kit Dry Run and CMDB-kit Workspace, with `<cmdb-workspace-folder>` in place of `<rehearsal-cmdb-folder>`. Then copy the trial in whole, so each record's source names a file that is there, and check it.
 
 PowerShell:
 
@@ -125,7 +125,7 @@ cm cmdb trial check
 cm cmdb records check --from trial/data
 ```
 
-`robocopy` lists the files it copied. The count is the count of record types the trial has. `cm cmdb trial check` lists no value, and `cm cmdb records check` names no fault. Then take the trial's records into the data folder. See First Workbook on Workbooks, in CMDB-kit's User Guide. Then make the database match the data files.
+`robocopy` lists the files it copied. The count is the count of record types the trial has. `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`. `cm cmdb records check` ends with `<count> records, no finding`, and exits 0. Then take the trial's records into the data folder. See First Workbook on Workbooks, in CMDB-kit's User Guide. Then make the database match the data files.
 
 PowerShell:
 
@@ -141,7 +141,7 @@ cm cmdb records load --dry-run
 cm cmdb records load
 ```
 
-The dry run lists each change, among them the rows the earlier trial loaded, which the load removes. The load makes the CM tables match the data files.
+The dry run lists each change, among them the rows the replaced trial loaded, which the load removes. The load makes the CM tables match the data files.
 
 ## Database
 
@@ -163,7 +163,7 @@ The command shows the backup's path, the count of statements it dropped and buil
 
 ## Examples
 
-On the development computer, the rehearsal ran on the system's own workspaces and its CM database, since that computer has no real records. Each workspace was copied whole into `C:\cm\backups\2026-11-14-121` first, and put back from the copy at the end.
+On the development computer, the rehearsal ran on the system's own workspaces and its CM database, since that computer's records are test records. Each workspace was copied whole into `C:\cm\backups\2026-11-14-121` first, and put back from the copy at the end.
 
 The cm-kit restart ran in `C:\cm\projects\proto-workspace`, in a PowerShell window, with the answer typed at its question. The answer `no` left the store as it was.
 
@@ -225,7 +225,7 @@ CM: added 731, changed 0, links 0
 | --- | --- | --- |
 | `Left <path>: it is outside the workspace`, from `cm cmdb restart` | The settings file's model folder is outside the workspace, so the command keeps that folder as it is | Leave it. To restart the records too, name the workspace's own `model` folder on the `folder` line of the `model` section, then restart again |
 | The database's name in the dry run or the rebuild is the system's | CMDB-kit's settings file names the system's database | Stop, and correct the rehearsal workspace's settings file |
-| `The settings file does not mark <rehearsal-database> rebuildable` | The `database` section has no `rebuildable = true` | Add the line, for a rehearsal database alone |
+| `The settings file does not mark <rehearsal-database> rebuildable` | The `database` section lacks the line `rebuildable = true` | Add the line, for a rehearsal database alone |
 | `RESTORE VERIFYONLY`, then `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login with the `dbcreator` role, and set its password |
 | `record.db is in use by another run` | A kit command is running in the rehearsal workspace | Wait for it to end, and run the restart again |
 | `No terminal to ask; give --yes to empty without the question` | The command ran in a script or a pipeline, where it cannot ask | Add `--yes` |

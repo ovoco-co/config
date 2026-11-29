@@ -1,6 +1,6 @@
 # Record Types
 
-Every record type of the kit's model, by area. An area is a viewpoint of the UAF 1.3 domain metamodel, or, for a type UAF has no element for, the subject the type is about. Each type gives the UAF element it is, the element it is a kind of, or that it extends UAF. [Everyday Records](../Introduction/Everyday-Records.md) shows which records an everyday job makes.
+Every record type of the kit's model, by area. An area is a viewpoint of the UAF 1.3 domain metamodel, or, for a type outside UAF's elements, the subject the type is about. Each type gives the UAF element it is, the element it is a kind of, or that it extends UAF. [Everyday Records](../Introduction/Everyday-Records.md) shows which records an everyday job makes.
 
 ## Strategic
 
@@ -19,7 +19,7 @@ The services the team runs and shares, the levels each must meet, and the contra
 | Service | A service the team runs, shared by the team and by every contract, client, partner, and commander it serves, such as source control or the CM database | Service |
 | Service Policy | A rule a service is governed by | ServicePolicy |
 | Resource Service | A service a resource provides in support of a higher service, such as backup, storage or account provisioning | ResourceService |
-| Service Contract | A contract that governs the use of services. It names the services it covers and the organization that provides them. Its consumers are everyone who uses them, and its billing is what they cost | ServiceContract with BillingItem measures |
+| Service Contract | A contract that governs the use of services. It names the services it covers and the organization that provides them. Its consumers are the people, posts, and organizations that use them, and its billing is what they cost | ServiceContract with BillingItem measures |
 | Required Service Level | A level a service must meet, such as monthly availability | RequiredServiceLevel |
 | Actual Service | The service as actually delivered by actual resources over a period | ActualService |
 | Provided Service Level | A level an actual service delivered over a period | ProvidedServiceLevel |
@@ -63,7 +63,7 @@ The real things: servers, installed software, site systems, libraries, repositor
 | Library Transaction | A check in, a check out, or a promotion between library tiers | a kind of ActualResourceRelationship |
 | Dependency Mirror | A dated snapshot of an external package source, with the packages present when it was taken | a kind of ActualResource |
 | Transfer | One movement of material from one security domain to another. It records who asked for the transfer and who performed it, what authorized it, and how it went. An authorized transfer the transfer agent has not yet performed is a Transfer too | a kind of ActualResourceRelationship |
-| Transfer Item | One thing a transfer moved. It resolves to a configuration item where a record exists, and is retained by name where none does, because a transfer moving an unrecorded item is a fact about the transfer rather than a reason to drop it | a kind of ActualResourceRelationship |
+| Transfer Item | One thing a transfer moved. It resolves to a configuration item when a record exists, and otherwise keeps the item's name, because a transfer moving an unrecorded item is a fact about the transfer rather than a reason to drop it | a kind of ActualResourceRelationship |
 | Transfer Media | One piece of physical media, with its identifier, type, and marking. It links to every transfer it moved, and retains where it went | a kind of ActualResource |
 | Distribution Request | A request for a product version to reach a recipient. Approving a request and validating it are separate acts, and both are recorded against this | a kind of ActualResourceRelationship |
 | Distribution | One outbound or inbound movement of a product to a recipient, from the request through dispatch to confirmed receipt | a kind of ActualResourceRelationship |
@@ -72,8 +72,8 @@ The real things: servers, installed software, site systems, libraries, repositor
 | Library Item | An artifact as accepted into the controlled library | a kind of ActualResource |
 | Library Receipt | Material received into the library, with what it was accepted against and by whom | a kind of ActualResourceRelationship |
 | Library Receipt Document | Documentation or an assertion supplied with received material | a kind of ActualResourceRelationship |
-| Repository | One Git repository under Azure DevOps that source code is in, with the classification it is approved for. A commit recorded without one names a place that the split removes | a kind of ActualResource |
-| Repository Split | The dated mapping from a repository that existed before a split to the repositories that replace it. Rows written before the split are not rewritten, so a commit recorded against the old repository resolves by following the mapping forward | a kind of ActualResourceRelationship |
+| Repository | One Git repository under Azure DevOps that source code is in, with the classification it is approved for. A commit recorded with the repository left blank names a place that the split removes | a kind of ActualResource |
+| Repository Split | The dated mapping from a repository that existed before a split to the repositories that replace it. Rows written before the split keep the repository they named, so a commit recorded against the split repository resolves by following the mapping forward | a kind of ActualResourceRelationship |
 | Split Destination | One repository a split produced. A split into several repositories has several of these and is recorded once | a kind of ActualResourceRelationship |
 | Controlled Branch | A branch the team names as controlled for a product line, with the policies in force on it. A branch is controlled because this record names it, whatever the branch is called | a kind of ActualResource |
 | DevOps Project | A project on the change front, stating the work items, the repositories, and the pipelines for one part of the work | a kind of ActualResource |
@@ -97,7 +97,7 @@ Enclaves, security controls and access rules, and the assessments and authorizat
 
 ## Personnel
 
-Everyone the team works with, the team itself, client contacts, commanders, and service members, with their positions, duties, qualifications, and access.
+The people and organizations the team works with, the team itself, client contacts, commanders, and service members, with their positions, duties, qualifications, and access.
 
 | Type | One record is | UAF basis |
 | --- | --- | --- |
@@ -127,8 +127,8 @@ Planned work and its milestones: changes, releases, board decisions, and the wor
 | Actual Project Milestone | One milestone of a project, and what it does to which real things | ActualProjectMilestone |
 | Project Activity | One element of the work breakdown structure | ProjectActivity |
 | Board Decision | One decision of a board. It names which board met and on what date, what the board decided, and who attended | a kind of ActualProjectMilestone |
-| Acceptance | One acceptance of a nonconformance on a controlled branch: what is accepted, why, for how long, and the board's disposition of it. Each disposition and a withdrawal is a later record that supersedes the one before, so each stays readable | a kind of ActualProjectMilestone |
-| Control Change | The dated decision that put a product line under control in Git under Azure DevOps. Keyed on the line because the decision applies to Example Planner 8.x as a whole rather than to one release of it. A correction is a later record, so the earlier one stays readable | a kind of ActualProjectMilestone |
+| Acceptance | One acceptance of a nonconformance on a controlled branch: what is accepted, why, for how long, and the board's disposition of it. Each disposition and a withdrawal is a record of its own that supersedes the one before, so each stays readable | a kind of ActualProjectMilestone |
+| Control Change | The dated decision that put a product line under control in Git under Azure DevOps. Keyed on the line because the decision applies to Example Planner 8.x as a whole rather than to one release of it. A correction is a record of its own, and the record it corrects stays readable | a kind of ActualProjectMilestone |
 | Release | What is delivered, against the baseline it delivers. A release is not a product version: a version is what a site runs | a kind of ActualProjectMilestone |
 | Release State History | One recorded transition of a release between states. Append only | a kind of ActualProjectMilestone |
 
@@ -256,7 +256,7 @@ Lookup and picklist values
 | Action Item Status | Where an action item stands |
 | Install Tool | The tool that produced an install kit. Both CM plans name InstallShield, WISE, and Wix Toolset |
 | Test Status | Whether a test is current or withdrawn from the test set. A withdrawn test keeps its declaration and its runs |
-| Process Board | The body that dispositions a process change request. A process group or a review board, and a new one is added here rather than in the schema |
+| Process Board | The body that dispositions a process change request. A process group or a review board, and another one is added here rather than in the schema |
 | Process Change Form | Which printed form a process change request was raised on. The forms ask for different fields, so a field one form lacks reads as absent rather than as an unanswered question |
 | Process Change Disposition | What a board decided about a process change request. Separate from the nine change record statuses, which govern software change records |
 | Software Level | The software level the trace tool states on a requirement. A through E and TQL-1 through TQL-5, plus N/A and TBD, which are answers rather than absences |
@@ -267,7 +267,7 @@ Lookup and picklist values
 | Phase | The phase a cadence belongs to |
 | Capability Status | Lifecycle status for capabilities |
 | Commit Source | Where the commit on a produced report was read from: the report itself where it states one, and the run that produced it otherwise, with the row saying which |
-| Report Scope | What a produced report is about. A row states the scope, so a report naming no release is read as one about all the work rather than as one whose release the person recording it left out |
+| Report Scope | What a produced report is about. A row states the scope, so a report about all the work says so, and a reader tells it apart from a report whose release the person recording it left out |
 | Arrival Outcome | What a check found about one commit reaching a controlled branch. Four values, kept apart: an override and an unresolvable commit each have their own |
 | Release Marking | One term of the release marking vocabulary the security classification guide states. The vocabulary comes from the guide, so each value names the guide paragraph it was read from |
 | Country Tag | One partner's country tag for the trace tool, such as `partner_a`, with the case it marks and the label the site matrices use. The list every per-partner report filter of the trace tool is built from |
@@ -320,7 +320,7 @@ Requirements and their versions, paragraphs, tests, and evidence. UAF leaves req
 | Verification Evidence | Evidence for a qualification method satisfied by an artifact rather than by a run, such as analysis, or inspection | extends UAF |
 | Requirement Parent | One parent of one requirement, so a requirement deriving from several names several. A parent absent from the store is kept by identifier and reported, unless it is external | extends UAF |
 | Requirement Supplemental Reference | One supplemental information artifact a requirement refers to, by the identifier the trace tool states | extends UAF |
-| Unmapped Requirement Field | A field arriving on a requirement that the schema has no home for, with its value. Recorded so the next field the trace tool adds is met at the load rather than found later by an auditor | extends UAF |
+| Unmapped Requirement Field | A field arriving on a requirement that falls outside the schema's fields, with its value. Recorded so the next field the trace tool adds is met at the load rather than found later by an auditor | extends UAF |
 
 ## Deliverables
 
@@ -347,9 +347,9 @@ Changes recorded outside cm-kit's own work items, and the decisions cm-kit's dec
 | Process Change Response | One dated response to a process change request. A record deferred three times has three of these, in order, rather than one status that lost the first two | extends UAF |
 | Process Change Signature | One signatory on a process change request. A record naming seven has seven of these, so who approved a change is answerable rather than buried in a text field | extends UAF |
 | EXPC Change Request | A change to the EXPC system, raised by another organization and affecting the teams that work on that system. Dispositioned at that organization's meeting before the team allocates any requirement from it | extends UAF |
-| EXPC Affected Organization | One organization an EXPC change request affects. A request affecting none of the team's work is still recorded, with the team absent from its list | extends UAF |
+| EXPC Affected Organization | One organization an EXPC change request affects. A request that affects other teams' work alone is recorded too, with the team absent from its list | extends UAF |
 | Component Parent Change | One move of a component from one parent to another, with the date, who made it, and the decision behind it. The CI number does not change | extends UAF |
-| Change Arrival | One commit reaching one controlled branch, with how it arrived and the outcome. A report leaves no row, so a later reader cannot see what a check found at the time it ran, and this is that row | extends UAF |
+| Change Arrival | One commit reaching one controlled branch, with how it arrived and the outcome. A report shows a check's result once. This row keeps it, so a reader after the run sees what the check found then | extends UAF |
 | Accepted Commit | One commit on a controlled branch accepted under an acceptance, with the status it had when proposed | extends UAF |
 | Problem Declaration | The problems a release declared on its day, with the count and the area path read | extends UAF |
 | Excerpt Mark | One mark that leaves a change out of a release's excerpt of changes, with the reason | extends UAF |
@@ -364,7 +364,7 @@ Audits, reviews, and checks, with their findings. These types extend UAF.
 | Transfer Verification | One verification performed for a transfer, with the hash each end computed. Both ends, because a single hash proves the file was read and not that it arrived unchanged | extends UAF |
 | Distribution Verification | A verification performed before release, kept apart from the intake verification a library item records. The two check different things at different moments | extends UAF |
 | Document Review Report | A document review and its dispositioned comments | extends UAF |
-| Baseline Check | What checking a proposed baseline found, including a result that found no fault | extends UAF |
+| Baseline Check | What checking a proposed baseline found, including a result that passed every check | extends UAF |
 | Document Review Comment | One comment raised at a document review, with the disposition it was given | extends UAF |
 | Configuration Audit | An audit as the traceability process records it: one comparison of what a build contains against what the documents and the authorizations say it contains, produced by the pipeline's run over the evidence rather than by a meeting, with the differences as its findings. The statement of work requires an internal configuration audit for each software release with the results posted to the Data Accession List, and a physical configuration audit reading the SRS, IDD, SVD, and quality control records against the as-coded item. The run that produces both sides and compares them is that audit. The whole traceability process is the audit | extends UAF |
 | Audit Action Item | A finding with an owner and a due date | extends UAF |
@@ -377,12 +377,12 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 | Type | One record is | UAF basis |
 | --- | --- | --- |
 | Refresh Run | One run of the mirror from an identity system | extends UAF |
-| Import Run | One run of the reconciling import. It records which file was imported into which record type and the key fields it matched rows on. It also keeps the comment given for the run and the records the run touched. A record changed by an import states no reason of its own, and this is where the reason is | extends UAF |
+| Import Run | One run of the reconciling import. It records which file was imported into which record type and the key fields it matched rows on. It also keeps the comment given for the run and the records the run touched. The run keeps the reason for each record the import changed | extends UAF |
 | Planned Set | What was planned to be reviewed or tested for a scope | extends UAF |
 | Report Cadence | How often status is produced for a phase. It differs by phase, and one figure would make a slower phase look like a miss | extends UAF |
 | Standard Report | A defined output the team already produces, named so it is produced rather than assembled | extends UAF |
 | Report Dependency | One table, and where known one attribute, that a standard report reads. A text value cannot be checked against a schema change, and this can | extends UAF |
-| Record Edit | One edit a person made to a CM database record through the CM interface: who, when, which record, and each field's value before and after. The amend writes it with the edit, and no later amend changes it | extends UAF |
+| Record Edit | One edit a person made to a CM database record through the CM interface: who, when, which record, and each field's value before and after. The amend writes it with the edit, and it stays as the amend wrote it | extends UAF |
 
 ## Check Rules
 
@@ -391,33 +391,33 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 | Rule | A record breaks it when |
 | --- | --- |
 | `not-a-list` | Its file is not a list, or it is not an object |
-| `no-type` | Its file is named for no type the model has |
-| `no-name` | It states no Name, or an empty one |
+| `no-type` | Its file's name differs from the name of each type the model has |
+| `no-name` | Its Name is missing or blank |
 | `same-name` | Another record of its type has its Name |
 | `unknown-attribute` | It states an attribute the type lacks |
 | `no-value` | It leaves out an attribute the model marks required |
 | `wrong-kind` | A value is not of its attribute's kind, a number is outside the range SQL Server's `int` takes, or the attribute is of a kind the kit does not know |
 | `too-long` | A Name, or a value the database indexes, is longer than 255 characters |
 | `listed-twice` | A list of references names one record twice |
-| `no-such-record` | A reference names a record no target type has |
+| `no-such-record` | A reference names a record that is missing from each target type |
 | `several-records` | A reference names a record that more than one target type has. Name the type before the record, as `Actual Location: Harbor Test Center` |
 | `same-identity` | Another record of its type has its identity |
 | `same-value` | Another record of its type has its value of a unique attribute |
 | `disagrees` | A record it names states an attribute the model lists under `agreesOn`, and names another record there than it does, as a CDRL whose order is on another contract |
-| `no CI number` | It is a configuration item, a Software that fills a Component role and is not retired, and no CI Number alias names it. `cm cmdb workbooks read` issues the number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md) |
-| `software approval of no version` | It is an Authorization of the type `Software approval`, and its subject is no Version |
+| `no CI number` | It is a configuration item, a Software that fills a Component role and is not retired, and it waits for a CI Number alias. `cm cmdb workbooks read` issues the number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md) |
+| `software approval of no version` | It is an Authorization of the type `Software approval`, and its subject is a record of another type than Version |
 | `software approval with no` and a value | It is a software approval, and it leaves out a value the approval needs. The rule names the value: `issue date`, `expiration date`, `reference`, or `authorizing official` |
 
 ### Data Files
 
-Each type's records are in one file in the data folder, named for the type in lower case with hyphens, so Fielded Capability is `fielded-capability.json`. A type with no file has no records. A record is an object with its `Name` and its attributes. A reference names the other record by its Name, and a list of references is a list of Names. Where a reference can name records of several types and two of them share the Name, it names the type first, as `Actual Location: Harbor Test Center`.
+Each type's records are in one file in the data folder, named for the type in lower case with hyphens, so Fielded Capability is `fielded-capability.json`. A type has records once its file is in the data folder. A record is an object with its `Name` and its attributes. A reference names the other record by its Name, and a list of references is a list of Names. Where a reference can name records of several types and two of them share the Name, it names the type first, as `Actual Location: Harbor Test Center`.
 
 ## UAF Mapping
 
 Each type, with how it stands to UAF 1.3 and the UAF names it cites. An element is the
-UAF element itself. A kind of one specializes it. A type that extends UAF has no element,
-and its description says which type and attribute it gives values to. The place is the
-document and the page its footer prints, where the name's entry is.
+UAF element itself. A kind of one specializes it. A type that extends UAF stands outside
+UAF's elements, and its description says which type and attribute it gives values to.
+The place is the document and the page its footer prints, where the name's entry is.
 
 - formal/25-10-01, *Unified Architecture Framework (UAF) Domain Metamodel, Version 1.3*.
 - formal/25-10-03, *Unified Architecture Framework Modeling Language (UAFML), Version 1.3*.

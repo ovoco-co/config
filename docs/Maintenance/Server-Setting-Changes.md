@@ -19,15 +19,15 @@ Write the change in `<workspace-folder>\settings.toml` first. The table gives th
 | --- | --- | --- |
 | A state or a field of a work item type | The `work_tracking` section, and the `intake.fields` section for a change request field | `cm project setup` |
 | A group, or the group that approves changes | `approver_group`, `team_lead_group`, `project_lead_group`, and `tag_groups` | `cm project setup` |
-| A repository | A table under `code.repositories`. See Repository Added Later on [Workspaces](../Installation/Workspaces.md). | Both commands |
+| A repository | A table under `code.repositories`. See Added Repository on [Workspaces](../Installation/Workspaces.md). | Both commands |
 | A branch policy on the integration branch | The `policies` section | `cm pipeline policies` |
 | A required reviewer group | A `policies.required_reviewers` section | `cm pipeline policies` |
 | A branch that takes pull requests alone | The repository's `protected_branches` and `release_branches` lines | `cm pipeline policies` |
 | A pipeline's name | The repository's `build` line | `cm pipeline policies` |
 
-A setting with no line in the settings file is one the kit does not check. Change it on the server's page, and write what you changed on the Feature.
+The kit checks the settings that have a line in the settings file. Change any other setting on the server's page, and write what you changed on the Feature.
 
-A group renamed on the server keeps its members and the policies that name it, since the server keeps the group's identity. The kit reads groups by name. So after a rename, `cm project setup` reads the old name `absent` and would make a new group of that name, and `cm pipeline policies` reads the old name's policy `absent` and the new name's `not stated`. Change the group's line in the settings file to the new name before you run either with `--write`.
+A group renamed on the server keeps its members and the policies that name it, since the server keeps the group's identity. The kit reads groups by name. After a rename, `cm project setup` reads the settings file's name `absent`, and its `--write` makes a group of that name. `cm pipeline policies` reads that name's policy `absent`, and the policy of the name the server shows `not stated`. Change the group's line in the settings file to the name the server shows. Then run either command with `--write`.
 
 ## Project Settings
 
@@ -82,7 +82,7 @@ Git Bash:
 cm project setup --write
 ```
 
-Each row that read `absent` reads `added`. The permission rows of a group the kit made in this run read `present`. The kit takes no right away and changes no item the server has. A row that reads `different` is yours to settle on the server's page. See Permissions on [Server Project](../Configuration/Server-Project.md). Add the members of a group the kit made. See Members on the same page.
+Each row that read `absent` reads `added`. The permission rows of a group the kit made in this run read `present`. The kit adds rights and items, and leaves each right and item the server has as it is. A row that reads `different` is yours to settle on the server's page. See Permissions on [Server Project](../Configuration/Server-Project.md). Add the members of a group the kit made. See Members on the same page.
 
 Run `cm project setup` again. Each row reads `present`, and the command exits 0.
 
@@ -133,15 +133,15 @@ Each row that read `absent` reads `added`, and the command exits 0. Run `cm pipe
 
 ### Policy Changed On The Server
 
-The kit adds a policy and changes none. Where a person changed a policy on the server's Policies page, the reading shows the difference.
+The kit adds each missing policy, and leaves each policy the server has as it is. The reading shows the difference for a policy a person changed on the server's Policies page.
 
 ```text
 <repository>  Minimum number of reviewers on <branch>   different  minimumApproverCount 2 on the server, 1 in the settings file
 ```
 
-`cm pipeline policies --write` leaves the row as it is. Decide which value the team wants. Where the settings file is right, set the policy back on the server. Open Project settings, then Repositories, select the repository, then Policies, then the branch under Branch Policies. Type the value in its box. The page saves it when you leave the box, and has no Save button. Where the server is right, change the line in the settings file. Then run `cm pipeline policies` again, and the row reads `present`.
+`cm pipeline policies --write` leaves the row as it is. Decide which value the team wants. Set the policy back on the server when the settings file has that value. Open Project settings, then Repositories, select the repository, then Policies, then the branch under Branch Policies. Type the value in its box. The page saves it when you leave the box. Change the line in the settings file when the server has the value. Then run `cm pipeline policies` again, and the row reads `present`.
 
-A policy the team takes away is deleted on the same page, and its line is deleted from the settings file. The kit deletes no policy.
+A policy the team takes away is deleted on the same page, and its line is deleted from the settings file. The kit's `--write` adds policies, and leaves each policy the server has as it is.
 
 ## Pipelines
 
@@ -159,7 +159,7 @@ Git Bash:
 cm pipeline create --branch <integration-branch> --repository <repository>
 ```
 
-A repository whose pipeline file is not `cm-pipeline.yml`, such as one with ATC, takes `--file <pipeline-file>` too. `<pipeline-file>` is the file's name, such as `azure-pipelines-atc-windows.yml`. Without it the command shows that the branch has no `cm-pipeline.yml`, and exits 2.
+A repository whose pipeline file is not `cm-pipeline.yml`, such as one with ATC, takes `--file <pipeline-file>` too. `<pipeline-file>` is the file's name, such as `azure-pipelines-atc-windows.yml`. A command that leaves it out shows `Branch <integration-branch> of repository <repository> has no cm-pipeline.yml`, and exits 2.
 
 The command shows a row for the pipeline, a row for its trigger, and a row for its agent pool, and each reads `present`.
 
@@ -170,7 +170,7 @@ Trigger from the file    present
 Agent pool <agent-pool>  present
 ```
 
-The kit reads no pipeline variable. Change a variable on the server, under Pipelines, the pipeline, Edit, then Variables. The build's token, `cm-token`, is a variable of each pipeline. See [Pipeline Changes](Pipeline-Changes.md) for the pool, the token, and the settings file's copy.
+The server keeps a pipeline's variables apart from its file, so change a variable there, under Pipelines, the pipeline, Edit, then Variables. The build's token, `cm-token`, is a variable of each pipeline. See [Pipeline Changes](Pipeline-Changes.md) for the pool, the token, and the settings file's copy.
 
 A change to a pipeline file comes in by a pull request. The `Gate step` row of `cm pipeline policies` reads `absent` or `continues on error` where that change took the gate out of the build.
 
@@ -196,7 +196,7 @@ cm record load code
 cm pipeline audit
 ```
 
-The audit shows each completed pull request with its approvers, each with the role the server recorded the vote for, and a Finding column. The last line names the CSV file it wrote under `output/reports`. A row reads `team lead approval missing` or `project lead approval missing` where the server recorded no vote for that group. See Policies Section on [Server Project](../Configuration/Server-Project.md). The command exits 1 while a row has a finding.
+The audit shows each completed pull request with its approvers, each with the role the server recorded the vote for, and a Finding column. The last line names the CSV file it wrote under `output/reports`. A row reads `team lead approval missing` or `project lead approval missing` where the votes the server recorded leave out that group. See Policies Section on [Server Project](../Configuration/Server-Project.md). The command exits 1 while a row has a finding.
 
 ## Record Of The Change
 
@@ -209,11 +209,11 @@ The kit and the server each keep a part of the record.
 | The policies as the server had them, at each reading | A file named `policies-` and the time, under `output/evidence` in the workspace folder |
 | The pull requests with their approvals | The audit's CSV file under `output/reports` |
 
-`cm project setup` writes no file. Copy what it shows, before and after the change, into a comment on the Feature. Keep the `policies-` file of the reading before the change and of the reading after it.
+`cm project setup` shows its rows in the terminal alone. Copy what it shows, before and after the change, into a comment on the Feature. Keep the `policies-` file of the reading before the change and of the reading after it.
 
 ## Examples
 
-On the development computer, the readings ran in the workspaces of the projects `Proto` and `CM-System`, with the settings files as they were. No setting was changed on the server. In `C:\cm\projects\proto-workspace`, `cm project setup` read each row `present` and exited 0.
+On the development computer, the readings ran in the workspaces of the projects `Proto` and `CM-System`, with the settings files as they were. The server's settings stayed as they were. In `C:\cm\projects\proto-workspace`, `cm project setup` read each row `present` and exited 0.
 
 ```text
 Process Agile Enhanced, on the projects Proto
@@ -239,7 +239,7 @@ Trigger from the file     present
 Agent pool Windows        present
 ```
 
-In `C:\cm\projects\cm-workspace`, `cm record load code` read the four repositories and added one pull request. `cm pipeline audit` then exited 1, since 8 of the earliest pull requests have no team lead's or project lead's vote.
+In `C:\cm\projects\cm-workspace`, `cm record load code` read the four repositories and added one pull request. `cm pipeline audit` then exited 1, since 8 of the first pull requests read `team lead approval missing` or `project lead approval missing`.
 
 ```text
 As of 2026-11-14T16:19:19Z (code load)
@@ -261,7 +261,7 @@ Workflow-Control  Minimum number of reviewers                different  minimumA
 
 The value was set back to 1 on the same page, and the next reading exited 0.
 
-The group Team Leads was renamed to `Lead Reviewers` on the project's Security page, from the group's Edit menu, then Edit profile. The server kept its members. Both readings then exited 1, with no `--write` run.
+The group Team Leads was renamed to `Lead Reviewers` on the project's Security page, from the group's Edit menu, then Edit profile. The server kept its members. Both readings, run as reads alone, then exited 1.
 
 ```text
 Group                     Item                    Result   Detail
@@ -283,9 +283,9 @@ The policy check read the same rows for each repository. The group was renamed b
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| A policy row reads `different` after `--write` | The kit changes no policy the server has | Set the policy on the server's page, or change the settings file's line. See Policy Changed On The Server. |
-| A group's rows read `absent` and a policy row names `[<project>]\` and another name, `not stated`, after a rename | The group was renamed on the server, and the settings file has the old name | Change the group's line to the new name, and read again. Run no `--write` before, which would make a group of the old name |
-| A policy row reads `not stated` | The server has a policy no line states | Add its line where the kit is to check it. The row does not change the exit code |
+| A policy row reads `different` after `--write` | The kit's `--write` adds policies, and leaves each policy the server has as it is | Set the policy on the server's page, or change the settings file's line. See Policy Changed On The Server. |
+| A group's rows read `absent` and a policy row names `[<project>]\` and another name, `not stated`, after a rename | The group was renamed on the server, and the settings file has the name from before the rename | Change the group's line to the name the server shows, and read again. Then run `--write`. A `--write` before the change makes a group of the settings file's name |
+| A policy row reads `not stated` | The server has a policy that the settings file leaves out | Add its line where the kit is to check it. The row does not change the exit code |
 | A policy row reads `absent` with `make the group` and the group's name | The project lacks a reviewer group the settings file names | Run `cm project setup --write`, then `cm pipeline policies --write` again |
 | `refused the credential (403)` on a run with `--write` | Your account lacks the right for that change | Have the right added. See Before You Begin on [Server Project](../Configuration/Server-Project.md). |
 | `refused the credential (401)` | The token expired, or lacks a scope | Make a token. See [Token Renewal](Token-Renewal.md). |

@@ -147,7 +147,7 @@ def join(
     """
     source = workspace_module.store(earlier)
     if not source.is_file():
-        raise Refused(f"No record store in {earlier}; give the earlier workspace's folder")
+        raise Refused(f"No record store in {earlier}; give the project workspace's folder")
     found = _earlier_settings(earlier)
     owners = store.branch_owners(found.repositories())
     out = output_folder or workspace_module.output(folder)
@@ -211,13 +211,13 @@ def text(result: Joined, dry_run: bool, folder: Path) -> str:
     lines += [f"Left out: {t} {k}" for t, k in result.left_out]
     if result.unowned:
         lines.append(
-            f"Decisions with no repository: {result.unowned}; the earlier settings name no one"
-            " repository for their branch"
+            f"Decisions with no repository: {result.unowned}; the project workspace's settings name"
+            " no one repository for their branch"
         )
     if result.left_behind is not None:
         lines.append(
-            f"Remove {result.left_behind}; the join could not, and it has a copy of the earlier"
-            " store"
+            f"Remove {result.left_behind}; the join could not, and it has a copy of the project"
+            " workspace's store"
         )
     if result.evidence is not None:
         lines.append(f"Evidence: {output.shown(result.evidence, folder)}")

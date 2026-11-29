@@ -6,7 +6,7 @@
 
 A repository that ATC reads has one configuration file, at the top of the repository. ATC reads `atc_config.yaml` there unless the command names another file after `-c`.
 
-Run ATC from the top of the repository. ATC reads each folder in the file from the folder it runs in, and it reads the commit from there too. A run started in another folder finds no file to read, writes an `atc_output` folder where it ran, and exits 0.
+Run ATC from the top of the repository. ATC reads each folder in the file from the folder it runs in, and it reads the commit from there too. A run started in another folder finds 0 files, writes an `atc_output` folder where it ran, and exits 0.
 
 ## Complete Example
 
@@ -179,14 +179,14 @@ The `metadata` section names the project and says where ATC writes.
 | Line | Value |
 | --- | --- |
 | `project` | The project's name. ATC writes a run under a folder of this name |
-| `team` | A short name for the team. ATC starts the name of each export file with it, as in `sample-requirements.export.json`. A later change renames the export files, so choose it once |
+| `team` | A short name for the team. ATC starts the name of each export file with it, as in `sample-requirements.export.json`. Changing it renames the export files, so choose it once |
 | `output_directory` | The folder ATC writes to, under the top of the repository. Add the folder to the repository's `.gitignore` file |
 | `project_root` | Leave it as `"."`. ATC runs from the top of the repository |
-| `disable_telemetry` | With `true`, ATC sends no usage data after a command. Set it on a network with no route out |
+| `disable_telemetry` | With `true`, ATC turns off the usage data it sends after a command. Set it on a closed network |
 
 ## Command Data
 
-The `include_authors` line of the `command_data` section turns on the authorship export. ATC then reads the Git history of the lines of each file it traces, and the log of a run has lines that start `Resolving authorship`. Without the line the log reads `Skipping authorship extraction`, and the authorship export is an empty list. The build checks the repository out with its full history for this export.
+The `include_authors` line of the `command_data` section turns on the authorship export. ATC then reads the Git history of the lines of each file it traces, and the log of a run has lines that start `Resolving authorship`. With the line left out, the log reads `Skipping authorship extraction`, and the authorship export has zero entries. The build checks the repository out with its full history for this export.
 
 Leave the branch, the build, and the pipeline out of the file. The command line gives them on each run, as Run Identity below shows.
 
@@ -200,9 +200,9 @@ ATC calls a file it traces an artifact. The `adaption` section has one entry for
 | `plugin_id` | The reader, from the table below |
 | `skip_validation_failures` | With `false`, a file that breaks a rule of its format stops the run. Keep `false` for each type except test results |
 | `available_locally` | Keep `true`. ATC then reads the files from the checkout |
-| `directory_paths` | The folder to read, or folders with commas between them. ATC reads the subfolders too, and no file outside them. A source file of the same name in another folder is not traced |
+| `directory_paths` | The folder to read, or folders with commas between them. ATC reads the subfolders too, and those folders alone. ATC leaves a source file of the same name in another folder out of the trace |
 | `allowed_custom_fields` | A list under an artifact type. A field in the list is required on each artifact of that type. ATC keeps a field outside the list too, so leave a field out of the list unless each artifact needs it |
-| `allowable_tags` | Under `tag_configuration`, the tags a trace comment or a test file may name. With the list under `test_cases`, ATC also refuses a test case that has no `Tags` line. Under `source_code` and `test_procedures`, an artifact with no tag passes |
+| `allowable_tags` | Under `tag_configuration`, the tags a trace comment or a test file may name. With the list under `test_cases`, ATC also refuses a test case that lacks a `Tags` line. Under `source_code` and `test_procedures`, an artifact passes with its tags left out |
 
 | Artifact type | Entry under `adaption` | Plugin identifier |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ The `test_procedures_json` plugin reads test procedure files whose names end in 
 
 ### Test Results
 
-The `test_results_junit` plugin reads the JUnit XML files a test run writes, and `test_results_gtest` reads Google Test's. `environment` names where the tests ran, such as `DTE`. ATC ties a result to the test procedure whose identifier is the test's name in the results file, without regard to capital letters.
+The `test_results_junit` plugin reads the JUnit XML files a test run writes, and `test_results_gtest` reads Google Test's. `environment` names where the tests ran, such as `DTE`. ATC ties a result to the test procedure whose identifier is the test's name in the results file, matching capital and small letters alike.
 
 The results entry has `skip_validation_failures: true`, so a results file that is badly formed does not stop the run.
 
@@ -253,9 +253,9 @@ ATC reads the results in `post_build` and the other files in `pre_build`. The te
 
 The entry under `generic.custom` is a plugin of your additions. In a pull request's build it posts a status named `atc/quality-gates` to the pull request, with the state `succeeded` or `failed`.
 
-A value that starts with `$` is the name of an environment variable, and the plugin reads the variable when it runs. The pipeline sets each variable on the step that runs the plugin. `token_env_variable` is the name of the variable with the token, so the file has no token in it.
+A value that starts with `$` is the name of an environment variable, and the plugin reads the variable when it runs. The pipeline sets each variable on the step that runs the plugin. `token_env_variable` is the name of the variable with the token, so the token stays in the variable, outside the file.
 
-The pipeline step that posts the status asks for the plugin by the name `ADO gate status`. Keep that name. Without this section the step shows `There appear to be no plugins configured for CUSTOM plugins`, exits 0, and posts no status.
+The pipeline step that posts the status asks for the plugin by the name `ADO gate status`. Keep that name. With the section left out, the step shows `There appear to be no plugins configured for CUSTOM plugins`, exits 0, and the pull request's status is left unset.
 
 ## Reports
 
@@ -289,7 +289,7 @@ An identifier that starts with `lab.plugins.` is your copy of an ATC report. The
 
 The runs for this page wrote the first five. The others were not run for this page.
 
-`atc-lab` checks each `applied_filter` before ATC starts. ATC writes an empty report and exits 0 for a filter it cannot read, so `atc-lab` stops the run with exit code 64 and names the report. To select by tag, write `tags any_in ["llr"]`, which ATC's release and your build both read. The form `"llr" in tags` passed under your build `6.13.0+local.1` and stopped the run under ATC's release 6.13.0 alone.
+`atc-lab` checks each `applied_filter` before ATC starts. ATC writes a report of zero rows and exits 0 for a filter it cannot read, so `atc-lab` stops the run with exit code 64 and names the report. To select by tag, write `tags any_in ["llr"]`, which ATC's release and your build both read. The form `"llr" in tags` passed under your build `6.13.0+local.1` and stopped the run under ATC's release 6.13.0 alone.
 
 ## Quality Gates
 
@@ -300,11 +300,11 @@ A gate that counts fails when the count is greater than its threshold. A gate th
 | Gate | Measure |
 | --- | --- |
 | `UNIQUE_ID_COUNT` | The count of identifiers that more than one artifact has |
-| `ORPHAN_ARTIFACT_COUNT` | The count of artifacts with no trace to another |
+| `ORPHAN_ARTIFACT_COUNT` | The count of artifacts that trace to zero other artifacts |
 | `TESTS_PASSING_PERCENT` | The share of tests that pass |
-| `UNIMPLEMENTED_REQUIREMENTS` | The count of requirements with no trace from code |
+| `UNIMPLEMENTED_REQUIREMENTS` | The count of requirements that zero source files trace to |
 | `REQUIREMENTS_TEST_COVERAGE_PERCENT` | The share of requirements with a test |
-| `CHILDLESS_REQUIREMENTS` | The count of requirements with no child |
+| `CHILDLESS_REQUIREMENTS` | The count of requirements with zero child requirements |
 | `CODE_COVERAGE_PERCENT` | The code coverage percentage |
 
 The example on this page ran the first three. With a failing test in the results file, `post_build` showed these lines and exited 1.
@@ -314,7 +314,7 @@ WARNING: The ALL tests passing percentage (50.0) is less than the configured thr
 CRITICAL: One or more quality gates failed their checks. Exiting.
 ```
 
-`UNIMPLEMENTED_REQUIREMENTS` and `CHILDLESS_REQUIREMENTS` need a `requirement_type` setting, which is `SYSTEM`, `HLR`, or `LLR`. A gate counts one type, so a file has a gate for each type it counts. This gate stops a build where a low level requirement has no trace comment in the code.
+`UNIMPLEMENTED_REQUIREMENTS` and `CHILDLESS_REQUIREMENTS` need a `requirement_type` setting, which is `SYSTEM`, `HLR`, or `LLR`. A gate counts one type, so a file has a gate for each type it counts. This gate stops a build where a low level requirement lacks a trace comment in the code.
 
 ```yaml
 quality_gates:
@@ -325,21 +325,21 @@ quality_gates:
         requirement_type: "LLR"
 ```
 
-On the development computer, a pull request deleted the trace comments of one low level requirement. Without the gate, its build passed. The Implementation Report showed `Unimplemented Requirements` 1, and the Traceability Gaps Report had a row for the requirement. With the gate, `post_build` showed this line and exited 1.
+On the development computer, a pull request deleted the trace comments of one low level requirement. With the gate left out of the file, its build passed. The Implementation Report showed `Unimplemented Requirements` 1, and the Traceability Gaps Report had a row for the requirement. With the gate, `post_build` showed this line and exited 1.
 
 ```text
 ERROR: The number of unimplemented LLR requirements (1) is higher than the configured threshold (0.0).
 ```
 
-A gate in the file stops the build. ATC has no setting for a gate that reports and does not stop. To watch a measure without stopping builds on it, leave its gate out of the file and read the measure in the Traceability Gaps Report and in the export file whose name ends in `traceability-summary.export.json`.
+A gate in the file stops the build. To watch a measure and keep builds going, leave its gate out of the file and read the measure in the Traceability Gaps Report and in the export file whose name ends in `traceability-summary.export.json`.
 
-An empty list, written `quality_gates: []`, checks no gate. ATC then shows `There are no quality gates defined, so this check passes by default`.
+The list `quality_gates: []` turns each gate off. ATC then shows `There are no quality gates defined, so this check passes by default`.
 
 ## Run Identity
 
-The command line gives a run its identity, before the command's name. ATC writes the identity into each export file, and the store step refuses a run without one.
+The command line gives a run its identity, before the command's name. ATC writes the identity into each export file, and the store step refuses a run that lacks it.
 
-| Option | Value | Without it |
+| Option | Value | When left out |
 | --- | --- | --- |
 | `-c`, `--configuration_file` | The configuration file | `atc_config.yaml` |
 | `-b`, `--branch` | The branch the run reads | `main` |
@@ -357,14 +357,14 @@ Run ATC as `atc-lab`. It takes the arguments `atc` takes and passes them on. Bef
 | --- | --- |
 | ATC version | The installed ATC is another release than the one the additions were made for. Your build of that release passes |
 | Git | `git` is missing from the path. ATC reads the commit with Git |
-| Pipeline identifier | The value after `-p` is empty or is no whole number |
-| Test procedure comments | A comment has a name and no value after it, a procedure's identifier differs from the name of its test method, or a procedure is above a Google Test `TEST_P` or a pytest test under `parametrize`. [ATC Artifacts](ATC-Artifacts.md) says under Result Tie which procedures the check passes over |
+| Pipeline identifier | The value after `-p` is blank, or other than a whole number |
+| Test procedure comments | A comment ends at its name, with its value left out, a procedure's identifier differs from the name of its test method, or a procedure is above a Google Test `TEST_P` or a pytest test under `parametrize`. [ATC Artifacts](ATC-Artifacts.md) says under Result Tie which procedures the check passes over |
 | Report filters | ATC cannot read an `applied_filter` |
 
 | Command | Work |
 | --- | --- |
-| `version` | Shows the ATC version. It reads no configuration and needs no Git |
-| `validate` | Checks the configuration file and runs no plugin |
+| `version` | Shows the ATC version, from the installed package alone |
+| `validate` | Checks the configuration file alone |
 | `pre_build` | Reads the artifacts that are there before the build, checks each against the rules of its format, and writes each type as a JSON file |
 | `post_build --skip_publish` | Reads the test results and the code coverage, works out the trace measures and the authorship, writes the reports, and checks the quality gates. `--skip_publish` stops ATC from sending the measures to a metrics service |
 
@@ -372,7 +372,8 @@ Run ATC as `atc-lab`. It takes the arguments `atc` takes and passes them on. Bef
 | --- | --- |
 | 0 | ATC ran and the command passed |
 | 1 | The configuration has an issue, an artifact broke a rule, or a quality gate failed |
-| 2 | A check of `atc-lab` failed, and ATC did not start |
+| 2 | ATC 6.14.0's `adapt` or `pre_build` found adapted artifacts that fail validation |
+| 64 | A check of `atc-lab` failed, and ATC did not start |
 
 ## Output
 
@@ -392,20 +393,20 @@ Each row here passed `validate` or exited 0 in a run for this page while it left
 
 | Setting | What happens | What to do |
 | --- | --- | --- |
-| A folder in `directory_paths` that is mistyped or missing | `validate` reports no issue. `pre_build` shows `did not extract any artifacts. Skipping it` for the plugin and exits 0, and the gates pass on an empty run | Read the `discovered` lines of `pre_build`, which give the count of files each plugin found |
+| A folder in `directory_paths` that is mistyped or missing | `validate` passes. `pre_build` shows `did not extract any artifacts. Skipping it` for the plugin and exits 0, and the gates pass on a run of zero artifacts | Read the `discovered` lines of `pre_build`, which give the count of files each plugin found |
 | ATC run from a folder below the top of the repository | Each plugin finds 0 files, and the run exits 0 | Run from the top of the repository |
 | `test_type` of `TESTS_PASSING_PERCENT` set to `RBUT` or another one type | ATC shows `found no test summary data for specified type RBUT` and passes the gate with a test failing | Set `test_type: "ALL"` |
-| No test results in the results folder | ATC shows `found zero total tests for specified type ALL` and passes the gate | Have the test run write its results before `post_build` |
-| A `plugin_id` that starts with `lab.` on a computer without your additions | `validate` reports `unrecognized plugin_id` and exits 1 | Install the additions beside ATC |
-| The `generic.custom` section left out | The pull request gets no ATC status, and no step fails | Keep the section, with the name `ADO gate status` |
-| `include_authors` left out | The authorship export is empty | Add the line under `command_data` |
-| `-p` given a value that is no whole number | `atc-lab` stops with `is not a whole number` and exit code 64 | Give a whole number, such as `1` for a run by hand |
+| A results folder with zero test results | ATC shows `found zero total tests for specified type ALL` and passes the gate | Have the test run write its results before `post_build` |
+| A `plugin_id` that starts with `lab.` on a computer whose ATC environment lacks your additions | `validate` reports `unrecognized plugin_id` and exits 1 | Install the additions beside ATC |
+| The `generic.custom` section left out | The pull request's ATC status is left unset, and each step passes | Keep the section, with the name `ADO gate status` |
+| `include_authors` left out | The authorship export has zero entries | Add the line under `command_data` |
+| `-p` given a value other than a whole number | `atc-lab` stops with `is not a whole number` and exit code 64 | Give a whole number, such as `1` for a run by hand |
 | `-i` or `-p` left out | The run takes `build_123` or `9999999`, and the store step refuses it | Give both on each run |
-| Two runs by hand with different build identifiers and one output folder | The output folder has both runs, and the store step stores them as one set with no export list | Delete `atc_output` before a run you mean to store |
+| Two runs by hand with different build identifiers and one output folder | The output folder has both runs, and the store step stores them as one set that lacks an export list | Delete `atc_output` before a run you mean to store |
 
 ## Access
 
-ATC has no users and no permissions of its own. The server's permissions on the repository and the pipeline, and the file permissions of the evidence store, decide who can change what ATC reads and who can read what it writes.
+ATC leaves users and permissions to the server and the file system. The server's permissions on the repository and the pipeline, and the file permissions of the evidence store, decide who can change what ATC reads and who can read what it writes.
 
 ### Configuration Changes
 
@@ -430,4 +431,4 @@ The pull request build runs as the project's build service. The store step runs 
 | The project setting that limits the job authorization scope to the project | The server then checks the two permissions above |
 | Write on the evidence store's folder, for the agent's account | The store step |
 
-Give other accounts read access to the evidence store and no more. The kit's link step and gate use the token in the pipeline's `cm-token` variable, which [Pipelines](../Configuration/Pipelines.md) describes.
+Give other accounts read access to the evidence store alone. The kit's link step and gate use the token in the pipeline's `cm-token` variable, which [Pipelines](../Configuration/Pipelines.md) describes.

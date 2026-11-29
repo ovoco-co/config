@@ -1,3 +1,3 @@
 """The CM database, planned and loaded from the model."""
 
-__version__ = "0.18.0"
+__version__ = "0.19.0"

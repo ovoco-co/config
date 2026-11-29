@@ -45,11 +45,11 @@ cd <agent-folder>
 
 `remove` shows that it removed the service and the agent from the pool. The configuration shows that the settings were saved, and starts the service. Then change each pipeline's pool. See Another Pool on [Pipeline Changes](Pipeline-Changes.md).
 
-An agent that runs in a window of its own has no service. Stop it with Ctrl+C in its window first. Then `remove` shows `Succeeded: Removing agent from the server`, `Succeeded: Removing .credentials`, and `Succeeded: Removing .agent`. Configure it again without `--runAsService` and `--windowsLogonAccount`, and start it. See Agent Run By Hand on [Build Agent](../Configuration/Build-Agent.md).
+An agent that runs in a window of its own runs as long as that window is open. Stop it with Ctrl+C in its window first. Then `remove` shows `Succeeded: Removing agent from the server`, `Succeeded: Removing .credentials`, and `Succeeded: Removing .agent`. Configure it again with the second command above, leaving out `--runAsService` and `--windowsLogonAccount`, and start it. See Agent Run By Hand on [Build Agent](../Configuration/Build-Agent.md).
 
 ## Agent Version
 
-Replace an agent whose version is not 4.275.0, the version the kits' builds pass on. A version before 3.232.1 cannot run the task that writes the bill of materials, and a later major version is not proven with the kits. The agent keeps its folder, `<agent-folder>`, its pool, and its name. The steps below take the old agent out of the pool, empty the folder, and put the new version in it. Queue no build until the last step.
+Replace an agent whose version is not 4.275.0, the version the kits' builds pass on. A version before 3.232.1 cannot run the task that writes the bill of materials, and a major version after 4 is not proven with the kits. The agent keeps its folder, `<agent-folder>`, its pool, and its name. The steps below take the agent out of the pool, delete the folder's files, and put version 4.275.0 in it. Queue the next build after the last step.
 
 ### Version
 
@@ -69,15 +69,15 @@ cd <agent-folder>
 ./config.cmd --version
 ```
 
-The command shows the version alone, such as `5.282.0`. Where it shows `4.275.0`, the agent needs no change.
+The command shows the version alone, such as `5.282.0`. Where it shows `4.275.0`, the agent is at the kits' version, and this section ends here.
 
 ### Package
 
 Download `vsts-agent-win-x64-4.275.0.zip` and check its hash. See Download on [Build Agent](../Configuration/Build-Agent.md). Give its path as `agent-package` in the `manual` section of `cm-local.toml`, and fill the manual again, so the commands below have it. See Lines To Add on [Filled Manuals](../Installation/Filled-Manuals.md).
 
-### Old Agent Removed
+### Agent Removal
 
-Stop the old agent. An agent that runs in a window of its own stops with Ctrl+C in its window. An agent that runs as a service stops with `Get-Service vstsagent* | Stop-Service`, in a PowerShell window run as administrator. Then take it out of the pool, and delete its folder.
+Stop the agent. An agent that runs in a window of its own stops with Ctrl+C in its window. An agent that runs as a service stops with `Get-Service vstsagent* | Stop-Service`, in a PowerShell window run as administrator. Then take it out of the pool, and delete its folder.
 
 PowerShell:
 
@@ -97,11 +97,11 @@ cd ..
 rm -rf <agent-folder>
 ```
 
-`remove` asks `Enter authentication type (press enter for Integrated)`. Press Enter. It shows that it removed the agent from the pool, and the service where there was one. Where it shows that the agent is not configured, the pool has it no more, and the folder goes all the same. A folder that keeps the old files makes an agent of two versions, which runs neither.
+`remove` asks `Enter authentication type (press enter for Integrated)`. Press Enter. It shows that it removed the agent from the pool, and the service where there was one. An agent the command shows as not configured is out of the pool already. Delete its folder all the same. A folder that keeps the replaced version's files makes an agent of two versions, which runs neither.
 
-### New Agent
+### Replacement Agent
 
-Extract the package into the empty folder, and read its version. See Extraction on Build Agent.
+Extract the package into the folder you emptied, and read its version. See Extraction on Build Agent.
 
 PowerShell:
 
@@ -142,11 +142,11 @@ Git Bash:
 cp -f <wheel-folder>/*.whl <agent-kit-folder>/
 ```
 
-The command shows no line. The next build's step `Install the kit from the wheel folder` names the new wheel. The ATC pipeline's step installs the kit again only when the kit's wheel or a `kit-core` wheel changed, and shows `installed already` otherwise.
+The next prompt appears when the command ends. The next build's step `Install the kit from the wheel folder` names the wheel you copied. The ATC pipeline's step installs the kit again only when the kit's wheel or a `kit-core` wheel changed, and shows `installed already` otherwise.
 
 ## Examples
 
-On the development computer, the system's agent, in the pool `Windows`, runs in a window from `C:\cm\agent\run.cmd`, and no service runs it. Its pipelines install cm-kit from `C:\cm\kits\cm-wheels`, so the agent has no folder of its own to copy a wheel to. The kit's wheel there was built again and copied over the earlier file of the same version. The next builds of `CM-System` and `Route-Planner`, 2086 and 2087, installed it again.
+On the development computer, the system's agent, in the pool `Windows`, runs in a window from `C:\cm\agent\run.cmd`. Its pipelines install cm-kit from `C:\cm\kits\cm-wheels`, the system's wheel folder, so the wheel reaches the agent there. The kit's wheel there was built again and copied over the folder's wheel of the same version. The next builds of `CM-System` and `Route-Planner`, 2086 and 2087, installed it again.
 
 ```text
 Looking in links: c:\cm\kits\cm-wheels
@@ -154,11 +154,11 @@ Processing c:\cm\kits\cm-wheels\cm_kit-0.4.0-py3-none-any.whl
 Successfully installed cm-kit-0.4.0
 ```
 
-A second agent, in its own folder, `C:\cm\agent2`, ran by hand in the pool `Windows`. It moved to a new pool, `Windows 2`. It was stopped, and `remove` asked `Enter authentication type (press enter for Integrated)`. With Enter it showed the three `Succeeded` lines of Another Pool. The configuration in `Windows 2`, without the service options, showed `Settings Saved.`, and the agent read `Listening for Jobs`.
+A second agent, in its own folder, `C:\cm\agent2`, ran by hand in the pool `Windows`. It moved to the pool `Windows 2`, made for it. It was stopped, and `remove` asked `Enter authentication type (press enter for Integrated)`. With Enter it showed the three `Succeeded` lines of Another Pool. The configuration in `Windows 2`, with the service options left out, showed `Settings Saved.`, and the agent read `Listening for Jobs`.
 
 ## Check
 
-The agent's row under Collection settings, Agent pools, the pool, Agents reads Online, and a build queued after the change passes, its install step naming the new wheel where it changed.
+The agent's row under Collection settings, Agent pools, the pool, Agents reads Online, and a build queued after the change passes. Its install step names the kit's wheel, the one you copied where the wheel changed.
 
 ## Troubleshooting
 

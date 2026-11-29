@@ -273,7 +273,7 @@ def test_a_decisions_file_of_another_workspace_or_network_is_refused_naming_both
     assert f"workspace {s.name}, network {s.network}" in str(caught.value)
     older = {k: v for k, v in body.items() if k != "workspace"}
     (tmp_path / "cm-decisions.json").write_text(json.dumps({**older, "program": "Evaluation"}))
-    with pytest.raises(settle.Refused, match="names no workspace"):
+    with pytest.raises(settle.Refused, match="names no workspace, so cm-kit 0.1.0 wrote it"):
         gate.run(settings_module.load(tmp_path), FakeReader(), tmp_path, AUTHORIZED, load=False)
 
 

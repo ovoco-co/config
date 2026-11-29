@@ -1019,3 +1019,21 @@ def test_a_findings_row_says_its_count_once() -> None:
     assert walk._shown(step, other) == (
         f"code load finished T, 9 commits; 9 commits: unlinked 2; see {step.page}"
     )
+
+
+def test_resume_reads_an_app_workspace_through_the_server(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from cmkit import api
+    from tests.unit.test_cli_settings_load import FakeClient as SettingsServer
+    from tests.unit.test_settings_join import APP
+
+    (tmp_path / "settings.toml").write_text(APP)
+    store.create(tmp_path)
+    monkeypatch.setenv("CM_TOKEN", "t")
+    monkeypatch.setattr(api, "SettingsClient", SettingsServer)
+    code, out, err = resume(tmp_path, capsys)
+    assert "is the app's settings file" not in out + err
+    assert "cm-kit Workspace  done   CM System, office" in out
+    assert "Run: cm record manual <docs-folder>" in out
+    assert code == 1

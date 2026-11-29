@@ -40,7 +40,7 @@ A run of names is a shortcut. "The report states the site, the system, the versi
 
 A colon inside a sentence introduces no list. Write the sentence, or write a real list or a table.
 
-Say what does the job. "The loader records the commit" tells the reader what to rely on. "Nothing records the commit" leaves them to work out what does. Where a job is still to be done, name the step or the role that does it.
+Say what does the job, and what the reader sees. "The loader records the commit" tells the reader what to rely on. "Nothing records the commit" leaves them to work out what does. A sentence built on no, none, or empty does the same: "The command shows no line" leaves them to work out what happens, where "The next prompt appears when the command ends" tells them. Name the role in place of everyone or anyone. Where a job is still to be done, name the step or the role that does it. The `Kit.SayWhatIsThere` check reports the common forms.
 
 State what a thing does now. When it changed, what it replaced, and why stay out of pages and code. Git keeps that record.
 
@@ -78,6 +78,8 @@ A page states no count of a kit's own parts, such as how many record types, comm
 
 Leave out the words that tie a page to a date: currently, now, new, latest, soon, existing, eventually, and as of this writing.
 
+Name a version by its number or its placeholder, and a thing by what it is. Write "cm-kit 0.18.0", "the `<current-version>` wheels", or "the `cm-pipeline.yml` pipeline". Leave out "earlier", "later", "old", "new", and "previous" as the name of a version or a thing. The reader has to work out which one each word means. "ATC 6.14.0 or later" keeps "later", since the version gives the reference point.
+
 Use US spelling. A product keeps its own spelling in its own names. No ampersand for "and", no em dash, no capitals for emphasis. Acronyms keep their capitals.
 
 ## Headings
@@ -94,7 +96,7 @@ A list item names its subject. `- The person who checked it in`, not `- Who chec
 
 The items of one list are all sentences or all fragments, built the same way. Each item ends with a period. Where the list finishes the sentence before it, that sentence takes no colon. The `Kit.ListPeriod` and `Kit.ListLeadIn` checks report both.
 
-Lists take bullets. Number a list only where the reader does the items in order and each one is short, such as the fields of a form filled top to bottom. A page points at a part of another page by its heading.
+Write steps the reader does in order as plain sentences, one after another, with no number and no bullet. Lists of things take bullets. A page points at a part of another page by its heading.
 
 A comparison of the same things made several times over is a table. Failures are a table of the message, its cause, and the fix. Table cells have plain text, code, and links in them, and no bold.
 
@@ -116,7 +118,7 @@ A message a kit prints names the thing and the place: `No settings file: /path/s
 
 ## Checking Your Work
 
-Read the whole page before changing it. A page changed by search and replace collects contradictions, because nothing reads the parts that were not matched. Where more than a few lines change, write the page again.
+Read the whole page before changing it. A page changed by search and replace collects contradictions, because the parts that were not matched go unread. Where more than a few lines change, write the page again.
 
 Run Vale with the repository's settings, and the repository's clean check. Then read the page once more against this list.
 

@@ -30,13 +30,13 @@ The mission list shall show the planning window of each mission in a column.
 | Title line | The text in `[#...]` is the document's key in the tracker. The text after it is the change request's title |
 | `Type` row | The kit converts a document whose type equals the `export_type` line of the settings file, and skips the others |
 | Number row | The row the `number_field` line names. Its value is the change request's number, which is the key of its record in the store |
-| Reference row | The row the `reference_field` line names. Its value is the requirement the change request is filed against. An empty value puts the change request on the report's `Unresolved references` line |
+| Reference row | The row the `reference_field` line names. Its value is the requirement the change request is filed against. A row whose value cell is left blank puts the change request on the report's `Unresolved references` line |
 | Mapped rows | A row that the `intake.fields` section maps is written to the Feature |
-| `Formal Number` row | The id of the change request's requirement, as ATC's converter names its file. Without the row, the key in the title line is that id. `cm intake create` writes it to the field the `atc.requirement_field` line names, and the intake list finds ATC's file by it |
+| `Formal Number` row | The id of the change request's requirement, as ATC's converter names its file. A document that lacks the row takes the key in its title line as that id. `cm intake create` writes it to the field the `atc.requirement_field` line names, and the intake list finds ATC's file by it |
 | `## Description` section | The text under the heading, up to the next heading, is the Feature's description |
-| Other rows | The kit reads no other row and no other section. The rows stay in the export, and ATC's converter reads the ones the next table names |
+| Other rows | The kit reads the rows and the section this table names alone. The other rows stay in the export, and ATC's converter reads the ones the next table names |
 
-A document can have more tables after the first. Where a field name appears twice, the kit reads the first. A document with no title line gets its filename, without the `.md`, as its title.
+A document can have more tables after the first. Where a field name appears twice, the kit reads the first. The filename, up to the `.md`, is the title of a document whose title line lacks the `[#...]` key.
 
 ## Rows ATC Reads
 

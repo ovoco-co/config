@@ -12,7 +12,7 @@ from cmdbkit import __version__
 
 NAME = "cmdb"
 HELP = "the CM database and its records"
-CM_KIT = "==0.18.0"
+CM_KIT = "==0.19.0"
 HANDLER = "cmdbkit.cli:dispatch_module"
 # cm's lock file, so cm cmdb and the cmdb command take one lock on a workspace.
 LOCK_FILE = "cm.lock"

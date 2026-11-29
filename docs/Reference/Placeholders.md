@@ -60,7 +60,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<increment>` | The name of a program increment, as a Feature's increment field names it and the settings file's `work_tracking.increments` section lists it | The configuration management lead, from the settings file |
 | `<increment-iteration-path>` | The iteration path of a program increment, as the server shows it | The configuration management lead, from the settings file |
 | `<sprint>` | The name of a sprint's iteration under its increment's iteration, such as `Sprint 1` | The project administrator |
-| `<approved-state>` | The name of the work item state that means the product owner approved a change, as the `approved_state` line of the settings file has it. The kit fills it from that line, and with `Approved` where the settings file has no such line | The project administrator, and the lead writes it in the settings file |
+| `<approved-state>` | The name of the work item state that means the product owner approved a change, as the `approved_state` line of the settings file has it. The kit fills it from that line, and with `Approved` while the settings file leaves the line out | The project administrator, and the lead writes it in the settings file |
 | `<token-variable>` | The name of the environment variable your token is in, such as `CM_TOKEN`. The kit reads the token from it and shows the variable's name alone | The configuration management lead, from the settings file |
 | `<token>` | The text of a personal access token for the server | You |
 | `<certificate-file>` | The path of the certificate of the authority that signed the server's certificate, as a file in PEM form | The pipeline engineer |
@@ -164,7 +164,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<product>` | A product's short name, which names its folder in the definitive media library | The configuration management lead |
 | `<release-folder>` | A release's folder in the definitive media library, named for its tag | The configuration management lead |
 | `<zip-file>` | The name of the zip of a release's media, in the form the team's naming standard gives | The configuration management lead |
-| `<extract-folder>` | An empty folder the zip of a copy of the media is extracted into, to check it | You |
+| `<extract-folder>` | A folder holding zero files, which the zip of a copy of the media is extracted into, to check it | You |
 | `<evidence-file>` | The name of an evidence file in `output/evidence` | You |
 | `<report-file>` | The name of a report's file in `output/reports` | You |
 | `<document-file>` | The path of a registered document revision in the document library | The records owner |
@@ -179,20 +179,22 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<workbook-file>` | The workbook CMDB-kit's `cm cmdb exchange people` writes, a file that is not there yet, such as `people.xlsx` | You |
 | `<backup-folder>` | The folder the copies of the store are kept in | You |
 | `<store-share>` | A folder on a server share that you and the service account can write, where the scheduled copy of the store goes each evening | You, with the server's administrators |
-| `<check-folder>` | An empty folder a copy of the store is put in, to read its counts | You |
+| `<check-folder>` | A folder holding zero files, which a copy of the store is put in, to read its counts | You |
 | `<restore-folder>` | The folder a backup is put back in, where that is another folder than the first workspace folder | You |
 | `<upgrade-backup>` | The folder `cm workspace upgrade` copied the store into, which it names after `Backed up to` | The command's output |
-| `<earlier-version>` | The version of the kit installed before an upgrade, such as `0.11.0` | `cm --version` before the upgrade |
+| `<current-version>` | The cm-kit version your workspaces pin before an upgrade, such as `0.17.0` | `cm --version` before the upgrade |
 | `<other-workspace>` | A short name for another workspace folder of the lead's, in the `workspaces` section of `cm-local.toml`, such as `proto` | You |
 | `<other-workspace-folder>` | That workspace's folder, written with forward slashes | You |
-| `<kit-version>` | The cm-kit version an upgrade moves a workspace to, such as `0.12.0` | The name of the later `cm_kit` wheel in the wheel folder |
+| `<target-version>` | The cm-kit version an upgrade moves your workspaces and builds to, such as `0.18.0` | The version in the name of the `cm_kit` wheel you built |
 | `<index-address>` | The address of your own package index | The pipeline engineer |
 | `<column>` | A column's name, in a message about a sheet | The command's output, or a message of the kit |
 | `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it in the settings file |
 | `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`. Where the file names a folder for each level, it is the high level one | The pipeline engineer, and the lead writes it in the settings file |
 | `<requirement-id-pattern>` | A regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` | The requirements developer, from the identifiers in the repository's requirement files |
-| `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement that has no number yet, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference |
+| `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement whose number the customer's tracker is yet to give, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference |
 | `<additions-package>` | The name of the package of your additions to ATC, as the name of its wheel in the wheel folder starts | The pipeline engineer |
+| `<current-additions>` | The version of your additions to ATC the builds install before an upgrade, such as `0.2.12` | The pipeline engineer, from Pipeline Listing on Upgrades |
+| `<target-additions>` | The version of your additions to ATC an upgrade moves the builds to, such as `0.2.13` | The version in the name of the additions wheel you built |
 | `<requirement-field>` | The reference name of the work item field that names a work item's requirements | The project administrator, and the lead writes it in the settings file |
 | `<sources-folder>` | The folder a build agent checks the repository out to | The pipeline engineer, and the lead writes it in the settings file |
 | `<specification>` | The name of a specification your requirements trace to | The requirements developer |
@@ -202,7 +204,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-build>` | The version of your build of ATC, such as `6.14.0+local.1` | The pipeline engineer |
 | `<atc-wheel-folder>` | The folder with the ATC wheels, the wheel of your additions, and a wheel for each package they need | The pipeline engineer |
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
-| `<model-folder>` | CMDB-kit's earlier model folder, which the `folder` line of the `model` section named before a model move | The configuration management lead |
+| `<model-folder>` | The model folder the `folder` line of CMDB-kit's `model` section named before a model move | The configuration management lead |
 | `<moved-folder>` | A folder for CMDB-kit's moved model that does not exist yet, such as `model-uaf` in CMDB-kit's workspace | The configuration management lead |
 | `<rehearsal-folder>` | cm-kit's rehearsal workspace, apart from the system's | The configuration management lead |
 | `<rehearsal-cmdb-folder>` | CMDB-kit's rehearsal workspace, apart from the system's | The configuration management lead |
@@ -210,8 +212,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<other-trial-folder>` | The folder of a trial to put in CMDB-kit's workspace in place of the one there, with its `data`, `files`, and `text` folders | The configuration management lead |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
-| `<atc-source>` | The folder of your copy of ATC's source code | The pipeline engineer |
-| `<atc-mirror>` | The address of the repository with ATC's source and the tags of ATC's release and of your build | The README of your additions, under ATC |
+| `<atc-build-wheel>` | The path of the wheel of your ATC build | The additions' development team |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
 | `<repository-clone>` | The folder of your clone of a product repository, a repository whose builds run the kit | You |
 | `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page shows | The command's output, or a message of the kit |
@@ -219,7 +220,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-team>` | The `team` line of `atc_config.yaml` | The pipeline engineer |
 | `<clone-folder>` | The folder of a clone of the repository | You, and the lead writes the lead's own in the settings file |
 | `<other-project>` | The name on the server of a project whose repositories join the app's list | The project administrator |
-| `<earlier-workspace>` | The folder of a workspace that served one project, with its `record.db` and its `settings.toml` | The configuration management lead |
+| `<project-workspace>` | The folder of a workspace that served one project, with its `record.db` and its `settings.toml` | The configuration management lead |
 | `<settings-repository>` | The repository of the app's settings, which the lead's workspace folder is a clone of | The configuration management lead |
 | `<line-name>` | The name you give the settings repository's first version line, such as `release/1` | The configuration management lead |
 | `<settings-line>` | The settings repository's version line, the branch the builds read, such as `release/1`. The `branch` line of the app's `settings` section names it | The configuration management lead, from the settings file |
@@ -229,15 +230,15 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<wheel-backup-folder>` | A folder for a copy of a wheel folder, made before a wheel goes in, outside the wheel folders | You |
 | `<what-changed>` | A short sentence that says what changed | You |
 | `<bundle-file>` | The path of a bundle file | The command's output, or a message of the kit |
-| `<new-folder>` | A folder that does not exist | You |
+| `<target-folder>` | A folder that does not exist | You |
 | `<deliverable>` | A deliverable's identifier, as the submissions sheet spells it | The data manager |
 | `<tag>` | The name of a release's tag | The build engineer |
-| `<earlier-tag>` | The name of the tag of an earlier release | The build engineer |
+| `<base-tag>` | The name of the tag of the release the command compares with, a release that the one it reads builds on | The build engineer |
 | `<state>` | The name of a work item state, such as `New` | The project administrator |
 | `<sql-server>` | The name of the SQL Server the warehouse is on, as the settings file's `warehouse.server` gives it | The database designer, and the lead writes it in the settings file |
 | `<sql-port>` | The port that SQL Server listens on, as the settings file's `warehouse.port` or a `designs` section's `port` gives it, 1433 by default | The database designer, and the lead writes it in the settings file |
 | `<cm-database>` | The name of the CM database, where CMDB-kit keeps the configuration items, as the settings file's `warehouse.cm_database` gives it | The database designer, and the lead writes it in the settings file |
-| `<warehouse-database>` | The name of the database the warehouse is in. It is the settings file's `warehouse.database`, or the CM database where the file names none | The database designer, and the lead writes it in the settings file |
+| `<warehouse-database>` | The name of the database the warehouse is in. It is the settings file's `warehouse.database`, or the CM database while the file leaves that line out | The database designer, and the lead writes it in the settings file |
 | `<schema>` | The schema the warehouse's tables are in, `wh` unless the `warehouse.schema` line names another | The configuration management lead, who sets that line |
 | `<sql-user>` | The name of a SQL login, for a command that signs in to SQL Server | The database designer, or the DBA group for a design database, and the lead writes it in the settings file |
 | `<sql-password>` | The password of the account the settings file's `warehouse.user` names, for a SQL login | The database designer, or the DBA group for a design database |
@@ -252,7 +253,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 
 ## Values The Kit Shows
 
-The kit shows these in its output. Where the table says so, you type the value back in a later command.
+The kit shows these in its output. Where the table says so, you type the value back in another command.
 
 | Placeholder | Value |
 | --- | --- |

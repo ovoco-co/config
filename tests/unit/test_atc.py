@@ -311,6 +311,27 @@ def test_collect_writes_the_settings_projects_runs_and_counts_another_projects(
     assert "Another project's: 1" in atc.text(report)
 
 
+def test_collect_writes_and_keeps_the_runs_of_a_listed_repository_in_another_project(
+    tmp_path: Path,
+) -> None:
+    from dataclasses import replace
+
+    s = ready(tmp_path)
+    source = tmp_path / "evidence-store" / "Example-Project" / "Example-Project" / "22" / "501"
+    other = tmp_path / "evidence-store" / "Other-Project" / "Other" / "9" / "901"
+    shutil.copytree(source, other)
+    record = json.loads((other / "run.json").read_text())
+    record["run"]["team_project"] = "Other-Project"
+    (other / "run.json").write_text(json.dumps(record))
+    listed = replace(
+        s, repository_projects={s.require_repository(): s.project or "", "Other": "Other-Project"}
+    )
+    report = atc.collect(listed, tmp_path, "T1", dry_run=False)
+    assert (report.read, report.new, report.another) == (4, 4, 0)
+    again = atc.collect(listed, tmp_path, "T2", dry_run=False)
+    assert (again.removed, again.already) == (0, 4)
+
+
 def test_a_run_under_a_new_folder_of_the_store_reads_as_already_loaded_and_takes_it(
     tmp_path: Path,
 ) -> None:

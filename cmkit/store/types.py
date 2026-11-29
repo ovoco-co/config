@@ -159,20 +159,20 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "category",
                 "text",
                 "ER or DR, from the CR Type and the settings file's intake.categories section."
-                " Empty without the section.",
+                " NULL where the settings file leaves the section out.",
             ),
             Field("description", "text", "The text of the export's Description section."),
             Field(
                 "requirement_id",
                 "text",
                 "The id ATC's converter gives the change request's requirement: its Formal Number,"
-                " or the tracker's key where it has none.",
+                " or the tracker's key where the change request's Formal Number is blank.",
             ),
             Field(
                 "repository",
                 "text",
-                "The repository the change request is work on, from the conversion. Empty where"
-                " none was given.",
+                "The repository the change request is work on, from the conversion. NULL where"
+                " the conversion leaves it out.",
             ),
         ),
     ),
@@ -240,17 +240,21 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "dod_checked",
                 "integer",
-                "The checked task items of the description's definition of done, or empty.",
+                "The checked task items of the description's definition of done. NULL where the"
+                " description lists zero task items.",
             ),
             Field(
                 "dod_open",
                 "integer",
-                "The open task items of the description's definition of done, or empty.",
+                "The open task items of the description's definition of done. NULL where the"
+                " description lists zero task items.",
             ),
             Field(
                 "dod_unit_test",
                 "integer",
-                "1 when a checked item names the unit test evidence, 0 when none does, or empty.",
+                "1 when a checked item names the unit test evidence, 0 when the checked items"
+                " leave it"
+                " out. NULL where the description lists zero task items.",
             ),
         ),
     ),
@@ -275,10 +279,14 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "vote",
                 "integer",
-                "10 approved, 5 approved with suggestions, 0 none, -5 waiting, -10 rejected.",
+                "10 approved, 5 approved with suggestions, 0 no vote, -5 waiting, -10 rejected.",
             ),
             Field("required", "integer", "1 when the reviewer was required."),
-            Field("voted_at", "text", "When the reviewer last voted, or empty where not stated."),
+            Field(
+                "voted_at",
+                "text",
+                "When the reviewer last voted. NULL where the server leaves the time out.",
+            ),
             Field("voted_for", "text", "The groups the vote counted for, separated by `;`."),
         ),
     ),
@@ -321,7 +329,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         loader="tags",
         key=("name",),
         fields=(
-            Field("name", "text", "The tag's name, without `refs/tags/`. The key."),
+            Field("name", "text", "The tag's name after `refs/tags/`. The key."),
             Field("repository", "text", "The repository's name."),
             Field("commit_id", "text", "The commit the tag marks."),
             Field("annotated", "integer", "1 for an annotated tag, 0 for a lightweight one."),
@@ -354,7 +362,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         fields=(
             Field("id", "integer", "The run's number, assigned by the store. The key."),
             Field("tag", "text", "The release's tag."),
-            Field("since_tag", "text", "The earlier release's tag, when there is one."),
+            Field(
+                "since_tag",
+                "text",
+                "The tag of the release it was compared with. NULL for the repository's first"
+                " release.",
+            ),
             Field("ran_at", "text", "When the audit ran."),
             Field("commits", "integer", "The count of commits the release adds."),
             Field(
@@ -443,7 +456,9 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("reviewer", "text", "The reviewer."),
             Field("reviewed_on", "text", "The day of the review."),
             Field("comments", "integer", "The count of comments the reviewer made."),
-            Field("open", "integer", "The count of those comments with no disposition yet."),
+            Field(
+                "open", "integer", "The count of those comments still waiting for a disposition."
+            ),
             Field("loaded_at", "text", "When the row was written."),
         ),
     ),
@@ -563,12 +578,16 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         key=("commit_id", "path"),
         fields=(
             Field("commit_id", "text", "The commit. With `path`, the key."),
-            Field("path", "text", "The file's path in the repository, without a leading slash."),
+            Field(
+                "path",
+                "text",
+                "The file's path from the repository's top folder, such as `src/app.py`.",
+            ),
             Field("change", "text", "The kind of change, such as add, edit, or delete."),
             Field(
                 "lines_added",
                 "integer",
-                "The lines the commit added to the file, from the clone. Empty for a binary file"
+                "The lines the commit added to the file, from the clone. NULL for a binary file"
                 " and for a commit not counted.",
             ),
             Field(
@@ -647,7 +666,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("produced_at", "text", "When the list was produced."),
             Field("components", "integer", "The count of components written to the file."),
             Field("interfaces", "integer", "The count of interfaces written to the file."),
-            Field("unmapped", "integer", "The count of files that fit no pattern."),
+            Field("unmapped", "integer", "The count of files outside every pattern."),
             Field("file", "text", "The file of names, relative to the workspace folder."),
         ),
     ),
@@ -759,7 +778,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "source",
                 "text",
                 "`sarif` for a row counted from a SARIF file, where the category is a level."
-                " `sheet`, or empty, for a row of the scans sheet.",
+                " `sheet` for a row of the scans sheet. A NULL reads as `sheet`.",
             ),
         ),
     ),
@@ -796,10 +815,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("release", "text", "The release's tag the reading is for."),
             Field("object_type", "text", "table, column, key, function, or stored procedure."),
             Field(
-                "parent_object", "text", "The table a column or a key is in. Empty for the others."
+                "parent_object",
+                "text",
+                "The table a column or a key is in. NULL for the other objects.",
             ),
             Field("object_name", "text", "The name, with its schema where it is not `dbo`."),
-            Field("data_type", "text", "A column's declared type. Empty for the others."),
+            Field("data_type", "text", "A column's declared type. NULL for the other objects."),
             Field("read_at", "text", "When the reading was taken."),
         ),
     ),
@@ -821,7 +842,9 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "change",
                 "text",
-                "Each change whose request is not shown, with commas. Empty where there is none.",
+                "Each change whose request is not shown, with commas. NULL when each change shows"
+                " its"
+                " request.",
             ),
             Field("found_at", "text", "When the command found it."),
         ),
@@ -878,7 +901,11 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 " read before control.",
             ),
             Field("tag", "text", "The audited release's tag, for that kind."),
-            Field("audit", "text", "Where the record of the earlier audit is kept."),
+            Field(
+                "audit",
+                "text",
+                "Where the record of the release's audit made before the kit is kept.",
+            ),
             Field("plan", "text", "The part of the program's CM plan that names the milestone."),
             Field("withdrawn_by", "text", "Who withdrew the control commit."),
             Field("withdrawn_at", "text", "When it was withdrawn."),
@@ -906,8 +933,8 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     RecordType(
         name="commit_acceptance",
         description=(
-            "A flagged commit on the integration branch that an acceptance covers, or that an"
-            " earlier kit accepted on its own."
+            "A flagged commit on the integration branch that an acceptance covers, or that"
+            " cm-kit 0.1.0 accepted on its own."
         ),
         loader="governance",
         key=("repository", "branch", "commit_id", "acceptance_id"),
@@ -932,11 +959,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "acceptance_id",
                 "text",
                 "The acceptance that covers the commit, `A-` and a number, or blank for a commit"
-                " an earlier kit accepted on its own.",
+                " cm-kit 0.1.0 accepted on its own.",
             ),
             Field("status", "text", "The commit's status in the branch list when it was proposed."),
             Field(
-                "withdrawn_by", "text", "Who withdrew an earlier kit's acceptance of the commit."
+                "withdrawn_by",
+                "text",
+                "Who withdrew the acceptance cm-kit 0.1.0 made of the commit.",
             ),
             Field("withdrawn_at", "text", "When it was withdrawn."),
         ),
@@ -1047,7 +1076,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("acceptance_id", "text", "`A-` and a number, unique in the workspace."),
             Field("classification", "text", "`minor` or `major`."),
             Field("description", "text", "The departure and its effect."),
-            Field("justification", "text", "Why it is accepted, and what happens without it."),
+            Field("justification", "text", "Why it is accepted, and what refusing it would cost."),
             Field("effectivity", "text", "`commits` or `period`."),
             Field("until", "text", "The last day of a period, for a period."),
             Field("limitations", "text", "What the acceptance limits."),
@@ -1118,13 +1147,15 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field(
                 "requirement",
                 "text",
-                "The requirement, blank for a test that names none or names one ATC did not find.",
+                "The requirement. Blank for a test that traces to zero requirements, or to one"
+                " ATC's requirement files lack.",
             ),
-            Field("test_case", "text", "The test case, blank for a requirement with no test."),
+            Field("test_case", "text", "The test case. Blank for a requirement zero tests verify."),
             Field(
                 "procedure",
                 "text",
-                "The test procedure. A test with no procedure has its result's class and name.",
+                "The test procedure, or the result's class and name for a test ATC names zero"
+                " procedures for.",
             ),
             Field("sub_case", "text", "The sub-case of the test case."),
             Field("by_hand", "integer", "1 when a person verified the requirement by hand."),
@@ -1149,7 +1180,9 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "position", "integer", "The record's place in the export. With `folder`, the key."
             ),
             Field(
-                "requirement", "text", "The requirement, blank where the design element names none."
+                "requirement",
+                "text",
+                "The requirement. Blank for a design element that traces to zero requirements.",
             ),
             Field("design_element", "text", "The design element."),
             Field("relation", "text", "traced, orphan, unpopulated, or derived."),
@@ -1210,7 +1243,11 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "implemented, for a source file of its own or of a requirement beneath it, or"
                 " unimplemented.",
             ),
-            Field("reason", "text", "The reason ATC's files give for a requirement with no code."),
+            Field(
+                "reason",
+                "text",
+                "The reason ATC's files give for a requirement that zero source files implement.",
+            ),
         ),
     ),
     RecordType(
@@ -1238,13 +1275,20 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         fields=(
             Field("folder", "text", "The run the row came from."),
             Field("requirement", "text", "The requirement."),
-            Field("parent", "text", "The parent as ATC traced it, blank where it names none."),
+            Field(
+                "parent",
+                "text",
+                "The parent as ATC traced it. Blank for a top requirement, which traces to zero"
+                " parents.",
+            ),
             Field("level", "text", "The requirement's level, in ATC's words."),
             Field("verification_method", "text", "How the requirement is verified."),
             Field(
                 "specification",
                 "text",
-                "The specification of the settings file the parent belongs to, blank for none.",
+                "The specification of the settings file the parent belongs to, blank when ATC"
+                " leaves"
+                " it out.",
             ),
         ),
     ),
@@ -1300,7 +1344,11 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("started", "text", "When the run started."),
             Field("finished", "text", "When the run finished."),
             Field("counts", "text", "The run's counts as JSON."),
-            Field("dry_run", "integer", "0, since a dry run rolls back and leaves no row."),
+            Field(
+                "dry_run",
+                "integer",
+                "0. A dry run rolls back, and its row goes with the rest of its writes.",
+            ),
         ),
     ),
     RecordType(
@@ -1349,7 +1397,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         fields=(
             Field("folder", "text", "The run's folder under the evidence store."),
             Field("kind", "text", "The export's kind, such as traceability-summary."),
-            Field("part", "text", "The test type or the name the record gives, or empty."),
+            Field(
+                "part",
+                "text",
+                "The test type or the name the record gives. The empty string `''` for the export's"
+                " `ALL` record and for the record named for the project.",
+            ),
             Field(
                 "measure",
                 "text",
@@ -1362,7 +1415,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         name="problem_declaration",
         description=(
             "The problems a release declared it ships with: its day and the count. A declaration"
-            " made again is a row of its own, and the earlier row stays, marked withdrawn."
+            " made again is a row of its own, and the row it replaces stays, marked withdrawn."
         ),
         loader="release",
         key=("tag", "number"),
@@ -1373,7 +1426,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("recorded_at", "text", "When the declaration was recorded."),
             Field("problems", "integer", "The count of problems declared."),
             Field("number", "integer", "The declaration's number for the release, from 1."),
-            Field("area", "text", "The area path the declaration was made for, or empty."),
+            Field(
+                "area",
+                "text",
+                "The area path the declaration was made for. NULL where the command's `--area` and"
+                " the settings file's area line for the tag's repository are both left out.",
+            ),
             Field("withdrawn_by", "text", "Who declared the release's problems again."),
             Field("withdrawn_at", "text", "When the declaration made again took its place."),
             Field("withdrawn_reason", "text", "Why the problems were declared again."),
@@ -1392,7 +1450,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("type", "text", "The work item's type."),
             Field("title", "text", "Its title on the release's day."),
             Field("state", "text", "Its state on the release's day."),
-            Field("category", "text", "DR for a discrepancy report, empty for a defect."),
+            Field("category", "text", "DR for a discrepancy report, NULL for a defect."),
             Field("declaration", "integer", "The number of the declaration that lists it."),
         ),
     ),
@@ -1471,7 +1529,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("package", "text", "The package's name."),
             Field("version", "text", "The package's version."),
             Field("identifier", "text", "The advisory's identifier, such as a GHSA identifier."),
-            Field("severity", "text", "Its severity, or unknown where the file states none."),
+            Field("severity", "text", "Its severity, or unknown when the file leaves it out."),
             Field("summary", "text", "Its summary."),
         ),
     ),

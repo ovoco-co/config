@@ -580,12 +580,12 @@ def newest_tag(db: sqlite3.Connection) -> str | None:
 
 
 def _first(
-    walked: Walk, folder: Path
+    walked: Walk, folder: Path, load: Callable[[Path], settings_module.Settings]
 ) -> tuple[settings_module.Settings, sqlite3.Connection] | None:
     """Walk S1 and S2, and return the Settings and the store where S2 is done."""
     walked.steps.append((STEPS[0], State(DONE, f"cm {__version__}", kind=KIT)))
     try:
-        found = settings_module.load(folder)
+        found = load(folder)
     except settings_module.NoSettingsFile:
         walked.steps.append((STEPS[1], values(START)))
         return None
@@ -649,14 +649,18 @@ def _for_each_repository(step: Step, found: Folder) -> list[tuple[Step, Folder]]
     ]
 
 
-def walk(folder: Path, environ: Mapping[str, str]) -> Walk:
+def walk(
+    folder: Path,
+    environ: Mapping[str, str],
+    load: Callable[[Path], settings_module.Settings] = settings_module.load,
+) -> Walk:
     """Return the state of each step that applies to the folder, read without a write.
 
     Outcomes: a walk whose next step is the first not done; a walk with none, each step done or
     with findings; Unreadable for a settings file the kit cannot read or a store that is no store.
     """
     walked = Walk()
-    first = _first(walked, folder)
+    first = _first(walked, folder, load)
     if first is None:
         return walked
     settings, db = first

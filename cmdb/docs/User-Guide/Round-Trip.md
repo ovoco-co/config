@@ -57,7 +57,7 @@ The cutover is the day the database becomes the record. The CM Lead records it w
 
 #### After Cutover
 
-The database is the record. A load from the data files would put back the old values over the changes made in the database, so the load refuses. The rebuild refuses too, since it would lose each record entered since the cutover.
+The database is the record. A load from the data files would put the data files' values back over the changes made in the database, so the load refuses. The rebuild refuses too, since it would lose each record entered since the cutover.
 
 ### Working Set
 
@@ -69,7 +69,7 @@ The export writes one data file per type that has records, in the same form as t
 
 #### Amend
 
-You export a working set into a new folder, change records in its files, or read a team's workbook into it, and check it. Then you amend the database from it. The amend removes each row the working set does not state, so a record deleted from a file leaves the database too.
+You export a working set into a new folder, change records in its files, or read a team's workbook into it, and check it. Then you amend the database from it. The amend removes each row missing from the working set, so a record deleted from a file leaves the database too.
 
 ##### Manifest Check
 
@@ -77,7 +77,7 @@ The amend reads the manifest before it changes a row. It refuses a working set f
 
 ##### Backup Check
 
-The amend refuses to change a row when the database has no full backup since its last write. Back the database up first.
+The amend refuses to change a row when the database's last write came after its last full backup. Back the database up first.
 
 ### Commands
 
@@ -123,7 +123,7 @@ Take the CM database to files and back in one command, to show the database and 
 
 This section also needs these.
 
-- A new or empty folder outside the model folder, `<working-set-folder>`.
+- A folder for the working set, `<working-set-folder>`, outside the model folder. The export makes it, or writes into it when it has zero files.
 - A backup since the last write, from Backup, where the amend would change a row.
 
 PowerShell:
@@ -146,9 +146,9 @@ Under `Amend` the output reads `no change`, under `Reconcile` it reads that the 
 
 ## Amendment
 
-Change the CM database through a working set: export it, change records in its files, check it, and amend the database from it. The CM Lead does this for every change after the cutover. Before the cutover the data files are the record, and a later Load on [Records](Records.md) puts their values back over an amend, so change the data files instead. See Working Set under Working Sets.
+Change the CM database through a working set: export it, change records in its files, check it, and amend the database from it. The CM Lead does this for every change after the cutover. Before the cutover the data files are the record, and the next Load on [Records](Records.md) puts their values back over an amend, so change the data files instead. See Working Set under Working Sets.
 
-This section also needs a new or empty folder for the working set, `<working-set-folder>`, outside the model folder and the data folder.
+This section also needs a folder for the working set, `<working-set-folder>`, outside the model folder and the data folder. The export makes it, or writes into it when it has zero files.
 
 ### Working Set Export
 
@@ -164,7 +164,7 @@ Git Bash:
 cm cmdb sets export --out <working-set-folder>
 ```
 
-The command prints `Wrote` and the folder, then the count of records and the count of the model's types. A type with no records has no file.
+The command prints `Wrote` and the folder, then the count of records and the count of the model's types. The export writes a file for each type that has records.
 
 ### Changes
 
@@ -220,7 +220,7 @@ Git Bash:
 cm cmdb sets amend --from <working-set-folder>
 ```
 
-The command prints the same lines without `Would change:` above them. The last line has the totals, with the rows removed. All of it runs in one transaction.
+The command prints the same lines, with the `Would change:` line above them gone. The last line has the totals, with the rows removed. All of it runs in one transaction.
 
 ### Reconciliation
 
@@ -240,7 +240,7 @@ The command prints the database and that its types agree, and exits 0.
 
 ### Result
 
-Export a new working set, and dry-run the amend from it. It prints `no change`. Past the cutover, a second dry run from the first working set refuses, since the amend wrote to the database after that working set was taken.
+Export a new working set, and dry-run the amend from it. It shows `no change`. Past the cutover, a second dry run from the first working set refuses, since the amend wrote to the database after that working set was taken.
 
 ## Cutover
 
@@ -284,7 +284,7 @@ The command prints the database and `cutover on` with the server's date in UTC. 
 
 ### Cleared Cutover
 
-Clear a cutover only to undo one recorded in error. On a database with no cutover the command prints `no cutover`.
+Clear a cutover only to undo one recorded in error. On a database whose cutover is unrecorded, the command prints `no cutover`.
 
 PowerShell:
 
@@ -321,14 +321,14 @@ The command prints the cutover. From now on Load on [Records](Records.md) refuse
 | `BACKUP DATABASE`, then the statement and, at its end, the server's reason | The login may not back up, or the folder is not one the server can write | Grant the login the permission, or give `backup_folder` a folder the server writes |
 | `RESTORE VERIFYONLY`, then the statement and `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login that has the `dbcreator` role, and set its password. See CMDB-kit Password on Tokens, in the Installation part of cm-kit's manual. |
 | `Stopped at <step>` | That step refused or found a fault. A refusal's reason follows this line, and a finding's lines are above it | Read the step's message, and find it in this table |
-| `<working-set-folder> has files; export into a new or empty folder` | The folder is not empty | Give a new folder |
+| `<working-set-folder> has files; export into a new or empty folder` | The folder has files in it | Name a folder with zero files, or a path the export makes |
 | `<working-set-folder> is inside the model folder <model-folder>; a working set belongs outside it` | The folder is under the model folder | Give a folder outside it |
-| `No manifest: <path>` | The folder after `--from` is not a working set. It has no `manifest.json` | Name the folder `cm cmdb sets export` wrote. Before the cutover, run `cm cmdb sets amend` without `--from` to amend from the data files |
-| `<database> passed cutover on <date>, recorded by <name>. The database is the master record, and an amend from the data files would remove every record entered in it` | `cm cmdb sets amend` ran without `--from` past the cutover | Export a working set, make the change in it, and amend from it. See Amendment |
+| `No manifest: <path>` | The folder after `--from` is not a working set. Its `manifest.json` is missing | Name the folder `cm cmdb sets export` wrote. Before the cutover, run `cm cmdb sets amend` with `--from` left out, to amend from the data files |
+| `<database> passed cutover on <date>, recorded by <name>. The database is the master record, and an amend from the data files would remove every record entered in it` | `cm cmdb sets amend` ran with `--from` left out past the cutover | Export a working set, make the change in it, and amend from it. See Amendment |
 | `The working set was taken from <database>, and the settings file names <database>` | The working set came from another database. The amend and the reconcile both refuse it | Export from this database |
-| `<database> passed cutover on <date>, recorded by <name>. The working set was taken <time>, before the cutover` | The working set is older than the cutover | Export a new working set, and make the change again in it |
+| `<database> passed cutover on <date>, recorded by <name>. The working set was taken <time>, before the cutover` | The working set was taken before the cutover | Export a new working set, and make the change again in it |
 | `<database> passed cutover on <date>, recorded by <name>. The working set was taken <time>, and <database> was written after it` | The database changed after the export | Export a new working set, and make the change again in it |
-| `<database> has no full backup since its last write` | No backup since the last change, and the amend would change a row. The two refusals above come before this one | Run Backup, or give `--no-backup-check` where a backup is not needed |
+| `<database> has no full backup since its last write` | The database's last write came after its last full backup, and the amend would change a row. The two refusals above come before this one | Run Backup, or give `--no-backup-check` where a backup is not needed |
 | `<type>: <count> in the working set, <count> in <database>` | The reconcile found a type whose counts differ | Run the dry run again to see the rows that differ |
 | `--confirm names <name>, and the settings file names <database>` | The name typed back differs | Type the database's name exactly |
 | `<database> already passed cutover on <date>, recorded by <name>` | A cutover is recorded already | Read it with `cm cmdb cutover` |

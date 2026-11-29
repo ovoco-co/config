@@ -14,7 +14,7 @@ COMMANDS = [
     ("record restart [--yes] [--dry-run]", "empty the store's rows and the output folder"),
     ("record create", "create the record store in the workspace folder"),
     ("record status", "count the rows of each record type"),
-    ("record join <earlier-workspace> [--dry-run]", "copy an earlier workspace's records in"),
+    ("record join <project-workspace> [--dry-run]", "copy a project workspace's records in"),
     ("record types", "list the record types and their fields"),
     ("record find <file-or-sha256>", "name the records a file or its checksum is"),
     ("record fields <work-item-type>", "list a work item type's fields on the server"),
@@ -66,8 +66,10 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     restarted.add_argument("--dry-run", action="store_true", help="print the list alone")
     verbs.add_parser("create", help="create the record store in the workspace folder")
     verbs.add_parser("status", help="count the rows of each record type")
-    joining = verbs.add_parser("join", help="copy an earlier workspace's records into the store")
-    joining.add_argument("earlier", help="the earlier workspace's folder")
+    joining = verbs.add_parser("join", help="copy a project workspace's records into the store")
+    joining.add_argument(
+        "project_workspace", metavar="project-workspace", help="the project workspace's folder"
+    )
     joining.add_argument("--dry-run", action="store_true", help="name the counts, write nothing")
     kinds = verbs.add_parser("types", help="list the record types and their fields")
     kinds.add_argument("--markdown", action="store_true", help="print the records reference page")

@@ -17,7 +17,7 @@ That name is the one settings file's. With the split layout, each line of a repo
 
 A line in `cm-repository.toml` takes effect once a pull request brings the file to the repository's integration branch. Settings File Tables on [Repositories](../Configuration/Repositories.md) shows the files.
 
-The kit names no branch, tag, or pipeline of its own. Where a row gives a name such as `Release-1.0.0-ER-B4`, the name is an example, and the settings file states the team's.
+The settings file states each branch, tag form, and pipeline name the kit reads. Where a row gives a name such as `Release-1.0.0-ER-B4`, the name is an example, and the settings file states the team's.
 
 ## Release Tags
 
@@ -27,7 +27,7 @@ A release is a tag. The build engineers make the tag, and the tag load reads it.
 | --- | --- | --- | --- |
 | Tag name | One of the team's forms, with no spaces, tildes, or colons | `release.types`, a pattern for each release type. The pattern has to fit the tag's whole name | Name under Release Tag on [Releases](../User-Guide/cm-kit/Releases.md) |
 | Order of the forms | The kit takes the first pattern a tag fits, so the maintenance form goes above the formal one | The order of the lines of `release.types` | Release Types under Release Audit on [Releases](../User-Guide/cm-kit/Releases.md) |
-| Tag name across repositories | A name no other repository of the project has. The tag load refuses a name two repositories have | The tag's name, with the product in it | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
+| Tag name across repositories | A name of its own across the project's repositories. The tag load refuses a name two repositories have | The tag's name, with the product in it | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
 | Tagged commit | A commit on the integration branch, or on a release branch. A commit on another branch reads `off branch` | The branch lines under Branches | Tag Rules on [Releases](../User-Guide/cm-kit/Releases.md) |
 | Kind of tag | An annotated tag, which has its tagger's name and its own time | Git, with `-a`, or the server's tag form | Tag Rules on [Releases](../User-Guide/cm-kit/Releases.md) |
 | Taggers | The members of the tag groups alone have `Create tag` | `code.tag_groups` | Tags on [Server Requirements](Server-Requirements.md) |
@@ -48,11 +48,11 @@ Capital letters matter in a branch's name, as they do in Git.
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
-| Integration branch | The branch a repository's pull requests complete into. The store keeps a branch's decisions under the repository and the branch's name | `code.repositories.<repository>.integration_branch`. With one repository and no table, `code.integration_branch` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
-| One release branch | A branch's name, such as `main` | `code.repositories.<repository>.release_branch`. With one repository and no table, `code.release_branch` | Branching Scheme on [Repositories](../Configuration/Repositories.md) |
+| Integration branch | The branch a repository's pull requests complete into. The store keeps a branch's decisions under the repository and the branch's name | `code.repositories.<repository>.integration_branch`. With one repository and its lines straight under `code`, `code.integration_branch` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
+| One release branch | A branch's name, such as `main` | `code.repositories.<repository>.release_branch`. With one repository and its lines straight under `code`, `code.release_branch` | Branching Scheme on [Repositories](../Configuration/Repositories.md) |
 | Several release branches | A list. An item is a branch's name, or a name that ends in `*`, which fits each branch whose name starts with the text before it | `branching.release_branches`, or `code.repositories.<repository>.release_branches` for one repository. A table with this line and `release_branch` is refused | Branching Scheme on [Repositories](../Configuration/Repositories.md) |
 | Release branch of a version | A branch in one folder, as in `release/<version>`, which the item `release/*` fits | The same lines | Branching Scheme on [Repositories](../Configuration/Repositories.md) |
-| Protected branch | A list of the same two kinds of item. A protected branch takes a change by pull request alone. A release branch is protected without being listed | `branching.protected_branches`, or `code.repositories.<repository>.protected_branches` | Policy Check on [Server Project](../Configuration/Server-Project.md) |
+| Protected branch | A list of the same two kinds of item. A protected branch takes a change by pull request alone. A release branch is protected as a release branch, so the list leaves it out | `branching.protected_branches`, or `code.repositories.<repository>.protected_branches` | Policy Check on [Server Project](../Configuration/Server-Project.md) |
 | Feature branch | The Feature's id alone, such as `8103` | The branch's name. `cm intake create` makes a branch of this name | Feature Branch on [Pipelines](../Configuration/Pipelines.md) |
 | Feature branch with a longer name | A name with the work item's number inside it, such as `2.4-fix-8103-jdoe` | `branching.work_item_in_branch`, a pattern with one pair of round brackets around the number | Branching Section on [Settings File](Settings-File.md) |
 | Branch of a pull request's build | `refs/pull/<id>/merge`, where `<id>` is the pull request's id | The server | Run Identity on [ATC](../Configuration/ATC.md) |
@@ -71,24 +71,24 @@ Capital letters matter in a branch's name, as they do in Git.
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
-| Change | A Feature. A Bug with no parent is a change too | `work_tracking.change_types`, for a project whose changes are another type | Work Items on [Server Requirements](Server-Requirements.md) |
+| Change | A Feature. A Bug whose Parent field is blank is a change too | `work_tracking.change_types`, for a project whose changes are another type | Work Items on [Server Requirements](Server-Requirements.md) |
 | Approved state | `Approved`, on the Feature and Bug types | `work_tracking.approved_state` | Approved State on [Server Requirements](Server-Requirements.md) |
 | States that end an approval | The state a change started in, and each state the line names | `work_tracking.withdrawn_states` | Approved State on [Server Requirements](Server-Requirements.md) |
 | Approver | A person's name as the server shows it | `work_tracking.approvers`, or `code.repositories.<repository>.approvers` for one repository | Approved State on [Server Requirements](Server-Requirements.md) |
 | Defect | A Bug | `work_tracking.defect_types` | Work Tracking Section on [Settings File](Settings-File.md) |
 | Type a change request becomes | A Feature | `intake.feature_type` | Change Request Export on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) |
-| Field added to a type | The reference name `Custom.`, then the field's name without its spaces | The project's process on the server | Work Items on [Server Requirements](Server-Requirements.md) |
+| Field added to a type | The reference name `Custom.`, then the field's name with its words run together, such as `Custom.FoundInRelease` | The project's process on the server | Work Items on [Server Requirements](Server-Requirements.md) |
 
 ## Iteration Paths
 
-The kit reads an iteration's first and last days from the server. An iteration with no days has no metrics.
+The kit reads an iteration's first and last days from the server. The metrics count an iteration once its days are set on the server.
 
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
 | Program increment | `<project>\<increment>`, a child of the project's top iteration. `<increment>` is the increment's name, as a Feature's increment field gives it | The server's iterations. `work_tracking.increments` gives each increment's name its path, and `work_tracking.planned_increment_field` names the Feature's field | Increment Iterations on [Server Project](../Configuration/Server-Project.md) |
 | Sprint | `<project>\<increment>\<sprint>`, a child of the increment's iteration. `<sprint>` is the sprint's name, such as `Sprint 1` | The server's iterations | Increment Iterations on [Server Project](../Configuration/Server-Project.md) |
 
-A tag marks a release alone. A sprint or an increment is an iteration path, and gets no tag.
+A tag marks a release alone. A sprint or an increment is an iteration path, and the iteration paths on the server record it.
 
 ## Area Paths
 
@@ -108,7 +108,7 @@ A tag marks a release alone. A sprint or an increment is an iteration path, and 
 | Build's token | A secret variable named `cm-token` on the pipeline. A step reads it as `CM_TOKEN` | The pipeline's Variables on the server. `work_tracking.token_variable` names another variable for the kit to read | Build Token on [Pipelines](../Configuration/Pipelines.md) |
 | Status on a pull request | `atc/quality-gates`, which ATC posts with the state `succeeded` or `failed` | ATC's configuration file, in its custom plugin entry named `ADO gate status` | [ATC Configuration](ATC-Configuration.md) |
 
-The kit's gate, `cm pipeline gate`, posts no status. It stops the build with exit 1, and the branch's Build Validation policy reads the build.
+The kit's gate, `cm pipeline gate`, acts through the build. It stops the build with exit 1, and the branch's Build Validation policy reads the build.
 
 ## Groups
 
@@ -120,8 +120,8 @@ The kit's gate, `cm pipeline gate`, posts no status. It stops the build with exi
 | Team lead group | `Team Leads` | `code.team_lead_group` | Groups on [Server Project](../Configuration/Server-Project.md) |
 | Project lead group | `Project Leads` | `code.project_lead_group` | Groups on [Server Project](../Configuration/Server-Project.md) |
 | Tag groups | `Build Engineers` and `Configuration Management` | `code.tag_groups` | Groups on [Server Project](../Configuration/Server-Project.md) |
-| Group that reviews a folder or a file | None | `policies.required_reviewers.group`, with the paths on `policies.required_reviewers.filename_patterns` | Policies on [Server Project](../Configuration/Server-Project.md) |
-| Group that reviews pull requests into a branch | None | `policies.required_reviewers.branches`, a list of the two kinds of item a release branch list has | Policies Section on [Settings File](Settings-File.md) |
+| Group that reviews a folder or a file | Required for the policy | `policies.required_reviewers.group`, with the paths on `policies.required_reviewers.filename_patterns` | Policies on [Server Project](../Configuration/Server-Project.md) |
+| Group that reviews pull requests into a branch | Required for the policy | `policies.required_reviewers.branches`, a list of the two kinds of item a release branch list has | Policies Section on [Settings File](Settings-File.md) |
 
 A group the kit makes is a member of Contributors. [People Sync](../Maintenance/People-Sync.md) reads each group's members.
 
@@ -143,7 +143,7 @@ The kit, the server, or ATC reads each of these files from a repository by its n
 | A test procedure file, with a name that ends in `.tpw.json` | The test procedures folder `atc_config.yaml` names | ATC | ATC Folders on [ATC](../Configuration/ATC.md) |
 | A pair of trace comments in a code file | Inside the function the requirement traces to, or round it | ATC | [Trace Comments](Trace-Comments.md) |
 
-The kit reads no form from a commit's message. It ties a commit to its change through the pull request that brought it.
+The kit ties a commit to its change through the pull request that brought it, and leaves the commit's message unread.
 
 ## Workspace Folder
 

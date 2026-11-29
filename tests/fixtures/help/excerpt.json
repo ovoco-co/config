@@ -1,6 +1,6 @@
 {
  "(module)": "usage: cm excerpt [-h] <verb> ...\n\npositional arguments:\n  <verb>\n    map         load the file to component map\n    interfaces  load the interfaces\n    components  list a change's components\n    mark        mark a component or an interface as not affected\n    check       check a release's changes\n\noptions:\n  -h, --help    show this help message and exit\n",
- "check": "usage: cm excerpt check [-h] [--since SINCE] tag\n\npositional arguments:\n  tag            the release's tag\n\noptions:\n  -h, --help     show this help message and exit\n  --since SINCE  the earlier release's tag\n",
+ "check": "usage: cm excerpt check [-h] [--since SINCE] tag\n\npositional arguments:\n  tag            the release's tag\n\noptions:\n  -h, --help     show this help message and exit\n  --since SINCE  the base release's tag\n",
  "components": "usage: cm excerpt components [-h] id\n\npositional arguments:\n  id          the change's work item id\n\noptions:\n  -h, --help  show this help message and exit\n",
  "interfaces": "usage: cm excerpt interfaces [-h] [--dry-run] file\n\npositional arguments:\n  file        the CSV file\n\noptions:\n  -h, --help  show this help message and exit\n  --dry-run   print the report, write nothing\n",
  "map": "usage: cm excerpt map [-h] [--dry-run] file\n\npositional arguments:\n  file        the CSV file\n\noptions:\n  -h, --help  show this help message and exit\n  --dry-run   print the report, write nothing\n",
