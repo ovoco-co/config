@@ -92,7 +92,7 @@ Exit codes:
 
 ### `cm cmdb tables apply`
 
-Runs the statements the database lacks. A required column on a table that has rows comes in as a column that allows empty values, since SQL Server adds a required column to such a table only with a default value, and the kit gives none. The command shows `required, not yet enforced` for it. A later apply makes the column required once no row leaves it empty, and until then shows the count of rows that do. A column the database types otherwise than the model stops the apply after its additions, with `it needs a specification of its own`. After the cutover, the command first checks that the database has a full backup since its last write, as `cm cmdb sets amend` does, and refuses without one. See Model Change After Cutover on [Round Trip](../User-Guide/Round-Trip.md).
+Runs the statements the database lacks. A required column on a table that has rows comes in as a column that allows empty values, since SQL Server adds a required column to such a table only with a default value, and the kit gives none. The command shows `required, not yet enforced` for it. A later apply makes the column required once no row leaves it empty, and until then shows the count of rows that do. A column the database types otherwise than the model, a column the model lacks, as for a removed attribute, and a table the model lacks, as for a renamed type, each stop the apply after its additions, with `it needs a specification of its own`. After the cutover, the command first checks that the database has a full backup since its last write, as `cm cmdb sets amend` does, and refuses without one. See Model Change After Cutover on [Round Trip](../User-Guide/Round-Trip.md).
 
 PowerShell:
 
@@ -620,7 +620,7 @@ Exit codes:
 
 ### `cm cmdb model upgrade`
 
-Takes the workspace's model to the installed kit's. It replaces the workspace's model files with the kit's, and adds the values of the kit's lists that the workspace's data files lack. It keeps each record and each list value the workspace has.
+Takes the workspace's model to the installed kit's. It replaces the workspace's model files with the kit's, `uaf-names.json` among them, and adds the values of the kit's lists that the workspace's data files lack. It keeps each record and each list value the workspace has. It shows a line ending `replaced` for each model file the kit changed, and its last line counts the types, attributes, values, and files.
 
 PowerShell:
 
@@ -1130,7 +1130,7 @@ Exit codes:
 
 ### `cm cmdb exchange write`
 
-Writes the sheets cm-kit loads into a folder. After the CM database's cutover the database is the master record, so the command refuses without `--from`, writes nothing, and says to export a working set with `cm cmdb sets export` and give its folder. Where it cannot read the database, it writes from the data files, with the line `The cutover was not checked`.
+Writes the sheets cm-kit loads into a folder. After the CM database's cutover the database is the master record, so the command refuses without `--from` and writes nothing. It shows `<database> passed <cutover>; the data files are no longer the record. Export a working set with cm cmdb sets export --out <folder>, then give it with --from <folder>`. Where it cannot read the database, it writes from the data files, with the line `The cutover was not checked`.
 
 PowerShell:
 

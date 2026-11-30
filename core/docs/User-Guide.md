@@ -29,6 +29,8 @@ The platform module's chapter is for the platform team's computers.
 | Page | What it covers |
 | --- | --- |
 | [Platform Baselines](User-Guide/Platform/Platform-Baselines.md) | The platform's fielded and lab baselines, listed and shown |
+| [Software List](User-Guide/Platform/Software-List.md) | The platform team's software list, read into the CM database |
+| [Media Log](User-Guide/Platform/Media-Log.md) | The platform team's media log, read into the CM database |
 
 ## First Use
 

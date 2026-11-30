@@ -73,6 +73,7 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
         "settings.branch",
         lambda s: s.settings_branch if s.settings_repository else "",
     ),
+    "settings-repository": ("settings.repository", lambda s: s.settings_repository),
     "workspace-name": ("workspace.name", lambda s: s.name),
     "network": ("workspace.network", lambda s: s.network),
     "workspace-folder": ("the workspace folder", lambda s: str(s.folder)),

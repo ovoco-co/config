@@ -345,13 +345,13 @@ The command prints the cutover. From now on Load on [Records](Records.md) refuse
 
 ## Model Change After Cutover
 
-Bring a change to the model into the CM database after the cutover. The rebuild refuses then, since it would lose the records entered since. The CM Lead does this after the model change merges, by a Configuration Change with its work item. See Configuration Change on Workspaces, in the Installation part of cm-kit's manual.
+Bring a change to the model into the CM database after the cutover. The rebuild refuses then, since it would lose the records entered since. A change to the model is a change to cm-kit, since the model's source is `cmdb/schema/uaf` in cm-kit's repository. It ships in a release of cm-kit, and reaches the workspace through CMDB Model and CM Tables on Upgrades, in the Maintenance part of cm-kit's manual. These steps are CM Tables' apply, run after the cutover.
 
 This section needs a full backup of the database since its last write. See Backup.
 
 ### Additions
 
-Run the apply. A new type's table, and a column a type gains that leaves its value optional, come in as the model states them.
+Run the apply. A table for a type the database lacks, and a column a type gains that leaves its value optional, come in as the model states them.
 
 PowerShell:
 
@@ -377,7 +377,7 @@ Fill each such column from a working set. Export a working set, give each record
 
 Run the apply again, with the commands under Additions. Where no row leaves the column empty, the apply makes it required, then adds its keys and indexes, and prints `ran` and the count. Where rows still leave it empty, it shows `required, not yet enforced` with the count of those rows. Fill them, and run it again.
 
-A column the database types otherwise than the model stops the apply after its additions, with `it needs a specification of its own`, and the command exits 1. Moving its values to the new type depends on the data, so it waits for a specification of its own.
+A column the database types otherwise than the model, a column or a table the model lacks, as for a removed attribute or a renamed type, each stop the apply after its additions, with `it needs a specification of its own`, and the command exits 1. Moving its values to the type the model states depends on the data, so it waits for a specification of its own.
 
 ## Troubleshooting
 

@@ -22,7 +22,6 @@ ABSENT = {
 }
 KIT = "cm-kit"
 LOADER_GROUP = "cm.loaders"
-WORKSPACE_GROUP = "cm.workspaces"
 CLAUSE = re.compile(r"^\s*(>=|<=|==|>|<)\s*(\d+(?:\.\d+)*)\s*$")
 
 Handler = Callable[[Any], tuple[int, str]]
@@ -87,15 +86,6 @@ def within(versions: str, installed: str) -> bool:
 def say(text: str) -> None:
     """Print a message about a package on the error stream."""
     print(text, file=sys.stderr)
-
-
-def workspaces() -> dict[str, str]:
-    """Return each module that keeps a workspace of its own, with its folder function's name.
-
-    cm makes no workspace choice and no pin check for such a module's noun, and locks the folder
-    the function gives for the parsed arguments.
-    """
-    return {entry.name: entry.value for entry in entry_points(group=WORKSPACE_GROUP)}
 
 
 def function(named: str) -> Callable[..., Any]:

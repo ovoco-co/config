@@ -140,14 +140,10 @@ LOCK_WAIT = 30.0
 def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
     """Take the workspace lock shared while a command runs in a folder with a store.
 
-    A module with a workspace of its own has its own folder locked. cm workspace upgrade takes
-    the lock alone itself, so it starts when no command runs.
+    cm workspace upgrade takes the lock alone itself, so it starts when no command runs.
     """
     if (args.noun, args.verb) == ("workspace", "upgrade"):
         return nullcontext()
-    own = extensions.workspaces().get(args.noun)
-    if own:
-        return _module_lock(args, own)
     folder = settings.workspace_folder(args.workspace)
     if not workspace_module.store(folder).is_file():
         return nullcontext()
@@ -160,28 +156,12 @@ def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
     return WorkspaceLock(workspace_module.lock_file(folder), timeout=LOCK_WAIT, shared=shared)
 
 
-def _module_lock(args: argparse.Namespace, own: str) -> AbstractContextManager[object]:
-    """Lock the folder of a module with a workspace of its own, shared unless the module says not.
-
-    No lock where the module's function gives no folder, as for a folder that is not its workspace.
-    """
-    folder = extensions.function(own)(args)
-    if folder is None:
-        return nullcontext()
-    module = next(
-        m.found for m in (*extensions.KIT_MODULES, *extensions.LOADED) if m.name == args.noun
-    )
-    shared = module.shared(args) if hasattr(module, "shared") else True
-    return WorkspaceLock(workspace_module.lock_file(Path(folder)), timeout=LOCK_WAIT, shared=shared)
-
-
 def main(argv: list[str] | None = None) -> int:
     """Run the kit and return its exit code."""
     typed = list(sys.argv[1:] if argv is None else argv)
     option, words = pin_module.workspace_option(typed)
-    own = bool(words) and words[0] in extensions.workspaces()
     choice = None
-    if words and not own:
+    if words:
         choice = settings.workspace_choice(option, os.environ, Path.cwd())
     if choice is not None and choice.refusal:
         print(choice.refusal, file=sys.stderr)
@@ -208,14 +188,13 @@ def main(argv: list[str] | None = None) -> int:
     if blank:
         print(f"{blank} needs a value", file=sys.stderr)
         return 2
-    if not own:
-        choice = choice or settings.workspace_choice(args.workspace, os.environ, Path.cwd())
-        if choice.refusal:
-            print(choice.refusal, file=sys.stderr)
-            return 2
-        args.workspace = str(choice.folder)
-        if choice.source == "variable":
-            print(f"workspace: {choice.folder}, from CM_WORKSPACE", file=sys.stderr)
+    choice = choice or settings.workspace_choice(args.workspace, os.environ, Path.cwd())
+    if choice.refusal:
+        print(choice.refusal, file=sys.stderr)
+        return 2
+    args.workspace = str(choice.folder)
+    if choice.source == "variable":
+        print(f"workspace: {choice.folder}, from CM_WORKSPACE", file=sys.stderr)
     args.cm = main
     try:
         with _workspace_lock(args):

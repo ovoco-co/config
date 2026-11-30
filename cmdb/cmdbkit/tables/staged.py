@@ -52,7 +52,8 @@ def stage(
     it empty, for the columns the database allows NULL in and the plan does not. Outcomes: a new
     required column on a table with rows is added nullable and waits; a nullable column the plan
     requires is altered once no row leaves it empty, and waits otherwise; a column of another
-    type stops the apply after the additions.
+    type, a column the plan lacks, and a table the plan lacks each stop the apply after the
+    additions.
     """
     found = Staged([])
     for table in tables:
@@ -86,7 +87,22 @@ def stage(
                     found.waiting.append(
                         f"{where}: required, not yet enforced; {left} rows leave it empty"
                     )
+        planned = {c.name for c in table.columns}
+        found.stopped += [
+            f"{table.schema}.{table.name}.{name} is in the database and not in the plan, as for a "
+            "removed attribute; it needs a specification of its own"
+            for name in sorted(held.columns)
+            if name not in planned
+        ]
         found.tables.append(replace(table, columns=tuple(columns)))
+    named = {t.name for t in tables}
+    schema = next(iter({t.schema for t in tables}), "cm")
+    found.stopped += [
+        f"{schema}.{name} is in the database and not in the plan, as for a renamed or removed "
+        "type; it needs a specification of its own"
+        for name in sorted(listing.tables)
+        if name not in named
+    ]
     return found
 
 

@@ -32,7 +32,7 @@ Facts about several things of one kind go under headings, one for each thing, no
 
 ### Steps
 
-Steps are plain sentences in order, with no numbers, and a page gives no count of its steps or parts. A number goes stale each time a step is added or removed, and Word numbers lists itself.
+A procedure's steps are numbered, one action each, as the report How To Document Software asks. Write each as `1.`, since Markdown and Word number a list themselves, so a step added or removed leaves no number stale. A page gives no count of its steps or parts.
 
 ### Alpha And Bravo
 

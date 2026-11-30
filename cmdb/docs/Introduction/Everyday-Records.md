@@ -470,6 +470,6 @@ Some names belong to two kinds of record. Harbor Test Center is an organization,
 ]
 ```
 
-## Final Check
+## Check
 
 Run `cm cmdb records check` once more, and fix each finding it names. The records are then in the data files, and not yet in the database: Load on [Records](../User-Guide/Records.md) takes them in.

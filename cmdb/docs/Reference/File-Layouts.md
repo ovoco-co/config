@@ -243,7 +243,7 @@ A report's Name and `reportNumber` are the document, the revision, and `review`,
 | In the file | Meaning |
 | --- | --- |
 | `name` | The record's Name |
-| `type` | The record's type, one of the types under Decision Types |
+| `type` | The record's type. A type outside Decision Types, such as Software, takes its attributes alone, since it lacks `recordedAt`, `recordedByAsWritten`, and `decisionOrigin` |
 | `recorded` | When cm-kit recorded the decision, in ISO 8601 with its UTC offset. The add puts it in `recordedAt` |
 | `recordedBy` | The account that recorded it. The add puts it in `recordedByAsWritten` |
 | `attributes` | The record's attributes, by the names the model gives the type. A written value is in the attribute named for it with `AsWritten` |

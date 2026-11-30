@@ -56,7 +56,7 @@ It returns these exit codes.
 
 ### `cm record create`
 
-It creates `record.db` in the workspace folder at the store's latest format. On a store the kit made before, it brings the store to the latest format and adds the tables and columns the store lacks. It first copies the store into `backups\<time>`, and shows that folder after `Backed up to`. It makes the copy only when it changes the store, so a store with each table and column at the latest format is left as it is. Where a migration would change the key of a record type the store has, the command adds the tables and columns alone, leaves the keys, and shows a line that names `cm workspace upgrade`. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md).
+It creates `record.db` in the workspace folder at the store's latest format. On a store the kit made before, it brings the store to the format `<target-version>` writes and adds the tables and columns the store lacks. It first copies the store into `backups\<time>`, and shows that folder after `Backed up to`. It makes the copy only when it changes the store, so a store with each table and column at the latest format is left as it is. Where a migration would change the key of a record type the store has, the command adds the tables and columns alone, leaves the keys, and shows a line that names `cm workspace upgrade`. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 It returns these exit codes.
 
@@ -118,7 +118,7 @@ It returns these exit codes.
 
 ### `cm record manual <docs-folder>`
 
-It writes a copy of the manual under `output/manual`, with each command that has a known placeholder shown again with your values.
+It writes a copy of the manual under `output/manual`, with each command that has a known placeholder shown again with your values. The text gets your values too, where a placeholder is in backticks, except on the Placeholders pages.
 
 It reads the pages of `<docs-folder>`, which is cm-kit's `docs` folder, and of each module's folder beside it: `core/docs`, which has the pages every kit shares, `platform/docs`, and `cmdb/docs`, whose pages go under `CMDB` in the manual. `--with <docs-folder>` adds another kit's pages to the manual, such as atcv1's, and can be given more than once. Where two folders have a page at the same place, it stops and names both folders.
 

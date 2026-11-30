@@ -61,7 +61,7 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 
 `cm cmdb model describe` prints `Wrote`, the page, and its count of types.
 
-`cm cmdb model check` prints each fault as the type, the attribute where there is one, and the fault. The last line is the count of faults, or `no fault`.
+`cm cmdb model check` prints first, where the model folder has `uaf-names.json`, the line `UAF names read from` with each source and its UAF version. Then it prints each fault as the type, the attribute where there is one, and the fault. The last line is the count of faults, or `no fault`. UAF Rules on [Record Types](Record-Types.md) gives the UAF faults.
 
 `cm cmdb model mapping` prints the UAF Mapping section as Record Types has it: the three OMG documents it cites, then a row for each type with its area, how it stands to UAF 1.3, the UAF names it cites, and the document and printed page of each name's entry.
 

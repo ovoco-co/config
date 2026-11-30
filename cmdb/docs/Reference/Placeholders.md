@@ -11,6 +11,7 @@ A value in angle brackets, such as `<database>`, stands for a value of your own.
 | `<days>` | A whole number of days, such as `30`, the window `cm cmdb records approvals` reads ahead from today |
 | `<day>` | A day written year, month, and day, such as `2026-11-15` |
 | `<network>` | The security domain the workspace is in, such as `north` |
+| `<old-folder>` | The folder of a CMDB workspace from a cm-kit before 0.22.0, with its own `settings.toml`, which `cm cmdb adopt` moves into cm-kit's workspace |
 | `<sql-server>` | The SQL Server's host name |
 | `<database-certificate>` | The file of the certificate of the authority that signed the SQL Server's certificate, in Base-64 form |
 | `<authority-name>` | The name of the authority that signed the SQL Server's certificate. Windows lists it among the trusted root authorities |

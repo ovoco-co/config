@@ -2,6 +2,7 @@
 
 import json
 import os
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -106,14 +107,17 @@ def read_folder(folder: Path) -> tuple[list[Decision], list[Outcome]]:
     return read, refused
 
 
-def record_of(found: Decision) -> Record:
-    """Return the record a decision file states, before its written values are resolved."""
-    return {
-        "Name": found.name,
-        **found.attributes,
-        "recordedAt": found.recorded,
-        "recordedByAsWritten": found.recorded_by,
-    }
+def record_of(found: Decision, attributes: Collection[str] | None = None) -> Record:
+    """Return the record a decision file states, before its written values are resolved.
+
+    Outcomes: the record, with its recording where its type has the attributes for it, or where
+    no type's attributes are given.
+    """
+    record: Record = {"Name": found.name, **found.attributes}
+    for name, value in (("recordedAt", found.recorded), ("recordedByAsWritten", found.recorded_by)):
+        if attributes is None or name in attributes:
+            record[name] = value
+    return record
 
 
 def items_of(found: Decision) -> dict[str, list[Record]]:
@@ -330,7 +334,7 @@ def planned(model: Model, existing: dict[str, list[Record]], decisions: list[Dec
         if blocked:
             refuse(f"it names {', '.join(blocked)}, which was refused")
             continue
-        own = record_of(found)
+        own = record_of(found, model.attributes[found.type])
         held = next((r for r in records.get(found.type, []) if r["Name"] == found.name), None)
         if held is not None:
             wrong = differs(own, held)
@@ -341,7 +345,8 @@ def planned(model: Model, existing: dict[str, list[Record]], decisions: list[Dec
             else:
                 result.outcomes.append(Outcome(found.file, found.type, found.name, "unchanged"))
             continue
-        own.setdefault("decisionOrigin", RECORDED_ORIGIN)
+        if "decisionOrigin" in model.attributes[found.type]:
+            own.setdefault("decisionOrigin", RECORDED_ORIGIN)
         record, left = resolve(model, found, own, records)
         faults = faults_of(model, found.type, record, records)
         number = number_fault(found.type, record, records)

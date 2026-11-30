@@ -1,6 +1,6 @@
 # Warehouse
 
-Build the warehouse, cm-kit's reporting tables in the schema `wh` of the CM database. The loads fill the warehouse, and the dashboards read it. The database designer does this, with the configuration management lead, after [CM Tables](CM-Tables.md), since the warehouse's dimensions read the CM tables, and before [Pipelines](Pipelines.md), whose loads write to the warehouse. After this page, the warehouse has each table the plan states, and the loads can write to it.
+Build the warehouse, cm-kit's reporting tables in the schema `wh` of the CM database. The loads fill the warehouse, and the dashboards read it. The database designer does this, with the configuration management lead, after [CM Tables](CM-Tables.md), since the warehouse's dimensions read the CM tables. The lead fills it from a terminal: `cm warehouse dimensions` from the CM tables, and `cm warehouse facts` from the export of cm-kit's records. After this page, the warehouse has each table the plan states, and those two commands can fill it.
 
 cm-kit creates tables only where its sign-in may. On Alpha, the kits' service account may create tables in the Dev database alone, so for the system's database, Prod, and for Test, the kit writes a script and a DBA runs it. On Bravo, create the tables with the kit where the lab's SQL Server lets the sign-in, and otherwise write the script the same way.
 

@@ -420,7 +420,7 @@ $PROFILE.CurrentUserAllHosts
 notepad $PROFILE.CurrentUserAllHosts
 ```
 
-The second line shows the file's path, such as `C:\Users\<you>\Documents\WindowsPowerShell\profile.ps1`, or a path in OneDrive. Type these lines in the file, and save it.
+The second line shows the file's path, `profile.ps1` in your Documents folder's `WindowsPowerShell` folder, which can be in OneDrive. Type these lines in the file, and save it.
 
 PowerShell:
 

@@ -74,7 +74,7 @@ cm cmdb tables apply --dry-run
 cm cmdb tables apply
 ```
 
-The dry run shows the script and leaves the database as it was. The apply shows the database and the count of statements it ran.
+The dry run shows the script and leaves the database as it was. The apply shows the database and the count of statements it ran. After the cutover, the apply first checks that the database has a full backup since its last write, and refuses without one. Back up with `cm cmdb backup`. A required column on a table that has rows comes in allowing empty values, and the apply shows `required, not yet enforced`. A later apply makes it required once each row has its value. See Model Change After Cutover on Round Trip, in the CMDB module's manual. A column the database types otherwise than the model, a column the model lacks, as for a removed attribute, and a table the model lacks, as for a renamed type, each stop the apply after its additions, with `it needs a specification of its own`, and the command exits 1.
 
 ### Tables Check
 

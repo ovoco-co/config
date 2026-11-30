@@ -78,7 +78,7 @@ Git Bash:
 cm --workspace <workspace-folder> record manual <kit-repository>/docs
 ```
 
-The kit shows the count of pages and of blocks it filled, then the lines that say what it did not fill, and the folder it wrote, `output\manual` in the workspace folder. The kit writes one filled copy, and a fill first deletes what the folder had.
+The kit shows the count of pages and of blocks it filled, then the lines that say what it did not fill, and the folder it wrote, `output\manual` in the workspace folder. The kit writes one filled copy, and a fill first deletes what the folder had. Each command block gets a copy below it, headed `PowerShell, with your values:` or `Git Bash, with your values:`. The text gets your values too, where a placeholder is in backticks, as in `<target-version>`, and an example after it, such as `such as 0.22.0`, goes. The Placeholders pages keep their placeholders, since they define them.
 
 The filled copy has the default repository's values. A page that is done once for each repository, such as [Pipelines](../Configuration/Pipelines.md), is followed with them for the default repository. For each other repository, follow the page again with that repository's values in place of the default's. The placeholders that take a repository's values are in the `<repository>` row of Values The Settings File States. A command that records for one repository reads the default repository unless it is told another, so for another repository give `--repository` and that repository's name after the command. The commands are `cm change list`, `cm intake create`, `cm pipeline audit`, `cm pipeline create`, `cm status parents`, and the `cm governance` commands that take the option.
 

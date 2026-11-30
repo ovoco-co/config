@@ -529,7 +529,7 @@ ATC's documents name the lines for test environments, software configurations, a
 
 ATC reads the `.tpw.json` files alone for this form, so the test source stays free of annotations. Keep the test source where the other procedures' paths point, and write its path after `globalScriptFileSourcePath`.
 
-A repository can have procedure files ahead of its test project. ATC accepts a path to a file that is not there, so you can write the procedure before the test. ATC Files on [Development](../User-Guide/cm-kit/Development.md) says under ATC Files For A Change on ATC Files what to tell the reviewer then. Your own build runs the tests.
+A repository can have procedure files ahead of its test project. ATC accepts a path to a file that is not there, so you can write the procedure before the test. Test And Test Procedure, under ATC Files on [Development](../User-Guide/cm-kit/Development.md), says what to tell the reviewer then. Your own build runs the tests.
 
 The check of the type shows a line such as `Extracted 1 test procedures from 1 .tpw.json files`, which counts the procedures and the files ATC read.
 

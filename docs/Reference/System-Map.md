@@ -163,7 +163,7 @@ cm cmdb records load
 
 ## Warehouse
 
-`cm record export` writes the records the warehouse reads into the records folder. `cm warehouse dimensions` brings the dimensions to the `cm` tables, and `cm warehouse facts` loads the facts from the export. Warehouse on [Reports](../User-Guide/cm-kit/Reports.md) and Warehouse on [Reports](../User-Guide/cm-kit/Reports.md) give the steps.
+`cm record export` writes the records the warehouse reads into the records folder. `cm warehouse dimensions` brings the dimensions to the `cm` tables, and `cm warehouse facts` loads the facts from the export. Warehouse on [Reports](../User-Guide/cm-kit/Reports.md) gives the steps.
 
 PowerShell:
 
@@ -272,8 +272,8 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 | `contract_deliverable` | Configuration Items | `cm document cdrls` |
 | `submission` | Configuration Items | `cm document submissions` |
 | `delivery_bundle` | Release | `cm document bundle` |
-| `transfer` | Warehouse | `cm transfer request` |
-| `transfer_item` | Warehouse | `cm transfer request` |
+| `transfer` | Configuration Items | `cm transfer request` |
+| `transfer_item` | Configuration Items | `cm transfer request` |
 | `receipt` | Configuration Items | `cm transfer receipt` |
 | `receipt_item` | Configuration Items | `cm transfer receipt` |
 

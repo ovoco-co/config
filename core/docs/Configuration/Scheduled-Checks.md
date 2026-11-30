@@ -75,7 +75,7 @@ A load that ran and ends with 1 loaded the record and named an item in its repor
 
 ### Run By Hand
 
-Run it once, with the build account's token in the token variable.
+Run it once, signed in as the build account, with that account's token stored in its Credential Manager.
 
 PowerShell:
 
@@ -179,7 +179,7 @@ MSYS_NO_PATHCONV=1 schtasks /Create /TN "cm checks" /TR "powershell.exe -NoProfi
 
 `schtasks` asks for the password, then shows `SUCCESS: The scheduled task "cm checks" has successfully been created.` Where the account lacks Log on as a batch job, it also shows `WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.` Give the account the right under Service Account Rights. The registered task stays as it is.
 
-Before the computer has a service account, leave out `/RU <service-account> /RP`. The task then runs as you, with your sign-in, and only while you are signed in. Its `Logon Mode` reads `Interactive only`. Set the token in your own account's variables for it. See Token For Your Account on [Tokens](../Installation/Tokens.md).
+Before the computer has a service account, leave out `/RU <service-account> /RP`. The task then runs as you, with your sign-in, and only while you are signed in. Its `Logon Mode` reads `Interactive only`. It reads the token you stored in Credential Manager. See Stored Token on [Tokens](../Installation/Tokens.md).
 
 ### Unscheduled Run
 

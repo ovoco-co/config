@@ -544,7 +544,7 @@ The post and final releases share the `Formal` line, and the version in the tag'
 
 #### Settings Releases
 
-The settings repository follows the same branching and releases as the products. Each change goes into its integration branch, the settings branch, by a pull request, and each merge that changes what the builds install or check is a settings release, marked by an annotated tag such as `Release-CM-Settings-0.22.0-ER-B1`. The tag marks the settings each build checked against from that day, so a past build's settings are the tag before it. The lead tags the merge after a product build passes on it, since a change to the compliance stage is proven only by a product build after the merge. See Build Check on [Upgrades](../../Maintenance/Upgrades.md).
+The settings repository follows the same branching and releases as the products. Each change goes into its integration branch, the settings branch, by a pull request, and each merge that changes what the builds install or check is a settings release, marked by an annotated tag such as `Release-CM-Settings-0.22.0-ER-B1`. The tag marks the settings each build checked against from that day, so a past build's settings are the tag before it. The lead tags the merge after a pipeline passes on it, such as Mission-Planning's, since a change to the compliance stage is proven only by a pipeline run after the merge. See Build Check on [Upgrades](../../Maintenance/Upgrades.md).
 
 The settings tags have a type of their own, `Settings`, above the `Engineering` line, since their names fit its pattern too. The type's pattern also fits the tags `settings-1` to `settings-10`, the settings releases made before the settings branch, since `|` between two patterns fits a name either one fits.
 
@@ -559,7 +559,7 @@ The delivery and release quality reports measure product releases, so they leave
 
 ### Release Before
 
-The kit works out the release before a release from history. It looks at the tags whose marked commit this release's tag reaches. Among them it takes the one that reaches the most commits, which is the nearest. It passes over a tag on the same commit as this release's tag, since such a tag reaches the same commits as this release. Name another release before it with `--since`. The kit accepts a tag on the same commit there. The release then adds 0 commits. The audit shows `(no rows)` and passes with `commits 0`.
+The kit works out the release before a release from history and from when each tag was made. Among the tags whose commit this release's tag reaches, it takes the nearest one made before this release's tag. A tag made later is passed over, even on an older commit, so a tag added after a release's audit leaves that audit as it was. The kit compares the times in UTC. Where two tags were made in the same second, or either has no time, history alone decides. An annotated tag's time is its tagger's. A lightweight tag records no time of its own, so its time is when the tag load first read it. The kit also passes over a tag on the same commit as this release's tag, since such a tag reaches the same commits as this release. Name another release before it with `--since`. The kit accepts a tag on the same commit there. The release then adds 0 commits. The audit shows `(no rows)` and passes with `commits 0`.
 
 The first tagged release in a history is compared with the start of the repository.
 
@@ -661,9 +661,9 @@ The Developer Storage Area is a developer's own working area, on the developer's
 
 The Software Development Library is the integration branch in version control. The development team controls it, and a change reaches it through a pull request.
 
-The SCM Baseline Library has the work products under configuration control, apart from the people who made them. Only the configuration management analysts write to it, and a copy leaves it on the configuration control board's direction.
+The SCM Baseline Library has the work products under configuration control, apart from the people who made them. The configuration management lead records each item in it with `cm cmdb library media`, and each promotion between the tiers. See Promotion on Records, in the CMDB module's manual.
 
-The SCM Master Library has the versions the program approved for formal delivery to the customer. Only the configuration management analysts write to it, and a change to it needs an approved change request.
+The SCM Master Library has the versions the program approved for formal delivery to the customer. The configuration management lead records each such version in it, with `cm cmdb library media`.
 
 The two lower tiers are in version control. The DML is the two upper tiers, and a document library beside them.
 

@@ -795,7 +795,7 @@ cm cmdb model check
 cm cmdb records check
 ```
 
-The model check shows `no fault`, or names each fault with its type and attribute. See Schema Changes under Schema Fit. Fix each, and run it again. The records check shows the count of records and `no finding`. A Resource Role is required to name its `whole`, its `roleName`, and its `filledBy`, so where your data folder has one that leaves them blank, the check names it, such as `Resource Role Example Planner, Data Management: no-value: roleName`. Fill in the value in `<model-folder>\data\resource-role.json`, and run it again.
+The model check's first line starts `UAF names read from`. Its last line is `no fault`, or it names each fault with its type and attribute. See Schema Changes under Schema Fit. Fix each, and run it again. The records check shows the count of records and `no finding`. A Resource Role is required to name its `whole`, its `roleName`, and its `filledBy`, so where your data folder has one that leaves them blank, the check names it, such as `Resource Role Example Planner, Data Management: no-value: roleName`. Fill in the value in `<model-folder>\data\resource-role.json`, and run it again.
 
 Where the CM database already has its tables, build them again for the columns you added. See CM Tables on CM Tables, in the Configuration part of cm-kit's manual.
 

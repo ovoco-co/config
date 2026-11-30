@@ -49,7 +49,7 @@ This section needs the following.
 
 - The kit installed on your computer, with its commands in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Your profile gives each terminal you open the kit's commands. See Kit Commands on [Kits](../../Installation/Kits.md).
 - The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- With a single settings file, these commands run with the token variable unset. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
+- With a single settings file, these commands run with no token. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 - For Components Of A Change, the record loaded. See Excerpt. Those loads need a token.
 - The names of the product's components and interfaces, as the architecture model spells them.
 - A folder for the map sheet and the interfaces sheet. Keep them where you keep your controlled files, with the team's other sheets. See [Backups](../../Maintenance/Backups.md). The kit reads a sheet from the path you give it and does not change it.

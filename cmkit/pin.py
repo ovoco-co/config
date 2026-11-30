@@ -87,10 +87,6 @@ def dispatch(argv: list[str]) -> int | None:
         or (tuple(words[:2]) == ("workspace", "upgrade") and kit)
     ):
         return None
-    from cmkit import extensions
-
-    if words[0] in extensions.workspaces():
-        return None
     running = os.environ.get(PINNED_RUN)
     if running and kitpin.same_version(running, __version__):
         return None

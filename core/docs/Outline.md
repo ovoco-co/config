@@ -207,7 +207,7 @@ Manual\
 │   │   ├── Build Authorization
 │   │   ├── Increment Iterations
 │   │   ├── Wiki
-│   │   ├── Notice To The Lead
+│   │   ├── Notice To The Lead (only when another person is the lead)
 │   │   └── Policy Check
 │   ├── Repositories.md                                      several repositories                      cm-kit: settings
 │   │   ├── Settings File Tables
@@ -408,9 +408,17 @@ Manual\
 │   │       ├── Pull Request Link
 │   │       └── Hand Run On A Workstation
 │   └── Platform\                                            platform module
-│       └── Platform-Baselines.md                            baseline list, baseline contents          platform
-│           ├── Baseline List
-│           └── Baseline Contents
+│       ├── Media-Log.md                                     log reading, decision entry, questions    platform
+│       │   ├── Log Reading
+│       │   ├── Decision Entry
+│       │   └── Questions
+│       ├── Platform-Baselines.md                            baseline list, baseline contents          platform
+│       │   ├── Baseline List
+│       │   └── Baseline Contents
+│       └── Software-List.md                                 list reading, decision entry, questions   platform
+│           ├── List Reading
+│           ├── Decision Entry
+│           └── Questions
 ├── Reference.md                                             the part's opening page                   kit-core
 ├── Reference\                                               catalogs
 │   ├── Conventions.md                                       names, dates, identifiers                 kit-core
@@ -530,7 +538,7 @@ Manual\
 │   │       ├── Delivery Set
 │   │       └── ATC Wheel Build
 │   └── Platform\                                            platform catalogs
-│       └── Commands.md                                      cm platform list, cm platform show        platform
+│       └── Commands.md                                      cm platform list, show, read              platform
 ├── Maintenance.md                                           the part's opening page                   kit-core
 ├── Maintenance\                                             upkeep
 │   ├── Upgrades.md                                          cm-kit and ATC upgrades                   kit-core
@@ -729,6 +737,8 @@ Each table gives a part's pages, with the kind, the readers, and the objective. 
 | ATC Overview | Explanation | Developer, pipeline engineer | Choose the additions command for each ATC job |
 | Gate Status | How-to | Pipeline engineer | Show the gate's status on a pull request |
 | Platform Baselines | How-to | Lead | List the baselines and show a baseline's contents |
+| Software List | How-to | Lead | Read the platform team's software list into the CM database |
+| Media Log | How-to | Lead | Read the platform team's media log into the CM database |
 
 ### Reference
 
@@ -792,12 +802,10 @@ The tree differs from the pages in these places. Each page changes as its work i
 | cm-kit, Installation, Workspaces | Site Modules added, once the `[modules]` section is built |
 | Pages that mix explanation into procedures | Each explanation section moves to a page of its own kind. Decided page by page as each page is rewritten |
 | The CMDB module's pages | Move from `cmdb/docs` to User Guide, CMDB and Reference, CMDB |
-| CMDB module, Introduction, Everyday Records | Its Final Check section becomes a Check section, once the CMDB manual's heading test takes a Check heading |
 | cm-kit, Configuration, ATC | Moves to atcv1. Pipeline Variables and Run Identity are taken out, since Reference, ATC covers them. Log Of A Good Build becomes the page's Examples section |
 | cm-kit, User Guide, Concepts | Each section's Behavior, Commands, and Records lists move to Reference, cm-kit, Commands and Records, where those pages lack them, since a list of commands is reference |
 | cm-kit, Troubleshooting, Change Control | Refused Commit, Failed Run, and Stopped Builds give each message a heading, with its cause and its fix under it. The ATC checks' messages, now in Development's Troubleshooting section, join them |
 | kit-core, Troubleshooting, Scheduled Checks | Failed Run gives each result a heading, with its cause and its fix under it. Reading the last run's result goes back to Configuration, Scheduled Checks as the page's Check |
-| cm-kit, User Guide, Governance | Its Words On This Page, under Acceptance, moves to the Glossary |
 | atcv1, User Guide, Change Request Input | Moves to Reference, ATC |
 | atcv1, User Guide, Defects | Moves to Troubleshooting, ATC |
 | Each page | Its opening states its objective, what the reader must know first, and what it leaves to other pages. Each task ends with a Check section |

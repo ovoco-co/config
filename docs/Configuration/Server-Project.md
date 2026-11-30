@@ -392,7 +392,7 @@ Then, on the server, open the project, then Overview, then Wiki, and select Publ
 
 Select Publish. The server opens the wiki on the page named Manual. The wiki follows the `docs` folder on that branch. A file named `.order` in each folder lists that folder's pages in the order the wiki shows them, one filename to a line, with `.md` left off. A page missing from the file comes after the listed ones, so add a line to the file when you add a page.
 
-## Notice To The Lead
+## Notice To The Lead (only when another person is the lead)
 
 Where another person is the configuration management lead, tell them the project is set up, with the names of the groups the kit made.
 

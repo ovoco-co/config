@@ -181,7 +181,7 @@ Bring the change in by a pull request as above. The requirements developer then 
 
 ### Run By Hand
 
-Read the files that are there, then work out the trace measures, write the reports, and check the quality gates. `--skip_publish` keeps the measures off a metrics service. `atc-lab` puts the folder of the configuration file first on `PYTHONPATH` for ATC, so a plugin the repository keeps in its own folders loads as it does in the build. `atc-lab` sets `PYTHONPATH` for you.
+Read the files that are there, then work out the trace measures, write the reports, and check the quality gates. `--skip_publish` keeps the measures off a metrics service. `atc-lab` puts the folder of the configuration file first on `PYTHONPATH` for ATC, so a plugin the repository keeps in its own folders loads as it does in the build.
 
 PowerShell:
 

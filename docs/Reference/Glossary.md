@@ -27,14 +27,13 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Change | A Feature, or a Bug at the top of its work item tree. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Change request | A customer's request for a change, as the customer's tracker exports it. Intake turns it into a Feature |
 | Checksum | A short value worked out from a file's contents. A changed file gives another value. The kit uses SHA-256 |
+| Closed release | A release whose audit is decided, closed as the team's internal baseline. The commits its commit reaches read `closed` where their own status does not pass, and the gate judges only the commits after it |
 | CM database | The SQL Server database where the CMDB module keeps the configuration items, in its CM tables. The settings file's `warehouse` section names it |
 | CM tables | The tables of the CM database, one for each type of configuration item, which the CMDB module builds and its `cm cmdb records load` fills. The kit reads them with `SELECT` statements alone |
-| The CMDB module | cm-kit's module typed as `cm cmdb`, which keeps the configuration items in the CM database and writes the sheets the kit loads from them, such as the expected sheet and the revisions sheet. [Exchanges](Exchanges.md) names each sheet in the row of the exchange that writes it |
 | Component | A named part of the product, as the architecture model names it |
 | Component list | The components and interfaces a change touched, which the Excerpt module produces |
 | Condition | A required line above the sub-cases of a test case in ATC's files. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC accepts any words there. [ATC Artifacts](ATC-Artifacts.md) shows the line under Test Cases |
 | Configuration item | A part of the product, or a document or tool, that you control under its own number |
-| Closed release | A release whose audit is decided, closed as the team's internal baseline. The commits its commit reaches read `closed` where their own status does not pass, and the gate judges only the commits after it |
 | Control change | The record of the control day, with who decided it and why. It is a record of the store, apart from the Features the kit reads as changes |
 | Control commit | The commit the rule governs a branch from: the last commit converted from Subversion, which the conversion shows when it pushes the branch, or the commit of a release audited before the kit |
 | Control day | The first day the rule governs the integration branch. Commits authored before it read `before control`. The chief engineer decides it, and `cm governance control` shows the day the store has |
@@ -105,6 +104,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Requirement file | A file of requirements that ATC reads, ending in `.req.md`, in which each requirement has the safety and security lines. ATC's conversion of a change request export writes one for each change request, named by the request's number, and the kit checks that the file is there. A requirement file a developer writes follows the repository's own naming |
 | Requirements paper, design paper | Columns of the traceability matrix. The requirements paper column has the change's id, and the design paper column has the design elements ATC traced the change's requirements to. These columns are the kit's whole record of either paper |
 | Rule | The way Change ties a commit to its change through the pull request's links |
+| Run | The commits from one commit through a later one on the branch. The kit reads the run from the server's history, so it covers the commits merged in between |
 | Run record | The file `run.json` ATC's store step writes beside a run, with the run's identity, whether it passed, and a checksum of each file |
 | Run result | `passed`, `passed with issues`, or `failed`, from the status of the build job that ran ATC. `passed` means the job met the quality gates as they are configured. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more under Run Result |
 | Scan exception | A named person's decision that a release goes on despite a scan finding in a blocking category |
@@ -123,6 +123,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | System process | A process the server ships, such as Agile. The server refuses a change to it |
 | System verification test team | The team that installs a release's recorded media on the test suite and verifies it before any copy is made |
 | Testing Method | A required line of a test case in ATC's files. ATC accepts any text there and keeps it as written, so a word such as `SDIT` is the repository's own, and the team lead can say what it stands for. [ATC Artifacts](ATC-Artifacts.md) says more under Testing Method |
+| The CMDB module | cm-kit's module typed as `cm cmdb`, which keeps the configuration items in the CM database and writes the sheets the kit loads from them, such as the expected sheet and the revisions sheet. [Exchanges](Exchanges.md) names each sheet in the row of the exchange that writes it |
 | Tie | The rule ties a commit to the pull request whose completion put it on the integration branch |
 | Trace report | One of the reports that put ATC's traces beside the kit's record of a release. [Reports](Reports.md) lists them |
 | Transfer | A move of files from one network to another, with a record on both |
@@ -137,8 +138,8 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Work item | A record on the server's Boards page, such as a Feature or a Bug |
 | Work tracking server | Azure DevOps Server, where the team's work items, repositories, and pipelines are |
 | Work under a change | A Story, a Task, or a Bug whose parents lead up to a Feature. The Feature is its change |
-| Workspace folder | The folder the kit runs from, with the settings file, the store, and the output folder. One serves the whole system on a network: each repository its settings list, in any project on the server. One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Workspace environment | The folder `envs\cm-kit-<version>` in the workspace folder, a Python environment with the pinned cm-kit version installed from the wheel folder |
+| Workspace folder | The folder the kit runs from, with the settings file, the store, and the output folder. One serves the whole system on a network: each repository its settings list, in any project on the server. One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Workspace lock | The file `cm.lock` in the workspace folder. Each command takes it shared while it runs, and `cm workspace upgrade` takes it alone |
 
 ## Roles

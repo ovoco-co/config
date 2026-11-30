@@ -21,7 +21,7 @@ Each part below says whether it is built and proven on that computer, or still t
 | `C:\cm\projects\cm-workspace\inputs` | What other roles hand the lead: the change request export, the sheets, the media folder | `cm intake convert`, the sheet loads, `cm release media` | Built for the change request export and the media. The sheets are to come |
 | `C:\cm\projects\cm-workspace\svd` | The section files of the SVD that the records do not hold | `cm release svd` | Built |
 | `C:\cm\projects\cm-workspace\inputs\exchange` | The sheets the CMDB module's exchange writes for cm-kit | `cm release values` and the other loads of the exchange's sheets | Built |
-| `C:\cm\projects\cmdb-workspace` | The CMDB module's workspace: `settings.toml` and the model and records it keeps in the CM database | Every `cm cmdb` command | Built. The CMDB module runs from cm-kit's environment, `C:\cm\env\kit-env` |
+| `C:\cm\projects\cm-workspace\cmdb` | The CMDB module's folder in cm-kit's workspace: its model and its output. Its settings are the `cmdb` section of cm-kit's settings, since specification 214 | Every `cm cmdb` command | Built. The CMDB module runs from cm-kit's environment, `C:\cm\env\kit-env` |
 | `C:\cm\evidence` | ATC's evidence store: one folder for each stored run | ATC's store step writes it, `cm pipeline collect` reads it | Built |
 
 ## Database
@@ -35,7 +35,7 @@ schema. The `cm` tables hold the system's records, and the `wh` tables are loade
 | --- | --- | --- |
 | `settings/cm-kit-settings.toml` | cm-kit, `C:\cm\projects\cm-workspace\settings.toml`, for a project with four repositories, each with a table of its own. A comment above each section says what it is for. The kit folders in its `manual` section are the default layout's | Built: the loads, the project setup, and the policy check read each repository from it |
 | `settings/repository-settings.toml` | The copy of that file each repository holds at its top, where a build reads it. It leaves out each `clone` line, the `evidence_store` line, and the `manual` section | Built for Route-Planner |
-| `settings/cmdb-kit-settings.toml` | The CMDB module, `C:\cm\projects\cmdb-workspace\settings.toml` | Built |
+| `settings/cmdb-kit-settings.toml` | The CMDB module's settings file before specification 214, which put them in cm-kit's workspace as its `cmdb` section. It goes when the network rename runs (specification 210, FR-009) | Kept until then |
 | `settings/route-planner/azure-pipelines-atc-windows.yml` | The pull request build of a repository that runs ATC, at the top of Route-Planner: ATC's Windows definition with the kit's install, link, test, gate, and evidence steps, its own environment folder on the agent, and its integration branch under `trigger` | Built: pull request build 1908 and the branch builds 1910 and 1912 pass |
 | `settings/route-planner/atc_config.yaml` | ATC's configuration for Route-Planner, with its own project and team names, its code folder, and its requirement identifier pattern | Built: `validate` ends with no issue. Its quality gates stop a build where a low level requirement has no trace comment in the code: build 1796 failed at that gate |
 | `settings/data-viewer/cm-pipeline.yml` | The pull request build of a repository that does not run ATC, as `cm pipeline template --agent windows` prints it, with the agent pool and the wheel folder in place. Workflow-Control's file is the same | Built: pull request builds 1774 and 1775 and the branch builds 1779 and 1780 pass |

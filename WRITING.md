@@ -96,7 +96,7 @@ A list item names its subject. `- The person who checked it in`, not `- Who chec
 
 The items of one list are all sentences or all fragments, built the same way. Each item ends with a period. Where the list finishes the sentence before it, that sentence takes no colon. The `Kit.ListPeriod` and `Kit.ListLeadIn` checks report both.
 
-Write steps the reader does in order as plain sentences, one after another, with no number and no bullet. Lists of things take bullets. A page points at a part of another page by its heading.
+Number the steps of a procedure, one action each, in the order the reader does them, as the report How To Document Software asks. Give the command after its step, then what the reader sees. Lists of things take bullets. A page points at a part of another page by its heading.
 
 Facts about several things of one kind go under headings, one heading for each thing, down to the fifth level where they need it, not in a table. A heading is added or removed without touching the others, gives a link its own anchor, and becomes a heading style in Word, where a table row is harder to add or remove and converts badly. A failure is a heading named for its message, with its cause and its fix under it. A table stays only where a tool writes it from the code. Its cells have plain text, code, and links in them, and no bold.
 

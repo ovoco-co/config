@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Configuration management from the systems the developers already use"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["kit-core[sqlserver]==0.23.3"]
+dependencies = ["kit-core[sqlserver]==0.24.0"]
 
 [project.scripts]
 cm = "cmkit.cli:main"
@@ -37,7 +37,7 @@ tags = "cmkit.release.load_tags:command"
 [project.optional-dependencies]
 dev = ["ruff", "mypy", "build", "pylint", "pytest"]
 # the CMDB module, which the warehouse and the decision reads call to read the cm tables
-cmdb = ["cmdb-kit==0.23.3"]
+cmdb = ["cmdb-kit==0.24.0"]
 
 [tool.uv.sources]
 kit-core = { path = "core", editable = true }
@@ -91,6 +91,11 @@ commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--strict", "
 name = "tests"
 # Specification 216: tests from data in memory, with no server, Git, or clone, within 10 seconds.
 commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"]]
+
+[[tool.kit-gate.steps]]
+name = "layers"
+# No unit of cmkit imports a unit of a higher layer, as cmkit/layers.py states the layers.
+commands = [["{python}", "-c", "import sys; from pathlib import Path; from cmkit import layers; found = layers.problems(layers.imports_of(Path('cmkit')), layers.LAYERS); print(chr(10).join(found) or 'each unit imports its own layer or lower'); sys.exit(1 if found else 0)"]]
 
 [[tool.kit-gate.steps]]
 name = "clean"

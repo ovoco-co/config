@@ -316,14 +316,6 @@ cm governance settle <acceptance-id> --close --by <name> --reason <reason>
 
 Bring each of these to the builds.
 
-### Words On This Page
-
-| Word | What it is |
-| --- | --- |
-| Acceptance | A record that names the flagged commits it covers, why they are accepted, what caused them, and the action that keeps them from recurring, with its owner and due day. Its identifier is `A-` and a number |
-| Run | The commits from one commit through a later one on the branch. The kit reads the run from the server's history, so it covers the commits merged in between |
-| Disposition | The chief engineer's decision on an acceptance: `approved`, `deferred`, `disapproved`, or `closed` once its corrective action is done. It is `proposed` until then |
-
 ### Each Repository
 
 The `cm governance settle` command works on the default repository's integration branch. With several repositories, `cm governance settled` run alone lists each repository's acceptances under its name. For a commit on another repository's branch, add `--repository <repository>` to each `cm governance settle` and `cm governance settled` command, and find the commit with `cm change list --repository <repository>`. Then bring the acceptance to that repository's builds. See Decisions File.
