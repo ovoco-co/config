@@ -139,13 +139,11 @@ It shows `1` where the login has the permission in that database, and `0` where 
 
 ## Examples
 
-On the development computer, the CMDB module's system workspace names the CM database `CM`, signed in with a SQL login. `cm cmdb tables plan` showed `CM: 250 tables and 40 link tables in cm`, and `cm cmdb tables check` showed `CM: ready`. The dry run of the apply showed one comment line.
+On the development computer, the CMDB module's section names the CM database `CM`, signed in with a SQL login. `cm cmdb tables plan` showed `CM: 250 tables and 40 link tables in cm`, and `cm cmdb tables check` showed `CM: ready`. The dry run of the apply showed one comment line.
 
 ```text
 -- The database is ready. It has every table, key, index, and description the plan states.
 ```
-
-`cm cmdb tables script --empty` showed `Wrote C:\cm\projects\cmdb-workspace\output\scripts\CM.sql: 4485 statements`. Run again with `--empty` left out, it wrote the same file with `0 statements`, since the database had each table of the plan. After `cm cmdb backup` showed `verified`, `cm cmdb tables apply` showed `CM: ran 0 statements`, and the check showed `CM: ready` again.
 
 The lead's login for the design databases, `PROTO_DESIGN` and `PROTO_DELIVERED`, is in `sysadmin`. The check query showed `1` in each database, so the grants were not needed.
 
@@ -173,6 +171,17 @@ The design of PROTO_DESIGN on localhost has no table. A login with no permission
 ```
 
 The users were dropped afterward, and the settings file was put back.
+
+### Server Certificate On The Development Computer
+
+On a team's network the DBA group gives SQL Server its certificate. The development computer has no such group, so on Nov 23, 2026 an authority made on the computer signed one for the server's name, `<sql-server>`, in an administrator's PowerShell. The certificate before it named the server's IP address alone, and a connection by the name stopped with `'X509' object has no attribute 'get_extension'`: the library that reaches SQL Server checks the name in the certificate's `CN` first, and pyOpenSSL 26 lacks the call it reads the other names with.
+
+```powershell
+$authority = New-SelfSignedCertificate -Subject 'CN=cm-kit Test Authority 2' -KeyUsage CertSign, CRLSign -TextExtension '2.5.29.19={critical}{text}ca=true' -CertStoreLocation Cert:\LocalMachine\My -NotAfter (Get-Date).AddYears(3)
+$server = New-SelfSignedCertificate -Subject 'CN=<sql-server>' -DnsName '<sql-server>' -Signer $authority -KeySpec KeyExchange -CertStoreLocation Cert:\LocalMachine\My -NotAfter (Get-Date).AddYears(2)
+```
+
+The command also gave the IP address after the name, so a connection by the address passed as well. In certlm.msc, `CN=<sql-server>` under Personal, Certificates gave `NETWORK SERVICE` Read on its private key, under All Tasks, Manage Private Keys. SQL Server Configuration Manager chose the certificate `<sql-server>` on the Certificate tab of Protocols for SQLEXPRESS, and SQL Server restarted. The authority's certificate, saved in Base-64 with `certutil -encode`, is the file the `certificate` lines name. A connection by `<sql-server>` with a login that did not exist then showed `Login failed for user`, which comes after the certificate check.
 
 ## Check
 

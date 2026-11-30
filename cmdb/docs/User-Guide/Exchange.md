@@ -42,7 +42,7 @@ Write the sheets cm-kit loads from the records, and hand each to the person who 
 This section also needs these.
 
 - cm-kit installed with its workspace and store, `<cm-kit-folder>`. See cm-kit Workspace on Workspaces, in the Installation part of cm-kit's manual.
-- After the cutover, a working set, `<working-set-folder>`. The data files are out of date then, and the write reads them where `--from` is left out.
+- After the cutover, a working set, `<working-set-folder>`. The data files are out of date then, so the write refuses without `--from`, and writes nothing.
 
 ### Sheets
 
@@ -154,7 +154,7 @@ cd <workspace-folder>
 cm cmdb exchange people <records-folder> --out <workbook-file>
 ```
 
-After the cutover, add `--from <working-set-folder>`. The command prints what it read, the records it proposes, and what it leaves to you. This example is a project with four accounts.
+After the cutover, add `--from <working-set-folder>`. Without it, the command reads the data files and first shows a warning that names the cutover. The command prints what it read, the records it proposes, and what it leaves to you. This example is a project with four accounts.
 
 ```text
 Read account.csv: 4 accounts. Read group_member.csv: 4 memberships
@@ -300,46 +300,12 @@ account       account.csv       26
 group_member  group_member.csv  42
 ```
 
-The folder of the account files moved by cm-kit's transfer, `north-4`, which read `Result: intact` in the receiving folder `C:\cm\transfer\bravo\north-4`. In the CMDB module's workspace, `C:\cm\projects\cmdb-workspace`, the command read that folder. The output shows the accounts and the domain under made-up names, and leaves out most of the proposed rows.
-
-```text
-PS C:\cm\projects\cmdb-workspace> cm cmdb exchange people C:\cm\transfer\bravo\north-4 --out C:\cm\projects\cmdb-workspace\inputs\exchange\people.xlsx
-Read account.csv: 26 accounts. Read group_member.csv: 42 memberships
-Actual Person proposed: 26
-  Ana Diaz
-  Lee Park
-Account Access proposed: 26
-  EXAMPLE\ana.diaz for Ana Diaz, proposed, in Build Engineers, Contributors, DBA, Project Administrators
-  EXAMPLE\lee.park for Lee Park, proposed, in Chief Engineers, Contributors, DBA, Product Owners, Project Leads, Team Leads
-Already recorded: 0
-Not proposed: 0
-Groups not recorded: Account Access has no attribute for a group
-In the records and not in the export: 0
-Wrote C:\cm\projects\cmdb-workspace\inputs\exchange\people.xlsx; review the proposed rows, then run cm cmdb workbooks read C:\cm\projects\cmdb-workspace\inputs\exchange\people.xlsx
-```
-
-The project's build service is outside the project's groups, so the export left its account out, and `Not proposed` read 0.
-
-Excel opened the workbook. Its sheets were `Fill Order`, `Actual Person`, `Account Access`, `Questions`, `Evidence`, and `_Lookups`. The `accountType` cell of each proposed row offered a list from the `_Lookups` sheet, which starts with `Hosted Mail`, `Shared Office Account`, and `Restricted Network Account`. A value was chosen from the list in each proposed row, and Excel saved the workbook. The read took it in.
-
-```text
-PS C:\cm\projects\cmdb-workspace> cm cmdb workbooks read C:\cm\projects\cmdb-workspace\inputs\exchange\people.xlsx
-Actual Person: added 26, filled 0 blanks
-Account Access: added 26, filled 0 blanks
-Actual Person: 65 rows with no Source
-Account Access: 3 rows with no Source
-Wrote 2 data files in C:\cm\projects\cmdb-workspace\model\data
-```
-
-The lines `rows with no Source` count the records the sheet had before and the files left out. `cm cmdb records check` then ended with the count of records and `no finding`. The second run listed each account under `Already recorded` by `domain and accountName`, and printed `No record to propose and none to end, so no workbook is written`.
-
-The account types were chosen for the run and not by the people who own the accounts. So the data files were put back afterwards from the copy taken before the run.
-
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `The records have <count> findings; run cm cmdb records check` | The check finds a fault, and the files stay as they were | Fix the records. See Records Check under Load on [Records](Records.md). |
+| `<database> passed <cutover>; the data files are no longer the record. Export a working set with cm cmdb sets export --out <folder>, then give it with --from <folder>` | The database passed its cutover, and the command was given no working set | Export a working set, and run the command again with `--from <working-set-folder>`. See Working Set Export on [Round Trip](Round-Trip.md). |
 | `<file>: no row, not written` | The records fill zero rows of the sheet | Fill the records the sheet needs. See Exchange Files on [File Layouts](../Reference/File-Layouts.md). |
 | `<file>: <type> <name>: <why>` | A record was left out | Fill what the line names in the record, and write again |
 | `No file <path>` | The folder lacks `account.csv` or `group_member.csv` | Write both in cm-kit's workspace, and name its `output\records` folder. See Account Files |

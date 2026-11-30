@@ -4,7 +4,7 @@ Excerpt works out which components of the product a change touched. The configur
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Component Lists
 
@@ -47,7 +47,7 @@ Load the sheet that says which component a file belongs to, and add a line for e
 
 This section needs the following.
 
-- The kit installed on your computer, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The kit installed on your computer, with its commands in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Your profile gives each terminal you open the kit's commands. See Kit Commands on [Kits](../../Installation/Kits.md).
 - The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - With a single settings file, these commands run with the token variable unset. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 - For Components Of A Change, the record loaded. See Excerpt. Those loads need a token.
@@ -307,7 +307,7 @@ cm excerpt mark <change-id> <component> --clear
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../../Installation/Kits.md). |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | This terminal lacks the kit's commands | Load your profile. See Kit Commands on [Kits](../../Installation/Kits.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `<map-file> has no Pattern column`, or another column | The first row of the sheet lacks that column name | Add the column name |
 | `Skipped: line 4 (no Component)`, or another line and column | That row's cell in the named column is blank | Fill in the cell |

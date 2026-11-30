@@ -51,4 +51,4 @@ Find your role in the table, and start at the page in the second column. [Roles]
 
 The commands in this manual have placeholders in angle brackets, such as `<workspace-folder>`, where your own values go. [Placeholders](Reference/Placeholders.md) says what to type for each one. [Filled Manuals](Installation/Filled-Manuals.md) writes a copy of the manual with your values in each command, ready to copy and paste.
 
-Each terminal you open needs the kits on its path and the token in a variable before it runs a command. See New Terminal on [Workspaces](Installation/Workspaces.md). A word the manual uses in its own sense is in the [Glossary](Reference/Glossary.md).
+Each terminal you open needs the kits' commands, which your profile gives it, before it runs a command. See New Terminal on [Workspaces](Installation/Workspaces.md). A word the manual uses in its own sense is in the [Glossary](Reference/Glossary.md).

@@ -52,25 +52,7 @@ Open Boards, then Work items. Type the id in the Filter by keyword box above the
 
 ### Feature's Branch
 
-Make a branch named by the id from the integration branch, in the clone's folder. Where Git cannot sign in with your Windows account, first make `$pair`, then write `git -c http.extraHeader="Authorization: Basic $pair" fetch origin` in place of `git fetch origin`. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
-
-PowerShell:
-
-```powershell
-cd <clone-folder>
-git fetch origin
-git checkout -b <id> origin/<integration-branch>
-```
-
-Git Bash:
-
-```bash
-cd <clone-folder>
-git fetch origin
-git checkout -b <id> origin/<integration-branch>
-```
-
-Git shows `Switched to a new branch '<id>'` and `branch '<id>' set up to track 'origin/<integration-branch>'`. `git branch --show-current` then shows `<id>`.
+Make a branch named by the Feature's id from the integration branch, in the clone's folder, by Branch under Configuration Change on [Workspaces](../Installation/Workspaces.md). `<repository-clone>` is `<clone-folder>`, `<target-branch>` is `<integration-branch>`, and `<work-item-id>` is the Feature's id. Git shows `Switched to a new branch` and the id, and `git branch --show-current` then shows it.
 
 ## Pipeline File
 
@@ -141,13 +123,13 @@ A pull request into a release branch skips the pull request build, since the Bui
 
 Where the workspace is a clone of the settings repository, the repository's pipeline file extends the compliance stage, a template the configuration management group keeps in the settings repository. The stage checks out the repository and the settings, and runs ATC with the team's own test steps. Then it links the pull request to its change, runs the gate, and keeps the evidence. A team cannot leave those steps out. File writes it when the workspace has the app's settings file.
 
-The file has `trigger`, a `resources` section that names the settings repository on `refs/heads/<settings-line>`, and `extends`, with the stage's parameters. `<settings-line>` is the settings repository's version line, the branch the `branch` line of the app's `settings` section names. The kit writes it in. Replace these placeholders.
+The file has `trigger`, a `resources` section that names the settings repository on `refs/heads/<settings-branch>`, and `extends`, with the stage's parameters. `<settings-branch>` is the settings repository's integration branch, the branch the `branch` line of the app's `settings` section names. The kit writes it in. Replace these placeholders.
 
 | Placeholder | Value |
 | --- | --- |
 | `<atc-wheel-folder>` | The folder of ATC's wheels and the additions' wheel on the agent |
 
-The `changeRequestExport` parameter names the repository's folder of change request exports, such as `requirements/cr-exports`, and the stage then converts the export on each build, in the step `Convert the change request export`. Leave it `''` for a repository whose change requests come in another way, and the step reads `skipped`. A stage written by cm-kit 0.15.1 or earlier lacks the parameter, and the server refuses a pipeline file that sets it, with `Unexpected parameter 'changeRequestExport'`. Write the stage again with cm-kit 0.15.2 or a version after it, and bring it into the version line first. See Pin Commit under Version Line on [Upgrades](../Maintenance/Upgrades.md).
+The `changeRequestExport` parameter names the repository's folder of change request exports, such as `requirements/cr-exports`, and the stage then converts the export on each build, in the step `Convert the change request export`. Leave it `''` for a repository whose change requests come in another way, and the step reads `skipped`. A stage written by cm-kit 0.15.1 or earlier lacks the parameter, and the server refuses a pipeline file that sets it, with `Unexpected parameter 'changeRequestExport'`. Write the stage again with cm-kit 0.15.2 or a version after it, and bring it into the settings branch first. See Pin Commit under Settings Branch on [Upgrades](../Maintenance/Upgrades.md).
 
 Put the team's own build and test steps under `steps`, in place of `[]`. They run inside ATC's steps, after ATC adapts the artifacts and before it builds the trace metrics and checks the gates, so the gates read the tests' results. A repository whose file says `runs = false` under `atc` runs its steps alone, outside ATC.
 
@@ -863,7 +845,7 @@ The step `Write the software bill of materials` ends as a succeeded step. A warn
 | A build started by hand fails at the gate with `is not on <integration-branch> in the store` | A build started by hand from the Pipelines page runs apart from the pull request | Start a pull request's build from the pull request's page, with Re-queue beside its build |
 | `is not a decisions file for <integration-branch>` | The decisions file was edited by hand, or written for another branch | Write it again with `cm governance decisions` and bring it to the branch |
 | `Pipeline Artifact Task is not supported in on-premises` | The definition uses `publish:` in place of the build artifact task | Use the `PublishBuildArtifacts@1` task |
-| `Settings file names no repository <repository>` in a build | The settings repository's `settings.toml`, on the branch the pipeline file names, lacks a repository of that name, or spells it another way | Add the repository under `repositories` in the app's `settings.toml`, and bring the change into the version line by a pull request. See Version Line on [Upgrades](../Maintenance/Upgrades.md). |
+| `Settings file names no repository <repository>` in a build | The settings repository's `settings.toml`, on the branch the pipeline file names, lacks a repository of that name, or spells it another way | Add the repository under `repositories` in the app's `settings.toml`, and bring the change into the settings branch by a pull request. See Settings Branch on [Upgrades](../Maintenance/Upgrades.md). |
 | `Repository <repository> has no branch <integration-branch>` | The branch's name in the repository's table differs from the server's | Copy the name from the branch list under Repos, then Branches |
 | A repository's row `Build <pipeline>` reads `not stated`, naming another repository's pipeline | That repository's Build policy covers this branch too, such as one set on every repository of the project | Have the project administrator limit that policy to its own repository's branch, on the Policies page of this repository's branch |
 | A pull request opens with a blank description | The pull request was not made in the web portal | Make pull requests in the web portal |

@@ -124,9 +124,9 @@ The kit shows a table with the headings `Field`, `Reference name`, and `Allowed 
 
 ## CMDB Password
 
-Do this on Bravo.
+Do this where the CMDB module signs in with a SQL login: its `cmdb` section signs in that way unless its `authentication` line says `windows`.
 
-The CMDB module signs in to Bravo's SQL Server with a SQL login. Keep the login's password in Credential Manager, under `cm-kit/` and the variable the CMDB module reads, `CMDB_PASSWORD` unless the `password_variable` line of its `cmdb` section names another. The command asks for the password: type it and press Enter. On Alpha, the CMDB module signs in with your Windows account, so Alpha skips this section.
+The CMDB module signs in to SQL Server with a SQL login. Keep the login's password in Credential Manager, under `cm-kit/` and the variable the CMDB module reads, `CMDB_PASSWORD` unless the `password_variable` line of its `cmdb` section names another. The command asks for the password: type it and press Enter.
 
 PowerShell:
 
@@ -156,7 +156,7 @@ Git Bash:
 MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/CMDB_REBUILD_PASSWORD /user:CMDB_REBUILD_PASSWORD /pass
 ```
 
-A build passes each password as a secret variable of the same name, and the kits read the variable there. See [Pipelines](../../docs/Configuration/Pipelines.md).
+A build passes each password as a secret variable of the same name, and the kits read the variable there. See [Pipelines](../Configuration/Pipelines.md).
 
 ## Examples
 
@@ -178,15 +178,6 @@ Dry run: nothing written
 ...
 ```
 
-
-The system's CMDB workspace signs in with the SQL login `cmdbkit`. With a wrong password, and then with none, `cm cmdb tables check` exited 2.
-
-```text
-PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
-Cannot reach CM on localhost:1433: ("Login failed for user 'cmdbkit'.", None)
-PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
-CMDB_PASSWORD is not set
-```
 
 A token was made under New Token for each row of Scopes, signed in to the server with the account's Windows sign-in, and the row's commands ran with it in the system's workspace. The Expiration list offered 30 days, 60 days, 90 days, and Custom defined. Agent Pools, Identity, Project and Team, and Security showed after Show all scopes. After Create, the dialog showed the token's text once.
 

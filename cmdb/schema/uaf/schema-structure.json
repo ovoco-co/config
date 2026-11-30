@@ -757,7 +757,8 @@
   {
     "name": "Transfer Item",
     "parent": "Actual Resources",
-    "description": "One thing a transfer moved. It resolves to a configuration item where a record exists, and is retained by name where none does, because a transfer moving an unrecorded item is a fact about the transfer rather than a reason to drop it. A kind of ActualResourceRelationship."
+    "description": "One thing a transfer moved. It resolves to a configuration item where a record exists, and is retained by name where none does, because a transfer moving an unrecorded item is a fact about the transfer rather than a reason to drop it. A kind of ActualResourceRelationship.",
+    "datedBy": "transfer"
   },
   {
     "name": "Transfer Verification",
@@ -1027,7 +1028,8 @@
   {
     "name": "Library Receipt Document",
     "parent": "Actual Resources",
-    "description": "Documentation or an assertion supplied with received material. A kind of ActualResourceRelationship."
+    "description": "Documentation or an assertion supplied with received material. A kind of ActualResourceRelationship.",
+    "datedBy": "receipt"
   },
   {
     "name": "Configuration Audit",
@@ -1107,7 +1109,8 @@
   {
     "name": "Split Destination",
     "parent": "Actual Resources",
-    "description": "One repository a split produced. A split into several repositories has several of these and is recorded once. A kind of ActualResourceRelationship."
+    "description": "One repository a split produced. A split into several repositories has several of these and is recorded once. A kind of ActualResourceRelationship.",
+    "datedBy": "split"
   },
   {
     "name": "Process Change Request",

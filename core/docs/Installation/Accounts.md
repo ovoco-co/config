@@ -172,14 +172,7 @@ authentication = "sql"
 user = "cmdbkit"
 ```
 
-The two checks ran in the system's cm-kit workspace, with `CM_WAREHOUSE_PASSWORD` and `CMDB_PASSWORD` set. Each exited 0.
-
-```text
-PS C:\cm\projects\cm-workspace> cm cmdb --workspace C:\cm\projects\cmdb-workspace tables check
-CM: ready
-PS C:\cm\projects\cm-workspace> cm warehouse tables check
-CM: ready
-```
+The warehouse's check ran in the system's cm-kit workspace, with `CM_WAREHOUSE_PASSWORD` set, and showed `CM: ready`.
 
 With `CM_WAREHOUSE_PASSWORD` removed from the window, `cm warehouse tables check` showed `Cannot reach CM on localhost:1433: CM_WAREHOUSE_PASSWORD is not set` and exited 2. Git Bash showed the same lines.
 

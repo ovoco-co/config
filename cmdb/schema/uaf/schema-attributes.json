@@ -248,12 +248,14 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "First day delivered.",
-      "identity": 2
+      "identity": 2,
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "Last day delivered."
+      "description": "Last day delivered.",
+      "lifespan": "end"
     }
   },
   "Provided Service Level": {
@@ -764,12 +766,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     },
     "environment": {
       "type": 1,
@@ -835,12 +839,14 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "When it went in.",
-      "identity": 6
+      "identity": 6,
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "When it came out."
+      "description": "When it came out.",
+      "lifespan": "end"
     },
     "version": {
       "type": 1,
@@ -913,12 +919,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     }
   },
   "Security Enclave": {
@@ -973,12 +981,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     },
     "networkType": {
       "type": 1,
@@ -1368,12 +1378,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     },
     "website": {
       "type": 0,
@@ -1483,12 +1495,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     },
     "payGrade": {
       "type": 1,
@@ -1577,12 +1591,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     }
   },
   "Fills Post": {
@@ -1623,12 +1639,14 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "First day in it.",
-      "identity": 3
+      "identity": 3,
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "Last day in it."
+      "description": "Last day in it.",
+      "lifespan": "end"
     }
   },
   "Actual Responsibility": {
@@ -1688,12 +1706,14 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "From.",
-      "identity": 5
+      "identity": 5,
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "To."
+      "description": "To.",
+      "lifespan": "end"
     },
     "scopeNote": {
       "type": 0,
@@ -1989,12 +2009,14 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "Granted.",
-      "identity": 3
+      "identity": 3,
+      "lifespan": "start"
     },
     "expirationDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "Expires."
+      "description": "Expires.",
+      "lifespan": "end"
     }
   },
   "Facility Access": {
@@ -2099,12 +2121,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     }
   },
   "Project": {
@@ -2195,12 +2219,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day of its temporal extent."
+      "description": "The first day of its temporal extent.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day of its temporal extent; empty while it lasts."
+      "description": "The last day of its temporal extent; empty while it lasts.",
+      "lifespan": "end"
     }
   },
   "Actual Project Milestone": {
@@ -2230,7 +2256,8 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "Happened.",
-      "identity": 3
+      "identity": 3,
+      "lifespan": "both"
     },
     "resources": {
       "type": 1,
@@ -2304,12 +2331,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day the team used the place."
+      "description": "The first day the team used the place.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day the team used the place; empty while it does."
+      "description": "The last day the team used the place; empty while it does.",
+      "lifespan": "end"
     },
     "organization": {
       "type": 1,
@@ -2411,7 +2440,8 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "When.",
-      "identity": 3
+      "identity": 3,
+      "lifespan": "both"
     }
   },
   "Readiness Kind": {
@@ -2913,12 +2943,14 @@
     "startDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The first day it was in place."
+      "description": "The first day it was in place.",
+      "lifespan": "start"
     },
     "endDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day it was in place; empty while it is."
+      "description": "The last day it was in place; empty while it is.",
+      "lifespan": "end"
     }
   },
   "Capability Configuration": {
@@ -3295,7 +3327,8 @@
     "decisionDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date of the meeting that decided."
+      "description": "The date of the meeting that decided.",
+      "lifespan": "both"
     },
     "decision": {
       "type": 1,
@@ -3414,7 +3447,8 @@
     "changeDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date control in Azure DevOps took effect."
+      "description": "The date control in Azure DevOps took effect.",
+      "lifespan": "both"
     },
     "decidedBy": {
       "type": 1,
@@ -3552,6 +3586,18 @@
     "storageLocation": {
       "type": 0,
       "description": "Where the library's contents are kept, such as a branch of version control or the definitive media library."
+    },
+    "startDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The day the tier came into use.",
+      "lifespan": "start"
+    },
+    "endDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The day the tier went out of use; empty while it is in use.",
+      "lifespan": "end"
     }
   },
   "Library Transaction": {
@@ -3592,7 +3638,8 @@
     "transactionDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the transaction took place."
+      "description": "The date the transaction took place.",
+      "lifespan": "both"
     }
   },
   "Change Commitment Record": {
@@ -3822,7 +3869,8 @@
     "takenDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the snapshot was taken."
+      "description": "The date the snapshot was taken.",
+      "lifespan": "both"
     },
     "takenBy": {
       "type": 1,
@@ -3886,7 +3934,8 @@
     "transferDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the transfer was performed."
+      "description": "The date the transfer was performed.",
+      "lifespan": "both"
     },
     "sourceSystem": {
       "type": 1,
@@ -4153,7 +4202,8 @@
     "issuedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the media was issued for use."
+      "description": "The date the media was issued for use.",
+      "lifespan": "start"
     },
     "disposition": {
       "type": 1,
@@ -4163,7 +4213,8 @@
     "dispositionDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the media reached its disposition."
+      "description": "The date the media reached its disposition.",
+      "lifespan": "end"
     },
     "dispositionBy": {
       "type": 1,
@@ -4251,7 +4302,8 @@
     "requestedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the request was made."
+      "description": "The date the request was made.",
+      "lifespan": "both"
     },
     "product": {
       "type": 1,
@@ -4342,7 +4394,8 @@
     "dispatchedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the distribution left the team."
+      "description": "The date the distribution left the team.",
+      "lifespan": "start"
     },
     "dispatchMechanism": {
       "type": 1,
@@ -4360,7 +4413,8 @@
     "receiptConfirmedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the recipient confirmed receipt."
+      "description": "The date the recipient confirmed receipt.",
+      "lifespan": "end"
     },
     "receiptConfirmedBy": {
       "type": 0,
@@ -4455,7 +4509,8 @@
     "reportedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the incident was reported."
+      "description": "The date the incident was reported.",
+      "lifespan": "both"
     },
     "detail": {
       "type": 0,
@@ -4484,7 +4539,8 @@
     "appliedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the protection was applied."
+      "description": "The date the protection was applied.",
+      "lifespan": "both"
     },
     "keyChannel": {
       "type": 0,
@@ -4881,7 +4937,8 @@
     "acceptedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the artifact was accepted."
+      "description": "The date the artifact was accepted.",
+      "lifespan": "start"
     },
     "knownIssues": {
       "type": 0,
@@ -4903,6 +4960,12 @@
       "referenceType": "Information",
       "max": -1,
       "description": "The documents delivered with the artifact."
+    },
+    "removedDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The day the item left the library; empty while it is held.",
+      "lifespan": "end"
     }
   },
   "Document Review Report": {
@@ -5201,7 +5264,8 @@
     "authorizedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the release was authorized."
+      "description": "The date the release was authorized.",
+      "lifespan": "both"
     },
     "authorizingDecision": {
       "type": 1,
@@ -5245,7 +5309,8 @@
     "changedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the release moved."
+      "description": "The date the release moved.",
+      "lifespan": "both"
     },
     "changedBy": {
       "type": 1,
@@ -5615,7 +5680,8 @@
     "receivedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the material arrived."
+      "description": "The date the material arrived.",
+      "lifespan": "both"
     },
     "acceptedAgainst": {
       "type": 0,
@@ -6035,12 +6101,14 @@
     "createdDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the repository was created."
+      "description": "The date the repository was created.",
+      "lifespan": "start"
     },
     "retiredDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the repository stopped being used."
+      "description": "The date the repository stopped being used.",
+      "lifespan": "end"
     }
   },
   "Repository Split": {
@@ -6056,7 +6124,8 @@
     "effectiveDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the split took effect."
+      "description": "The date the split took effect.",
+      "lifespan": "both"
     },
     "reason": {
       "type": 0,
@@ -6703,7 +6772,8 @@
     "namedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the branch was named as controlled."
+      "description": "The date the branch was named as controlled.",
+      "lifespan": "start"
     },
     "policiesInForce": {
       "type": 0,
@@ -6712,7 +6782,8 @@
     "retiredDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the branch stopped being controlled."
+      "description": "The date the branch stopped being controlled.",
+      "lifespan": "end"
     }
   },
   "Change Arrival": {
@@ -7059,12 +7130,14 @@
     "createdDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the project was created."
+      "description": "The date the project was created.",
+      "lifespan": "start"
     },
     "retiredDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the project was retired, where it was."
+      "description": "The date the project was retired, where it was.",
+      "lifespan": "end"
     }
   },
   "Pipeline": {
@@ -7121,12 +7194,14 @@
     "createdDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the pipeline was created."
+      "description": "The date the pipeline was created.",
+      "lifespan": "start"
     },
     "retiredDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the pipeline was retired, where it was."
+      "description": "The date the pipeline was retired, where it was.",
+      "lifespan": "end"
     }
   },
   "Record Edit Action": {
@@ -7251,7 +7326,8 @@
     "until": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The last day a period acceptance covers."
+      "description": "The last day a period acceptance covers.",
+      "lifespan": "end"
     },
     "limitations": {
       "type": 0,
@@ -7318,7 +7394,8 @@
     "decisionDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date of the disposition."
+      "description": "The date of the disposition.",
+      "lifespan": "start"
     },
     "decisionReason": {
       "type": 0,

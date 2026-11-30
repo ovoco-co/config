@@ -4,8 +4,8 @@ Document keeps the register of controlled document revisions, their reviews, and
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
-- The kit installed on your computer, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- The kit installed on your computer, with its commands in your terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Your profile gives each terminal you open the kit's commands. See Kit Commands on [Kits](../../Installation/Kits.md).
 - The one workspace folder, which the configuration management lead tells you the place of. Go to it with `cd` and the folder's path before you run a command. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - These commands run with the settings file alone where it is a single file. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
@@ -379,7 +379,7 @@ Where a deliverable has more than one due day on the sheet, the kit reports the 
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../../Installation/Kits.md). |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | This terminal lacks the kit's commands | Load your profile. See Kit Commands on [Kits](../../Installation/Kits.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `Skipped: line 3 (no file <path>)` | The `File` cell names a file that is absent | Put the file in the library, or correct the path |
 | `Skipped: line 3 (date 10/01/2026 is not year-month-day)` | The date is written another way | Write it as `2026-10-01` |

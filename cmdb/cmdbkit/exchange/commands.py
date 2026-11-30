@@ -1,6 +1,7 @@
 """The `cm cmdb exchange` commands: write the files cm-kit reads, and read its accounts and its
 reviews sheet."""
 
+from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from cmdbkit.exchange import accounts, reviews, sheets
 from cmdbkit.records import commands as records
 from cmdbkit.records import files
 from cmdbkit.report import FOUND, OK, show
+from cmdbkit.sets import guard
 from cmdbkit.workbooks import layout, xlsx
 from cmdbkit.workbooks.commands import book_sheets, plural
 
@@ -25,8 +27,24 @@ OPTIONAL = ("release-values.csv",)
 REPORT = "Document Review Report"
 
 
-def write_exchange(found: settings.Settings, out: Path, source: Path | None, as_json: bool) -> int:
-    """Write each cm-kit sheet the records fill, and name the records left out."""
+def write_exchange(
+    found: settings.Settings,
+    out: Path,
+    source: Path | None,
+    as_json: bool,
+    environ: Mapping[str, str] | None = None,
+) -> int:
+    """Write each cm-kit sheet the records fill, and name the records left out.
+
+    Outcomes: refused after the database's cutover where no working set is given; where the
+    database cannot be read, the sheets come from the data files, with a line that says so.
+    """
+    checked = True
+    if source is None and environ is not None:
+        cutover, checked = guard.cutover_if_read(found, environ)
+        refusal = guard.stale_refusal(found.database, cutover, source)
+        if refusal:
+            raise settings.Refused(refusal)
     _, found_records = records.checked_records(found, source)
     written = [
         sheets.revisions(found_records.records, found.library_folder)
@@ -46,11 +64,17 @@ def write_exchange(found: settings.Settings, out: Path, source: Path | None, as_
             lines.append(f"{sheet.file}: no row, not written")
     left_out = [(s.file, *entry) for s in written for entry in s.left_out]
     lines += [f"{file}: {type_name} {name}: {why}" for file, type_name, name, why in left_out]
+    if not checked:
+        lines.append(
+            f"The cutover was not checked, since {found.database} could not be read; "
+            "the sheets come from the data files"
+        )
     faulted = bool(left_out) or any(not s.rows and s.file not in OPTIONAL for s in written)
     show(
         as_json,
         {
             "folder": str(out),
+            "cutover_checked": checked,
             "files": {s.file: len(s.rows) for s in written},
             "left_out": [
                 dict(zip(("file", "type", "name", "why"), e, strict=True)) for e in left_out

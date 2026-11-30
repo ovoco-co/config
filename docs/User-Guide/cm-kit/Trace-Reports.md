@@ -4,7 +4,7 @@ Produce the trace reports of a release from what ATC found in the release's buil
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, for the loads and for the list of fields under Requirement Field. Work Item Load on [Records](Records.md) shows how to set the variable. The collect and the report commands read their records from the workspace's store. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. With a single settings file, they read the store alone, and the token serves the loads only.
 - The release's tag on the server. See Release Tag on [Releases](Releases.md).
 - A build of the integration branch, on the commit the tag marks, that ran ATC and stored its run. The build of a pull request does not count, since it examined the merge and not the branch.

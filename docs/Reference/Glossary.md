@@ -8,6 +8,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | --- | --- |
 | Acceptance | A record that a flagged commit or a run of them, or a report period, departs from the rule with the chief engineer's approval. It has an identifier, `A-` and a number, a classification, a cause, and a corrective action. It is the team's own disposition on its development line |
 | Accepted commit | A flagged commit on the integration branch that an approved or closed acceptance covers. It reads `accepted` and passes |
+| Alpha | The network the configuration management lead's computer is on, which reaches a package index. The kit's wheels are built there, and the files Bravo installs from are gathered there |
 | Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | As of | The time of the oldest of the latest runs of the loads a status report reads. The report describes the store as of that time. The kit shows a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the showed day can be the day after the computer's own |
 | ATC | The traceability tool your builds run. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more |
@@ -18,6 +19,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Branch check | The list `cm change list` shows, read before integration testing |
 | Branch list | The table of commits the branch check shows |
 | Branch policy | A rule the server applies before a pull request can complete into a branch, such as a reviewer's approval |
+| Bravo | The closed network the development is on. Each program, kit, and manual it installs comes from Alpha in a transfer. See [Closed Network](../Installation/Closed-Network.md) |
 | Build service | The account the project's pipelines run as, `<project> Build Service (<collection>)` |
 | Bundle | One file with a repository's source and history as of a tag, which Git writes and can clone from |
 | Bundle file | The file ATC's store step writes beside a run's exports. It names each export file of the run. Its name ends `warehouse-export-bundle.export.json` |
@@ -106,6 +108,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Run record | The file `run.json` ATC's store step writes beside a run, with the run's identity, whether it passed, and a checksum of each file |
 | Run result | `passed`, `passed with issues`, or `failed`, from the status of the build job that ran ATC. `passed` means the job met the quality gates as they are configured. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more under Run Result |
 | Scan exception | A named person's decision that a release goes on despite a scan finding in a blocking category |
+| Settings branch | The settings repository's integration branch, such as `release/1`, which the builds read and which the `branch` line of the app's `settings` section names. A change reaches it by Configuration Change on [Workspaces](../Installation/Workspaces.md) |
 | Settings file | `settings.toml`, the file that gives the kit your own values. [Settings File](Settings-File.md) lists its lines |
 | Shared service | A service the team runs, such as the work tracking server or the build agents |
 | Sheet | A table you keep in a spreadsheet and save as a CSV file for the kit to load |
@@ -134,7 +137,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Work item | A record on the server's Boards page, such as a Feature or a Bug |
 | Work tracking server | Azure DevOps Server, where the team's work items, repositories, and pipelines are |
 | Work under a change | A Story, a Task, or a Bug whose parents lead up to a Feature. The Feature is its change |
-| Workspace folder | The folder with the settings file, the store, and the output folder. Record Store on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
+| Workspace folder | The folder the kit runs from, with the settings file, the store, and the output folder. One serves the whole system on a network: each repository its settings list, in any project on the server. One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Workspace environment | The folder `envs\cm-kit-<version>` in the workspace folder, a Python environment with the pinned cm-kit version installed from the wheel folder |
 | Workspace lock | The file `cm.lock` in the workspace folder. Each command takes it shared while it runs, and `cm workspace upgrade` takes it alone |
 

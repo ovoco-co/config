@@ -10,7 +10,7 @@ from cmdbkit import __version__
 
 NAME = "cmdb"
 HELP = "the CM database and its records"
-CM_KIT = "==0.22.0"
+CM_KIT = "==0.23.0"
 HANDLER = "cmdbkit.cli:dispatch_module"
 # The module's section of cm-kit's settings file: each line with the kind of value it takes.
 SECTION = "cmdb"
@@ -103,6 +103,7 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     verbs.add_parser("check", help="report what the database lacks or states otherwise")
     verb = verbs.add_parser("apply", help="create what the database lacks")
     verb.add_argument("--dry-run", action="store_true", help="print the statements, run none")
+    verb.add_argument("--no-backup-check", action="store_true", help="skip the backup check")
 
     verbs = nouns.add_parser("records", help="the records in the data files").add_subparsers(
         dest=verb_dest, required=True
@@ -126,6 +127,7 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     verb = verbs.add_parser("add", help="enter decision files by adding records only")
     verb.add_argument("--from", dest="source", required=True, help="the folder of decision files")
     verb.add_argument("--dry-run", action="store_true", help="show what it would add, add none")
+    verb.add_argument("--no-backup-check", action="store_true", help="skip the backup check")
 
     verbs = nouns.add_parser(
         "sets", help="working sets: the database to files and back"

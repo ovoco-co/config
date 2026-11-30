@@ -26,7 +26,7 @@ After these, the CM Lead loads the records until the cutover. See Load on [Recor
 
 ## Second Runs
 
-`cm cmdb start` is done once for each workspace. Each section after it runs again by itself, in the same workspace, with the trial, the data files, and the database left as they are. Run only the section you want to do again. Its commands write the files that section makes again, and leave the other files as they are.
+`cm cmdb start` is done once, in cm-kit's workspace. Each section after it runs again by itself, in that workspace, with the trial, the data files, and the database left as they are. Run only the section you want to do again. Its commands write the files that section makes again, and leave the other files as they are.
 
 | Section | Result of a second run |
 | --- | --- |

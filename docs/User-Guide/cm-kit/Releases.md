@@ -4,7 +4,7 @@ Release treats each tag in the store as a release. It lists the releases, lists 
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Release Tag
 
@@ -37,6 +37,8 @@ Name the tag in one of your team's forms. The forms are in Tag Forms under Relea
 | The first build of the next version | `Release-1.0.0-FR-B2` | `Release-1.1.0-ER-B1` |
 
 Where the project has several repositories, put the product in the name, as in `Release-Route-Planner-2.4.0-ER-B1`. The tag load refuses a name that two repositories have, so a name with the product is a name of its own. The form `Release-.*-ER-B[0-9]+` fits such a name.
+
+A settings release is tagged the same way, with `CM-Settings` and the cm-kit version it pins, such as `Release-CM-Settings-0.22.0-ER-B1`. Its type is `Settings`, written above the `Engineering` line. See Settings Releases on [Concepts](Concepts.md).
 
 A build number starts at 1 for each version and goes up by one with each tag of that version and kind. Give each tag a name of its own. For a tag made by mistake, make the next one. See Tag Rules.
 
@@ -145,6 +147,7 @@ Merge the release branch back into the integration branch by a pull request that
 | Rule | Reason |
 | --- | --- |
 | Tag a commit that is on the integration branch, or a maintenance release on the release branch | The audit judges the commits the code load read, which are on those branches. A commit on another branch reads `off branch` and is left out of the audit's result |
+| Tag a commit that no release made before already reaches | A tag on an older commit is no release after them. The kit compares each release with the release before it that was made before it, so the tag changes no audit, and it shows in the `Inside` column of `cm release list`. The tag load names it under `Tags inside an earlier release` |
 | Leave a tag on its commit | A release that changes after its audit is another release. The tag load names a moved tag, and the release is audited again. For a rebuild, make a tag with the next build number |
 | Leave a tag in place when the gate stops the commit's build | The tag marks the commit whether its build passed or not. The commit the gate flagged is a finding of the lead's audit, and Gate on [Change Control](Change-Control.md) says who fixes it. A fix outside the code, such as an approval of the change, keeps the same tag, since the tag marks the commit. A build of a commit after it is another release, with the next build number |
 | Leave a mistyped tag in place | `Force push`, the permission that deletes a tag, is unset for every group. See Tags on [Server Requirements](../../Reference/Server-Requirements.md). Make a tag with the right name and the next build number, and tell the configuration management lead which tag was mistyped |
@@ -279,7 +282,7 @@ Git Bash:
 cm release list
 ```
 
-The kit shows one row for a tag, with its type in the `Type` column and the release before it in the `Previous` column. A blank type means the tag is outside your forms. The command exits 1 for a tag outside the forms your settings file states.
+The kit shows one row for a tag, with its type in the `Type` column and the release before it in the `Previous` column. The `Inside` column names a release made before the tag that already reaches its commit, which means the tag is on an older commit than that release. A blank type means the tag is outside your forms. The command exits 1 for a tag outside the forms your settings file states.
 
 The list has the tags made before the kit too. Begin the audits with the first release due after the kit. The commits of a tag made before the kit were made before the rule, and read `before control` once the control day is recorded. For a tag on another branch, the audit reads the commits of that branch `off branch`.
 

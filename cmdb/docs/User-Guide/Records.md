@@ -181,7 +181,7 @@ A row the files lack is named with `not in the files` and stays in the database.
 
 Enter a person's decisions from their decision files. cm-kit writes each decision to a file in a repository's `cm-decisions` folder, and a reviewed pull request merges it. The pipeline after the merge runs the add on its checkout's folder. The CM Lead runs it on a clone's folder or a transfer's. The add only adds records, and keeps each record that exists as it is.
 
-Before the cutover, the add writes the data files, and the load brings them into the CM tables. After the cutover, the add puts the rows into the CM database itself. Cutover on [Round Trip](Round-Trip.md) explains the cutover. Decision Files on [File Layouts](../Reference/File-Layouts.md) gives the file's fields.
+Before the cutover, the add writes the data files, and the load brings them into the CM tables. After the cutover, the add puts the rows into the CM database itself, and first checks that the database has a full backup since its last write. Where it has no such backup, the add refuses and adds nothing: back the database up with `cm cmdb backup`, or give `--no-backup-check`. Cutover on [Round Trip](Round-Trip.md) explains the cutover. Decision Files on [File Layouts](../Reference/File-Layouts.md) gives the file's fields.
 
 This section also needs the CM database reachable, even for a dry run, since the add reads the cutover there.
 
@@ -332,11 +332,23 @@ cm cmdb records check
 
 The last line reads `no finding`. Check Rules on [Record Types](../Reference/Record-Types.md) explains each rule a line names.
 
-### Database Rebuild
+### Contract Load
 
-The database takes the added records from the files. Rebuild it. See Rebuild on [Round Trip](Round-Trip.md).
+Load the added records into the CM tables. Before the cutover, the load makes the tables match the data files in one transaction, so the second contract's records join the first's.
 
-The rebuild backs the database up, builds the tables again from the model, and loads the records of both contracts.
+PowerShell:
+
+```powershell
+cm cmdb records load
+```
+
+Git Bash:
+
+```bash
+cm cmdb records load
+```
+
+The command prints a line for each table with the records it added, then the totals. See Records Load under Load. After the cutover, the load refuses, so enter the second contract by decision files or a working set. See Records Add, and Amendment on [Round Trip](Round-Trip.md).
 
 ### Exchange
 
@@ -690,7 +702,7 @@ List the software approvals that lapse soon, so you see each one before it runs 
 
 ### Approvals Report
 
-List the approvals that lapse within the next 30 days, and those that lapsed already.
+List the approvals that lapse within the next 30 days, and those that lapsed already. After the cutover, add `--from <working-set-folder>`, a working set exported from the database. Without it, the report reads the data files, and first shows a warning that names the cutover.
 
 PowerShell:
 
@@ -915,48 +927,6 @@ Two Names are likely one thing where they are the same once capitals, spaces, an
 ### Result
 
 `cmdb\trial\data` has a file for each type you mapped, and `cmdb\trial\data\provenance` a file of the same name. `cm cmdb trial check` exits 0, or lists only values you mean to confirm. Next, have Codex draft what the tables do not give. See Record Drafts on [Record Collection](Record-Collection.md). Where the tables give all you need, write the workbook from the draft with `--from cmdb\trial\data`. See First Workbook on [Workbooks](Workbooks.md), from Workbook.
-
-## Examples
-
-On the development computer, the contract `EX0000-26C0119` and a release's library items went in from workbooks filled in Excel, in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`, in Windows PowerShell with the installed kit.
-
-The contract's workbook had a sheet for each type of the table under Contract Records.
-
-```text
-PS C:\cm\projects\cmdb-workspace> cm cmdb workbooks write --types Contract 'Delivery Order' CLIN 'Data Item Description' 'Charge Code' CDRL --out C:\cm\projects\cmdb-workspace\inputs\exchange\contract.xlsx
-Wrote C:\cm\projects\cmdb-workspace\inputs\exchange\contract.xlsx: 6 sheets of types, 60 records
-```
-
-Each sheet's first row under the column names says what the column takes. In Excel, a row was added on each sheet but `Data Item Description`, for the made-up contract `EX0000-26C0119`. The rows give the contract, its order `26F0119`, a data line item that is not separately priced, a charge code, and the CDRL A001. The `Source` and `Grade` columns were filled on each row. The DID was the one the data had, so the `Data Item Description` sheet kept its rows as they were.
-
-The first read refused the charge code's status, which named a value the `Charge Code Status` list lacks, and left the data files as they were.
-
-```text
-Charge Code, row 7, status: names Charge Code Status "Active", which no row or record has
-1 fault. No file written
-```
-
-With the status chosen from the list, `Open`, the read took the rows in.
-
-```text
-PS C:\cm\projects\cmdb-workspace> cm cmdb workbooks read C:\cm\projects\cmdb-workspace\inputs\exchange\contract.xlsx
-Contract: added 1, filled 0 blanks
-Delivery Order: added 1, filled 0 blanks
-CLIN: added 1, filled 0 blanks
-Charge Code: added 1, filled 0 blanks
-CDRL: added 1, filled 0 blanks
-Wrote 5 data files in C:\cm\projects\cmdb-workspace\model\data
-```
-
-The read also printed a line for each type with the count of its rows whose `Source` is blank. `cm cmdb records check` ended with `no finding`, and `cm cmdb exchange write` wrote `cdrls.csv` with a row for A001.
-
-```text
-A001,"Report, Record of Meeting Minutes",DI-ADMN-81505,EX0000-26C0119,26F0119,Owed by the team,0002,EX.26C0119.26F0119.0002.CM,
-```
-
-For the library, `cm cmdb workbooks write --types 'Library Item'` wrote a workbook whose `libraryItemType` cells offer the Library Item Type list. A `Product Media` row for a release's `build` folder and a `Product Suite` row that contains it were filled in Excel, with their places, their checks, and their status `Held`. The read printed `Library Item: added 2, filled 0 blanks` and wrote `library-item.json`, and the records check ended with `no finding`.
-
-The contract and the release are made up, so the data files were put back afterwards from the copy taken before the run.
 
 ## Troubleshooting
 

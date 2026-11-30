@@ -61,6 +61,7 @@ The work item load exits 1 when the `Parents absent from the store` line or the 
 | `Read` | The count of tags the server returned. Where the settings file names another repository, the line counts each repository apart, as `tag in <repository> 3` |
 | `New` | The count of tags the store did not have, and of rows written for the commits that added and moved tags reach |
 | `Moved tags` | Tags that mark another commit than when they were loaded, or that the load read from another repository the settings file names, or `none`. The kit replaces the tag's row and its commits. [Settings File](Settings-File.md) says under Code Repositories Section how the load treats a tag of a repository the settings file does not name |
+| `Tags inside an earlier release` | Each tag the load added whose commit another tag already reaches, as the tag, `in`, and that tag, or `none`. A tag in the store reaches it, or a tag the same load added that was made before it. The load still writes the tag, and the line does not change the exit code. Such a tag is on an older commit than a release made before it. See Tag Rules on [Releases](../User-Guide/cm-kit/Releases.md) |
 | `Absent from the server` | Tags in the store that the server did not return, or `none`. The kit deletes such a tag from the store, so the next load does not list it again |
 
 The load exits 1 when the `Moved tags` line or the `Absent from the server` line names a tag.
@@ -306,7 +307,7 @@ The server records a vote as a number.
 
 `cm pipeline definitions` shows a row for each pipeline that runs ATC, with the columns `Project`, `Definition`, `Repository`, `File`, `Pin`, `Stage`, `Listed`, and `Note`.
 
-`cm pipeline policies` shows a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last rows are the settings repository's. One reads its required reviewer, the configuration management group. The row `Required template` reads the check that makes each pipeline that reads the settings extend the compliance stage, on the settings repository's version line. A pipeline file that extends the stage reads `present` in its `Gate step` row.
+`cm pipeline policies` shows a first line with the time it read the server, then a row for each stated policy of each repository, then a row for each other policy on the repository's integration branch, and the path of the evidence file. A row `Gate step` reads the gate step of the repository's pipeline file on the integration branch. A row `Gate step on`, then a branch, reads it on a release branch or a protected branch the server has. With `--write`, a policy it added reads `added`. With the app's settings file, the last rows are the settings repository's. One reads its required reviewer, the configuration management group. The row `Required template` reads the check that makes each pipeline that reads the settings extend the compliance stage, on the settings repository's integration branch. A pipeline file that extends the stage reads `present` in its `Gate step` row.
 
 `cm pipeline create` shows a row for the pipeline, a row for its trigger, named `Trigger from the file`, and a row for its right to use the agent pool, each with its result and, where it differs, what differs.
 
@@ -946,7 +947,8 @@ When the store's runs are still to be collected, the report shows `No build of <
 | `Tagged by` | The person who made an annotated tag, by the name in that person's Git settings. For a lightweight tag, made with `-a` left off, the account that pushed the tag |
 | `Tagged at` | The time an annotated tag was made, in UTC with `Z`. The server gives that time in the local time of the person who made the tag, with the zone left off, and the tag load reads the zone from the clone the settings file's `code.clone` line names. When the clone lacks the tag, or the line is left out, the time is the server's, followed by `local`. For a lightweight tag, the time of the commit it marks, in UTC with `Z`. A time followed by `local` cannot be compared with the others, so the `Commits` column gives the order |
 | `Commits` | The count of commits the tag reaches |
-| `Previous` | The release before this one, which the kit compares it with. Blank for the first tagged release in its history |
+| `Previous` | The release before this one, which the kit compares it with: the nearest tag in its history made before it. A tag made later on an older commit is left out, so a release reads the same after it. Where two tags were made in the same second, or one has no time, history alone decides. Blank for the first tagged release in its history |
+| `Inside` | A tag made before this one that already reaches its commit, the one that reaches the fewest commits. Blank for a tag on a newer commit than each release before it, which is the usual case |
 
 ## Release Contents
 

@@ -191,8 +191,8 @@ def faults(app: dict[str, Any], facts: Facts, today: str) -> list[Fault]:
     listed = _differences(app)
     gates = list(app.get("atc", {}).get("minimum_gates", []))
     found: list[Fault] = []
-    for name, entry in app["repositories"].items():
-        found += _repository(str(name), dict(entry), facts, gates)
+    for name, entry in products(app).items():
+        found += _repository(name, entry, facts, gates)
     found += [
         Fault(
             name,
@@ -297,6 +297,20 @@ class Reader(Protocol):
     def gate_settings(self, project: str, build: int) -> dict[str, str] | None: ...
 
 
+def products(app: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Return the repositories whose builds run the kit: all but the settings repository.
+
+    The settings repository has no `cm-repository.toml`, ATC gates, or pipeline file of its own,
+    so the product checks leave it out where it is listed for the loads to trace.
+    """
+    settings_name = settings_module.folded(str(app.get("settings", {}).get("repository", "")))
+    return {
+        str(n): dict(e)
+        for n, e in app["repositories"].items()
+        if settings_module.folded(str(n)) != settings_name
+    }
+
+
 def _build_name(own: str | None, entry: dict[str, Any]) -> str:
     """Return a repository's pipeline name, from its file or else from its inline lines."""
     if own is not None:
@@ -324,7 +338,7 @@ def read_facts(app: dict[str, Any], reader: Reader, settings_ref: str | None) ->
     builds: dict[str, list[tuple[int, str, str]]] = {}
     refs: dict[str, str | None] = {}
     entries = {str(n): dict(e) for n, e in app["repositories"].items()}
-    for name, entry in entries.items():
+    for name, entry in products(app).items():
         project, branch = str(entry["project"]), str(entry["integration_branch"])
         try:
             own = reader.file_text(project, name, path, branch)

@@ -28,9 +28,35 @@ from cmdbkit.records.rows import Cycle
 from cmdbkit.report import FAILED, OK, show
 from cmdbkit.schema import commands as schema
 from cmdbkit.sets import commands as sets
+from cmdbkit.sets import guard
 from cmdbkit.sources import commands as sources
 from cmdbkit.tables import commands as tables
 from cmdbkit.workbooks import commands as workbooks
+
+# The commands that read the data files unless --from names a working set. Those that hand the
+# records to someone else refuse after the cutover; those that show them warn and go on.
+HANDED = {("workbooks", "write"), ("wave", "sample")}
+SHOWN = {
+    ("records", "check"),
+    ("records", "measures"),
+    ("records", "approvals"),
+    ("attest", "list"),
+    ("exchange", "people"),
+}
+READERS = HANDED | SHOWN
+
+
+def stale(
+    found: settings.Settings, command: tuple[str, str | None], environ: Mapping[str, str]
+) -> None:
+    """Refuse or warn where a command would read the data files after the database's cutover."""
+    cutover, _ = guard.cutover_if_read(found, environ)
+    refusal = guard.stale_refusal(found.database, cutover, None)
+    if refusal is None:
+        return
+    if command in HANDED:
+        raise settings.Refused(refusal)
+    print(f"Warning: {refusal}", file=sys.stderr)
 
 
 def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
@@ -45,6 +71,8 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
     found = settings.load(folder)
     noun, verb, as_json = arguments.noun, getattr(arguments, "verb", None), arguments.json
     source = Path(arguments.source) if getattr(arguments, "source", None) else None
+    if source is None and (noun, verb) in READERS:
+        stale(found, (noun, verb), environ)
     if noun == "tables":
         if verb == "plan":
             return tables.show_plan(found, as_json)
@@ -52,7 +80,9 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
             return tables.write_script(found, arguments.empty, environ, as_json)
         if verb == "check":
             return tables.check(found, environ, as_json)
-        return tables.apply(found, arguments.dry_run, environ, as_json)
+        return tables.apply(
+            found, arguments.dry_run, environ, as_json, not arguments.no_backup_check
+        )
     if noun == "records":
         if verb == "check":
             return records.check_records(found, source, as_json, arguments.grades)
@@ -64,7 +94,12 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
             )
         if verb == "add":
             return records.add_records(
-                found, Path(arguments.source), arguments.dry_run, environ, as_json
+                found,
+                Path(arguments.source),
+                arguments.dry_run,
+                environ,
+                as_json,
+                not arguments.no_backup_check,
             )
         return records.load_records(found, arguments.dry_run, environ, as_json)
     if noun == "sets":
@@ -166,7 +201,7 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
         into = Path(arguments.into) if arguments.into else None
         return exchange.load_reviews(found, Path(arguments.sheet), into, arguments.dry_run, as_json)
     if noun == "exchange":
-        return exchange.write_exchange(found, Path(arguments.out), source, as_json)
+        return exchange.write_exchange(found, Path(arguments.out), source, as_json, environ)
     if noun == "library":
         if verb == "media":
             return library_commands.media(

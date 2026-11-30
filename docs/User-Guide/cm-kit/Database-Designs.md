@@ -4,7 +4,7 @@ This chapter keeps a release's database design on record. A member of the DBA gr
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Release Scripts
 

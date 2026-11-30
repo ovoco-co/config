@@ -59,7 +59,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<sprint>` | The name of a sprint's iteration under its increment's iteration, such as `Sprint 1` | The project administrator |
 | `<approved-state>` | The name of the work item state that means the product owner approved a change, as the `approved_state` line of the settings file has it. The kit fills it from that line, and with `Approved` while the settings file leaves the line out | The project administrator, and the lead writes it in the settings file |
 | `<token-variable>` | The name of your token's secret, such as `CM_TOKEN`. Credential Manager keeps the token as `cm-kit/` and this name, and a build passes it as a variable of this name. The kit shows the name alone | The configuration management lead, from the settings file |
-| `<secret-name>` | The name of one of the kits' secrets, such as `CM_TOKEN` or `CM_WAREHOUSE_PASSWORD`, which Credential Manager keeps as `cm-kit/` and the name | Secrets Into Credential Manager on Upgrades |
 | `<token>` | The text of a personal access token for the server | You |
 | `<certificate-file>` | The path of the certificate of the authority that signed the server's certificate, as a file in PEM form | The pipeline engineer |
 | `<export-folder>` | The folder of change request documents from the customer's tracker | The requirements developer |
@@ -205,7 +204,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-source>` | The folder of your clone of ATC from ATC's GitLab | You |
 | `<patches-address>` | The address of the repository of the program's patches to ATC, `atc-patches` | The configuration management lead |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
-| `<repository-clone>` | The folder of your clone of a product repository, a repository whose builds run the kit | You |
+| `<repository-clone>` | The folder of your clone of a product repository, a repository whose builds run the kit. Under Configuration Change on [Workspaces](../Installation/Workspaces.md), the settings repository's clone too, which is your workspace folder | You |
 | `<atc-package-folder>` | The folder your additions to ATC are installed in, which a command on the page shows | The command's output, or a message of the kit |
 | `<atc-project>` | The `project` line of `atc_config.yaml`, the ATC configuration file | The pipeline engineer |
 | `<atc-team>` | The `team` line of `atc_config.yaml` | The pipeline engineer |
@@ -213,10 +212,15 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<other-project>` | The name on the server of a project whose repositories join the app's list | The project administrator |
 | `<project-workspace>` | The folder of a workspace that served one project, with its `record.db` and its `settings.toml` | The configuration management lead |
 | `<settings-repository>` | The repository of the app's settings, which the lead's workspace folder is a clone of | The configuration management lead |
-| `<line-name>` | The name you give the settings repository's first version line, such as `release/1` | The configuration management lead |
-| `<settings-line>` | The settings repository's version line, the branch the builds read, such as `release/1`. The `branch` line of the app's `settings` section names it | The configuration management lead, from the settings file |
+| `<settings-branch>` | The settings repository's integration branch, the settings branch, which the builds read, such as `release/1`. The `branch` line of the app's `settings` section names it | The configuration management lead, from the settings file |
+| `<old-settings-branch>` | The settings branch the builds read before First Line made a new one, such as `release/1` | The configuration management lead |
+| `<pin-commit>` | The id of the commit that pinned the kit at a version on the settings branch, as `git log -1 --oneline -- workspace.toml` shows it | The configuration management lead |
+| `<settings-build>` | The build number of a settings release's tag: `1` for the first at a cm-kit version, and one more for each later one at it | The configuration management lead |
+| `<new-settings-branch>` | The name you give a new settings branch in First Line, in the team's pattern, such as `CM-Settings-Dev`. After the merge that names it in the `branch` line, it is `<settings-branch>` | The configuration management lead |
+| `<work-item-id>` | The id of the work item a configuration change is for: the Feature, or the User Story under it where the Feature has a Story for each repository's part. A configuration change's branch is named by it | You, from the server |
+| `<target-branch>` | The branch a configuration change goes into: `<settings-branch>` for the settings repository, and the repository's `<integration-branch>` for a product repository | The configuration management lead |
+| `<files>` | The files a configuration change adds or changes | The section that makes the change |
 | `<settings-project>` | The project on the server the settings repository is in | The configuration management lead |
-| `<story-id>` | The id of the User Story under the Feature for one repository's part of a change, shown beside its title on the server | The server, when you save the Story |
 | `<other-folder>` | The workspace folder the terminal is in, which a message of the kit names beside the one `CM_WORKSPACE` names | The command's output |
 | `<wheel-backup-folder>` | A folder for a copy of a wheel folder, made before a wheel goes in, outside the wheel folders | You |
 | `<bundle-file>` | The path of a bundle file | The command's output, or a message of the kit |

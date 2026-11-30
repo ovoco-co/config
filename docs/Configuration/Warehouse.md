@@ -29,7 +29,7 @@ cm-kit creates tables only where its sign-in may. On Alpha, the kits' service ac
 
 Add the `warehouse` section to cm-kit's settings file. The warehouse is in the CM database, in the schema `wh`, so the section names the CM database. On Alpha, cm-kit signs in with the Windows service account.
 
-The split layout is where the app's `settings.toml` has a `repositories` section. There the command below writes the section's lines into the app's file, but for the certificate. It writes the certificate, a path on your computer, into the `warehouse` section of `cm-local.toml`. Then bring the app's file into the settings repository's version line by a pull request. See Version Line on [Upgrades](../Maintenance/Upgrades.md). Where `cm-local.toml` has a `warehouse` section already, the command writes neither file and says so, so change its lines in a text editor.
+The split layout is where the app's `settings.toml` has a `repositories` section. There the command below writes the section's lines into the app's file, but for the certificate. It writes the certificate, a path on your computer, into the `warehouse` section of `cm-local.toml`. Then bring the app's file into the settings repository's integration branch by a pull request. See Settings Branch on [Upgrades](../Maintenance/Upgrades.md). Where `cm-local.toml` has a `warehouse` section already, the command writes neither file and says so, so change its lines in a text editor.
 
 PowerShell:
 

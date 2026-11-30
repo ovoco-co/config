@@ -4,7 +4,7 @@ Intake brings a change request into the work. The requirements developer runs it
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - A terminal whose `CM_WORKSPACE` names this workspace, or is unset. A variable that names another workspace stops each command, which names both folders. Give `--workspace <workspace-folder>`, or clear the variable. See Workspace Folder Choice on [Workspaces](../../Installation/Workspaces.md).
 - A product owner who approves each Feature from an account other than yours.
 
@@ -45,7 +45,7 @@ Record the change requests of an export from the customer's tracker, and make a 
 
 This section needs the following.
 
-- The kit installed, with its environment active in your terminal. [Kits](../../Installation/Kits.md) shows both.
+- The kit installed, with its commands in your terminal. [Kits](../../Installation/Kits.md) shows both.
 - The export folder, with one document for a change request, as the tracker wrote it. You take the export from the customer's tracker, or the customer sends it to you. [Export Format](../../Reference/Export-Format.md) shows the layout of a document.
 - A field on the Feature work item type for the change request's number, and one for each other export field you want copied. [Server Requirements](../../Reference/Server-Requirements.md) says how a field gets its reference name.
 - `Edit work items in this node` on the project's area, and `Contribute` and `Create branch` on the repository, which let `cm intake create` make a Feature and its branch. [Server Requirements](../../Reference/Server-Requirements.md) lists them under Permissions. Where the server refuses the create, the project administrator gives the permission.
@@ -288,7 +288,7 @@ The branch you make here has a name of your own, so the build's link step leaves
 This section needs the following.
 
 - A clone of the repository, with `atc_config.yaml` at its top. `<clone-folder>` is the clone's folder. [ATC](../../Configuration/ATC.md) makes the file.
-- ATC and the team's additions installed in an environment, active in your terminal. Developer Computers on [ATC](../../Configuration/ATC.md) makes the environment, and in PowerShell sets `PYTHONUTF8` under After A Restart. That page also installs the commit hook and adds a line to the clone's `.gitignore`, so where `git status --short` lists that file, name it in the first command under Commit.
+- ATC and the team's additions installed in an environment, with `atc` and `atc-lab` in your terminal. See Kit Commands on [Kits](../../Installation/Kits.md). Developer Computers on [ATC](../../Configuration/ATC.md) makes the environment, and in PowerShell sets `PYTHONUTF8` under After A Restart. That page also installs the commit hook and adds a line to the clone's `.gitignore`, so where `git status --short` lists that file, name it in the first command under Commit.
 - The export folder, with one document for each change request, as the customer's tracker wrote it. `<export-folder>` is that folder. [Export Format](../../Reference/Export-Format.md) shows a document's layout.
 - The identifiers of the requirements in the repository that the change requests trace to, such as the specification paragraphs in the requirements folder, and the pattern those identifiers follow, which Converter needs.
 - The responsible engineers' answer on whether each change request bears on safety and on security, as `Yes` or `No` with the reason for a `Yes`. [Roles](../../Introduction/Roles.md) says under Responsible Engineer what they decide, and the configuration management lead gives you their names. Ask them before you start, and name them in the pull request's description. The product owner reads their answer in the file before approving the change.

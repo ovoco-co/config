@@ -13,7 +13,14 @@ from cmkit import table
 from cmkit.api import csvfile
 from cmkit.errors import Failure
 from cmkit.release.shipping import scan_state
-from cmkit.status.delivery import ALL_RELEASES, INSTALL_COLUMNS, RELEASE_COLUMNS, Install, Release
+from cmkit.status.delivery import (
+    ALL_RELEASES,
+    INSTALL_COLUMNS,
+    RELEASE_COLUMNS,
+    Install,
+    Release,
+    products,
+)
 from cmkit.status.delivery import typed as typed_releases
 from cmkit.status.metrics import own, scope_of, shown_time
 from cmkit.warehouse import load
@@ -288,6 +295,7 @@ def command(
         releases = [
             Release(str(r[0]), r[1] or "", r[2]) for r in rows("fact_release", RELEASE_COLUMNS)
         ]
+        releases, forms = products(releases, settings.release_types, settings.settings_repository)
         installs = [
             Install(r[0] or "", r[1] or "", r[2] or "", r[3])
             for r in rows("fact_install", INSTALL_COLUMNS)
@@ -319,7 +327,7 @@ def command(
         iterations,
         iteration,
         period,
-        settings.release_types,
+        forms,
         settings.release_blocking,
         settings.release_blocking_levels,
         loaded,

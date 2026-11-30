@@ -57,7 +57,7 @@ The cutover is the day the database becomes the record. The CM Lead records it w
 
 #### After Cutover
 
-The database is the record. A load from the data files would put the data files' values back over the changes made in the database, so the load refuses. The rebuild refuses too, since it would lose each record entered since the cutover.
+The database is the record. A load from the data files would put the data files' values back over the changes made in the database, so the load refuses. The rebuild refuses too, since it would lose each record entered since the cutover. Entering decision files with `cm cmdb records add` writes the database, so it needs a full backup since the database's last write, as an amend does. The cm-kit sheets come from a working set: `cm cmdb exchange write` refuses without `--from`, since the data files would give their last state before the cutover.
 
 ### Working Set
 
@@ -271,21 +271,6 @@ cm cmdb rebuild --confirm <cm-database>
 
 The command shows the backup's path, the count of statements it dropped and built with, and the load's lines. A warehouse in the same database keeps its `wh` tables, so rebuild it too where the reports read it. See Warehouse Rebuild, in the Maintenance part of cm-kit's manual.
 
-On the development computer on Nov 14, 2026, the rebuild in Git Bash backed the database up, dropped and built the tables, and loaded the kept lists.
-
-```text
-$ cm cmdb --workspace C:/cm/projects/cmdb-workspace rebuild --confirm CM
-CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T211620.bak, verified
-CM: dropped with 878 statements, built with 4484
-readiness_kind: added 4, changed 0, links 0
-role_kind: added 16, changed 0, links 0
-...
-platform_role: added 3, changed 0, links 0
-CM: added 731, changed 0, links 0
-```
-
-`cm cmdb tables check` showed `CM: ready`. With the workspace's full data files, the same rebuild in PowerShell ended with `CM: added 2531, changed 0, links 58`.
-
 ## Cutover
 
 Record the day the CM database becomes the master record. The CM Lead does this once, when the teams start to enter their changes in the database. See Master Record under Working Sets for what changes.
@@ -357,6 +342,42 @@ cm cmdb cutover
 ```
 
 The command prints the cutover. From now on Load on [Records](Records.md) refuses, and a change goes through Amendment.
+
+## Model Change After Cutover
+
+Bring a change to the model into the CM database after the cutover. The rebuild refuses then, since it would lose the records entered since. The CM Lead does this after the model change merges, by a Configuration Change with its work item. See Configuration Change on Workspaces, in the Installation part of cm-kit's manual.
+
+This section needs a full backup of the database since its last write. See Backup.
+
+### Additions
+
+Run the apply. A new type's table, and a column a type gains that leaves its value optional, come in as the model states them.
+
+PowerShell:
+
+```powershell
+cm cmdb tables apply --dry-run
+cm cmdb tables apply
+```
+
+Git Bash:
+
+```bash
+cm cmdb tables apply --dry-run
+cm cmdb tables apply
+```
+
+The command prints `ran` and the count of statements. A required column on a table that has rows comes in allowing empty values, without its keys and indexes, and the command shows it with `required, not yet enforced`. SQL Server adds a required column to a table with rows only with a default value. The kit gives none, since a default would put a value in the master record that no source gave.
+
+### Values
+
+Fill each such column from a working set. Export a working set, give each record the new value in its data file, and amend from it. See Amendment. The amend checks for a backup first.
+
+### Required Column
+
+Run the apply again, with the commands under Additions. Where no row leaves the column empty, the apply makes it required, then adds its keys and indexes, and prints `ran` and the count. Where rows still leave it empty, it shows `required, not yet enforced` with the count of those rows. Fill them, and run it again.
+
+A column the database types otherwise than the model stops the apply after its additions, with `it needs a specification of its own`, and the command exits 1. Moving its values to the new type depends on the data, so it waits for a specification of its own.
 
 ## Troubleshooting
 

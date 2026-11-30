@@ -4,7 +4,7 @@ Status produces the status reports from the store, and the work metrics from the
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Status Reports
 
@@ -388,7 +388,7 @@ Load the dimensions from the CM tables, then load the facts from the record expo
 
 Load the dimensions first. A fact finds its site, site system, and release in the dimensions, so a fact loaded before them takes the unknown key.
 
-One warehouse can have the facts of both networks. Each row has the network of the export it came from, so a dashboard reads both networks together, and a count for one network filters on the `network` column. Where a network has a workspace folder for each project, see Workspace Folder For Each Project for how each folder loads.
+One warehouse can have the facts of both networks. Each row has the network of the export it came from, so a dashboard reads both networks together, and a count for one network filters on the `network` column. Where a network still has a second workspace folder, see Second Workspace Folder for how each folder loads.
 
 This section needs the following.
 
@@ -482,9 +482,9 @@ The kit shows the line for each fact and for each of the two dimensions it reads
 
 Have an item added for each Name the load showed. The person who keeps the CMDB adds the item in the CMDB module and writes the CM tables again, with `cm cmdb records load`, or with `cm cmdb sets amend` once the cutover is recorded. Then load the dimensions and the facts again. The fact takes the item's key, and the load counts it as changed. For an install whose site, system, or release is blank, correct the install report and load it again with Site Comparison on [Sites](Sites.md). Then export, and load the facts again.
 
-### Workspace Folder For Each Project
+### Second Workspace Folder
 
-Where a network has a workspace folder for each project, load the warehouse from each folder in turn, with the same commands. Put the `warehouse` section in the settings file of each folder you load from. The facts load adds the rows an export has, changes the rows that differ, and keeps each row the warehouse had, so the facts of each folder are in the warehouse together. Give each folder its own workspace name, since a fact's `observed_in_run` names the workspace of the export that wrote it. See Second Project on [Workspaces](../../Installation/Workspaces.md).
+The system has one workspace on each network. Where a network still has a second workspace folder, made before the system's settings listed its project, load the warehouse from each folder in turn, with the same commands, until the second folder is joined. See One Workspace For The System on [Concepts](Concepts.md). Put the `warehouse` section in the settings file of each folder you load from. The facts load adds the rows an export has, changes the rows that differ, and keeps each row the warehouse had, so the facts of each folder are in the warehouse together. Give each folder its own workspace name, since a fact's `observed_in_run` names the workspace of the export that wrote it. Other Project's Store on [Workspaces](../../Installation/Workspaces.md) joins the second folder's records into the system's store.
 
 The kit knows a fact by its network, its workspace, and its number, so the facts of two folders on one network stay apart, though each store numbers its installs from 1. The iterations and the area paths start with their project's name, and a facts load changes those of the projects its export has, so each project's stay when another project's folder loads. The load control table keeps a `facts` row for each workspace, with the time of the export loaded last.
 

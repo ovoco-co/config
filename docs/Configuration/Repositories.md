@@ -50,7 +50,7 @@ integration_branch = "<integration-branch>"
 "<repository>" = "<clone-folder>"
 ```
 
-The first block goes in the app's `settings.toml`, by a pull request into the settings repository, and the second in `cm-local.toml`. With one settings file, the repository's table has its lines in one place.
+The first block goes in the app's `settings.toml`, by a pull request into the settings repository, and the second in `cm-local.toml`. List the settings repository the same way, with its settings branch as `integration_branch`, so the loads read its commits, pull requests, and tags, and the audits check its commits against approved Features. The settings audit and `cm pipeline policies` leave the product checks out for it, since it has no `cm-repository.toml`, ATC gates, or pipeline of its own, and its branch has the settings policies. Where the `settings` section has a `branch` line, it names the same branch, or the settings load refuses. Without that line, the kit takes the branch from this table. With one settings file, the repository's table has its lines in one place.
 
 ```toml
 [code]
@@ -107,25 +107,9 @@ The kit shows each load's report. A tag name that two repositories have is refus
 
 Where the workspace is a clone of the settings repository, each repository keeps its own lines in `cm-repository.toml` at the top of its integration branch. Its team owns the file and changes it by a pull request. The repository's lead writes it with the configuration management lead. See Settings Split on [Workspaces](../Installation/Workspaces.md).
 
-Make a Feature for the move, and approve it. See Feature Branch on [Pipelines](Pipelines.md). Then make a branch named by its id from the integration branch.
+Make a Feature for the move, and approve it. See Feature Branch on [Pipelines](Pipelines.md). Then make the change by a Configuration Change on [Workspaces](../Installation/Workspaces.md) in `<clone-folder>`, with `<integration-branch>` as `<target-branch>` and the Feature's id as `<work-item-id>`. On its branch:
 
-PowerShell:
-
-```powershell
-cd <clone-folder>
-git fetch origin
-git checkout -b <id> origin/<integration-branch>
-```
-
-Git Bash:
-
-```bash
-cd <clone-folder>
-git fetch origin
-git checkout -b <id> origin/<integration-branch>
-```
-
-Git shows `Switched to a new branch`. Make the file `cm-repository.toml` at the top of the clone, in a text editor, with the lines the example shows. Where the repository's own copy of the settings file has branching lines that the lead's file lacks, add them under `branching`. Then write each branch policy. A policy names the branch's work and how changes reach it. It also names the branch's owner, the branches it takes from and sends to, and when it retires. Branch Policies on [Settings File](../Reference/Settings-File.md) gives each line.
+Make the file `cm-repository.toml` at the top of the clone, in a text editor, with the lines the example shows. Where the repository's own copy of the settings file has branching lines that the lead's file lacks, add them under `branching`. Then write each branch policy. A policy names the branch's work and how changes reach it. It also names the branch's owner, the branches it takes from and sends to, and when it retires. Branch Policies on [Settings File](../Reference/Settings-File.md) gives each line.
 
 ```toml
 [repository]
@@ -149,24 +133,16 @@ Give each release branch item and the feature branches a policy of the same form
 PowerShell:
 
 ```powershell
-cd <clone-folder>
 git rm settings.toml
-git add cm-repository.toml cm-pipeline.yml
-git commit -m "Read the app settings from the settings repository"
-git push -u origin <id>
 ```
 
 Git Bash:
 
 ```bash
-cd <clone-folder>
 git rm settings.toml
-git add cm-repository.toml cm-pipeline.yml
-git commit -m "Read the app settings from the settings repository"
-git push -u origin <id>
 ```
 
-Git shows `* [new branch]` and the branch's name. Open the pull request into the integration branch, link the Feature, and complete it once its build passes and the team lead approves it. Then show the joined settings.
+`<files>` are `cm-repository.toml cm-pipeline.yml`, and `<message>` is `Read the app settings from the settings repository`. Complete the pull request once its build passes and the team lead approves it. Then show the joined settings.
 
 PowerShell:
 

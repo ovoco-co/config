@@ -201,25 +201,6 @@ group_member  group_member.csv  11
 Wrote C:\cm\projects\proto-workspace\output\records\manifest.json
 ```
 
-In `C:\cm\projects\cmdb-workspace`, `cm cmdb exchange people` read that folder and proposed both people and both accounts.
-
-```text
-Read account.csv: 2 accounts. Read group_member.csv: 11 memberships
-Actual Person proposed: 2
-  cm-lead
-  ProjectLead
-Account Access proposed: 2
-  EXAMPLE\cm-lead for cm-lead, proposed, in Build Engineers, Configuration Management, DBA, Product Owners, Project Administrators, Proto Team, Team Leads
-  EXAMPLE\ProjectLead for ProjectLead, proposed, in Contributors, DBA, Project Leads, Team Leads
-Already recorded: 0
-Not proposed: 0
-Groups not recorded: Account Access has no attribute for a group
-In the records and not in the export: 0
-Wrote people.xlsx; review the proposed rows, then run cm cmdb workbooks read people.xlsx
-```
-
-The workbook was deleted before a read, so the system's person records stayed as they were.
-
 In the system's workspace, `C:\cm\projects\cm-workspace`, the load ran with a token that had the scope Identity (Read) alone. Its first run read `Added: 0`, `Changed: 0`, and `No longer on the server: 0`. Three changes were then made on the project's Security page. One account was taken out of Team Leads. Another, in Readers alone, was taken out of Readers. A third was added to Integration Test. The dry run and the load then named each change.
 
 ```text
@@ -231,16 +212,6 @@ Changed: 2
   EXAMPLE\lead-wc (lead-wc): left Team Leads
 No longer on the server: 1
   EXAMPLE\cm-reader (cm-reader): was in Readers
-```
-
-The account export wrote 25 accounts, and `cm cmdb exchange people` proposed a person and an account for each in `people.xlsx`. In the review, each proposed `Account Access` row took `Development Network` from the list of `accountType`, and `Granted` from the list of `accountStatus`. The read with `--dry-run` named the files it would write, and the read wrote them.
-
-```text
-Actual Person: added 25, filled 0 blanks
-Account Access: added 25, filled 0 blanks
-Actual Person: 65 rows with no Source
-Account Access: 3 rows with no Source
-Wrote 2 data files in C:\cm\projects\cmdb-workspace\model\data
 ```
 
 The three changes were undone on the Security page, and the load named each again.

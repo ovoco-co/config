@@ -240,6 +240,7 @@ def against(
     does not read planned, not delivered, and still counts as planned where the tag delivers it.
     """
     reach, _ = history.read(db)
+    times = history.made(db)
     prs, brought = listing.pull_requests(db, settings=settings)
     commits: dict[int, set[str]] = {}
     for commit_id, tied in rule.tie(prs, brought).items():
@@ -257,7 +258,7 @@ def against(
     unplanned = sorted(
         c
         for c, held in commits.items()
-        if c not in planned and history.delivering(held, reach) == tag
+        if c not in planned and history.delivering(held, reach, times) == tag
     )
     return [f"planned, not delivered: {c}" for c in late] + [
         f"delivered, not planned: {c}" for c in unplanned

@@ -6,7 +6,7 @@ Transfer records a move of files from one network to another. It lists the files
 
 - A workspace folder on each network, each with its settings file and store. [Workspaces](../../Installation/Workspaces.md) covers them. Go to the folder with `cd` and the folder's path before you run a command.
 - On a network that only receives transfers, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md). The person who receives the media makes the folder on a network where the configuration management lead's role is unfilled.
-- The kit installed for each person who runs a step, with its environment active in that person's terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Activate the environment again in each terminal you open.
+- The kit installed for each person who runs a step, with its commands in that person's terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Your profile gives each terminal you open the kit's commands. See Kit Commands on [Kits](../../Installation/Kits.md).
 - Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
 - With a settings file that is a single file, these commands run whether the token is set or not. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
 
@@ -497,7 +497,7 @@ The command exited 1. The file was copied again from the media folder, and the c
 | `Transfer <reference> has no approval` | The manifest was copied to the media before the agent approved the batch | Have the agent approve it, and copy the manifest again |
 | `<manifest-file> is not a transfer manifest` | The path names another file | Give the path of the file named `transfer-`, then the reference, ending in `.json` |
 | `No file: <manifest-file>` | The path of the manifest is wrong | Correct the path |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The kit's environment is not active in this terminal | Activate it. See [Kits](../../Installation/Kits.md). |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | This terminal lacks the kit's commands | Load your profile. See Kit Commands on [Kits](../../Installation/Kits.md). |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `An exception needs --authorized-by` | The command gives `--exception` alone | Add `--authorized-by` with the person's name |
 | `--authorized-by goes with --exception` | The command gives `--authorized-by` alone | Add `--exception`, or remove the name |

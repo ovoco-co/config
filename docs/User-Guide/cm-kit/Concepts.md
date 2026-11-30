@@ -16,6 +16,16 @@ A configuration item's number is the CMDB module's, an alias of kind `CI Number`
 - The manual command writes a copy of this manual with your values beside each command.
 - The types command shows the record types with their fields.
 
+### One Workspace For The System
+
+cm-kit keeps one workspace for the whole system on a network. The system is what the configuration management group controls, the app in the settings files. Its workspace's settings list each repository the kit reads, in any project on the server, and its store, `record.db`, keeps the records of all of them together. So a status report, a release audit, or a trace report reads one record of the whole system, whichever project a change was made in.
+
+A project is where the server keeps work items and repositories, and it is not a unit of the kit. A repository in another project joins the system through the settings repository, by a pull request the configuration management group approves. See Several Projects on [Workspaces](../../Installation/Workspaces.md).
+
+Each network has a workspace of its own, since its records stay on that network. Alpha has one, and Bravo has another. A transfer moves files between them.
+
+A second workspace folder on one network is one made before the system's settings listed its project's repositories. `cm record join` copies its records into the system's store, and its loads then run from the system's workspace. See Other Project's Store on [Workspaces](../../Installation/Workspaces.md). Until it is joined, `cm-local.toml` names it under `workspaces`, so `cm settings check` reports its pin, and Workspace Upgrade on [Upgrades](../../Maintenance/Upgrades.md) has you upgrade it too.
+
 ### Workspace Folder
 
 The kit runs from one folder, the workspace folder. You make it with `cm record start`, which writes the settings file, `settings.toml`, in it. The kit writes its files under that folder alone.
@@ -531,6 +541,21 @@ You state the forms in the `release.types` section of the settings file. A line 
 The kit gives a tag the first type whose pattern fits the tag's whole name. The patterns are regular expressions. [Settings File](../../Reference/Settings-File.md) describes the section.
 
 The post and final releases share the `Formal` line, and the version in the tag's name tells a person which of the two a tag marks. The `Maintenance` line is above the `Formal` line, since a maintenance tag fits both patterns and the line nearer the top decides. `cm release list` shows the type of each tag under `Type`, and exits 1 when a tag's name matches zero lines of the section, which is how a mistyped tag is caught. A type is the name the settings file gives a form, and the kind it stands for is the one the table under Release Kinds gives.
+
+#### Settings Releases
+
+The settings repository follows the same branching and releases as the products. Each change goes into its integration branch, the settings branch, by a pull request, and each merge that changes what the builds install or check is a settings release, marked by an annotated tag such as `Release-CM-Settings-0.22.0-ER-B1`. The tag marks the settings each build checked against from that day, so a past build's settings are the tag before it. The lead tags the merge after a product build passes on it, since a change to the compliance stage is proven only by a product build after the merge. See Build Check on [Upgrades](../../Maintenance/Upgrades.md).
+
+The settings tags have a type of their own, `Settings`, above the `Engineering` line, since their names fit its pattern too. The type's pattern also fits the tags `settings-1` to `settings-10`, the settings releases made before the settings branch, since `|` between two patterns fits a name either one fits.
+
+```toml
+[release.types]
+"Settings" = "Release-CM-Settings-.*|settings-[0-9]+"
+"Maintenance" = "Release-[0-9]+[.][0-9]+[.][1-9][0-9]*-FR-B[0-9]+"
+"Engineering" = "Release-.*-ER-B[0-9]+"
+```
+
+The delivery and release quality reports measure product releases, so they leave out the settings repository's tags, and each type only those tags fit.
 
 ### Release Before
 

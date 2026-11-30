@@ -73,7 +73,7 @@ Where the project's change requests are on the server already as work items of a
 ### Handed To You
 
 - The export, which you take from the customer's tracker, or which the customer sends you.
-- The project's workspace folder, from the configuration management lead, so you can add the `intake` sections to its settings file. The lead also gives you the names of the responsible engineers.
+- The system's workspace folder, from the configuration management lead, so you can add the `intake` sections to its settings file. The lead also gives you the names of the responsible engineers.
 - The reference name of each Feature field those sections name, from the project administrator.
 - The parents report's table of requirements that lack a parent paragraph, from the lead, for a release. See Requirements Lacking A Parent on [Trace Reports](../User-Guide/cm-kit/Trace-Reports.md).
 

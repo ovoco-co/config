@@ -3,9 +3,12 @@
 from collections.abc import Mapping
 from dataclasses import asdict
 
+from kitcore.sqlserver_tables import quote
+
 from cmdbkit import database, model, settings
 from cmdbkit.report import FOUND, OK, show
-from cmdbkit.tables import compare, listing, plan, sql
+from cmdbkit.sets import guard
+from cmdbkit.tables import compare, listing, plan, sql, staged
 
 
 def planned(found: settings.Settings) -> plan.Plan:
@@ -79,22 +82,56 @@ def check(found: settings.Settings, environ: Mapping[str, str], as_json: bool) -
     return OK if ready else FOUND
 
 
+def count_of(connection: object, text: str) -> int:
+    """Return the one count a query gives."""
+    return int(database.query(connection, text)[0][0])
+
+
 def apply(
     found: settings.Settings,
     dry_run: bool,
     environ: Mapping[str, str],
     as_json: bool,
+    backup_check: bool = True,
 ) -> int:
-    """Create what the CM database lacks, or with a dry run print the statements."""
+    """Create what the CM database lacks, or with a dry run print the statements.
+
+    Outcomes: a required column on a table with rows comes in nullable and waits, and becomes
+    NOT NULL on a later apply once no row leaves it empty; a column of another type stops the
+    apply after the additions, exit 1; after the cutover, refused where the database has no full
+    backup since its last write, unless the backup check is off.
+    """
     found_plan = planned(found)
     if not found_plan.ready:
         raise settings.Refused("The model does not map to the plan; run cm cmdb tables plan")
     name = found.database
+    schema = plan.SCHEMA
     with database.connect(found, name, environ) as connection:
-        statements = compare.lacking(found_plan, listing.read(connection, plan.SCHEMA))
+        held = listing.read(connection, schema)
+        rows = {
+            t: count_of(connection, f"SELECT COUNT_BIG(*) FROM {quote(schema)}.{quote(t)};")
+            for t in staged.growing(found_plan.tables, held)
+        }
+        empty = {
+            (t, c): count_of(
+                connection,
+                f"SELECT COUNT_BIG(*) FROM {quote(schema)}.{quote(t)} WHERE {quote(c)} IS NULL;",
+            )
+            for t, c in staged.nullable_required(found_plan.tables, held)
+        }
+        stage = staged.stage(found_plan.tables, held, rows, empty)
+        statements = [*stage.alters, *compare.lacking(plan.Plan(stage.tables), held)]
         if dry_run:
             print(sql.script(statements))
-            return OK
+            return FOUND if stage.stopped else OK
+        if statements and guard.read_cutover(connection):
+            refusal = guard.backup_refusal(
+                name, guard.times(connection, found_plan, name), True, backup_check
+            )
+            if refusal:
+                raise settings.Refused(refusal)
         ran = database.run(connection, statements)
-    show(as_json, {"database": name, "ran": ran}, [f"{name}: ran {ran} statements"])
-    return OK
+    lines = [f"{name}: ran {ran} statements", *stage.waiting, *stage.stopped]
+    result = {"database": name, "ran": ran, "waiting": stage.waiting, "stopped": stage.stopped}
+    show(as_json, result, lines)
+    return FOUND if stage.stopped else OK

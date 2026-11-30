@@ -99,13 +99,13 @@ These placeholders stand for a value that differs each time you run a command. T
 - `<tag>`.
 - `<token>`.
 
-## Command Path
+## Kit Commands
 
-Once you do Command Path on [Kits](Kits.md), a terminal finds the kits' commands by name. These are `cm`, `cmdb`, `atc`, and `atc-lab`. Until then, a page gives each command by its full path.
+Once you do Kit Commands on [Kits](Kits.md), a terminal finds the kits' commands by name. These are `cm`, `atc`, and `atc-lab`. Until then, a page gives each command by its full path.
 
 ## Examples
 
-On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the mirror, and the folders filled from the default layout. The fill of cm-kit's manual in the system's workspace named two values of the first table on its `A settings line would fill` line. The system's settings file leaves out the `certificate` line and the `designs` section, so the system leaves both values unused.
+On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the patches' address, and the folders filled from the default layout. The fill of cm-kit's manual in the system's workspace named two values of the first table on its `A settings line would fill` line. The system's settings file leaves out the `certificate` line and the `designs` section, so the system leaves both values unused.
 
 ```text
 Manual filled: 90 pages, 451 blocks with your values

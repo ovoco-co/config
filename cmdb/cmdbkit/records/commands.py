@@ -337,6 +337,7 @@ def add_records(
     dry_run: bool,
     environ: Mapping[str, str],
     as_json: bool,
+    backup_check: bool = True,
 ) -> int:
     """Enter the decision files of a folder by adding records, and print what each file did."""
     found_model = model.load(found.model_folder)
@@ -359,6 +360,14 @@ def add_records(
         planned.outcomes[:0] = unread
         if planned.added and not dry_run:
             if cutover:
+                refusal = guard.backup_refusal(
+                    found.database,
+                    guard.times(connection, found_plan, found.database),
+                    True,
+                    backup_check,
+                )
+                if refusal:
+                    raise settings.Refused(refusal)
                 with database.transaction(connection):
                     insert_added(connection, found_model, existing, have, planned.added)
                     database.run(connection, [guard.stamp_statement()])

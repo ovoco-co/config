@@ -3851,5 +3851,10 @@
   "formal-25-10-01.pdf",
   "formal-25-10-03.pdf",
   "dtc-24-11-07.xml"
- ]
+ ],
+ "versions": {
+  "dtc-24-11-07.xml": "The UAF 1.3 Measurements Library, UAF/20241101/MeasurementsLibrary.xml",
+  "formal-25-10-01.pdf": "UAF 1.3 Part 1, the Domain Metamodel",
+  "formal-25-10-03.pdf": "UAF 1.3 Part 2, the Modeling Language (UAFML)"
+ }
 }

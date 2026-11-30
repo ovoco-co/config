@@ -48,7 +48,7 @@ The additions to ATC add the commit to each ATC report, convert a change request
 
 ## Workspace Folder
 
-cm-kit runs from a folder you make, called the workspace folder, and the CMDB module runs in the same folder. cm-kit writes its files under the workspace folder alone, and the CMDB module under the workspace's `cmdb` folder. ATC runs in the clone of the repository it traces.
+cm-kit runs from a folder you make, called the workspace folder, and the CMDB module runs in the same folder. One workspace serves the whole system on a network: each repository its settings list, in any project on the server, with one store of records. See One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md). cm-kit writes its files under the workspace folder alone, and the CMDB module under the workspace's `cmdb` folder. ATC runs in the clone of the repository it traces.
 
 cm-kit's workspace folder keeps these files and folders.
 

@@ -4,7 +4,7 @@ Set ATC up in each domain. ATC reads a repository's requirement files, design fi
 
 ## Before You Begin
 
-- A terminal set up for the kits, with ATC's environment on the path. See [Workspaces](../Installation/Workspaces.md). Also set `PYTHONUTF8` to `1`, so ATC can write the check mark of its summary. In PowerShell type `$env:PYTHONUTF8 = '1'`, and in Git Bash `export PYTHONUTF8=1`.
+- A terminal with the kits' commands, `atc` and `atc-lab` among them. See New Terminal on [Workspaces](../Installation/Workspaces.md). Also set `PYTHONUTF8` to `1`, so ATC can write the check mark of its summary. In PowerShell type `$env:PYTHONUTF8 = '1'`, and in Git Bash `export PYTHONUTF8=1`.
 - The repository's clone, `<clone-folder>`, with `Contribute` and `Create branch` on the repository.
 - The names of the folders the developers keep, or plan to keep, their requirement files, design files, code, and test files in.
 - On Bravo, the pull request build from [Pipelines](Pipelines.md), and the evidence store's path, `<evidence-store>`, as the agent reaches it.
@@ -548,7 +548,7 @@ The pipeline engineer puts ATC's wheel folder on a share the developers reach, a
 
 ### ATC Install
 
-Install ATC and your additions in `<atc-env>`, once for the computer. First see whether the computer has them. Run this command in a terminal with the environments on its path. See New Terminal on [Workspaces](../Installation/Workspaces.md).
+Install ATC and your additions in `<atc-env>`, once for the computer. First see whether the computer has them. Run this command in a terminal with the kits' commands. See New Terminal on [Workspaces](../Installation/Workspaces.md).
 
 PowerShell:
 
@@ -882,7 +882,7 @@ When your repository gets a type of file it did not have, such as its first desi
 
 ## After A Restart
 
-Each terminal you open after Account Path has ATC through your account's path. Where it does not, put the environments on the terminal's path. See New Terminal on [Workspaces](../Installation/Workspaces.md). Also set `PYTHONUTF8`, so that `validate` can show the check mark in its summary.
+Each terminal you open after Account Path has ATC through your account's path, and the profile functions give it too. See Kit Commands on [Kits](../Installation/Kits.md). Also set `PYTHONUTF8`, so that `validate` can show the check mark in its summary.
 
 PowerShell:
 
@@ -916,7 +916,7 @@ INFO: Plugin 'Markdown test cases' discovered 1 TEST_CASES artifact file(s) in [
 INFO: Plugin 'JSON test procedures' discovered 1 TEST_PROCEDURES artifact file(s) in ['./test_procedures'].
 ```
 
-`post_build` passed each gate, with 0 files in `test_results`, and exited 0. The LFS check with `python` alone stopped with `No module named 'lab'`, since the kits' path line puts cm-kit's Python first. With the Python of ATC's environment it showed `lfs pointers   0 of 28 files are Git LFS pointers` and exited 0. The clone had an `atc_output` folder from a run by hand before this one, which ATC added to, so the folder was deleted after the run. See Run By Hand.
+`post_build` passed each gate, with 0 files in `test_results`, and exited 0. The LFS check with `python` alone stopped with `No module named 'lab'`, since the kits' path line of that time put cm-kit's Python first. With the Python of ATC's environment it showed `lfs pointers   0 of 28 files are Git LFS pointers` and exited 0. The clone had an `atc_output` folder from a run by hand before this one, which ATC added to, so the folder was deleted after the run. See Run By Hand.
 
 The clone's hook file has entries for `requirements`, `test_cases`, `test_procedures`, `source_code`, and `design_elements`, the types under `adaption` that developers write. `pre-commit run --all-files` showed a line for each, and exited 0.
 
@@ -1091,7 +1091,7 @@ git restore --staged --worktree <requirement-file>
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `atc-lab: command not found`, or `atc-lab is not recognized` | ATC's environment is not on the terminal's path | Put it on the path. See [Workspaces](../Installation/Workspaces.md). |
+| `atc-lab: command not found`, or `atc-lab is not recognized` | ATC's environment is not on your account's path, and the terminal lacks the profile functions | Do Account Path, or load your profile. See Kit Commands on [Kits](../Installation/Kits.md). |
 | `UnicodeEncodeError`, then `charmap`, from `validate` in Windows PowerShell | The output goes through a pipe or into a file with `PYTHONUTF8` unset | Set `$env:PYTHONUTF8 = '1'` and run it again |
 | A traceback that ends in `encodings\cp1252.py`, from `validate` in Git Bash | Git Bash has `PYTHONUTF8` unset | Run `export PYTHONUTF8=1` and run it again |
 | A name, then `is not set, and Credential Manager has no`, from the step `Link the pull request to its change` | The settings file's `token_variable` line names another variable than the `env` blocks set | Write the line's name in place of `CM_TOKEN` in each `env` block |
@@ -1124,8 +1124,8 @@ git restore --staged --worktree <requirement-file>
 | `is not on <integration-branch> in the store` at the gate's step, in a build you queued by hand | The build is on another branch than the integration branch, apart from any pull request. Its ATC run is stored all the same. The gate stopped before its evidence, so the step that keeps the evidence is skipped | Queue the build on the integration branch |
 | A message of the kit's install, link, or gate step | The kit's wheel is missing from `<wheel-folder>`, `settings.toml` is missing from the top of the repository, or the token in `cm-token` is refused | [Pipelines](Pipelines.md) lists these messages |
 | A message of the install, from `pip` or `py` | The install did not finish | [Kits](../Installation/Kits.md) lists its messages under Troubleshooting |
-| `ModuleNotFoundError: No module named 'atc'`, under the `atc` program of another folder | Another environment's `atc` is ahead on the path | Put the environment's folder at the front of the path. See After A Restart. |
-| `atc-lab: command not found`, or `The term 'atc-lab' is not recognized` | The environment's folder is not on the path of this terminal | Run the commands under After A Restart |
+| `ModuleNotFoundError: No module named 'atc'`, under the `atc` program of another folder | Another environment's `atc` is ahead of ATC's on your account's path, and the terminal lacks the profile functions | Load your profile, so `atc` runs from `<atc-env>`. See Kit Commands on [Kits](../Installation/Kits.md). For a commit from an editor, put `<atc-env>\Scripts` first on your account's path. See Account Path. |
+| `atc-lab: command not found`, or `The term 'atc-lab' is not recognized` | The terminal lacks the profile functions, and ATC's folder is not on your account's path | Load your profile. See Kit Commands on [Kits](../Installation/Kits.md). |
 | `WARNING: GitCommandError: Unable to extract author information`, then `has only` and a count of lines, during a check | The requirement's lines are not committed yet, so Git lacks an author for them | Leave it. The check goes on and reports the file's own faults |
 | ``Executable `atc-lab` not found``, under each check of a commit | Git ran the hook in a terminal or a program whose path lacks the environment's folder | In a terminal, run the commands under After A Restart. For an editor, run the command under Account Path and restart the editor |
 | `git is not installed or not on the path` | Git is off the terminal's path | Install Git, or open a terminal that has it |

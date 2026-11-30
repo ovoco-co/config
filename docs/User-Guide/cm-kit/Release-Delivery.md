@@ -4,7 +4,7 @@ This chapter delivers a release once its audit lets it go out. The configuration
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Media
 
@@ -785,8 +785,6 @@ Wrote C:\cm\projects\proto-workspace\output\reports\svd-Release-8.1.0-ER-B10-202
 ```
 
 The lines between are shortened here too.
-
-The CMDB's owner then added a release record for B12 in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`. It names the tag on its `releaseTags` line, and its product version names two supplied products, `requests` 2.31.0 and `SQL Server 2022` 16.0, each `COTS`. The exchange wrote the tag's rows, and the lead loaded the sheet. The bill of materials of B12 has `requests` 2.32.3 and four packages the CMDB does not name, so the check read each kind of finding.
 
 ```text
 PS C:\cm\projects\proto-workspace> cm release values <release-values-file>

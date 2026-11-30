@@ -1,10 +1,11 @@
 """The `cm cmdb model` commands: describe and check."""
 
+import json
 from pathlib import Path
 
 from cmdbkit import model, settings
 from cmdbkit.report import FOUND, OK, show
-from cmdbkit.schema import check, describe
+from cmdbkit.schema import check, describe, uaf_rules
 from cmdbkit.workbooks.commands import named_types
 
 
@@ -26,6 +27,9 @@ def check_model(found: settings.Settings, as_json: bool) -> int:
     """Print each fault in the workspace's schema files; exit 1 when there is one."""
     faults = check.faults_in(found.model_folder)
     lines = [f"{f.type} {f.attribute}".strip() + f": {f.rule}" for f in faults]
+    names_file = found.model_folder / uaf_rules.NAMES_FILE
+    if names_file.is_file():
+        lines.insert(0, uaf_rules.versions_line(json.loads(names_file.read_text(encoding="utf-8"))))
     lines.append(f"{len(faults)} fault{'s' if len(faults) != 1 else ''}" if faults else "no fault")
     show(as_json, [f.__dict__ for f in faults], lines)
     return FOUND if faults else OK

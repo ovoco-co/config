@@ -282,12 +282,6 @@ The check covers the runs the copied `record.db` has. A run that ATC stored afte
 
 On the development computer, the system's two cm-kit workspaces were backed up in Windows PowerShell. They were `C:\cm\projects\cm-workspace` and `C:\cm\projects\proto-workspace`. The backup folder of the day was `C:\cm\backups\2026-11-14`, with a folder for each workspace in it. Both workspaces name the same evidence store, `C:\cm\evidence`, so one copy of it went into `C:\cm\backups\2026-11-14\atc-evidence-store`.
 
-`cm cmdb backup`, run in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`, backed up the CM database.
-
-```text
-CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T155847.bak, verified
-```
-
 Each workspace had an `evidence` folder and a `reports` folder, and neither had a `transfers` folder. So the file comparison compared the evidence files alone. The store comparison and the file comparison were each followed straight away by the next prompt, for either workspace.
 
 For the ATC check, the check folder of each workspace was a folder in the backup folder, such as `C:\cm\backups\2026-11-14\check-cm-workspace`. Its `settings.toml` named the copied store.
@@ -327,12 +321,6 @@ evidence_store = "C:/cm/backups/2026-11-14-121/proto-workspace/atc-evidence-stor
 Stored at             Repository  Build  Branch               Commit    Result  ATC version     Files  Evidence
 2026-11-14T16:53:24Z  Proto       2110   proving-orphan-gate  388f61df  failed  6.13.0+local.2  31     intact
 2026-11-14T16:50:39Z  Proto       2108   DevMaster            0b5f9314  passed  6.13.0+local.2  30     intact
-```
-
-`cm cmdb backup`, run in Git Bash in the CMDB module's workspace, showed the same line as in PowerShell.
-
-```text
-CM: backed up to C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\CM_20261114T210225.bak, verified
 ```
 
 ## Check

@@ -543,7 +543,7 @@ def check(
     builds: dict[int, str] = {}
     rows: list[Result] = []
     pipelines: dict[str, str] = {}
-    for repository, branch in settings.repositories():
+    for repository, branch in products(settings):
         repository_id, _ = reader.repository(project, repository)
         if reader.ref(project, repository_id, branch) is None:
             raise NoBranch(
@@ -581,7 +581,7 @@ def check(
             continue
         rows.append(_gate_row(reader, project, repository, repository_id, branch, pipeline))
         pipelines[repository] = pipeline
-    for repository, branch in settings.repositories():
+    for repository, branch in products(settings):
         repository_id, _ = reader.repository(project, repository)
         scheme = branching.of(settings, repository)
         for item in scheme.protected:
@@ -645,6 +645,16 @@ def check(
             row = Result(row.repository, TEMPLATE, ADDED, f"{STAGE} at {ref}")
         rows.append(row)
     return Report(now, rows)
+
+
+def products(settings: settings_module.Settings) -> list[tuple[str, str]]:
+    """Return each repository with its integration branch, but the settings repository.
+
+    The settings repository's branch is protected by the settings block, with the configuration
+    management group and the required template, so it takes no product set and no build row.
+    """
+    name = settings_module.folded(settings.settings_repository)
+    return [(r, b) for r, b in settings.repositories() if settings_module.folded(r) != name]
 
 
 def _names(

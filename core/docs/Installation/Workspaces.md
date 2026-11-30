@@ -1,6 +1,6 @@
 # Workspaces
 
-Make cm-kit's workspace folder and write its settings file, add the CMDB module's section to it, then open a terminal for the work. A workspace folder is the folder cm-kit and its modules read their settings from and write their records in. It has cm-kit's settings file, its store, `record.db`, and the CMDB module's folder, `cmdb`, with the module's copy of the model and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, cm-kit and the CMDB module find the workspace folder and its settings. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
+Make cm-kit's workspace folder and write its settings file, add the CMDB module's section to it, then open a terminal for the work. A workspace folder is the folder cm-kit and its modules read their settings from and write their records in. One workspace serves the whole system on this network, each repository in any project on the server, so make one. See One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md), and Several Projects below for a repository in another project. It has cm-kit's settings file, its store, `record.db`, and the CMDB module's folder, `cmdb`, with the module's copy of the model and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, cm-kit and the CMDB module find the workspace folder and its settings. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
 
 ## Values
 
@@ -251,21 +251,23 @@ The command shows the database's name and `ready` once [CM Tables](../Configurat
 
 ## New Terminal
 
-Put the two environments' `Scripts` folders at the front of the path. See [Kits](Kits.md). Put the line in your PowerShell profile or in `~/.bashrc`, and each terminal window you open has it already.
+A window you open has the kits' commands from your profile. See Kit Commands on [Kits](Kits.md). In a window that was open before you added them, load the profile.
 
 PowerShell:
 
 ```powershell
-$env:Path = "<kit-env>\Scripts;<atc-env>\Scripts;" + $env:Path
+. $PROFILE
+cm --version
 ```
 
 Git Bash:
 
 ```bash
-export PATH="<kit-env>/Scripts:<atc-env>/Scripts:$PATH"
+. ~/.bashrc
+cm --version
 ```
 
-The command ends at the next prompt.
+`cm --version` shows the version installed.
 
 Bring the settings repository's clone up to date in the app's workspace. See Current Clone.
 
@@ -355,37 +357,27 @@ The last row reads `<settings-repository>  Required reviewers Configuration Mana
 
 ### Compliance Stage Template
 
-Keep the compliance stage and the ATC step template in the settings repository, so each repository's pipeline extends them at a tag. Write the stage with the kit, and copy the step template from your additions to ATC. Then let Git keep the two folders.
+Keep the compliance stage and the ATC step template in the settings repository, so each repository's pipeline extends them from it. Write the stage with the kit, and copy the step template from your additions to ATC. Then let Git keep the two folders. Make the change by a Configuration Change in `<workspace-folder>`, with `main` as `<target-branch>`, since the repository has no integration branch until First Line under Settings Branch on [Upgrades](../Maintenance/Upgrades.md). On its branch:
 
 PowerShell:
 
 ```powershell
-cd <workspace-folder>
-git checkout -b <id>
 New-Item -ItemType Directory -Force compliance, steps
 cm pipeline template --compliance | Out-File -Encoding ascii compliance\pipeline.yml
 Copy-Item <atc-package-folder>\pipeline\steps\atc-windows.yml steps\
 Add-Content .gitignore "!/compliance/`n!/steps/"
-git add .gitignore compliance steps
-git commit -m "The compliance stage and the ATC step template"
-git push -u origin <id>
 ```
 
 Git Bash:
 
 ```bash
-cd <workspace-folder>
-git checkout -b <id>
 mkdir -p compliance steps
 cm pipeline template --compliance > compliance/pipeline.yml
 cp <atc-package-folder>/pipeline/steps/atc-windows.yml steps/
 printf '!/compliance/\n!/steps/\n' >> .gitignore
-git add .gitignore compliance steps
-git commit -m "The compliance stage and the ATC step template"
-git push -u origin <id>
 ```
 
-Git shows `* [new branch]` and the branch's name. Bring it in by a pull request a member of the configuration management group approves. Then make the version line the builds read, and require the stage on it. See First Line under Version Line on [Upgrades](../Maintenance/Upgrades.md).
+`<files>` are `.gitignore compliance steps`, and `<message>` is `The compliance stage and the ATC step template`. A member of the configuration management group approves the pull request. Then make the settings repository's integration branch, which the builds read, and require the stage on it. See First Line under Settings Branch on [Upgrades](../Maintenance/Upgrades.md).
 
 PowerShell:
 
@@ -421,13 +413,13 @@ The kit shows `Repository:`, then `Layout: joined`, then a row for each line wit
 
 ### Current Clone
 
-Bring the settings repository's clone up to date after a pull request into it completes. The kit reads the app's settings file from the workspace folder, not from the server. Do this before the next command in the folder. `<settings-line>` is the branch the `branch` line of the app's `settings` section names, such as `release/1`.
+Bring the settings repository's clone up to date after a pull request into it completes. The kit reads the app's settings file from the workspace folder, not from the server. Do this before the next command in the folder. `<settings-branch>` is the branch the `branch` line of the app's `settings` section names, such as `release/1`.
 
 PowerShell:
 
 ```powershell
 cd <workspace-folder>
-git checkout <settings-line>
+git checkout <settings-branch>
 git pull --ff-only
 ```
 
@@ -435,11 +427,179 @@ Git Bash:
 
 ```bash
 cd <workspace-folder>
-git checkout <settings-line>
+git checkout <settings-branch>
 git pull --ff-only
 ```
 
 Git shows `Fast-forward` and the files the pull request changed, or `Already up to date.` A file you changed and did not commit stays as you left it. Git stops on a file the pull request changed too. See Troubleshooting.
+
+## Configuration Change
+
+Commit a change to the settings repository, or to a product repository's pipeline file or `cm-repository.toml`, by a pull request. The configuration management team works the way the developers do: a branch for each change, named by its work item, made from the branch the change goes into, and brought in by a pull request. Each section of the manual that changes a configuration file gives what to change, and sends you here to commit it.
+
+| Placeholder | Value |
+| --- | --- |
+| `<repository-clone>` | The clone the change is made in: your workspace folder, `<workspace-folder>`, for the settings repository |
+| `<target-branch>` | The branch the change goes into: `<settings-branch>` for the settings repository, and the repository's `<integration-branch>` for a product repository |
+| `<work-item-id>` | The id of the work item the change is for: the Feature, or the User Story under it where the Feature has a Story for each repository's part |
+| `<files>` | The files the change adds or changes, as the section gives them |
+| `<message>` | What the change does, as the section gives it |
+
+### Branch
+
+Make the branch from the target branch as the server has it, named by the work item's id alone. `--no-track` leaves the branch with no upstream, so a plain `git push` cannot reach the target branch. Where Git cannot sign in with your Windows account, first make `$pair`, then write `git -c http.extraHeader="Authorization: Basic $pair" fetch origin` in place of `git fetch origin`. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
+
+PowerShell:
+
+```powershell
+cd <repository-clone>
+git fetch origin
+git checkout --no-track -b <work-item-id> origin/<target-branch>
+```
+
+Git Bash:
+
+```bash
+cd <repository-clone>
+git fetch origin
+git checkout --no-track -b <work-item-id> origin/<target-branch>
+```
+
+For the settings repository, the clone is your workspace folder and the target is `<settings-branch>`, so the commands are these.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+git fetch origin
+git checkout --no-track -b <work-item-id> origin/<settings-branch>
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+git fetch origin
+git checkout --no-track -b <work-item-id> origin/<settings-branch>
+```
+
+Git shows `Switched to a new branch` and the work item's id. Then make the change the section gives, on this branch.
+
+### Commit
+
+Commit the change, take what the target branch gained since you made the branch, and push the branch. The merge brings the target branch down into yours. Never rebase the branch, since a rebase rewrites commits others may have. For the settings repository, run `cm settings check` in `<workspace-folder>` before the last line, the push. It lists each fault of the settings, those from before your change too, so correct each fault your change brought and leave the others. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
+
+PowerShell:
+
+```powershell
+git add <files>
+git commit -m "<message> (<work-item-id>)"
+git fetch origin
+git merge origin/<target-branch>
+git push -u origin <work-item-id>
+```
+
+Git Bash:
+
+```bash
+git add <files>
+git commit -m "<message> (<work-item-id>)"
+git fetch origin
+git merge origin/<target-branch>
+git push -u origin <work-item-id>
+```
+
+For the settings repository, run the check, then the same commit and push, with `<settings-branch>` in the merge.
+
+PowerShell:
+
+```powershell
+git add <files>
+git commit -m "<message> (<work-item-id>)"
+git fetch origin
+git merge origin/<settings-branch>
+cm --workspace <workspace-folder> settings check
+git push -u origin <work-item-id>
+```
+
+Git Bash:
+
+```bash
+git add <files>
+git commit -m "<message> (<work-item-id>)"
+git fetch origin
+git merge origin/<settings-branch>
+cm --workspace <workspace-folder> settings check
+git push -u origin <work-item-id>
+```
+
+The merge shows `Already up to date.` where the target branch did not move, and otherwise the files it brought. Git shows `* [new branch]` and the work item's id.
+
+### Pull Request
+
+Open the pull request on the server. Open the repository's project, then select Repos, then Pull requests, then New pull request. In the first box, choose `<work-item-id>`. In the box after `into`, choose `<target-branch>`. In Title, type the commit's message. In Work items to link, type `<work-item-id>`, and select the work item. Select Create.
+
+A product repository's pull request runs its build, and its reviewer groups approve it. The settings repository's pull request has no build, so `cm settings check` under Commit is its check, and the configuration management group approves it. On the settings repository's integration branch, your own approval does not count, so a member other than you approves. Then you, its author, complete it. In the box that Complete opens, choose Squash commit as the merge type, check Delete `<work-item-id>` after merging, and clear Complete associated work items after merging where the work item goes on to more changes. Then select Complete merge. See Pull Request on [Pipelines](../Configuration/Pipelines.md).
+
+### After The Merge
+
+Take the target branch again in the clone after the pull request completes.
+
+PowerShell:
+
+```powershell
+git checkout <target-branch>
+git pull --ff-only
+```
+
+Git Bash:
+
+```bash
+git checkout <target-branch>
+git pull --ff-only
+```
+
+For the settings repository:
+
+PowerShell:
+
+```powershell
+git checkout <settings-branch>
+git pull --ff-only
+```
+
+Git Bash:
+
+```bash
+git checkout <settings-branch>
+git pull --ff-only
+```
+
+Git shows `Switched to branch` and the target branch, then `Fast-forward` and the files the change brought.
+
+### Agent Rules
+
+Give the settings repository an `AGENTS.md` at its top, once, so an agent working in a clone of it, such as your workspace folder, follows Configuration Change. Make it by a Configuration Change with `<settings-branch>` as `<target-branch>`. The repository keeps only the files its `.gitignore` lists, so add the line `!/AGENTS.md` there. Write the file in a text editor, with these lines.
+
+```markdown
+# Agent Rules For The Settings Repository
+
+This repository holds the app's settings.toml, the pin workspace.toml, and the compliance
+stage each product's build extends. The configuration management group approves each change.
+cm-kit's manual gives each step: Configuration Change, on Workspaces, is the one way to commit.
+
+- Make each change on a branch named by its work item's id alone, made after git fetch with
+  git checkout --no-track -b <work-item-id> origin/<settings-branch>. Never commit or push to
+  <settings-branch>.
+- Take the moves of <settings-branch> with git merge origin/<settings-branch>. Never rebase.
+- Run cm settings check in this folder before the push. Correct each fault your change brought,
+  and leave the faults that were there before it.
+- Leave workspace.toml to cm workspace upgrade. Never edit it by hand. See Workspace Upgrade, on Upgrades.
+- Keep cm-local.toml on this computer. Git leaves it out of the repository.
+- Keep each secret in Credential Manager. Never write a token or a password in a file. See Tokens.
+```
+
+`<files>` are `.gitignore AGENTS.md`, and `<message>` is `Agent rules for the settings repository`. Codex reads `AGENTS.md` from the top of the folder it works in, so Codex working in your workspace folder then has the rules. Claude Code reads `CLAUDE.md` in place of it.
 
 ## Workspace Folder Choice
 
@@ -521,43 +681,7 @@ The kit shows each line with the file it came from. The project's lines read `se
 
 ### Repository In Another Project
 
-Bring the lines into the settings repository by a Feature and a pull request. The repository's ATC pipeline reads the settings repository's file, so its build gates on these lines. Make a Feature in the settings repository's project, with the Title `<settings-repository>: list <repository>`. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Then make a branch named by the Feature's id from `<settings-line>`, in `<workspace-folder>`.
-
-PowerShell:
-
-```powershell
-cd <workspace-folder>
-git fetch origin
-git checkout -b <id> origin/<settings-line>
-```
-
-Git Bash:
-
-```bash
-cd <workspace-folder>
-git fetch origin
-git checkout -b <id> origin/<settings-line>
-```
-
-Git shows `Switched to a new branch` and the Feature's id. Add the tables of Project's Repositories and Project Lines to `settings.toml`, and check the joined settings. See Project Lines. Then commit `settings.toml` and push the branch.
-
-PowerShell:
-
-```powershell
-git add settings.toml
-git commit -m "<settings-repository>: list <repository> (<id>)"
-git push -u origin <id>
-```
-
-Git Bash:
-
-```bash
-git add settings.toml
-git commit -m "<settings-repository>: list <repository> (<id>)"
-git push -u origin <id>
-```
-
-Git shows `* [new branch]` and the Feature's id. Open a pull request into `<settings-line>`. See Pull Request on [Pipelines](../Configuration/Pipelines.md). A member of the configuration management group other than you approves it.
+Bring the lines into the settings repository by a Feature and a pull request. The repository's ATC pipeline reads the settings repository's file, so its build gates on these lines. Make a Feature in the settings repository's project, with the Title `<settings-repository>: list <repository>`. See Feature Branch on [Pipelines](../Configuration/Pipelines.md). Then make the change by a Configuration Change in `<workspace-folder>`, with `<settings-branch>` as `<target-branch>`: add the tables of Project's Repositories and Project Lines to `settings.toml`, and check the joined settings. See Project Lines. `<files>` is `settings.toml`, and `<message>` is `<settings-repository>: list <repository>`. A member of the configuration management group other than you approves the pull request.
 
 After the pull request completes, `cm pipeline definitions` shows `yes` in the `Listed` column of the repository's pipelines. The first build of a pipeline in the other project waits for the right to read the settings repository. Select View, then Permit, then Permit again on the build's page.
 
@@ -641,25 +765,16 @@ The kit lists the integration branches of that project's repositories alone. A c
 
 ## Examples
 
-On the development computer, the system's two workspaces were started already, cm-kit's in `C:\cm\projects\cm-workspace` with the four repositories of the project `CM-System`, and the CMDB module's in `C:\cm\projects\cmdb-workspace` with the database `CM` on the computer's SQL Server. The start command of cm-kit Workspace, run again with `--dry-run`, the four clones, and each repository's integration branch, left the folder as it was.
+On the development computer, cm-kit's workspace was started already.
 
 ```text
 PS C:\cm\projects> cm --workspace C:\cm\projects\cm-workspace record start --dry-run --network north --clone C:\cm\projects\CM-System --clone C:\cm\projects\Route-Planner --clone C:\cm\projects\Data-Viewer --clone C:\cm\projects\Workflow-Control --repository CM-System=DevMaster --repository Route-Planner=Route-Planner-Dev --repository Data-Viewer=Data-Viewer-Dev --repository Workflow-Control=Workflow-Control-Dev --name "CM System"
 C:\cm\projects\cm-workspace is already started; nothing changed
 ```
 
-The checks of the CMDB module's workspace, from cm-kit's folder with `CMDB_WORKSPACE` set, each exited 0.
-
-```text
-PS C:\cm\projects\cm-workspace> cm cmdb tables plan
-CM: 250 tables and 40 link tables in cm
-PS C:\cm\projects\cm-workspace> cm cmdb tables check
-CM: ready
-```
-
 ### Fresh Folders
 
-The same day, the system's second cm-kit workspace, `C:\cm\projects\proto-workspace`, and the CMDB module's workspace were each moved out of the way and started again in a folder made for the run. Each was put back from its copy afterward.
+The same day, the system's second cm-kit workspace, `C:\cm\projects\proto-workspace`, was moved out of the way and started again in a folder made for the run. Each was put back from its copy afterward.
 
 The start in PowerShell with the one clone alone took the clone's default branch, `main`, as the integration branch.
 
@@ -686,16 +801,6 @@ code.integration_branch: the file has main, start was given DevMaster
 ```
 
 In Git Bash, in a second folder made for the run, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it showed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
-
-The CMDB module's start in PowerShell, with `--user` left out, showed `Started`, the values, each kept list with its count, and `Kept 121 list types; left empty 129 types to fill`. The folder had `model`, `AGENTS.md`, and `settings.toml`. With `authentication = "windows"` added under `[database]`, `tables plan` showed `CM: 250 tables and 40 link tables in cm`. `tables check` signed in with the Windows account, and exited 1. The CM database was built before the model had its table descriptions, so the check listed the descriptions it lacks.
-
-```text
-CM:
-  lacks: EXEC sp_updateextendedproperty @name = N'MS_Description', @value = N'The level a person reached in a discipline, from entry to subject matter expert.', @level0type = N'SCHEMA', @level0name = N'cm', @level1type = N'TABLE', @level1name = N'skill_level';
-  ...
-```
-
-In Git Bash, in a folder made for the run, the start with `--user cmdbkit` wrote `user: cmdbkit, given`, and took the login name alone. Run again, it showed `is already started; the folder is left as it was` and exited 0. With `--network south` it showed `differs from the values given`, then `workspace.network: "north" in the folder, "south" given`, and exited 2.
 
 ## Check
 
@@ -731,7 +836,7 @@ Run each start command again. cm-kit shows the folder and `is already started; n
 | `No model in <path>`, from `cm cmdb start` | `--model` names a folder that lacks a model | Leave `--model` out, so the kit uses its own model, or name a folder that has one |
 | `Settings file`, a section and a line, then `must be` and a kind of value | A value is of the wrong kind, such as a port in quotation marks | Write a port as a bare number, such as `1433` |
 | `No settings file: <path>` | A command runs in another folder than the workspace | Go to the workspace folder, or name it with `--workspace` |
-| `cm` or `cmdb` is not recognized, or `command not found` | The environments are not on this terminal's path | Run the line under New Terminal |
+| `cm` is not recognized, or `command not found` | The window has no profile functions, or was open before you added them | Load the profile. See New Terminal. |
 | `No settings file: <path>` | The kit looked in another folder than its workspace. A misspelled `CM_WORKSPACE` stays in each terminal you open | In PowerShell, `$env:CM_WORKSPACE` shows the variable, and in Bash `echo $CM_WORKSPACE` does. Set it to the workspace, or remove it from your profile |
 | `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
 | `CMDB_PASSWORD is not set, and Credential Manager has no cm-kit/CMDB_PASSWORD`, from `cm cmdb tables check` | Credential Manager has no CMDB password for your account | Store it. See CMDB Password on [Tokens](../Installation/Tokens.md). |

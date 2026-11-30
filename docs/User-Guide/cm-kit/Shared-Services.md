@@ -4,7 +4,7 @@ Service keeps the register of the shared services the team runs, such as the wor
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 - An account on the work tracking server with permission to create a work item in the project.
 
 ## Service Register
@@ -290,7 +290,7 @@ A finding of `approved outside the board` means the person in the `Decided by` c
 
 ## Examples
 
-On the development computer, the register came from the CMDB module's exchange, written in the CMDB module's workspace `C:\cm\projects\cmdb-workspace`. The lead's workspace `C:\cm\projects\cm-workspace` had these lines added for the run, with `Issue` for a request and `Bug` for a change, and the work item tags as the field that names the service.
+On the development computer, the lead's workspace `C:\cm\projects\cm-workspace` had this `service` section.
 
 ```toml
 [service]
@@ -300,22 +300,7 @@ service_field = "System.Tags"
 board = ["ProjectLead"]
 ```
 
-The dry run of the register read the sheet's services, each as added.
-
-```text
-PS C:\cm\projects\cm-workspace> cm service register C:\cm\projects\cmdb-workspace\output\exchange\services.csv --dry-run
-Load services, 2026-11-14T16:36:03Z to 2026-11-14T16:36:03Z
-Dry run: nothing written
-Read: 8
-Added: Change and work item record, Configuration Status Accounting Service, Configuration record store, ...
-Changed: none
-Removed: none
-Unchanged: 0
-Skipped: none
-Unknown dependencies: none
-```
-
-The sheet's row for the change and work item record names `Configuration record store` under `Depends On`, and the record store's row names the change and work item record. The reporting service depends on the record store. So the impact of a change to the record store read both services, and `cm service support` read `(no rows)`, since each row's `Support End` was blank.
+The services sheet's row for the change and work item record names `Configuration record store` under `Depends On`, and the record store's row names the change and work item record. The reporting service depends on the record store. So the impact of a change to the record store read both services, and `cm service support` read `(no rows)`, since each row's `Support End` was blank.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm service impact 'Configuration record store'

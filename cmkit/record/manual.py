@@ -69,7 +69,7 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
         "work_tracking.increments",
         lambda s: list(s.increments.values()),
     ),
-    "settings-line": (
+    "settings-branch": (
         "settings.branch",
         lambda s: s.settings_branch if s.settings_repository else "",
     ),

@@ -1604,6 +1604,31 @@ def _settings_section(data: dict[str, Any]) -> tuple[str, str, bool]:
     return name.strip(), branch.strip(), refuse
 
 
+def branch_of_settings(app: dict[str, Any], name: str, branch: str) -> str:
+    """Return the settings branch, from the settings repository's entry where it is listed.
+
+    Outcomes: the `branch` line where the settings repository is not in `repositories`; its
+    `integration_branch` where the `branch` line is missing; BadSettingsFile where both are given
+    and differ.
+    """
+    entry = next(
+        (e for n, e in app.get("repositories", {}).items() if folded(str(n)) == folded(name)),
+        None,
+    )
+    if not isinstance(entry, dict) or not str(entry.get("integration_branch", "")).strip():
+        return branch
+    listed = str(entry["integration_branch"]).strip()
+    if "branch" not in app.get("settings", {}):
+        return listed
+    if listed != branch:
+        raise BadSettingsFile(
+            f"Settings file settings.branch is {branch}, and repositories.{name}."
+            f"integration_branch "
+            f"is {listed}; the settings repository has one integration branch"
+        )
+    return branch
+
+
 def _settings_project(app: dict[str, Any], entries: dict[str, dict[str, Any]]) -> str:
     """Return the settings repository's project: its line, else the default repository's."""
     named = app.get("settings", {}).get("project")
@@ -1987,7 +2012,8 @@ def load_joined(
         raise BadSettingsFile(f"{path} lists no repositories, so it is not the app's file")
     _app_placement(app)
     entries = _entries(app)
-    settings_repository, settings_branch, refuse = _settings_section(app)
+    settings_repository, settings_branch_line, refuse = _settings_section(app)
+    settings_branch = branch_of_settings(app, settings_repository, settings_branch_line)
     local = _read_local(folder)
     files: dict[str, dict[str, Any] | None] = {}
     policies: dict[str, dict[str, BranchPolicy]] = {}

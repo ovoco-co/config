@@ -189,7 +189,7 @@ Print a period's release and delivery metrics from the warehouse and get them as
 
 This section needs the following.
 
-- The settings file's `release.types` section, which names each release type and the form of its tags. See Release Tag on [Releases](Releases.md).
+- The settings file's `release.types` section, which names each release type and the form of its tags. See Release Tag on [Releases](Releases.md). The metrics leave out the settings repository's tags, and each type only they fit, such as `Settings`. See Settings Releases on [Concepts](Concepts.md).
 - At least one iteration of the project with days that overlap the period. See Work Metrics. Ask the project administrator to set the team's days when the project's iterations lack them.
 
 ### Warehouse Update
@@ -266,7 +266,7 @@ Print a period's release quality metrics from the warehouse and get them as a fi
 
 This section needs the following.
 
-- The settings file's `release.types` section, and the `release` section's `blocking_categories` and `blocking_levels` lines where the program sets them. See Release Metrics. See Release Section on [Settings File](../../Reference/Settings-File.md).
+- The settings file's `release.types` section, less the settings repository's tags and each type only they fit, and the `release` section's `blocking_categories` and `blocking_levels` lines where the program sets them. See Release Metrics. See Release Section on [Settings File](../../Reference/Settings-File.md).
 - At least one iteration of the project with days that overlap the period. See Release Metrics.
 
 ### Warehouse Update

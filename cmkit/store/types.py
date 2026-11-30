@@ -341,6 +341,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "When an annotated tag was made, or when a lightweight tag's commit was committed.",
             ),
             Field("message", "text", "An annotated tag's message."),
+            Field(
+                "first_loaded_at",
+                "text",
+                "When the tag load first read the tag, in UTC. Empty for a tag read in its"
+                " repository's first tag load.",
+            ),
         ),
     ),
     RecordType(

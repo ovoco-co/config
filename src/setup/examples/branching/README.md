@@ -1,8 +1,8 @@
 # Branching Scheme Demonstrations
 
-Three demonstrations of the kit's branching scheme, each run on the development computer's Azure DevOps Server, in the repository `Data-Viewer` of the project `CM-System`. They show a team's own branches, stated in the settings file, with the kit checking and protecting them.
+Three demonstrations of the kit's branching scheme, run from Nov 11 to Nov 13, 2026 on the development computer's Azure DevOps Server, in the repository `Data-Viewer` of the project `CM-System`. They show a team's own branches, stated in the repository's settings, with the kit checking and protecting them. Each output below is the one recorded at the run. Readings On Nov 29, 2026, at the end, gives what the same commands show now, and why some lines differ.
 
-The kit names no branch of its own. The `branching` section of `settings.toml`, or a repository's own table, says which branches are release branches, which are protected, and how a branch's name gives its work item. Another scheme is another section. The sample sections are in `../../settings/branching`.
+The kit names no branch of its own. The `branching` section of a repository's `cm-repository.toml` says which branches are release branches, which are protected, and how a branch's name gives its work item. With one settings file, the section is in `settings.toml`. Another scheme is another section. The sample sections are in `../../settings/branching`.
 
 | Demonstration | What it shows |
 | --- | --- |
@@ -12,14 +12,24 @@ The kit names no branch of its own. The `branching` section of `settings.toml`, 
 
 ## Scheme
 
-`Data-Viewer` was given this scheme in its table of the settings file.
+`Data-Viewer`'s integration branch is in its table of the app's `settings.toml`, in the settings repository.
 
 ```toml
-[code.repositories."Data-Viewer"]
+[repositories.Data-Viewer]
+project = "CM-System"
 integration_branch = "Data-Viewer-Dev"
+```
+
+Its scheme is the `branching` section of its own `cm-repository.toml`, at the top of the repository. The last line is the one Long Branch Name adds.
+
+```toml
+[branching]
 release_branches = ["test", "release/*"]
 protected_branches = ["main"]
+work_item_in_branch = "-(?:fix|change)-([0-9]+)-"
 ```
+
+The same file gives each kind of branch a written policy, in its `branch_policies` tables. A policy says what work goes on the branch and how it takes changes. It names the branch's owner, the branches it takes from and sends to, and when it retires. `cm settings check` checks the tables, and `cm settings show` prints them. The kit records each policy and does not stop a merge that breaks one. See Branching Scheme on the manual's Repositories page.
 
 The diagram shows what the second demonstration did on those branches.
 
@@ -82,7 +92,7 @@ Git Bash:
 cm pipeline policies --write
 ```
 
-Each row read `added`. The next check read each `present` and exited 0. The server has the two policies for `release/*` matched by the start of the name, so they cover a branch made later.
+Each row read `added`. The next check read each `present` and exited 0. Data-Viewer has no `main` branch yet, and its policies are in place, so the branch takes changes by pull request alone from the moment it is made. The server has the two policies for `release/*` matched by the start of the name, so they cover a branch made later.
 
 ![The branch policies of the release branches, on the server's settings page](../screenshots/branch-policies-of-the-release-branches.png)
 
@@ -190,13 +200,13 @@ Git Bash:
 cm pipeline link --pull-request 1349 --repository Data-Viewer
 ```
 
-With no pattern in the settings file, the step named no work item.
+With no pattern in the scheme, the step named no work item.
 
 ```text
 Branch 2.0-change-3373-jdoe names no work item
 ```
 
-This line was then added to the settings file.
+This line was then added to the `branching` section, now in Data-Viewer's `cm-repository.toml`.
 
 ```toml
 [branching]
@@ -214,7 +224,7 @@ Pull request 1349 is linked to 3373 already
 
 ## Other Schemes
 
-Each file in `../../settings/branching` is a `branching` section for one scheme. Copy the one that fits into `settings.toml`, and change the names to the team's own.
+Each file in `../../settings/branching` is a `branching` section for one scheme. Copy the one that fits into the repository's `cm-repository.toml`, or into `settings.toml` with one settings file, and change the names to the team's own.
 
 | File | Scheme |
 | --- | --- |
@@ -223,6 +233,30 @@ Each file in `../../settings/branching` is a `branching` section for one scheme.
 | `test-main-and-release-branches.toml` | A test branch, a main branch, and a release branch for each version |
 
 A team with one release branch needs no section. It gives the branch on the repository's `release_branch` line.
+
+## Readings On Nov 29, 2026
+
+The same commands were run again on Nov 29, 2026, with cm-kit 0.22.0, in the system's workspace.
+
+`cm pipeline policies` read each policy of Data-Viewer `present`, those of the protected branches among them, and exited 0.
+
+`cm release status Release-Data-Viewer-2.0.1-FR-B2` read the `Gate` and `Branch` rows otherwise than at the run. Data-Viewer's pipeline file now extends the compliance stage, so the gate is the stage's. Pull request 1347 merged the release branch back, so the tag's commit is on the integration branch too, and the kit names the integration branch first.
+
+```text
+Gate               present          the compliance stage runs it
+Branch             Data-Viewer-Dev  integration branch
+```
+
+`cm release audit Release-Data-Viewer-2.0.1-FR-B2` read the hotfix's commit, `614e15a8`, as `authorized`, and passed.
+
+`cm release audit Release-Data-Viewer-2.0.0-FR-B1` passed, and read the release against another tag than at the run. The engineering tags `Release-Data-Viewer-2.1.0-ER-B1` to `B4` were made after the demonstrations, and the audit now reads the release since `Release-Data-Viewer-2.1.0-ER-B1`, with one commit, the promotion.
+
+```text
+Release Release-Data-Viewer-2.0.0-FR-B1 in Data-Viewer since Release-Data-Viewer-2.1.0-ER-B1, as of 2026-11-27T21:05:15Z
+Result: pass; commits 1, flagged 0, off branch 0
+```
+
+The server also has `release/9.117`, which pull request 1456 made on Nov 13 by promoting the integration branch to it. No demonstration uses it. Pull request 1349, from the long branch name, is still active, since the demonstration needed its link alone.
 
 ## Limits
 

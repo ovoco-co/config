@@ -40,7 +40,7 @@ def span(db: Any, tag: str, since: str | None) -> tuple[str | None, set[str]]:
     """Return the earlier tag, named or found, and the commits the release adds."""
     reach, marks = history.read(db)
     history.added(tag, since, reach)
-    earlier = since if since else history.previous(tag, reach, marks)
+    earlier = since if since else history.previous(tag, reach, marks, history.made(db))
     return earlier, history.added(tag, earlier, reach)
 
 

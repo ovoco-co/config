@@ -92,7 +92,7 @@ Exit codes:
 
 ### `cm cmdb tables apply`
 
-Runs the statements the database lacks.
+Runs the statements the database lacks. A required column on a table that has rows comes in as a column that allows empty values, since SQL Server adds a required column to such a table only with a default value, and the kit gives none. The command shows `required, not yet enforced` for it. A later apply makes the column required once no row leaves it empty, and until then shows the count of rows that do. A column the database types otherwise than the model stops the apply after its additions, with `it needs a specification of its own`. After the cutover, the command first checks that the database has a full backup since its last write, as `cm cmdb sets amend` does, and refuses without one. See Model Change After Cutover on [Round Trip](../User-Guide/Round-Trip.md).
 
 PowerShell:
 
@@ -111,11 +111,13 @@ cm cmdb tables apply
 Options:
 
 - `--dry-run`: prints the statements, and the database stays as it was.
+- `--no-backup-check`: after the cutover, runs the statements with no full backup since the database's last write.
 
 Exit codes:
 
 - 0: the statements ran.
-- 2: an attribute lacks a column, or the server refuses a statement.
+- 1: a column the database types otherwise stopped the apply after its additions.
+- 2: an attribute lacks a column, the server refuses a statement, or the database had no full backup since its last write.
 
 ### `cm cmdb tables check`
 
@@ -142,7 +144,7 @@ Exit codes:
 
 ### `cm cmdb records check`
 
-Checks the records against the model. It also names each configuration item that waits for its CI number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md).
+Checks the records against the model. It also names each configuration item that waits for its CI number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
 
 PowerShell:
 
@@ -175,7 +177,7 @@ Exit codes:
 
 ### `cm cmdb records measures`
 
-Prints a line of counts for each keeping team: records, records attested within their cycle, values, the percent of values with a source, records by grade, and open questions.
+Prints a line of counts for each keeping team: records, records attested within their cycle, values, the percent of values with a source, records by grade, and open questions. After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
 
 PowerShell:
 
@@ -202,7 +204,7 @@ Exit codes:
 
 ### `cm cmdb records approvals`
 
-Prints a row for each software approval that lapsed or lapses within the window, soonest first. A software approval is an Authorization of the type `Software approval` whose subject is a Version. Where two approvals name one version, the one with the later expiration date is the one read. Reports gives the columns of a row.
+Prints a row for each software approval that lapsed or lapses within the window, soonest first. A software approval is an Authorization of the type `Software approval` whose subject is a Version. Where two approvals name one version, the one with the later expiration date is the one read. Reports gives the columns of a row. After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
 
 PowerShell:
 
@@ -264,7 +266,7 @@ Exit codes:
 
 ### `cm cmdb records add`
 
-Enters the decisions in a folder of decision files by adding records only. Before the cutover it writes the data files. After it, it adds the rows to the CM database.
+Enters the decisions in a folder of decision files by adding records only. Before the cutover it writes the data files. After it, it adds the rows to the CM database, and first checks that the database has a full backup since its last write, as `cm cmdb sets amend` does. Where the last backup is older than the last write, or the database was never backed up, the command refuses, adds nothing, and shows `no full backup since its last write`. Back up the database with `cm cmdb backup`, or give `--no-backup-check`. A dry run checks nothing, since it adds nothing.
 
 PowerShell:
 
@@ -284,12 +286,13 @@ Options:
 
 - `--from <decisions-folder>`: the folder of decision files.
 - `--dry-run`: shows what it would add, and the records stay as they were.
+- `--no-backup-check`: after the cutover, adds the rows with no full backup since the database's last write.
 
 Exit codes:
 
 - 0: each file went in or was unchanged, and each written value matched a record.
 - 1: a file was refused, or a written value differed from each record's Name and stayed as text.
-- 2: the folder or the CM database could not be read.
+- 2: the folder or the CM database could not be read, or the database had no full backup since its last write.
 
 ## Working Sets
 
@@ -859,7 +862,7 @@ Exit codes:
 
 ### `cm cmdb attest list`
 
-Lists each record of a team or of the types named whose last attestation is older than its cycle, or whose attestation is missing, with the last person and date.
+Lists each record of a team or of the types named whose last attestation is older than its cycle, or whose attestation is missing, with the last person and date. After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
 
 PowerShell:
 
@@ -891,7 +894,7 @@ Exit codes:
 
 ### `cm cmdb wave sample`
 
-Draws a wave's sample: the fewest records that finds a wrong one, where the limit's share of the wave is wrong, with the confidence given. It writes them as a workbook, a row for each value, for the CM Lead to check against the sources.
+Draws a wave's sample: the fewest records that finds a wrong one, where the limit's share of the wave is wrong, with the confidence given. It writes them as a workbook, a row for each value, for the CM Lead to check against the sources. After the CM database's cutover, without `--from`, it refuses and writes nothing, since the team would confirm the data files' last state. Export a working set with `cm cmdb sets export` and give its folder with `--from`.
 
 PowerShell:
 
@@ -982,7 +985,7 @@ Exit codes:
 
 ### `cm cmdb workbooks write`
 
-Writes a workbook into a file of its own, for a team or for the types named. A workbook of types starts with the Fill Order sheet, and has its sheets in the order to fill them.
+Writes a workbook into a file of its own, for a team or for the types named. A workbook of types starts with the Fill Order sheet, and has its sheets in the order to fill them. After the CM database's cutover, without `--from`, it refuses and writes nothing, since the team would confirm the data files' last state. Export a working set with `cm cmdb sets export` and give its folder with `--from`.
 
 PowerShell:
 
@@ -1127,7 +1130,7 @@ Exit codes:
 
 ### `cm cmdb exchange write`
 
-Writes the sheets cm-kit loads into a folder.
+Writes the sheets cm-kit loads into a folder. After the CM database's cutover the database is the master record, so the command refuses without `--from`, writes nothing, and says to export a working set with `cm cmdb sets export` and give its folder. Where it cannot read the database, it writes from the data files, with the line `The cutover was not checked`.
 
 PowerShell:
 
@@ -1156,7 +1159,7 @@ Exit codes:
 
 ### `cm cmdb exchange people`
 
-Reads the account files cm-kit's export writes, and writes a workbook of the person records the accounts lack. It proposes an Actual Person for an account whose display name differs from each person's Name, and an Account Access for an account each Account Access leaves out. It lists each person's account that the export lacks. It leaves the records as they were.
+Reads the account files cm-kit's export writes, and writes a workbook of the person records the accounts lack. It proposes an Actual Person for an account whose display name differs from each person's Name, and an Account Access for an account each Account Access leaves out. It lists each person's account that the export lacks. It leaves the records as they were. After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
 
 PowerShell:
 

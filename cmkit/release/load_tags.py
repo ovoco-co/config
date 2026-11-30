@@ -60,6 +60,7 @@ class Report:
     moved: list[str] = field(default_factory=list)
     absent: list[str] = field(default_factory=list)
     closed_moved: list[str] = field(default_factory=list)
+    inside: list[str] = field(default_factory=list)
 
     def flagged(self) -> bool:
         """Return whether a tag moved, is absent from the server, or a closed release's moved."""
@@ -83,6 +84,7 @@ def text(report: Report) -> str:
         "Read: " + ", ".join(f"{k} {v}" for k, v in report.read.items()),
         "New: " + ", ".join(f"{k} {v}" for k, v in report.new.items()),
         f"Moved tags: {_names(report.moved)}",
+        f"Tags inside an earlier release: {_names(report.inside)}",
         f"Absent from the server: {_names(report.absent)}",
     ]
     if report.closed_moved:
@@ -91,6 +93,30 @@ def text(report: Report) -> str:
 
 
 ZONE = re.compile(r"(Z|[+-]\d\d:\d\d)$")
+
+
+def inside_earlier(
+    added: list[str], reach: history.Reach, marks: dict[str, str], times: history.Made
+) -> list[tuple[str, str]]:
+    """Return each tag the load added whose commit another tag holds, with that tag.
+
+    Outcomes: a tag already in the store that holds the commit names the added tag; a tag the
+    same load added names it only where it was made before, since a later release holding an
+    earlier one's commit is ordinary history; the holder with fewest commits is named.
+    """
+    new = set(added)
+    found = []
+    for tag in sorted(new):
+        holding = [
+            other
+            for other in reach
+            if other != tag
+            and marks.get(tag) in reach[other]
+            and (other not in new or history.earlier(other, tag, times) is True)
+        ]
+        if holding:
+            found.append((tag, min(holding, key=lambda other: (len(reach[other]), other))))
+    return found
 
 
 def zoned(at: str | None) -> bool:
@@ -133,13 +159,16 @@ def _clone(settings: settings_module.Settings) -> Path | None:
 
 
 def deliveries(
-    prs: dict[int, PullRequest], brought: dict[int, list[str]], reach: dict[str, set[str]]
+    prs: dict[int, PullRequest],
+    brought: dict[int, list[str]],
+    reach: dict[str, set[str]],
+    times: history.Made | None = None,
 ) -> dict[int, str]:
     """Return the earliest release that delivers each work item a completed pull request links.
 
     Outcomes: a work item's commits are those its completed pull requests brought, with their
-    merge commits; its release is the tag that holds one of them and reaches the fewest commits;
-    a work item no tag delivers has none.
+    merge commits; its release is the earliest made of the tags that hold one of them, by
+    history.delivering; a work item no tag delivers has none.
     """
     commits: dict[int, set[str]] = {}
     for pr in prs.values():
@@ -148,13 +177,14 @@ def deliveries(
         held = set(brought.get(pr.id, [])) | ({pr.merge_commit} if pr.merge_commit else set())
         for item in pr.links:
             commits.setdefault(item, set()).update(held)
-    found = {item: history.delivering(held, reach) for item, held in commits.items()}
+    found = {item: history.delivering(held, reach, times) for item, held in commits.items()}
     return {item: tag for item, tag in found.items() if tag}
 
 
 def _keep_deliveries(db: Any, settings: settings_module.Settings | None = None) -> None:
     """Replace the store's delivering releases with those its tags and pull requests give."""
     reach, _ = history.read(db)
+    times = history.made(db)
     prs, brought = listing.pull_requests(db, settings=settings)
     tags = {
         str(name): (repository, tagged_at)
@@ -165,7 +195,7 @@ def _keep_deliveries(db: Any, settings: settings_module.Settings | None = None) 
         "INSERT INTO work_item_release (work_item_id, tag, repository, tagged_at) VALUES (?,?,?,?)",
         [
             (item, tag, *tags.get(tag, (None, None)))
-            for item, tag in sorted(deliveries(prs, brought, reach).items())
+            for item, tag in sorted(deliveries(prs, brought, reach, times).items())
         ],
     )
 
@@ -232,15 +262,30 @@ def load(
                 db.execute("DELETE FROM tag WHERE name = ?", (name,))
                 db.execute("DELETE FROM tag_commit WHERE tag = ?", (name,))
         tags = commits = 0
+        written: list[str] = []
         for repository, repository_id, refs in read:
             clone = _clone(settings.as_code(repository))
             project = settings.project_of(repository) or default
             added, reached = _write(
-                db, reader, project, repository, repository_id, refs, result, clone
+                db,
+                reader,
+                project,
+                repository,
+                repository_id,
+                refs,
+                result,
+                clone,
+                started,
+                written,
             )
             tags += added
             commits += reached
         result.new = {"tag": tags, "tag_commit": commits}
+        reach, stored_marks = history.read(db)
+        result.inside = [
+            f"{tag} in {holder}"
+            for tag, holder in inside_earlier(written, reach, stored_marks, history.made(db))
+        ]
         result.closed_moved = _closed_moved(db, marks)
         _keep_deliveries(db, settings)
         result.finished = _now()
@@ -280,11 +325,19 @@ def _write(
     refs: list[dict[str, Any]],
     result: Report,
     clone: Path | None = None,
+    loaded: str | None = None,
+    written: list[str] | None = None,
 ) -> tuple[int, int]:
-    """Write one repository's tags, name each moved and absent tag, and return the counts."""
+    """Write one repository's tags, name each moved and absent tag, and return the counts.
+
+    Outcomes: each tag written gets `loaded` as its first_loaded_at, apart from the tags of a
+    repository the store has no tag of yet, whose first load reads every tag at once; each
+    tag written is added to `written`.
+    """
     stored = dict(
         db.execute("SELECT name, commit_id FROM tag WHERE repository = ?", (repository,)).fetchall()
     )
+    first_load = not stored
     tags = commits = 0
     for ref in refs:
         name = str(ref.get("name", "")).removeprefix(PREFIX)
@@ -314,9 +367,21 @@ def _write(
                 tag.get("message"),
             )
         db.execute(
-            "INSERT INTO tag VALUES (?,?,?,?,?,?,?)",
-            (name, repository, commit, 1 if annotated else 0, by, at, message),
+            "INSERT INTO tag (name, repository, commit_id, annotated, tagged_by, tagged_at,"
+            " message, first_loaded_at) VALUES (?,?,?,?,?,?,?,?)",
+            (
+                name,
+                repository,
+                commit,
+                1 if annotated else 0,
+                by,
+                at,
+                message,
+                None if first_load else loaded,
+            ),
         )
+        if written is not None:
+            written.append(name)
         before = db.execute("SELECT COUNT(*) FROM tag_commit").fetchone()[0]
         db.executemany(
             "INSERT OR IGNORE INTO tag_commit VALUES (?,?)",

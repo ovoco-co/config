@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from cmdbkit import attest, model
+from cmdbkit.schema import uaf_rules
 from cmdbkit.tables.plan import KINDS
 
 Pairs = list[tuple[str, Any]]
@@ -134,6 +135,11 @@ def faults_in(folder: Path) -> list[Fault]:
     structure = parsed((folder / "schema-structure.json").read_text(encoding="utf-8"))
     attributes = parsed((folder / "schema-attributes.json").read_text(encoding="utf-8"))
     found = faults_of(structure, attributes)
+    if not found and (folder / uaf_rules.NAMES_FILE).is_file():
+        names = json.loads((folder / uaf_rules.NAMES_FILE).read_text(encoding="utf-8"))
+        flat = {str(n): {a: dict(d) for a, d in defs} for n, defs in attributes}
+        entries = [dict(e) for e in structure]
+        found = [Fault(*f) for f in uaf_rules.faults_of(entries, flat, names)]
     if found or not (folder / attest.FILE).is_file():
         return found
     raw = json.loads((folder / attest.FILE).read_text(encoding="utf-8"))

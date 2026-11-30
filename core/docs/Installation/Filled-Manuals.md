@@ -98,7 +98,7 @@ The kit knows the values the other sections state, so the `manual` section leave
 | `<approved-state>` | The `approved_state` line of the `work_tracking` section. The kit fills `Approved`, the name it reads an approval from, until the settings give the line |
 | `<default-repository>` | The `code` section's `default` line, or the one repository the settings list |
 | `<repository>`, `<integration-branch>`, `<release-branch>`, `<clone-folder>`, `<pipeline>` | The default repository's settings |
-| `<settings-line>` | The `branch` line of the `settings` section, with the app's settings file |
+| `<settings-branch>` | The `branch` line of the `settings` section, with the app's settings file |
 | `<workspace-name>`, `<network>` | The `workspace` section |
 | `<workspace-folder>` | The folder the settings file is in |
 | `<export-type>`, `<category-field>` | The `intake` section |
@@ -128,7 +128,7 @@ kit-env = "/c/cm/env/kit-env"
 
 ## Examples
 
-On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the mirror. The folders filled from the default folder layout, and the SQL Server and the CM database from the `warehouse` section. The fill of cm-kit's manual in `C:\cm\projects\cm-workspace` showed this report.
+On the development computer, the `manual` section of `cm-local.toml` had lines for ATC's versions, the additions' package, and the patches' address. The folders filled from the default folder layout, and the SQL Server and the CM database from the `warehouse` section. The fill of cm-kit's manual in `C:\cm\projects\cm-workspace` showed this report.
 
 ```text
 Manual filled: 90 pages, 451 blocks with your values
@@ -138,17 +138,6 @@ Lines with several entries: policies.required_reviewers.group, which has [<proje
 For the PowerShell blocks: none
 The reader's: acceptance-id, action, additions-address, agent, ...
 Folder: C:\cm\projects\cm-workspace\output\manual
-```
-
-The fill of the CMDB module's pages in `C:\cm\projects\cmdb-workspace` showed this report, before the CMDB module's settings file had a `manual` section.
-
-```text
-Manual filled: 22 pages, 29 blocks with your values
-Values unused: none
-A settings line would fill: none
-Lines with several entries: none
-For the PowerShell blocks: none
-Folder: C:\cm\projects\cmdb-workspace\output\manual
 ```
 
 ## Check

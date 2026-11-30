@@ -144,7 +144,7 @@ mkdir -p <restore-folder>/atc-evidence && cp -r <backup-folder>/atc-evidence-sto
 sed -i 's|^evidence_store = .*$|evidence_store = "atc-evidence"|' <restore-folder>/settings.toml
 ```
 
-The next prompt appears when each command ends. With the split layout, the `evidence_store` line is in the app's `settings.toml`, which the builds read from the settings repository. Write the compliance stage again, and bring both changes into the settings repository's version line by a pull request. See Pin Commit under Version Line on [Upgrades](Upgrades.md). Tell the pipeline engineer where the store is, so the builds' store step writes there. The new folder takes the place of the first, since a network has one store. Point the people who run commands, the scheduled task of [Scheduled Checks](../Configuration/Scheduled-Checks.md), and the `CM_WORKSPACE` variable at it, and run each command in the restored folder from here on.
+The next prompt appears when each command ends. With the split layout, the `evidence_store` line is in the app's `settings.toml`, which the builds read from the settings repository. Write the compliance stage again, and bring both changes into the settings repository's integration branch by a pull request. See Pin Commit under Settings Branch on [Upgrades](Upgrades.md). Tell the pipeline engineer where the store is, so the builds' store step writes there. The new folder takes the place of the first, since a network has one store. Point the people who run commands, the scheduled task of [Scheduled Checks](../Configuration/Scheduled-Checks.md), and the `CM_WORKSPACE` variable at it, and run each command in the restored folder from here on.
 
 ## Restore Check
 

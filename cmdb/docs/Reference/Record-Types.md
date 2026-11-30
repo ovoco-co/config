@@ -412,6 +412,30 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 
 Each type's records are in one file in the data folder, named for the type in lower case with hyphens, so Fielded Capability is `fielded-capability.json`. A type has records once its file is in the data folder. A record is an object with its `Name` and its attributes. A reference names the other record by its Name, and a list of references is a list of Names. Where a reference can name records of several types and two of them share the Name, it names the type first, as `Actual Location: Harbor Test Center`.
 
+## UAF Rules
+
+`cm cmdb model check` checks the model against UAF 1.3, where the model folder has `uaf-names.json`. Its first line names the sources the list was read from, with their versions, such as `formal-25-10-01.pdf (UAF 1.3 Part 1, the Domain Metamodel)`. Then it prints a line for each fault, or `no fault`.
+
+| Rule | A type breaks it when |
+| --- | --- |
+| `cites <name>, which UAF 1.3 does not define` | Its description cites a name after `UAF element:`, `a kind of`, or `as a ... of` that the list lacks. A Part 2 name passes where the description names Part 2 |
+| `cites <name> (<place>), not (<domain>, <package>)` | It cites an element with a domain and package other than the ones UAF gives it |
+| `is a real thing with no start date`, or `no end date` | It is a real thing, and no date attribute has the mark for its start or its end |
+| `has a lifespan mark, and is not a date` | A mark is on an attribute that is not a date |
+| `lifespan is <word>, not start, end, or both` | A mark has another word |
+| `datedBy names <attribute>, which is no reference to a real thing` | Its `datedBy` names no reference to a real thing |
+
+A real thing is a type whose description cites one of UAF's Individual elements as its element or its kind: an element whose name begins `Actual`, less those that end `Kind`, with FieldedCapability and FillsPost. Repository and Transfer are real things, as kinds of ActualResource and ActualResourceRelationship. Baseline and Version are not. A Baseline ends where the next one's `supersedes` names it, and a Version names the milestones it was released and withdrawn at in `releasedAt` and `withdrawnAt`.
+
+A real thing marks its dates in `schema-attributes.json` with a `lifespan` line on a date attribute. `start` marks the day it began and `end` the day it ended, such as Repository's `createdDate` and `retiredDate`. `both` marks the one day of an event, such as Transfer's `transferDate`, or Actual Project Milestone's `actualDate`, the day the milestone happened, not the day it was planned. A part of a dated record takes the record's dates, and names its reference to it with `datedBy` in its structure entry, as Transfer Item names `transfer`.
+
+```json
+"Repository": {
+  "createdDate": {"type": 0, "defaultTypeId": 4, "description": "...", "lifespan": "start"},
+  "retiredDate": {"type": 0, "defaultTypeId": 4, "description": "...", "lifespan": "end"}
+}
+```
+
 ## UAF Mapping
 
 Each type, with how it stands to UAF 1.3 and the UAF names it cites. An element is the

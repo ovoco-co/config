@@ -76,7 +76,7 @@ Git Bash:
 cm cmdb workbooks write --team "<team>" --out <workbook-file>
 ```
 
-After the cutover, add `--from <working-set-folder>`. The command prints `Wrote` and the file, then its sheets and its records. The workbook's Questions sheet asks the team for each required value its records leave blank, and each question Codex asked about them. Send the file to the team with the rules of Workbook Files, on [File Layouts](../Reference/File-Layouts.md), and ask the team to answer the questions it can. To have the team attest its records as well, add `--attest`. See Attestation.
+After the cutover, add `--from <working-set-folder>`. Without it, the command refuses and writes nothing, since the team would confirm the data files' last state. The command prints `Wrote` and the file, then its sheets and its records. The workbook's Questions sheet asks the team for each required value its records leave blank, and each question Codex asked about them. Send the file to the team with the rules of Workbook Files, on [File Layouts](../Reference/File-Layouts.md), and ask the team to answer the questions it can. To have the team attest its records as well, add `--attest`. See Attestation.
 
 #### Dry Run
 
@@ -337,7 +337,7 @@ cm cmdb attest list --team "<team>"
 cm cmdb attest list --types <type> <type>
 ```
 
-The command prints a line for each record due. The line opens with the record's type and Name, then says when it was last attested and by whom, or `never attested`, then its cycle. The last line is the team's count of records due. It exits 1 when a record is due, and 0 otherwise. A team's lists are left out. To list a working set's records, give `--from <working-set-folder>`.
+The command prints a line for each record due. The line opens with the record's type and Name, then says when it was last attested and by whom, or `never attested`, then its cycle. The last line is the team's count of records due. It exits 1 when a record is due, and 0 otherwise. A team's lists are left out. To list a working set's records, give `--from <working-set-folder>`. After the cutover, give it each time: without it the command lists the data files' records, and first shows a warning that names the cutover.
 
 ### Attestation Workbook
 
@@ -379,5 +379,6 @@ For each rejected record, the read prints `Rejected:` and the record. The attest
 | `<sheet>, row <row>, <column>: names <type> "<name>", which no row or record has`, for a list | The value is not one of the list's values | Choose the list's value from the drop-down, or add the value to the list. See Workbook Values. |
 | `<sheet>, row <row>, <column>: names <type> "<name>", which no row or record has`, for a Post or a Responsibility | The kind of job or duty is not taken in | Add it, or choose one already there. See Kinds Of Work. |
 | `<sheet> sheet, row <row>, Attest: <name> is not Attested or Rejected` | A row's `Attest` has another word | Write `Attested` or `Rejected`, or leave it blank |
+| `<database> passed <cutover>; the data files are no longer the record. Export a working set with cm cmdb sets export --out <folder>, then give it with --from <folder>` | The database passed its cutover, and the command was given no working set | Export a working set, and run the command again with `--from <working-set-folder>`. See Working Set Export on [Round Trip](Round-Trip.md). |
 | `attestation-cycles.json <name>: <why>` | The cycles file has a number or a name the kit cannot use | Correct the file as the message says |
 | `<model-folder>\attestation-cycles.json has a fault; run cm cmdb model check` | `cm cmdb attest list` or `cm cmdb records measures` read a cycles file with a number it cannot use | Run `cm cmdb model check`, and correct the file as its message says |

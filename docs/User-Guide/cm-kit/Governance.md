@@ -4,7 +4,7 @@ Governance records what people decide about the findings of a release audit and 
 
 ## Before You Begin
 
-- A terminal in the workspace folder, with the kits' environments on. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
+- A terminal in the workspace folder, where the kits' commands run. See New Terminal on [Workspaces](../../Installation/Workspaces.md).
 
 ## Control Change
 
@@ -438,7 +438,7 @@ This section needs the following.
 - The repository's clone, listed in `cm-local.toml` under `clones` as `"<repository>" = "<clone-folder>"`. Clone a repository that is yet to have one, and add the line. See Local File on [Settings File](../../Reference/Settings-File.md).
 - A pipeline of the repository that runs the gate, with its file on the integration branch. It is the pull request pipeline, with `cm-pipeline.yml` and `cm-repository.toml`. Or it is the ATC build, whose file extends the compliance stage. See [Pipelines](../../Configuration/Pipelines.md) and [ATC](../../Configuration/ATC.md). The server queues the branch's builds once the pipeline's file is on it.
 - The chief engineer's decision recorded in the workspace, with the name of the person who decided.
-- The commit check's environment on the path of the terminal, where the developers installed ATC's commit check in the clone. Git runs `atc-lab` at each commit, also at yours. Developer Computers on [ATC](../../Configuration/ATC.md) gives the command under After A Restart.
+- ATC's environment on your account's path, where the developers installed ATC's commit check in the clone. Git runs `atc-lab` at each commit, also at yours. Account Path on [ATC](../../Configuration/ATC.md) gives the command.
 - The kit's wheel on each build agent, at the version that reads each entry the file has. A build with a kit below that version skips each acceptance's disposition, report period, and closed release, so it stops where your kit passes. See [Upgrades](../../Maintenance/Upgrades.md).
 
 ### Feature And Branch

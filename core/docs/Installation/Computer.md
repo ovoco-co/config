@@ -134,7 +134,7 @@ The next prompt appears after each command.
 
 ### Policy In Force
 
-The execution policy decides whether PowerShell runs a script file, and each kit's environment is activated by a script. Git Bash runs each script it is given, and it can ask PowerShell for the value.
+The execution policy decides whether PowerShell runs a script file, and your PowerShell profile, which gives each window the kits' commands, is a script. Git Bash runs each script it is given, and it can ask PowerShell for the value.
 
 PowerShell:
 
@@ -148,7 +148,7 @@ Git Bash:
 powershell.exe -NoProfile -Command "Get-ExecutionPolicy"
 ```
 
-The command shows the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs the activate script, and you go on to Folders. With `Restricted` or `AllSigned` it refuses the script. Allow your own scripts under Your Own Scripts.
+The command shows the policy's name. With `RemoteSigned`, `Unrestricted`, or `Bypass`, PowerShell runs your profile, and you go on to Folders. With `Restricted` or `AllSigned` it refuses the script. Allow your own scripts under Your Own Scripts.
 
 The policy in force comes from the first of five scopes that sets one. `Get-ExecutionPolicy -List` shows each scope with its policy. `MachinePolicy` and `UserPolicy` come from the company's group policy, `Process` lasts for one window, `CurrentUser` is your account's, and `LocalMachine` is the computer's. A scope higher in the list wins over a lower one.
 
@@ -238,21 +238,22 @@ Git leaves the clone on the repository's default branch. A task that commits sta
 
 Where the computer's policy stays at `Restricted`, you have two ways to work.
 
-Allow scripts in the one PowerShell window you have open. The setting ends when you close the window. In Git Bash, activate an environment with its own script, which Git Bash runs as it is.
+Allow scripts in the one PowerShell window you have open, then load your profile. The setting ends when you close the window. Git Bash reads `~/.bashrc` as it is.
 
 PowerShell:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+. $PROFILE
 ```
 
 Git Bash:
 
 ```bash
-source <kit-env>/Scripts/activate
+. ~/.bashrc
 ```
 
-After the PowerShell command, the next prompt appears, and `<kit-env>\Scripts\Activate.ps1` then runs in that window. In Git Bash the prompt gains the environment's name in brackets.
+After the commands, the next prompt appears, and `cm --version` shows the kit's version in that window.
 
 The other way runs the kit's program file in place of a script. Run a kit by its full path, such as `<kit-env>\Scripts\cm` in place of `cm`. That file is a program, and the policy governs scripts alone. `<kit-env>\Scripts\cm --version` shows the kit's version in a window whose policy is `Restricted`.
 
@@ -360,7 +361,7 @@ Git shows `On branch`, then the branch's name, then whether the clone is up to d
 | The Git for Windows installer asks `Do you really want to downgrade`, or a silent run leaves the installed Git as it was | The installed Git for Windows is a higher version than the installer's | Keep the installed version, or uninstall it from Settings, then Apps, and run the installer again |
 | `git: 'lfs' is not a git command` | Git Large File Storage is absent | Run the Git for Windows installer again with Git LFS selected |
 | `git config --get credential.helper` goes straight to the next prompt | Git lacks a credential helper, so it asks for a user name and password | Run `git config --global credential.helper manager` |
-| `Activate.ps1 cannot be loaded because running scripts is disabled on this system` | The execution policy is `Restricted` | Set the policy for your account under Execution Policy, or use a way under Execution Policy By Window |
+| `Microsoft.PowerShell_profile.ps1 cannot be loaded because running scripts is disabled on this system` | The execution policy is `Restricted` | Set the policy for your account under Execution Policy, or use a way under Execution Policy By Window |
 | `Set-ExecutionPolicy` answers that the setting is overridden by a policy defined at a more specific scope, or that access is denied | A policy for the whole computer is set | Use a way under Execution Policy By Window |
 | The Bash blocks of a page fail in a window that `bash` opened from PowerShell | That `bash` is the Windows Subsystem for Linux, which is another computer as far as paths and programs go | Open Git Bash from the Start menu |
 | `smudge filter lfs failed`, then `Clone succeeded, but checkout failed` | The server you cloned from lacks a file that Git Large File Storage keeps | See Large Files on [Server Connection](../Troubleshooting/Server-Connection.md) |

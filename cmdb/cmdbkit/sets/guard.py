@@ -1,13 +1,18 @@
 """The cutover, the last write, the backup, and why an amend cannot run."""
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import Any
+
+from kitcore.errors import Failure
 
 from cmdbkit import database
 from cmdbkit.names import quote
 from cmdbkit.sets.manifest import Manifest
+from cmdbkit.settings import Settings
 from cmdbkit.tables.plan import Plan
 from cmdbkit.tables.sql import literal
 
@@ -158,6 +163,17 @@ def amend_refusal(
                 f"{manifest.taken_at}, and {database_name} was written after it, at "
                 f"{found.last_write.isoformat(timespec='seconds')}. {ROUTE}"
             )
+    return backup_refusal(database_name, found, changing, backup_check)
+
+
+def backup_refusal(
+    database_name: str, found: Times, changing: bool, backup_check: bool
+) -> str | None:
+    """Return why a write cannot run for want of a backup, or None.
+
+    Outcomes: refused where the command changes the database, the check is on, and the database
+    was written after its last full backup or has none; None otherwise.
+    """
     if (
         changing
         and backup_check
@@ -170,3 +186,26 @@ def amend_refusal(
             "or give --no-backup-check"
         )
     return None
+
+
+def stale_refusal(database_name: str, cutover: object | None, source: Path | None) -> str | None:
+    """Return why a command cannot read the data files, or None.
+
+    Outcomes: refused where the database passed its cutover and no working set is given, since
+    the data files are no longer the record; None otherwise.
+    """
+    if cutover and source is None:
+        return (
+            f"{database_name} passed {cutover}; the data files are no longer the record. Export a "
+            "working set with cm cmdb sets export --out <folder>, then give it with --from <folder>"
+        )
+    return None
+
+
+def cutover_if_read(found: Settings, environ: Mapping[str, str]) -> tuple[Cutover | None, bool]:
+    """Return the database's cutover, and whether the database could be read."""
+    try:
+        with database.connect(found, found.database, environ) as connection:
+            return read_cutover(connection), True
+    except Failure:
+        return None, False

@@ -90,21 +90,23 @@ Git Bash:
 
 The output has the line `Successfully installed cm-kit-` followed by the version, at or near its end.
 
-Activate the environment, so this terminal finds the `cm` command.
+Give this terminal the `cm` command, which runs the kit from its environment by its full path. To have it in each window you open, put the line in your profile. See Kit Commands on [Kits](../Installation/Kits.md).
 
 PowerShell:
 
 ```powershell
-<kit-env>\Scripts\Activate.ps1
+function cm { & '<kit-env>\Scripts\cm.exe' @args }
+cm --version
 ```
 
 Git Bash:
 
 ```bash
-source <kit-env>/Scripts/activate
+cm() { "<kit-env>/Scripts/cm.exe" "$@"; }
+cm --version
 ```
 
-The prompt gains the environment's name in brackets.
+`cm --version` shows the version installed.
 
 ## Workspace
 
@@ -238,8 +240,7 @@ A project whose work items use another state name for approval shows `unapproved
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `cm: command not found`, or `cm is not recognized` in PowerShell | The environment is inactive in this terminal | Run the activate command under Kit Install again |
-| PowerShell refuses to run `Activate.ps1` | The computer's execution policy blocks scripts | Run the kit by its full path, `<kit-env>\Scripts\cm`, in place of `cm` |
+| `cm: command not found`, or `cm is not recognized` in PowerShell | This terminal lacks the `cm` command | Run the line that gives it, under Kit Install, again |
 | `No settings file` | The terminal is in another folder than the workspace folder | Go to the workspace folder |
 | `is not valid TOML`, then the fault and its line | A value lacks a quotation mark, or a section name lacks a bracket | Correct the line the message names |
 | `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |

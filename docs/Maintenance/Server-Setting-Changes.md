@@ -176,7 +176,7 @@ A change to a pipeline file comes in by a pull request. The `Gate step` row of `
 
 ## Shared Settings
 
-The builds read the app's settings from the settings repository's version line, `<settings-line>`. Bring a change of the app's file into the line by a pull request, and the next build of each repository reads it. See Version Line on [Upgrades](Upgrades.md). Fill the manual again where a `manual` line or a repository changed. See [Filled Manuals](../Installation/Filled-Manuals.md).
+The builds read the app's settings from the settings repository's integration branch, `<settings-branch>`. Bring a change of the app's file into the line by a pull request, and the next build of each repository reads it. See Settings Branch on [Upgrades](Upgrades.md). Fill the manual again where a `manual` line or a repository changed. See [Filled Manuals](../Installation/Filled-Manuals.md).
 
 ## Pull Request Audit
 

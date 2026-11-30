@@ -47,6 +47,30 @@ cd <agent-folder>
 
 An agent that runs in a window of its own runs as long as that window is open. Stop it with Ctrl+C in its window first. Then `remove` shows `Succeeded: Removing agent from the server`, `Succeeded: Removing .credentials`, and `Succeeded: Removing .agent`. Configure it again with the second command above, leaving out `--runAsService` and `--windowsLogonAccount`, and start it. See Agent Run By Hand on [Build Agent](../Configuration/Build-Agent.md).
 
+## Another Server Address
+
+Do this when the server's address changes, such as from an IP address to the server's name. The agent keeps the address it was configured with in the file `.agent` in its folder, so take it out of its pool and configure it again with `<collection>` at the new address. Run the commands in `<agent-folder>`, in a PowerShell window run as administrator. `remove` asks `Enter authentication type (press enter for Integrated)`. Press Enter. The configuration asks for the service account's password.
+
+PowerShell:
+
+```powershell
+cd <agent-folder>
+.\config.cmd remove
+.\config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name> --runAsService --windowsLogonAccount <service-account>
+Get-Content .agent
+```
+
+Git Bash:
+
+```bash
+cd <agent-folder>
+./config.cmd remove
+./config.cmd --url <collection> --auth integrated --pool <agent-pool> --agent <agent-name> --runAsService --windowsLogonAccount <service-account>
+cat .agent
+```
+
+`remove` shows that it removed the service and the agent from the pool. The configuration shows that the settings were saved, and starts the service. `.agent` names the new address on its `serverUrl` line. `--auth integrated` signs in as your Windows account, which the product supports for a Windows agent on Azure DevOps Server. See the product's page on agent sign-in, under Integrated.
+
 ## Agent Version
 
 Replace an agent whose version is not 4.275.0, the version the kits' builds pass on. A version before 3.232.1 cannot run the task that writes the bill of materials, and a major version after 4 is not proven with the kits. The agent keeps its folder, `<agent-folder>`, its pool, and its name. The steps below take the agent out of the pool, delete the folder's files, and put version 4.275.0 in it. Queue the next build after the last step.
@@ -155,6 +179,8 @@ Successfully installed cm-kit-0.4.0
 ```
 
 A second agent, in its own folder, `C:\cm\agent2`, ran by hand in the pool `Windows`. It moved to the pool `Windows 2`, made for it. It was stopped, and `remove` asked `Enter authentication type (press enter for Integrated)`. With Enter it showed the three `Succeeded` lines of Another Pool. The configuration in `Windows 2`, with the service options left out, showed `Settings Saved.`, and the agent read `Listening for Jobs`.
+
+On Nov 23, 2026 the system's agent, in `C:\cm\agent`, moved from the server's IP address to its name, `http://<server>/`, with the steps of Another Server Address. `.agent` then named `http://<server>/`.
 
 ## Check
 

@@ -170,6 +170,7 @@ Table `tag`. One tag the tag load read from a repository, with the commit it mar
 | `tagged_by` | text | Who made the tag. |
 | `tagged_at` | text | When an annotated tag was made, or when a lightweight tag's commit was committed. |
 | `message` | text | An annotated tag's message. |
+| `first_loaded_at` | text | When the tag load first read the tag, in UTC. Empty for a tag read in its repository's first tag load. |
 
 ## Tag Commit
 

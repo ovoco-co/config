@@ -141,7 +141,7 @@ Manual\
 │   │   ├── Folders
 │   │   ├── Settings File Lines
 │   │   ├── Values For Each Run
-│   │   └── Command Path
+│   │   └── Kit Commands
 │   ├── Computer.md                                          programs, folders, clones                 kit-core
 │   │   ├── Programs
 │   │   ├── Program Install
@@ -164,7 +164,7 @@ Manual\
 │   │   ├── ATC
 │   │   ├── Platform Module
 │   │   ├── Service Account Environments
-│   │   ├── Command Path
+│   │   ├── Kit Commands
 │   │   └── Release Alone
 │   ├── Workspaces.md                                        workspace folder, settings, terminal      kit-core
 │   │   ├── cm-kit Workspace
@@ -172,6 +172,7 @@ Manual\
 │   │   ├── CMDB Section
 │   │   ├── New Terminal
 │   │   ├── Settings Repository
+│   │   ├── Configuration Change
 │   │   ├── Workspace Folder Choice
 │   │   └── Several Projects
 │   ├── Filled-Manuals.md                                    manual copies with your values            kit-core
@@ -539,11 +540,9 @@ Manual\
 │   │   ├── Wheel Folders
 │   │   ├── Kit Install
 │   │   ├── Workspace Upgrade
-│   │   ├── Secrets Into Credential Manager (only when moving to 0.21.0)
-│   │   ├── CMDB Workspace Into cm-kit's (only when moving to 0.22.0)
 │   │   ├── CMDB Model (only when the CMDB module changed)
 │   │   ├── CM Tables (only when the CMDB module changed)
-│   │   ├── Version Line
+│   │   ├── Settings Branch
 │   │   ├── Bravo
 │   │   ├── Kit Rollback (only to go back)
 │   │   └── ATC (only when ATC changed)
@@ -574,6 +573,7 @@ Manual\
 │   ├── Agent-Changes.md                                     build agent after a change                kit-core
 │   │   ├── Restart After An Install
 │   │   ├── Another Pool
+│   │   ├── Another Server Address
 │   │   ├── Agent Version
 │   │   └── Kit Wheel On The Agent
 │   ├── Gate-Runs.md                                         a kit's gate run on a clone               kit-core
@@ -749,7 +749,7 @@ Each Reference page is a catalog the reader looks up while working. Its readers 
 
 | Page | Kind | Readers | Objective |
 | --- | --- | --- | --- |
-| Upgrades | How-to | Lead | Upgrade each kit to the release the version line names |
+| Upgrades | How-to | Lead | Upgrade each kit to the release the settings branch names |
 | ATC Release | How-to | Pipeline engineer | Build and check the wheel folder for an ATC release |
 | Backups | How-to | Lead | Copy the records and check the copies |
 | Restores | How-to | Lead | Put copies back and check them |
