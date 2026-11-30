@@ -76,6 +76,10 @@ FILLABLE: dict[str, tuple[str, Reader]] = {
     "workspace-name": ("workspace.name", lambda s: s.name),
     "network": ("workspace.network", lambda s: s.network),
     "workspace-folder": ("the workspace folder", lambda s: str(s.folder)),
+    "other-workspace-folder": (
+        "workspaces, in cm-local.toml",
+        lambda s: list(settings_module.local_kit(s.folder)[1].values()),
+    ),
     "export-type": ("intake.export_type", lambda s: s.export_type),
     "category-field": ("intake.category_field", lambda s: s.category_field),
     "server-number-field": ("intake.fields", lambda s: s.field_map.get(s.number_field, "")),

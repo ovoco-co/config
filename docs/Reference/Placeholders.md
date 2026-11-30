@@ -17,6 +17,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<python-folder>` | The folder of a Python installed for all users, such as `C:\Python314` | You |
 | `<email-address>` | Your email address, which Git writes on your commits | You |
 | `<workspace-folder>` | The folder with the settings file, the store, and the output folder. The CMDB module keeps its files in its `cmdb` folder in it | You, and the lead's is the folder the settings file is in |
+| `<other-workspace-folder>` | A workspace folder other than cm-kit's, one that `cm-local.toml` names under `workspaces`, such as `C:\cm\projects\proto-workspace` | The fill, from `workspaces` in `cm-local.toml`, where it names one |
 | `<work-item-type>` | The name of a work item type on the server, such as `Feature` | The project administrator |
 | `<text>` | A word to look for in what a command shows, such as part of a field's name | You |
 | `<objects-file>` | The archive of the large files delivered beside a bundle | The command's output, or a message of the kit |

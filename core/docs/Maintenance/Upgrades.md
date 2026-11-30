@@ -41,7 +41,7 @@ Stop point: `cm --version` shows `<target-version>`, and the lead's commands run
 
 ### Builds
 
-The lead does this pass with the team, since the pull request needs a product owner's approval of the Feature and a reviewer's approval of the pull request. Do Settings Branch: First Line where the settings repository has no integration branch yet, or where its settings branch is to take the team's pattern, then Pin Commit, then Build Check.
+The lead does this pass with the team, since the pull request needs a product owner's approval of the Feature and a reviewer's approval of the pull request. Do Settings Branch: Pin Commit, then Build Check.
 
 Stop point: each build installs `<target-version>`, and Build Check's builds pass.
 
@@ -231,7 +231,7 @@ Do this once for each workspace folder on this computer. A workspace folder is a
 
 Each workspace runs the cm-kit version its `workspace.toml` pins, from an environment of its own, so the install in `<kit-env>` leaves it on `<current-version>`. The upgrade builds the `<target-version>` environment, moves the store to that version's format, and pins `<target-version>`.
 
-Run the commands with `<workspace-folder>` first. Then run them again for each folder `cm-local.toml` names under `workspaces`, with that folder in place of `<workspace-folder>`. In each one, see first what the upgrade changes, then upgrade the workspace and read the status.
+Run the commands for `<workspace-folder>` first, then for each other workspace folder, `<other-workspace-folder>`. In each one, see first what the upgrade changes, then upgrade the workspace and read the status.
 
 PowerShell:
 
@@ -248,6 +248,26 @@ cm --workspace <workspace-folder> workspace upgrade --kit <target-version> --dry
 cm --workspace <workspace-folder> workspace upgrade --kit <target-version>
 cm --workspace <workspace-folder> record status
 ```
+
+Then the other workspace folder.
+
+PowerShell:
+
+```powershell
+cm --workspace <other-workspace-folder> workspace upgrade --kit <target-version> --dry-run
+cm --workspace <other-workspace-folder> workspace upgrade --kit <target-version>
+cm --workspace <other-workspace-folder> record status
+```
+
+Git Bash:
+
+```bash
+cm --workspace <other-workspace-folder> workspace upgrade --kit <target-version> --dry-run
+cm --workspace <other-workspace-folder> workspace upgrade --kit <target-version>
+cm --workspace <other-workspace-folder> record status
+```
+
+Where `cm-local.toml` names several other workspace folders, run these three commands for each one.
 
 The dry run shows the store's format and the kit's, such as `record.db is format 2; cm-kit writes format 2`. A line follows for each migration it would run and each table and column it would add. Then comes `Would pin cm-kit` and the version, with each module package and its version after `with`. It ends with `Dry run: nothing changed`.
 
@@ -331,11 +351,11 @@ A required column on a table that has rows comes in two steps: the first apply a
 
 ## Settings Branch
 
-Move the builds to cm-kit `<target-version>`. A build reads the settings repository on its integration branch, the settings branch, which the `branch` line of the app's `settings` section names. `<settings-branch>` is that branch, such as `release/1`. The build installs the cm-kit version that `workspace.toml` pins on it. So one pull request into the settings branch moves each build to cm-kit `<target-version>`, and each product repository stays as it is. A product repository is one whose builds run the kit. Each change goes by Configuration Change on [Workspaces](../Installation/Workspaces.md), the way the developers' changes go. A settings repository with no integration branch yet, or with a settings branch outside the team's pattern, takes First Line first, then Pin Commit.
+Move the builds to cm-kit `<target-version>`. Every build reads `workspace.toml` from the settings branch, `<settings-branch>`, so one pull request there moves them all. Do Pin Commit, then Build Check. Do First Line before them only where the settings repository has no settings branch yet, or when you choose to give the branch a new name.
 
 ### First Line
 
-Do this where the settings repository has no integration branch yet, or where the settings branch has a name outside the team's pattern, such as `release/1`, which reads as a release branch. The app's `settings.toml` names the settings branch on the `branch` line under `[settings]`. `<new-settings-branch>` is the name you give the new branch, in the team's pattern, such as `CM-Settings-Dev`. Make it from the server's copy of the settings branch, `origin/<settings-branch>`, in your workspace folder, the settings repository's clone, and push it. Where the settings repository has no settings branch yet, make it from `origin/main` in place of `origin/<settings-branch>`. The new branch is the one branch of the settings repository made without a pull request, since each change after it goes into it.
+Skip this section in an upgrade, unless the settings repository has no settings branch yet, or you choose to give the branch a new name in the team's pattern, as `release/1` reads as a release branch. The app's `settings.toml` names the settings branch on the `branch` line under `[settings]`. `<new-settings-branch>` is the name you give the new branch, in the team's pattern, such as `CM-Settings-Dev`. Make it from the server's copy of the settings branch, `origin/<settings-branch>`, in your workspace folder, the settings repository's clone, and push it. Where the settings repository has no settings branch yet, make it from `origin/main` in place of `origin/<settings-branch>`. The new branch is the one branch of the settings repository made without a pull request, since each change after it goes into it.
 
 PowerShell:
 
