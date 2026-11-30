@@ -351,67 +351,7 @@ A required column on a table that has rows comes in two steps: the first apply a
 
 ## Settings Branch
 
-Move the builds to cm-kit `<target-version>`. Every build reads `workspace.toml` from the settings branch, `<settings-branch>`, so one pull request there moves them all. Do Pin Commit, then Build Check. Do First Line before them only where the settings repository has no settings branch yet, or when you choose to give the branch a new name.
-
-### First Line
-
-Skip this section in an upgrade, unless the settings repository has no settings branch yet, or you choose to give the branch a new name in the team's pattern, as `release/1` reads as a release branch. The app's `settings.toml` names the settings branch on the `branch` line under `[settings]`. `<new-settings-branch>` is the name you give the new branch, in the team's pattern, such as `CM-Settings-Dev`. Make it from the server's copy of the settings branch, `origin/<settings-branch>`, in your workspace folder, the settings repository's clone, and push it. Where the settings repository has no settings branch yet, make it from `origin/main` in place of `origin/<settings-branch>`. The new branch is the one branch of the settings repository made without a pull request, since each change after it goes into it.
-
-PowerShell:
-
-```powershell
-cd <workspace-folder>
-git fetch origin
-git checkout --no-track -b <new-settings-branch> origin/<settings-branch>
-git push -u origin <new-settings-branch>
-```
-
-Git Bash:
-
-```bash
-cd <workspace-folder>
-git fetch origin
-git checkout --no-track -b <new-settings-branch> origin/<settings-branch>
-git push -u origin <new-settings-branch>
-```
-
-Git shows `* [new branch]` and `<new-settings-branch>`. Then name the branch in the app's settings, by a Configuration Change on [Workspaces](../Installation/Workspaces.md), with `<new-settings-branch>` as `<target-branch>`: open the app's `settings.toml` in a text editor, and under `[settings]`, set the `branch` line to `branch = "<new-settings-branch>"`. Add the line where it is missing. Where the settings repository has a table under `repositories`, such as `[repositories."CM-Settings"]`, set its `integration_branch` line to `"<new-settings-branch>"` in the same change, since the settings load refuses a `branch` line and an `integration_branch` line that differ. `<files>` is `settings.toml`, and `<message>` is `The builds read <new-settings-branch>`. From the merge on, `<new-settings-branch>` is the settings branch, and the fill gives it as `<settings-branch>`. A member of the configuration management group approves the pull request. See Settings Section on [Settings File](../Reference/Settings-File.md).
-
-Then protect the branch, and require the compliance stage on it.
-
-PowerShell:
-
-```powershell
-cm --workspace <workspace-folder> pipeline policies --write
-```
-
-Git Bash:
-
-```bash
-cm --workspace <workspace-folder> pipeline policies --write
-```
-
-The settings repository's rows name `<new-settings-branch>`. Its required reviewer row reads `added`, with the configuration management group. Its row `Required template` reads `added`, with the stage at `refs/heads/<new-settings-branch>`.
-
-Then change each product repository's pipeline file once, so it reads the new branch. Until each one does, its builds read `<old-settings-branch>`, the branch the builds read before, such as `release/1`. So merge no other change into the settings repository until the last of these pull requests is completed. `cm settings check` shows each one still on the old branch or a tag, with `Other settings ref` in the `Fault` column. Make the change by a Configuration Change on [Workspaces](../Installation/Workspaces.md) in `<repository-clone>`, with the repository's `<integration-branch>` as `<target-branch>` and the Feature's id as `<work-item-id>`: open the repository's pipeline file in a text editor, and type `refs/heads/<new-settings-branch>` in place of the ref after `ref:` in its `resources` section. `<pipeline-file>` is its name, such as `cm-pipeline.yml`. `<files>` is `<pipeline-file>`, and `<message>` is `The pipeline reads the settings branch <new-settings-branch>`. Complete the pull request after its build passes and a reviewer approves. From then on, an upgrade changes the settings repository alone, and the repository's pipeline file stays as it is.
-
-Leave the old settings branch on the server until no pipeline file reads it, and `cm settings check` shows no `Other settings ref` row. Before you delete it, check that it has no commit the new branch lacks. In `<workspace-folder>`:
-
-PowerShell:
-
-```powershell
-git fetch origin
-git log --oneline origin/<new-settings-branch>..origin/<old-settings-branch>
-```
-
-Git Bash:
-
-```bash
-git fetch origin
-git log --oneline origin/<new-settings-branch>..origin/<old-settings-branch>
-```
-
-The next prompt follows the command at once when every commit of the old branch is in the new one. A line between them is a commit that reached the old branch after you made the new one: bring it to the new branch by a Configuration Change before you delete the old one.
+This step moves the server's builds to the new kit. Everything before it changed your computer alone. Each product build installs the cm-kit version named in one file, `workspace.toml`, which it reads from the settings repository's branch `<settings-branch>`, such as `release/1`. Pin Commit changes that file with one pull request. Build Check then runs one build of each product, to see that it installs `<target-version>`.
 
 ### Pin Commit
 
@@ -924,7 +864,7 @@ Pinned cm-kit 0.12.2 with cm-kit-platform 0.1.0 in workspace.toml, from 0.12.1
 
 `C:\cm\projects\cm-workspace` gave the same lines with its own backup folder.
 
-On Nov 20, 2026 First Line ran on the evaluation server's settings repository, with the line `release/1`. Pull request 1990 set the `branch` line under `[settings]` to `release/1`. `cm pipeline policies --write` then protected the line.
+On Nov 20, 2026 New Settings Branch, on [Workspaces](../Installation/Workspaces.md), ran on the evaluation server's settings repository, with the line `release/1`. Pull request 1990 set the `branch` line under `[settings]` to `release/1`. `cm pipeline policies --write` then protected the line.
 
 ```text
 CM-Settings       Required reviewers Configuration Management     added
@@ -985,7 +925,7 @@ Would delete 2 wheels. Run with --delete to delete them
 | `git push` leaves the cursor under the command and keeps running | The repository's Git Large File Storage hook asks to sign in, and the terminal hides the sign-in prompt | Press Ctrl+C, and push with the token in a header. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md) |
 | The integration branch's build fails at `Stop the build when the change is not approved`, after a pull request completed | The Feature's approval did not take, as when the server refuses the state from the account that set it | Have an account the project lets approve a Feature set the state, then queue the build again |
 | The pull request does not complete, and the reviewers' policy waits though a reviewer approved | A push to the branch after the approval reset the vote. The timeline shows `Vote of`, the reviewer, and `was reset: Changes pushed to source branch` | Have the reviewer approve again |
-| `Other settings ref`, from `cm settings check` | The product repository's pipeline file reads the settings repository at a tag or another branch than `<settings-branch>` | Change its `ref:` line to `refs/heads/<settings-branch>`. See First Line under Settings Branch |
+| `Other settings ref`, from `cm settings check` | The product repository's pipeline file reads the settings repository at a tag or another branch than `<settings-branch>` | Change its `ref:` line to `refs/heads/<settings-branch>`. See Pipeline Files under New Settings Branch on [Workspaces](../Installation/Workspaces.md) |
 | `ModuleNotFoundError: No module named 'lab'`, from the line that sets `$lab` | `python` alone is another environment's, ahead of ATC's on the path | Run the line with `<atc-env>\Scripts\python`. See Additions Install under ATC |
 | `Cannot find path`, naming `steps\atc-windows.yml`, from the copy in Step Template | `$lab` is not set in this terminal, or the additions predate the step template | Run the second line of Additions Install again. An error that stays means the additions predate the step template, and the settings repository stays as it is |
 | A build fails at a step that additions `<target-additions>` leave out | The pipeline's ATC steps are those of additions `<current-additions>`, and the folder has additions `<target-additions>` | Bring the `<target-additions>` steps in. See ATC |

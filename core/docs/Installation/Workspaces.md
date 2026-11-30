@@ -357,7 +357,7 @@ The last row reads `<settings-repository>  Required reviewers Configuration Mana
 
 ### Compliance Stage Template
 
-Keep the compliance stage and the ATC step template in the settings repository, so each repository's pipeline extends them from it. Write the stage with the kit, and copy the step template from your additions to ATC. Then let Git keep the two folders. Make the change by a Configuration Change in `<workspace-folder>`, with `main` as `<target-branch>`, since the repository has no integration branch until First Line under Settings Branch on [Upgrades](../Maintenance/Upgrades.md). On its branch:
+Keep the compliance stage and the ATC step template in the settings repository, so each repository's pipeline extends them from it. Write the stage with the kit, and copy the step template from your additions to ATC. Then let Git keep the two folders. Make the change by a Configuration Change in `<workspace-folder>`, with `main` as `<target-branch>`, since the repository has no integration branch until New Settings Branch. On its branch:
 
 PowerShell:
 
@@ -377,7 +377,7 @@ cp <atc-package-folder>/pipeline/steps/atc-windows.yml steps/
 printf '!/compliance/\n!/steps/\n' >> .gitignore
 ```
 
-`<files>` are `.gitignore compliance steps`, and `<message>` is `The compliance stage and the ATC step template`. A member of the configuration management group approves the pull request. Then make the settings repository's integration branch, which the builds read, and require the stage on it. See First Line under Settings Branch on [Upgrades](../Maintenance/Upgrades.md).
+`<files>` are `.gitignore compliance steps`, and `<message>` is `The compliance stage and the ATC step template`. A member of the configuration management group approves the pull request. Then make the settings repository's integration branch, which the builds read, and require the stage on it. See New Settings Branch.
 
 PowerShell:
 
@@ -392,6 +392,98 @@ cm --workspace <workspace-folder> pipeline policies --write
 ```
 
 The row `<settings-repository>  Required template` reads `added`, with the stage and the tag. From then on, a pipeline that reads the settings repository and does not extend the stage stops before its job starts, at the check `Required template`.
+
+### New Settings Branch
+
+Make a new settings branch. The builds read the settings from it. You need this in two cases alone:
+
+- The settings repository has no settings branch yet. Start from `origin/main`.
+- You give the settings branch a new name in the team's pattern, such as `CM-Settings-Dev` in place of `release/1`, which reads as a release branch. Start from the branch the builds read now, `origin/<settings-branch>`.
+
+`<new-settings-branch>` is the new name. It is the one branch of the settings repository made without a pull request. Each change after it goes into it.
+
+#### Branch
+
+Make the branch in your workspace folder, the settings repository's clone, and push it. For a repository with no settings branch yet, type `origin/main` in place of `origin/<settings-branch>`.
+
+PowerShell:
+
+```powershell
+cd <workspace-folder>
+git fetch origin
+git checkout --no-track -b <new-settings-branch> origin/<settings-branch>
+git push -u origin <new-settings-branch>
+```
+
+Git Bash:
+
+```bash
+cd <workspace-folder>
+git fetch origin
+git checkout --no-track -b <new-settings-branch> origin/<settings-branch>
+git push -u origin <new-settings-branch>
+```
+
+Git shows `* [new branch]` and `<new-settings-branch>`.
+
+#### Settings Line
+
+Name the branch in the app's settings, by a Configuration Change, with `<new-settings-branch>` as `<target-branch>`.
+
+1. Open the app's `settings.toml` in a text editor.
+2. Under `[settings]`, set the `branch` line to `branch = "<new-settings-branch>"`. Add the line where it is missing.
+3. Where the file has a table for the settings repository under `repositories`, such as `[repositories."CM-Settings"]`, set its `integration_branch` line to `"<new-settings-branch>"` too. The settings load refuses a `branch` line and an `integration_branch` line that differ.
+
+`<files>` is `settings.toml`, and `<message>` is `The builds read <new-settings-branch>`. A member of the configuration management group approves the pull request. From the merge on, the fill gives the new name as `<settings-branch>`. See Settings Section on [Settings File](../Reference/Settings-File.md).
+
+#### Branch Protection
+
+Protect the branch, and require the compliance stage on it.
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> pipeline policies --write
+```
+
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> pipeline policies --write
+```
+
+The settings repository's rows name `<new-settings-branch>`. Its required reviewer row reads `added`, with the configuration management group. Its row `Required template` reads `added`, with the stage at `refs/heads/<new-settings-branch>`.
+
+#### Pipeline Files
+
+Change each product repository's pipeline file once, so its builds read the new branch. Until then they read `<old-settings-branch>`, the old branch, such as `release/1`. Merge no other change into the settings repository until the last of these pull requests is completed.
+
+For each product repository, make a Configuration Change in `<repository-clone>`, with its `<integration-branch>` as `<target-branch>` and the Feature's id as `<work-item-id>`.
+
+1. Open the repository's pipeline file, `<pipeline-file>`, such as `cm-pipeline.yml`, in a text editor.
+2. In its `resources` section, type `refs/heads/<new-settings-branch>` in place of the ref after `ref:`.
+
+`<files>` is `<pipeline-file>`, and `<message>` is `The pipeline reads the settings branch <new-settings-branch>`. Complete the pull request after its build passes and a reviewer approves. `cm settings check` shows `Other settings ref` for each pipeline file not yet changed, and none once all are.
+
+#### Old Branch
+
+Leave the old branch on the server until `cm settings check` shows no `Other settings ref` row. Before you delete it, check that it has no commit the new branch lacks. In `<workspace-folder>`:
+
+PowerShell:
+
+```powershell
+git fetch origin
+git log --oneline origin/<new-settings-branch>..origin/<old-settings-branch>
+```
+
+Git Bash:
+
+```bash
+git fetch origin
+git log --oneline origin/<new-settings-branch>..origin/<old-settings-branch>
+```
+
+The next prompt follows the command at once when every commit of the old branch is in the new one. A line between them is a commit that reached the old branch after you made the new one. Bring it to the new branch by a Configuration Change before you delete the old one.
 
 ### Joined Settings Check
 

@@ -313,6 +313,9 @@ def _filled(
         except UnicodeDecodeError as error:
             raise Refused(f"{source} is not UTF-8 text") from error
         filled, page_used, page_left = page(text, common, bash, powershell)
+        if source.name != DEFINING:
+            filled, in_text = prose(filled, common)
+            page_used |= in_text
         made.append((target, filled))
         report.pages += 1
         report.filled += blocks(filled) - blocks(text)
@@ -328,6 +331,48 @@ def _filled(
     report.fillable = {name: FILLABLE[name][0] for name in unfilled if name not in several}
     report.left = sorted(name for name in left - used if name not in unfilled)
     return report, made
+
+
+# A page that defines the placeholders keeps them as written.
+DEFINING = "Placeholders.md"
+CODE_SPAN = re.compile(r"`([^`\n]+)`")
+# A filled placeholder needs no example after it.
+EXAMPLE = re.compile(r"`<([a-z][a-z0-9-]*)>`, such as `[^`\n]+`")
+PLACEHOLDER = re.compile(r"<([a-z][a-z0-9-]*)>")
+
+
+def prose(text: str, common: Values) -> tuple[str, set[str]]:
+    """Return the text with each placeholder in a code span outside code blocks given its value.
+
+    Outcomes: a placeholder the values name is replaced inside its backticks, and an example
+    after it, as in ", such as `release/1`", is dropped; a code block, a placeholder with no
+    value, and anything outside backticks stay as written.
+    """
+    used: set[str] = set()
+    out: list[str] = []
+    fenced = False
+
+    def fill(span: re.Match[str]) -> str:
+        def one(found: re.Match[str]) -> str:
+            name = found.group(1)
+            if name in common:
+                used.add(name)
+                return common[name]
+            return found.group(0)
+
+        return "`" + PLACEHOLDER.sub(one, span.group(1)) + "`"
+
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            out.append(line)
+            continue
+        if not fenced:
+            line = EXAMPLE.sub(
+                lambda m: f"`<{m.group(1)}>`" if m.group(1) in common else m.group(0), line
+            )
+        out.append(line if fenced else CODE_SPAN.sub(fill, line))
+    return "\n".join(out), used
 
 
 def text(report: Report) -> str:

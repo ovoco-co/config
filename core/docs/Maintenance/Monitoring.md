@@ -229,7 +229,7 @@ The audit also checks the installed kit against the wheel folder the line `kit.w
 | `No pin` | The workspace lacks `workspace.toml`, so it runs whichever kit is typed | Run `cm workspace upgrade` in it |
 | `No environment` | The workspace pins a version whose environment is not built | Run `cm workspace environment` in it |
 | `Bad pin` | The workspace's `workspace.toml` cannot be read, or has a format number higher than the kit reads | Read the detail, and correct the file |
-| `Other settings ref` | The repository's pipeline file reads the settings repository at a tag or another branch than the settings branch | Change its `ref:` line to the settings branch. See First Line under Settings Branch on [Upgrades](Upgrades.md) |
+| `Other settings ref` | The repository's pipeline file reads the settings repository at a tag or another branch than the settings branch | Change its `ref:` line to the settings branch. See Pipeline Files under New Settings Branch on [Workspaces](../Installation/Workspaces.md) |
 
 A fault the team agreed to keep for a time is listed in the app's file, under `settings`, with its reason, its approval, and its end day. The audit then shows it as `expected` until that day. See Settings Section on [Settings File](../Reference/Settings-File.md).
 
