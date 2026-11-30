@@ -256,7 +256,7 @@ A window you open has the kits' commands from your profile. See Kit Commands on 
 PowerShell:
 
 ```powershell
-. $PROFILE
+. $PROFILE.CurrentUserAllHosts
 cm --version
 ```
 

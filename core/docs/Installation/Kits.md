@@ -410,7 +410,17 @@ The `home` line names the folder of the install for all users, such as `C:\Pytho
 
 ### Profile Functions
 
-Give each terminal the kits' commands: `cm` from cm-kit's environment, and `atc` and `atc-lab` from ATC's. Each command runs from its environment by its full path, so the environments stay off the terminal's path, and `python` and `pip` in the terminal are your own Python's. Python's documentation of `venv` says a script installed in an environment runs without activating it. Put the lines in your PowerShell profile, the file `$PROFILE` names, or in `~/.bashrc` for Git Bash, and each window you open has them. Make the file where it is missing.
+Give each terminal the kits' commands: `cm` from cm-kit's environment, and `atc` and `atc-lab` from ATC's. Each command runs from its environment by its full path, so the environments stay off the terminal's path, and `python` and `pip` in the terminal are your own Python's. Python's documentation of `venv` says a script installed in an environment runs without activating it. Put the lines in your PowerShell profile for every window, the file `$PROFILE.CurrentUserAllHosts` names, `profile.ps1` in `Documents\WindowsPowerShell`, or in `~/.bashrc` for Git Bash, and each window you open has them. Every PowerShell window reads that file, the editor's terminal included, where the file `$PROFILE` alone names is read by the console window alone. Its folder can be missing, as on a computer whose Documents folder is in OneDrive. Make the file and its folder where they are missing, then open the file. The first line leaves a file that is there as it is.
+
+PowerShell:
+
+```powershell
+if (-not (Test-Path $PROFILE.CurrentUserAllHosts)) { New-Item -ItemType File -Force -Path $PROFILE.CurrentUserAllHosts }
+$PROFILE.CurrentUserAllHosts
+notepad $PROFILE.CurrentUserAllHosts
+```
+
+The second line shows the file's path, such as `C:\Users\<you>\Documents\WindowsPowerShell\profile.ps1`, or a path in OneDrive. Type these lines in the file, and save it.
 
 PowerShell:
 
@@ -430,7 +440,7 @@ atc-lab() { "<atc-env>/Scripts/atc-lab.exe" "$@"; }
 
 Git Bash reads `~/.bash_profile` when a window opens. Where that file is missing, make it with the line `if [ -f ~/.bashrc ]; then . ~/.bashrc; fi`, so it reads `~/.bashrc`.
 
-A window opened afterward shows the version for `cm --version`. In the window you are in, load the profile with `. $PROFILE` in PowerShell, or `. ~/.bashrc` in Git Bash. Git runs ATC's check at each commit, also from a program that reads no profile, such as an editor, so ATC's environment also goes on your account's path. See Account Path on ATC, in the Configuration part.
+A window opened afterward shows the version for `cm --version`. In the window you are in, load the profile with `. $PROFILE.CurrentUserAllHosts` in PowerShell, or `. ~/.bashrc` in Git Bash. Git runs ATC's check at each commit, also from a program that reads no profile, such as an editor, so ATC's environment also goes on your account's path. See Account Path on ATC, in the Configuration part.
 
 ### Window For Each Kit
 

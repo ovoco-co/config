@@ -16,7 +16,14 @@ from cmdbkit.workbooks import teams
 MODEL = "model"
 AGENTS = "AGENTS.md"
 INSTRUCTIONS = "docs/User-Guide/Record-Collection.md"
-MODEL_FILES = ("schema-structure.json", "schema-attributes.json", teams.FILE, attest.FILE)
+# uaf-names.json is the list of UAF 1.3 names the model check holds the model to.
+MODEL_FILES = (
+    "schema-structure.json",
+    "schema-attributes.json",
+    teams.FILE,
+    attest.FILE,
+    "uaf-names.json",
+)
 
 
 @dataclass

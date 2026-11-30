@@ -66,7 +66,7 @@ Do this first, in the terminal you upgrade from. The kit's commands come from yo
 PowerShell:
 
 ```powershell
-. $PROFILE
+. $PROFILE.CurrentUserAllHosts
 cm --version
 ```
 
@@ -259,25 +259,25 @@ cm-kit's workspace folder is a clone of the settings repository. So its upgrade 
 
 ## CMDB Model
 
-Do this in cm-kit's workspace, which keeps the CMDB module's model in `cmdb\model`. The upgrade brings the `<target-version>` model into it: it replaces the model's files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. Run the dry run first. Where its last line is `types 0, attributes 0, values 0`, the model is up to date: skip the rest of this section and CM Tables.
+Do this for cm-kit's workspace, `<workspace-folder>`, which keeps the CMDB module's model in `cmdb\model`. Each command names the workspace with `--workspace`, so it runs from any folder. The upgrade brings the `<target-version>` model into it: it replaces the model's files with the kit's, and adds the values of the kit's lists that the workspace lacks. It keeps each record and each list value the workspace has. Run the dry run first. Where its last line is `types 0, attributes 0, values 0, files 0`, the model is up to date: skip the rest of this section and CM Tables.
 
 PowerShell:
 
 ```powershell
-cm cmdb model upgrade --dry-run
-cm cmdb model upgrade
-cm cmdb model check
+cm --workspace <workspace-folder> cmdb model upgrade --dry-run
+cm --workspace <workspace-folder> cmdb model upgrade
+cm --workspace <workspace-folder> cmdb model check
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb model upgrade --dry-run
-cm cmdb model upgrade
-cm cmdb model check
+cm --workspace <workspace-folder> cmdb model upgrade --dry-run
+cm --workspace <workspace-folder> cmdb model upgrade
+cm --workspace <workspace-folder> cmdb model check
 ```
 
-The dry run shows `Would add:`, then a line for each type, attribute, and list value the `<target-version>` model adds. The last line gives their counts. The upgrade shows the same lines and counts, starting at the first type's line. The check shows `no fault`. The upgrade stops on a type or an attribute that the workspace's model has and the kit's lacks. It names each one and leaves the workspace's files as they were. Ask the CM Lead whether the kit's model should have it.
+The dry run shows `Would add:`, then a line for each type, attribute, and list value the `<target-version>` model adds, and a line ending `replaced` for each model file the kit changed, such as `uaf-names.json: replaced`. The last line gives their counts. The upgrade shows the same lines and counts, starting at the first type's line. The check's first line names the UAF sources it checks the model against, starting `UAF names read from`, and its last line is `no fault`. The upgrade stops on a type or an attribute that the workspace's model has and the kit's lacks. It names each one and leaves the workspace's files as they were. Ask the CM Lead whether the kit's model should have it.
 
 ## CM Tables
 
@@ -286,13 +286,13 @@ Do this where the `<target-version>` model adds CM tables or columns. Back up th
 PowerShell:
 
 ```powershell
-cm cmdb backup
+cm --workspace <workspace-folder> cmdb backup
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb backup
+cm --workspace <workspace-folder> cmdb backup
 ```
 
 The command shows the database's name, `backed up to`, the file's path, and `verified`. See Database Backup on [Backups](Backups.md).
@@ -302,15 +302,15 @@ Plan the tables, then write the script of what the database lacks. Leave `--empt
 PowerShell:
 
 ```powershell
-cm cmdb tables plan
-cm cmdb tables script
+cm --workspace <workspace-folder> cmdb tables plan
+cm --workspace <workspace-folder> cmdb tables script
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb tables plan
-cm cmdb tables script
+cm --workspace <workspace-folder> cmdb tables plan
+cm --workspace <workspace-folder> cmdb tables script
 ```
 
 The plan shows the database with the count of its tables. The script command shows `Wrote`, the path of `cmdb/output/scripts/<cm-database>.sql` in cm-kit's workspace, and the count of its statements. A count of `0 statements` means the database has each table of the `<target-version>` model. Otherwise give the file to a DBA to run in `<cm-database>`, or apply the statements yourself where the kit's sign-in can create tables. See CM Tables on [CM Tables](../Configuration/CM-Tables.md). Then check the tables.
@@ -318,13 +318,13 @@ The plan shows the database with the count of its tables. The script command sho
 PowerShell:
 
 ```powershell
-cm cmdb tables check
+cm --workspace <workspace-folder> cmdb tables check
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb tables check
+cm --workspace <workspace-folder> cmdb tables check
 ```
 
 A required column on a table that has rows comes in two steps: the first apply adds it allowing empty values, and shows `required, not yet enforced`, and a later apply makes it required once each row has its value. Model Change After Cutover, on Round Trip in the CMDB module's manual, gives the steps. The check shows the database's name and `ready`. Then check the warehouse's tables against the plan, and create what they lack. See Warehouse Tables on [Warehouse](../Configuration/Warehouse.md).
@@ -617,13 +617,13 @@ List each pipeline on the collection that runs ATC. The command reads each proje
 PowerShell:
 
 ```powershell
-cm pipeline definitions
+cm --workspace <workspace-folder> pipeline definitions
 ```
 
 Git Bash:
 
 ```bash
-cm pipeline definitions
+cm --workspace <workspace-folder> pipeline definitions
 ```
 
 The command shows a row for each pipeline that runs ATC, and exits 0.

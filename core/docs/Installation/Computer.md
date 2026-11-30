@@ -244,7 +244,7 @@ PowerShell:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-. $PROFILE
+. $PROFILE.CurrentUserAllHosts
 ```
 
 Git Bash:
@@ -361,7 +361,7 @@ Git shows `On branch`, then the branch's name, then whether the clone is up to d
 | The Git for Windows installer asks `Do you really want to downgrade`, or a silent run leaves the installed Git as it was | The installed Git for Windows is a higher version than the installer's | Keep the installed version, or uninstall it from Settings, then Apps, and run the installer again |
 | `git: 'lfs' is not a git command` | Git Large File Storage is absent | Run the Git for Windows installer again with Git LFS selected |
 | `git config --get credential.helper` goes straight to the next prompt | Git lacks a credential helper, so it asks for a user name and password | Run `git config --global credential.helper manager` |
-| `Microsoft.PowerShell_profile.ps1 cannot be loaded because running scripts is disabled on this system` | The execution policy is `Restricted` | Set the policy for your account under Execution Policy, or use a way under Execution Policy By Window |
+| `profile.ps1 cannot be loaded because running scripts is disabled on this system` | The execution policy is `Restricted` | Set the policy for your account under Execution Policy, or use a way under Execution Policy By Window |
 | `Set-ExecutionPolicy` answers that the setting is overridden by a policy defined at a more specific scope, or that access is denied | A policy for the whole computer is set | Use a way under Execution Policy By Window |
 | The Bash blocks of a page fail in a window that `bash` opened from PowerShell | That `bash` is the Windows Subsystem for Linux, which is another computer as far as paths and programs go | Open Git Bash from the Start menu |
 | `smudge filter lfs failed`, then `Clone succeeded, but checkout failed` | The server you cloned from lacks a file that Git Large File Storage keeps | See Large Files on [Server Connection](../Troubleshooting/Server-Connection.md) |

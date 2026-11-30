@@ -22,6 +22,7 @@ class Upgrade:
     attributes: list[str] = field(default_factory=list)
     values: dict[str, list[str]] = field(default_factory=dict)
     lost: list[str] = field(default_factory=list)
+    files: list[str] = field(default_factory=list)
 
 
 def attribute_names(found: model.Model) -> set[str]:
@@ -48,6 +49,15 @@ def planned(kit: Path, workspace: Path) -> Upgrade:
         for a in attribute_names(theirs) - attribute_names(ours)
         if a.split(".")[0] in ours.attributes
     )
+    result.files = [
+        name
+        for name in MODEL_FILES
+        if (kit / name).is_file()
+        and (
+            not (workspace / name).is_file()
+            or (kit / name).read_bytes() != (workspace / name).read_bytes()
+        )
+    ]
     for type_name in start.kept(theirs, teams.load(theirs)):
         held = workspace / "data" / files.file_of(type_name)
         have = {str(r.get("Name")) for r in files.parsed(held)} if held.is_file() else set()
@@ -64,7 +74,8 @@ def planned(kit: Path, workspace: Path) -> Upgrade:
 def apply(upgrade: Upgrade, kit: Path, workspace: Path) -> None:
     """Replace the workspace's model files with the kit's, and add the list values it lacks."""
     for name in MODEL_FILES:
-        shutil.copyfile(kit / name, workspace / name)
+        if (kit / name).is_file():
+            shutil.copyfile(kit / name, workspace / name)
     (workspace / "data").mkdir(exist_ok=True)
     for type_name, names in upgrade.values.items():
         held = workspace / "data" / files.file_of(type_name)
@@ -84,10 +95,12 @@ def upgrade_lines(upgrade: Upgrade) -> list[str]:
     lines = [f"{t}: type added" for t in upgrade.types]
     lines += [f"{a}: attribute added" for a in upgrade.attributes]
     lines += [f"{t}: {v}: value added" for t, names in upgrade.values.items() for v in names]
+    lines += [f"{name}: replaced" for name in upgrade.files]
     added = sum(len(v) for v in upgrade.values.values())
     return [
         *lines,
-        f"types {len(upgrade.types)}, attributes {len(upgrade.attributes)}, values {added}",
+        f"types {len(upgrade.types)}, attributes {len(upgrade.attributes)}, values {added}, "
+        f"files {len(upgrade.files)}",
     ]
 
 
