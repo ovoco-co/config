@@ -20,12 +20,14 @@ isso = "<isso>"
 
 | Line | Value |
 | --- | --- |
-| `fielded_system` | The Name of the System record whose baselines are fielded baselines |
+| `fielded_system` | The Name of the System record whose baselines are fielded baselines, as its records in the CM database have it. The software list's reader names each release from it |
 | `lab_system` | The Name of the System record whose baselines are lab baselines. It differs from the fielded one |
 | `ccb` | The program office's change board, which approves a Class I change |
 | `chief_engineer` | The program office's chief engineer, who concurs with a Class II change |
 | `issm` | The lab's information system security manager, who approves a lab change within the accreditation |
 | `isso` | The lab's information system security officer, who approves a lab change under delegated authority |
+
+Commit the section, and each change to it, by a Configuration Change. `<files>` is `settings.toml`. See Configuration Change on [Workspaces](../Installation/Workspaces.md).
 
 `cm settings check` reads the section with the package installed. On a computer where `cm-kit-platform` is not installed, `cm` refuses the section with `Settings file has no section platform`.
 

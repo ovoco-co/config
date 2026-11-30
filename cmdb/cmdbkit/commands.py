@@ -10,7 +10,7 @@ from cmdbkit import __version__
 
 NAME = "cmdb"
 HELP = "the CM database and its records"
-CM_KIT = "==0.24.0"
+CM_KIT = "==0.24.1"
 HANDLER = "cmdbkit.cli:dispatch_module"
 # The module's section of cm-kit's settings file: each line with the kind of value it takes.
 SECTION = "cmdb"
