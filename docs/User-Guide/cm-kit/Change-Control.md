@@ -830,7 +830,7 @@ Decisions: cm-decisions.json
   Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
 ```
 
-![The log of the gate's step in build 1975 of release/9.117, with the promotion row, the line Branch: release/9.117, release branch, and the fix's row unapproved beneath it](../../../src/setup/examples/screenshots/gate-stopped-on-a-fix-in-a-release-branch.png)
+![The log of the gate's step in build 1975 of release/9.117, with the promotion row, the line Branch: release/9.117, release branch, and the fix's row unapproved beneath it](../../Images/gate-stopped-on-a-fix-in-a-release-branch.png)
 
 The same gate run from a terminal in the lead's workspace showed the same `Branch:` line and the fix's row. It also flagged seven commits made before the fix `unauthorized`, since the workspace's store lacked the control day and the acceptances the repository's decisions file had. The last row of the Troubleshooting table covers that case.
 

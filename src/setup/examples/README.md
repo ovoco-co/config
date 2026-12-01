@@ -67,7 +67,7 @@ flowchart TD
 | Review into the integration branch | `lead-rp`, `cm-projlead` | Pull request 1314 |
 | The lead reads the result | `cm-lead` | `cm change show 2937` lists both pull requests. `cm change list` reads each commit `authorized` |
 
-![Pull request 1314, with its required reviewers and its Feature](screenshots/pull-request-of-a-change-request.png)
+![Pull request 1314, with its required reviewers and its Feature](../../../docs/Images/pull-request-of-a-change-request.png)
 
 ## Lost Trace Comment
 
@@ -108,11 +108,11 @@ With the gate, the next build of pull request 1315 failed with this line.
 The number of unimplemented LLR requirements (1) is higher than the configured threshold (0.0).
 ```
 
-![Build 1796, stopped at the quality gates](screenshots/build-stopped-by-the-trace-gate.png)
+![Build 1796, stopped at the quality gates](../../../docs/Images/build-stopped-by-the-trace-gate.png)
 
 The developer put the comments back, the build passed, and the leads approved. `cm pipeline audit` then showed the finding `definition of done items open` for the pull request. Its description still had the trace item unchecked, and the server refuses an edit of a completed pull request. The lead settles that finding with a note.
 
-![Pull request 1315, completed with one definition of done item unchecked](screenshots/pull-request-held-then-completed.png)
+![Pull request 1315, completed with one definition of done item unchecked](../../../docs/Images/pull-request-held-then-completed.png)
 
 ## Need In Two Repositories
 
@@ -216,17 +216,17 @@ The audit also showed a `Plan:` line for each Feature made by hand on the server
 
 `cm governance close` records the close on the branch of the repository the tag is in.
 
-![The tags of Route-Planner, with the release tag and its tagger](screenshots/release-tag.png)
+![The tags of Route-Planner, with the release tag and its tagger](../../../docs/Images/release-tag.png)
 
-![Pull request 1319, with the chief engineer as a required reviewer of the decisions file](screenshots/pull-request-decisions-file.png)
+![Pull request 1319, with the chief engineer as a required reviewer of the decisions file](../../../docs/Images/pull-request-decisions-file.png)
 
 Two tags of `Data-Viewer` were made on the server's pages, with no Git command. New tag on the Tags page opened the form, and it made `Release-Data-Viewer-2.1.0-ER-B2` on the newest commit of `Data-Viewer-Dev`.
 
-![The form New tag opens on the Tags page, before it is filled](screenshots/create-a-tag-form.png)
+![The form New tag opens on the Tags page, before it is filled](../../../docs/Images/create-a-tag-form.png)
 
 The menu of an older commit on the Commits page opened the same form, and it made `Release-Data-Viewer-2.1.0-ER-B1` on that commit.
 
-![The menu of a commit on the Commits page, with Create tag](screenshots/create-tag-on-a-commit.png)
+![The menu of a commit on the Commits page, with Create tag](../../../docs/Images/create-tag-on-a-commit.png)
 
 After the pull request, the gate of the branch build showed the decisions it read.
 

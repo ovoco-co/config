@@ -108,7 +108,7 @@ The server gives a project's Contributors, Build Administrators, Project Adminis
 
 The page lists the groups and the people on the left. Select the holder the row names. The holder's permissions show on the right, each with a list beside it that reads Allow, Deny, or Not set. Choose Not set in the list beside the permission. The page saves the choice at once and shows a green check mark beside the list.
 
-![The All Repositories Security page, with Contributors selected on the left and Create tag at Not set on the right](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
+![The All Repositories Security page, with Contributors selected on the left and Create tag at Not set on the right](../Images/all-repositories-security-create-tag-not-set.png)
 
 Leave the bin icon beside the holder's name alone. It takes away each permission the holder has on that page, `Read` among them. Where you selected it by mistake, run `cm project setup --write`, which gives back the permissions the kit checks.
 
@@ -461,7 +461,7 @@ The example has a few of the rows. The command exited 0. `cm project setup --wri
 
 The All Repositories Security page of the project showed Contributors with Create tag at Not set, which the tag groups' rows need.
 
-![The All Repositories Security page of CM-System, with Contributors selected on the left and Create tag at Not set on the right](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
+![The All Repositories Security page of CM-System, with Contributors selected on the left and Create tag at Not set on the right](../Images/all-repositories-security-create-tag-not-set.png)
 
 `cm pipeline policies` read each policy of the four integration branches `present`, and exited 0. Its first rows were the system repository's.
 
@@ -481,7 +481,7 @@ Evidence: C:\cm\projects\cm-workspace\output\evidence\policies-20261114-160253.j
 
 `cm pipeline policies --write` then read each row `present` again, left the policies as they were, and exited 0. The branch policies page of `DevMaster` showed the two policies of the `policies` section.
 
-![The Branch Policies of DevMaster, with Require a minimum number of reviewers on at 1 and Check for linked work items on and required](../../src/setup/examples/screenshots/integration-branch-policies-added-by-the-kit.png)
+![The Branch Policies of DevMaster, with Require a minimum number of reviewers on at 1 and Check for linked work items on and required](../Images/integration-branch-policies-added-by-the-kit.png)
 
 The increment `PI 26.4` had three sprints. Sprint 4 and Sprint 6 were added with the PowerShell commands of Sprints, and Sprint 5 with the Bash command in Git Bash. The increment `PI 27.2`, whose first day is 2027-04-26 and last day 2027-07-16, and its Sprint 1 were made with the PowerShell commands of Increment and Sprints.
 
@@ -544,11 +544,11 @@ Workflow-Control  Contributors                                 Create tag       
 
 On the repository's Security page, Contributors' Create tag was set to Not set. The page showed a green check mark beside the list. `cm project setup` then read each row `present` and exited 0.
 
-![The Security page of the repository Workflow-Control, with Contributors selected and Create tag at Not set, and a green check mark beside it](../../src/setup/examples/screenshots/repository-security-create-tag-not-set.png)
+![The Security page of the repository Workflow-Control, with Contributors selected and Create tag at Not set, and a green check mark beside it](../Images/repository-security-create-tag-not-set.png)
 
 The project's Security page, under General, listed the groups. The Members tab of Team Leads showed its four members, with Add above the list and Remove beside the member under the pointer.
 
-![The Members tab of Team Leads on the project's Security page, with Add and four members](../../src/setup/examples/screenshots/team-leads-members-tab.png)
+![The Members tab of Team Leads on the project's Security page, with Add and four members](../Images/team-leads-members-tab.png)
 
 The increment `PI 27.3` and its Sprint 1 were made with the PowerShell commands of Increment and Sprints, and Sprint 2 with the Bash command in Git Bash. Each ran with the token of Before You Begin.
 
@@ -559,17 +559,17 @@ The increment `PI 27.3` and its Sprint 1 were made with the PowerShell commands 
 
 Bash showed Sprint 2 as one line of JSON that began `{"id":462,"identifier":`. Days On The Server read the two sprints in PowerShell, and Bash showed the increment as one line of JSON. The project's Iterations page, under Boards, then Project configuration, showed each increment with its sprints and their days.
 
-![The Iterations page under Project configuration, with each increment, its sprints, and their start and end dates](../../src/setup/examples/screenshots/project-configuration-iterations.png)
+![The Iterations page under Project configuration, with each increment, its sprints, and their start and end dates](../Images/project-configuration-iterations.png)
 
 For Check, the project lead's account, which is outside the Product Owners of `Proto`, moved a Feature of `Proto` to Approved. The server refused the save with `The field 'State' contains the value 'Approved' that is not in the list of supported values`. The Feature stayed Active. The same account, a member of Team Leads, approved another person's pull request on `Workflow-Control`. The server took the vote, and it counted for Team Leads and for Project Leads. The pull request was then abandoned and its branch deleted.
 
 For Wiki, a repository named `cm-kit` was made in `CM-System`, and the clone of cm-kit was pushed to it with the token header of Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md). The project had yet to get a wiki, so the Wiki page offered Publish code as wiki beside Create project wiki.
 
-![The Publish code as wiki form, filled for the folder /docs of the repository cm-kit](../../src/setup/examples/screenshots/publish-code-as-wiki-form.png)
+![The Publish code as wiki form, filled for the folder /docs of the repository cm-kit](../Images/publish-code-as-wiki-form.png)
 
 Publish opened the wiki on the page Manual, with the parts in the order of `docs/.order`.
 
-![The wiki Kit Manual open on the page Manual, with the parts listed on the left](../../src/setup/examples/screenshots/wiki-opened-on-manual.png)
+![The wiki Kit Manual open on the page Manual, with the parts listed on the left](../Images/wiki-opened-on-manual.png)
 
 ## Check
 

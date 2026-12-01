@@ -569,7 +569,7 @@ After the code load, the branch list read `98bf9d84` as `unapproved`. The merge 
 
 Pull request 1493 brought the file written after the withdrawal. The project lead's first vote was reset with `Changes pushed to source branch`, since the branch's push reached the server in the same second, and the project lead voted again. Build 2111 of the branch stopped on `98bf9d84`.
 
-![The log of the gate's step in build 2111 of Data-Viewer-Dev, with the control day on the Control line and commit 98bf9d84 unapproved beneath the built commit](../../../src/setup/examples/screenshots/gate-stopped-after-a-withdrawn-control-commit.png)
+![The log of the gate's step in build 2111 of Data-Viewer-Dev, with the control day on the Control line and commit 98bf9d84 unapproved beneath the built commit](../../Images/gate-stopped-after-a-withdrawn-control-commit.png)
 
 The product owner approved Feature 3753. The build engineer queued the pipeline on `Data-Viewer-Dev` again, and build 2113 passed.
 

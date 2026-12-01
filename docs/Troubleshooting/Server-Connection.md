@@ -390,7 +390,7 @@ Locking support detected on remote "origin". Consider enabling it with:
 
 For the Pipeline table, a branch of `Data-Viewer` named the pool `Default`, which has zero agents, and a build of it was queued. The build waited with `This pipeline needs permission to access a resource before this run can continue`.
 
-![A build of Data-Viewer waiting, with the message that the pipeline needs permission to access a resource, and a View button](../../src/setup/examples/screenshots/build-waiting-for-permission-to-a-pool.png)
+![A build of Data-Viewer waiting, with the message that the pipeline needs permission to access a resource, and a View button](../Images/build-waiting-for-permission-to-a-pool.png)
 
 View, then Permit, asked `Permit access?` for the queue `Default`. After Permit, the build failed with `No agent found in pool Default which satisfies the specified demands: Agent.Version -gtVersion 2.213.2`. The permission was taken back and the branch deleted.
 

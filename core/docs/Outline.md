@@ -426,6 +426,7 @@ Manual\
 │   ├── Glossary.md                                          the words of every kit, the roles         kit-core
 │   ├── Folder-Layout.md                                     folders of the kits and workspaces        kit-core
 │   ├── cm-kit\                                              cm-kit catalogs
+│   │   ├── Cheat-Sheet.md                                   pin and settings branch commands          cm-kit
 │   │   ├── Commands.md                                      commands, options, exit codes             cm-kit
 │   │   ├── Exit-Codes.md                                    exit code meanings                        cm-kit
 │   │   ├── Settings-File.md                                 settings lines                            cm-kit: settings

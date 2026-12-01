@@ -94,7 +94,7 @@ cm pipeline policies --write
 
 Each row read `added`. The next check read each `present` and exited 0. Data-Viewer has no `main` branch yet, and its policies are in place, so the branch takes changes by pull request alone from the moment it is made. The server has the two policies for `release/*` matched by the start of the name, so they cover a branch made later.
 
-![The branch policies of the release branches, on the server's settings page](../screenshots/branch-policies-of-the-release-branches.png)
+![The branch policies of the release branches, on the server's settings page](../../../../docs/Images/branch-policies-of-the-release-branches.png)
 
 A push to `release/1.0` with no pull request was refused, and so was a push to `test`. The branch `release/1.1` was then made, after the policies, and a push to it was refused as well.
 
@@ -104,7 +104,7 @@ TF402455: Pushes to this branch are not permitted; you must use a pull request t
 
 The server's list of branches shows the policy mark beside `test` and beside each branch under `release`.
 
-![The branches of Data-Viewer, each protected branch with its policy mark](../screenshots/branches-with-their-policies.png)
+![The branches of Data-Viewer, each protected branch with its policy mark](../../../../docs/Images/branches-with-their-policies.png)
 
 ## Release On A Version's Branch
 
@@ -114,7 +114,7 @@ Pull request 1345 promoted the integration branch into `release/2.0`. It was lin
 
 A fix was then made on a branch from `release/2.0`, named by its Feature, 3371. Pull request 1346 brought it into `release/2.0`, linked to that Feature and approved.
 
-![Pull request 1346, the hotfix into the release branch](../screenshots/pull-request-of-a-hotfix.png)
+![Pull request 1346, the hotfix into the release branch](../../../../docs/Images/pull-request-of-a-hotfix.png)
 
 The maintenance release was tagged as `Release-Data-Viewer-2.0.1-FR-B2`. The tag `B1` had been made a moment before the hotfix's merge, on the commit of the final release. A tag is left where it is, so the next build's tag was made on the commit that has the fix. Tag Rules on the manual's Releases chapter gives that rule.
 
@@ -220,7 +220,7 @@ Pull request 1349 linked to 3373 (Feature)
 Pull request 1349 is linked to 3373 already
 ```
 
-![Pull request 1349, from the branch with a long name, with Feature 3373 linked](../screenshots/pull-request-from-a-long-branch-name.png)
+![Pull request 1349, from the branch with a long name, with Feature 3373 linked](../../../../docs/Images/pull-request-from-a-long-branch-name.png)
 
 ## Other Schemes
 

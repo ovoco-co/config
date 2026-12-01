@@ -127,7 +127,7 @@ The media build runs Microsoft's `sbom-tool` program to write the bill of materi
 
 The media build's `sbom-tool@1` step comes from the SBOM Tool extension, published by `rhyskoedijk`. Bravo's server cannot reach the Marketplace. On Bravo, open Collection settings, then Extensions. Where the SBOM Tool is listed there, skip this step. Otherwise download the extension's `.vsix` file from its page on the Visual Studio Marketplace, and save it in `<items-folder>\sbom`. The file's name is `rhyskoedijk.sbom-tool-` and the version, such as `rhyskoedijk.sbom-tool-1.6.3.278.vsix`. Take the version that Alpha's Extensions page lists, so both networks run the same task. A collection administrator uploads it on Bravo. See Media Build on [Pipelines](../Configuration/Pipelines.md).
 
-![The collection's Extensions page, Installed tab, with the SBOM Tool extension in the list](../../src/setup/examples/screenshots/collection-extensions-with-the-sbom-tool.png)
+![The collection's Extensions page, Installed tab, with the SBOM Tool extension in the list](../Images/collection-extensions-with-the-sbom-tool.png)
 
 ### File Hashes
 

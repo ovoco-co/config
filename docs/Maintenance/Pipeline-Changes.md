@@ -53,7 +53,7 @@ The `Proto` project's settings file had six sections the repository's copy lacke
 
 Pull request 1525 came from a branch named `deploy-note`, a word in place of a work item's id. Its build stopped at the link step with `Branch deploy-note names no work item`. The Feature was linked by hand under Work items on the pull request's page, and Re-queue beside the build started build 2132, with the reason `pullRequest`. Its link step showed `Pull request 1525 is linked to 3853 by hand; its change is 3853`, and it passed.
 
-![The Overview page of a pull request after Re-queue, with the build queued and the Feature under Work items](../../src/setup/examples/screenshots/pull-request-build-queued-again.png)
+![The Overview page of a pull request after Re-queue, with the build queued and the Feature under Work items](../Images/pull-request-build-queued-again.png)
 
 The build's token changed on each pipeline. See the Examples of [Token Renewal](Token-Renewal.md).
 

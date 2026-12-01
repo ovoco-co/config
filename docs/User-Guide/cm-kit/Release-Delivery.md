@@ -715,7 +715,7 @@ On the development computer, three releases of the repository `Proto` went throu
 
 The build started by each tag's push stopped at the release check, since the baseline was not yet confirmed. The lead confirmed the baseline, brought the decisions file to `DevMaster` by a pull request, and the build engineer queued the media build on the tag again. That build passed and kept its artifacts.
 
-![The Artifacts page of build 2002, with its three artifacts and their sizes](../../../src/setup/examples/screenshots/media-build-artifacts.png)
+![The Artifacts page of build 2002, with its three artifacts and their sizes](../../Images/media-build-artifacts.png)
 
 The bill of materials of B11 listed `requests` and the four packages it needs, at the versions the package index gave.
 

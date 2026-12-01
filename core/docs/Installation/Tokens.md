@@ -38,7 +38,7 @@ The page's heading is Personal Access Tokens. It lists your tokens. A row shows 
 
 Select New Token. The server opens a form with the title Create a new personal access token.
 
-![The form Create a new personal access token, with Name, Organization, Expiration (UTC), and the scopes Work Items, Code, Build, and Release, and Show all scopes at its foot](../../src/setup/examples/screenshots/create-a-new-personal-access-token-form.png)
+![The form Create a new personal access token, with Name, Organization, Expiration (UTC), and the scopes Work Items, Code, Build, and Release, and Show all scopes at its foot](../Images/create-a-new-personal-access-token-form.png)
 
 Under Name, type what the token is for, such as `kit setup` or `kit loads`, so you know later which one to renew. Leave Organization on the collection's name.
 
@@ -162,7 +162,7 @@ A build passes each password as a secret variable of the same name, and the kits
 
 On the development computer, the server's Personal Access Tokens page listed the account's tokens. Each row shows a token's name with its scopes under it, and the day it expires. New Token is above the list.
 
-![The Personal Access Tokens page under User settings, with New Token above a list of tokens and their scopes, status, organization, and expiry](../../src/setup/examples/screenshots/personal-access-tokens-page.png)
+![The Personal Access Tokens page under User settings, with New Token above a list of tokens and their scopes, status, organization, and expiry](../Images/personal-access-tokens-page.png)
 
 The token checks ran in the system's workspace, `C:\cm\projects\cm-workspace`, with the token in `CM_TOKEN`. PowerShell showed `True` and Git Bash showed `set`.
 
@@ -181,7 +181,7 @@ Dry run: nothing written
 
 A token was made under New Token for each row of Scopes, signed in to the server with the account's Windows sign-in, and the row's commands ran with it in the system's workspace. The Expiration list offered 30 days, 60 days, 90 days, and Custom defined. Agent Pools, Identity, Project and Team, and Security showed after Show all scopes. After Create, the dialog showed the token's text once.
 
-![The Success dialog after Create, with the token's name, the box with its text hidden in this picture, a copy button, and the warning that the server will not show it again](../../src/setup/examples/screenshots/new-token-created-dialog.png)
+![The Success dialog after Create, with the token's name, the box with its text hidden in this picture, a copy button, and the warning that the server will not show it again](../Images/new-token-created-dialog.png)
 
 Each row's commands passed with its token. For the policy rows and the pipeline row, the table first gave too few scopes. `cm pipeline policies` and `cm pipeline policies --write` with Code and Build alone showed `refused the credential (401)` and exited 2. With Identity (Read) added, each read its rows. `cm pipeline create` with Code (Read) and Build (Read and execute) alone showed the same, and with Agent Pools (Read) added it read the pipeline, its trigger, and its pool. The table gives the scopes that passed. The rows for a release ran in the workspace of the project `Proto`. With Build (Read) alone, `cm release sbom Release-8.1.0-ER-B13 --dry-run` read the build's bill of materials. With Code (Read) alone, `cm release design-audit Release-8.1.0-ER-B10 --database Planner` read one added column and exited 0.
 

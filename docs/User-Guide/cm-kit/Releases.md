@@ -66,7 +66,7 @@ Select Create. The form closes, and the tag joins the list on the Tags page, wit
 
 To tag a commit other than the newest from the same form, select the Based on box, then the Commits tab of the list that opens. The tab lists commits once you type in its box. Type the commit's id, or its first eight characters, in the Search commits box, and the commit shows under the tab. Select it, and Based on shows the commit's id.
 
-![The Create a tag form with the Based on list open on its Commits tab, and a commit found by its id in the Search commits box](../../../src/setup/examples/screenshots/create-a-tag-from-the-commits-tab.png)
+![The Create a tag form with the Based on list open on its Commits tab, and a commit found by its id in the Search commits box](../../Images/create-a-tag-from-the-commits-tab.png)
 
 To tag such a commit from the commit list, open Repos, then Commits, and choose the branch at the top of the page. Move the pointer onto the commit's row, select the More options button that shows at the end of the row, and choose `Create tag...`. The same form opens, with the commit's id in Based on. Its Name box has `tag-from-` and the commit's id in it. Type the tag's name in place of that text, fill in Description the same way, and select Create. The server then opens the repository's Files page at the tag, with the tag's name at the top.
 
@@ -1152,7 +1152,7 @@ Tag                              Type         Commit    Tagged by  Tagged at    
 Release-Data-Viewer-2.1.0-ER-B3  Engineering  52abaa9d  cm-lead    2026-11-13T14:16:21 local  47       Release-Data-Viewer-2.1.0-ER-B2
 ```
 
-![The Create a tag form filled in, with the tag's name, the commit 52abaa9d in Based on, and a description](../../../src/setup/examples/screenshots/create-a-tag-form-filled-from-a-commit.png)
+![The Create a tag form filled in, with the tag's name, the commit 52abaa9d in Based on, and a description](../../Images/create-a-tag-form-filled-from-a-commit.png)
 
 A fourth tag, `Release-Data-Viewer-2.1.0-ER-B4`, was made in Chrome on Windows, signed in with the build engineer's Windows account alone. The Tags page opened with that account signed in. New tag opened the form with `Data-Viewer-Dev` in Based on, the repository's default branch. The tag joined the list after Create. The tag load added it to the store, and `cm release list` showed it with the release before it.
 
