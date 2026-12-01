@@ -48,7 +48,7 @@ The product owner approves the Feature, from an account other than the one that 
 
 Open Boards, then Work items. Type the id in the Filter by keyword box above the list, and select the Feature's title in the row left. Read the Description. In the State box at the top left, choose the approved state, such as `Approved`. Select Save. The History tab, the clock beside Details, shows `changed state from New to Approved` with the product owner's name.
 
-![A Feature's History tab, with the State Graph from New to Approved and the product owner's change of state above the Feature's creation](../Images/feature-history-approved.png)
+![A Feature's History tab, with the State Graph from New to Approved and the product owner's change of state above the Feature's creation](../../src/setup/examples/screenshots/feature-history-approved.png)
 
 ### Feature's Branch
 
@@ -710,7 +710,7 @@ Decisions: cm-decisions.json
 
 Once the Feature was approved, the build queued again by hand, 1976, passed. The pipeline's Runs page listed each build with its reason, Individual CI, PR automated, or Manually triggered, and its branch.
 
-![The Runs page of Data-Viewer pull request build, with Individual CI builds of release/9.117 and Data-Viewer-Dev, and PR automated builds of pull requests](../Images/pipeline-runs-with-a-release-branch-build.png)
+![The Runs page of Data-Viewer pull request build, with Individual CI builds of release/9.117 and Data-Viewer-Dev, and PR automated builds of pull requests](../../src/setup/examples/screenshots/pipeline-runs-with-a-release-branch-build.png)
 
 The pull request build of Data-Viewer, 1974, installed the kit from the wheel folder and judged its merge.
 

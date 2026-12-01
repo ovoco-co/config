@@ -51,7 +51,7 @@ schema. The `cm` tables hold the system's records, and the `wh` tables are loade
 
 ## Examples
 
-`examples/README.md` shows the process done once on the evaluation server: a change request from its export to a completed pull request, a change that lost a trace comment, a need in two repositories, a scrum team's sprint record, a kanban board with limits, a release, and the decisions. The pictures of the server's pages it shows are in `docs/Images`, with the manual's, so the filled manual carries them.
+`examples/README.md` shows the process done once on the evaluation server: a change request from its export to a completed pull request, a change that lost a trace comment, a need in two repositories, a scrum team's sprint record, a kanban board with limits, a release, and the decisions. `examples/screenshots` has the pictures of the server's pages the page and the manual show. They stay outside `docs`, so the filled manual links them and carries no copy.
 
 ## Kit Files
 

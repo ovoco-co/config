@@ -311,11 +311,11 @@ Unclassified reporting       Medium       Unclassified reporting > Configuration
 
 A request was made as an `Issue` in the project `CM-System`, on the work item form in Chrome on Windows, signed in with the Windows account. The form opened at New Work Item. The title, the tag `Configuration record store`, and the `Description` were filled in, and Save gave the request the number 3851.
 
-![The saved service request 3851, with the tag Configuration record store and its Description](../../Images/service-request-saved-with-its-service-tag.png)
+![The saved service request 3851, with the tag Configuration record store and its Description](../../../src/setup/examples/screenshots/service-request-saved-with-its-service-tag.png)
 
 A change was made the same way as a `Bug` with the same tag, with what changes in `Repro Steps`. `Add an existing work item` under Related Work gave it the parent 3756, an Epic named `Shared services`. Save gave it the number 3852.
 
-![The saved service change 3852, a Bug with its Repro Steps and the parent Epic 3756 under Related Work](../../Images/service-change-bug-saved-under-its-epic.png)
+![The saved service change 3852, a Bug with its Repro Steps and the parent Epic 3756 under Related Work](../../../src/setup/examples/screenshots/service-change-bug-saved-under-its-epic.png)
 
 A board member moved the change to `Approved`. After the work item load, the lead listed the requests and the changes.
 

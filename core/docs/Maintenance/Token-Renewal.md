@@ -75,7 +75,7 @@ A build of each pipeline was queued on its integration branch, and the media bui
 
 The expiring token was revoked. The page asked for the confirmation with the token's name, and the token's row left the list of active tokens.
 
-![The confirmation the Personal access tokens page shows before it revokes a token](../Images/revoke-a-token-confirmation.png)
+![The confirmation the Personal access tokens page shows before it revokes a token](../../src/setup/examples/screenshots/revoke-a-token-confirmation.png)
 
 ## Check
 

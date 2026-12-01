@@ -38,7 +38,7 @@ cm --workspace <other-workspace-folder> workspace environment
 
 The pin in `workspace.toml` to `<settings-branch>`, by a pull request. You need the Feature's id, `<work-item-id>`, and a second member of the configuration management group to approve. Full steps: Pin Commit on [Upgrades](../Maintenance/Upgrades.md).
 
-![The New Feature form of the CM-System project, with the title cm-kit 0.24.1 typed and Save not yet selected](../Images/new-feature-form.png)
+![The New Feature form of the CM-System project, with the title cm-kit 0.24.1 typed and Save not yet selected](../../src/setup/examples/screenshots/new-feature-form.png)
 
 PowerShell:
 
@@ -88,7 +88,7 @@ cm --workspace <workspace-folder> settings check
 git push -u origin <work-item-id>
 ```
 
-![The New pull request form of CM-Settings, from a work item's branch into release/1, ready for its title and the work item to link](../Images/new-pull-request-form.png)
+![The New pull request form of CM-Settings, from a work item's branch into release/1, ready for its title and the work item to link](../../src/setup/examples/screenshots/new-pull-request-form.png)
 
 On the server, open the pull request from `<work-item-id>` into `<settings-branch>`, with `<work-item-id>` linked. After the other member's approval, complete it as Squash commit, with Delete `<work-item-id>` after merging checked and Complete associated work items after merging cleared.
 
@@ -96,7 +96,7 @@ On the server, open the pull request from `<work-item-id>` into `<settings-branc
 
 A build of each product repository's integration branch first, from Pipelines on the server, then the tag on the pin's commit. Full steps: Build Check on [Upgrades](../Maintenance/Upgrades.md).
 
-![The Run pipeline panel of Mission-Planning pull request build, with DevMaster, the integration branch, in Branch/tag, and Run at the bottom](../Images/run-pipeline-panel.png)
+![The Run pipeline panel of Mission-Planning pull request build, with DevMaster, the integration branch, in Branch/tag, and Run at the bottom](../../src/setup/examples/screenshots/run-pipeline-panel.png)
 
 PowerShell:
 
@@ -128,7 +128,7 @@ git ls-remote --tags origin "Release-CM-Settings-<target-version>-*"
 
 `<pin-commit>` is the id the `git log` line shows, with `The kit pinned at <target-version>`. `<settings-build>` is `1` where the tag list is empty, and otherwise one more than the highest build it lists. The settings repository's Tags page on the server lists the tag after the push.
 
-![The Tags page of CM-Settings, listing the settings tags with the commit each one marks](../Images/settings-repository-tags.png)
+![The Tags page of CM-Settings, listing the settings tags with the commit each one marks](../../src/setup/examples/screenshots/settings-repository-tags.png)
 
 ## Settings Branch
 

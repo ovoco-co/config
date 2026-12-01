@@ -587,7 +587,7 @@ Before you start, you need these.
 
 - The id of the upgrade's Feature, `<work-item-id>`. Where there is none, make one in the `<settings-repository>` repository's project: open Boards, then Work items, select New Work Item, then Feature, and type the title `cm-kit <target-version>`. A product owner approves it.
 
-  ![The New Feature form of the CM-System project, with the title cm-kit 0.24.1 typed and Save not yet selected](../Images/new-feature-form.png)
+  ![The New Feature form of the CM-System project, with the title cm-kit 0.24.1 typed and Save not yet selected](../../src/setup/examples/screenshots/new-feature-form.png)
 
 - A member of the configuration management group other than you, to approve the pull request. Your own approval does not count on `<settings-branch>`.
 
@@ -691,7 +691,7 @@ Before you start, you need these.
 
 7. Open the pull request. On the server, open the `<settings-repository>` repository's project, then select Repos, then Pull requests, then New pull request. In the first box, choose `<work-item-id>`. In the box after `into`, choose `<settings-branch>`. In Title, type `The kit pinned at <target-version> (<work-item-id>)`. In Work items to link, type `<work-item-id>`, and select the Feature. Select Create.
 
-   ![The New pull request form of CM-Settings, from a work item's branch into release/1, ready for its title and the work item to link](../Images/new-pull-request-form.png)
+   ![The New pull request form of CM-Settings, from a work item's branch into release/1, ready for its title and the work item to link](../../src/setup/examples/screenshots/new-pull-request-form.png)
 
    The server shows the pull request, with the configuration management group as a required reviewer.
 
@@ -743,7 +743,7 @@ See that each pipeline installs cm-kit `<target-version>` from the pin, then mar
 
 1. Run one build of each product repository's integration branch. On the server, open the repository's project, select Pipelines, then the repository's pipeline, then Run pipeline. In Branch/tag, choose the integration branch, since the box can show a feature branch. Select Run.
 
-   ![The Run pipeline panel of Mission-Planning pull request build, with DevMaster, the integration branch, in Branch/tag, and Run at the bottom](../Images/run-pipeline-panel.png)
+   ![The Run pipeline panel of Mission-Planning pull request build, with DevMaster, the integration branch, in Branch/tag, and Run at the bottom](../../src/setup/examples/screenshots/run-pipeline-panel.png)
 
    In the run, the step `Install the kit from the wheel folder` shows `Looking in links:` with `<wheel-folder>`, and the `<target-version>` wheel, such as `cm_kit-<target-version>-py3-none-any.whl`. The build passes. To make the integration branch the box's choice, see Default Branch on [Pipelines](../Configuration/Pipelines.md).
 
@@ -849,7 +849,7 @@ git ls-remote --tags origin "Release-CM-Settings-<target-version>-*"
 
 Git shows the tag's name. The settings repository's Tags page on the server lists it too. See Settings Releases on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
-![The Tags page of CM-Settings, listing the settings tags with the commit each one marks](../Images/settings-repository-tags.png)
+![The Tags page of CM-Settings, listing the settings tags with the commit each one marks](../../src/setup/examples/screenshots/settings-repository-tags.png)
 
 ## Bravo
 

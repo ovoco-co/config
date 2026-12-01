@@ -1215,7 +1215,7 @@ Have another member of the DBA group review and approve the pull request. See Re
 
 Your own approval shows under Optional, beside your name, and the group policies count the other members' votes. Until another member approves, the DBA group's line under Required reads `0 of 1 approvals (creator excluded)`, and the Overview page reads `required reviewers must approve`. The page offers Set auto-complete in place of Complete. A completion asked for then fails with `The pull request needs to be approved by all required reviewers before it can be completed.` or `Required reviewers policy needs 1 approvals but it only has 0.`
 
-![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../Images/pull-request-waiting-for-the-dba-group.png)
+![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
 
 One person can be in the DBA group and in the team lead group or the project lead group. That person's one approval counts for each group they are in.
 
@@ -1267,7 +1267,7 @@ The repository has ATC's commit check, so the commit needed ATC's commands on th
 
 `cm-lead` opened pull request 1490 into `DevMaster`, linked to Feature 3752, with the definition of done filled. The server added the DBA group, the team lead group, and the project lead group under Required. `cm-lead` approved the pull request. The DBA group's policy and the team lead group's policy still waited, each at `0 of 1 approvals (creator excluded)`.
 
-![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../Images/pull-request-waiting-for-the-dba-group.png)
+![The pull request's Overview page, with the DBA group under Required at 0 of 1 approvals, creator excluded, and the author's own approval under Optional](../../../src/setup/examples/screenshots/pull-request-waiting-for-the-dba-group.png)
 
 The page offered Set auto-complete in place of Complete. A completion asked of the server then was refused.
 

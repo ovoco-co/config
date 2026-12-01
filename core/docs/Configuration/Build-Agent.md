@@ -44,7 +44,7 @@ A pool with agents in place may serve the pipelines as it is. Open Collection se
 
 Make a pool for the agent where it is to have a pool of its own. Open the project, then Project settings, then Agent pools, and select Add pool. The form's title is Add agent pool. Under Pool to link, choose New. Where the form also asks for the pool type, choose Self-hosted. Type the pool's name, leave Grant access permission to all pipelines clear, and select Create.
 
-![The Add agent pool form, with New chosen under Pool to link, a pool's name typed, and Grant access permission to all pipelines clear](../Images/add-agent-pool-form.png)
+![The Add agent pool form, with New chosen under Pool to link, a pool's name typed, and Grant access permission to all pipelines clear](../../src/setup/examples/screenshots/add-agent-pool-form.png)
  The pool is then on the collection's list and the project's both. A pipeline gets its permission for the pool. See Pool Permission For A Pipeline.
 
 ## Agent Package
@@ -53,7 +53,7 @@ Make a pool for the agent where it is to have a pool of its own. Open the projec
 
 On Alpha, open the collection, select Collection settings, then Agent pools, then the pool, then New agent. Select the Windows tab, and select Download. The Download button fetches the package from the internet. Take version 4.275.0, the version the kits' builds pass on. The kits are proven with major version 4 alone. The task that writes the bill of materials needs version 3.232.1 or later. The dialog Get the agent offers the version the server was installed with, often one below 4.275.0, so download the package from the 4.275.0 release of the azure-pipelines-agent project on GitHub. Each release's notes give the Windows x64 package's address and its SHA-256 hash. Check the hash. See Agent Package on [Closed Network](../Installation/Closed-Network.md).
 
-![The Get the agent dialog on the Windows tab, whose Download and commands name agent version 2.213.2](../Images/get-the-agent-dialog-with-an-earlier-version.png)
+![The Get the agent dialog on the Windows tab, whose Download and commands name agent version 2.213.2](../../src/setup/examples/screenshots/get-the-agent-dialog-with-an-earlier-version.png)
  On Bravo, the package is in `<arrival-folder>\agent`, from [Closed Network](../Installation/Closed-Network.md), downloaded on Alpha for the version Bravo's server names.
 
 ### Extraction
