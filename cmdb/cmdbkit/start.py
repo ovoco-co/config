@@ -23,6 +23,7 @@ MODEL_FILES = (
     teams.FILE,
     attest.FILE,
     "uaf-names.json",
+    "removed.json",
 )
 
 

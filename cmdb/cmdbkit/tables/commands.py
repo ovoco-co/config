@@ -8,7 +8,7 @@ from kitcore.sqlserver_tables import quote
 from cmdbkit import database, model, settings
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import guard
-from cmdbkit.tables import compare, listing, plan, sql, staged
+from cmdbkit.tables import compare, listing, plan, removed, sql, staged
 
 
 def planned(found: settings.Settings) -> plan.Plan:
@@ -98,8 +98,9 @@ def apply(
 
     Outcomes: a required column on a table with rows comes in nullable and waits, and becomes
     NOT NULL on a later apply once no row leaves it empty; a column of another type stops the
-    apply after the additions, exit 1; after the cutover, refused where the database has no full
-    backup since its last write, unless the backup check is off.
+    apply after the additions, exit 1; a table or column of what the kit removed is dropped, and
+    past the cutover one with rows stops the apply instead; after the cutover, refused where the
+    database has no full backup since its last write, unless the backup check is off.
     """
     found_plan = planned(found)
     if not found_plan.ready:
@@ -120,7 +121,39 @@ def apply(
             for t, c in staged.nullable_required(found_plan.tables, held)
         }
         stage = staged.stage(found_plan.tables, held, rows, empty)
-        statements = [*stage.alters, *compare.lacking(plan.Plan(stage.tables), held)]
+        gone = removed.read(found.model_folder)
+        held_columns = {t: set(listed.columns) for t, listed in held.tables.items()}
+        drop = removed.drops(
+            gone,
+            schema,
+            held_columns,
+            {
+                t: count_of(connection, f"SELECT COUNT_BIG(*) FROM {quote(schema)}.{quote(t)};")
+                for t in gone.tables
+                if t in held.tables
+            },
+            {
+                (t, c): count_of(
+                    connection,
+                    f"SELECT COUNT_BIG(*) FROM {quote(schema)}.{quote(t)} "
+                    f"WHERE {quote(c)} IS NOT NULL;",
+                )
+                for t, c in gone.columns
+                if c in held_columns.get(t, set())
+            },
+            bool(guard.read_cutover(connection)),
+        )
+        dropped = [f"{schema}.{t} is in" for t in drop.tables] + [
+            f"{schema}.{t}.{c} is in" for t, c in drop.columns
+        ]
+        stage.stopped = [
+            line for line in stage.stopped if not line.startswith(tuple(dropped))
+        ] + drop.stopped
+        statements = [
+            *stage.alters,
+            *compare.lacking(plan.Plan(stage.tables), held),
+            *drop.statements,
+        ]
         if dry_run:
             print(sql.script(statements))
             return FOUND if stage.stopped else OK
@@ -131,7 +164,10 @@ def apply(
             if refusal:
                 raise settings.Refused(refusal)
         ran = database.run(connection, statements)
-    lines = [f"{name}: ran {ran} statements", *stage.waiting, *stage.stopped]
+    lines = [f"{name}: ran {ran} statements"]
+    lines += [f"{schema}.{t}: dropped, the kit removed it" for t in sorted(drop.tables)]
+    lines += [f"{schema}.{t}.{c}: dropped, the kit removed it" for t, c in sorted(drop.columns)]
+    lines += [*stage.waiting, *stage.stopped]
     result = {"database": name, "ran": ran, "waiting": stage.waiting, "stopped": stage.stopped}
     show(as_json, result, lines)
     return FOUND if stage.stopped else OK
