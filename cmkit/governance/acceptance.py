@@ -50,6 +50,10 @@ COLUMNS = (
     "decision_reason",
     "withdrawn_by",
     "withdrawn_at",
+    "closed_by",
+    "closed_at",
+    "closed_reason",
+    "due_note",
 )
 FROM = {
     PROPOSED: (),
@@ -365,7 +369,8 @@ def decide(
 
     Outcomes: recorded where the disposition follows the one it has; Refused for a withdrawn
     acceptance, a disposition that does not follow, or an approval of commits that read
-    otherwise than when proposed. The signed-in account is kept beside the name given.
+    otherwise than when proposed. The signed-in account is kept beside the name given. A close
+    is kept in fields of its own, so the approval it follows stays on record.
     """
     signed = account.signed_in()
     line = listing.line_of(settings)
@@ -388,9 +393,11 @@ def decide(
                 )
         if dry_run:
             return
+        held_by = "closed" if disposition == CLOSED else "decided"
+        why = "closed_reason" if disposition == CLOSED else "decision_reason"
         db.execute(
-            "UPDATE acceptance SET disposition = ?, decided_by = ?, decided_at = ?,"
-            f" decision_reason = ?, decided_account = ? WHERE {listing.ON_LINE}"
+            f"UPDATE acceptance SET disposition = ?, {held_by}_by = ?, {held_by}_at = ?,"
+            f" {why} = ?, {held_by}_account = ? WHERE {listing.ON_LINE}"
             " AND acceptance_id = ?",
             (disposition, by, at, reason, signed, *line, identifier),
         )
@@ -416,7 +423,11 @@ def reschedule(
     at: str,
     dry_run: bool,
 ) -> None:
-    """Set a new due day for an acceptance's corrective action; Refused for a bad day."""
+    """Set a new due day for an acceptance's corrective action, noted apart from the decision.
+
+    Outcomes: the due day and its note set; Refused for a bad day, or a closed or withdrawn
+    acceptance.
+    """
     fault = sheet.bad_day(due)
     if fault:
         raise settle.Refused(fault)
@@ -431,7 +442,7 @@ def reschedule(
             )
         if not dry_run:
             db.execute(
-                f"UPDATE acceptance SET due = ?, decision_reason = ? WHERE {listing.ON_LINE}"
+                f"UPDATE acceptance SET due = ?, due_note = ? WHERE {listing.ON_LINE}"
                 " AND acceptance_id = ?",
                 (
                     due,

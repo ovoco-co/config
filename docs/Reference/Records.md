@@ -700,14 +700,19 @@ Table `acceptance`. A person's acceptance of a departure from the rule on the in
 | `proposed_at` | text | When it was proposed. |
 | `evidence` | text | The evidence file of the proposed list. |
 | `disposition` | text | `proposed`, `approved`, `deferred`, `disapproved`, or `closed`. |
-| `decided_by` | text | Who gave the latest disposition. |
+| `decided_by` | text | Who approved, deferred, or disapproved it, the latest of those. |
 | `decided_at` | text | When. |
-| `decision_reason` | text | The reason given with the disposition. |
+| `decision_reason` | text | The reason given with that disposition. |
 | `withdrawn_by` | text | Who withdrew it. |
 | `withdrawn_at` | text | When it was withdrawn. |
+| `closed_by` | text | Who closed it, once its corrective action was done. |
+| `closed_at` | text | When it was closed. |
+| `closed_reason` | text | The reason given with the close. |
+| `due_note` | text | Who set the corrective action's latest due day, with the account and when. |
 | `proposed_account` | text | The signed-in account that proposed it. |
-| `decided_account` | text | The signed-in account that gave the latest disposition. |
+| `decided_account` | text | The signed-in account that approved, deferred, or disapproved it. |
 | `withdrawn_account` | text | The signed-in account that withdrew it. |
+| `closed_account` | text | The signed-in account that closed it. |
 
 ## ATC Run
 
