@@ -16,9 +16,9 @@ Transfer records a move of files from one network to another. It lists the files
 
 The sending network runs the request and approve commands, and the receiving network runs the receive command.
 
-- The request command takes a folder with the files to move. It lists each file with its size and its hash, records a transfer, and writes the manifest. See Manifest. The record names the requester and the reviewer who read the material. It also names the direction of the move, the media, and the classification. The kit refuses a request whose reviewer is the requester. The transfer gets a reference, which is the name of the sending network, a dash, and a number.
-- The approve command records the data transfer agent's approval. One approval covers the items of the transfer, and the kit writes it into the manifest.
-- On the receiving network, the receive command reads the manifest and the folder the files arrived in. It works out the hash of each file on arrival and compares it with the manifest. It records the transfer in that network's store under the same reference, with the hash before and the hash after of each item. It exits 1 when a file is altered or missing, or when a file arrived that the manifest does not list. It takes a manifest only once its transfer is approved.
+- The request command takes a folder with the files to move. It lists each file with its size and its hash, records a transfer, and writes the manifest. See Manifest. The record names the requester and the reviewer who read the material. It also names the direction of the move, the media, and the classification. The kit refuses a request whose reviewer is the requester. The record keeps the account signed in to the computer that ran the request. The transfer gets a reference, which is the name of the sending network, a dash, and a number.
+- The approve command records the data transfer agent's approval with the account that ran it. One approval covers the items of the transfer, and the kit writes it into the manifest. The kit refuses an approval run from the account that made the request, whatever names were typed.
+- On the receiving network, the receive command reads the manifest and the folder the files arrived in. It works out the hash of each file on arrival and compares it with the manifest. It records the transfer in that network's store under the same reference, with the hash before and the hash after of each item. The record keeps the accounts from the manifest and the account that ran the check. It exits 1 when a file is altered or missing, or when a file arrived that the manifest does not list. It takes a manifest only once its transfer is approved.
 - The receipt command records software that another organization sent. It lists each received file with its hash, and records the sender, the intake checks made, and what the software was accepted against. An exception to the checks is recorded with the person who authorized it.
 - The receipts command lists the receipts.
 - The list command lists the transfers the store has, both sent and received.
@@ -116,7 +116,7 @@ The first line reads `Transfer`, then the transfer's reference, then `requested`
 
 ### Approval
 
-The data transfer agent reads the request with `cm transfer show <reference>`, which lists the files with their hashes, and then approves the batch. The agent runs the command in the sending network's workspace folder, which is the folder the request was made in, from the agent's own computer or yours. The kit finds the manifest under that folder, whichever path the agent reaches the folder by. `<reference>` is the reference from the request, and `<agent>` is the agent's name. This record stands beside your site's own authorization for the transfer and does not take its place.
+The data transfer agent reads the request with `cm transfer show <reference>`, which lists the files with their hashes, and then approves the batch. The agent runs the command in the sending network's workspace folder, which is the folder the request was made in. The agent signs in with the agent's own account, on the agent's computer or yours. The kit refuses the approval from the account that made the request. The kit finds the manifest under that folder, whichever path the agent reaches the folder by. `<reference>` is the reference from the request, and `<agent>` is the agent's name. This record stands beside your site's own authorization for the transfer and does not take its place.
 
 PowerShell:
 
@@ -230,15 +230,15 @@ Git Bash:
 cm transfer receive <manifest-file> <arrival-folder> --received-by "<name>"
 ```
 
-The kit shows `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`. The record keeps your name, and `cm transfer show` shows it on the line `Received by`.
+The kit shows `Transfer <reference> received`, then one row for a file with its hash before the move, its hash after, and a result. The last line reads `Result: intact`. The record keeps your name and your account. `cm transfer show` shows them on the lines `Received by` and `Received account`.
 
 ### People
 
 | Person | Part | Network |
 | --- | --- | --- |
-| Reviewer | Reads the files in the folder and tells the requester they are releasable. The reviewer's name on the request is the record | Sending |
+| Reviewer | Reads the files in the folder and tells the requester they are releasable. The reviewer's name on the request is the record. The reviewer runs no command, so the record has the reviewer's name and no account | Sending |
 | Requester | Lists the files and makes the request | Sending |
-| Data transfer agent | Reads the request and approves the batch | Sending |
+| Data transfer agent | Reads the request and approves the batch, signed in with another account than the one that made the request | Sending |
 | Requester | Copies the files and the manifest to the media | Sending |
 | The person who receives the media | Checks the files on arrival | Receiving |
 
@@ -489,6 +489,7 @@ The command exited 1. The file was copied again from the media folder, and the c
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `The reviewer cannot be the requester` | The request names one person as both | Have another person read the files, and name that person as the reviewer |
+| `Account <account> requested transfer <reference>; another account approves it` | The approval ran from the account that made the request | Have the data transfer agent sign in with the agent's own account and approve the batch |
 | `No folder: <items-folder>`, or `No file in <items-folder>` | The folder path is wrong, or the files are still to be copied into it | Correct the path, or copy the files in |
 | `No folder: <arrival-folder>` | The path of the arrival folder is wrong | Correct the path. The kit stops before it reads a file, and leaves the record as it was |
 | `Transfer <reference> is not in the store`, for a reference typed in other capital letters | A reference is matched with its capital letters | Type it as `cm transfer list` shows it |

@@ -571,6 +571,17 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("result", "text", "intact or differs, once the items are checked on arrival."),
             Field("manifest", "text", "The path of the manifest file this store read or wrote."),
             Field("received_by", "text", "Who checked the items on arrival."),
+            Field(
+                "requested_account",
+                "text",
+                "The signed-in account that requested the transfer.",
+            ),
+            Field("approved_account", "text", "The signed-in account that approved the batch."),
+            Field(
+                "received_account",
+                "text",
+                "The signed-in account that checked the items on arrival.",
+            ),
         ),
     ),
     RecordType(
@@ -672,6 +683,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("reason", "text", "Why the change does not affect it."),
             Field("marked_by", "text", "Who marked it."),
             Field("marked_at", "text", "When it was marked."),
+            Field("marked_account", "text", "The signed-in account that marked it."),
         ),
     ),
     RecordType(
@@ -739,6 +751,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("accepted_at", "text", "When it was accepted."),
             Field("reason", "text", "Why it was accepted."),
             Field("updated_at", "text", "When the row was last written."),
+            Field(
+                "assigned_account",
+                "text",
+                "The signed-in account that gave the finding its owner.",
+            ),
+            Field("accepted_account", "text", "The signed-in account that accepted the finding."),
         ),
     ),
     RecordType(
@@ -758,6 +776,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("exception", "text", "An exception to the checks, when one was made."),
             Field("authorized_by", "text", "Who authorized the exception."),
             Field("received_at", "text", "When the receipt was recorded."),
+            Field("received_account", "text", "The signed-in account that recorded the receipt."),
         ),
     ),
     RecordType(
@@ -822,6 +841,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "text",
                 "For a baseline confirmed, the commit the tag named when it was confirmed.",
             ),
+            Field("decided_account", "text", "The signed-in account that recorded the decision."),
         ),
     ),
     RecordType(
@@ -896,6 +916,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("reason", "text", "Why the day was chosen."),
             Field("recorded_at", "text", "When the row was written."),
             Field("plan", "text", "The part of the program's CM plan that names the milestone."),
+            Field("decided_account", "text", "The signed-in account that recorded the day."),
         ),
     ),
     RecordType(
@@ -936,6 +957,8 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("withdrawn_by", "text", "Who withdrew the control commit."),
             Field("withdrawn_at", "text", "When it was withdrawn."),
             Field("withdrawn_reason", "text", "Why it was withdrawn."),
+            Field("decided_account", "text", "The signed-in account that recorded the commit."),
+            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
         ),
     ),
     RecordType(
@@ -996,6 +1019,12 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "Who withdrew the acceptance cm-kit 0.1.0 made of the commit.",
             ),
             Field("withdrawn_at", "text", "When it was withdrawn."),
+            Field(
+                "accepted_account",
+                "text",
+                "The signed-in account that approved or accepted it.",
+            ),
+            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
         ),
     ),
     RecordType(
@@ -1026,6 +1055,8 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("recorded_at", "text", "When the close was recorded."),
             Field("withdrawn_by", "text", "Who withdrew the close."),
             Field("withdrawn_at", "text", "When it was withdrawn."),
+            Field("decided_account", "text", "The signed-in account that recorded the close."),
+            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
         ),
     ),
     RecordType(
@@ -1130,6 +1161,13 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("decision_reason", "text", "The reason given with the disposition."),
             Field("withdrawn_by", "text", "Who withdrew it."),
             Field("withdrawn_at", "text", "When it was withdrawn."),
+            Field("proposed_account", "text", "The signed-in account that proposed it."),
+            Field(
+                "decided_account",
+                "text",
+                "The signed-in account that gave the latest disposition.",
+            ),
+            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
         ),
     ),
     RecordType(
@@ -1469,6 +1507,11 @@ RECORD_TYPES: tuple[RecordType, ...] = (
             Field("withdrawn_by", "text", "Who declared the release's problems again."),
             Field("withdrawn_at", "text", "When the declaration made again took its place."),
             Field("withdrawn_reason", "text", "Why the problems were declared again."),
+            Field(
+                "withdrawn_account",
+                "text",
+                "The signed-in account that declared the problems again.",
+            ),
         ),
     ),
     RecordType(

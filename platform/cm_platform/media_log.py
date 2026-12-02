@@ -1,9 +1,7 @@
 """The platform team's media log, read into Transfer Media decision files for the CMDB's add."""
 
 import argparse
-import os
 import re
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -12,9 +10,8 @@ from cm_platform.software_list import (
     Question,
     Reading,
     Record,
-    decision_files,
     text,
-    write,
+    written,
 )
 from cmkit.errors import Failure
 
@@ -200,15 +197,4 @@ def read_command(args: argparse.Namespace) -> tuple[int, str]:
     if args.dated:
         raise Failure("--dated is for the software list; leave it out for the media log")
     workbook = Path(args.workbook)
-    reading = read(sheets_of(workbook), workbook.name)
-    recorded = datetime.now(UTC).isoformat(timespec="seconds")
-    domain, user = os.environ.get("USERDOMAIN", ""), os.environ.get("USERNAME", "")
-    files = decision_files(reading, recorded, f"{domain}\\{user}" if domain else user)
-    folder = Path(args.out)
-    write(folder, files, reading.questions)
-    lines = [f"{t}: {len(r)}" for t, r in reading.records.items()]
-    lines += [f"{q.type} {q.name}: {q.question}" for q in reading.questions]
-    lines.append(
-        f"Wrote {len(files)} decision files and {len(reading.questions)} questions to {folder}"
-    )
-    return 0, "\n".join(lines)
+    return 0, written(read(sheets_of(workbook), workbook.name), Path(args.out))

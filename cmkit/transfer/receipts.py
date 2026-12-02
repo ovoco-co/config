@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from kitcore import account
+
 from cmkit import settings as settings_module
 from cmkit.store import store
 from cmkit.transfer import manifest
@@ -36,7 +38,8 @@ def record(
 ) -> Recorded:
     """Record a receipt of the folder's files, each with its hash.
 
-    Outcomes: recorded with the next receipt reference of this network; Refused when an
+    Outcomes: recorded with the next receipt reference of this network, with the account that
+    ran the command; Refused when an
     exception names no person who authorized it, or a person is named with no exception;
     NoItems for a missing or empty folder.
     """
@@ -55,7 +58,7 @@ def record(
             db.rollback()
             return Recorded(reference, found)
         db.execute(
-            "INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?,?)",
             (
                 reference,
                 facts["sender"],
@@ -65,6 +68,7 @@ def record(
                 facts["exception"],
                 facts["authorized_by"],
                 at,
+                account.signed_in(),
             ),
         )
         db.executemany(

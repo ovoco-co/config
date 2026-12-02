@@ -328,6 +328,9 @@ Table `transfer`. One transfer of a batch of items between networks, from reques
 | `result` | text | intact or differs, once the items are checked on arrival. |
 | `manifest` | text | The path of the manifest file this store read or wrote. |
 | `received_by` | text | Who checked the items on arrival. |
+| `requested_account` | text | The signed-in account that requested the transfer. |
+| `approved_account` | text | The signed-in account that approved the batch. |
+| `received_account` | text | The signed-in account that checked the items on arrival. |
 
 ## Transfer Item
 
@@ -397,6 +400,7 @@ Table `excerpt_mark`. One component marked as not affected by a change, with the
 | `reason` | text | Why the change does not affect it. |
 | `marked_by` | text | Who marked it. |
 | `marked_at` | text | When it was marked. |
+| `marked_account` | text | The signed-in account that marked it. |
 
 ## Excerpt
 
@@ -453,6 +457,8 @@ Table `finding`. What a person decided about one commit a release audit flags. O
 | `accepted_at` | text | When it was accepted. |
 | `reason` | text | Why it was accepted. |
 | `updated_at` | text | When the row was last written. |
+| `assigned_account` | text | The signed-in account that gave the finding its owner. |
+| `accepted_account` | text | The signed-in account that accepted the finding. |
 
 ## Receipt
 
@@ -468,6 +474,7 @@ Table `receipt`. One receipt of software from another organization into the libr
 | `exception` | text | An exception to the checks, when one was made. |
 | `authorized_by` | text | Who authorized the exception. |
 | `received_at` | text | When the receipt was recorded. |
+| `received_account` | text | The signed-in account that recorded the receipt. |
 
 ## Receipt Item
 
@@ -517,6 +524,7 @@ Table `release_decision`. One decision a named person made about a release. Owne
 | `text` | text | The decision, or where the exception is written down. |
 | `decided_at` | text | When it was recorded. |
 | `commit_id` | text | For a baseline confirmed, the commit the tag named when it was confirmed. |
+| `decided_account` | text | The signed-in account that recorded the decision. |
 
 ## Design Object
 
@@ -560,6 +568,7 @@ Table `control_change`. The day from which the rule governs a branch, and who de
 | `reason` | text | Why the day was chosen. |
 | `recorded_at` | text | When the row was written. |
 | `plan` | text | The part of the program's CM plan that names the milestone. |
+| `decided_account` | text | The signed-in account that recorded the day. |
 
 ## Control Commit
 
@@ -580,6 +589,8 @@ Table `control_commit`. The commit from which the rule governs the branch, and w
 | `withdrawn_by` | text | Who withdrew the control commit. |
 | `withdrawn_at` | text | When it was withdrawn. |
 | `withdrawn_reason` | text | Why it was withdrawn. |
+| `decided_account` | text | The signed-in account that recorded the commit. |
+| `withdrawn_account` | text | The signed-in account that withdrew it. |
 
 ## Converted Commit
 
@@ -607,6 +618,8 @@ Table `commit_acceptance`. A flagged commit on the integration branch that an ac
 | `status` | text | The commit's status in the branch list when it was proposed. |
 | `withdrawn_by` | text | Who withdrew the acceptance cm-kit 0.1.0 made of the commit. |
 | `withdrawn_at` | text | When it was withdrawn. |
+| `accepted_account` | text | The signed-in account that approved or accepted it. |
+| `withdrawn_account` | text | The signed-in account that withdrew it. |
 
 ## Closed Release
 
@@ -624,6 +637,8 @@ Table `closed_release`. A release of the integration branch whose audit is decid
 | `recorded_at` | text | When the close was recorded. |
 | `withdrawn_by` | text | Who withdrew the close. |
 | `withdrawn_at` | text | When it was withdrawn. |
+| `decided_account` | text | The signed-in account that recorded the close. |
+| `withdrawn_account` | text | The signed-in account that withdrew it. |
 
 ## Closed Commit
 
@@ -689,6 +704,9 @@ Table `acceptance`. A person's acceptance of a departure from the rule on the in
 | `decision_reason` | text | The reason given with the disposition. |
 | `withdrawn_by` | text | Who withdrew it. |
 | `withdrawn_at` | text | When it was withdrawn. |
+| `proposed_account` | text | The signed-in account that proposed it. |
+| `decided_account` | text | The signed-in account that gave the latest disposition. |
+| `withdrawn_account` | text | The signed-in account that withdrew it. |
 
 ## ATC Run
 
@@ -920,6 +938,7 @@ Table `problem_declaration`. The problems a release declared it ships with: its 
 | `withdrawn_by` | text | Who declared the release's problems again. |
 | `withdrawn_at` | text | When the declaration made again took its place. |
 | `withdrawn_reason` | text | Why the problems were declared again. |
+| `withdrawn_account` | text | The signed-in account that declared the problems again. |
 
 ## Declared Problem
 

@@ -1246,7 +1246,7 @@ The report lists one contract's deliverables, or every contract's. With `--contr
 | `Hash after` | The SHA-256 hash on arrival. Blank for a file that did not arrive |
 | `Result` | `intact`, `altered`, `missing`, or `not listed` |
 
-`cm transfer show` shows the transfer's facts above the rows, one to a line, each as a name, a colon, and a value. `Received by` names the person who checked the files on arrival, and is blank until then.
+`cm transfer show` shows the transfer's facts above the rows, one to a line, each as a name, a colon, and a value. `Received by` names the person who checked the files on arrival, and is blank until then. The lines `Requested account`, `Approved account`, and `Received account` come last. Each gives the account signed in to the computer that ran that command, written `domain\name`, and is blank until the command runs. A transfer an earlier kit recorded has them blank.
 
 ## Receipt List
 

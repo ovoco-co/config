@@ -5,6 +5,8 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+from kitcore import account
+
 from cmkit import settings as settings_module
 from cmkit.change.paths import under
 from cmkit.errors import Failure
@@ -334,8 +336,9 @@ def declare(
             if again is not None:
                 db.execute(
                     "UPDATE problem_declaration SET withdrawn_by = ?, withdrawn_at = ?,"
-                    " withdrawn_reason = ? WHERE tag = ? AND withdrawn_at IS NULL",
-                    (again.by, at, again.reason, tag),
+                    " withdrawn_reason = ?, withdrawn_account = ?"
+                    " WHERE tag = ? AND withdrawn_at IS NULL",
+                    (again.by, at, again.reason, account.signed_in(), tag),
                 )
             db.execute(
                 "INSERT INTO problem_declaration"

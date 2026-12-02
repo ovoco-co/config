@@ -53,7 +53,7 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 
 ## Cutover
 
-`cm cmdb cutover`, `cm cmdb cutover record`, and `cm cmdb cutover clear` each print one line. It has the database and `cutover on` with the date, by the server's clock in UTC, then `recorded by` and who recorded it, then the note. Before a cutover is recorded, and after a clear, the line has the database and `no cutover`.
+`cm cmdb cutover`, `cm cmdb cutover record`, and `cm cmdb cutover clear` each print one line. It has the database and `cutover on` with the date, by the server's clock in UTC, then `recorded by` and who recorded it. Then come `account` and the account signed in to the computer that recorded it, written `domain\name`, and then the note. Before a cutover is recorded, and after a clear, the line has the database and `no cutover`.
 
 ## Workspace
 

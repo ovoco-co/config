@@ -1,8 +1,11 @@
 """The findings of a release audit: owner, due date, acceptance, and the decision (Governance)."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from kitcore import account
 
 from cmkit import settings as settings_module
 from cmkit import sheet
@@ -121,7 +124,7 @@ def _finding(
     raise Refused(f"{what} is not a finding of the audit of {tag}")
 
 
-def _write(folder: Path, tag: str, commit: str, changes: dict[str, str | None], at: str) -> None:
+def _write(folder: Path, tag: str, commit: str, changes: Mapping[str, str | None], at: str) -> None:
     with store.connect(folder) as db:
         db.execute(
             "INSERT OR IGNORE INTO finding (tag, commit_id, updated_at) VALUES (?,?,?)",
@@ -151,7 +154,13 @@ def assign(
         raise Refused(fault)
     short = _finding(settings, folder, tag, since, commit)
     if not dry_run:
-        _write(folder, tag, short, {"owner": owner, "due": due}, at)
+        _write(
+            folder,
+            tag,
+            short,
+            {"owner": owner, "due": due, "assigned_account": account.signed_in()},
+            at,
+        )
     return short
 
 
@@ -169,7 +178,13 @@ def accept(
     """Record that a person accepted a finding, with the reason."""
     short = _finding(settings, folder, tag, since, commit)
     if not dry_run:
-        _write(folder, tag, short, {"accepted_by": by, "accepted_at": at, "reason": reason}, at)
+        accepted = {
+            "accepted_by": by,
+            "accepted_at": at,
+            "reason": reason,
+            "accepted_account": account.signed_in(),
+        }
+        _write(folder, tag, short, accepted, at)
     return short
 
 
@@ -191,5 +206,6 @@ def withdraw(
     if not had or not had[0]:
         raise Refused(f"Finding {short} of {tag} has no acceptance to withdraw")
     if not dry_run:
-        _write(folder, tag, short, {"accepted_by": None, "accepted_at": None, "reason": None}, at)
+        gone = {"accepted_by": None, "accepted_at": None, "reason": None, "accepted_account": None}
+        _write(folder, tag, short, gone, at)
     return short

@@ -26,12 +26,16 @@ ROUTE = (
 
 @dataclass(frozen=True)
 class Cutover:
-    """The day a database became the master record, who recorded it, a note, and its UTC time."""
+    """The day a database became the master record, who recorded it, a note, and its UTC time.
+
+    The account is the one signed in to the operating system where the cutover was recorded.
+    """
 
     date: str
     by: str | None
     note: str | None
     at: str | None = None
+    account: str | None = None
 
     def __str__(self) -> str:
         by = f", recorded by {self.by}" if self.by else ""
@@ -55,13 +59,25 @@ def cutover_of(text: str) -> Cutover:
         return Cutover(text, None, None)
     if not isinstance(stated, dict):
         return Cutover(text, None, None)
-    return Cutover(str(stated.get("date")), stated.get("by"), stated.get("note"), stated.get("at"))
+    return Cutover(
+        str(stated.get("date")),
+        stated.get("by"),
+        stated.get("note"),
+        stated.get("at"),
+        stated.get("account"),
+    )
 
 
 def record_statement(cutover: Cutover) -> str:
     """Return the statement that records a cutover."""
     value = json.dumps(
-        {"date": cutover.date, "by": cutover.by, "note": cutover.note, "at": cutover.at}
+        {
+            "date": cutover.date,
+            "by": cutover.by,
+            "note": cutover.note,
+            "at": cutover.at,
+            "account": cutover.account,
+        }
     )
     return f"EXEC sp_addextendedproperty @name = N'{PROPERTY}', @value = {literal(value)};"
 

@@ -6,6 +6,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Protocol
 
+from kitcore import account
+
 from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.governance import acceptance, findings, settle
@@ -111,8 +113,8 @@ def close(
             db.execute(
                 "INSERT OR REPLACE INTO closed_release"
                 " (repository, branch, tag, commit_id, decided_by, reason, acceptance_id,"
-                " recorded_at) VALUES (?,?,?,?,?,?,?,?)",
-                (*line, tag, marked[0], by, reason, made, at),
+                " recorded_at, decided_account) VALUES (?,?,?,?,?,?,?,?,?)",
+                (*line, tag, marked[0], by, reason, made, at, account.signed_in()),
             )
     return Closed(tag, str(marked[0]), made)
 
@@ -133,9 +135,9 @@ def withdraw(
             raise settle.Refused(f"Release {tag} is not closed on {line.branch}")
         if not dry_run:
             db.execute(
-                "UPDATE closed_release SET withdrawn_by = ?, withdrawn_at = ?"
-                f" WHERE {listing.ON_LINE} AND tag = ?",
-                (by, at, *line, tag),
+                "UPDATE closed_release SET withdrawn_by = ?, withdrawn_at = ?,"
+                f" withdrawn_account = ? WHERE {listing.ON_LINE} AND tag = ?",
+                (by, at, account.signed_in(), *line, tag),
             )
 
 

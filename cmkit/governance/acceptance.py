@@ -8,6 +8,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
+from kitcore import account
+
 from cmkit import output, sheet
 from cmkit import settings as settings_module
 from cmkit.change import flags, listing
@@ -295,6 +297,7 @@ def propose(
         "until": until or None,
         "proposed_by": by,
         "proposed_at": at,
+        "proposed_account": account.signed_in(),
         "evidence": output.shown(evidence, folder),
         "disposition": PROPOSED,
     }
@@ -362,8 +365,9 @@ def decide(
 
     Outcomes: recorded where the disposition follows the one it has; Refused for a withdrawn
     acceptance, a disposition that does not follow, or an approval of commits that read
-    otherwise than when proposed.
+    otherwise than when proposed. The signed-in account is kept beside the name given.
     """
+    signed = account.signed_in()
     line = listing.line_of(settings)
     with store.connect(folder) as db:
         store.require_later_keys(db)
@@ -386,14 +390,15 @@ def decide(
             return
         db.execute(
             "UPDATE acceptance SET disposition = ?, decided_by = ?, decided_at = ?,"
-            f" decision_reason = ? WHERE {listing.ON_LINE} AND acceptance_id = ?",
-            (disposition, by, at, reason, *line, identifier),
+            f" decision_reason = ?, decided_account = ? WHERE {listing.ON_LINE}"
+            " AND acceptance_id = ?",
+            (disposition, by, at, reason, signed, *line, identifier),
         )
         if disposition == APPROVED:
             db.execute(
-                "UPDATE commit_acceptance SET accepted_by = ?, accepted_at = ?"
-                f" WHERE {listing.ON_LINE} AND acceptance_id = ?",
-                (by, at, *line, identifier),
+                "UPDATE commit_acceptance SET accepted_by = ?, accepted_at = ?,"
+                f" accepted_account = ? WHERE {listing.ON_LINE} AND acceptance_id = ?",
+                (by, at, signed, *line, identifier),
             )
     if disposition == APPROVED:
         judged = listing.rows(settings, folder)
@@ -428,7 +433,12 @@ def reschedule(
             db.execute(
                 f"UPDATE acceptance SET due = ?, decision_reason = ? WHERE {listing.ON_LINE}"
                 " AND acceptance_id = ?",
-                (due, f"Due day set to {due} by {by} at {at}", *line, identifier),
+                (
+                    due,
+                    f"Due day set to {due} by {by} ({account.signed_in()}) at {at}",
+                    *line,
+                    identifier,
+                ),
             )
 
 
@@ -454,9 +464,9 @@ def withdraw(
                 raise settle.Refused(f"{named} is withdrawn")
             if not dry_run:
                 db.execute(
-                    "UPDATE acceptance SET withdrawn_by = ?, withdrawn_at = ?"
-                    f" WHERE {listing.ON_LINE} AND acceptance_id = ?",
-                    (by, at, *line, named),
+                    "UPDATE acceptance SET withdrawn_by = ?, withdrawn_at = ?,"
+                    f" withdrawn_account = ? WHERE {listing.ON_LINE} AND acceptance_id = ?",
+                    (by, at, account.signed_in(), *line, named),
                 )
             return named
         whole = _wholes(db, settings, [named])[0]
@@ -469,9 +479,10 @@ def withdraw(
             raise settle.Refused(f"Commit {whole[:8]} has no acceptance to withdraw")
         if not dry_run:
             db.execute(
-                "UPDATE commit_acceptance SET withdrawn_by = ?, withdrawn_at = ?"
-                f" WHERE {listing.ON_LINE} AND commit_id = ? AND acceptance_id = ''",
-                (by, at, *line, whole),
+                "UPDATE commit_acceptance SET withdrawn_by = ?, withdrawn_at = ?,"
+                f" withdrawn_account = ? WHERE {listing.ON_LINE} AND commit_id = ?"
+                " AND acceptance_id = ''",
+                (by, at, account.signed_in(), *line, whole),
             )
         return whole
 

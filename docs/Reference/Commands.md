@@ -1020,7 +1020,7 @@ It returns these exit codes.
 
 ### `cm transfer approve <reference>`
 
-It records the approval of a requested transfer and writes it into the manifest. `--agent <agent>` is required. With `--dry-run` it checks the transfer and leaves it unapproved.
+It records the approval of a requested transfer and writes it into the manifest, with the account that ran the command. `--agent <agent>` is required. The kit refuses the approval from the account that made the request. With `--dry-run` it checks the transfer and leaves it unapproved.
 
 It returns these exit codes.
 

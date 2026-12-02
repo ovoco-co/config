@@ -17,8 +17,10 @@ The manifest is a JSON file under `output/transfers` in the sending network's wo
   "media": "Disc-14",
   "classification": "Internal",
   "requested_at": "2026-10-11T23:59:11Z",
+  "requested_account": "<requester-account>",
   "approved_by": "C. Ito",
   "approved_at": "2026-10-11T23:59:40Z",
+  "approved_account": "<agent-account>",
   "items": [
     {
       "path": "notes/a.txt",
@@ -35,7 +37,9 @@ The manifest is a JSON file under `output/transfers` in the sending network's wo
 | `workspace`, `network` | The names on the `workspace` section of the sending network's settings file |
 | `direction`, `requester`, `reviewer`, `media`, `classification` | The values the request gave |
 | `requested_at` | The time of the request |
+| `requested_account` | The account signed in to the computer that ran the request, as the domain, a backslash, and the user |
 | `approved_by`, `approved_at` | The data transfer agent and the time of the approval. Both are `null` until the approval |
+| `approved_account` | The account that ran the approval, in the same form. It is `null` until the approval |
 | `items` | One entry for a file, with its path under the items folder, its size in bytes, and its SHA-256 hash |
 
 ## Arrival

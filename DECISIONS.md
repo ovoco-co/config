@@ -45,10 +45,18 @@ Recorded Dec 2, 2026, from the constitution, version 1.0.0, Principles I and II.
 - **Alternatives set aside**: Keeping copies in step by hand. Treating a copy regenerated on each build as controlled.
 - **Consequences**: The gate's `records` and `reference` steps compare the Records, Commands, and Settings File pages with the code. Each module's help text is stated once, in its parser.
 
-## The Product Is The Configuration Item
+## Product As The Configuration Item
 
 
 - **Context**: The CMDB module numbered the components, each Software that fills a Component role, and no product. The program's CM plan names the product as the configuration item and its parts as its components, and its baselines, change requests, and audits name the product.
 - **Decision**: The product, a System record, is the configuration item and gets the CI number. A component keeps its Name and gets no number, unless the program manages it as a configuration item of its own, when its Software Kind is `CSCI` and it gets a number too.
 - **Alternatives set aside**: Numbering both the product and each component, which would give every part a number no baseline or change names. Keeping the components numbered, which would read the program's plan against its own words.
 - **Consequences**: `cm cmdb records check` names each System that is not retired and has no CI Number alias. A data folder from before the change has its numbers on components, and those stay as they are, since a number is issued once. The constitution is unchanged, since it does not state the level.
+
+## Account Beside The Typed Name
+
+
+- **Context**: A decision recorded with a command kept the name typed after an option such as `--by` or `--agent`. The person at the keyboard can type any name, and the rule that two people handle a transfer compared typed names.
+- **Decision**: Each record keeps, beside each name a command writes, the account signed in to the computer that ran the command. A transfer's approval is refused from the account that made the request.
+- **Alternatives set aside**: One account field for each row, which loses the first account when a later command withdraws the decision. A separate table of accounts, which each report would join. A review command for the reviewer, which adds a step to each transfer for a check the approval gives.
+- **Consequences**: Two people who share an account still read as one. A transfer's reviewer runs no command, so the reviewer's name stays the record of the review. Rows recorded before the change have a blank account.

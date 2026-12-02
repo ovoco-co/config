@@ -8,6 +8,8 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
+from kitcore import account
+
 from cmkit import output, sheet
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
@@ -185,8 +187,8 @@ def mark(
             (change_id, component),
         ).fetchone()
         db.execute(
-            "INSERT OR REPLACE INTO excerpt_mark VALUES (?,?,?,?,?)",
-            (change_id, component, reason, by, at),
+            "INSERT OR REPLACE INTO excerpt_mark VALUES (?,?,?,?,?,?)",
+            (change_id, component, reason, by, at, account.signed_in()),
         )
     return (str(before[0]), str(before[1])) if before else None
 

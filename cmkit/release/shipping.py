@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from kitcore import account
+
 from cmkit import gates, sheet
 from cmkit import settings as settings_module
 from cmkit.atc import atc
@@ -252,8 +254,9 @@ def decide(
         if not dry_run:
             db.execute(
                 "INSERT OR REPLACE INTO release_decision"
-                " (tag, kind, decided_by, text, decided_at) VALUES (?,?,?,?,?)",
-                (tag, kind, by, text, at),
+                " (tag, kind, decided_by, text, decided_at, decided_account)"
+                " VALUES (?,?,?,?,?,?)",
+                (tag, kind, by, text, at, account.signed_in()),
             )
 
 

@@ -5,6 +5,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from kitcore import account
+
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.change import listing
@@ -36,9 +38,17 @@ def record(
             store.require_later_keys(db)
             db.execute(
                 "INSERT OR REPLACE INTO control_change"
-                " (repository, branch, controlled_from, decided_by, reason, recorded_at, plan)"
-                " VALUES (?,?,?,?,?,?,?)",
-                (*listing.line_of(settings), day, by, reason, at, plan or None),
+                " (repository, branch, controlled_from, decided_by, reason, recorded_at, plan,"
+                " decided_account) VALUES (?,?,?,?,?,?,?,?)",
+                (
+                    *listing.line_of(settings),
+                    day,
+                    by,
+                    reason,
+                    at,
+                    plan or None,
+                    account.signed_in(),
+                ),
             )
 
 
@@ -98,9 +108,20 @@ def record_commit(
             )
             db.execute(
                 "INSERT OR REPLACE INTO control_commit (repository, branch, commit_id,"
-                " decided_by, reason, recorded_at, kind, tag, audit, plan)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (*line, found[0], by, reason, at, kind, tag or None, audit or None, plan or None),
+                " decided_by, reason, recorded_at, kind, tag, audit, plan, decided_account)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    *line,
+                    found[0],
+                    by,
+                    reason,
+                    at,
+                    kind,
+                    tag or None,
+                    audit or None,
+                    plan or None,
+                    account.signed_in(),
+                ),
             )
     return found[0]
 
@@ -129,8 +150,9 @@ def withdraw(
             store.require_later_keys(db)
             db.execute(
                 "UPDATE control_commit SET withdrawn_by = ?, withdrawn_at = ?,"
-                f" withdrawn_reason = ? WHERE {listing.ON_LINE} AND withdrawn_at IS NULL",
-                (by, at, reason, *line),
+                " withdrawn_reason = ?, withdrawn_account = ?"
+                f" WHERE {listing.ON_LINE} AND withdrawn_at IS NULL",
+                (by, at, reason, account.signed_in(), *line),
             )
             db.execute(f"DELETE FROM converted_commit WHERE {listing.ON_LINE}", line)
     return held

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from kitcore import account
+
 from cmkit import settings as settings_module
 from cmkit.governance import findings
 from cmkit.release import baseline
@@ -36,8 +38,9 @@ def confirm(
         if not dry_run:
             db.execute(
                 "INSERT OR REPLACE INTO release_decision"
-                " (tag, kind, decided_by, text, decided_at, commit_id) VALUES (?,?,?,?,?,?)",
-                (tag, baseline.CONFIRMED, by, reason, at, commit),
+                " (tag, kind, decided_by, text, decided_at, commit_id, decided_account)"
+                " VALUES (?,?,?,?,?,?,?)",
+                (tag, baseline.CONFIRMED, by, reason, at, commit, account.signed_in()),
             )
             db.commit()
     return commit

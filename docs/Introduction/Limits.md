@@ -32,7 +32,16 @@ The gate runs when its pipeline runs. [Pipelines](../Configuration/Pipelines.md)
 
 ## Names
 
-A decision recorded with a command has the name that was typed after an option such as `--by`, `--agent`, `--owner`, or `--received-by`. The kit records the name as typed, and the person at the keyboard can type any name. The rule that a transfer's reviewer is another person than its requester compares the typed names.
+A decision recorded with a command has the name that was typed after an option such as `--by`, `--agent`, `--owner`, or `--received-by`. The kit records the name as typed. Beside it, the record keeps the account signed in to the computer that ran the command. [Records](../Reference/Records.md) lists the account fields, which end in `_account`.
+
+| Limit | What to rely on |
+| --- | --- |
+| The person at the keyboard can type any name | The account field shows who was signed in. Compare it with the name |
+| Two people who share one account record the same account | Give each person an account of their own |
+| The account is the one the computer reports. On a computer outside the domain, it is the local user | Run the commands on the site's computers, signed in with domain accounts |
+| A transfer's reviewer runs no command, so the record has the reviewer's name and no account. The rule that the reviewer is another person than the requester compares the typed names | The kit refuses an approval from the account that made the request. So the request and the approval come from two accounts |
+| A decision recorded by an earlier kit has a blank account field | The name as typed is the record of that decision |
+| The decisions file a build reads, and the records the CMDB module reads from a workbook, keep the names alone | The account is in the workspace's store, or in the CMDB's cutover |
 
 The `approvers` line and the `board` line match a person by the name the server shows, and two accounts can show one name.
 

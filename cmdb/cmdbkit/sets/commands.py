@@ -5,6 +5,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from kitcore import account
+
 from cmdbkit import database, model, settings
 from cmdbkit.names import name_of, quote
 from cmdbkit.records import commands as records
@@ -190,12 +192,15 @@ def cutover(
             if stated:
                 raise settings.Refused(f"{found.database} already passed {stated}")
             now = database.query(connection, "SELECT SYSUTCDATETIME();")[0][0]
-            stated = guard.Cutover(now.date().isoformat(), by, note, now.isoformat())
+            stated = guard.Cutover(
+                now.date().isoformat(), by, note, now.isoformat(), account.signed_in(environ)
+            )
             database.run(connection, [guard.record_statement(stated)])
         elif verb == "clear" and stated:
             database.run(connection, [guard.clear_statement()])
             stated = None
     line = f"{found.database}: {stated}" if stated else f"{found.database}: no cutover"
+    line += f", account {stated.account}" if stated and stated.account else ""
     line += f": {stated.note}" if stated and stated.note else ""
     show(
         as_json,

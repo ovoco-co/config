@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from kitcore import account
+
 from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.errors import Failure
@@ -26,6 +28,7 @@ COLUMNS = [
 ]
 FACTS = ("direction", "requester", "reviewer", "media", "classification")
 APPROVAL = ("approved_by", "approved_at")
+ACCOUNTS = ("requested_account", "approved_account")
 
 
 class Refused(Failure):
@@ -71,11 +74,13 @@ def request(
 ) -> Requested:
     """Record a transfer of the folder's files and write its manifest.
 
-    Outcomes: recorded as requested with the next reference of this network; Refused when the
-    reviewer is the requester; NoItems for a missing or empty folder.
+    Outcomes: recorded as requested with the next reference of this network, with the account
+    that ran the command; Refused when the reviewer is the requester; NoItems for a missing or
+    empty folder.
     """
     if _same(facts["reviewer"], facts["requester"]):
         raise Refused("The reviewer cannot be the requester")
+    requested_account = account.signed_in()
     found = manifest.items(folder)
     with store.connect(settings.folder) as db:
         db.execute("BEGIN IMMEDIATE")
@@ -94,7 +99,7 @@ def request(
             db.rollback()
             return Requested(reference, found, path)
         db.execute(
-            "INSERT INTO transfer VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO transfer VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 reference,
                 settings.network,
@@ -106,6 +111,9 @@ def request(
                 "requested",
                 None,
                 output.shown(path, settings.folder),
+                None,
+                requested_account,
+                None,
                 None,
             ),
         )
@@ -119,8 +127,10 @@ def request(
             "network": settings.network,
             **{name: facts[name] for name in FACTS},
             "requested_at": at,
+            "requested_account": requested_account,
             "approved_by": None,
             "approved_at": None,
+            "approved_account": None,
             "items": found,
         }
         output.folder(path.parent)
@@ -146,7 +156,9 @@ def _whole(body: dict[str, Any]) -> bool:
     texts = ("reference", "network", *FACTS, "requested_at")
     if not all(isinstance(body.get(name), str) and body[name].strip() for name in texts):
         return False
-    if not all(body.get(name) is None or isinstance(body[name], str) for name in APPROVAL):
+    if not all(
+        body.get(name) is None or isinstance(body[name], str) for name in (*APPROVAL, *ACCOUNTS)
+    ):
         return False
     items = body.get("items")
     if not isinstance(items, list):
@@ -166,26 +178,38 @@ def _whole(body: dict[str, Any]) -> bool:
 def approve(
     settings: settings_module.Settings, reference: str, agent: str, at: str, dry_run: bool
 ) -> Path:
-    """Approve a requested transfer's batch and write the approval into its manifest."""
+    """Approve a requested transfer's batch and write the approval into its manifest.
+
+    Outcomes: approved, with the account that ran the command; Refused when that account is
+    the one that requested the transfer, whatever names were typed.
+    """
+    approved_account = account.signed_in()
     with store.connect(settings.folder) as db:
         row = db.execute(
-            "SELECT state, manifest FROM transfer WHERE reference = ?", (reference,)
+            "SELECT state, manifest, requested_account FROM transfer WHERE reference = ?",
+            (reference,),
         ).fetchone()
         if row is None:
             raise Refused(f"Transfer {reference} is not in the store")
         if row[0] != "requested":
             raise Refused(f"Transfer {reference} is {row[0]}, not requested")
+        if row[2] and _same(str(row[2]), approved_account):
+            raise Refused(
+                f"Account {approved_account} requested transfer {reference}; another account"
+                " approves it"
+            )
         path = settings.folder / str(row[1])
         body = _read(path)
         if dry_run:
             return path
         db.execute(
-            "UPDATE transfer SET agent = ?, approved_at = ?, state = 'approved'"
-            " WHERE reference = ?",
-            (agent, at, reference),
+            "UPDATE transfer SET agent = ?, approved_at = ?, approved_account = ?,"
+            " state = 'approved' WHERE reference = ?",
+            (agent, at, approved_account, reference),
         )
+        approval = {"approved_by": agent, "approved_at": at, "approved_account": approved_account}
         path.write_text(
-            json.dumps(dict(body, approved_by=agent, approved_at=at), indent=2),
+            json.dumps(dict(body, **approval), indent=2),
             encoding="utf-8",
             newline="\n",
         )
@@ -220,7 +244,7 @@ def receive(
         db.execute("DELETE FROM transfer WHERE reference = ?", (reference,))
         db.execute("DELETE FROM transfer_item WHERE reference = ?", (reference,))
         db.execute(
-            "INSERT INTO transfer VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO transfer VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 reference,
                 body.get("network"),
@@ -233,6 +257,9 @@ def receive(
                 result,
                 str(manifest_file.resolve()),
                 received_by or None,
+                body.get("requested_account"),
+                body.get("approved_account"),
+                account.signed_in(),
             ),
         )
         db.executemany(
@@ -265,7 +292,8 @@ def show(folder: Path, reference: str) -> Shown:
     with store.connect(folder) as db:
         row = db.execute(
             "SELECT reference, network, direction, requester, reviewer, media, classification,"
-            " requested_at, agent, approved_at, received_at, received_by, state, result, manifest"
+            " requested_at, agent, approved_at, received_at, received_by, state, result, manifest,"
+            " requested_account, approved_account, received_account"
             " FROM transfer WHERE reference = ?",
             (reference,),
         ).fetchone()
@@ -292,6 +320,9 @@ def show(folder: Path, reference: str) -> Shown:
         "State",
         "Result",
         "Manifest",
+        "Requested account",
+        "Approved account",
+        "Received account",
     )
     facts = dict(zip(names, (v if v is not None else "" for v in row), strict=True))
     return Shown(

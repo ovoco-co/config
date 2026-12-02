@@ -108,6 +108,9 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<requester>` | The name of the person who asks for a transfer | The requester |
 | `<reviewer>` | The name of the person who read a transfer's files | The requester, who names the person who read the files |
 | `<agent>` | The name of the data transfer agent | The data transfer agent |
+| `<account>` | The account signed in to the computer that ran a command, written `domain\name` | The command's output, or a message of the kit |
+| `<requester-account>` | The account that ran a transfer's request, written `domain\name` | The transfer's manifest |
+| `<agent-account>` | The account that ran a transfer's approval, written `domain\name` | The transfer's manifest |
 | `<media>` | The name or number of the media a transfer moves on | The requester |
 | `<media-drive>` | The drive or the folder of the media a transfer moves on, as the computer in front of you shows it | The requester, and the person who receives the media |
 | `<manifest-hash>` | The hash of a transfer's manifest file, which the requester works out and sends apart from the media | The requester |

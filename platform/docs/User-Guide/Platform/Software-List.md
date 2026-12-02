@@ -119,4 +119,4 @@ The kit still writes each record it can. Enter an answer by a working set, or by
 
 ## Examples
 
-On the development computer, the list of May 20, 2026 read into 145 Software, 380 Versions of software, and 20 releases from 4.4.0.0 to 8.1.0.0. The kit asked 18 questions, among them one database's version in the lettered releases of 7.0.3.0. With those records taken out of a copy of the data, the dry run of the add read `added` for each file.
+On the development computer on Nov 30, 2026, the list of May 20, 2026 read into 145 Software, 380 Versions of software, and 20 releases from 4.4.0.0 to 8.1.0.0. Among the questions, the kit asked which version of one database the lettered releases of 7.0.3.0 have. The kit shows its own count of questions on each run. With those records taken out of a copy of the data, the dry run of the add read `added` for each file.

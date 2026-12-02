@@ -3,13 +3,14 @@
 import argparse
 import csv
 import hashlib
-import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from kitcore import account
 
 from cmkit import settings
 from cmkit.api import joined_settings
@@ -35,17 +36,6 @@ RELEASE = re.compile(r"^\d+\.\d+\.\d+\.\d+")
 VERSION_WORD = re.compile(r"^(v?\d[\w.\-*]*|CU\d+|P\d+|RC\d+|SP\d+|FP\d+|ER|FR)$", re.I)
 FOR_NOTE = re.compile(r"([\d.]+(?: [A-Z]{2})?) for ([^()]+?)(?= and [\d.]+ for |$)")
 ORIGINS = {"COTS": "COTS", "GOTS": "GOTS"}
-QUESTION_COLUMNS = (
-    "Type",
-    "Name",
-    "Attribute",
-    "Question",
-    "Looked at",
-    "Answer",
-    "Source",
-    "By",
-    "Date",
-)
 
 
 def suffixed(software: str) -> Made:
@@ -292,7 +282,8 @@ def roles_of(rows: list[list[Any]], at: int) -> list[tuple[int, str, str]]:
     """Return each machine role's column, its site type, and its name.
 
     Outcomes: a column for each heading under a site type of the row above the heading row, up
-    to the first heading after the roles; none where the list names no site type.
+    to the first heading after the roles; none where the list names no site type. Text above a
+    column the reader reads otherwise, such as a title over the line column, names no site type.
     """
     above = rows[at - 1] if at else []
     heading = rows[at]
@@ -300,9 +291,10 @@ def roles_of(rows: list[list[Any]], at: int) -> list[tuple[int, str, str]]:
     site = ""
     for index, cell in enumerate(heading):
         name = text(cell)
-        if index < len(above) and text(above[index]):
+        read_otherwise = bool(RELEASE.match(name)) or name in NEEDED or name == CAGE
+        if index < len(above) and text(above[index]) and not read_otherwise:
             site = text(above[index])
-        if not site or not name or RELEASE.match(name) or name in NEEDED:
+        if not site or not name or read_otherwise:
             continue
         if name.startswith(AFTER_ROLES):
             break
@@ -647,6 +639,8 @@ def write(folder: Path, files: list[DecisionFile], questions: list[Question]) ->
 
     Outcomes: written; ListFault where the folder has a file in it.
     """
+    from cmdbkit.workbooks.questions import HEADS
+
     if folder.exists() and any(folder.iterdir()):
         raise ListFault(f"The folder has files in it; give an empty folder: {folder}")
     folder.mkdir(parents=True, exist_ok=True)
@@ -654,9 +648,25 @@ def write(folder: Path, files: list[DecisionFile], questions: list[Question]) ->
         (folder / file_name(made)).write_text(made.text(), encoding="utf-8", newline="\n")
     with (folder / "questions.csv").open("w", encoding="utf-8", newline="") as out:
         sheet = csv.writer(out)
-        sheet.writerow(QUESTION_COLUMNS)
+        sheet.writerow(HEADS)
         for q in questions:
             sheet.writerow([q.type, q.name, q.attribute, q.question, q.looked_at, "", "", "", ""])
+
+
+def written(reading: Reading, folder: Path) -> str:
+    """Write a reading's files, recorded now by this account, and return the lines to show.
+
+    Outcomes: the lines; ListFault where the folder has a file in it.
+    """
+    recorded = datetime.now(UTC).isoformat(timespec="seconds")
+    files = decision_files(reading, recorded, account.signed_in())
+    write(folder, files, reading.questions)
+    lines = [f"{t}: {len(r)}" for t, r in reading.records.items()]
+    lines += [f"{q.type} {q.name}: {q.question}" for q in reading.questions]
+    lines.append(
+        f"Wrote {len(files)} decision files and {len(reading.questions)} questions to {folder}"
+    )
+    return "\n".join(lines)
 
 
 def rows_of(workbook: Path) -> list[list[Any]]:
@@ -676,24 +686,14 @@ def rows_of(workbook: Path) -> list[list[Any]]:
 
 def read_command(args: argparse.Namespace) -> tuple[int, str]:
     """Read the software list into decision files and questions.csv, and show what it wrote."""
-    found = joined_settings(settings.workspace_folder(args.workspace), None)
-    section = found.packages.get("platform")
-    if not section:
-        raise Failure("The settings file has no platform section; see Platform Section")
     if not args.dated:
         raise Failure("The software list needs --dated, its date as YYYY-MM-DD")
     if not re.fullmatch(r"\d{4}-\d\d-\d\d", args.dated):
         raise Failure(f"--dated takes a date as YYYY-MM-DD: {args.dated}")
+    found = joined_settings(settings.workspace_folder(args.workspace), None)
+    section = found.packages.get("platform")
+    if not section:
+        raise Failure("The settings file has no platform section; see Platform Section")
     workbook = Path(args.workbook)
     reading = read(rows_of(workbook), str(section["fielded_system"]), workbook.name, args.dated)
-    recorded = datetime.now(UTC).isoformat(timespec="seconds")
-    domain, user = os.environ.get("USERDOMAIN", ""), os.environ.get("USERNAME", "")
-    files = decision_files(reading, recorded, f"{domain}\\{user}" if domain else user)
-    folder = Path(args.out)
-    write(folder, files, reading.questions)
-    lines = [f"{t}: {len(r)}" for t, r in reading.records.items()]
-    lines += [f"{q.type} {q.name}: {q.question}" for q in reading.questions]
-    lines.append(
-        f"Wrote {len(files)} decision files and {len(reading.questions)} questions to {folder}"
-    )
-    return 0, "\n".join(lines)
+    return 0, written(reading, Path(args.out))
