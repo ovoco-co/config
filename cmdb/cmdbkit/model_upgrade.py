@@ -11,6 +11,8 @@ from cmdbkit.report import OK, show
 from cmdbkit.workbooks import teams
 
 MODEL_FILES = start.MODEL_FILES
+REMOVED_FILE = "removed.json"
+REMOVED_FOLDER = "removed"
 
 
 @dataclass
@@ -23,6 +25,8 @@ class Upgrade:
     values: dict[str, list[str]] = field(default_factory=dict)
     lost: list[str] = field(default_factory=list)
     files: list[str] = field(default_factory=list)
+    removed: list[str] = field(default_factory=list)
+    kept: list[str] = field(default_factory=list)
 
 
 def attribute_names(found: model.Model) -> set[str]:
@@ -30,20 +34,52 @@ def attribute_names(found: model.Model) -> set[str]:
     return {f"{t}.{a}" for t in found.types() for a in found.attributes[t]}
 
 
+def removed_names(kit: Path) -> set[str]:
+    """Return each type and attribute a release of the kit removed, from the kit's list."""
+    path = kit / REMOVED_FILE
+    releases = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return {
+        name
+        for release in releases.values()
+        for name in [*release.get("types", []), *release.get("attributes", [])]
+    }
+
+
+def valued(workspace: Path, attribute: str) -> list[str]:
+    """Return the Names of the workspace's records that give the attribute a value."""
+    type_name, name = attribute.split(".", 1)
+    held = workspace / "data" / files.file_of(type_name)
+    records = files.parsed(held) if held.is_file() else []
+    return [str(r.get("Name")) for r in records if r.get(name) not in (None, "", [])]
+
+
 def planned(kit: Path, workspace: Path) -> Upgrade:
-    """Return what taking the workspace's model to the kit's adds, and what it would lose."""
+    """Return what taking the workspace's model to the kit's adds, and what it would lose.
+
+    Outcomes: a type or attribute the kit's list says a release removed is `removed`, with a
+    type's data file `kept` for the move; a removed attribute that a record gives a value is
+    `lost`, with the record; any other name the kit lacks is `lost`.
+    """
     theirs, ours = model.load(kit), model.load(workspace)
+    gone = [t for t in ours.types() if t not in theirs.attributes] + [
+        a
+        for a in attribute_names(ours) - attribute_names(theirs)
+        if a.split(".")[0] in theirs.attributes
+    ]
+    removed = removed_names(kit)
     result = Upgrade(
         types=[t for t in theirs.types() if t not in ours.attributes],
-        lost=sorted(
-            [t for t in ours.types() if t not in theirs.attributes]
-            + [
-                a
-                for a in attribute_names(ours) - attribute_names(theirs)
-                if a.split(".")[0] in theirs.attributes
-            ]
-        ),
+        lost=sorted(n for n in gone if n not in removed),
     )
+    for name in sorted(n for n in gone if n in removed):
+        if "." in name:
+            holding = valued(workspace, name)
+            if holding:
+                result.lost.append(f"{name} (a value in {', '.join(holding)})")
+                continue
+        elif (workspace / "data" / files.file_of(name)).is_file():
+            result.kept.append(files.file_of(name))
+        result.removed.append(name)
     result.attributes = sorted(
         a
         for a in attribute_names(theirs) - attribute_names(ours)
@@ -72,7 +108,13 @@ def planned(kit: Path, workspace: Path) -> Upgrade:
 
 
 def apply(upgrade: Upgrade, kit: Path, workspace: Path) -> None:
-    """Replace the workspace's model files with the kit's, and add the list values it lacks."""
+    """Replace the workspace's model files with the kit's, and add the list values it lacks.
+
+    A removed type's data file moves into the model's `removed` folder, so its records are kept.
+    """
+    for name in upgrade.kept:
+        (workspace / REMOVED_FOLDER).mkdir(exist_ok=True)
+        shutil.move(workspace / "data" / name, workspace / REMOVED_FOLDER / name)
     for name in MODEL_FILES:
         if (kit / name).is_file():
             shutil.copyfile(kit / name, workspace / name)
@@ -96,11 +138,13 @@ def upgrade_lines(upgrade: Upgrade) -> list[str]:
     lines += [f"{a}: attribute added" for a in upgrade.attributes]
     lines += [f"{t}: {v}: value added" for t, names in upgrade.values.items() for v in names]
     lines += [f"{name}: replaced" for name in upgrade.files]
+    lines += [f"{n}: removed by the kit" for n in upgrade.removed]
+    lines += [f"{name}: moved to {REMOVED_FOLDER}" for name in upgrade.kept]
     added = sum(len(v) for v in upgrade.values.values())
     return [
         *lines,
         f"types {len(upgrade.types)}, attributes {len(upgrade.attributes)}, values {added}, "
-        f"files {len(upgrade.files)}",
+        f"files {len(upgrade.files)}, removed {len(upgrade.removed)}",
     ]
 
 

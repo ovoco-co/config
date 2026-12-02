@@ -1,3 +1,3 @@
 """The shared core of the configuration management kits."""
 
-__version__ = "0.25.1"
+__version__ = "0.25.2"

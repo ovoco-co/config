@@ -1,0 +1,30 @@
+{
+  "0.25.0": {
+    "types": [
+      "Baseline Member",
+      "Bug Field",
+      "Bug State",
+      "CR Type",
+      "Classification Domain",
+      "Commit Source",
+      "Delivery Method",
+      "Document State",
+      "ERB Status",
+      "Feature Field",
+      "Feature State",
+      "Lifecycle Phase",
+      "Peer Review Role",
+      "Problem Cause",
+      "Relation",
+      "Report Scope",
+      "Scan Finding Category",
+      "Store Kind"
+    ],
+    "attributes": [
+      "Information.dmlPath",
+      "Requirement Version.baselines",
+      "Version.checksum",
+      "Version.dmlPath"
+    ]
+  }
+}

@@ -493,9 +493,9 @@ Bring the CMDB module's model in cm-kit's workspace to `<target-version>`. The u
    cm --workspace <workspace-folder> cmdb model upgrade --dry-run
    ```
 
-   The kit shows `Would add:`, a line for each type, attribute, and list value it adds, and a line ending `replaced` for each model file the kit changed, such as `uaf-names.json: replaced`. The last line gives the counts. Where it is `types 0, attributes 0, values 0, files 0`, the model matches the kit's: skip the rest of this section and CM Tables.
+   The kit shows `Would add:`, a line for each type, attribute, and list value it adds, and a line ending `replaced` for each model file the kit changed, such as `uaf-names.json: replaced`. A line ending `removed by the kit` names each type or attribute a release of the kit removed, and a line ending `moved to removed` names the data file of a removed type, which the upgrade moves into the model's `removed` folder, so its records are kept. The last line gives the counts. Where it is `types 0, attributes 0, values 0, files 0, removed 0`, the model matches the kit's: skip the rest of this section and CM Tables.
 
-   Where the kit shows the model folder, then `has what the kit's model lacks, which an upgrade would lose`, and the names, the model stays as it was. Skip the rest of this section and CM Tables. The other sections work with the model at `<current-version>`. Bring each name into cm-kit's model by a change to cm-kit, then do this section again with the release that has it.
+   Where the kit shows the model folder, then `has what the kit's model lacks, which an upgrade would lose`, and the names, the model stays as it was. Skip the rest of this section and CM Tables. The other sections work with the model at `<current-version>`. A name alone is a type or an attribute your workspace added: bring it into cm-kit's model by a change to cm-kit, then do this section again with the release that has it. A removed attribute followed by `a value in` and record Names is one a release removed while your records still give it a value: move each value to the record the release keeps it on, then do this section again.
 
 2. Copy the model folder into the upgrade's backup, so Kit Rollback can put it back. The folder is `<workspace-folder>\cmdb\model`, unless the `model` line of the `cmdb` section names another.
 

@@ -67,7 +67,7 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 
 `cm cmdb model mapping` prints the UAF Mapping section as Record Types has it: the three OMG documents it cites, then a row for each type with its area, how it stands to UAF 1.3, the UAF names it cites, and the document and printed page of each name's entry.
 
-`cm cmdb model upgrade` shows a line for each type it adds, ending `type added`, and each attribute, as the type, a period, and the attribute, ending `attribute added`. A line follows for each list value, as the list, the value, and `value added`, then a line for each model file the kit changed, as the file and `replaced`, such as `uaf-names.json: replaced`. The last line gives the counts of types, attributes, values, and files. A dry run shows `Would add:` above the lines.
+`cm cmdb model upgrade` shows a line for each type it adds, ending `type added`, and each attribute, as the type, a period, and the attribute, ending `attribute added`. A line follows for each list value, as the list, the value, and `value added`, then a line for each model file the kit changed, as the file and `replaced`, such as `uaf-names.json: replaced`. A line ending `removed by the kit` follows for each type or attribute a release removed, and a line ending `moved to removed` for each removed type's data file. The last line gives the counts of types, attributes, values, files, and removals. A dry run shows `Would add:` above the lines.
 
 ## Trial
 
