@@ -27,6 +27,7 @@ class Upgrade:
     files: list[str] = field(default_factory=list)
     removed: list[str] = field(default_factory=list)
     kept: list[str] = field(default_factory=list)
+    filled: dict[str, list[str]] = field(default_factory=dict)
 
 
 def attribute_names(found: model.Model) -> set[str]:
@@ -104,7 +105,26 @@ def planned(kit: Path, workspace: Path) -> Upgrade:
         ]
         if missing:
             result.values[type_name] = missing
+        blanks = [
+            f"{r['Name']}.{a}"
+            for r in files.parsed(kit / "data" / files.file_of(type_name))
+            for a, v in r.items()
+            if str(r["Name"]) in have
+            and v not in (None, "", [])
+            and held_value(workspace, type_name, str(r["Name"]), a) in (None, "", [])
+        ]
+        if blanks:
+            result.filled[type_name] = blanks
     return result
+
+
+def held_value(workspace: Path, type_name: str, name: str, attribute: str) -> object:
+    """Return the value the workspace's list value of the Name gives the attribute, or None."""
+    held = workspace / "data" / files.file_of(type_name)
+    for record in files.parsed(held) if held.is_file() else []:
+        if str(record.get("Name")) == name:
+            return record.get(attribute)
+    return None
 
 
 def apply(upgrade: Upgrade, kit: Path, workspace: Path) -> None:
@@ -119,9 +139,16 @@ def apply(upgrade: Upgrade, kit: Path, workspace: Path) -> None:
         if (kit / name).is_file():
             shutil.copyfile(kit / name, workspace / name)
     (workspace / "data").mkdir(exist_ok=True)
-    for type_name, names in upgrade.values.items():
+    for type_name in sorted(set(upgrade.values) | set(upgrade.filled)):
+        names = upgrade.values.get(type_name, [])
         held = workspace / "data" / files.file_of(type_name)
         records = files.parsed(held) if held.is_file() else []
+        kits = {str(r["Name"]): r for r in files.parsed(kit / "data" / files.file_of(type_name))}
+        for blank in upgrade.filled.get(type_name, []):
+            name, attribute = blank.rsplit(".", 1)
+            for record in records:
+                if str(record.get("Name")) == name:
+                    record[attribute] = kits[name][attribute]
         records += [
             r
             for r in files.parsed(kit / "data" / files.file_of(type_name))
@@ -137,14 +164,16 @@ def upgrade_lines(upgrade: Upgrade) -> list[str]:
     lines = [f"{t}: type added" for t in upgrade.types]
     lines += [f"{a}: attribute added" for a in upgrade.attributes]
     lines += [f"{t}: {v}: value added" for t, names in upgrade.values.items() for v in names]
+    lines += [f"{t}: {b}: blank filled" for t, blanks in upgrade.filled.items() for b in blanks]
     lines += [f"{name}: replaced" for name in upgrade.files]
     lines += [f"{n}: removed by the kit" for n in upgrade.removed]
     lines += [f"{name}: moved to {REMOVED_FOLDER}" for name in upgrade.kept]
     added = sum(len(v) for v in upgrade.values.values())
+    filled = sum(len(v) for v in upgrade.filled.values())
     return [
         *lines,
         f"types {len(upgrade.types)}, attributes {len(upgrade.attributes)}, values {added}, "
-        f"files {len(upgrade.files)}, removed {len(upgrade.removed)}",
+        f"files {len(upgrade.files)}, removed {len(upgrade.removed)}, filled {filled}",
     ]
 
 

@@ -620,7 +620,7 @@ Exit codes:
 
 ### `cm cmdb model upgrade`
 
-Takes the workspace's model to the installed kit's. It replaces the workspace's model files with the kit's, `uaf-names.json` among them, and adds the values of the kit's lists that the workspace's data files lack. It keeps each record and each list value the workspace has. A type or an attribute that a release of the kit removed, as the kit's `removed.json` lists, leaves the workspace's model too. A removed type's data file moves into the model's `removed` folder, so its records stay. It shows a line ending `replaced` for each model file the kit changed, and its last line counts the types, attributes, values, files, and removals.
+Takes the workspace's model to the installed kit's. It replaces the workspace's model files with the kit's, `uaf-names.json` among them, and adds the values of the kit's lists that the workspace's data files lack. It keeps each record and each list value the workspace has. A type or an attribute that a release of the kit removed, as the kit's `removed.json` lists, leaves the workspace's model too. A removed type's data file moves into the model's `removed` folder, so its records stay. Where a list value the workspace has leaves an attribute blank and the kit's value of the same Name fills it, the upgrade fills the blank, and keeps each value the workspace gives. It shows a line ending `replaced` for each model file the kit changed, and its last line counts the types, attributes, values, files, removals, and blanks filled.
 
 PowerShell:
 
