@@ -793,7 +793,7 @@ Before you start, you need these.
     git pull --ff-only
     ```
 
-    Git shows `Fast-forward`, `compliance/pipeline.yml`, and `workspace.toml`.
+    Git shows `Fast-forward` and `workspace.toml`, with `compliance/pipeline.yml` where step 4 changed more than the additions version that step 5 put back.
 
 Check that the pin is on `<settings-branch>`.
 

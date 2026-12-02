@@ -85,6 +85,7 @@ def run(
         loads["work-items"] = asdict(load_work_items.load(settings, reader, folder, dry_run=False))
         alone = replace(settings, more_repositories={})
         loads["code"] = asdict(load_code.load(alone, reader, folder, dry_run=False))
+        loads["linked"] = load_work_items.load_linked(settings, reader, folder)
         loads["tags"] = asdict(load_tags.load(settings, reader, folder, dry_run=False))
     report = findings.rows(settings, folder, tag, None)
     standing = baseline.confirmation(folder, tag)

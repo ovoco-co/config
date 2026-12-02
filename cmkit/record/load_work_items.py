@@ -394,6 +394,73 @@ def load(
     return result
 
 
+ROUNDS = 5
+
+
+def load_linked(settings: settings_module.Settings, reader: Reader, folder: Path) -> list[int]:
+    """Load each linked work item or parent the store lacks, from its own project.
+
+    The items are those a pull request links, or a stored item names as its parent, and the
+    store lacks; the ids loaded are returned. A pull request can link a work item of another
+    project than the one the load reads, as a User Story under a Feature of the settings
+    repository's project. Outcomes: each such item is
+    loaded with its revisions, and then its parent, up to five levels; an item the server no
+    longer has is left out.
+    """
+    loaded: list[int] = []
+    for _ in range(ROUNDS):
+        with store.connect(folder) as db:
+            held = {int(row[0]) for row in db.execute("SELECT DISTINCT id FROM work_item")}
+            wanted = {
+                int(row[0])
+                for row in db.execute(
+                    "SELECT work_item_id FROM pull_request_work_item"
+                    " UNION SELECT parent_id FROM work_item WHERE parent_id IS NOT NULL"
+                )
+            }
+        absent = sorted(wanted - held - set(loaded))
+        if not absent:
+            break
+        items = reader.work_items(absent, [*FIELDS, "System.TeamProject"])
+        if not items:
+            break
+        with store.connect(folder) as db:
+            db.execute("BEGIN IMMEDIATE")
+            known = {
+                (str(row[0]), str(row[1])): str(row[2])
+                for row in db.execute("SELECT type, state, category FROM work_item_state_category")
+            }
+            for item in items:
+                project = str(item["fields"].get("System.TeamProject", ""))
+                kind = str(item["fields"].get("System.WorkItemType"))
+                listed = {kind: reader.work_item_type_states(project, kind)}
+                category, _ = categories(listed, known)
+                db.executemany(
+                    "INSERT OR IGNORE INTO work_item_state_category (type, state, category)"
+                    " VALUES (?,?,?)",
+                    [(k, s, v) for (k, s), v in sorted(category.items())],
+                )
+                known |= category
+                revisions = _revisions(reader, project, int(item["id"]))
+                if revisions is None:
+                    continue
+                item_rows, state_rows = _rows(revisions, settings, category)
+                db.executemany(
+                    "INSERT OR IGNORE INTO work_item"
+                    " (id, rev, type, title, state, parent_id, created, changed, iteration_path,"
+                    " area_path, story_points, severity, state_category, planned_increment,"
+                    " change_type, cause, board_priority, found_in_release, duplicate_of)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    item_rows,
+                )
+                db.executemany(
+                    "INSERT OR IGNORE INTO work_item_state VALUES (?,?,?,?,?)", state_rows
+                )
+            db.commit()
+        loaded += [int(i["id"]) for i in items]
+    return loaded
+
+
 def command(
     settings: settings_module.Settings, dry_run: bool, as_json: bool, reload: bool = False
 ) -> tuple[int, str]:

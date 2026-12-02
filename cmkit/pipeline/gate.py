@@ -98,6 +98,7 @@ def run(
                 alone, reader, folder, dry_run=False, completed_only=in_build, protected=True
             )
         )
+        loads["linked"] = load_work_items.load_linked(settings, reader, folder)
     own_rows = listing.rows(settings, folder)
     rows = {r["Commit"]: r for r in own_rows}
     branch = settings.integration_branch
